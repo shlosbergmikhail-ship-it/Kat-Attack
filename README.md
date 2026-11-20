@@ -4,7 +4,24 @@ Kostenloses Schach-Lernprogramm für die eigenen Schachklassen (5. und 6. Klasse
 Die Kinder lernen die Grundlagen (Ziehen, Schlagen, Mini-Partien) spielerisch und selbstständig;
 im Unterricht bleibt Zeit für echtes Schach. Ziel ist die Brücke zur SchachUniversität.
 
-**Konzept:** https://claude.ai/artifact/CFAV56q35h5CXcuc5J8Bdu (Kurzfassung in [docs/KONZEPT.md](docs/KONZEPT.md))
+## Dokumente
+
+| Datei | Inhalt |
+| --- | --- |
+| [docs/KONZEPT-VOLLSTAENDIG.md](docs/KONZEPT-VOLLSTAENDIG.md) | Das vollständige Konzept (Lernpfad, Stationsarten, Katzenwelt, Bildschirme, Grafik, Lehrerbereich, Datenschutz, Zeitplan, offene Punkte) |
+| [docs/KONZEPT.md](docs/KONZEPT.md) | Kurzfassung der Kernentscheidungen |
+| [docs/CHESSMATEC-ANALYSE.md](docs/CHESSMATEC-ANALYSE.md) | Strukturanalyse des Vorbilds ChessMatec/ChessWorld |
+
+Die Arbeitsfassung des Konzepts liegt auf claude.ai: https://claude.ai/artifact/CFAV56q35h5CXcuc5J8Bdu.
+Die Datei hier ist ein Export vom 20.11.2026 und wird bei größeren Änderungen aktualisiert.
+
+## Für die Durchsicht
+
+Am meisten hilft ein kritischer Blick auf:
+- **Lernpfad und Selbstlernen (Kapitel 1–3):** Können 10-Jährige sich Ziehen und Schlagen damit wirklich ohne Lehrkraft beibringen?
+- **Offene Punkte** am Ende des Konzepts
+- **Zeitplan:** Ist Testversion Mai 2027 / Start September 2027 realistisch?
+- **`src/chess.js`:** Korrektheit der Regeln und Generatoren, Architektur für die spätere Web-App
 
 ## Stand
 

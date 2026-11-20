@@ -1,6 +1,6 @@
 # Cat-Attack – Konzept (Kurzfassung)
 
-Das vollständige, aktuelle Konzept: https://claude.ai/artifact/CFAV56q35h5CXcuc5J8Bdu
+Das vollständige Konzept: [KONZEPT-VOLLSTAENDIG.md](KONZEPT-VOLLSTAENDIG.md) (Arbeitsfassung: https://claude.ai/artifact/CFAV56q35h5CXcuc5J8Bdu)
 
 Stand: 20.11.2026
 
