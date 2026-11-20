@@ -30,6 +30,19 @@ Frecher, moderner Comic für 10- bis 12-Jährige. Die Figuren wirken selbstbewus
 | Landkarte | zu voll, Wegenetz, erdige Farben | ruhig, ein klarer Weg mit runden Plätzen, Blaugrün und Grün |
 | Oma Minka | – | Stil passt, wirkt aber zu jung (nächster Versuch: elderly, grey muzzle, walking stick) |
 
+## Bilder aus dem Test
+
+Ausschnitte aus Screenshots der Scenario-Oberfläche (Vorschaugröße, Gratis-Plan). Oben A1 und die gewählte Katze A1b, unten Maus A1b, Landkarte A1b und Oma Minka.
+
+![Übersicht Stiltest](bilder/stiltest/uebersicht.png)
+
+| A1 (erster Versuch) | A1b (gewählt) |
+| --- | --- |
+| ![Katze A1](bilder/stiltest/a1-katze-1.png) | ![Katze A1b](bilder/stiltest/a1b-katze.png) |
+| ![Maus A1](bilder/stiltest/a1-maus.png) | ![Maus A1b](bilder/stiltest/a1b-maus.png) |
+| ![Landkarte A1](bilder/stiltest/a1-landkarte.png) | ![Landkarte A1b](bilder/stiltest/a1b-landkarte.png) |
+| | ![Oma Minka A1b](bilder/stiltest/a1b-oma-minka.png) |
+
 ## Stil-Schlüssel (an jeden Prompt anhängen)
 
 ```text
