@@ -1,0 +1,12 @@
+{
+  "name": "cat-attack",
+  "version": "0.1.0",
+  "description": "Cat-Attack – kostenloses Schach-Lernprogramm für die Schachklassen 5 und 6",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
