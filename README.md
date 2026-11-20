@@ -11,6 +11,7 @@ im Unterricht bleibt Zeit für echtes Schach. Ziel ist die Brücke zur SchachUni
 | [docs/KONZEPT-VOLLSTAENDIG.md](docs/KONZEPT-VOLLSTAENDIG.md) | Das vollständige Konzept (Lernpfad, Stationsarten, Katzenwelt, Bildschirme, Grafik, Lehrerbereich, Datenschutz, Zeitplan, offene Punkte) |
 | [docs/KONZEPT.md](docs/KONZEPT.md) | Kurzfassung der Kernentscheidungen |
 | [docs/CHESSMATEC-ANALYSE.md](docs/CHESSMATEC-ANALYSE.md) | Strukturanalyse des Vorbilds ChessMatec/ChessWorld |
+| [docs/SCENARIO-STILTEST.md](docs/SCENARIO-STILTEST.md) | Stilentscheidung, Prompts, Scenario-Preise und Werkzeuge |
 
 Die Arbeitsfassung des Konzepts liegt auf claude.ai: https://claude.ai/artifact/CFAV56q35h5CXcuc5J8Bdu.
 Die Datei hier ist ein Export vom 20.11.2026 und wird bei größeren Änderungen aktualisiert.
@@ -27,7 +28,8 @@ Am meisten hilft ein kritischer Blick auf:
 
 - ✅ Schach-Logik und alle Aufgaben-Generatoren (`src/chess.js`), getestet
 - ⏳ Prototyp Kapitel 1: Turm (Dezember 2026)
-- ⏳ Stil und Grafik (Dezember 2026 – Januar 2027)
+- ✅ Stil gefunden: „einfacher, kräftiger Comic“ (Scenario-Test vom 21.11.2026)
+- ⏳ Stil-Modell trainieren und Grafik erzeugen (Dezember 2026 – Januar 2027)
 - ⏳ Testversion (Januar – April 2027), Test mit Schülern (Mai – Juni 2027), Start September 2027
 
 ## Ordner
