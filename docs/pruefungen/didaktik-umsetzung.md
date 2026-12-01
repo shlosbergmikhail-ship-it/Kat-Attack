@@ -34,5 +34,5 @@ Bericht: [chatgpt-didaktik-2026-12-01.md](chatgpt-didaktik-2026-12-01.md). Jeder
 ## Hinweise
 
 - Neue Station-IDs in Kapitel 5 (k5-grundreihe … k5-pfad3-3); alter Fortschritt in K5 entfällt im Rohbau.
-- Tests: `npm test` (Regeln, Mini-Spiele, Mattbilder), `npm run test:browser` (öffnet jede Station normal und im Kurzmodus in jsdom, prüft Prüfungsende und Trainingsplan).
+- Tests: `npm test` (Regeln, Mini-Spiele, Mattbilder), `npm run test:browser` (öffnet jede Station normal und im Kurzmodus in jsdom, prüft Prüfungsende und Trainingsplan; spielt eine nicht bestandene K1-Prüfung mit Nachtraining und eine bestandene K5-Prüfung mit echten Klicks durch).
 - Mit Kindern zu prüfen: Ist 5 von 6 die richtige Hürde? Werden die Begrüßung und der Trainingsplatz angenommen? Sind die Wiederholungsabstände passend?
