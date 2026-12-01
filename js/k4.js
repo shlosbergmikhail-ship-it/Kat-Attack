@@ -175,8 +175,11 @@
         ctx.tray(null);
         const ok = r.frage.optionen[+x.dataset.j].richtig;
         if (!ok) lost++;
-        ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + r.frage.erklaerung, ok ? 'good' : 'bad');
-        ctx.later(() => success(ok ? 'Weiter geht es.' : 'Weiter geht es.'), ok ? 2200 : 3600);
+        // Die Erklärung bleibt stehen, bis das Kind auf „Weiter“ tippt (Lesezeit für Fünftklässler)
+        const text = (ok ? 'Richtig! ' : 'Nicht ganz. ') + r.frage.erklaerung;
+        ctx.say(text, ok ? 'good' : 'bad');
+        const w = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Weiter</button>');
+        w.querySelector('button').addEventListener('click', () => { ctx.tray(null); success(text); });
       }));
     }
     ctx.buttons({
