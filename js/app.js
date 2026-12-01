@@ -1,0 +1,907 @@
+// ===== Cat-Attack Rohbau: Startseite, Stationen, Hilfesystem, Fortschritt =====
+// Braucht: chess.js (Regeln und Generatoren), board.js (Brett), content-*.js (Kapitel).
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const rnd = Math.random;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const S = n => (typeof n === 'number' ? n : sqIdx(n));
+  const NAME = { k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' };
+  const DER = { k: 'der König', q: 'die Dame', r: 'der Turm', b: 'der Läufer', n: 'der Springer', p: 'der Bauer' };
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5].filter(Boolean);
+  // Testphase: alle Stationen offen. Mit ?kind in der Adresse wird freigespielt wie später bei den Kindern.
+  const ALLE_FREI = !/[?&]kind\b/.test(location.search);
+
+  // ---------- Fortschritt (nur im Browser) ----------
+  const KEY = 'catattack-rohbau-v1';
+  const store = {
+    load() { try { return JSON.parse(localStorage.getItem(KEY)) || { stars: {} }; } catch (e) { return { stars: {} }; } },
+    save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* privat-Modus: dann eben nur bis zum Neuladen */ } }
+  };
+  let progress = store.load();
+  const starsOf = id => progress.stars[id] || 0;
+  function setStars(id, n) { if (n > starsOf(id)) { progress.stars[id] = n; store.save(progress); } }
+  // Freischaltung: Die letzte Pflichtstation davor muss geschafft sein. Bonus-Stationen (Zeitrennen, Blitz, Labyrinth) sperren nichts.
+  function unlocked(ch, i) {
+    if (ALLE_FREI || i === 0 || starsOf(ch.stationen[i].id) > 0) return true;
+    for (let j = i - 1; j >= 0; j--) if (!ch.stationen[j].bonus) return starsOf(ch.stationen[j].id) > 0;
+    return true;
+  }
+  // Erkennungsaufgaben: bestanden erst ab drei Vierteln richtig (z. B. 6 von 8); Sterne zeigen die Güte
+  function quizResult(errors, n) {
+    const right = Math.max(0, n - errors), need = Math.ceil(n * 0.75);
+    if (right < need) return [0, `${right} von ${n} richtig. Zum Weiterkommen brauchst du mindestens ${need}. Versuch es gleich noch einmal!`];
+    return [errors === 0 ? 3 : errors === 1 ? 2 : 1, errors ? `${right} von ${n} richtig.` : 'Alles richtig!'];
+  }
+  const starHtml = (n, max = 3) => '<span class="stars">' + '★'.repeat(n) + '<span class="off">' + '★'.repeat(max - n) + '</span></span>';
+
+  // ---------- Vorlesen (Stimme des Geräts) ----------
+  const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  function speak(text) {
+    if (!canSpeak) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 0.95;
+      const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) { /* Vorlesen nicht möglich */ }
+  }
+  function stopSpeak() { if (canSpeak) try { speechSynthesis.cancel(); } catch (e) { } }
+  const speakBtn = () => (canSpeak ? '<button class="speak" aria-label="Vorlesen">🔊</button>' : '');
+
+  // ---------- Szenen der Geschichte (Bilder mit Sprechblase) ----------
+  const seen = key => (progress.seen || {})[key];
+  function markSeen(key) { progress.seen = progress.seen || {}; if (!progress.seen[key]) { progress.seen[key] = 1; store.save(progress); } }
+  function showScene(chId, part, alive = () => true) {
+    const panels = (window.STORY && STORY[chId] && STORY[chId][part]) || [];
+    if (!panels.length) return Promise.resolve();
+    return new Promise(res => {
+      let k = 0;
+      const o = document.createElement('div'); o.className = 'overlay scene';
+      document.body.appendChild(o);
+      const close = () => { stopSpeak(); o.remove(); clearInterval(stop); res(); };
+      const stop = setInterval(() => { if (!alive()) close(); }, 300);
+      function draw() {
+        const p = panels[k], sp = SPRECHER[p.sprecher] || { name: '', kurz: '?', farbe: '#777' };
+        o.innerHTML = `<div class="card scene-card">
+          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png" onerror="this.remove()"><span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span></div>
+          <div class="bubble"><span class="avatar" style="background:${sp.farbe}">${sp.kurz}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
+          <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
+          <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
+        o.querySelector('[data-a=next]').addEventListener('click', () => { stopSpeak(); if (++k < panels.length) draw(); else close(); });
+        o.querySelector('[data-a=skip]').addEventListener('click', close);
+        const sb = o.querySelector('.speak'); if (sb) sb.addEventListener('click', () => speak(p.text));
+      }
+      draw();
+    });
+  }
+
+  // ---------- Startseite ----------
+  function showHome() {
+    current = null; stopSpeak();
+    const app = $('#app');
+    let html = '<div class="home"><h1>Cat-Attack</h1><p class="sub">Rohbau · Schach lernen mit Katzen</p>';
+    KAPITEL.forEach((ch, ci) => {
+      const done = ch.stationen.filter(s => starsOf(s.id) > 0).length;
+      const chapterOpen = ci === 0 || ALLE_FREI || starsOf(KAPITEL[ci - 1].stationen[KAPITEL[ci - 1].stationen.length - 1].id) > 0;
+      html += `<section class="chapter"><h2>${ch.titel} · ${ch.name}</h2><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen</div>
+        <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
+      let group = null, nextMarked = false;
+      ch.stationen.forEach((st, i) => {
+        if (st.gruppe !== group) { if (group !== null) html += '</div>'; group = st.gruppe; html += `<div class="group">${group}</div><div class="stations">`; }
+        const open = chapterOpen && unlocked(ch, i), n = starsOf(st.id);
+        const isNext = open && !n && !st.bonus && !nextMarked; if (isNext) nextMarked = true;
+        html += `<button class="st-btn${n ? ' done' : ''}${open ? '' : ' locked'}${isNext ? ' next' : ''}${st.boss ? ' boss' : ''}" data-ch="${ci}" data-i="${i}" ${open ? '' : 'aria-disabled="true"'}>
+          <span class="num">${open ? i + 1 : '🔒'}</span><span>${st.titel}${st.bonus ? '<br><small style="color:var(--muted)">Bonus</small>' : ''}</span>${starHtml(n)}</button>`;
+      });
+      html += `</div><div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
+    });
+    html += `<div class="tools"><button class="linkbtn" id="reset">Fortschritt löschen</button>${ALLE_FREI ? '<span>Testversion: alle Stationen offen</span>' : ''}</div></div>`;
+    app.innerHTML = html;
+    app.querySelectorAll('.st-btn').forEach(b => b.addEventListener('click', () => {
+      if (b.classList.contains('locked')) return;
+      openStation(+b.dataset.ch, +b.dataset.i);
+    }));
+    app.querySelectorAll('[data-story]').forEach(b => b.addEventListener('click', async () => {
+      const ch = KAPITEL[+b.dataset.story];
+      await showScene(ch.id, 'start');
+      if (starsOf(ch.stationen[ch.stationen.length - 1].id) > 0) { await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); }
+    }));
+    const r = $('#reset');
+    r.addEventListener('click', () => {
+      if (r.dataset.sure) { progress = { stars: {} }; store.save(progress); showHome(); return; }
+      r.dataset.sure = '1'; r.textContent = 'Wirklich alles löschen? Nochmal tippen.';
+      setTimeout(() => { if (r.isConnected) { delete r.dataset.sure; r.textContent = 'Fortschritt löschen'; } }, 4000);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Stationsrahmen ----------
+  let current = null; // { token }
+  function openStation(ci, i) {
+    const ch = KAPITEL[ci], st = ch.stationen[i];
+    const token = {}; current = token;
+    const app = $('#app');
+    app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${i + 1}. ${st.titel}</div>
+      <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
+      <div class="say-row"><span class="avatar" style="background:${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).farbe}" title="${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).name}">${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
+      <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button></div>`;
+    app.querySelector('.back').addEventListener('click', showHome);
+    const sb = app.querySelector('.say-row .speak'); if (sb) sb.addEventListener('click', () => speak(app.querySelector('.say').textContent));
+    stopSpeak();
+    const handlers = {};
+    app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
+    let canSelect = () => false, isTarget = () => false, autoFrom = () => -1;
+    const board = Board($('#board'), { canSelect: (sq, pc) => canSelect(sq, pc), isTarget: (a, b) => isTarget(a, b), autoFrom: () => autoFrom() });
+    const alive = () => current === token;
+    let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
+    const ctx = {
+      st, board, alive, restartStation: () => openStation(ci, i),
+      bump() { epoch++; board.clearArrows(); },
+      later(fn, ms) { const e = epoch; setTimeout(() => { if (alive() && e === epoch) fn(); }, ms); },
+      wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
+      say(t, kind = '') { const e = app.querySelector('.say'); e.textContent = t; e.className = 'say' + (kind ? ' ' + kind : ''); },
+      hearts(n, max = 5) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; e.innerHTML = '♥'.repeat(Math.max(0, n)) + '<span class="off">' + '♥'.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Herzen'); },
+      counter(t) { const e = app.querySelector('.counter'); e.hidden = t == null; if (t != null) e.textContent = t; },
+      timer(t, low) { const e = app.querySelector('.timer'); e.hidden = t == null; if (t != null) { e.textContent = t; e.classList.toggle('low', !!low); } },
+      buttons(h) {
+        for (const a of ['tip', 'demo', 'restart']) { handlers[a] = h[a] || null; const b = app.querySelector(`[data-a="${a}"]`); b.hidden = !h[a]; b.classList.remove('pulse'); }
+      },
+      showBoard(on) { app.querySelector('.board-wrap').hidden = !on; },
+      pulse(a, on = true) { app.querySelector(`[data-a="${a}"]`).classList.toggle('pulse', on); },
+      tray(html) { const e = app.querySelector('.tray'); e.hidden = html == null; e.innerHTML = html || ''; return e; },
+      select(fn, target, auto) { canSelect = fn; isTarget = target || (() => false); autoFrom = auto || (() => -1); },
+      shake() { const e = $('#board'); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); },
+      overlay(html, btns) {
+        return new Promise(res => {
+          const o = document.createElement('div'); o.className = 'overlay';
+          o.innerHTML = `<div class="card">${html}<div class="row">${btns.map((b, k) => `<button class="btn${k === 0 ? ' primary' : ''}" data-k="${k}">${b}</button>`).join('')}</div></div>`;
+          document.body.appendChild(o);
+          const stop = setInterval(() => { if (!alive()) { o.remove(); clearInterval(stop); res(-1); } }, 300);
+          o.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { clearInterval(stop); o.remove(); res(+b.dataset.k); }));
+        });
+      },
+      async finish(stars, text) {
+        if (!alive()) return;
+        if (stars > 0) setStars(st.id, stars);
+        if (st.boss && stars > 0 && !seen(ch.id + '-ende')) { await showScene(ch.id, 'ende', alive); markSeen(ch.id + '-ende'); if (!alive()) return; }
+        const nextCh = st.boss && ci + 1 < KAPITEL.length ? ci + 1 : -1;
+        const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
+        const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
+        const btns = stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
+        const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>`, btns);
+        const choice = btns[k];
+        if (choice === 'Weiter') { if (i + 1 < ch.stationen.length) openStation(ci, i + 1); else openStation(nextCh, 0); }
+        else if (choice === 'Nochmal') openStation(ci, i);
+        else if (choice === 'Übersicht') showHome();
+      }
+    };
+    ctx.buttons({});
+    ctx.say(st.intro);
+    const run = TYPES[st.typ];
+    if (!run) { ctx.say('Diese Station gibt es noch nicht.'); return; }
+    (async () => {
+      if (i === 0 && !seen(ch.id + '-start')) { await showScene(ch.id, 'start', alive); markSeen(ch.id + '-start'); }
+      if (st.boss && !seen(ch.id + '-vorPruefung')) { await showScene(ch.id, 'vorPruefung', alive); markSeen(ch.id + '-vorPruefung'); }
+      if (alive()) run(ctx, st);
+    })();
+  }
+
+  // ---------- Hilfen für Sammelspiele ----------
+  // Wachen (nach Suchins „Überliste die Wachen“): schwarze Figuren, die stehen bleiben. Sie blockieren wie Kisten,
+  // und auf einem Feld, das eine Wache angreift, darf die Katze nicht stehen bleiben. Mäuse und Kisten verdecken die Sicht der Wachen.
+  const NOG = new Map();
+  function blockers(walls, guards) { if (!guards.size) return walls; const b = new Set(walls); guards.forEach((t, q) => b.add(q)); return b; }
+  function guarded(walls, mice, guards) {
+    const out = new Set(); if (!guards.size) return out;
+    const bl = blockers(walls, guards);
+    guards.forEach((t, q) => { for (const x of soloMoves(t, q, bl, mice)) out.add(x); });
+    return out;
+  }
+  // Mögliche Zielfelder einer Figur: Kisten und Wachen blockieren, Mäuse blockieren und werden gefangen, bewachte Felder sind verboten
+  function targets(type, from, w) {
+    const g = w.guards || NOG, bad = guarded(w.walls, w.mice, g);
+    return soloMoves(type, from, blockers(w.walls, g), w.mice).filter(t => !bad.has(t));
+  }
+  // Kürzester Weg, um alle Fische und Mäuse einzusammeln (Breitensuche; der Bauer wird auf Reihe 8 zur Dame)
+  function plan(type, start, fish, mice, walls, guards = NOG) {
+    const bl = blockers(walls, guards), badCache = new Map();
+    const tg = [...fish, ...mice], all = (1 << tg.length) - 1;
+    const key = (t, p, m) => (m * 64 + p) * 2 + t;
+    const prev = new Map([[key(0, start, 0), null]]);
+    let fr = [[0, start, 0]];
+    for (let d = 0; d < 40 && fr.length; d++) {
+      const nx = [];
+      for (const [t, p, m] of fr) {
+        if (m === all) { const path = []; let k = key(t, p, m); while (k != null) { path.unshift(Math.floor(k / 2) % 64); k = prev.get(k); } return { moves: d, path }; }
+        const miceLeft = new Set(mice.filter((s, j) => !(m & (1 << (fish.length + j)))));
+        if (!badCache.has(m)) badCache.set(m, guarded(walls, miceLeft, guards));
+        const bad = badCache.get(m);
+        for (const to of soloMoves(t ? 'q' : type, p, bl, miceLeft)) {
+          if (bad.has(to)) continue;
+          let nm = m; const j = tg.indexOf(to); if (j >= 0) nm |= 1 << j;
+          const nt = t || (type === 'p' && (to >> 3) === 7 ? 1 : 0);
+          const k = key(nt, to, nm);
+          if (!prev.has(k)) { prev.set(k, key(t, p, m)); nx.push([nt, to, nm]); }
+        }
+      }
+      fr = nx;
+    }
+    return null;
+  }
+  function genCollect(type, g) {
+    return genCollectTry(type, g) || genCollectTry(type, { ...g, walls: 0, wachen: null, min: 1, max: 99 }) || genCollectTry(type, { fish: 1, min: 1, max: 99 });
+  }
+  function genCollectTry(type, g) {
+    const col = s => ((s & 7) + (s >> 3)) % 2;
+    for (let tries = 0; tries < 4000; tries++) {
+      const used = new Set();
+      const take = (ok = () => true) => { for (let k = 0; k < 300; k++) { const s = Math.floor(rnd() * 64); if (!used.has(s) && ok(s)) { used.add(s); return s; } } return -1; };
+      const start = take(s => type !== 'p' || ((s >> 3) >= 1 && (s >> 3) <= 5));
+      const same = s => !g.sameColor || col(s) === col(start);
+      const walls = [], guards = [], fish = [], mice = [];
+      for (let k = 0; k < (g.walls || 0); k++) walls.push(take());
+      for (const t of (g.wachen || [])) guards.push([take(), t]);
+      for (let k = 0; k < (g.fish || 0); k++) fish.push(take(same));
+      for (let k = 0; k < (g.mice || 0); k++) mice.push(take(same));
+      if ([...walls, ...guards.map(x => x[0]), ...fish, ...mice].includes(-1)) continue;
+      const gm = new Map(guards);
+      if (guarded(new Set(walls), new Set(mice), gm).has(start)) continue; // nicht schon am Start bedroht
+      const p = plan(type, start, fish, mice, new Set(walls), gm);
+      if (p && p.moves >= (g.min || 1) && p.moves <= (g.max || 99)) return { start, fish, mice, walls, guards, opt: p.moves };
+    }
+    return null;
+  }
+  function fixedRound(type, r) {
+    const R = { start: S(r.start), fish: (r.fish || []).map(S), mice: (r.mice || []).map(S), walls: (r.walls || []).map(S), guards: (r.wachen || []).map(([q, t]) => [S(q), t]) };
+    const p = plan(type, R.start, R.fish, R.mice, new Set(R.walls), new Map(R.guards));
+    R.opt = p ? p.moves : 99;
+    return R;
+  }
+  // Ein Sammelbrett spielen. Gibt ein Objekt mit Steuerfunktionen zurück; onDone(Ergebnis) am Ende.
+  function playBoard(ctx, type, R, help, onDone, opts = {}) {
+    const b = ctx.board;
+    const st = { type, pos: R.start, fish: new Set(R.fish), mice: new Set(R.mice), walls: new Set(R.walls), guards: new Map(R.guards || []) };
+    let moves = 0, errors = 0, tipLevel = 0, showDots = help === 1, usedTip = false, finished = false;
+    const w = () => ({ walls: st.walls, mice: st.mice, guards: st.guards });
+    function draw() {
+      const items = {};
+      st.walls.forEach(s => items[s] = 'wall');
+      st.fish.forEach(s => items[s] = 'fish');
+      const pieces = [{ id: 1, p: st.type.toUpperCase(), sq: st.pos }];
+      st.guards.forEach((t, q) => pieces.push({ id: 200 + q, p: t, sq: q }));
+      st.mice.forEach(s => { if (R.miceP) pieces.push({ id: 100 + s, p: R.miceP[s], sq: s }); else items[s] = 'mouse'; });
+      const marks = {};
+      if (showDots) {
+        for (const t of targets(st.type, st.pos, w())) marks[t] = st.mice.has(t) ? 'cap' : 'dot';
+        // erreichbar, aber bewacht: roter Punkt
+        if (st.guards.size) { const bad = guarded(st.walls, st.mice, st.guards); for (const t of soloMoves(st.type, st.pos, blockers(st.walls, st.guards), st.mice)) if (bad.has(t)) marks[t] = 'danger'; }
+      }
+      b.set({ pieces, items, marks, water: [] });
+      b.select(st.pos);
+    }
+    ctx.select(sq => sq === st.pos, null, () => finished ? -1 : st.pos);
+    // Welche Wache greift das Feld an?
+    function watcher(to) { const bl = blockers(st.walls, st.guards); for (const [q, t] of st.guards) if (soloMoves(t, q, bl, st.mice).includes(to)) return q; return -1; }
+    const left = () => st.fish.size + st.mice.size;
+    function bad(from, to) {
+      errors++;
+      const rule = `So zieht ${DER[st.type]} nicht.`;
+      if (help === 1) { ctx.shake(); ctx.say(rule + ' Die Punkte zeigen, wohin es geht.', 'bad'); }
+      else if (help === 2) { showDots = true; ctx.shake(); ctx.say(rule + ' Jetzt helfen dir die Punkte.', 'bad'); draw(); }
+      else { b.arrow(from, to, 'bad', 2000); ctx.say(rule, 'bad'); }
+      if (errors >= 2) ctx.pulse('tip');
+      b.select(st.pos);
+    }
+    b.on('select', sq => { if (sq < 0 && !finished) b.select(st.pos); });
+    b.on('tap', sq => onMove(st.pos, sq));
+    b.on('move', onMove);
+    function onMove(from, to) {
+      if (finished || from !== st.pos || to === st.pos) return;
+      if (!targets(st.type, st.pos, w()).includes(to)) {
+        const g = st.guards.size && soloMoves(st.type, st.pos, blockers(st.walls, st.guards), st.mice).includes(to) ? watcher(to) : -1;
+        if (g >= 0) { errors++; ctx.shake(); b.arrow(g, to, 'bad', 2000); ctx.say(`Vorsicht! Die Wache auf ${sqName(g)} passt auf dieses Feld auf. Dort würde sie dich schlagen.`, 'bad'); b.flash(to, 'bad'); b.select(st.pos); if (errors >= 2) ctx.pulse('tip'); return; }
+        return bad(from, to);
+      }
+      b.clearArrows(); tipLevel = 0; ctx.pulse('tip', false);
+      st.pos = to; moves++;
+      let msg = '';
+      if (st.fish.delete(to)) msg = 'Fisch!';
+      if (st.mice.delete(to)) msg = opts.capMsg || 'Maus gefangen!';
+      if (st.type === 'p' && (to >> 3) === 7) { st.type = 'q'; msg = 'Dein Bauer ist jetzt eine Dame!'; }
+      if (opts.onMove) opts.onMove(moves);
+      draw();
+      if (!left()) {
+        finished = true;
+        if (opts.onClear) opts.onClear();
+        const stars = moves <= R.opt ? 3 : moves <= R.opt + 2 ? 2 : 1;
+        ctx.say(moves <= R.opt ? 'Perfekt, kürzer geht es nicht!' : `Geschafft! Es geht sogar mit ${R.opt} ${R.opt === 1 ? 'Zug' : 'Zügen'}.`, 'good');
+        ctx.later(() => onDone({ stars: usedTip ? Math.min(stars, 2) : stars, moves, errors }), opts.fast ? 250 : 900);
+        return;
+      }
+      if (!targets(st.type, st.pos, w()).length || !plan(st.type, st.pos, [...st.fish], [...st.mice], st.walls, st.guards)) {
+        ctx.say(st.type === 'p' ? 'Oh, so kommt der Bauer nicht mehr an alles heran. Wir fangen neu an.' : 'Sackgasse! Wir fangen neu an.', 'bad');
+        finished = true;
+        ctx.later(() => { Object.assign(st, { type, pos: R.start, fish: new Set(R.fish), mice: new Set(R.mice) }); moves = 0; finished = false; draw(); ctx.say(opts.text || ''); }, 1600);
+        return;
+      }
+      ctx.say(msg ? msg + ` Noch ${left()}.` : (opts.text || ''), msg ? 'good' : '');
+    }
+    draw();
+    return {
+      tip() {
+        if (finished) return;
+        usedTip = true; tipLevel++;
+        if (tipLevel === 1 && !showDots) { showDots = true; draw(); ctx.say(`Die Punkte zeigen, wohin ${DER[st.type]} ziehen kann.`); return; }
+        const p = plan(st.type, st.pos, [...st.fish], [...st.mice], st.walls, st.guards);
+        if (p && p.path.length > 1) { b.clearArrows(); b.arrow(p.path[0], p.path[1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
+      },
+      reset() { if (finished) return; ctx.bump(); Object.assign(st, { type, pos: R.start, fish: new Set(R.fish), mice: new Set(R.mice) }); moves = 0; draw(); ctx.say(opts.text || ''); },
+      resume() { ctx.select(sq => sq === st.pos, null, () => finished ? -1 : st.pos); b.on('select', sq => { if (sq < 0 && !finished) b.select(st.pos); }); b.on('tap', sq => onMove(st.pos, sq)); b.on('move', onMove); draw(); ctx.say(opts.text || ''); }
+    };
+  }
+
+  // Vorführung: Figur in der Mitte, erlaubte Felder leuchten, drei Züge werden gezeigt
+  async function demoPiece(ctx, type, after) {
+    if (ctx._demo) return;
+    ctx._demo = true;
+    try { await demoRun(ctx, type, after); } finally { ctx._demo = false; }
+  }
+  async function demoRun(ctx, type, after) {
+    const b = ctx.board;
+    b.on('move', () => {}); b.on('tap', () => {}); b.on('select', () => {});
+    let pos = type === 'p' ? S('e2') : type === 'n' ? S('d4') : S('d4');
+    const none = { walls: new Set(), mice: new Set(), guards: NOG };
+    ctx.select(() => false);
+    const showAt = (p, tp) => { const marks = {}; for (const t of targets(tp, p, none)) marks[t] = 'dot'; b.set({ pieces: [{ id: 1, p: tp.toUpperCase(), sq: p }], items: {}, marks }); b.select(-1); };
+    let tp = type;
+    ctx.say(`Schau zu: Die Punkte zeigen, wohin ${DER[type]} ziehen kann.`);
+    showAt(pos, tp);
+    if (!await ctx.wait(1800)) return;
+    const seq = type === 'p' ? ['e4', 'e5', 'e6'].map(S) : null;
+    for (let k = 0; k < 3; k++) {
+      const opts = targets(tp, pos, none).filter(t => Math.abs((t & 7) - (pos & 7)) + Math.abs((t >> 3) - (pos >> 3)) >= (type === 'k' ? 1 : 2) || type === 'p');
+      const to = seq ? seq[k] : pick(opts.length ? opts : targets(tp, pos, none));
+      b.arrow(pos, to, 'good', 900);
+      if (!await ctx.wait(900)) return;
+      pos = to; showAt(pos, tp);
+      if (type === 'p' && k === 0) ctx.say('Beim ersten Zug darf der Bauer zwei Felder gehen. Danach nur noch eins.');
+      if (!await ctx.wait(1300)) return;
+    }
+    ctx.say('Jetzt du!', 'good');
+    if (!await ctx.wait(700)) return;
+    after();
+  }
+
+  // ---------- Stationsarten ----------
+  const TYPES = {};
+
+  // Felder finden
+  TYPES.quiz = (ctx, st) => {
+    const b = ctx.board;
+    const all = shuffle([...Array(64).keys()]).slice(0, st.runden);
+    let k = 0, errors = 0, t0 = 0, tick = null;
+    b.set({ pieces: [], items: {}, marks: {}, coords: st.coords });
+    ctx.select(() => false);
+    ctx.counter(`0/${st.runden}`);
+    const ask = () => ctx.say(`Tippe auf ${sqName(all[k])}.`);
+    async function begin() {
+      if (st.zeit) {
+        await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>`, ['Los!']);
+        if (!ctx.alive()) return;
+        t0 = Date.now(); tick = setInterval(() => { if (!ctx.alive()) return clearInterval(tick); ctx.timer(((Date.now() - t0) / 1000).toFixed(0) + ' s'); }, 250);
+      }
+      ask();
+    }
+    b.on('tap', sq => {
+      if (k >= all.length) return;
+      if (sq === all[k]) {
+        b.flash(sq, 'good', 400); k++; ctx.counter(`${k}/${st.runden}`);
+        if (k === all.length) {
+          clearInterval(tick);
+          const secs = st.zeit ? (Date.now() - t0) / 1000 : 0;
+          let stars;
+          if (st.zeit) { const score = secs + 3 * errors; stars = score <= 30 ? 3 : score <= 50 ? 2 : 1; }
+          else [stars] = quizResult(errors, st.runden);
+          if (!st.zeit && !stars) { ctx.finish(0, quizResult(errors, st.runden)[1]); return; }
+          ctx.finish(stars, st.zeit ? `${Math.round(secs)} Sekunden, ${errors} ${errors === 1 ? 'Fehler' : 'Fehler'}.` : `${errors} ${errors === 1 ? 'Fehler' : 'Fehler'}.`);
+          return;
+        }
+        ask();
+      } else {
+        errors++;
+        b.flash(sq, 'bad', 900);
+        b.set({ labels: { [sq]: sqName(sq) } });
+        ctx.later(() => b.set({ labels: {} }), 900);
+        ctx.say(`Das ist ${sqName(sq)}. Gesucht ist ${sqName(all[k])}.`, 'bad');
+        if (st.coords) ctx.later(() => { if (k < all.length) b.flash(all[k], 'goal', 1200); }, 1000);
+      }
+    });
+    ctx.buttons({ restart: ctx.restartStation });
+    if (!st.zeit) ctx.say(st.intro + ' Los geht es!');
+    ctx.later(begin, st.zeit ? 0 : 1200);
+  };
+
+  // Lernen: Fische sammeln, mehrere Runden
+  TYPES.collect = (ctx, st) => {
+    let type = st.figur;
+    const rounds = st.runden.map(r => r.gen ? { gen: r.gen, help: r.help, figur: r.figur } : { ...fixedRound(r.figur || st.figur, r), help: r.help, figur: r.figur, schwarz: r.schwarz });
+    let k = 0, results = [], game = null;
+    function blackLetters(R, given) {
+      if (!st.schwarzeFiguren) return R;
+      R.miceP = {};
+      R.mice.forEach((q, j) => { const g = given && given[j]; R.miceP[q] = g || (((q >> 3) === 0 || (q >> 3) === 7) ? pick('nbr') : pick('pnbrq')); });
+      return R;
+    }
+    function round() {
+      const r = rounds[k];
+      type = r.figur || st.figur;
+      const R = blackLetters(r.gen ? genCollect(type, r.gen) : { ...r }, r.schwarz);
+      ctx.counter(`Runde ${k + 1}/${rounds.length}`);
+      const neuWache = R.guards && R.guards.length && !rounds.slice(0, k).some(x => (x.gen && x.gen.wachen) || (x.guards && x.guards.length));
+      ctx.say(neuWache ? 'Neu: schwarze Wachen! Bleib nie auf einem Feld stehen, das eine Wache angreift. Und durch eine Wache kommst du nicht durch.'
+        : k === 0 ? st.intro : r.help >= 2 ? 'Jetzt ohne Punkte. Wenn du dich vertippst, helfen sie dir.' : (st.auftrag || 'Sammle alle Fische.'));
+      game = playBoard(ctx, type, R, r.help, res => {
+        results.push(res.stars); k++;
+        if (k < rounds.length) round();
+        else { const avg = results.reduce((a, c) => a + c, 0) / results.length; ctx.finish(Math.max(1, Math.round(avg)), `${rounds.length} Runden geschafft.`); }
+      }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null });
+    }
+    ctx.buttons({ tip: () => game && game.tip(), restart: () => game && game.reset(), demo: st.demo ? () => game && demoPiece(ctx, type, () => game.resume()) : null });
+    if (st.demo) demoPiece(ctx, type, round); else round();
+  };
+
+  // Zeitrennen: so viele Bretter wie möglich in der Zeit
+  TYPES.race = async (ctx, st) => {
+    const type = st.figur;
+    ctx.board.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: S('d4') }], items: {}, marks: {} });
+    const k0 = await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>`, ['Los!']);
+    if (k0 < 0 || !ctx.alive()) return;
+    let count = 0, game = null, over = false;
+    const end = Date.now() + st.zeit * 1000;
+    ctx.counter('🐟 0');
+    const tick = setInterval(() => {
+      if (!ctx.alive()) return clearInterval(tick);
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      ctx.timer(left + ' s', left <= 10);
+      if (left === 0 && !over) {
+        over = true; clearInterval(tick); ctx.select(() => false);
+        const [a, b2, c] = st.sterne; const stars = count >= c ? 3 : count >= b2 ? 2 : count >= a ? 1 : 0;
+        ctx.finish(stars, `Du hast ${count} ${count === 1 ? 'Brett' : 'Bretter'} leer gesammelt.` + (stars ? '' : ` Für einen Stern brauchst du ${a}.`));
+      }
+    }, 200);
+    function next() {
+      if (over) return;
+      const R = genCollect(type, st.gen);
+      game = playBoard(ctx, type, R, 2, () => { if (!over) next(); }, { fast: true, text: 'Weiter, weiter!', onClear: () => { if (!over) { count++; ctx.counter('🐟 ' + count); } } });
+      ctx.say('Sammle alle Fische!');
+    }
+    ctx.buttons({ tip: () => game && game.tip() });
+    next();
+  };
+
+  // Rasenmäher: jeder Zug muss eine Maus fangen
+  TYPES.mower = (ctx, st) => {
+    const type = st.figur, b = ctx.board;
+    let k = 0, hearts = 5, lost = 0, failed = false, P = null, pos, mice, busy = false;
+    ctx.hearts(hearts);
+    function load() {
+      P = mowerGenerate(type, st.maeuse[k], rnd, k < 2 ? 3 : 2, k >= 2 ? 1 : 0) || mowerGenerate(type, st.maeuse[k], rnd, 6, 0) || mowerGenerate(type, 3, rnd, 50, 0);
+      ctx.counter(`${k + 1}/${st.maeuse.length}`);
+      reset();
+      ctx.say(k === 0 ? st.intro : 'Fang alle Mäuse, mit jedem Zug eine.');
+    }
+    let showDots = st.help === 1;
+    function draw() {
+      const items = {}; mice.forEach(s => items[s] = 'mouse');
+      const marks = {}; if (showDots) for (const t of mowerMoves(type, pos, mice)) marks[t] = 'cap';
+      b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items, marks });
+      b.select(pos);
+    }
+    function reset() { pos = P.start; mice = P.mice.slice(); busy = false; showDots = st.help === 1; draw(); }
+    ctx.select(sq => sq === pos, null, () => busy ? -1 : pos);
+    async function loseHeart(text) {
+      hearts--; lost++; ctx.hearts(hearts); busy = true;
+      ctx.say(text, 'bad');
+      if (hearts <= 0) {
+        failed = true;
+        if (!await ctx.wait(1200)) return;
+        ctx.say('Schau zu, so geht es:');
+        pos = P.start; mice = P.mice.slice(); draw();
+        for (const to of P.path) { b.arrow(pos, to, 'good', 700); if (!await ctx.wait(800)) return; pos = to; mice = mice.filter(x => x !== to); draw(); }
+        if (!await ctx.wait(900)) return;
+        hearts = 5; ctx.hearts(hearts); reset(); ctx.say('Jetzt du! Gleiche Aufgabe.');
+        return;
+      }
+      ctx.later(() => { reset(); ctx.say('Noch mal von vorn.'); }, 1300);
+    }
+    b.on('move', (from, to) => {
+      if (busy || from !== pos) return;
+      const legal = soloMoves(type, pos, new Set(), new Set(mice));
+      if (!legal.includes(to)) {
+        if (st.help >= 3) { b.arrow(from, to, 'bad', 2000); } else { showDots = true; ctx.shake(); }
+        ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); draw(); return;
+      }
+      if (!mice.includes(to)) { ctx.shake(); b.flash(to, 'bad'); ctx.say('Beim Rasenmäher musst du mit jedem Zug eine Maus fangen.', 'bad'); b.select(pos); return; }
+      pos = to; mice = mice.filter(x => x !== to); b.clearArrows(); draw();
+      if (!mice.length) {
+        k++;
+        if (k < st.maeuse.length) { ctx.say('Alle gefangen!', 'good'); busy = true; ctx.later(load, 900); }
+        else { const stars = failed ? 1 : lost === 0 ? 3 : lost <= 2 ? 2 : 1; ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Herz' : 'Herzen'} verloren.` : 'Kein Herz verloren!'); }
+        return;
+      }
+      if (!mowerMoves(type, pos, mice).length) loseHeart('Sackgasse! Von hier aus fängst du keine Maus mehr.');
+      else ctx.say(`Noch ${mice.length}.`);
+    });
+    ctx.buttons({
+      tip: () => { if (busy) return; const sol = mowerSolve(type, pos, mice, 1); if (sol.path) { b.arrow(pos, sol.path[0], 'good', 2500); ctx.say('Mit dieser Maus geht es weiter.'); } else ctx.say('Von hier geht es nicht mehr. Tipp auf „Neu“.', 'bad'); },
+      restart: () => { if (!busy) reset(); }
+    });
+    load();
+  };
+
+  // Zielfeld-Rennen
+  TYPES.target = (ctx, st) => {
+    const type = st.figur, b = ctx.board;
+    let pos = S(pick(['b1', 'g1', 'b8', 'g8'])), k = 0, moves = 0, extra = 0, goal, opt, showDots = st.help === 1, busy = false;
+    function draw() {
+      const marks = { [goal]: 'goal' }; if (showDots) for (const t of soloMoves(type, pos, new Set(), new Set())) if (t !== goal) marks[t] = 'dot';
+      b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items: { [goal]: 'target' }, marks });
+      b.select(pos);
+    }
+    function next() {
+      goal = nextTarget(type, pos, k < 2 ? 2 : 3, k < 2 ? 2 : 4, rnd); if (goal == null) goal = nextTarget(type, pos, 1, 6, rnd);
+      opt = shortestPath(type, pos, goal).length - 1; moves = 0; showDots = st.help === 1;
+      ctx.counter(`${k + 1}/${st.ziele}`);
+      ctx.say(`Spring nach ${sqName(goal)}. Es geht mit ${opt} Sprüngen.`);
+      busy = false; draw();
+    }
+    ctx.select(sq => sq === pos && !busy, null, () => (busy ? -1 : pos));
+    b.on('move', (from, to) => {
+      if (busy || from !== pos) return;
+      if (!soloMoves(type, pos, new Set(), new Set()).includes(to)) {
+        if (st.help >= 3) b.arrow(from, to, 'bad', 2000); else { showDots = true; ctx.shake(); }
+        ctx.say(`So springt ${DER[type]} nicht.`, 'bad'); draw(); return;
+      }
+      pos = to; moves++; b.clearArrows();
+      if (pos === goal) {
+        extra += moves - opt; k++; busy = true;
+        ctx.say(moves === opt ? 'Treffer, auf dem kürzesten Weg!' : 'Treffer!', 'good');
+        b.set({ items: {}, marks: {} }); b.select(pos);
+        if (k < st.ziele) ctx.later(next, 800);
+        else ctx.later(() => ctx.finish(extra === 0 ? 3 : extra <= 3 ? 2 : 1, extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} Sprünge mehr als nötig.`), 600);
+        return;
+      }
+      ctx.say(moves >= opt ? `Noch nicht. Ziel: ${sqName(goal)}.` : `Weiter! Ziel: ${sqName(goal)}.`);
+      draw();
+    });
+    ctx.buttons({
+      tip: () => { if (busy) return; const p = shortestPath(type, pos, goal); if (p && p.length > 1) { b.arrow(p[0], p[1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Sprung.'); } }
+    });
+    next();
+  };
+
+  // Dunkles Labyrinth
+  TYPES.maze = (ctx, st) => {
+    const type = st.figur, b = ctx.board;
+    let k = 0, hearts = 5, lost = 0, failed = false, peeks = 0, M, pos, dark = false, busy = true;
+    ctx.hearts(hearts);
+    function draw() {
+      const items = { [M.goal]: 'target' };
+      if (!dark) M.walls.forEach(s => items[s] = 'wall');
+      b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items, marks: { [M.goal]: 'goal' }, dark });
+      b.select(pos);
+    }
+    async function show(ms, text) {
+      busy = true; dark = false; draw(); ctx.say(text);
+      if (!await ctx.wait(ms)) return;
+      dark = true; draw(); busy = false; ctx.say('Jetzt im Dunkeln: Finde den Weg zum Ziel!');
+    }
+    function load() {
+      M = mazeGenerate(type, st.walls, st.min, st.max, rnd) || mazeGenerate(type, Math.max(4, st.walls - 4), 2, st.max + 2, rnd) || mazeGenerate(type, 6, 1, 8, rnd);
+      pos = M.start; ctx.counter(`${k + 1}/${st.anzahl}`);
+      show(st.zeigen, `Merk dir die Kisten! Bis zum Ziel sind es ${M.moves} Züge.`);
+    }
+    // erste Kiste auf dem Weg (bei Gleitfiguren) oder das Zielfeld selbst
+    function blocker(from, to) {
+      if (type === 'n' || type === 'k') return M.walls.includes(to) ? to : -1;
+      const df = Math.sign((to & 7) - (from & 7)), dr = Math.sign((to >> 3) - (from >> 3));
+      let f = (from & 7) + df, r = (from >> 3) + dr;
+      while (true) { const s = r * 8 + f; if (M.walls.includes(s)) return s; if (s === to) return -1; f += df; r += dr; }
+    }
+    ctx.select(sq => sq === pos && !busy, null, () => busy ? -1 : pos);
+    b.on('move', async (from, to) => {
+      if (busy || from !== pos) return;
+      if (!soloMoves(type, pos, new Set(), new Set()).includes(to)) { b.arrow(from, to, 'bad', 2000); ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); b.select(pos); return; }
+      const hit = blocker(from, to);
+      if (hit >= 0) {
+        hearts--; lost++; ctx.hearts(hearts);
+        b.set({ items: { [M.goal]: 'target', [hit]: 'wall' }, marks: { [M.goal]: 'goal', [hit]: 'bad' } });
+        ctx.say('Autsch, eine Kiste!', 'bad'); busy = true;
+        if (!await ctx.wait(1100)) return;
+        if (hearts <= 0) { failed = true; hearts = 5; ctx.hearts(hearts); show(4000, 'Schau dir die Kisten noch einmal an.'); return; }
+        busy = false; draw(); ctx.say('Weiter im Dunkeln.');
+        return;
+      }
+      pos = to; draw();
+      if (pos === M.goal) {
+        k++; busy = true; ctx.say('Ziel erreicht!', 'good');
+        if (k < st.anzahl) ctx.later(load, 900);
+        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Herz' : 'Herzen'} verloren.` : 'Kein Herz verloren!'), 500); }
+      }
+    });
+    ctx.buttons({ tip: () => { if (busy) return; peeks++; show(2000, 'Noch einmal kurz hinschauen …'); } });
+    load();
+  };
+
+  // Pferdeäpfel gegen den Computer
+  TYPES.apples = (ctx, st) => {
+    const b = ctx.board;
+    let s = applesStart('b1', 'g8'), busy = false, games = 0, losses = 0;
+    function draw() {
+      const items = {}; s.apples.forEach(q => items[q] = 'apple');
+      const marks = {}; if (s.turn === 'w') for (const t of applesMoves(s)) marks[t] = 'dot';
+      b.set({ pieces: [{ id: 1, p: 'N', sq: s.w }, { id: 2, p: 'n', sq: s.b }], items, marks });
+      b.select(s.turn === 'w' && !busy ? s.w : -1);
+    }
+    function over() {
+      const r = applesStatus(s);
+      if (!r.over) return false;
+      busy = true; games++;
+      if (r.result === 'w') { ctx.say('Gewonnen!', 'good'); ctx.later(() => ctx.finish(games === 1 ? 3 : 2, 'Der schwarze Springer kann nicht mehr springen.'), 700); }
+      else { losses++; ctx.say('Du kannst nicht mehr springen. Schwarz gewinnt.' + (losses >= 3 ? ' Der schwarze Springer spielt jetzt etwas leichter.' : ''), 'bad'); ctx.later(async () => { const k = await ctx.overlay('<h3>Noch mal?</h3><p>Tipp: Lass deinem Springer viel Platz und sperr den schwarzen ein.</p>', ['Noch mal', 'Übersicht']); if (k === 0) start(); else if (k === 1) showHome(); }, 900); }
+      return true;
+    }
+    function start() { ctx.bump(); s = applesStart('b1', 'g8'); busy = false; draw(); ctx.say('Du bist Weiß. Spring los!'); }
+    ctx.select(sq => sq === s.w && s.turn === 'w' && !busy, null, () => s.turn === 'w' && !busy ? s.w : -1);
+    b.on('move', (from, to) => {
+      if (busy || s.turn !== 'w') return;
+      if (!applesMoves(s).includes(to)) { ctx.shake(); ctx.say('Da kann der Springer nicht hin.', 'bad'); draw(); return; }
+      s = applesMove(s, to); busy = true; draw();
+      if (over()) return;
+      ctx.say('Schwarz überlegt …');
+      ctx.later(() => {
+        // nach drei Niederlagen spielt Schwarz immer öfter einen Zufallszug
+        const weak = losses >= 3 && rnd() < Math.min(0.9, 0.3 * (losses - 2));
+        s = applesMove(s, weak ? pick(applesMoves(s)) : applesBestMove(s, st.stufe, rnd)); busy = false; draw();
+        if (!over()) ctx.say('Du bist dran.');
+      }, 700);
+    });
+    ctx.buttons({ restart: start });
+    ctx.say(st.intro);
+    draw();
+  };
+
+  // Partie-Baustein für Bauernkloppen (und später Kapitel 2/3)
+  function playGame(ctx, fen, opts) {
+    const b = ctx.board;
+    let s, ids, busy = false, showDots = false, nextId = 1, ply = 0, extra = {};
+    function load() {
+      ctx.bump();
+      s = parseFEN(fen); Object.assign(s, opts.state || {});
+      ids = s.b.map(p => p ? nextId++ : null); busy = false; ply = 0; extra = {}; showDots = false;
+      ctx.select(sq => !busy && s.turn === 'w' && s.b[sq] && s.b[sq] === s.b[sq].toUpperCase(), (from, to) => legalMoves(s).some(m => m.from === from && m.to === to));
+      draw();
+    }
+    function draw(sel = -1) {
+      const pieces = []; s.b.forEach((p, q) => { if (p) pieces.push({ id: ids[q], p, sq: q }); });
+      const marks = { ...extra };
+      if (sel >= 0 && showDots) for (const m of legalMoves(s)) if (m.from === sel) marks[m.to] = m.cap ? 'cap' : 'dot';
+      b.set({ pieces, marks, items: {} });
+    }
+    function apply(m) {
+      const nid = ids.slice(); nid[m.to] = nid[m.from]; nid[m.from] = null;
+      if (m.ep) nid[m.to + (s.turn === 'w' ? -8 : 8)] = null;
+      ids = nid; s = makeMove(s, m);
+    }
+    function check() {
+      let r = gameStatus(s);
+      if (!r.over && opts.maxPly && ply >= opts.maxPly) r = { over: true, result: 'draw', reason: 'lang' };
+      if (!r.over) return false;
+      busy = true; ctx.select(() => false); opts.onEnd(r); return true;
+    }
+    b.on('select', sq => { draw(sq); b.select(sq); });
+    b.on('move', (from, to) => {
+      if (busy || s.turn !== 'w') return;
+      const ms = legalMoves(s).filter(m => m.from === from && m.to === to);
+      if (!ms.length) {
+        showDots = true;
+        const p = s.b[from];
+        if (p && p === p.toUpperCase()) { ctx.shake(); ctx.say(`So zieht ${DER[p.toLowerCase()]} nicht. Die Punkte helfen dir.`, 'bad'); draw(from); b.select(from); }
+        return;
+      }
+      apply(ms.find(m => !m.promo || m.promo === 'q')); ply++; extra = {}; b.clearArrows();
+      draw(); b.select(-1);
+      if (check()) return;
+      busy = true; ctx.say('Schwarz überlegt …');
+      ctx.later(() => {
+        const m = bestMove(s, opts.level || 1, rnd, opts.randomShare || 0);
+        apply(m); ply++; b.arrow(m.from, m.to, 'good', 900); draw(); busy = false;
+        if (!check()) ctx.say('Du bist dran.');
+      }, 650);
+    });
+    load();
+    return { restart: load, get s() { return s; }, get busy() { return busy; }, mark(m) { extra = m; draw(); } };
+  }
+
+  TYPES.pawngame = (ctx, st) => {
+    let games = 0, g;
+    const start = () => {
+      g = playGame(ctx, '8/pppppppp/8/8/8/8/PPPPPPPP/8 w - - 0 1', {
+        state: { variant: 'pawns', noEp: true, castle: '' }, level: 1, randomShare: st.stufe === 1 ? 0.35 : 0.1,
+        onEnd: async r => {
+          games++;
+          if (r.result === 'w') { ctx.say('Gewonnen!', 'good'); ctx.later(() => ctx.finish(games === 1 ? 3 : 2, 'Du hast die Bauernschlacht gewonnen!'), 700); return; }
+          ctx.say(r.result === 'draw' ? 'Unentschieden: Niemand kann mehr ziehen.' : 'Schwarz hat gewonnen.', 'bad');
+          if (!await ctx.wait(900)) return;
+          const k = await ctx.overlay('<h3>Noch mal?</h3><p>Tipp: Bauern, die sich gegenseitig schützen, sind schwer zu fangen.</p>', ['Noch mal', 'Übersicht']);
+          if (k === 0) { ctx.say('Neues Spiel. Du bist Weiß.'); g.restart(); } else if (k === 1) showHome();
+        }
+      });
+    };
+    ctx.buttons({ restart: () => { ctx.say('Neues Spiel. Du bist Weiß.'); g.restart(); } });
+    ctx.say(st.intro);
+    start();
+  };
+
+  // Wer fängt den Fisch? Mehrere eigene Figuren, nur eine erreicht den Fisch mit einem Zug
+  TYPES.whofish = (ctx, st) => {
+    const b = ctx.board, KINDS = ['r', 'b', 'q', 'n', 'k', 'p'];
+    let k = 0, errors = 0, T, busy = false, showDots = false;
+    function reach(pcs, i, walls = true) {
+      const others = new Set(pcs.filter((_, j) => j !== i).map(x => x.sq));
+      return soloMoves(pcs[i].t, pcs[i].sq, walls ? others : new Set(), new Set());
+    }
+    function gen(blocked) {
+      for (let t = 0; t < 5000; t++) {
+        const types = shuffle(KINDS).slice(0, 3), used = new Set(), pcs = [];
+        for (const ty of types) { let q; do q = Math.floor(rnd() * 64); while (used.has(q) || (ty === 'p' && ((q >> 3) < 1 || (q >> 3) > 5))); used.add(q); pcs.push({ t: ty, sq: q }); }
+        let fish; do fish = Math.floor(rnd() * 64); while (used.has(fish));
+        const can = pcs.map((_, i) => reach(pcs, i).includes(fish));
+        if (can.filter(Boolean).length !== 1) continue;
+        // ohne die eigenen Figuren als Hindernis käme eine zweite Figur hin: die eigene Figur versperrt den Weg
+        const blockedOne = pcs.some((_, i) => !can[i] && reach(pcs, i, false).includes(fish));
+        if (blocked !== blockedOne) continue;
+        return { pcs, fish, who: can.indexOf(true) };
+      }
+    }
+    function draw(sel = -1) {
+      const marks = {};
+      if (sel >= 0 && showDots) { const i = T.pcs.findIndex(x => x.sq === sel); if (i >= 0) for (const q of reach(T.pcs, i)) marks[q] = 'dot'; }
+      b.set({ pieces: T.pcs.map((x, i) => ({ id: k * 10 + i, p: x.t.toUpperCase(), sq: x.sq })), items: { [T.fish]: 'fish' }, marks });
+      b.select(sel);
+    }
+    function load() {
+      T = gen(k >= st.runden - 3); busy = false; showDots = false; ctx.counter(`${k + 1}/${st.runden}`);
+      draw(); ctx.say(k === 0 ? st.intro : k >= st.runden - 3 ? 'Achtung: Manchmal steht eine eigene Figur im Weg. Wer fängt den Fisch?' : 'Welche Figur fängt den Fisch mit einem Zug?');
+    }
+    ctx.select(q => !busy && T.pcs.some(x => x.sq === q), (from, to) => { const i = T.pcs.findIndex(x => x.sq === from); return i >= 0 && reach(T.pcs, i).includes(to); });
+    b.on('select', q => draw(q));
+    b.on('tap', () => {});
+    b.on('move', (from, to) => {
+      if (busy) return;
+      const i = T.pcs.findIndex(x => x.sq === from); if (i < 0) return;
+      const ty = T.pcs[i].t;
+      if (!reach(T.pcs, i).includes(to)) {
+        const blockedByOwn = reach(T.pcs, i, false).includes(to);
+        ctx.shake(); showDots = true; draw(from);
+        ctx.say(blockedByOwn ? `Da steht eine eigene Figur im Weg. ${cap(DER[ty])} kommt nicht durch.` : `So zieht ${DER[ty]} nicht.`, 'bad');
+        return;
+      }
+      busy = true;
+      T.pcs[i] = { ...T.pcs[i], sq: to }; draw();
+      if (to === T.fish) { ctx.say(`Richtig, ${DER[ty]} fängt den Fisch!`, 'good'); }
+      else { errors++; const w = T.pcs[T.who]; ctx.say(`Kein Fisch. Schau: ${DER[w.t]} hätte ihn fangen können.`, 'bad'); b.arrow(w.sq, T.fish, 'good', 2000); }
+      k++;
+      ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...quizResult(errors, st.runden)); }, to === T.fish ? 1000 : 2400);
+    });
+    ctx.buttons({});
+    load();
+  };
+
+  // Grundstellung aufbauen
+  TYPES.setup = (ctx, st) => {
+    const b = ctx.board;
+    const HOME = { R: ['a1', 'h1'], N: ['b1', 'g1'], B: ['c1', 'f1'], Q: ['d1'], K: ['e1'] };
+    const HINT = { R: 'Die Türme stehen in den Ecken.', N: 'Die Springer stehen neben den Türmen.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame steht auf ihrer eigenen Farbe: die weiße Dame auf dem hellen Feld.', K: 'Der König steht neben der Dame.' };
+    let placed, chosen = null, errors = 0, errType = {}, nid = 100;
+    const pawns = () => 'abcdefgh'.split('').map((f, j) => ({ id: j + 1, p: 'P', sq: S(f + '2') }));
+    function left(t) { return HOME[t].filter(q => !placed.some(p => p.sq === S(q))).length; }
+    function tray() {
+      const e = ctx.tray(Object.keys(HOME).map(t => `<button data-t="${t}" class="${chosen === t ? 'on' : ''} ${left(t) ? '' : 'used'}" style="background-image:url('${PIECE_IMG[t]}')" aria-label="${NAME[t.toLowerCase()]}">${left(t) > 1 ? '<b>×' + left(t) + '</b>' : ''}</button>`).join(''));
+      e.querySelectorAll('button').forEach(x => x.addEventListener('click', () => { if (!left(x.dataset.t)) return; chosen = x.dataset.t; tray(); marks(); ctx.say(`Wohin gehört ${DER[chosen.toLowerCase()]}?`); }));
+    }
+    function marks() {
+      const m = {};
+      if (chosen && (errType[chosen] || 0) >= 2) HOME[chosen].forEach(q => { if (!placed.some(p => p.sq === S(q))) m[S(q)] = 'hint'; });
+      b.set({ pieces: placed, marks: m });
+    }
+    function start() { ctx.bump(); placed = pawns(); chosen = null; errors = 0; errType = {}; b.set({ pieces: placed, items: {}, marks: {} }); tray(); ctx.say('Die Bauern stehen schon. ' + st.intro); }
+    ctx.select(() => false);
+    b.on('tap', sq => {
+      if (!chosen) { ctx.say('Tipp zuerst unten auf eine Figur.'); return; }
+      if (placed.some(p => p.sq === sq)) { ctx.say('Da steht schon eine Figur.', 'bad'); return; }
+      if (HOME[chosen].map(S).includes(sq)) {
+        placed = placed.concat({ id: nid++, p: chosen, sq }); b.flash(sq, 'good', 400);
+        if (!left(chosen)) chosen = null;
+        tray(); marks();
+        if (Object.keys(HOME).every(t => !left(t))) {
+          ctx.tray(null); ctx.say('Richtig! Und Schwarz stellt sich genau gegenüber auf.', 'good');
+          const black = placed.map(p => ({ id: p.id + 500, p: p.p.toLowerCase(), sq: (7 - (p.sq >> 3)) * 8 + (p.sq & 7) }));
+          ctx.later(() => b.set({ pieces: placed.concat(black) }), 700);
+          ctx.later(() => ctx.finish(errors <= 1 ? 3 : errors <= 4 ? 2 : 1, errors ? `${errors} ${errors === 1 ? 'Fehler' : 'Fehler'}.` : 'Ohne Fehler!'), 2200);
+        } else ctx.say(chosen ? `Gut! Noch ein${chosen === 'B' || chosen === 'N' || chosen === 'R' ? '' : 'e'} ${NAME[chosen.toLowerCase()]}.` : 'Gut! Welche Figur kommt als Nächstes?', 'good');
+      } else {
+        errors++; errType[chosen] = (errType[chosen] || 0) + 1; b.flash(sq, 'bad');
+        ctx.say(errType[chosen] >= 2 ? HINT[chosen] : 'Nicht ganz. Versuch es noch mal.', 'bad');
+        marks();
+      }
+    });
+    ctx.buttons({ restart: start, tip: () => { if (!chosen) { ctx.say('Tipp zuerst unten auf eine Figur.'); return; } errType[chosen] = Math.max(2, errType[chosen] || 0); ctx.say(HINT[chosen]); marks(); } });
+    start();
+  };
+
+  // „Kann ich das?“: jede Figur einmal, Fisch mit einem Zug fangen, 5 Herzen, keine Hilfe
+  TYPES.boss = (ctx, st) => {
+    const b = ctx.board;
+    const order = shuffle(['r', 'b', 'q', 'k', 'n', 'p']);
+    let k = 0, hearts = 5, failed = false, T, busy = false;
+    ctx.hearts(hearts);
+    function gen(type) {
+      if (type === 'p') {
+        const f = 1 + Math.floor(rnd() * 6), r = 1 + Math.floor(rnd() * 4), start = r * 8 + f;
+        const diag = start + 8 + (rnd() < .5 ? -1 : 1);
+        return { type, start, goal: diag, goalKind: 'mouse', walls: [], mice: [diag, start + 8], text: 'Fang eine Maus mit einem Zug.' };
+      }
+      for (let tries = 0; tries < 2000; tries++) {
+        const start = Math.floor(rnd() * 64);
+        const walls = new Set(); while (walls.size < 3) { const w = Math.floor(rnd() * 64); if (w !== start) walls.add(w); }
+        const ts = soloMoves(type, start, walls, new Set());
+        if (ts.length < 3) continue;
+        const far = ts.filter(t => Math.max(Math.abs((t & 7) - (start & 7)), Math.abs((t >> 3) - (start >> 3))) >= 2);
+        const goal = pick(type === 'k' || type === 'n' || !far.length ? ts : far);
+        return { type, start, goal, goalKind: 'fish', walls: [...walls], mice: [], text: `Fang den Fisch mit ${DER[type].replace('der ', 'dem ').replace('die ', 'der ')} in einem Zug.` };
+      }
+    }
+    function draw() {
+      const items = {}; T.walls.forEach(s => items[s] = 'wall'); T.mice.forEach(s => items[s] = 'mouse'); if (T.goalKind === 'fish') items[T.goal] = 'fish';
+      b.set({ pieces: [{ id: k + 1, p: T.type.toUpperCase(), sq: T.start }], items, marks: {} });
+      b.select(T.start);
+    }
+    function load() { T = gen(order[k]); ctx.counter(`${k + 1}/6`); busy = false; draw(); ctx.say(T.text); }
+    async function miss(text) {
+      hearts--; ctx.hearts(hearts); ctx.say(text, 'bad'); busy = true;
+      if (!await ctx.wait(1500)) return;
+      if (hearts <= 0) {
+        failed = true; ctx.say('Schau, so geht es:'); b.arrow(T.start, T.goal, 'good', 1800);
+        if (!await ctx.wait(2000)) return;
+        hearts = 5; ctx.hearts(hearts);
+      }
+      busy = false; draw(); ctx.say(T.text);
+    }
+    ctx.select(sq => !busy && sq === T.start, null, () => busy ? -1 : T.start);
+    b.on('move', (from, to) => {
+      if (busy || from !== T.start) return;
+      const legal = soloMoves(T.type, T.start, new Set(T.walls), new Set(T.mice));
+      if (!legal.includes(to)) { b.arrow(from, to, 'bad', 1500); miss(`So zieht ${DER[T.type]} nicht.`); return; }
+      b.set({ pieces: [{ id: k + 1, p: T.type.toUpperCase(), sq: to }] });
+      if (to !== T.goal) { miss(T.goalKind === 'fish' ? 'Der Zug geht, aber da ist kein Fisch.' : 'Das ist keine Maus.'); return; }
+      busy = true; k++; ctx.say('Richtig!', 'good');
+      if (k < order.length) ctx.later(load, 800);
+      else ctx.later(() => {
+        if (failed) ctx.finish(0, 'Du hast alle Herzen gebraucht. Übe noch ein bisschen und versuch es dann noch mal!');
+        else ctx.finish(hearts === 5 ? 3 : hearts >= 3 ? 2 : 1, hearts === 5 ? 'Ohne einen einzigen Fehler. Kapitel 1 geschafft!' : 'Kapitel 1 geschafft!');
+      }, 700);
+    });
+    ctx.buttons({});
+    load();
+    ctx.say(st.intro);
+    ctx.later(() => { if (!busy) ctx.say(T.text); }, 2500);
+  };
+
+  // Für Tests und spätere Kapitel
+  window.CatAttack = { quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
+  showHome();
+})();

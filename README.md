@@ -1,65 +1,87 @@
 # Cat-Attack 🐱♟
 
-Kostenloses Schach-Lernprogramm für die eigenen Schachklassen (5. und 6. Klasse).
-Die Kinder lernen die Grundlagen (Ziehen, Schlagen, Mini-Partien) spielerisch und selbstständig;
-im Unterricht bleibt Zeit für echtes Schach. Ziel ist die Brücke zur SchachUniversität.
+Kostenloses Schach-Lernprogramm für die eigenen Schachklassen (5. und 6. Klasse, Bayern).
+Die Kinder lernen spielerisch und im eigenen Tempo; der Lehrer liefert Struktur, Hinweise, Live-Schach und Turniere.
+Ziel am Ende: Taktikaufgaben mit 3 Halbzügen Tiefe lösen, die gängigen Mattbilder kennen, ganze Partien spielen.
 
-## Dokumente
+## Stand (1.12.2026)
 
-| Datei | Inhalt |
-| --- | --- |
-| [docs/KONZEPT-VOLLSTAENDIG.md](docs/KONZEPT-VOLLSTAENDIG.md) | Das vollständige Konzept (Lernpfad, Stationsarten, Katzenwelt, Bildschirme, Grafik, Lehrerbereich, Datenschutz, Zeitplan, offene Punkte) |
-| [docs/KONZEPT.md](docs/KONZEPT.md) | Kurzfassung der Kernentscheidungen |
-| [docs/CHESSMATEC-ANALYSE.md](docs/CHESSMATEC-ANALYSE.md) | Strukturanalyse des Vorbilds ChessMatec/ChessWorld |
-| [docs/SCENARIO-STILTEST.md](docs/SCENARIO-STILTEST.md) | Stilentscheidung, Prompts, Scenario-Preise und Werkzeuge |
+- ✅ Schach-Logik, Computergegner und Generatoren (`js/chess.js`), Prüfrunde 2 umgesetzt, alle Tests grün
+- ✅ **Rohbau Kapitel 1–5** spielbar (Brett und Figuren, Schlagen und Beschützen, Mini-Partien, Schach, Matt in 1)
+- ✅ Geschichte mit Szenen für Kapitel 1–5 (`js/story.js`), Grafikliste fertig
+- ✅ Prüfung Kapitel 1–4 durch ChatGPT, Befunde umgesetzt
+- ✅ Stil gefunden („einfacher, kräftiger Comic“), Scenario-Produktionstest am 30.11.2026
+- ⏳ Prüfung Kapitel 5 und Geschichte, Test auf Schul-PCs und Tablets
+- ⏳ Grafikproduktion mit Scenario (Dezember 2026 – Januar 2027)
+- ⏳ Kapitel 6–10, Testversion bis April 2027, Test mit Schülern Mai – Juni 2027, Start September 2027
 
-Die Arbeitsfassung des Konzepts liegt auf claude.ai: https://claude.ai/artifact/CFAV56q35h5CXcuc5J8Bdu.
-Die Datei hier ist ein Export vom 20.11.2026 und wird bei größeren Änderungen aktualisiert.
+## Rohbau starten
 
-## Für die Durchsicht
+`index.html` im Browser öffnen, am einfachsten über einen kleinen Webserver:
 
-Am meisten hilft ein kritischer Blick auf:
-- **Lernpfad und Selbstlernen (Kapitel 1–3):** Können 10-Jährige sich Ziehen und Schlagen damit wirklich ohne Lehrkraft beibringen?
-- **Offene Punkte** am Ende des Konzepts
-- **Zeitplan:** Ist Testversion Mai 2027 / Start September 2027 realistisch?
-- **`src/chess.js`:** Korrektheit der Regeln und Generatoren, Architektur für die spätere Web-App
+```
+python3 -m http.server
+```
 
-## Stand
-
-- ✅ Schach-Logik und alle Aufgaben-Generatoren (`src/chess.js`), getestet
-- ⏳ Prototyp Kapitel 1: Turm (Dezember 2026)
-- ✅ Stil gefunden: „einfacher, kräftiger Comic“ (Scenario-Test vom 21.11.2026)
-- ⏳ Stil-Modell trainieren und Grafik erzeugen (Dezember 2026 – Januar 2027)
-- ⏳ Testversion (Januar – April 2027), Test mit Schülern (Mai – Juni 2027), Start September 2027
+und dann http://localhost:8000 aufrufen. In der Testphase sind alle Stationen offen.
+Mit `?kind` hinter der Adresse (`index.html?kind`) wird freigespielt wie später bei den Kindern.
+Der Fortschritt liegt nur im Browser (localStorage).
 
 ## Ordner
 
-| Ordner | Inhalt |
+| Ordner / Datei | Inhalt |
 | --- | --- |
-| `src/` | Programmcode. `chess.js` = Schachregeln, Computergegner, Generatoren |
+| `index.html`, `style.css` | Rohbau (Startseite und Aussehen) |
+| `js/chess.js` | Schachregeln, Computergegner, Mini-Spiele, Aufgaben-Generatoren (läuft im Browser und in Node) |
+| `js/app.js`, `js/board.js` | Startseite, Stationsrahmen, Hilfesystem, Fortschritt; Brett mit Maus- und Fingerbedienung |
+| `js/content-k1.js` … `content-k5.js` | Inhalt der Kapitel: Stationen, Texte, Schwierigkeit |
+| `js/k2.js` … `k5.js` | Stationsarten der Kapitel 2–5 |
+| `js/k2-pools.js`, `js/k5-daten.js` | erzeugte, geprüfte Aufgaben (nicht von Hand ändern) |
+| `js/story.js` | Geschichte: Szenen mit Sprecher, Text und Bildname |
+| `js/pieces.js` | Figurenbilder (Platzhalter, siehe unten) |
+| `bilder/` | Bilder der Geschichte, Dateinamen laut Grafikliste |
+| `tools/` | Werkzeuge: Schachpfad-Import, Aufgabenprüfung, Auswahl der Kernaufgaben, Generatoren |
+| `daten/kern.json` | ausgewählte Kernaufgaben aus dem Schachpfad (Stationen 01–24) |
 | `tests/` | automatische Tests |
-| `docs/` | Konzept und Notizen |
-| `index.html` | Startseite (wird später zum Prototyp) |
-
-## Was `src/chess.js` kann
-
-- **Schachregeln:** alle Züge inkl. Rochade, en passant, Umwandlung; Schach, Matt, Patt, Remis
-- **Computergegner:** 3 Stärken (`bestMove(stellung, 1|2|3)`)
-- **Partien ohne König:** Bauernkampf und Armee gegen Armee
-- **Sammelspiele:** Fische, Mäuse, Hunde (`soloMoves`, `soloOptimal`)
-- **Generatoren:** Rasenmäher, Zielfeld-Rennen, dunkles Labyrinth, Ziel angreifen, Schach geben, Matt in 1, aus dem Schach heraus
-- **Pferdeäpfel:** Springer-Spiel mit Computergegner
-
-Die Datei läuft ohne Abhängigkeiten im Browser (`<script src="src/chess.js">`) und in Node.
+| `docs/` | Konzept, Grafikliste, Scenario-Notizen, Prüfberichte |
 
 ## Tests
 
 Node.js 18 oder neuer:
 
 ```
-npm test
+npm test                 # Regeln, Sonderfälle, Mini-Spiele und Generatoren
+npm run test:computer    # Stärke und Rechenzeit des Computergegners (dauert länger)
 ```
 
-## Datenschutz
+## Werkzeuge (`tools/`)
 
-Keine Namen auf dem Server, Anmeldung nur mit Klassencode (z. B. `5B-08`). Details im Konzept.
+| Datei | Aufruf |
+| --- | --- |
+| `import-pfad.js` | `node tools/import-pfad.js <pgn-dateien> > aufgaben.json` – liest den Lichess-Schachpfad ein und prüft jede Lösung |
+| `pruefe-aufgaben.js` | `node tools/pruefe-aufgaben.js aufgaben.json > pruef.txt` – sucht, was ein Kind allein stören würde |
+| `sfcheck.js` | `node tools/sfcheck.js aufgaben.json > sf.json` – prüft Aufgaben ohne Matt mit Stockfish 10 (`npm install stockfish@10`) |
+| `auswahl.js` | im Ordner mit `aufgaben.json`, `sf.json`, `pruef.txt`: `node ../tools/auswahl.js` → `kern.json` |
+| `baue-uebersicht.js` | im Ordner `daten/`: `node ../tools/baue-uebersicht.js` → `uebersicht.html` zum Durchsehen |
+| `gen-k2.js` | `node tools/gen-k2.js > js/k2-pools.js` (dauert einige Minuten) |
+| `gen-k5.js` | `node tools/gen-k5.js daten/kern.json aufgaben.json > js/k5-daten.js` |
+
+`aufgaben.json` (alle 2.931 Aufgaben des Schachpfads) liegt nicht im Repository; sie entsteht mit `import-pfad.js` aus den PGN-Dateien.
+
+## Dokumente
+
+| Datei | Inhalt |
+| --- | --- |
+| [docs/KONZEPT.md](docs/KONZEPT.md) | Kernentscheidungen (Stand 24.11.2026) |
+| [docs/KONZEPT-VOLLSTAENDIG.md](docs/KONZEPT-VOLLSTAENDIG.md) | Export des vollständigen Konzepts vom 20.11.2026; Arbeitsfassung: https://claude.ai/artifact/CFAV56q35h5CXcuc5J8Bdu |
+| [docs/GRAFIKLISTE-GESCHICHTE.md](docs/GRAFIKLISTE-GESCHICHTE.md) | alle Bilder der Geschichte mit Dateiname und Motiv |
+| [docs/SCENARIO-STILTEST.md](docs/SCENARIO-STILTEST.md) | Stilentscheidung, Prompts |
+| [docs/SCENARIO-PRODUKTIONSTEST.md](docs/SCENARIO-PRODUKTIONSTEST.md) | Produktionstest vom 30.11.2026, Tarife, Empfehlung |
+| [docs/CHESSMATEC-ANALYSE.md](docs/CHESSMATEC-ANALYSE.md) | Strukturanalyse des Vorbilds ChessMatec/ChessWorld |
+| [docs/pruefungen/](docs/pruefungen/) | Prüfauftrag Runde 2, Umsetzung der Code-Befunde, Prüfung des Rohbaus durch ChatGPT |
+
+## Rechte und Datenschutz
+
+- **Repository privat halten.** `daten/kern.json` und `js/k5-daten.js` enthalten Aufgaben aus Büchern (Iwaschtschenko, Kostrow, Chanukow). Das Urheberrecht klärt die Schule; jede Aufgabe trägt ein Quellenfeld.
+- Figuren in `js/pieces.js`: cburnett-Satz von Colin M. L. Burnett (über Lichess), GPLv2+ / CC BY-SA 3.0. Platzhalter bis zum eigenen Stil.
+- Keine Namen auf dem Server, Anmeldung nur mit Klassencode. Keine Schülerdaten in dieses Repository.

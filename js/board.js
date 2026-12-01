@@ -1,0 +1,177 @@
+// ===== Brett-Baustein für Cat-Attack =====
+// Zeigt ein 8×8-Brett mit Figuren, Gegenständen (Fische, Mäuse, Kisten, Wasser …), Markierungen und Pfeilen.
+// Bedienung: Figur antippen und Zielfeld antippen ODER Figur ziehen (Maus und Finger).
+// Das Brett kennt keine Regeln. Es meldet Ereignisse; die Station entscheidet, was erlaubt ist.
+(function () {
+  const FILES = 'abcdefgh';
+  const name = i => FILES[i & 7] + ((i >> 3) + 1);
+  // Figuren als Schriftzeichen; ︎ verhindert die bunte Emoji-Darstellung auf Handys
+  const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  // Gegenstände: Platzhalter, später Bilder aus Scenario (feste Namen, siehe Grafikliste)
+  const ITEM = {
+    fish: { cls: 'it-fish', label: 'Fisch' },
+    wool: { cls: 'it-wool', label: 'Wollknäuel' },
+    mouse: { cls: 'it-mouse', label: 'Maus' },
+    wall: { cls: 'it-wall', label: 'Kiste' },
+    puddle: { cls: 'it-puddle', label: 'Pfütze' },
+    apple: { cls: 'it-apple', label: 'Pferdeapfel' },
+    target: { cls: 'it-target', label: 'Ziel' }
+  };
+  const SVG = {
+    fish: '<svg viewBox="0 0 40 40"><path d="M6 20c6-9 18-11 25-2l5-5v14l-5-5c-7 9-19 7-25-2z" fill="var(--fish)" stroke="var(--item-line)" stroke-width="1.5"/><circle cx="13" cy="18" r="2" fill="var(--item-line)"/></svg>',
+    wool: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="var(--wool)" stroke="var(--item-line)" stroke-width="1.5"/><path d="M10 16q10 4 20-3M9 23q12 3 22-5M13 29q8-4 16-14" fill="none" stroke="var(--item-line)" stroke-width="1.2"/></svg>',
+    mouse: '<svg viewBox="0 0 40 40"><ellipse cx="21" cy="24" rx="11" ry="8" fill="var(--mouse)" stroke="var(--item-line)" stroke-width="1.5"/><circle cx="13" cy="15" r="5" fill="var(--mouse)" stroke="var(--item-line)" stroke-width="1.5"/><circle cx="12" cy="22" r="1.6" fill="var(--item-line)"/><path d="M32 25q6 0 5 7" fill="none" stroke="var(--item-line)" stroke-width="1.5"/></svg>',
+    wall: '<svg viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="3" fill="var(--wall)" stroke="var(--item-line)" stroke-width="1.5"/><path d="M5 5L35 35M35 5L5 35" stroke="var(--item-line)" stroke-width="1.5"/></svg>',
+    puddle: '<svg viewBox="0 0 40 40"><path d="M7 22c0-7 7-9 13-8s14-1 14 7-8 10-14 9-13 0-13-8z" fill="var(--puddle)" stroke="var(--item-line)" stroke-width="1.2"/><path d="M14 20q4-3 9 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></svg>',
+    apple: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="10" fill="var(--apple)" stroke="var(--item-line)" stroke-width="1.5"/><path d="M20 12q2-5 6-6" fill="none" stroke="var(--item-line)" stroke-width="1.5"/></svg>',
+    target: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="var(--target)" stroke-width="4"/><circle cx="20" cy="20" r="7" fill="none" stroke="var(--target)" stroke-width="4"/><circle cx="20" cy="20" r="2" fill="var(--target)"/></svg>'
+  };
+
+  function Board(el, opts = {}) {
+    const listeners = {};
+    const emit = (ev, ...a) => (listeners[ev] || []).forEach(f => f(...a));
+    let state = { pieces: [], items: {}, water: new Set(), marks: {}, coords: true, flipped: false, labels: {}, lens: null };
+    let selected = -1;
+    el.classList.add('board');
+    el.innerHTML = '<div class="sq-layer"></div><div class="item-layer"></div><svg class="arrow-layer" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="piece-layer"></div>';
+    const sqLayer = el.querySelector('.sq-layer'), itemLayer = el.querySelector('.item-layer'),
+      pieceLayer = el.querySelector('.piece-layer'), arrowLayer = el.querySelector('.arrow-layer');
+    const sqEls = [];
+    for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+      const d = document.createElement('div');
+      sqLayer.appendChild(d); sqEls.push(d);
+    }
+    // Feld <-> Bildschirm (mit Drehung)
+    const cell = sq => { const f = sq & 7, r = sq >> 3; return state.flipped ? { col: 7 - f, row: r } : { col: f, row: 7 - r }; };
+    const sqAt = (col, row) => state.flipped ? (row * 8 + (7 - col)) : ((7 - row) * 8 + col);
+    const pos = sq => { const c = cell(sq); return `left:${c.col * 12.5}%;top:${c.row * 12.5}%`; };
+
+    function drawSquares() {
+      for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+        const sq = sqAt(col, row), d = sqEls[row * 8 + col];
+        const light = ((sq & 7) + (sq >> 3)) % 2 === 1;
+        const m = state.marks[sq] || '';
+        const L = state.lens, lm = L && L.marks[sq];
+        d.className = 'sq ' + (light ? 'light' : 'dark') + (state.water.has(sq) ? ' water' : '') + (sq === selected ? ' sel' : '') + (m ? ' ' + m.split(' ').map(x => 'm-' + x).join(' ') : '') +
+          (L && !L.sqs.has(sq) ? ' fog' : '') + (lm ? ' l-' + lm : '');
+        d.dataset.sq = name(sq);
+        let inner = '';
+        if (state.coords && !state.water.has(sq)) {
+          if (row === 7) inner += `<span class="co co-f">${FILES[sq & 7]}</span>`;
+          if (col === 0) inner += `<span class="co co-r">${(sq >> 3) + 1}</span>`;
+        }
+        if (state.labels[sq]) inner += `<span class="sq-label">${state.labels[sq]}</span>`;
+        d.innerHTML = inner;
+      }
+    }
+    function drawItems() {
+      itemLayer.innerHTML = Object.entries(state.items).map(([sq, kind]) =>
+        `<span class="item ${ITEM[kind].cls}" style="${pos(+sq)}" data-sq="${name(+sq)}" data-kind="${kind}" title="${ITEM[kind].label}">${SVG[kind]}</span>`).join('');
+    }
+    function drawPieces() {
+      const keep = new Set();
+      for (const pc of state.pieces) {
+        keep.add(String(pc.id));
+        let d = pieceLayer.querySelector(`[data-id="${pc.id}"]`);
+        if (!d) { d = document.createElement('div'); d.dataset.id = pc.id; pieceLayer.appendChild(d); }
+        const white = pc.p === pc.p.toUpperCase();
+        d.className = 'piece ' + (white ? 'pw' : 'pb') + (pc.sq === selected ? ' sel' : '');
+        const img = window.PIECE_IMG && PIECE_IMG[pc.p];
+        if (img) d.style.backgroundImage = `url("${img}")`; else d.textContent = GLYPH[pc.p.toLowerCase()];
+        d.setAttribute('aria-label', (white ? 'weiß ' : 'schwarz ') + ({ k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' })[pc.p.toLowerCase()] + ' auf ' + name(pc.sq));
+        d.dataset.sq = name(pc.sq); d.dataset.p = pc.p;
+        const c = cell(pc.sq); d.style.left = c.col * 12.5 + '%'; d.style.top = c.row * 12.5 + '%';
+      }
+      for (const d of [...pieceLayer.children]) if (!keep.has(d.dataset.id)) d.remove();
+    }
+    function render() { el.classList.toggle('dark', !!state.dark); drawSquares(); drawItems(); drawPieces(); }
+
+    // Pfeile (grün = Vorschlag, rot = Fehler/Bedrohung); verschwinden nach ms
+    function arrow(from, to, kind = 'good', ms = 0) {
+      const a = cell(from), b = cell(to);
+      const x1 = a.col + .5, y1 = a.row + .5, x2 = b.col + .5, y2 = b.row + .5;
+      const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      const ex = x2 - ux * .28, ey = y2 - uy * .28;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'arrow a-' + kind);
+      g.innerHTML = `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke-width=".16" stroke-linecap="round"/>` +
+        `<polygon points="${x2},${y2} ${ex - uy * .22},${ey + ux * .22} ${ex + uy * .22},${ey - ux * .22}"/>`;
+      arrowLayer.appendChild(g);
+      if (ms) setTimeout(() => g.remove(), ms);
+      return g;
+    }
+    function clearArrows() { arrowLayer.innerHTML = ''; }
+
+    // ----- Bedienung: Tippen oder Ziehen -----
+    let drag = null, active = null; // active: der Finger (Pointer), der gerade bedient; weitere Finger werden ignoriert
+    const sqFromEvent = e => {
+      const r = el.getBoundingClientRect();
+      const col = Math.floor((e.clientX - r.left) / r.width * 8), row = Math.floor((e.clientY - r.top) / r.height * 8);
+      return col < 0 || col > 7 || row < 0 || row > 7 ? -1 : sqAt(col, row);
+    };
+    const pieceAt = sq => state.pieces.find(p => p.sq === sq);
+    el.addEventListener('pointerdown', e => {
+      if (active !== null && active !== e.pointerId) return;
+      active = e.pointerId;
+      const sq = sqFromEvent(e); if (sq < 0) return;
+      const pc = pieceAt(sq);
+      if (pc && (opts.canSelect ? opts.canSelect(sq, pc) : true)) {
+        drag = { from: sq, x: e.clientX, y: e.clientY, moved: false, el: pieceLayer.querySelector(`[data-id="${pc.id}"]`) };
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* manche Geräte erlauben das nicht */ }
+      }
+    });
+    el.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== active) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 8) {
+        drag.moved = true; drag.el.classList.add('dragging');
+        if (selected !== drag.from) { selected = drag.from; emit('select', selected); render(); drag.el = pieceLayer.querySelector(`[data-id="${pieceAt(drag.from).id}"]`); drag.el.classList.add('dragging'); }
+      }
+      if (drag.moved) drag.el.style.transform = `translate(${dx}px,${dy}px)`;
+    });
+    const endDrag = e => {
+      if (e.pointerId !== active) return;
+      active = null;
+      const sq = sqFromEvent(e);
+      if (drag && drag.moved) {
+        drag.el.classList.remove('dragging'); drag.el.style.transform = '';
+        const from = drag.from; drag = null;
+        if (sq >= 0 && sq !== from) { selected = -1; emit('move', from, sq); } else render();
+        return;
+      }
+      const wasDrag = drag; drag = null;
+      if (sq < 0) return;
+      if (selected >= 0 && sq !== selected) {
+        const pc = pieceAt(sq);
+        // anderes eigenes Stück angetippt: Auswahl wechseln
+        if (pc && opts.canSelect && opts.canSelect(sq, pc) && !(opts.isTarget && opts.isTarget(selected, sq))) { selected = sq; emit('select', sq); render(); return; }
+        const from = selected; selected = -1; emit('move', from, sq); return;
+      }
+      if (wasDrag && selected !== wasDrag.from) { selected = wasDrag.from; emit('select', selected); render(); return; }
+      if (selected === sq) { selected = -1; emit('select', -1); render(); return; }
+      const af = opts.autoFrom ? opts.autoFrom() : -1;
+      if (af != null && af >= 0 && af !== sq) { emit('move', af, sq); return; } // nur eine Figur: Tippen aufs Ziel reicht
+      emit('tap', sq);
+    };
+    el.addEventListener('pointerup', endDrag);
+    const cancel = e => { if (e.pointerId !== active) return; active = null; if (drag) { drag.el.classList.remove('dragging'); drag.el.style.transform = ''; drag = null; render(); } };
+    el.addEventListener('pointercancel', cancel);
+    el.addEventListener('lostpointercapture', e => { if (drag && e.pointerId === active) cancel(e); });
+
+    return {
+      set(patch) {
+        state = { ...state, ...patch };
+        if (patch.water && !(patch.water instanceof Set)) state.water = new Set(patch.water);
+        render();
+      },
+      get state() { return state; },
+      get selected() { return selected; },
+      select(sq) { selected = sq; render(); },
+      arrow, clearArrows,
+      flash(sq, kind = 'bad', ms = 700) { state.marks = { ...state.marks, [sq]: ((state.marks[sq] || '') + ' ' + kind).trim() }; render(); setTimeout(() => { const m = { ...state.marks }; m[sq] = (m[sq] || '').split(' ').filter(x => x !== kind).join(' '); if (!m[sq]) delete m[sq]; state.marks = m; render(); }, ms); },
+      on(ev, fn) { listeners[ev] = [fn]; return this; }, // genau ein Empfänger pro Ereignis (neue Runde ersetzt die alte)
+      name
+    };
+  }
+  window.Board = Board;
+})();

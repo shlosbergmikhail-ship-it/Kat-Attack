@@ -1,0 +1,58 @@
+// ===== Kapitel 4: Schach (Rohbau) =====
+// Ziel angreifen → König nie auf angegriffene Felder → Schach erkennen → jedes Schach → sicheres Schach → drei Abwehrwege einzeln, dann gemischt → Blitz.
+// Rochade und en passant als Bonus am Ende (Pflicht dann in Kapitel 6 „Die erste richtige Partie“).
+// Entscheidungen: Unsicheres Schach kostet kein Herz (nur Hinweis). En passant gibt es erst ab hier.
+window.KAPITEL4 = {
+  id: 'k4', titel: 'Kapitel 4', name: 'Der Königshof', untertitel: 'Schach',
+  stationen: [
+    { id: 'k4-ziel', titel: 'Ziel angreifen', gruppe: 'Angreifen', typ: 'attack', figuren: ['r', 'b', 'q', 'n', 'r', 'q'], help: 2,
+      intro: 'Zieh nicht auf die Zielscheibe! Stell deine Figur so hin, dass sie die Zielscheibe angreift.' },
+    { id: 'k4-koenig', titel: 'Der König in Sicherheit', gruppe: 'Der König', typ: 'kingwalk', runden: 5,
+      intro: 'Der König darf nie auf ein Feld, das angegriffen wird. Bring ihn zum Fisch. Rote Punkte zeigen die gefährlichen Felder.' },
+    { id: 'k4-erkennen', titel: 'Schach oder nicht?', gruppe: 'Schach', typ: 'checkquiz', runden: 8,
+      intro: 'Wird der König angegriffen, steht er im Schach. Steht der schwarze König im Schach?' },
+    { id: 'k4-geben0', titel: 'Gib Schach!', gruppe: 'Schach', typ: 'givecheck', jedesSchach: true, aufgaben: ['R', 'B', 'Q', 'N', 'R'],
+      intro: 'Greif den schwarzen König an! Jedes Schach zählt.' },
+    { id: 'k4-geben1', titel: 'Sicheres Schach', gruppe: 'Schach', typ: 'givecheck', aufgaben: ['R', 'B', 'Q', 'N', 'R', 'Q'],
+      intro: 'Jetzt ein sicheres Schach: so, dass Schwarz deine Figur nicht schlagen kann.' },
+    { id: 'k4-geben2', titel: 'Schach mit zwei Figuren', gruppe: 'Schach', typ: 'givecheck', aufgaben: ['RB', 'QN', 'RN', 'BN', 'RB', 'QN'],
+      intro: 'Jetzt hast du zwei Figuren. Welche kann sicher Schach geben?' },
+    { id: 'k4-blitz1', bonus: true, titel: 'Blitz: Schach geben', gruppe: 'Schach', typ: 'givecheck', blitz: 60, sterne: [4, 7, 10], aufgaben: ['R', 'B', 'Q', 'N', 'RB', 'QN', 'RN'],
+      intro: 'Wie oft schaffst du ein sicheres Schach in 60 Sekunden?' },
+    { id: 'k4-flieht', titel: 'Der König flieht', gruppe: 'Aus dem Schach', typ: 'escape', weg: 'weg', aufgaben: [['R', 'R'], ['B', 'QB'], ['RN', 'R'], ['Q', 'RB']],
+      intro: 'Dein König steht im Schach! Erster Rettungsweg: Zieh ihn auf ein sicheres Feld.' },
+    { id: 'k4-schlagen', titel: 'Angreifer schlagen', gruppe: 'Aus dem Schach', typ: 'escape', weg: 'schlagen', aufgaben: [['R', 'R'], ['RN', 'R'], ['RB', 'RN'], ['Q', 'RB']],
+      intro: 'Zweiter Rettungsweg: Schlag die Figur, die Schach gibt.' },
+    { id: 'k4-dazwischen', titel: 'Dazwischenstellen', gruppe: 'Aus dem Schach', typ: 'escape', weg: 'dazwischen', aufgaben: [['R', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
+      intro: 'Dritter Rettungsweg: Stell eine eigene Figur zwischen den Angreifer und deinen König.' },
+    { id: 'k4-raus1', titel: 'Alle drei Wege gemischt', gruppe: 'Aus dem Schach', typ: 'escape', aufgaben: [['R', 'R'], ['RN', 'R'], ['B', 'QB'], ['R', 'RN'], ['RB', 'RN'], ['Q', 'RB']],
+      intro: 'Jetzt gemischt: wegziehen, Angreifer schlagen oder dazwischenstellen. Welcher Weg geht hier?' },
+    { id: 'k4-raus2', titel: 'Finde alle Wege', gruppe: 'Aus dem Schach', typ: 'escape', alle: true, aufgaben: [['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
+      intro: 'Finde ALLE Züge, die deinen König retten.' },
+    { id: 'k4-blitz2', bonus: true, titel: 'Blitz: Raus aus dem Schach', gruppe: 'Aus dem Schach', typ: 'escape', blitz: 60, sterne: [5, 8, 12], aufgaben: [['R', 'R'], ['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
+      intro: 'Wie oft rettest du deinen König in 60 Sekunden?' },
+    { id: 'k4-rochade', bonus: true, titel: 'Die Rochade', gruppe: 'Sonderregeln', typ: 'special',
+      intro: 'Bei der Rochade ziehen König und Turm zusammen: Der König geht zwei Felder zum Turm, der Turm springt über ihn drüber. Das geht nur, wenn König und Turm noch nie gezogen haben.',
+      runden: [
+        { fen: 'r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 1', ziel: 'e1g1', text: 'Mach die kurze Rochade: Tipp auf den König und dann zwei Felder nach rechts.' },
+        { fen: 'r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 1', ziel: 'e1c1', text: 'Jetzt die lange Rochade: König zwei Felder nach links.' },
+        { fen: 'r3k2r/ppp2ppp/2n2n2/8/1b6/2N2N2/PPP2PPP/R3K2R w KQkq - 0 1', frage: true, antwort: true, text: 'Darf Weiß jetzt kurz rochieren?', erklaerung: 'Ja: Zwischen König und Turm ist frei, und kein Feld auf dem Weg wird angegriffen.' },
+        { fen: 'r3k2r/ppp2ppp/2n2n2/8/1b6/8/PPP2PPP/R3K2R w KQkq - 0 1', frage: true, antwort: false, text: 'Der Läufer auf b4 gibt Schach. Darf Weiß kurz rochieren?', erklaerung: 'Nein: Wer im Schach steht, darf nicht rochieren.' },
+        { fen: 'r3k2r/ppp2ppp/2n5/2b5/8/8/PPPP2PP/R3K2R w KQkq - 0 1', frage: true, antwort: false, text: 'Darf Weiß kurz rochieren?', erklaerung: 'Nein: Der Läufer auf c5 greift g1 an. Der König darf nicht über oder auf ein angegriffenes Feld ziehen.' },
+        { fen: 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K1NR w KQkq - 0 1', frage: true, antwort: false, text: 'Darf Weiß kurz rochieren?', erklaerung: 'Nein: Der Springer auf g1 steht im Weg.' },
+        { fen: 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w kq - 0 1', frage: true, antwort: false, text: 'Der weiße König war vorhin schon einmal auf f1 und ist zurückgegangen. Darf Weiß jetzt kurz rochieren?', erklaerung: 'Nein: Hat der König schon einmal gezogen, ist die Rochade für die ganze Partie vorbei, auch wenn er zurückkommt.' },
+        { fen: 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w Qkq - 0 1', frage: true, antwort: false, text: 'Der Turm auf h1 war schon einmal auf h2 und ist zurückgegangen. Darf Weiß kurz rochieren?', erklaerung: 'Nein: Mit diesem Turm geht die Rochade nicht mehr. Mit dem anderen Turm (lang) ginge es noch.' }
+      ] },
+    { id: 'k4-ep', bonus: true, titel: 'En passant', gruppe: 'Sonderregeln', typ: 'special',
+      intro: 'Zieht ein Bauer zwei Felder und landet direkt neben deinem Bauern, darfst du ihn sofort schräg schlagen, als wäre er nur ein Feld gegangen. Das heißt „en passant“ (im Vorbeigehen).',
+      runden: [
+        { fen: '4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1', vorzug: 'd7d5', ziel: 'e5d6', text: 'Schwarz zieht d7–d5. Schlag den Bauern en passant!' },
+        { fen: '4k3/5p2/8/4P3/8/8/8/4K3 b - - 0 1', vorzug: 'f7f5', ziel: 'e5f6', text: 'Schwarz zieht zwei Felder. Schlag en passant!' },
+        { fen: '4k3/1p6/8/P7/8/8/8/4K3 b - - 0 1', vorzug: 'b7b5', ziel: 'a5b6', text: 'Und hier?' },
+        { fen: '4k3/8/3p4/4P3/8/8/8/4K3 b - - 0 1', vorzug: 'd6d5', frage: true, antwort: false, text: 'Schwarz zieht d6–d5, nur ein Feld. Darfst du en passant schlagen?', erklaerung: 'Nein: En passant geht nur, wenn der Bauer zwei Felder gezogen ist.' },
+        { fen: '4k3/2p5/8/3P4/8/8/8/4K3 b - - 0 1', vorzug: 'c7c5', ziel: 'd5c6', text: 'Noch einmal!' }
+      ] },
+    { id: 'k4-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss4', boss: true,
+      intro: 'Sechs Aufgaben, 5 Herzen, keine Tipps: Schach geben und den König retten.' }
+  ]
+};

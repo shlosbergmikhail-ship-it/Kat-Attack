@@ -1,7 +1,7 @@
 // Tests für die Schach-Logik. Ausführen mit: npm test
 const test = require('node:test');
 const assert = require('node:assert');
-const C = require('../src/chess.js');
+const C = require('../js/chess.js');
 
 // Zählt alle Stellungen bis zur Tiefe d (Standardtest für Zuggeneratoren)
 function perft(s, d) {

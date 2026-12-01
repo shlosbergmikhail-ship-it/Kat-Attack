@@ -6,18 +6,50 @@ const sqIdx = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
 const colorOf = p => (p ? (p === p.toUpperCase() ? 'w' : 'b') : null);
 const other = c => (c === 'w' ? 'b' : 'w');
 
+// Liest eine FEN. Wirft einen Fehler, wenn die FEN nicht dem Format entspricht.
+// Ob die Stellung schachlich möglich ist (genau ein König je Seite usw.), prüft positionProblems().
 function parseFEN(fen) {
+  if (typeof fen !== 'string') throw new Error('FEN fehlt');
   const [pos, turn = 'w', castle = '-', ep = '-', half = '0', full = '1'] = fen.trim().split(/\s+/);
+  const rows = (pos || '').split('/');
+  if (rows.length !== 8) throw new Error(`FEN: ${rows.length} statt 8 Reihen`);
   const b = new Array(64).fill('');
-  const rows = pos.split('/');
   for (let r = 0; r < 8; r++) {
     let f = 0;
     for (const ch of rows[r]) {
-      if (/\d/.test(ch)) f += +ch;
-      else { b[(7 - r) * 8 + f] = ch; f++; }
+      if (/[1-8]/.test(ch)) f += +ch;
+      else if (/[pnbrqkPNBRQK]/.test(ch)) { if (f < 8) b[(7 - r) * 8 + f] = ch; f++; }
+      else throw new Error(`FEN: unbekanntes Zeichen "${ch}"`);
     }
+    if (f !== 8) throw new Error(`FEN: Reihe ${8 - r} hat ${f} statt 8 Felder`);
   }
-  return { b, turn, castle: castle === '-' ? '' : castle, ep: ep === '-' ? -1 : sqIdx(ep), half: +half, full: +full, variant: null };
+  if (turn !== 'w' && turn !== 'b') throw new Error(`FEN: Zugrecht "${turn}" unbekannt`);
+  if (!/^(-|K?Q?k?q?)$/.test(castle) || castle === '') throw new Error(`FEN: Rochaderecht "${castle}" unbekannt`);
+  if (ep !== '-' && !/^[a-h][36]$/.test(ep)) throw new Error(`FEN: e.-p.-Feld "${ep}" unmöglich`);
+  if (!/^\d+$/.test(half) || !/^\d+$/.test(full)) throw new Error('FEN: Zugzähler sind keine Zahlen');
+  // e.-p.-Feld nur übernehmen, wenn es zur Stellung passt (gegnerischer Bauer ist gerade zwei Felder gezogen)
+  let e = ep === '-' ? -1 : sqIdx(ep);
+  if (e >= 0) {
+    const ok = turn === 'w'
+      ? (e >> 3) === 5 && b[e - 8] === 'p' && !b[e] && !b[e + 8]
+      : (e >> 3) === 2 && b[e + 8] === 'P' && !b[e] && !b[e - 8];
+    if (!ok) e = -1;
+  }
+  return { b, turn, castle: castle === '-' ? '' : castle, ep: e, half: +half, full: +full, variant: null, prev: null };
+}
+
+// Schachlich mögliche Stellung? Liefert eine Liste von Problemen (leer = in Ordnung).
+// Für normale Schachaufgaben gedacht; Spiele ohne König rufen das nicht auf.
+function positionProblems(s) {
+  const out = [];
+  const count = p => s.b.filter(x => x === p).length;
+  if (count('K') !== 1) out.push(`${count('K')} weiße Könige`);
+  if (count('k') !== 1) out.push(`${count('k')} schwarze Könige`);
+  const pawn = p => p === 'P' || p === 'p';
+  for (let f = 0; f < 8; f++) if (pawn(s.b[f]) || pawn(s.b[56 + f])) { out.push('Bauer auf Reihe 1 oder 8'); break; }
+  if (count('K') === 1 && count('k') === 1 && inCheck(s, other(s.turn))) out.push('die Seite, die nicht am Zug ist, steht im Schach');
+  if (count('P') > 8 || count('p') > 8) out.push('mehr als 8 Bauern');
+  return out;
 }
 
 function toFEN(s) {
@@ -95,7 +127,7 @@ function pseudoMoves(s) {
         if (!on(f, r)) continue;
         const to = r * 8 + f;
         if (b[to] && colorOf(b[to]) !== c) pushTo(i, to);
-        else if (to === s.ep) add(i, to, { ep: true, cap: c === 'w' ? 'p' : 'P' });
+        else if (to === s.ep && !s.noEp) add(i, to, { ep: true, cap: c === 'w' ? 'p' : 'P' }); // noEp: Regel noch nicht gelernt (vor Kapitel 4)
       }
     } else if (t === 'n' || t === 'k') {
       for (const [df, dr] of t === 'n' ? N_D : K_D) {
@@ -152,9 +184,27 @@ function makeMove(s, m) {
     half: m.cap || m.piece.toLowerCase() === 'p' ? 0 : s.half + 1,
     full: s.full + (c === 'b' ? 1 : 0),
     variant: s.variant,
-    promoWin: s.promoWin || s.variant === 'army',
-    lastPromo: m.promo ? c : null
+    noEp: s.noEp,
+    lastPromo: m.promo ? c : null,
+    prev: s
   };
+}
+
+// Schlüssel einer Stellung für die Wiederholungsregel (e.-p.-Feld zählt nur, wenn ein Bauer schlagen könnte)
+function posKey(s) {
+  let ep = '-';
+  if (s.ep >= 0) {
+    const p = s.turn === 'w' ? 'P' : 'p', back = s.turn === 'w' ? -8 : 8, f = s.ep & 7;
+    if ((f > 0 && s.b[s.ep + back - 1] === p) || (f < 7 && s.b[s.ep + back + 1] === p)) ep = sqName(s.ep);
+  }
+  return s.b.join(',') + s.turn + s.castle + ep;
+}
+// Wie oft stand diese Stellung schon auf dem Brett (einschließlich jetzt)?
+function repetitions(s) {
+  const k = posKey(s);
+  let n = 1, p = s.prev, steps = 0;
+  while (p && steps < s.half) { steps++; if (steps % 2 === 0 && posKey(p) === k) n++; p = p.prev; }
+  return n;
 }
 
 function legalMoves(s) {
@@ -163,6 +213,7 @@ function legalMoves(s) {
 
 // Bauernkampf: Wer zuerst die letzte Reihe erreicht (oder alle Bauern schlägt), gewinnt.
 function pawnWinner(s) {
+  if (s.lastPromo) return s.lastPromo; // Umwandlung in irgendeine Figur = Ziel erreicht
   for (let f = 0; f < 8; f++) {
     if (s.b[56 + f] === 'P' || s.b[56 + f] === 'Q') return 'w';
     if (s.b[f] === 'p' || s.b[f] === 'q') return 'b';
@@ -175,13 +226,24 @@ function pawnWinner(s) {
 // Armee gegen Armee / Mini-Schach ohne König:
 // Gewonnen hat, wer alle gegnerischen Figuren schlägt oder einen Bauern auf die letzte Reihe bringt.
 function armyWinner(s) {
+  if (s.lastPromo) return s.lastPromo; // Bauer hat die letzte Reihe erreicht (egal, welche Figur gewählt wurde)
   for (let f = 0; f < 8; f++) {
-    if (s.b[56 + f] === 'P' || (s.promoWin && s.b[56 + f] === 'Q' && s.lastPromo === 'w')) return 'w';
-    if (s.b[f] === 'p' || (s.promoWin && s.b[f] === 'q' && s.lastPromo === 'b')) return 'b';
+    if (s.b[56 + f] === 'P') return 'w';
+    if (s.b[f] === 'p') return 'b';
   }
   if (!s.b.some(p => p && colorOf(p) === 'b')) return 'w';
   if (!s.b.some(p => p && colorOf(p) === 'w')) return 'b';
   return null;
+}
+
+// Kein Matt mehr möglich: nur Könige, König + eine Leichtfigur, oder nur Läufer auf Feldern einer Farbe
+function insufficientMaterial(b) {
+  const rest = [];
+  for (let i = 0; i < 64; i++) if (b[i] && b[i].toLowerCase() !== 'k') rest.push(i);
+  if (!rest.length) return true;
+  if (rest.length === 1 && 'nbNB'.includes(b[rest[0]])) return true;
+  if (rest.every(i => 'bB'.includes(b[i]))) { const col = i => ((i & 7) + (i >> 3)) % 2; return rest.every(i => col(i) === col(rest[0])); }
+  return false;
 }
 
 // Spielstand: {over, result:'w'|'b'|'draw', reason}
@@ -189,14 +251,18 @@ function gameStatus(s) {
   if (s.variant === 'pawns' || s.variant === 'army') {
     const w = s.variant === 'pawns' ? pawnWinner(s) : armyWinner(s);
     if (w) return { over: true, result: w, reason: s.variant };
-    if (!legalMoves(s).length) return { over: true, result: other(s.turn), reason: 'stuck' };
+    if (!legalMoves(s).length) {
+      // Mit König gelten die echten Regeln: Matt verliert, Patt ist remis. Ohne König verliert, wer nicht ziehen kann.
+      if (kingSq(s.b, s.turn) >= 0) return inCheck(s) ? { over: true, result: other(s.turn), reason: 'mate' } : { over: true, result: 'draw', reason: 'stalemate' };
+      return { over: true, result: other(s.turn), reason: 'stuck' };
+    }
     return { over: false };
   }
   const moves = legalMoves(s);
   if (!moves.length) return inCheck(s) ? { over: true, result: other(s.turn), reason: 'mate' } : { over: true, result: 'draw', reason: 'stalemate' };
-  const rest = s.b.filter(p => p && p.toLowerCase() !== 'k');
-  if (!rest.length || (rest.length === 1 && 'nbNB'.includes(rest[0]))) return { over: true, result: 'draw', reason: 'material' };
+  if (insufficientMaterial(s.b)) return { over: true, result: 'draw', reason: 'material' };
   if (s.half >= 100) return { over: true, result: 'draw', reason: 'fifty' };
+  if (repetitions(s) >= 3) return { over: true, result: 'draw', reason: 'repetition' };
   return { over: false };
 }
 
@@ -265,7 +331,7 @@ function search(s, depth, alpha, beta, ply) {
   if ((s.variant === 'pawns' && pawnWinner(s)) || (s.variant === 'army' && armyWinner(s))) return evaluate(s) > 0 ? MATE - ply : -MATE + ply;
   const moves = legalMoves(s);
   if (!moves.length) {
-    if (s.variant === 'pawns' || s.variant === 'army') return -MATE + ply;
+    if ((s.variant === 'pawns' || s.variant === 'army') && kingSq(s.b, s.turn) < 0) return -MATE + ply;
     return inCheck(s) ? -MATE + ply : 0;
   }
   if (depth <= 0) return quiesce(s, alpha, beta, 4);
@@ -278,9 +344,16 @@ function search(s, depth, alpha, beta, ply) {
 }
 
 // level: 1 = sehr leicht (macht oft Fehler), 2 = leicht, 3 = mittel
-function bestMove(s, level = 2) {
+// randomShare: Anteil reiner Zufallszüge für noch schwächere Gegner (Prüfung Runde 2):
+//   0.5 = "jeder zweite Zug zufällig", 0.75 = "drei von vier Zügen zufällig" (jeweils sonst Stufe 1)
+// Gewinnzüge (Matt) spielt auch der schwache Gegner, damit er nicht absurd wirkt.
+function bestMove(s, level = 2, rnd = Math.random, randomShare = 0) {
   const moves = orderMoves(legalMoves(s));
   if (!moves.length) return null;
+  if (randomShare > 0 && rnd() < randomShare) {
+    const mate = moves.find(m => { const n = makeMove(s, m); return inCheck(n) && !legalMoves(n).length; });
+    return mate || moves[Math.floor(rnd() * moves.length)];
+  }
   const depth = level >= 3 ? 3 : 2;
   const scored = moves.map(m => ({ m, sc: -search(makeMove(s, m), depth - 1, -MATE - 1, MATE + 1, 1) }));
   scored.sort((a, b) => b.sc - a.sc);
@@ -289,8 +362,8 @@ function bestMove(s, level = 2) {
   if (best > MATE - 100) return scored[0].m;
   const margin = level === 1 ? 250 : level === 2 ? 60 : 15;
   let pool = scored.filter(x => x.sc >= best - margin);
-  if (level === 1 && Math.random() < 0.3) pool = scored.slice(0, Math.max(3, Math.ceil(scored.length / 2)));
-  return pool[Math.floor(Math.random() * pool.length)].m;
+  if (level === 1 && rnd() < 0.3) pool = scored.slice(0, Math.max(3, Math.ceil(scored.length / 2)));
+  return pool[Math.floor(rnd() * pool.length)].m;
 }
 
 // ===== Sammelspiele (eine Figur, Fische, Mäuse, Hunde) =====
@@ -478,7 +551,9 @@ function checkPuzzleGenerate(pieces = 'R', maxChecks = 2, rnd = Math.random, saf
     const wk = free(); b[wk] = 'K';
     let bk; do bk = free(); while (Math.abs((bk & 7) - (wk & 7)) <= 1 && Math.abs((bk >> 3) - (wk >> 3)) <= 1);
     b[bk] = 'k';
-    for (const p of pieces) { const q = free(); if (p === 'P' && ((q >> 3) === 0 || (q >> 3) === 7)) { tries--; b[q] = ''; continue; } b[q] = p; }
+    let bad = false;
+    for (const p of pieces) { const q = free(); if ('Pp'.includes(p) && ((q >> 3) === 0 || (q >> 3) === 7)) { bad = true; break; } b[q] = p; }
+    if (bad) continue; // ganz neuer Versuch, damit alle bestellten Figuren auf dem Brett stehen
     const s = { b, turn: 'w', castle: '', ep: -1, half: 0, full: 1, variant: null };
     if (inCheck(s, 'b') || inCheck(s, 'w')) continue;
     let checks = legalMoves(s).filter(m => inCheck(makeMove(s, m), 'b'));
@@ -525,10 +600,15 @@ function matePuzzleGenerate(pieces = 'R', blockers = 2, maxMates = 1, rnd = Math
 // ===== Aus dem Schach heraus: Aufgaben-Generator =====
 // Weiß steht im Schach (nicht matt) und hat nur wenige rettende Züge.
 // Jeder Rettungszug wird eingeordnet: 'weg' (König zieht weg), 'dazwischen' (Figur stellt sich dazwischen), 'schlagen' (Angreifer schlagen).
+function checkers(s) {
+  const kq = kingSq(s.b, s.turn);
+  return pseudoMoves({ ...s, turn: other(s.turn), ep: -1 }).filter(m => m.to === kq).map(m => m.from);
+}
 function escapeKind(s, m) {
   const kq = kingSq(s.b, s.turn);
-  if (m.from === kq) return m.cap ? 'schlagen' : 'weg';
-  if (m.cap) return 'schlagen';
+  const capSq = m.ep ? m.to + (s.turn === 'w' ? -8 : 8) : m.to;
+  if (m.cap && checkers(s).includes(capSq)) return 'schlagen';
+  if (m.from === kq) return 'weg';
   return 'dazwischen';
 }
 function escapePuzzleGenerate(white = 'R', black = 'R', maxSolutions = 3, rnd = Math.random, kind = null) {
@@ -588,14 +668,14 @@ function applesSearch(st, depth, alpha, beta) {
   return alpha;
 }
 // level 1 = leicht (oft zufällig), 2 = mittel, 3 = stark
-function applesBestMove(st, level = 2) {
+function applesBestMove(st, level = 2, rnd = Math.random) {
   const ms = applesMoves(st);
   if (!ms.length) return null;
-  if (level === 1 && Math.random() < 0.5) return ms[Math.floor(Math.random() * ms.length)];
+  if (level === 1 && rnd() < 0.5) return ms[Math.floor(rnd() * ms.length)];
   const depth = level === 1 ? 2 : level === 2 ? 4 : 7;
   const sc = ms.map(to => ({ to, sc: -applesSearch(applesMove(st, to), depth - 1, -1e9, 1e9) })).sort((a, b) => b.sc - a.sc);
   const pool = sc.filter(x => x.sc >= sc[0].sc - (level === 3 ? 0 : 10));
-  return pool[Math.floor(Math.random() * pool.length)].to;
+  return pool[Math.floor(rnd() * pool.length)].to;
 }
 
-if (typeof module !== 'undefined') module.exports = { parseFEN, toFEN, legalMoves, makeMove, inCheck, gameStatus, bestMove, soloMoves, soloOptimal, sqIdx, sqName, pawnWinner, armyWinner, applesStart, applesMoves, applesMove, applesStatus, applesBestMove, mowerMoves, mowerSolve, mowerGenerate, shortestPath, nextTarget, mazeGenerate, mazeMoveOk, attackSquares, attackTargetGenerate, checkPuzzleGenerate, matePuzzleGenerate, escapePuzzleGenerate };
+if (typeof module !== 'undefined') module.exports = { parseFEN, positionProblems, repetitions, insufficientMaterial, checkers, toFEN, legalMoves, makeMove, inCheck, gameStatus, bestMove, soloMoves, soloOptimal, sqIdx, sqName, pawnWinner, armyWinner, applesStart, applesMoves, applesMove, applesStatus, applesBestMove, mowerMoves, mowerSolve, mowerGenerate, shortestPath, nextTarget, mazeGenerate, mazeMoveOk, attackSquares, attackTargetGenerate, checkPuzzleGenerate, matePuzzleGenerate, escapePuzzleGenerate };

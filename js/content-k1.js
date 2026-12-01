@@ -1,0 +1,123 @@
+// ===== Kapitel 1: Brett und Figuren (Rohbau) =====
+// Pro Figur: 1× Lernen (Fische sammeln, mit Vorführung) und 2× Festigen.
+// help: 1 = erlaubte Felder leuchten sofort, falsche Züge gehen nicht
+//       2 = erlaubte Felder leuchten erst nach einem Fehlversuch
+//       3 = keine Hilfe; bei einem falschen Zug zeigt ein roter Pfeil, was nicht geht
+// Fische blockieren nicht (man sammelt sie, wenn man darauf stehen bleibt).
+// Mäuse blockieren wie Figuren und werden gefangen (Bauer: nur schräg).
+// Kisten blockieren. Wachen (wachen: Figurtypen): schwarze Figuren, die stehen bleiben; sie blockieren,
+// und auf einem Feld, das eine Wache angreift, darf man nicht stehen bleiben (Suchin: „Überliste die Wachen“).
+// Als Wachen kommen nur Figuren vor, die das Kind schon kennt.
+window.KAPITEL1 = {
+  id: 'k1', titel: 'Kapitel 1', name: 'Das Katzendorf', untertitel: 'Brett und Figuren',
+  stationen: [
+    { id: 'k1-brett1', titel: 'Felder finden', gruppe: 'Brett', typ: 'quiz', runden: 8, coords: true,
+      intro: 'Jedes Feld hat einen Namen: erst der Buchstabe, dann die Zahl.' },
+    { id: 'k1-brett2', bonus: true, titel: 'Felder-Rennen', gruppe: 'Brett', typ: 'quiz', runden: 12, coords: false, zeit: true,
+      intro: 'Jetzt ohne Buchstaben am Rand. So schnell du kannst!' },
+
+    { id: 'k1-turm1', titel: 'Der Turm', gruppe: 'Turm', typ: 'collect', figur: 'r', demo: true,
+      intro: 'Der Turm zieht gerade: vor, zurück und zur Seite, so weit er will.',
+      runden: [
+        { help: 1, start: 'b2', fish: ['b6'] },
+        { help: 1, start: 'a1', fish: ['a5', 'e5', 'e1'] },
+        { help: 1, start: 'd4', fish: ['d8', 'h8'], walls: ['d6'] },
+        { help: 2, gen: { fish: 3, walls: 3, min: 3, max: 5 } },
+        { help: 2, gen: { fish: 3, walls: 4, wachen: ['r'], min: 4, max: 6 } }
+      ] },
+    { id: 'k1-turm2', bonus: true, titel: 'Turm-Rennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 90, sterne: [2, 4, 6],
+      intro: 'Sammle in 90 Sekunden so viele Fische wie möglich.',
+      gen: { fish: 3, walls: 3, wachen: ['r'], min: 3, max: 5 } },
+    { id: 'k1-turm3', titel: 'Turm-Rasenmäher', gruppe: 'Turm', typ: 'mower', figur: 'r', maeuse: [3, 4, 4, 5, 5], help: 2,
+      intro: 'Mit jedem Zug musst du eine Maus fangen. Überleg dir die Reihenfolge!' },
+
+    { id: 'k1-laeufer1', titel: 'Der Läufer', gruppe: 'Läufer', typ: 'collect', figur: 'b', demo: true,
+      intro: 'Der Läufer zieht schräg, so weit er will. Er bleibt immer auf seiner Farbe.',
+      runden: [
+        { help: 1, start: 'c1', fish: ['f4'] },
+        { help: 1, start: 'c1', fish: ['e3', 'b6', 'd8'] },
+        { help: 1, start: 'f1', fish: ['a6', 'c8'], walls: ['d3'] },
+        { help: 2, gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } },
+        { help: 2, gen: { fish: 3, walls: 4, wachen: ['r', 'b'], sameColor: true, min: 4, max: 6 } }
+      ] },
+    { id: 'k1-laeufer2', bonus: true, titel: 'Läufer-Rennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 90, sterne: [2, 4, 6],
+      intro: 'Sammle in 90 Sekunden so viele Fische wie möglich.',
+      gen: { fish: 3, walls: 3, wachen: ['b', 'r'], sameColor: true, min: 3, max: 5 } },
+    { id: 'k1-laeufer3', titel: 'Läufer-Rasenmäher', gruppe: 'Läufer', typ: 'mower', figur: 'b', maeuse: [3, 4, 4, 5, 5], help: 2,
+      intro: 'Mit jedem Zug musst du eine Maus fangen. Überleg dir die Reihenfolge!' },
+
+    { id: 'k1-dame1', titel: 'Die Dame', gruppe: 'Dame', typ: 'collect', figur: 'q', demo: true,
+      intro: 'Die Dame zieht gerade und schräg, so weit sie will. Sie ist die stärkste Figur.',
+      runden: [
+        { help: 1, start: 'd1', fish: ['h5'] },
+        { help: 1, start: 'd1', fish: ['d6', 'a3', 'c1'] },
+        { help: 2, gen: { fish: 4, walls: 3, min: 3, max: 5 } },
+        { help: 2, gen: { fish: 4, walls: 5, wachen: ['r', 'b'], min: 4, max: 6 } }
+      ] },
+    { id: 'k1-dame2', bonus: true, titel: 'Dunkles Labyrinth', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 4, walls: 12, min: 2, max: 3, zeigen: 5000,
+      intro: 'Merk dir die Kisten! Dann wird es dunkel und du musst den Weg zum Ziel finden.' },
+    { id: 'k1-dame3', titel: 'Damen-Rasenmäher', gruppe: 'Dame', typ: 'mower', figur: 'q', maeuse: [4, 5, 5, 6, 6], help: 3,
+      intro: 'Mit jedem Zug musst du eine Maus fangen. Überleg dir die Reihenfolge!' },
+
+    { id: 'k1-koenig1', titel: 'Der König', gruppe: 'König', typ: 'collect', figur: 'k', demo: true,
+      intro: 'Der König zieht nur ein Feld weit, aber in jede Richtung.',
+      runden: [
+        { help: 1, start: 'e1', fish: ['e2'] },
+        { help: 1, start: 'e1', fish: ['f2', 'f3', 'e4'] },
+        { help: 2, gen: { fish: 3, walls: 3, min: 4, max: 6 } },
+        { help: 2, gen: { fish: 3, walls: 5, wachen: ['r', 'b'], min: 5, max: 7 } }
+      ] },
+    { id: 'k1-koenig2', bonus: true, titel: 'Königs-Rennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 90, sterne: [2, 3, 5],
+      intro: 'Immer nur ein Feld! Sammle in 90 Sekunden so viele Fische wie möglich.',
+      gen: { fish: 2, walls: 3, wachen: ['r'], min: 3, max: 5 } },
+    { id: 'k1-koenig3', bonus: true, titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, walls: 10, min: 3, max: 5, zeigen: 5000,
+      intro: 'Merk dir die Kisten! Dann wird es dunkel und du musst den Weg zum Ziel finden.' },
+
+    { id: 'k1-springer1', titel: 'Der Springer', gruppe: 'Springer', typ: 'collect', figur: 'n', demo: true,
+      intro: 'Der Springer springt wie ein L: zwei Felder gerade, dann eins zur Seite. Er springt über alles drüber.',
+      runden: [
+        { help: 1, start: 'b1', fish: ['c3'] },
+        { help: 1, start: 'g1', fish: ['f3', 'e5'] },
+        { help: 1, start: 'b1', fish: ['c3', 'e4', 'd6'] },
+        { help: 2, gen: { fish: 2, walls: 4, min: 3, max: 5 } },
+        { help: 2, gen: { fish: 3, walls: 5, wachen: ['r', 'n'], min: 4, max: 6 } }
+      ] },
+    { id: 'k1-springer2', titel: 'Springer-Ziele', gruppe: 'Springer', typ: 'target', figur: 'n', ziele: 5, help: 2,
+      intro: 'Spring auf das Zielfeld. Schaffst du es mit wenigen Sprüngen?' },
+    { id: 'k1-springer3', bonus: true, titel: 'Pferdeäpfel', gruppe: 'Springer', typ: 'apples', stufe: 1,
+      intro: 'Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel. Wer nicht mehr springen kann, verliert.' },
+
+    { id: 'k1-bauer1', titel: 'Der Bauer', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: true,
+      intro: 'Der Bauer geht nur vorwärts, ein Feld. Beim allerersten Zug darf er auch zwei Felder.',
+      runden: [
+        { help: 1, start: 'e2', fish: ['e4'] },
+        { help: 1, start: 'd2', fish: ['d3', 'd5'] },
+        { help: 2, start: 'b3', fish: ['b5', 'b7'] },
+        { help: 2, start: 'g2', fish: ['g4', 'g6'], walls: ['g7'] }
+      ] },
+    { id: 'k1-bauer2', titel: 'Bauer fängt schräg', gruppe: 'Bauer', typ: 'collect', figur: 'p',
+      intro: 'Mäuse fängt der Bauer nur schräg nach vorn. Steht etwas direkt vor ihm, kommt er nicht weiter.',
+      runden: [
+        { help: 1, start: 'd3', mice: ['e4'] },
+        { help: 1, start: 'c2', mice: ['d3', 'c5'], fish: ['d4'] },
+        { help: 2, start: 'e2', walls: ['e3'], mice: ['f3', 'e5'], fish: ['f4'] },
+        { help: 2, start: 'b2', walls: ['b3'], mice: ['c3', 'd5'], fish: ['c4', 'd6'] }
+      ] },
+    { id: 'k1-bauer3', titel: 'Bauer wird Dame', gruppe: 'Bauer', typ: 'collect', figur: 'p',
+      intro: 'Kommt der Bauer ganz nach hinten, darf er sich in eine andere Figur verwandeln. Meistens nimmt man die Dame, und hier wird er immer zur Dame.',
+      runden: [
+        { help: 1, start: 'g6', fish: ['g8'] },
+        { help: 1, start: 'b6', fish: ['b8', 'f4'] },
+        { help: 2, start: 'f6', mice: ['g7'], fish: ['g8', 'a2'] },
+        { help: 2, start: 'c5', mice: ['d6'], fish: ['d8', 'a5'] }
+      ] },
+    { id: 'k1-wer', titel: 'Wer fängt den Fisch?', gruppe: 'Alle Figuren', typ: 'whofish', runden: 8,
+      intro: 'Jetzt hast du drei Figuren. Nur eine kann den Fisch mit einem Zug fangen. Welche?' },
+
+    { id: 'k1-aufstellung', titel: 'Die Grundstellung', gruppe: 'Aufstellung', typ: 'setup',
+      intro: 'Stell die weißen Figuren auf: Tipp unten auf eine Figur, dann auf ihr Feld.' },
+
+    { id: 'k1-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss', boss: true,
+      intro: 'Jede Figur einmal: Fang den Fisch mit einem einzigen Zug. Du hast 5 Herzen.' }
+  ]
+};
