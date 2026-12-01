@@ -1,0 +1,456 @@
+// ===== Kapitel 4: Schach – Stationsarten =====
+// attack (Ziel angreifen), checkquiz (Schach oder nicht?), givecheck (Schach geben, auch Blitz),
+// escape (aus dem Schach, auch „alle Wege“ und Blitz), special (Rochade, en passant), boss4 (Prüfung).
+(function () {
+  'use strict';
+  const CA = window.CatAttack, TYPES = CA.TYPES, { DER, pick, shuffle, S } = CA;
+  const uci = m => sqName(m.from) + sqName(m.to);
+  const isW = p => p && p === p.toUpperCase();
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+
+  // Stellung mit festen Figuren-Nummern; kann Rochade und en passant
+  function position(ctx) {
+    let s, ids, nid = 1;
+    const api = {
+      load(fen) { s = parseFEN(fen); ids = s.b.map(p => (p ? nid++ : null)); },
+      get s() { return s; },
+      apply(m) {
+        const i = ids.slice(); i[m.to] = i[m.from]; i[m.from] = null;
+        if (m.ep) i[m.to + (s.turn === 'w' ? -8 : 8)] = null;
+        if (m.castle === 'k') { i[m.to - 1] = i[m.to + 1]; i[m.to + 1] = null; }
+        if (m.castle === 'q') { i[m.to + 1] = i[m.to - 2]; i[m.to - 2] = null; }
+        ids = i; s = makeMove(s, m);
+      },
+      draw(marks = {}, sel = -1) {
+        const pieces = []; s.b.forEach((p, q) => { if (p) pieces.push({ id: ids[q], p, sq: q }); });
+        const mk = { ...marks };
+        const k = s.b.indexOf(s.turn === 'w' ? 'K' : 'k'); if (k >= 0 && inCheck(s)) mk[k] = ((mk[k] || '') + ' threat').trim();
+        ctx.board.set({ pieces, marks: mk, items: {} }); ctx.board.select(sel);
+      }
+    };
+    return api;
+  }
+  // Warum ist ein Zug nicht erlaubt?
+  function whyIllegal(s, from, to) {
+    const p = s.b[from];
+    const pseudo = pseudoMoves(s).some(m => m.from === from && m.to === to);
+    if (pseudo) return inCheck(s) ? 'Dein König steht dann immer noch im Schach!' : 'Dann stünde dein König im Schach!';
+    if (p && p.toLowerCase() === 'k' && Math.abs(to - from) === 2) return 'Rochade geht hier nicht.';
+    return `So zieht ${DER[p.toLowerCase()]} nicht.`;
+  }
+
+  // ---------- Königs-Lupe ----------
+  // Hell bleibt der König mit seinen Nachbarfeldern; jedes Nachbarfeld bekommt ein Zeichen:
+  // frei (König dürfte hin), weg (angegriffen/gedeckt), voll (eigene Figur steht dort).
+  function kingLens(s, color) {
+    const K = color === 'w' ? 'K' : 'k', kq = s.b.indexOf(K);
+    if (kq < 0) return null;
+    const sqs = new Set([kq]), marks = {};
+    const ok = new Set(legalMoves({ ...s, turn: color, ep: -1, castle: '' }).filter(m => m.from === kq && !m.castle).map(m => m.to));
+    for (let df = -1; df <= 1; df++) for (let dr = -1; dr <= 1; dr++) {
+      const f = (kq & 7) + df, r = (kq >> 3) + dr;
+      if (!(df || dr) || f < 0 || f > 7 || r < 0 || r > 7) continue;
+      const q = r * 8 + f, p = s.b[q]; sqs.add(q);
+      marks[q] = ok.has(q) ? 'frei' : p && (color === 'w' ? p === p.toUpperCase() : p === p.toLowerCase()) ? 'voll' : 'weg';
+    }
+    return { sqs, marks, n: ok.size };
+  }
+  const lensText = n => n === 0 ? 'Die Lupe zeigt: Der König hat kein freies Feld mehr (✗ angegriffen, grau besetzt). Jetzt brauchst du ein Schach, gegen das Schwarz nichts tun kann.'
+    : `Die Lupe zeigt: Der König hat noch ${n} ${n === 1 ? 'freies Feld' : 'freie Felder'} (grün ✓). Dein Mattzug muss Schach geben und ${n === 1 ? 'dieses Feld' : 'alle grünen Felder'} wegnehmen.`;
+
+  // ---------- Gemeinsamer Ablauf für Stellungsaufgaben ----------
+  // cfg: make(k) → Aufgabe {fen, …}; judge(P, m, before, after) → {ok, text, heart, again}; task(P) → Auftrag;
+  //      solution(P, s) → Zug als uci; tip1(P, s) → {marks, text}; count; blitz (Sekunden); illegalHeart
+  function series(ctx, st, cfg) {
+    const pos = position(ctx), b = ctx.board;
+    let k = 0, hearts = 5, lost = 0, failed = false, tips = 0, busy = true, P, sel = -1, showDots = false, timeUp = false, rescued = false;
+    const blitz = cfg.blitz;
+    if (!blitz) ctx.hearts(hearts);
+    function load(text) {
+      P = cfg.make(k); pos.load(P.fen); busy = false; sel = -1; showDots = false; rescued = false; b.clearArrows(); ctx.tray(null); b.set({ lens: null });
+      if (!blitz) ctx.counter(`${k + 1}/${cfg.count}`);
+      pos.draw();
+      ctx.say(text || cfg.task(P, k));
+    }
+    function dots(q) {
+      sel = q; const marks = {};
+      if (q >= 0 && showDots) for (const m of legalMoves(pos.s)) if (m.from === q) marks[m.to] = m.cap ? 'cap' : 'dot';
+      pos.draw(marks, q);
+    }
+    ctx.select(q => !busy && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    b.on('select', q => dots(q));
+    b.on('tap', () => {});
+    async function fail(text, heart, arrow) {
+      busy = true; ctx.say(text, 'bad');
+      if (arrow) b.arrow(arrow[0], arrow[1], 'bad', 1800);
+      if (heart && !blitz) { hearts--; lost++; ctx.hearts(hearts); }
+      if (!await ctx.wait(1600)) return;
+      if (!blitz && hearts <= 0 && cfg.lensRescue && !cfg.boss && !rescued) {
+        // Erst die Lupe als Hilfe (Suchins „Brettausschnitt“), die Lösung erst beim nächsten Mal
+        failed = true; rescued = true; pos.load(P.fen);
+        const L = kingLens(pos.s, cfg.lensRescue); b.set({ lens: L }); pos.draw();
+        ctx.say('Alle Herzen weg? Ich leihe dir meine Lupe. ' + lensText(L.n));
+        if (!await ctx.wait(3200)) return;
+        hearts = 5; ctx.hearts(hearts); busy = false; return;
+      }
+      if (!blitz && hearts <= 0) {
+        failed = true; pos.load(P.fen); pos.draw();
+        const sol = cfg.solution(P, pos.s);
+        ctx.say('Schau, so geht es:');
+        if (sol) b.arrow(S(sol.slice(0, 2)), S(sol.slice(2, 4)), 'good', 2200);
+        if (!await ctx.wait(2400)) return;
+        hearts = 5; ctx.hearts(hearts);
+      }
+      pos.load(P.fen); busy = false; pos.draw(); ctx.say(cfg.task(P, k));
+    }
+    function success(text) {
+      busy = true; ctx.say(text, 'good'); k++;
+      if (blitz) { ctx.counter('⚡ ' + k); ctx.later(() => { if (!timeUp) load(); }, 450); return; }
+      if (k < cfg.count) { ctx.later(() => load(), 1100); return; }
+      ctx.later(() => {
+        if (cfg.boss) { if (failed) ctx.finish(0, 'Du hast alle Herzen gebraucht. Übe noch ein bisschen und versuch es dann noch mal!'); else ctx.finish(hearts === 5 ? 3 : hearts >= 3 ? 2 : 1, cfg.bossText || 'Geschafft!'); return; }
+        const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tips > 3 ? 1 : 0));
+        ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Herz' : 'Herzen'} verloren.` : 'Kein Herz verloren!');
+      }, 900);
+    }
+    b.on('move', (from, to) => {
+      if (busy || !isW(pos.s.b[from])) return;
+      const ms = legalMoves(pos.s).filter(m => m.from === from && m.to === to);
+      if (!ms.length) {
+        if (isW(pos.s.b[to])) { dots(to); return; }
+        const text = whyIllegal(pos.s, from, to);
+        const kingIssue = text.includes('König steht') || text.includes('stünde');
+        if (kingIssue) {
+          const n = makeMove(pos.s, pseudoMoves(pos.s).find(m => m.from === from && m.to === to));
+          const kq = n.b.indexOf('K'), att = pseudoMoves({ ...n, turn: 'b', ep: -1 }).find(m => m.to === kq);
+          if (cfg.illegalHeart) { fail(text, true, att ? [att.from, kq] : null); return; }
+          if (att) b.arrow(att.from, kq, 'bad', 1800);
+        } else { showDots = true; ctx.shake(); }
+        ctx.say(text, 'bad'); dots(from); return;
+      }
+      if (ms.length > 1 && ms[0].promo) {
+        // Umwandlung: Das Kind wählt die Figur
+        busy = true; ctx.say('Dein Bauer kommt an! In welche Figur soll er sich verwandeln?');
+        const e = ctx.tray(['q', 'r', 'b', 'n'].map(t => `<button data-p="${t}" style="background-image:url('${PIECE_IMG[t.toUpperCase()]}')" aria-label="${DER[t].split(' ')[1]}"></button>`).join(''));
+        e.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { ctx.tray(null); busy = false; doMove(ms.find(mm => mm.promo === x.dataset.p)); }));
+        return;
+      }
+      doMove(ms[0]);
+    });
+    function doMove(m) {
+      const before = pos.s; pos.apply(m); pos.draw();
+      const r = cfg.judge(P, m, before, pos.s);
+      if (r.blitzKing) { const kq = pos.s.b.indexOf('k'); b.flash(kq, 'bad', 600); }
+      if (r.ok && r.again) { busy = true; ctx.say(r.text, 'good'); ctx.later(() => { pos.load(P.fen); busy = false; pos.draw(); ctx.say(cfg.task(P, k)); }, 1100); return; }
+      if (r.ok) { success(r.text); return; }
+      fail(r.text, r.heart, r.arrow);
+    }
+    ctx.buttons({
+      tip: blitz || cfg.boss ? null : () => {
+        if (busy) return;
+        tips++;
+        if (!showDots) { showDots = true; const t = cfg.tip1(P, pos.s); if (t.lens) b.set({ lens: kingLens(pos.s, t.lens) }); pos.draw(t.marks || {}); if (t.arrow) b.arrow(t.arrow[0], t.arrow[1], 'bad', 2500); ctx.say(t.text); return; }
+        const sol = cfg.solution(P, pos.s);
+        if (sol) { b.arrow(S(sol.slice(0, 2)), S(sol.slice(2, 4)), 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
+      },
+      restart: blitz ? null : () => { if (!busy) { pos.load(P.fen); pos.draw(); ctx.say(cfg.task(P, k)); } }
+    });
+    async function run() {
+      if (blitz) {
+        const k0 = await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>`, ['Los!']);
+        if (k0 < 0 || !ctx.alive()) return;
+        const end = Date.now() + blitz * 1000; ctx.counter('⚡ 0');
+        const tick = setInterval(() => {
+          if (!ctx.alive()) return clearInterval(tick);
+          const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+          ctx.timer(left + ' s', left <= 10);
+          if (left === 0 && !timeUp) {
+            timeUp = true; busy = true; clearInterval(tick);
+            const [a, b2, c] = st.sterne; const stars = k >= c ? 3 : k >= b2 ? 2 : k >= a ? 1 : 0;
+            ctx.finish(stars, `${k} geschafft.` + (stars ? '' : ` Für einen Stern brauchst du ${a}.`));
+          }
+        }, 200);
+      }
+      load(cfg.firstText || st.intro);
+    }
+    run();
+  }
+
+  // ---------- Ziel angreifen ----------
+  TYPES.attack = (ctx, st) => {
+    const b = ctx.board;
+    let k = 0, extra = 0, P, pos, moves = 0, showDots = st.help === 1, busy = false, tips = 0;
+    function draw() {
+      const items = { [P.target]: 'target' }; P.walls.forEach(w => items[w] = 'wall');
+      const marks = {}; if (showDots) for (const t of soloMoves(P.piece, pos, new Set(P.walls), new Set())) if (t !== P.target) marks[t] = 'dot';
+      b.set({ pieces: [{ id: 1, p: P.piece.toUpperCase(), sq: pos }], items, marks }); b.select(pos);
+    }
+    function load() {
+      P = attackTargetGenerate(st.figuren[k], 3, k < 2 ? 1 : 2, 2, Math.random) || attackTargetGenerate(st.figuren[k], 1, 1, 3, Math.random);
+      pos = P.start; moves = 0; busy = false; showDots = st.help === 1;
+      ctx.counter(`${k + 1}/${st.figuren.length}`); draw();
+      ctx.say(k === 0 ? st.intro : `Greif die Zielscheibe mit ${DER[P.piece].replace('der ', 'dem ').replace('die ', 'der ')} an.`);
+    }
+    ctx.select(q => q === pos && !busy, null, () => (busy ? -1 : pos));
+    b.on('move', (from, to) => {
+      if (busy || from !== pos) return;
+      if (to === P.target) { ctx.shake(); ctx.say('Nicht draufziehen! Stell dich so hin, dass du die Zielscheibe angreifst.', 'bad'); b.select(pos); return; }
+      if (!soloMoves(P.piece, pos, new Set(P.walls), new Set()).includes(to)) { showDots = true; ctx.shake(); ctx.say(`So zieht ${DER[P.piece]} nicht.`, 'bad'); draw(); return; }
+      pos = to; moves++; b.clearArrows(); draw();
+      if (attackSquares(P.piece, P.target, new Set(P.walls)).includes(pos)) {
+        busy = true; extra += Math.max(0, moves - P.moves); k++;
+        b.arrow(pos, P.target, 'bad', 1500); b.flash(P.target, 'bad', 900);
+        ctx.say(moves <= P.moves ? 'Angriff! Auf dem kürzesten Weg.' : 'Angriff!', 'good');
+        if (k < st.figuren.length) ctx.later(load, 1300);
+        else ctx.later(() => ctx.finish(Math.max(1, (extra === 0 ? 3 : extra <= 3 ? 2 : 1) - (tips > 3 ? 1 : 0)), extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} ${extra === 1 ? 'Zug' : 'Züge'} mehr als nötig.`), 1300);
+        return;
+      }
+      ctx.say('Noch greifst du die Zielscheibe nicht an.');
+    });
+    ctx.buttons({
+      tip: () => {
+        if (busy) return; tips++;
+        const goals = attackSquares(P.piece, P.target, new Set(P.walls)).filter(q => q !== pos);
+        if (!showDots) { const marks = {}; goals.forEach(q => marks[q] = 'hint'); b.set({ marks }); b.select(pos); showDots = true; ctx.say('Von den grünen Feldern aus greifst du die Zielscheibe an.'); return; }
+        let best = null; for (const g of goals) { const p = shortestPath(P.piece, pos, g, new Set([...P.walls, P.target])); if (p && (!best || p.length < best.length)) best = p; }
+        if (best && best.length > 1) { b.arrow(best[0], best[1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
+      },
+      restart: () => { if (!busy) { pos = P.start; moves = 0; draw(); } }
+    });
+    load();
+  };
+
+  // ---------- Der König in Sicherheit: nie auf ein angegriffenes Feld ----------
+  TYPES.kingwalk = (ctx, st) => {
+    const b = ctx.board;
+    let k = 0, errors = 0, T, pos, moves, busy = false, showDanger = false, tips = 0;
+    const KD = [-9, -8, -7, -1, 1, 7, 8, 9];
+    const kingSteps = q => KD.map(d => q + d).filter(t => t >= 0 && t < 64 && Math.abs((t & 7) - (q & 7)) <= 1);
+    // angegriffen, wenn der König dort stünde (Linien durch sein altes Feld zählen mit)
+    function danger(bd, q) { const n = bd.slice(); const kq = n.indexOf('K'); if (kq >= 0) n[kq] = ''; return attacked(n, q, 'b'); }
+    function dist(bd, from, to, bad) {
+      const seen = new Map([[from, 0]]), qu = [from];
+      while (qu.length) { const q = qu.shift(); if (q === to) return seen.get(q);
+        for (const t of kingSteps(q)) if (!seen.has(t) && !bd[t] && (!bad || !bad[t])) { seen.set(t, seen.get(q) + 1); qu.push(t); } }
+      return 99;
+    }
+    function gen() {
+      for (let t = 0; t < 6000; t++) {
+        const strict = t < 4000; // zuerst: der direkte Weg führt durch Gefahr; sonst genügt ein sicherer Weg
+        const bd = Array(64).fill('');
+        const free = () => { let q; do q = Math.floor(Math.random() * 64); while (bd[q]); return q; };
+        const pcs = shuffle(['r', 'b', 'n', 'r', 'b', 'q']).slice(0, k < 2 ? 2 : 3);
+        pcs.forEach(p => { bd[free()] = p; });
+        const start = free(); bd[start] = 'K';
+        const bad = Array.from({ length: 64 }, (_, q) => !bd[q] && danger(bd, q));
+        if (danger(bd, start)) continue;
+        const cand = []; for (let q = 0; q < 64; q++) if (!bd[q] && !bad[q] && Math.max(Math.abs((q & 7) - (start & 7)), Math.abs((q >> 3) - (start >> 3))) >= 3) cand.push(q);
+        if (!cand.length) continue;
+        const fish = pick(cand);
+        const safe = dist(bd, start, fish, bad), plain = dist(bd, start, fish, null);
+        if (safe < 3 || safe > 6 || (strict && safe <= plain)) continue;
+        return { bd, start, fish, opt: safe };
+      }
+      return null;
+    }
+    function draw() {
+      const pieces = []; T.bd.forEach((p, q) => { if (p && p !== 'K') pieces.push({ id: 100 + q, p, sq: q }); });
+      pieces.push({ id: 1, p: 'K', sq: pos });
+      const marks = {};
+      if (showDanger) for (let q = 0; q < 64; q++) if (!T.bd[q] && q !== pos && danger(T.bd, q)) marks[q] = 'danger';
+      b.set({ pieces, items: { [T.fish]: 'fish' }, marks }); b.select(pos);
+    }
+    function load() {
+      T = gen() || gen(); if (!T) { ctx.finish(3, 'Geschafft!'); return; } pos = T.start; moves = 0; busy = false; showDanger = k === 0; T.bd[pos] = 'K';
+      ctx.counter(`${k + 1}/${st.runden}`); draw();
+      ctx.say(k === 0 ? st.intro : 'Bring den König zum Fisch, ohne in Gefahr zu laufen.');
+    }
+    ctx.select(q => q === pos && !busy, null, () => (busy ? -1 : pos));
+    b.on('move', (from, to) => {
+      if (busy || from !== pos) return;
+      if (!kingSteps(pos).includes(to)) { ctx.shake(); ctx.say('Der König geht nur ein Feld weit.', 'bad'); b.select(pos); return; }
+      if (T.bd[to]) { ctx.shake(); ctx.say('Da steht eine Figur. Hier soll der König nur ausweichen.', 'bad'); b.select(pos); return; }
+      const nb = T.bd.slice(); nb[pos] = '';
+      if (attacked(nb, to, 'b')) {
+        errors++; showDanger = true;
+        const att = []; for (let q = 0; q < 64; q++) if (nb[q] && nb[q] !== nb[q].toUpperCase()) { const t = nb.slice(); t[to] = 'K'; if (pseudoMoves({ b: t, turn: 'b', castle: '', ep: -1 }).some(m => m.from === q && m.to === to)) att.push(q); }
+        att.forEach(a => b.arrow(a, to, 'bad', 2200));
+        ctx.shake(); draw(); ctx.say('Halt! Dort wäre dein König im Schach. Rote Punkte zeigen die gefährlichen Felder.', 'bad');
+        return;
+      }
+      T.bd[pos] = ''; pos = to; T.bd[pos] = 'K'; moves++; b.clearArrows(); draw();
+      if (pos === T.fish) {
+        busy = true; k++; ctx.say(moves <= T.opt ? 'Sicher angekommen, auf dem kürzesten Weg!' : 'Sicher angekommen!', 'good');
+        ctx.later(() => { if (k < st.runden) load(); else ctx.finish(Math.max(1, (errors === 0 ? 3 : errors <= 2 ? 2 : 1) - (tips > 2 ? 1 : 0)), errors ? `${errors}-mal wolltest du auf ein gefährliches Feld.` : 'Kein einziges Mal in Gefahr!'); }, 1100);
+      }
+    });
+    ctx.buttons({ tip: () => { if (busy) return; tips++; showDanger = true; draw(); ctx.say('Rote Punkte: Dort wird dein König angegriffen. Da darf er nie hin.'); } });
+    load();
+  };
+
+  // ---------- Schach oder nicht? ----------
+  TYPES.checkquiz = (ctx, st) => {
+    const pos = position(ctx);
+    let k = 0, errors = 0;
+    ctx.select(() => false);
+    function gen(want) {
+      for (let t = 0; t < 5000; t++) {
+        const bd = Array(64).fill(''); const free = () => { let q; do q = Math.floor(Math.random() * 64); while (bd[q]); return q; };
+        const wk = free(); bd[wk] = 'K'; let bk; do bk = free(); while (Math.abs((bk & 7) - (wk & 7)) <= 1 && Math.abs((bk >> 3) - (wk >> 3)) <= 1); bd[bk] = 'k';
+        const pcs = shuffle(['R', 'B', 'Q', 'N', 'P', 'R', 'B', 'N']).slice(0, 1 + Math.floor(Math.random() * 2));
+        let bad = false; for (const p of pcs) { const q = free(); if (p === 'P' && ((q >> 3) === 0 || (q >> 3) === 7)) bad = true; bd[q] = p; }
+        if (bad) continue;
+        if (Math.random() < 0.5) { const q = free(); if ((q >> 3) > 0 && (q >> 3) < 7) bd[q] = 'p'; }
+        const s = { b: bd, turn: 'b', castle: '', ep: -1, half: 0, full: 1, variant: null, prev: null };
+        if (inCheck(s, 'w')) continue;
+        if (inCheck(s, 'b') !== want) continue;
+        // „Nein“-Fälle knapp machen: eine weiße Figur greift ein Feld neben dem König an
+        if (!want) { const near = []; for (let df = -1; df <= 1; df++) for (let dr = -1; dr <= 1; dr++) { const f = (bk & 7) + df, r = (bk >> 3) + dr; if ((df || dr) && f >= 0 && f < 8 && r >= 0 && r < 8) near.push(r * 8 + f); }
+          if (!near.some(q => attacked(bd, q, 'w'))) continue; }
+        return toFEN(s);
+      }
+    }
+    const answers = shuffle(Array.from({ length: st.runden }, (_, i) => i % 2 === 0));
+    function show() {
+      pos.load(gen(answers[k]));
+      const s = pos.s; const pieces = []; s.b.forEach((p, q) => { if (p) pieces.push({ id: k * 100 + q, p, sq: q }); });
+      ctx.board.set({ pieces, marks: {}, items: {} }); ctx.board.clearArrows();
+      ctx.counter(`${k + 1}/${st.runden}`);
+      ctx.say(k === 0 ? st.intro : 'Steht der schwarze König im Schach?');
+      const e = ctx.tray('<button class="btn" data-v="1" style="width:auto;height:auto;min-width:110px">Ja</button><button class="btn" data-v="0" style="width:auto;height:auto;min-width:110px">Nein</button>');
+      e.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => answer(x.dataset.v === '1')));
+    }
+    function answer(v) {
+      const s = pos.s, yes = inCheck(s, 'b');
+      ctx.tray(null);
+      const kq = s.b.indexOf('k');
+      if (yes) for (const c of checkers(s)) ctx.board.arrow(c, kq, 'bad', 2200);
+      if (v === yes) ctx.say(yes ? 'Richtig, Schach! Der rote Pfeil zeigt den Angreifer.' : 'Richtig, kein Schach.', 'good');
+      else { errors++; ctx.say(yes ? 'Doch, Schach! Schau auf den roten Pfeil.' : 'Kein Schach: Keine weiße Figur greift den König an.', 'bad'); }
+      k++;
+      ctx.later(() => { if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, v === yes ? 1500 : 2600);
+    }
+    ctx.buttons({});
+    show();
+  };
+
+  // ---------- Schach geben ----------
+  // Generatoren können nach vielen Versuchen null liefern: dann einfach noch einmal versuchen (notfalls mit Turm)
+  function retry(fn, fallback) { for (let i = 0; i < 5; i++) { const r = fn(); if (r) return r; } return fallback(); }
+  const checkGen = pieces => retry(() => checkPuzzleGenerate(pieces, 2, Math.random, true), () => checkPuzzleGenerate('R', 3, Math.random, true));
+  function makeCheck(set) { return () => { const pieces = pick(set); return { ...checkGen(pieces), pieces }; }; }
+  function judgeCheck(P, m, before, after) {
+    if (!inCheck(after, 'b')) return { ok: false, heart: true, text: 'Das ist kein Schach. Greif den schwarzen König an!' };
+    if (P.checks.includes(uci(m))) return { ok: true, blitzKing: true, text: 'Schach!' };
+    const r = legalMoves(after).find(x => x.to === m.to);
+    return { ok: false, heart: false, blitzKing: true, text: 'Schach! Aber Schwarz kann deine Figur schlagen. Finde ein sicheres Schach.', arrow: r ? [r.from, r.to] : null };
+  }
+  const checkTip = (P, s) => ({ marks: { [s.b.indexOf('k')]: 'threat' }, text: 'Welche Figur kann den rot umrandeten König angreifen, ohne geschlagen zu werden?' });
+  TYPES.givecheck = (ctx, st) => {
+    series(ctx, st, {
+      count: st.aufgaben.length, blitz: st.blitz,
+      make: k => st.blitz ? makeCheck(st.aufgaben)() : { ...checkGen(st.aufgaben[k]) },
+      task: () => (st.jedesSchach ? 'Gib dem schwarzen König Schach!' : 'Gib dem schwarzen König ein sicheres Schach!'),
+      judge: st.jedesSchach ? (P, m, before, after) => (inCheck(after, 'b') ? { ok: true, blitzKing: true, text: P.checks.includes(uci(m)) ? 'Schach!' : 'Schach! (Aber Schwarz könnte deine Figur schlagen. Das üben wir gleich.)' } : { ok: false, heart: true, text: 'Das ist kein Schach. Greif den schwarzen König an!' }) : judgeCheck,
+      solution: P => P.checks[0], tip1: checkTip
+    });
+  };
+
+  // ---------- Aus dem Schach ----------
+  const KIND = { weg: 'Weggezogen!', dazwischen: 'Dazwischengestellt!', schlagen: 'Angreifer geschlagen!' };
+  const WEG = { weg: 'Zieh den König weg.', dazwischen: 'Stell eine Figur dazwischen.', schlagen: 'Schlag den Angreifer.' };
+  function makeEscape(pair, maxSol = 3) { return retry(() => escapePuzzleGenerate(pair[0], pair[1], maxSol, Math.random), () => escapePuzzleGenerate('R', 'R', 4, Math.random)); }
+  const escapeTip = (P, s) => {
+    const kq = s.b.indexOf('K'), c = checkers(s);
+    const marks = {}; c.forEach(q => marks[q] = 'threat');
+    return { marks, lens: 'w', arrow: c.length ? [c[0], kq] : null, text: 'Der rote Pfeil zeigt, wer angreift. Die Lupe zeigt die Felder um deinen König: grün ✓ ist frei, ✗ angegriffen. Kannst du wegziehen, dazwischengehen oder den Angreifer schlagen?' };
+  };
+  TYPES.escape = (ctx, st) => {
+    let found = new Set();
+    series(ctx, st, {
+      count: st.aufgaben.length, blitz: st.blitz, illegalHeart: true,
+      make: k => { found = new Set(); if (st.blitz) return makeEscape(pick(st.aufgaben));
+        if (st.weg) return retry(() => { const p = escapePuzzleGenerate(st.aufgaben[k][0], st.aufgaben[k][1], 3, Math.random, st.weg); return p && p.solutions.some(x => x.kind === st.weg) ? p : null; }, () => makeEscape(st.aufgaben[k]));
+        if (!st.alle) return makeEscape(st.aufgaben[k]); for (let t = 0; t < 200; t++) { const p = makeEscape(st.aufgaben[k]); if (p.solutions.length >= 2) return p; } return makeEscape(st.aufgaben[k]); },
+      task: P => st.alle ? `Rette deinen König! Gefunden: ${found.size} von ${P.solutions.length}.` : st.weg ? `Rette deinen König: ${WEG[st.weg]}` : 'Rette deinen König!',
+      judge: (P, m, before) => {
+        const kind = escapeKind(before, m), text = KIND[kind];
+        if (st.weg && kind !== st.weg) return { ok: false, heart: false, text: `Das rettet den König auch. Aber hier üben wir: ${WEG[st.weg]}` };
+        if (!st.alle) return { ok: true, text };
+        const u = uci(m);
+        if (found.has(u)) return { ok: false, heart: false, text: 'Den Weg hast du schon gefunden. Such einen anderen!' };
+        found.add(u);
+        if (found.size < P.solutions.length) return { ok: true, again: true, text: `${text} Noch ${P.solutions.length - found.size}.` };
+        return { ok: true, text: `${text} Du hast alle ${P.solutions.length} Wege gefunden!` };
+      },
+      solution: P => (P.solutions.find(x => !found.has(x.move) && (!st.weg || x.kind === st.weg)) || P.solutions[0]).move, tip1: escapeTip
+    });
+  };
+
+  // ---------- Rochade und en passant ----------
+  TYPES.special = (ctx, st) => {
+    const pos = position(ctx), b = ctx.board;
+    let k = 0, errors = 0, busy = true, R;
+    ctx.select(q => !busy && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    b.on('select', q => pos.draw({}, q)); b.on('tap', () => {});
+    async function load() {
+      R = st.runden[k]; pos.load(R.fen); busy = true; ctx.tray(null); b.clearArrows();
+      ctx.counter(`${k + 1}/${st.runden.length}`); pos.draw();
+      ctx.say(k === 0 ? st.intro : R.text);
+      if (k === 0 && !await ctx.wait(2500)) return;
+      if (R.vorzug) {
+        const m = legalMoves(pos.s).find(x => uci(x) === R.vorzug);
+        if (!await ctx.wait(700)) return;
+        pos.apply(m); b.arrow(m.from, m.to, 'good', 1500); pos.draw();
+        if (!await ctx.wait(600)) return;
+      }
+      ctx.say(R.text);
+      if (R.frage) {
+        const e = ctx.tray('<button class="btn" data-v="1" style="width:auto;height:auto;min-width:110px">Ja</button><button class="btn" data-v="0" style="width:auto;height:auto;min-width:110px">Nein</button>');
+        e.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => {
+          ctx.tray(null); const ok = (x.dataset.v === '1') === R.antwort; if (!ok) errors++;
+          ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + R.erklaerung, ok ? 'good' : 'bad');
+          k++; ctx.later(next, ok ? 2600 : 3800);
+        }));
+        return;
+      }
+      busy = false;
+    }
+    function next() { if (k < st.runden.length) load(); else ctx.finish(...CA.quizResult(errors, st.runden.length)); }
+    b.on('move', (from, to) => {
+      if (busy || !isW(pos.s.b[from])) return;
+      const m = legalMoves(pos.s).find(x => x.from === from && x.to === to && (!x.promo || x.promo === 'q'));
+      if (!m) { errors++; ctx.shake(); ctx.say(whyIllegal(pos.s, from, to), 'bad'); pos.draw(); return; }
+      if (uci(m) !== R.ziel) { errors++; ctx.say(R.ziel.startsWith('e1') ? 'Das geht, aber gesucht ist die Rochade.' : 'Das geht, aber gesucht ist en passant.', 'bad'); return; }
+      busy = true; pos.apply(m); pos.draw();
+      ctx.say(m.castle ? 'Rochade! Der König steht sicher, der Turm ist im Spiel.' : 'En passant! Der schwarze Bauer ist weg.', 'good');
+      k++; ctx.later(next, 1800);
+    });
+    ctx.buttons({
+      demo: () => {
+        if (busy || !R.ziel) return;
+        const f = S(R.ziel.slice(0, 2)), t = S(R.ziel.slice(2, 4));
+        b.arrow(f, t, 'good', 2500);
+        if (R.ziel === 'e1g1') b.arrow(S('h1'), S('f1'), 'good', 2500);
+        if (R.ziel === 'e1c1') b.arrow(S('a1'), S('d1'), 'good', 2500);
+        ctx.say('So geht es. Jetzt du!');
+      }
+    });
+    load();
+  };
+
+  CA.k4 = { series, position, retry, whyIllegal, kingLens, lensText };
+
+  // ---------- Kann ich das? (Kapitel 4) ----------
+  TYPES.boss4 = (ctx, st) => {
+    const kinds = shuffle(['check', 'check', 'check', 'escape', 'escape', 'escape']);
+    series(ctx, st, {
+      count: 6, boss: true, illegalHeart: true, bossText: 'Kapitel 4 geschafft!', firstText: null,
+      make: k => kinds[k] === 'check' ? { ...makeCheck(['R', 'Q', 'N', 'RB', 'QN'])(), art: 'check' } : { ...makeEscape(pick([['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']])), art: 'escape' },
+      task: P => (P.art === 'check' ? 'Gib dem schwarzen König ein sicheres Schach!' : 'Rette deinen König!'),
+      judge: (P, m, before, after) => P.art === 'check' ? judgeCheck(P, m, before, after) : { ok: true, text: KIND[escapeKind(before, m)] },
+      solution: P => (P.art === 'check' ? P.checks[0] : P.solutions[0].move), tip1: () => ({ text: '' })
+    });
+    ctx.say(st.intro);
+  };
+})();
