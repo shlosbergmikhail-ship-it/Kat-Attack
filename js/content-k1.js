@@ -124,6 +124,13 @@ window.KAPITEL1 = {
     { id: 'k1-aufstellung', titel: 'Die Grundstellung', gruppe: 'Aufstellung', typ: 'setup',
       intro: 'Stell die weißen Figuren auf: Tipp unten auf eine Figur, dann auf ihr Feld.' },
 
+    { id: 'k1-zaehlen', titel: 'Wie viele Felder?', gruppe: 'Notation', typ: 'zaehlen', runden: 6,
+      intro: 'Auf wie viele Felder kann diese Figur ziehen? Zähl genau, auch an den Rändern!' },
+    { id: 'k1-buchstaben', titel: 'Figuren-Buchstaben', gruppe: 'Notation', typ: 'buchstaben', runden: 8,
+      intro: 'Schachspieler schreiben ihre Züge auf. Jede Figur hat dafür einen Buchstaben: K König, D Dame, T Turm, L Läufer, S Springer. Bauern bekommen keinen Buchstaben.' },
+    { id: 'k1-aufbau', titel: 'Stellung aufbauen', gruppe: 'Notation', typ: 'aufbau', runden: 4,
+      intro: 'So steht eine Stellung im Schachbuch: erst der Buchstabe der Figur, dann ihr Feld. Bau sie auf! Tipp unten auf eine Figur, dann auf das Feld. Schau genau, ob die Figur unter „Weiß“ oder unter „Schwarz“ steht.' },
+
     { id: 'k1-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss', boss: true,
       intro: 'Jede Figur einmal: Fang den Fisch mit einem einzigen Zug. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]

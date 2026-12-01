@@ -186,3 +186,16 @@ html, body, button, .btn { touch-action: manipulation; }
 .testmodus h2 { margin: 0 0 4px; font-size: 18px; }
 .testmodus .tools { flex-wrap: wrap; gap: 8px; }
 .testmodus .btn { width: auto; height: auto; padding: 8px 12px; }
+
+/* ===== Notation ===== */
+.notiz { font: 700 1.9rem/1.2 ui-monospace, "SF Mono", Menlo, monospace; padding: .2em .7em; border-radius: 10px; background: #fff; border: 2px solid var(--line, #ccc); }
+.aufbau-text { font: 600 1.05rem/1.5 ui-monospace, "SF Mono", Menlo, monospace; text-align: left; padding: .4em .8em; border-radius: 10px; background: #fff; border: 2px solid var(--line, #ccc); width: 100%; box-sizing: border-box; }
+.aufbau-fig { display: grid; grid-template-columns: repeat(6, 48px); gap: 6px; justify-content: center; }
+.aufbau-fig button { width: 48px; height: 48px; border-radius: 10px; border: 2px solid var(--line, #ccc); background-color: #fff; background-size: 85%; background-position: center; background-repeat: no-repeat; }
+.aufbau-fig button.on { border-color: var(--gold, #e8892b); box-shadow: 0 0 0 3px var(--gold, #e8892b); }
+.formular { max-height: 9.5em; overflow-y: auto; width: 100%; max-width: 320px; margin: 0 auto; background: #fffdf5; border: 2px solid #d8cfae; border-radius: 8px; padding: .3em .6em; font: 600 1.05rem/1.55 ui-monospace, "SF Mono", Menlo, monospace; box-sizing: border-box; }
+.formular .zeile { display: grid; grid-template-columns: 2.4em 1fr 1fr; border-bottom: 1px dashed #e4dcc0; }
+.formular .nr { color: #9a8f6c; }
+.formular .zug.fertig { color: #9a9a9a; }
+.formular .zug.jetzt { background: #ffe38a; border-radius: 4px; padding: 0 .25em; }
+.formular .zug.offen { color: var(--gold, #e8892b); font-weight: 800; }

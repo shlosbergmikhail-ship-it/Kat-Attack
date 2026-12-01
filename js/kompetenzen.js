@@ -21,6 +21,9 @@ window.KOMPETENZ = {
   'k1-bauer3': { f: 'Umwandlung', kann: 'Du weißt: Ein Bauer auf der letzten Reihe verwandelt sich.' },
   'k1-wer': { f: 'Alle Figuren', kann: 'Du erkennst, welche Figur ein Feld mit einem Zug erreicht.' },
   'k1-aufstellung': { f: 'Grundstellung', kann: 'Du kannst die Grundstellung aufbauen.' },
+  'k1-zaehlen': { f: 'Felder zählen', kann: 'Du zählst genau, auf wie viele Felder eine Figur ziehen kann.' },
+  'k1-buchstaben': { f: 'Notation', kann: 'Du kennst die Buchstaben der Figuren: K, D, T, L, S.' },
+  'k1-aufbau': { f: 'Stellung aufbauen', kann: 'Du baust eine Stellung auf, die in Buchstaben aufgeschrieben ist.' },
   'k1-boss': { f: 'Alle Figuren', kann: 'Du kennst die Züge aller sechs Figuren.' },
   // Kapitel 2
   'k2-schlagen': { f: 'Schlagen', kann: 'Du schlägst mit jeder Figur.' },
@@ -37,6 +40,8 @@ window.KOMPETENZ = {
   'k2-armee1': { f: 'Armee', kann: 'Du schlägst eine ganze Armee, ohne etwas zu verlieren.' },
   'k2-armee2': { f: 'Armee', kann: 'Du erkennst, welche schwarzen Figuren sich gegenseitig beschützen.' },
   'k2-armee3': { f: 'Armee', kann: 'Du schlägst sicher, auch ganz ohne Hilfe.' },
+  'k2-zuglesen': { f: 'Notation', kann: 'Du liest Züge wie Sf3 oder Lxe5 und spielst sie auf dem Brett.' },
+  'k2-zugschreiben': { f: 'Notation', kann: 'Du schreibst Züge richtig auf, auch Schlagzüge.' },
   'k2-boss': { f: 'Sicher schlagen', kann: 'Du weißt, was sicher ist und was nicht.' },
   // Kapitel 3
   'k3-bauern3': { f: 'Bauernkampf', kann: 'Du lässt deine Bauern zusammen laufen, damit sie sich beschützen.' },
@@ -61,6 +66,10 @@ window.KOMPETENZ = {
   'k4-dazwischen': { f: 'Dazwischenstellen', kann: 'Du rettest den König, indem du eine Figur dazwischenstellst.' },
   'k4-raus1': { f: 'Aus dem Schach', kann: 'Du findest den richtigen der drei Rettungswege.' },
   'k4-raus2': { f: 'Aus dem Schach', kann: 'Du findest alle Züge, die deinen König retten.' },
+  'k4-rochade': { f: 'Rochade', kann: 'Du kannst rochieren und weißt, wann es nicht erlaubt ist.' },
+  'k4-ep': { f: 'En passant', kann: 'Du schlägst en passant und weißt, dass es nur sofort geht.' },
+  'k4-notation': { f: 'Notation', kann: 'Du liest Züge mit +, 0-0, e.p. und Umwandlung.' },
+  'k4-notation2': { f: 'Notation', kann: 'Du schreibst auch Schach, Rochade und Umwandlung richtig auf.' },
   'k4-boss': { f: 'Schach', kann: 'Du gibst sicheres Schach und rettest deinen König auf alle drei Arten.' },
   // Kapitel 5
   'k5-flucht': { f: 'Fluchtfelder', kann: 'Du findest alle Fluchtfelder des Königs.' },
@@ -69,6 +78,9 @@ window.KOMPETENZ = {
   'k5-damenkasten': { f: 'Damenmatt', kann: 'Du setzt mit König und Dame matt.' },
   'k5-turmkasten': { f: 'Turmmatt', kann: 'Du setzt mit König und Turm matt, indem du den König einkastest.' },
   'k5-turmmatt': { f: 'Turmmatt', kann: 'Du setzt mit König und Turm matt, ganz ohne Hilfe.' },
+  'k5-umwandlung': { f: 'Umwandlung', kann: 'Du wählst bei der Umwandlung die richtige Figur, auch einmal den Springer.' },
+  'k5-seekadett': { f: 'Partie nachspielen', kann: 'Du spielst eine aufgeschriebene Partie Zug für Zug nach.' },
+  'k5-oper': { f: 'Partie nachspielen', kann: 'Du spielst sogar eine lange Meisterpartie nach.' },
   'k5-grundreihe': { f: 'Grundreihenmatt', kann: 'Du erkennst das Grundreihenmatt und setzt es.' },
   'k5-treppe': { f: 'Treppenmatt', kann: 'Du setzt mit zwei Figuren ein Treppenmatt.' },
   'k5-kuss': { f: 'Kussmatt', kann: 'Du setzt mit der beschützten Dame ein Kussmatt.' },
@@ -98,6 +110,8 @@ window.ABZEICHEN = [
   { id: 'schach', icon: '⚔️', name: 'Schachgeber', text: 'Du gibst sicheres Schach.', stationen: ['k4-geben0', 'k4-geben1', 'k4-geben2'] },
   { id: 'matt', icon: '👑', name: 'Mattmeister', text: 'Du kennst die wichtigsten Mattbilder.', stationen: ['k5-grundreihe', 'k5-treppe', 'k5-kuss', 'k5-motive'] },
   { id: 'einkasten', icon: '📦', name: 'Einkastprofi', text: 'Du setzt mit König und Dame und mit König und Turm matt.', stationen: ['k5-damenkasten', 'k5-turmkasten', 'k5-turmmatt'] },
+  { id: 'schreiber', icon: '✍️', name: 'Schachschreiber', text: 'Du liest und schreibst Schachzüge wie ein Turnierspieler.', stationen: ['k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'] },
+  { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k5-umwandlung'] },
   { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1', 'k5-pfad1-2', 'k5-pfad1-3', 'k5-pfad2-1', 'k5-pfad2-2', 'k5-pfad2-3', 'k5-pfad3-1', 'k5-pfad3-2', 'k5-pfad3-3'] }
 ];
 
