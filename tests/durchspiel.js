@@ -80,6 +80,50 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   await sleep(1200);
   const ovd = doc.querySelector('.overlay');
   t(ovd && /Immer der kürzeste Weg/.test(ovd.textContent) && CA.starsOf('k4-duell') === 3, 'Königsduell mit bestem Spiel: 3 Sterne (' + CA.starsOf('k4-duell') + ')');
+  // --- Damenmatt: Einkasten – den Tipps folgen bis zum Matt
+  const E = w.Einkasten, Cw = w;
+  const i5k = CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-damenkasten');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(4, i5k); await sleep(300);
+  const zone = () => doc.querySelectorAll('.sq.m-zone').length;
+  t(zone() > 5, 'Einkasten zeigt den goldenen Kasten (' + zone() + ' Felder)');
+  const lies = () => { const b = Array(64).fill(''); doc.querySelectorAll('[data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
+  for (let runde = 0; runde < 2; runde++) {
+    for (let z = 0; z < 50; z++) {
+      const st0 = Cw.parseFEN(Cw.toFEN({ b: lies(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
+      const m = E.whiteHint(st0); move(m.from, m.to); await sleep(750);
+      const s1 = { ...st0, b: lies(), turn: 'b' };
+      if (/Matt in/.test(doc.querySelector('.say').textContent)) break;
+    }
+    await sleep(1800);
+  }
+  await sleep(1200);
+  const ovk = doc.querySelector('.overlay');
+  t(ovk && CA.starsOf('k5-damenkasten') > 0, 'Damenmatt mit Tipps geschafft (' + CA.starsOf('k5-damenkasten') + ' Sterne)');
+  // --- Maus in der Falle: richtige Lösung spielen
+  const i2f = CA.KAPITEL[1].stationen.findIndex(x => x.id === 'k2-falle');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(1, i2f); await sleep(300);
+  let gefangenGesagt = 0;
+  for (let a = 0; a < 5; a++) {
+    const b0 = lies(); const x = b0.findIndex(p => p && p === p.toLowerCase());
+    const fz = w.Falle.fangzuege(b0, x); move(fz[0].from, fz[0].to); await sleep(300);
+    if (/Gefangen!/.test(doc.querySelector('.say').textContent)) gefangenGesagt++;
+    await sleep(3400);
+  }
+  await sleep(500);
+  t(gefangenGesagt === 5 && CA.starsOf('k2-falle') === 3, `Maus in der Falle: 5 von 5 gefangen, ${CA.starsOf('k2-falle')} Sterne`);
+  // --- Druckseite
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.showHome(); await sleep(100); doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  doc.querySelector('[data-stamp="0"]').click(); await sleep(50);
+  t(/Das lernst du hier/.test(doc.querySelector('.overlay').textContent), 'Stempel antippen zeigt die Fähigkeiten des Kapitels');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  doc.querySelector('[data-badge="0"]').click(); await sleep(50);
+  t(/So bekommst du es/.test(doc.querySelector('.overlay').textContent), 'Abzeichen antippen zeigt die Voraussetzungen');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  doc.querySelector('#druck').click(); await sleep(50);
+  t(/Das kann ich schon!/.test(doc.querySelector('.druck h1').textContent) && doc.querySelectorAll('.kannliste li').length > 20, 'Druckseite mit Kann-Liste (' + doc.querySelectorAll('.kannliste li').length + ' Sätze)');
   t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.join(' | ').slice(0, 400) : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();

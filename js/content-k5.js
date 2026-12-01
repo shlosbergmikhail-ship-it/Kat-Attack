@@ -10,6 +10,11 @@ window.KAPITEL5 = {
     { id: 'k5-erkennen', titel: 'Matt oder nur Schach?', gruppe: 'Was ist Matt?', typ: 'mattquiz', runden: 8,
       intro: 'Matt heißt: Der König steht im Schach und kann sich nicht mehr retten. Nicht wegziehen, nichts dazwischen, Angreifer nicht schlagen. Ist der schwarze König matt?' },
 
+    { id: 'k5-patt', titel: 'Matt, Patt oder keins?', gruppe: 'Matt oder Patt?', typ: 'pattquiz', runden: 9,
+      intro: 'Matt: Der König steht im Schach und kommt nicht weg. Patt: Er steht NICHT im Schach, aber Schwarz kann gar nicht ziehen. Dann ist es unentschieden! Schwarz ist am Zug: Was ist es?' },
+    { id: 'k5-pattfalle', titel: 'Vorsicht, Patt!', gruppe: 'Matt oder Patt?', typ: 'pattfalle', anzahl: 5,
+      intro: 'Hier kannst du matt setzen. Aber ein Zug sieht gut aus und ist trotzdem nur Patt. Lass dich nicht reinlegen!' },
+
     { id: 'k5-grundreihe', titel: 'Grundreihenmatt', gruppe: 'Mattbilder', typ: 'mate', motiv: 'grundreihe', anzahl: 5,
       intro: 'Grundreihenmatt: Der König steht am Rand, seine eigenen Bauern sperren ihn ein. Ein Turm oder die Dame setzt ihn auf der Randreihe matt.' },
     { id: 'k5-treppe', titel: 'Treppenmatt', gruppe: 'Mattbilder', typ: 'mate', motiv: 'treppe', anzahl: 5,
@@ -43,6 +48,13 @@ window.KAPITEL5 = {
       intro: 'Fünf weitere Aufgaben. Finde das Matt in einem Zug!' },
     { id: 'k5-pfad3-3', titel: 'Teil 3', gruppe: 'Schachpfad 3', typ: 'mate', pfad: 2, von: 10, bis: 15,
       intro: 'Fünf weitere Aufgaben. Finde das Matt in einem Zug!' },
+
+    { id: 'k5-damenkasten', titel: 'Damenmatt: Einkasten', gruppe: 'Für Profis: Einkasten', typ: 'boxmate', bonus: true, figur: 'Q', runden: 2,
+      intro: 'König und Dame gegen König. Der goldene Kasten zeigt, wohin der schwarze König noch kann. Mach den Kasten mit jedem Zug kleiner, hol deinen König dazu und setz matt. Vorsicht vor Patt!' },
+    { id: 'k5-turmkasten', titel: 'Turmmatt: Einkasten', gruppe: 'Für Profis: Einkasten', typ: 'boxmate', bonus: true, figur: 'R', runden: 2,
+      intro: 'König und Turm gegen König. Der Turm baut die Wand, dein König drückt nach. Mach den goldenen Kasten immer kleiner und setz am Rand matt.' },
+    { id: 'k5-turmmatt', titel: 'Turmmatt ohne Hilfe', gruppe: 'Für Profis: Einkasten', typ: 'boxmate', bonus: true, figur: 'R', runden: 2, kasten: false,
+      intro: 'Jetzt ohne goldenen Kasten: Setz mit König und Turm matt. Denk an die 50-Züge-Regel!' },
 
     { id: 'k5-mehr', titel: 'Mehr Matt in 1', gruppe: 'Bonus', typ: 'mate', bonus: true, zufall: 10,
       intro: 'Zehn weitere Aufgaben aus dem Schachpfad, jedes Mal andere.' },

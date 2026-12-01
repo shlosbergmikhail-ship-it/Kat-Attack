@@ -64,6 +64,7 @@
     setup: () => ({}),
     attacked: () => ({ runden: 3 }), defended: () => ({ runden: 3 }), trade: () => ({ runden: 3 }), values: () => ({ runden: 3 }),
     guard: st => ({ aufgaben: st.aufgaben.slice(0, 1) }),
+    falle: () => ({ anzahl: 2 }),
     safe: () => ({ anzahl: 2 }),
     aim: st => ({ runden: st.runden.slice(0, 2) }),
     attack: st => ({ figuren: st.figuren.slice(0, 3) }),
@@ -72,7 +73,7 @@
     kingduel: () => ({ runden: 2, stufen: [[3, 5, 1], [4, 6, 2]] }),
     givecheck: st => (st.blitz ? null : { aufgaben: shuffle(st.aufgaben).slice(0, 3) }),
     escape: st => (st.blitz ? null : { aufgaben: st.aufgaben.slice(0, 2) }),
-    flight: () => ({ runden: 3 }), mattquiz: () => ({ runden: 4 }),
+    flight: () => ({ runden: 3 }), mattquiz: () => ({ runden: 4 }), pattquiz: () => ({ runden: 3 }), pattfalle: () => ({ anzahl: 2 }),
     mate: st => (st.boss || st.zufall ? null : st.pfad != null ? { auswahl: 3 } : { anzahl: 3 })
   };
   function kurz(st) {
@@ -178,6 +179,32 @@
     });
   }
 
+  // Kann-Sätze eines Kapitels (jeder Satz einmal), abgehakt, wenn eine zugehörige Station bestanden ist
+  function kannListe(ch) {
+    const m = new Map();
+    ch.stationen.forEach(st => { const K = KOMP[st.id]; if (!K || st.bonus) return; const ok = starsOf(st.id) > 0; m.set(K.kann, (m.get(K.kann) || false) || ok); });
+    return [...m].map(([kann, ok]) => ({ kann, ok }));
+  }
+  // ---------- Druckseite „Das kann ich schon“ (für die Mappe oder die Eltern) ----------
+  function showDruck() {
+    current = null; stopSpeak();
+    const app = $('#app');
+    const datum = new Date().toLocaleDateString('de-DE');
+    const has = a => a.stationen.every(id => starsOf(id) >= (a.min || 2));
+    let html = `<div class="druck"><div class="no-print tools"><button class="btn primary" id="print">Drucken</button><button class="btn" id="zurueck">Zurück</button></div>
+      <h1>Das kann ich schon!</h1><p>Name: ______________________ &nbsp;&nbsp; Klasse: ______ &nbsp;&nbsp; Stand: ${datum}</p>
+      <h2>Turnierpass</h2><div class="stamps">${ORTE.map((name, ci) => { const ch = KAPITEL[ci], boss = ch && ch.stationen.find(x => x.boss), ok = boss && starsOf(boss.id) > 0; return `<div class="stamp${ok ? ' on' : ''}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></div>`; }).join('')}</div>`;
+    KAPITEL.forEach(ch => {
+      const L = kannListe(ch), n = L.filter(x => x.ok).length;
+      html += `<h2>${ch.titel} · ${ch.name} <small>(${n} von ${L.length})</small></h2><ul class="kannliste">${L.map(x => `<li>${x.ok ? '☑' : '☐'} ${x.kann}</li>`).join('')}</ul>`;
+    });
+    const ab = ABZ.filter(has);
+    html += `<h2>Abzeichen</h2><p>${ab.length ? ab.map(a => `${a.icon} ${a.name}`).join(' · ') : 'Noch keine – das kommt!'}</p></div>`;
+    app.innerHTML = html;
+    $('#print').addEventListener('click', () => { try { window.print(); } catch (e) { /* Drucken nicht möglich */ } });
+    $('#zurueck').addEventListener('click', showHome);
+    window.scrollTo(0, 0);
+  }
   // ---------- Startseite ----------
   let begruesst = false;
   function showHome() {
@@ -185,7 +212,7 @@
     const app = $('#app');
     let html = '<div class="home"><h1>Cat-Attack</h1><p class="sub">Rohbau · Schach lernen mit Katzen</p>';
     // Turnierpass: ein Stempel für jede bestandene Kapitelprüfung
-    const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0; return `<div class="stamp${ok ? ' on' : ''}" title="${name}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></div>`; }).join('');
+    const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0; return `<button class="stamp${ok ? ' on' : ''}" data-stamp="${ci}" title="${name}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></button>`; }).join('');
     if (ORTE.length) html += `<section class="pass"><h2>Turnierpass</h2><div class="stamps">${stempel}</div><p class="ch-sub">Mit allen ${ORTE.length} Stempeln darfst du beim Großen Katzenturnier mitspielen.</p></section>`;
     const plan = trainingsplan();
     if (plan.some(x => x.grund !== 'Aktuelles Lernziel')) {
@@ -211,8 +238,9 @@
     // Abzeichen: jedes steht für eine Fähigkeit (alle zugehörigen Stationen mit mindestens 2 Sternen)
     if (ABZ.length) {
       const has = a => a.stationen.every(id => starsOf(id) >= (a.min || 2));
-      html += `<section class="badges"><h2>Abzeichen</h2><div class="badge-row">${ABZ.map(a => `<div class="badge${has(a) ? ' on' : ''}" title="${a.text}"><span>${a.icon}</span><small>${a.name}</small></div>`).join('')}</div></section>`;
+      html += `<section class="badges"><h2>Abzeichen</h2><div class="badge-row">${ABZ.map((a, j) => `<button class="badge${has(a) ? ' on' : ''}" data-badge="${j}" title="${a.text}"><span>${a.icon}</span><small>${a.name}</small></button>`).join('')}</div></section>`;
     }
+    html += `<div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div>`;
     html += `<div class="tools"><button class="linkbtn" id="reset">Fortschritt löschen</button>${ALLE_FREI ? '<span>Testversion: alle Stationen offen</span>' : ''}</div></div>`;
     app.innerHTML = html;
     app.querySelectorAll('.st-btn').forEach(b => b.addEventListener('click', () => {
@@ -224,6 +252,18 @@
       await showScene(ch.id, 'start');
       if (starsOf(ch.stationen[ch.stationen.length - 1].id) > 0) { await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); }
     }));
+    // Stempel: Was habe ich in diesem Kapitel gelernt? Abzeichen: Wie bekomme ich es?
+    app.querySelectorAll('[data-stamp]').forEach(x => x.addEventListener('click', () => {
+      const ci = +x.dataset.stamp, ch = KAPITEL[ci];
+      if (!ch) { popup(`<h3>${ORTE[ci]}</h3><p>Dieser Ort kommt noch. Hier wartet bald ein neues Abenteuer.</p>`, ['OK']); return; }
+      popup(`<h3>${ch.titel} · ${ch.name}</h3><p class="ch-sub">Das lernst du hier:</p><ul class="tlist">${kannListe(ch).map(k => `<li><span>${k.ok ? '✅' : '⬜'} ${k.kann}</span></li>`).join('')}</ul>`, ['OK']);
+    }));
+    app.querySelectorAll('[data-badge]').forEach(x => x.addEventListener('click', () => {
+      const a = ABZ[+x.dataset.badge];
+      const liste = a.stationen.map(id => { const f = findStation(id); return f ? `<li><span>${starsOf(id) >= (a.min || 2) ? '✅' : '⬜'} ${f.st.titel} <small>(${KAPITEL[f.ci].titel})</small></span>${starHtml(starsOf(id))}</li>` : ''; }).join('');
+      popup(`<h3>${a.icon} ${a.name}</h3><p>${a.text}</p><p class="ch-sub">So bekommst du es: alle diese Stationen mit mindestens ${a.min || 2} Sternen.</p><ul class="tlist">${liste}</ul>`, ['OK']);
+    }));
+    $('#druck').addEventListener('click', showDruck);
     const tb = $('#train');
     if (tb) tb.addEventListener('click', () => startTraining(plan.map(x => x.st.id), 'Miras Trainingsplatz', null, true));
     // Begrüßung beim ersten Öffnen: Mira bietet das Training an, wenn heute noch nicht trainiert wurde
@@ -1043,6 +1083,6 @@
   };
 
   // Für Tests und spätere Kapitel
-  window.CatAttack = { examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
+  window.CatAttack = { showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
   showHome();
 })();

@@ -483,6 +483,8 @@
     const b = ctx.board, KD = window.Koenigsduell;
     const stufen = st.stufen || [[3, 5, 1]];
     let k = 0, P, w, s, moves = 0, busy = false, extra = 0, errors = 0, tips = 0, showDots = false;
+    // „Nutze den Fehler!“ (st.fehler = n): Jeder n-te schwarze Zug ist absichtlich schlecht (wie beim Sumospiel bei Fritz & Fertig)
+    let schwarzZuege = 0, chance = false, chancen = 0, genutzt = 0, note = '';
     function draw() {
       const marks = {};
       for (let f = 0; f < 8; f++) marks[P.goal * 8 + f] = 'zone';
@@ -508,27 +510,41 @@
         if (errors >= 2) ctx.pulse('tip');
         return;
       }
+      // Bewertung des Zugs: optimal, Umweg oder Fehler des Gegners ausgenutzt
+      const T = KD.solve(P.goal), vorher = T.zugW[w][s], nachher = KD.isGoal(to, P.goal) ? 0 : T.zugS[to][s];
+      const gegenueber = (w & 7) === (s & 7) && Math.abs((w >> 3) - (s >> 3)) === 2, seitlich = (to >> 3) === (w >> 3);
+      note = '';
+      if (chance) { chance = false; if (nachher <= vorher - 1) { genutzt++; note = 'Fehler ausgenutzt! '; } else note = 'Schade, die Chance ist vorbei. '; }
+      else if (nachher > vorher - 1) note = gegenueber && seitlich ? 'Umweg! Wenn sich die Könige gegenüberstehen, kostet seitliches Ausweichen oft Zeit. ' : 'Das war ein Umweg, jetzt dauert es einen Zug länger. ';
       w = to; moves++; b.clearArrows(); ctx.pulse('tip', false);
       if (KD.isGoal(w, P.goal)) {
         busy = true; extra += Math.max(0, moves - P.opt); k++; draw();
-        ctx.say(moves <= P.opt ? 'Geschafft, auf dem kürzesten Weg!' : 'Geschafft! Du bist auf der letzten Reihe.', 'good');
+        ctx.say(note + (moves <= P.opt ? 'Geschafft, auf dem kürzesten Weg!' : 'Geschafft! Du bist auf der letzten Reihe.'), 'good');
         if (k < st.runden) ctx.later(load, 1200);
         else {
-          const stars = Math.max(1, (extra === 0 ? 3 : extra <= 3 ? 2 : 1) - (tips > 2 ? 1 : 0));
-          ctx.later(() => ctx.finish(stars, extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} ${extra === 1 ? 'Zug' : 'Züge'} mehr als nötig.`), 900);
+          let stars = Math.max(1, (extra === 0 ? 3 : extra <= 3 ? 2 : 1) - (tips > 2 ? 1 : 0));
+          if (st.fehler && chancen) stars = Math.max(1, (genutzt === chancen ? 3 : genutzt * 2 >= chancen ? 2 : 1) - (tips > 2 ? 1 : 0));
+          const text = st.fehler ? `${genutzt} von ${chancen} Fehlern ausgenutzt.` : extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} ${extra === 1 ? 'Zug' : 'Züge'} mehr als nötig.`;
+          ctx.later(() => ctx.finish(stars, text), 900);
         }
         return;
       }
       busy = true; draw();
       ctx.later(() => {
-        const ns = KD.blackMove(P.goal, w, s, Math.random, st.schwach || 0);
+        let ns = KD.blackMove(P.goal, w, s, Math.random, st.schwach || 0), patzer = false;
+        if (st.fehler && ++schwarzZuege % st.fehler === 0) {
+          // absichtlicher Fehler: ein Zug, nach dem Weiß schneller ans Ziel kommt (am liebsten seitlich)
+          const z = KD.solve(P.goal).zugW, ms = KD.movesS(w, s), best = z[w][ns];
+          const schlecht = ms.filter(u => z[w][u] < best).sort((a, c) => ((c >> 3) === (s >> 3)) - ((a >> 3) === (s >> 3)));
+          if (schlecht.length) { ns = schlecht[0]; patzer = true; chance = true; chancen++; }
+        }
         b.arrow(s, ns, 'bad', 700); s = ns; busy = false; draw();
         if (KD.solve(P.goal).zugW[w][s] === Infinity || moves > P.opt + 10) {
           busy = true; ctx.say('Der schwarze König versperrt dir jetzt den Weg. Wir fangen diese Aufgabe neu an.', 'bad');
           ctx.later(() => reset('Noch einmal. Tipp: Lauf nicht direkt auf ihn zu, sondern an ihm vorbei.'), 1900);
           return;
         }
-        ctx.say('Schwarz stellt sich in den Weg. Du bist dran.');
+        ctx.say(note + (patzer ? 'Schwarz hat einen Fehler gemacht! Findest du jetzt den besten Zug?' : 'Schwarz stellt sich in den Weg. Du bist dran.'), patzer ? 'good' : '');
       }, 550);
     });
     ctx.buttons({

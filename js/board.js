@@ -148,7 +148,12 @@
         const from = selected; selected = -1; emit('move', from, sq); return;
       }
       if (wasDrag && selected !== wasDrag.from) { selected = wasDrag.from; emit('select', selected); render(); return; }
-      if (selected === sq) { selected = -1; emit('select', -1); render(); return; }
+      if (selected === sq) {
+        // nur eine Figur zum Ziehen (autoFrom): Markierung bleibt stehen, sonst wirkt sie abgewählt und zieht trotzdem
+        const af0 = opts.autoFrom ? opts.autoFrom() : -1;
+        if (af0 === sq) { render(); return; }
+        selected = -1; emit('select', -1); render(); return;
+      }
       const af = opts.autoFrom ? opts.autoFrom() : -1;
       if (af != null && af >= 0 && af !== sq) { emit('move', af, sq); return; } // nur eine Figur: Tippen aufs Ziel reicht
       emit('tap', sq);

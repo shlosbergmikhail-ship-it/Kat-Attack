@@ -45,6 +45,8 @@ Der Fortschritt liegt nur im Browser (localStorage).
 | `js/kompetenzen.js` | Fähigkeiten und Kann-Sätze je Station, Abzeichen, Orte des Turnierpasses |
 | `js/mattbilder.js` | Mattbilder erkennen und erzeugen (Grundreihe, Treppe, Kuss, erstickt) |
 | `js/koenigsduell.js` | Königsduell: vollständig vorausberechnetes Spiel König gegen König |
+| `js/einkasten.js` | Einkasten (Damen- und Turmmatt) mit Kasten-Anzeige und Tipps; Patt-Aufgaben |
+| `js/falle.js` | Maus in der Falle: Figuren fangen (Generator und Station) |
 | `js/pieces.js` | Figurenbilder (Platzhalter, siehe unten) |
 | `bilder/` | Bilder der Geschichte, Dateinamen laut Grafikliste |
 | `tools/` | Werkzeuge: Schachpfad-Import, Aufgabenprüfung, Auswahl der Kernaufgaben, Generatoren |
