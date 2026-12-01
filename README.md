@@ -74,6 +74,7 @@ npm run test:computer    # Stärke und Rechenzeit des Computergegners (dauert l�
 | `auswahl.js` | im Ordner mit `aufgaben.json`, `sf.json`, `pruef.txt`: `node ../tools/auswahl.js` → `kern.json` |
 | `baue-uebersicht.js` | im Ordner `daten/`: `node ../tools/baue-uebersicht.js` → `uebersicht.html` zum Durchsehen |
 | `gen-k2.js` | `node tools/gen-k2.js > js/k2-pools.js` (dauert einige Minuten) |
+| `grafikliste.js` | `node tools/grafikliste.js > docs/GRAFIKLISTE-GESCHICHTE.md` – Grafikliste aus der Geschichte |
 | `gen-k5.js` | `node tools/gen-k5.js daten/kern.json aufgaben.json > js/k5-daten.js` |
 
 `aufgaben.json` (alle 2.931 Aufgaben des Schachpfads) liegt nicht im Repository; sie entsteht mit `import-pfad.js` aus den PGN-Dateien.
@@ -84,7 +85,8 @@ npm run test:computer    # Stärke und Rechenzeit des Computergegners (dauert l�
 | --- | --- |
 | [docs/KONZEPT.md](docs/KONZEPT.md) | Kernentscheidungen (Stand 24.11.2026) |
 | [docs/KONZEPT-VOLLSTAENDIG.md](docs/KONZEPT-VOLLSTAENDIG.md) | Export des vollständigen Konzepts vom 20.11.2026; Arbeitsfassung: https://claude.ai/artifact/CFAV56q35h5CXcuc5J8Bdu |
-| [docs/GRAFIKLISTE-GESCHICHTE.md](docs/GRAFIKLISTE-GESCHICHTE.md) | alle Bilder der Geschichte mit Dateiname und Motiv |
+| [docs/GRAFIKLISTE-GESCHICHTE.md](docs/GRAFIKLISTE-GESCHICHTE.md) | alle Bilder der Geschichte mit Dateiname und Motiv (erzeugt mit `node tools/grafikliste.js`) |
+| [docs/CURRICULUM-ABGLEICH.md](docs/CURRICULUM-ABGLEICH.md) | Abgleich mit dem DSJ-Curriculum Schach (1. und 2. Lernjahr) |
 | [docs/SCENARIO-STILTEST.md](docs/SCENARIO-STILTEST.md) | Stilentscheidung, Prompts |
 | [docs/SCENARIO-PRODUKTIONSTEST.md](docs/SCENARIO-PRODUKTIONSTEST.md) | Produktionstest vom 30.11.2026, Tarife, Empfehlung |
 | [docs/CHESSMATEC-ANALYSE.md](docs/CHESSMATEC-ANALYSE.md) | Strukturanalyse des Vorbilds ChessMatec/ChessWorld |

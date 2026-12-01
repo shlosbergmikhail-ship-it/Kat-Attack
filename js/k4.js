@@ -63,11 +63,12 @@
   //      solution(P, s) → Zug als uci; tip1(P, s) → {marks, text}; count; blitz (Sekunden); illegalHeart
   function series(ctx, st, cfg) {
     const pos = position(ctx), b = ctx.board;
-    let k = 0, hearts = 5, lost = 0, failed = false, tips = 0, busy = true, P, sel = -1, showDots = false, timeUp = false, rescued = false;
+    let k = 0, hearts = CA.VERSUCHE, lost = 0, failed = false, tips = 0, busy = true, P, sel = -1, showDots = false, timeUp = false, rescued = false, leben = 9;
     const blitz = cfg.blitz, exam = !!cfg.boss, results = [];
     // Prüfung: Der erste Versuch zählt, keine Herzen, keine Wiederholung derselben Stellung (seit 1.12.2026)
-    if (exam) ctx.score(results, cfg.count); else if (!blitz) ctx.hearts(hearts);
+    if (exam) ctx.score(results, cfg.count); else if (blitz) ctx.leben(leben);
     function load(text) {
+      if (!exam && !blitz) { hearts = CA.VERSUCHE; ctx.hearts(hearts); } // jede Aufgabe: drei Versuche
       P = cfg.make(k); pos.load(P.fen); busy = false; sel = -1; showDots = false; rescued = false; b.clearArrows(); ctx.tray(null); b.set({ lens: null });
       if (!blitz) ctx.counter(`${k + 1}/${cfg.count}`);
       pos.draw();
@@ -103,14 +104,15 @@
       busy = true; ctx.say(text, 'bad');
       if (arrow) b.arrow(arrow[0], arrow[1], 'bad', 1800);
       if (heart && !blitz) { hearts--; lost++; ctx.hearts(hearts); }
+      if (heart && blitz) { leben--; ctx.leben(leben); if (leben <= 0) { blitzEnde('Alle 9 Leben verbraucht! '); return; } }
       if (!await ctx.wait(1600)) return;
       if (!blitz && hearts <= 0 && cfg.lensRescue && !cfg.boss && !rescued) {
         // Erst die Lupe als Hilfe (Suchins „Brettausschnitt“), die Lösung erst beim nächsten Mal
         failed = true; rescued = true; pos.load(P.fen);
         const L = kingLens(pos.s, cfg.lensRescue); b.set({ lens: L }); pos.draw();
-        ctx.say('Alle Herzen weg? Ich leihe dir meine Lupe. ' + lensText(L.n));
+        ctx.say('Drei Fehlversuche? Ich leihe dir meine Lupe. ' + lensText(L.n));
         if (!await ctx.wait(3200)) return;
-        hearts = 5; ctx.hearts(hearts); busy = false; return;
+        hearts = CA.VERSUCHE; ctx.hearts(hearts); busy = false; return;
       }
       if (!blitz && hearts <= 0) {
         failed = true; pos.load(P.fen); pos.draw();
@@ -118,7 +120,7 @@
         ctx.say('Schau, so geht es:');
         if (sol) b.arrow(S(sol.slice(0, 2)), S(sol.slice(2, 4)), 'good', 2200);
         if (!await ctx.wait(2400)) return;
-        hearts = 5; ctx.hearts(hearts);
+        hearts = CA.VERSUCHE; ctx.hearts(hearts);
       }
       pos.load(P.fen); busy = false; pos.draw(); ctx.say(cfg.task(P, k));
     }
@@ -131,7 +133,7 @@
       ctx.later(() => {
         if (cfg.boss) { if (failed) ctx.finish(0, 'Du hast alle Herzen gebraucht. Übe noch ein bisschen und versuch es dann noch mal!'); else ctx.finish(hearts === 5 ? 3 : hearts >= 3 ? 2 : 1, cfg.bossText || 'Geschafft!'); return; }
         const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tips > 3 ? 1 : 0));
-        ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Herz' : 'Herzen'} verloren.` : 'Kein Herz verloren!');
+        ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!');
       }, 900);
     }
     b.on('move', (from, to) => {
@@ -189,6 +191,13 @@
       },
       restart: blitz || exam ? null : () => { if (!busy) { pos.load(P.fen); pos.draw(); ctx.say(cfg.task(P, k)); } }
     });
+    let stopTick = () => {};
+    function blitzEnde(vorwort) {
+      if (timeUp) return;
+      timeUp = true; busy = true; stopTick();
+      const [a, b2, c] = st.sterne; const stars = k >= c ? 3 : k >= b2 ? 2 : k >= a ? 1 : 0;
+      ctx.finish(stars, vorwort + `${k} geschafft.` + (stars ? '' : ` Für einen Stern brauchst du ${a}.`));
+    }
     async function run() {
       if (blitz) {
         const k0 = await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>`, ['Los!']);
@@ -198,12 +207,9 @@
           if (!ctx.alive()) return clearInterval(tick);
           const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
           ctx.timer(left + ' s', left <= 10);
-          if (left === 0 && !timeUp) {
-            timeUp = true; busy = true; clearInterval(tick);
-            const [a, b2, c] = st.sterne; const stars = k >= c ? 3 : k >= b2 ? 2 : k >= a ? 1 : 0;
-            ctx.finish(stars, `${k} geschafft.` + (stars ? '' : ` Für einen Stern brauchst du ${a}.`));
-          }
+          if (left === 0 && !timeUp) { clearInterval(tick); blitzEnde(''); }
         }, 200);
+        stopTick = () => clearInterval(tick);
       }
       load(cfg.firstText || st.intro);
     }

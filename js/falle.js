@@ -66,8 +66,7 @@
   const { TYPES, DER, shuffle } = CA;
   TYPES.falle = (ctx, st) => {
     const b = ctx.board;
-    let k = 0, hearts = 5, lost = 0, failed = false, tips = 0, busy = false, P, cur, ids, sel = -1, showFlucht = false;
-    ctx.hearts(hearts);
+    let k = 0, hearts = CA.VERSUCHE, lost = 0, failed = false, tips = 0, busy = false, P, cur, ids, sel = -1, showFlucht = false;
     function draw(extra = {}) {
       const pieces = []; cur.forEach((p, q) => { if (p) pieces.push({ id: ids[q], p, sq: q }); });
       const marks = { ...extra };
@@ -77,6 +76,7 @@
     function reset(text) { cur = P.b.slice(); ids = cur.map((p, q) => (p ? 100 + q : null)); busy = false; sel = -1; draw(); if (text) ctx.say(text); }
     function load() {
       P = generate(Math.random, st.opts || {}) || generate(Math.random, {});
+      hearts = CA.VERSUCHE; ctx.hearts(hearts);
       showFlucht = st.help === 1 && k === 0;
       ctx.counter(`${k + 1}/${st.anzahl}`);
       reset(k === 0 ? st.intro : `Fang ${DER[P.b[P.x]].replace('der ', 'den ')}! Greif ihn so an, dass er nirgends mehr sicher hinkann.`);
@@ -92,7 +92,7 @@
         failed = true; reset('Schau, so geht es:'); busy = true;
         const m = P.loesung[0]; b.arrow(m.from, m.to, 'good', 2200);
         if (!await ctx.wait(2600)) return;
-        hearts = 5; ctx.hearts(hearts);
+        hearts = CA.VERSUCHE; ctx.hearts(hearts);
       }
       reset('Noch einmal, gleiche Stellung.');
     }

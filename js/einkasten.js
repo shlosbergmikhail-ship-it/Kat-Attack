@@ -126,8 +126,8 @@
     }
     return null;
   }
-  const art = n => { const ms = legalMoves(n); return !ms.length ? (inCheck(n) ? 'matt' : 'patt') : 'keins'; };
-  // Stellung mit Schwarz am Zug, die genau die gewünschte Art zeigt (matt, patt oder keins)
+  const art = n => { const ms = legalMoves(n); return !ms.length ? (inCheck(n) ? 'matt' : 'patt') : inCheck(n) ? 'schach' : 'keins'; };
+  // Stellung mit Schwarz am Zug, die genau die gewünschte Art zeigt (matt, patt, schach oder keins)
   function pattQuiz(soll, rnd = Math.random) {
     for (let t = 0; t < 3000; t++) {
       const s = randomEdge(rnd, rnd() < 0.6 ? 'Q' : 'R'); if (!s) continue;

@@ -54,20 +54,28 @@
     const pos = position(ctx), b = ctx.board;
     let k = 0, errors = 0, need, found, busy = false;
     ctx.select(() => false);
+    // Seit dem Testbericht: Der König steht im Schach (nach einem weißen Schachzug, der nicht matt ist),
+    // und mindestens ein freies Nachbarfeld ist angegriffen – einfach alle freien Felder antippen klappt nicht.
     function gen() {
       for (let t = 0; t < 500; t++) {
         const [pc, bl] = pick([['Q', 2], ['R', 2], ['RR', 0], ['N', 3], ['RB', 2]]);
         const P = matePuzzleGenerate(pc, bl, 1, Math.random, true); if (!P) continue;
-        const s = parseFEN(P.fen), sb = { ...s, turn: 'b', ep: -1 }, kq = s.b.indexOf('k');
-        const fl = [...new Set(legalMoves(sb).filter(m => m.from === kq).map(m => m.to))];
-        if (fl.length >= 1 && fl.length <= 4) return { fen: P.fen, kq, fl };
+        const s = parseFEN(P.fen);
+        for (const m of shuffle(legalMoves(s))) {
+          const n = makeMove(s, m); if (!inCheck(n)) continue;
+          const kq = n.b.indexOf('k'), ms = legalMoves(n); if (!ms.length) continue;
+          const fl = [...new Set(ms.filter(x => x.from === kq).map(x => x.to))];
+          const frei = [-9, -8, -7, -1, 1, 7, 8, 9].map(d => kq + d).filter(q => q >= 0 && q < 64 && Math.abs((q & 7) - (kq & 7)) <= 1 && !n.b[q]);
+          const fallen = frei.filter(q => !fl.includes(q));
+          if (fl.length >= 1 && fl.length <= 4 && fallen.length >= 1) { n.prev = null; return { fen: toFEN(n), kq, fl }; }
+        }
       }
     }
     function load() {
-      const P = gen() || gen() || { fen: '6k1/5p1p/8/8/8/8/8/R5K1 w - - 0 1', kq: sqIdx('g8'), fl: [sqIdx('f8'), sqIdx('g7'), sqIdx('h8')] }; pos.load(P.fen); need = new Set(P.fl); found = new Set(); busy = false; b.clearArrows();
+      const P = gen() || gen() || { fen: '6k1/5p1p/8/8/8/8/8/R5K1 b - - 0 1', kq: sqIdx('g8'), fl: [sqIdx('f8'), sqIdx('g7'), sqIdx('h8')] }; pos.load(P.fen); need = new Set(P.fl); found = new Set(); busy = false; b.clearArrows();
       pos.draw({ [P.kq]: 'threat' });
       ctx.counter(`${k + 1}/${st.runden}`);
-      ctx.say((k === 0 ? st.intro + ' ' : '') + `Der schwarze König hat ${need.size} ${need.size === 1 ? 'Fluchtfeld' : 'Fluchtfelder'}. Tipp sie an!`);
+      ctx.say((k === 0 ? st.intro + ' ' : '') + `Schach! Der schwarze König hat ${need.size} ${need.size === 1 ? 'Fluchtfeld' : 'Fluchtfelder'}. Tipp sie an!`);
       P0 = P;
     }
     let P0;
@@ -97,15 +105,17 @@
   TYPES.pattquiz = (ctx, st) => {
     const pos = position(ctx), E = window.Einkasten;
     let k = 0, errors = 0, P;
-    const arten = shuffle(Array.from({ length: st.runden }, (_, i) => ['matt', 'patt', 'keins'][i % 3]));
-    const ERKL = { matt: 'Matt: Der König steht im Schach und kann nicht entkommen.', patt: 'Patt: Der König steht NICHT im Schach, aber Schwarz kann keinen Zug machen. Das ist unentschieden!', keins: 'Keins von beiden: Schwarz kann noch ziehen.' };
+    const ARTEN = st.arten || ['matt', 'patt', 'keins'];
+    const arten = shuffle(Array.from({ length: st.runden }, (_, i) => ARTEN[i % ARTEN.length]));
+    const ERKL = { matt: 'Matt: Der König steht im Schach und kann nicht entkommen.', patt: 'Patt: Der König steht NICHT im Schach, aber Schwarz kann keinen Zug machen. Das ist unentschieden!', schach: 'Nur Schach: Der König steht im Schach, kann sich aber noch retten.', keins: 'Keins von beiden: Schwarz kann noch ziehen.' };
+    const LABEL = { matt: 'Matt', patt: 'Patt', schach: 'Nur Schach', keins: 'Keins von beiden' };
     ctx.select(() => false);
     function show() {
-      P = E.pattQuiz(arten[k]) || { fen: arten[k] === 'patt' ? 'k7/2Q5/1K6/8/8/8/8/8 b - - 0 1' : 'k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', art: arten[k] === 'patt' ? 'patt' : 'matt' };
+      P = E.pattQuiz(arten[k]) || E.pattQuiz(arten[k]) || { fen: arten[k] === 'patt' ? 'k7/2Q5/1K6/8/8/8/8/8 b - - 0 1' : 'k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', art: arten[k] === 'patt' ? 'patt' : 'matt' };
       pos.load(P.fen); pos.draw();
       ctx.counter(`${k + 1}/${st.runden}`);
-      ctx.say(k === 0 ? st.intro : 'Schwarz ist am Zug. Matt, Patt oder keins von beiden?');
-      const e = ctx.tray(['matt', 'patt', 'keins'].map(a => `<button class="btn" data-a="${a}" style="width:auto;height:auto;min-width:96px">${{ matt: 'Matt', patt: 'Patt', keins: 'Keins von beiden' }[a]}</button>`).join(''));
+      ctx.say(k === 0 ? st.intro : `Schwarz ist am Zug. ${ARTEN.map(a => LABEL[a]).join(', ').replace(/, ([^,]*)$/, ' oder $1')}?`);
+      const e = ctx.tray(ARTEN.map(a => `<button class="btn" data-a="${a}" style="width:auto;height:auto;min-width:96px">${LABEL[a]}</button>`).join(''));
       e.querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => answer(x.dataset.a)));
     }
     function answer(a) {
@@ -226,7 +236,27 @@
     for (let t = 0; t < 3; t++) out.push(...shuffle(sorted.slice(t * third, (t + 1) * third)).slice(0, Math.round(n / 3)));
     return out; // von leicht nach schwer
   }
-  TYPES.mate = (ctx, st) => {
+  // Vorführung eines Mattbilds: Beispielstellung, Mattzug als Pfeil, dann ausgeführt, mit Erklärung (Wunsch aus dem Test)
+  async function vorfuehrung(ctx, motiv) {
+    const P = MB.generate(motiv); if (!P) return true;
+    const pos = position(ctx), b = ctx.board;
+    ctx.select(() => false);
+    pos.load(P.fen); pos.draw();
+    ctx.say(`Schau zu: So sieht ein ${MB.MOTIVE[motiv].name} aus.`);
+    if (!await ctx.wait(1600)) return false;
+    const m = legalMoves(pos.s).find(x => uci(x) === P.loesung);
+    b.arrow(m.from, m.to, 'good', 1400);
+    if (!await ctx.wait(1500)) return false;
+    pos.apply(m); pos.draw();
+    ctx.say(`Matt! ${MB.MOTIVE[motiv].erklaerung}`, 'good');
+    return new Promise(res => {
+      const e = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Jetzt du!</button>');
+      e.querySelector('button').addEventListener('click', () => { ctx.tray(null); res(ctx.alive()); });
+    });
+  }
+  TYPES.mate = async (ctx, st) => {
+    const mitVorfuehrung = st.demo && st.motiv && !st.kurz;
+    if (mitVorfuehrung && !await vorfuehrung(ctx, st.motiv)) return;
     const D = window.K5DATEN;
     let list;
     if (st.motiv) list = Array.from({ length: st.anzahl }, () => () => motivAufgabe(st.motiv));
@@ -240,7 +270,7 @@
     else list = shuffle(D.bonus).slice(0, st.zufall).map(a => () => a);
     const nameOf = m => MB.MOTIVE[m].name;
     series(ctx, st, {
-      count: list.length, boss: !!st.boss, bossText: 'Kapitel 5 geschafft!',
+      count: list.length, boss: !!st.boss, bossText: 'Kapitel 5 geschafft!', firstText: mitVorfuehrung ? 'Jetzt du! Setz den schwarzen König matt.' : null,
       make: k => list[k](),
       task: () => 'Setz den schwarzen König matt!',
       judge: (P, m, before, after) => {

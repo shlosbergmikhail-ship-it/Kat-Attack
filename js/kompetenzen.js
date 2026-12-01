@@ -64,8 +64,7 @@ window.KOMPETENZ = {
   'k4-boss': { f: 'Schach', kann: 'Du gibst sicheres Schach und rettest deinen König auf alle drei Arten.' },
   // Kapitel 5
   'k5-flucht': { f: 'Fluchtfelder', kann: 'Du findest alle Fluchtfelder des Königs.' },
-  'k5-erkennen': { f: 'Matt erkennen', kann: 'Du unterscheidest Matt und Schach.' },
-  'k5-patt': { f: 'Matt oder Patt', kann: 'Du unterscheidest Matt und Patt.' },
+  'k5-erkennen': { f: 'Matt erkennen', kann: 'Du unterscheidest Matt, Patt und Schach.' },
   'k5-pattfalle': { f: 'Patt vermeiden', kann: 'Du setzt matt, ohne aus Versehen patt zu setzen.' },
   'k5-damenkasten': { f: 'Damenmatt', kann: 'Du setzt mit König und Dame matt.' },
   'k5-turmkasten': { f: 'Turmmatt', kann: 'Du setzt mit König und Turm matt, indem du den König einkastest.' },
@@ -97,7 +96,7 @@ window.ABZEICHEN = [
   { id: 'tausch', icon: '⚖️', name: 'Tauschprofi', text: 'Du weißt, was eine Figur wert ist und ob ein Tausch sich lohnt.', stationen: ['k2-werte', 'k2-tausch'] },
   { id: 'arena', icon: '🏟️', name: 'Arenakämpfer', text: 'Du gewinnst die Mini-Partien der Arena.', stationen: ['k3-bauern3', 'k3-dame2', 'k3-dame5', 'k3-tuerme', 'k3-armee', 'k3-mini'] },
   { id: 'schach', icon: '⚔️', name: 'Schachgeber', text: 'Du gibst sicheres Schach.', stationen: ['k4-geben0', 'k4-geben1', 'k4-geben2'] },
-  { id: 'matt', icon: '👑', name: 'Mattmeister', text: 'Du kennst die wichtigsten Mattbilder.', stationen: ['k5-grundreihe', 'k5-treppe', 'k5-kuss', 'k5-erstickt', 'k5-motive'] },
+  { id: 'matt', icon: '👑', name: 'Mattmeister', text: 'Du kennst die wichtigsten Mattbilder.', stationen: ['k5-grundreihe', 'k5-treppe', 'k5-kuss', 'k5-motive'] },
   { id: 'einkasten', icon: '📦', name: 'Einkastprofi', text: 'Du setzt mit König und Dame und mit König und Turm matt.', stationen: ['k5-damenkasten', 'k5-turmkasten', 'k5-turmmatt'] },
   { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1', 'k5-pfad1-2', 'k5-pfad1-3', 'k5-pfad2-1', 'k5-pfad2-2', 'k5-pfad2-3', 'k5-pfad3-1', 'k5-pfad3-2', 'k5-pfad3-3'] }
 ];

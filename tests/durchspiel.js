@@ -124,6 +124,34 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
   doc.querySelector('#druck').click(); await sleep(50);
   t(/Das kann ich schon!/.test(doc.querySelector('.druck h1').textContent) && doc.querySelectorAll('.kannliste li').length > 20, 'Druckseite mit Kann-Liste (' + doc.querySelectorAll('.kannliste li').length + ' Sätze)');
+  // --- Testbericht: drei Versuche pro Aufgabe (Maus in der Falle), danach wieder voll
+  const pfoten = () => { const e = doc.querySelector('.hearts'); return (e.childNodes[0] && e.childNodes[0].nodeType === 3 ? e.childNodes[0].textContent : '').length / 2; };
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(1, CA.KAPITEL[1].stationen.findIndex(x => x.id === 'k2-falle')); await sleep(300);
+  t(pfoten() === 3, 'Neue Aufgabe: 3 Versuche (' + pfoten() + ')');
+  let b0 = lies(), x0 = b0.findIndex(p => p && p === p.toLowerCase());
+  const loes = w.Falle.fangzuege(b0, x0).map(m => m.from + '-' + m.to);
+  const falsch = Cw.pseudoMoves({ b: b0, turn: 'w', castle: '', ep: -1 }).find(m => !loes.includes(m.from + '-' + m.to) && b0[m.to] === '');
+  move(falsch.from, falsch.to); await sleep(300);
+  t(pfoten() === 2, 'Fehlversuch: noch 2 Versuche (' + pfoten() + ')');
+  await sleep(2800);
+  b0 = lies(); x0 = b0.findIndex(p => p && p === p.toLowerCase());
+  const fz2 = w.Falle.fangzuege(b0, x0)[0]; move(fz2.from, fz2.to); await sleep(4200);
+  t(pfoten() === 3, 'Nächste Aufgabe: wieder 3 Versuche (' + pfoten() + ')');
+  // --- Kapitel 5: Fluchtfelder mit König im Schach, Quiz mit drei Antworten, Vorführung vor dem Mattbild
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-flucht')); await sleep(300);
+  const kq = doc.querySelector('[data-p="k"]').dataset.sq;
+  t(doc.querySelector(`.sq[data-sq="${kq}"]`).classList.contains('m-threat'), 'Fluchtfelder: der schwarze König steht im Schach');
+  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-erkennen')); await sleep(300);
+  t([...doc.querySelectorAll('.tray [data-a]')].map(x => x.textContent).join('/') === 'Matt/Patt/Nur Schach', 'Matt, Patt oder nur Schach: drei Antworten');
+  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-grundreihe')); await sleep(300);
+  const vorher = doc.querySelector('.say').textContent; await sleep(4200);
+  const knopf = [...doc.querySelectorAll('.tray button')].find(x => x.textContent === 'Jetzt du!');
+  t(/Grundreihenmatt/.test(vorher) && /^Matt!/.test(doc.querySelector('.say').textContent) && knopf, 'Vorführung des Grundreihenmatts vor den Aufgaben');
+  if (knopf) { knopf.click(); await sleep(300); }
+  t(/Setz den schwarzen König matt/.test(doc.querySelector('.say').textContent), 'Nach „Jetzt du!“ beginnen die Aufgaben');
+  t(w.STORY.k1.start.some(p => p.sprecher === 'brezel') && w.STORY.k4.start.some(p => /Fauchkrach/.test(p.text)), 'Geschichte: Bäckerin Brezel und der Fauchkrach sind da');
   t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.join(' | ').slice(0, 400) : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();

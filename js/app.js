@@ -39,6 +39,8 @@
   // Je Station: wie oft, wann zuletzt, letzte und beste Sterne, Wiederholungsstufe, nächste fällige Wiederholung.
   // Stufe steigt bei 2–3 Sternen (Abstand 1, 2, 4, 8, 16, 32 Tage), fällt bei 0–1 Sternen auf 0 zurück.
   const KOMP = window.KOMPETENZ || {}, ABZ = window.ABZEICHEN || [], ORTE = window.TURNIER_ORTE || [];
+  // Übungen: drei Versuche pro Aufgabe; danach zeigt Mira die Lösung, und die Aufgabe kommt gleich noch einmal
+  const VERSUCHE = 3;
   const DAY = 864e5, STUFEN = [1, 2, 4, 8, 16, 32];
   const ALLES_FAELLIG = /[?&]alles-faellig\b/.test(location.search); // zum Testen: alle Wiederholungen sofort fällig
   function logResult(id, stars, training) {
@@ -313,7 +315,10 @@
         e.innerHTML = Array.from({ length: n }, (_, j) => j < results.length ? (results[j].ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>') : '<span class="off">○</span>').join('');
         e.setAttribute('aria-label', `${results.filter(r => r.ok).length} richtig`);
       },
-      hearts(n, max = 5) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; e.innerHTML = '♥'.repeat(Math.max(0, n)) + '<span class="off">' + '♥'.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Herzen'); },
+      // Versuche (seit dem Testbericht): drei Pfoten pro Aufgabe, bei jeder neuen Aufgabe wieder voll
+      hearts(n, max = VERSUCHE) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; e.innerHTML = '🐾'.repeat(Math.max(0, n)) + '<span class="off">' + '🐾'.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Versuche'); e.title = 'Versuche für diese Aufgabe'; },
+      // Blitz-Runden: 9 Leben wie eine Katze
+      leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.textContent = `🐈 ${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
       counter(t) { const e = app.querySelector('.counter'); e.hidden = t == null; if (t != null) e.textContent = t; },
       timer(t, low) { const e = app.querySelector('.timer'); e.hidden = t == null; if (t != null) { e.textContent = t; e.classList.toggle('low', !!low); } },
       buttons(h) {
@@ -667,9 +672,9 @@
   // Rasenmäher: jeder Zug muss eine Maus fangen
   TYPES.mower = (ctx, st) => {
     const type = st.figur, b = ctx.board;
-    let k = 0, hearts = 5, lost = 0, failed = false, P = null, pos, mice, busy = false;
-    ctx.hearts(hearts);
+    let k = 0, hearts = VERSUCHE, lost = 0, failed = false, P = null, pos, mice, busy = false;
     function load() {
+      hearts = VERSUCHE; ctx.hearts(hearts);
       P = mowerGenerate(type, st.maeuse[k], rnd, k < 2 ? 3 : 2, k >= 2 ? 1 : 0) || mowerGenerate(type, st.maeuse[k], rnd, 6, 0) || mowerGenerate(type, 3, rnd, 50, 0);
       ctx.counter(`${k + 1}/${st.maeuse.length}`);
       reset();
@@ -694,7 +699,7 @@
         pos = P.start; mice = P.mice.slice(); draw();
         for (const to of P.path) { b.arrow(pos, to, 'good', 700); if (!await ctx.wait(800)) return; pos = to; mice = mice.filter(x => x !== to); draw(); }
         if (!await ctx.wait(900)) return;
-        hearts = 5; ctx.hearts(hearts); reset(); ctx.say('Jetzt du! Gleiche Aufgabe.');
+        hearts = VERSUCHE; ctx.hearts(hearts); reset(); ctx.say('Jetzt du! Gleiche Aufgabe.');
         return;
       }
       ctx.later(() => { reset(); ctx.say('Noch mal von vorn.'); }, 1300);
@@ -711,7 +716,7 @@
       if (!mice.length) {
         k++;
         if (k < st.maeuse.length) { ctx.say('Alle gefangen!', 'good'); busy = true; ctx.later(load, 900); }
-        else { const stars = failed ? 1 : lost === 0 ? 3 : lost <= 2 ? 2 : 1; ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Herz' : 'Herzen'} verloren.` : 'Kein Herz verloren!'); }
+        else { const stars = failed ? 1 : lost === 0 ? 3 : lost <= 2 ? 2 : 1; ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'); }
         return;
       }
       if (!mowerMoves(type, pos, mice).length) loseHeart('Sackgasse! Von hier aus fängst du keine Maus mehr.');
@@ -768,8 +773,7 @@
   // Dunkles Labyrinth
   TYPES.maze = (ctx, st) => {
     const type = st.figur, b = ctx.board;
-    let k = 0, hearts = 5, lost = 0, failed = false, peeks = 0, M, pos, dark = false, busy = true;
-    ctx.hearts(hearts);
+    let k = 0, hearts = VERSUCHE, lost = 0, failed = false, peeks = 0, M, pos, dark = false, busy = true;
     function draw() {
       const items = { [M.goal]: 'target' };
       if (!dark) M.walls.forEach(s => items[s] = 'wall');
@@ -782,6 +786,7 @@
       dark = true; draw(); busy = false; ctx.say('Jetzt im Dunkeln: Finde den Weg zum Ziel!');
     }
     function load() {
+      hearts = VERSUCHE; ctx.hearts(hearts);
       M = mazeGenerate(type, st.walls, st.min, st.max, rnd) || mazeGenerate(type, Math.max(4, st.walls - 4), 2, st.max + 2, rnd) || mazeGenerate(type, 6, 1, 8, rnd);
       pos = M.start; ctx.counter(`${k + 1}/${st.anzahl}`);
       show(st.zeigen, `Merk dir die Kisten! Bis zum Ziel sind es ${M.moves} Züge.`);
@@ -803,7 +808,7 @@
         b.set({ items: { [M.goal]: 'target', [hit]: 'wall' }, marks: { [M.goal]: 'goal', [hit]: 'bad' } });
         ctx.say('Autsch, eine Kiste!', 'bad'); busy = true;
         if (!await ctx.wait(1100)) return;
-        if (hearts <= 0) { failed = true; hearts = 5; ctx.hearts(hearts); show(4000, 'Schau dir die Kisten noch einmal an.'); return; }
+        if (hearts <= 0) { failed = true; hearts = VERSUCHE; ctx.hearts(hearts); show(4000, 'Schau dir die Kisten noch einmal an.'); return; }
         busy = false; draw(); ctx.say('Weiter im Dunkeln.');
         return;
       }
@@ -811,7 +816,7 @@
       if (pos === M.goal) {
         k++; busy = true; ctx.say('Ziel erreicht!', 'good');
         if (k < st.anzahl) ctx.later(load, 900);
-        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Herz' : 'Herzen'} verloren.` : 'Kein Herz verloren!'), 500); }
+        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'), 500); }
       }
     });
     ctx.buttons({ tip: () => { if (busy) return; peeks++; show(2000, 'Noch einmal kurz hinschauen …'); } });
@@ -1025,7 +1030,7 @@
     start();
   };
 
-  // „Kann ich das?“: jede Figur einmal, Fisch mit einem Zug fangen, 5 Herzen, keine Hilfe
+  // „Kann ich das?“: jede Figur einmal, Fisch mit einem Zug fangen; Prüfung: der erste Zug zählt
   TYPES.boss = (ctx, st) => {
     const b = ctx.board;
     const order = shuffle(['r', 'b', 'q', 'k', 'n', 'p']);
@@ -1083,6 +1088,6 @@
   };
 
   // Für Tests und spätere Kapitel
-  window.CatAttack = { showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
+  window.CatAttack = { VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
   showHome();
 })();

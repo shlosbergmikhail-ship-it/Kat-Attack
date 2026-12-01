@@ -261,10 +261,10 @@
   TYPES.guard = (ctx, st) => {
     const V = view(ctx);
     const list = st.aufgaben.map(path => pick(poolGet(path)));
-    let k = 0, hearts = 5, lost = 0, failed = false, tipUsed = 0, P;
+    let k = 0, hearts = CA.VERSUCHE, lost = 0, failed = false, tipUsed = 0, P, lastK = -1;
     const state = { busy: false, showDots: st.help === 1, danger: false, help: st.help };
-    ctx.hearts(hearts);
     function load(text) {
+      if (k !== lastK) { lastK = k; hearts = CA.VERSUCHE; ctx.hearts(hearts); } // neue Aufgabe: Versuche wieder voll
       P = list[k]; V.load(P.fen); state.busy = false; state.showDots = st.help === 1; state.danger = false; state.extraMarks = {};
       ctx.counter(`${k + 1}/${list.length}`);
       H.dots(-1);
@@ -293,7 +293,7 @@
           if (!await ctx.wait(400)) return;
         }
         if (!await ctx.wait(800)) return;
-        hearts = 5; ctx.hearts(hearts); load('Jetzt du! Gleiche Aufgabe.');
+        hearts = CA.VERSUCHE; ctx.hearts(hearts); load('Jetzt du! Gleiche Aufgabe.');
         return;
       }
       load('Noch mal von vorn.');
@@ -316,11 +316,11 @@
   TYPES.safe = (ctx, st) => {
     const V = view(ctx);
     const list = shuffle(window.K2POOLS.sicher).slice(0, st.anzahl);
-    let k = 0, hearts = 5, lost = 0, failed = false, tipUsed = 0, P, threat;
+    let k = 0, hearts = CA.VERSUCHE, lost = 0, failed = false, tipUsed = 0, P, threat, lastK = -1;
     const state = { busy: false, showDots: false, danger: false, help: 2 };
-    ctx.hearts(hearts);
     function showThreat() { ctx.board.clearArrows(); ctx.board.arrow(threat[0], threat[1], 'bad'); }
     function load(text) {
+      if (k !== lastK) { lastK = k; hearts = CA.VERSUCHE; ctx.hearts(hearts); }
       P = list[k]; V.load(P.fen); threat = [sqi(P.droht.slice(0, 2)), sqi(P.droht.slice(2, 4))];
       state.busy = false; state.showDots = false; state.danger = false; state.extraMarks = { [threat[1]]: 'threat' };
       ctx.counter(`${k + 1}/${list.length}`); H.dots(-1); showThreat();
@@ -338,7 +338,7 @@
         failed = true; load('Schau zu:'); state.busy = true;
         const g = P.gut[0]; ctx.board.arrow(sqi(g.slice(0, 2)), sqi(g.slice(2, 4)), 'good', 2200);
         if (!await ctx.wait(2400)) return;
-        hearts = 5; ctx.hearts(hearts); load('Jetzt du!');
+        hearts = CA.VERSUCHE; ctx.hearts(hearts); load('Jetzt du!');
         return;
       }
       load('Noch mal. Achte auf den roten Pfeil.');
