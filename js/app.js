@@ -39,6 +39,8 @@
   // Je Station: wie oft, wann zuletzt, letzte und beste Sterne, Wiederholungsstufe, nächste fällige Wiederholung.
   // Stufe steigt bei 2–3 Sternen (Abstand 1, 2, 4, 8, 16, 32 Tage), fällt bei 0–1 Sternen auf 0 zurück.
   const KOMP = window.KOMPETENZ || {}, ABZ = window.ABZEICHEN || [], ORTE = window.TURNIER_ORTE || [];
+  // Übungen: drei Versuche pro Aufgabe; danach zeigt Mira die Lösung, und die Aufgabe kommt gleich noch einmal
+  const VERSUCHE = 3;
   const DAY = 864e5, STUFEN = [1, 2, 4, 8, 16, 32];
   const ALLES_FAELLIG = /[?&]alles-faellig\b/.test(location.search); // zum Testen: alle Wiederholungen sofort fällig
   function logResult(id, stars, training) {
@@ -64,14 +66,16 @@
     setup: () => ({}),
     attacked: () => ({ runden: 3 }), defended: () => ({ runden: 3 }), trade: () => ({ runden: 3 }), values: () => ({ runden: 3 }),
     guard: st => ({ aufgaben: st.aufgaben.slice(0, 1) }),
+    falle: () => ({ anzahl: 2 }),
     safe: () => ({ anzahl: 2 }),
     aim: st => ({ runden: st.runden.slice(0, 2) }),
     attack: st => ({ figuren: st.figuren.slice(0, 3) }),
     kingwalk: () => ({ runden: 2 }),
     checkquiz: () => ({ runden: 4 }),
+    kingduel: () => ({ runden: 2, stufen: [[3, 5, 1], [4, 6, 2]] }),
     givecheck: st => (st.blitz ? null : { aufgaben: shuffle(st.aufgaben).slice(0, 3) }),
     escape: st => (st.blitz ? null : { aufgaben: st.aufgaben.slice(0, 2) }),
-    flight: () => ({ runden: 3 }), mattquiz: () => ({ runden: 4 }),
+    flight: () => ({ runden: 3 }), mattquiz: () => ({ runden: 4 }), pattquiz: () => ({ runden: 3 }), pattfalle: () => ({ anzahl: 2 }),
     mate: st => (st.boss || st.zufall ? null : st.pfad != null ? { auswahl: 3 } : { anzahl: 3 })
   };
   function kurz(st) {
@@ -177,6 +181,32 @@
     });
   }
 
+  // Kann-Sätze eines Kapitels (jeder Satz einmal), abgehakt, wenn eine zugehörige Station bestanden ist
+  function kannListe(ch) {
+    const m = new Map();
+    ch.stationen.forEach(st => { const K = KOMP[st.id]; if (!K || st.bonus) return; const ok = starsOf(st.id) > 0; m.set(K.kann, (m.get(K.kann) || false) || ok); });
+    return [...m].map(([kann, ok]) => ({ kann, ok }));
+  }
+  // ---------- Druckseite „Das kann ich schon“ (für die Mappe oder die Eltern) ----------
+  function showDruck() {
+    current = null; stopSpeak();
+    const app = $('#app');
+    const datum = new Date().toLocaleDateString('de-DE');
+    const has = a => a.stationen.every(id => starsOf(id) >= (a.min || 2));
+    let html = `<div class="druck"><div class="no-print tools"><button class="btn primary" id="print">Drucken</button><button class="btn" id="zurueck">Zurück</button></div>
+      <h1>Das kann ich schon!</h1><p>Name: ______________________ &nbsp;&nbsp; Klasse: ______ &nbsp;&nbsp; Stand: ${datum}</p>
+      <h2>Turnierpass</h2><div class="stamps">${ORTE.map((name, ci) => { const ch = KAPITEL[ci], boss = ch && ch.stationen.find(x => x.boss), ok = boss && starsOf(boss.id) > 0; return `<div class="stamp${ok ? ' on' : ''}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></div>`; }).join('')}</div>`;
+    KAPITEL.forEach(ch => {
+      const L = kannListe(ch), n = L.filter(x => x.ok).length;
+      html += `<h2>${ch.titel} · ${ch.name} <small>(${n} von ${L.length})</small></h2><ul class="kannliste">${L.map(x => `<li>${x.ok ? '☑' : '☐'} ${x.kann}</li>`).join('')}</ul>`;
+    });
+    const ab = ABZ.filter(has);
+    html += `<h2>Abzeichen</h2><p>${ab.length ? ab.map(a => `${a.icon} ${a.name}`).join(' · ') : 'Noch keine – das kommt!'}</p></div>`;
+    app.innerHTML = html;
+    $('#print').addEventListener('click', () => { try { window.print(); } catch (e) { /* Drucken nicht möglich */ } });
+    $('#zurueck').addEventListener('click', showHome);
+    window.scrollTo(0, 0);
+  }
   // ---------- Startseite ----------
   let begruesst = false;
   function showHome() {
@@ -184,7 +214,7 @@
     const app = $('#app');
     let html = '<div class="home"><h1>Cat-Attack</h1><p class="sub">Rohbau · Schach lernen mit Katzen</p>';
     // Turnierpass: ein Stempel für jede bestandene Kapitelprüfung
-    const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0; return `<div class="stamp${ok ? ' on' : ''}" title="${name}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></div>`; }).join('');
+    const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0; return `<button class="stamp${ok ? ' on' : ''}" data-stamp="${ci}" title="${name}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></button>`; }).join('');
     if (ORTE.length) html += `<section class="pass"><h2>Turnierpass</h2><div class="stamps">${stempel}</div><p class="ch-sub">Mit allen ${ORTE.length} Stempeln darfst du beim Großen Katzenturnier mitspielen.</p></section>`;
     const plan = trainingsplan();
     if (plan.some(x => x.grund !== 'Aktuelles Lernziel')) {
@@ -210,8 +240,9 @@
     // Abzeichen: jedes steht für eine Fähigkeit (alle zugehörigen Stationen mit mindestens 2 Sternen)
     if (ABZ.length) {
       const has = a => a.stationen.every(id => starsOf(id) >= (a.min || 2));
-      html += `<section class="badges"><h2>Abzeichen</h2><div class="badge-row">${ABZ.map(a => `<div class="badge${has(a) ? ' on' : ''}" title="${a.text}"><span>${a.icon}</span><small>${a.name}</small></div>`).join('')}</div></section>`;
+      html += `<section class="badges"><h2>Abzeichen</h2><div class="badge-row">${ABZ.map((a, j) => `<button class="badge${has(a) ? ' on' : ''}" data-badge="${j}" title="${a.text}"><span>${a.icon}</span><small>${a.name}</small></button>`).join('')}</div></section>`;
     }
+    html += `<div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div>`;
     html += `<div class="tools"><button class="linkbtn" id="reset">Fortschritt löschen</button>${ALLE_FREI ? '<span>Testversion: alle Stationen offen</span>' : ''}</div></div>`;
     app.innerHTML = html;
     app.querySelectorAll('.st-btn').forEach(b => b.addEventListener('click', () => {
@@ -223,6 +254,18 @@
       await showScene(ch.id, 'start');
       if (starsOf(ch.stationen[ch.stationen.length - 1].id) > 0) { await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); }
     }));
+    // Stempel: Was habe ich in diesem Kapitel gelernt? Abzeichen: Wie bekomme ich es?
+    app.querySelectorAll('[data-stamp]').forEach(x => x.addEventListener('click', () => {
+      const ci = +x.dataset.stamp, ch = KAPITEL[ci];
+      if (!ch) { popup(`<h3>${ORTE[ci]}</h3><p>Dieser Ort kommt noch. Hier wartet bald ein neues Abenteuer.</p>`, ['OK']); return; }
+      popup(`<h3>${ch.titel} · ${ch.name}</h3><p class="ch-sub">Das lernst du hier:</p><ul class="tlist">${kannListe(ch).map(k => `<li><span>${k.ok ? '✅' : '⬜'} ${k.kann}</span></li>`).join('')}</ul>`, ['OK']);
+    }));
+    app.querySelectorAll('[data-badge]').forEach(x => x.addEventListener('click', () => {
+      const a = ABZ[+x.dataset.badge];
+      const liste = a.stationen.map(id => { const f = findStation(id); return f ? `<li><span>${starsOf(id) >= (a.min || 2) ? '✅' : '⬜'} ${f.st.titel} <small>(${KAPITEL[f.ci].titel})</small></span>${starHtml(starsOf(id))}</li>` : ''; }).join('');
+      popup(`<h3>${a.icon} ${a.name}</h3><p>${a.text}</p><p class="ch-sub">So bekommst du es: alle diese Stationen mit mindestens ${a.min || 2} Sternen.</p><ul class="tlist">${liste}</ul>`, ['OK']);
+    }));
+    $('#druck').addEventListener('click', showDruck);
     const tb = $('#train');
     if (tb) tb.addEventListener('click', () => startTraining(plan.map(x => x.st.id), 'Miras Trainingsplatz', null, true));
     // Begrüßung beim ersten Öffnen: Mira bietet das Training an, wenn heute noch nicht trainiert wurde
@@ -272,7 +315,10 @@
         e.innerHTML = Array.from({ length: n }, (_, j) => j < results.length ? (results[j].ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>') : '<span class="off">○</span>').join('');
         e.setAttribute('aria-label', `${results.filter(r => r.ok).length} richtig`);
       },
-      hearts(n, max = 5) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; e.innerHTML = '♥'.repeat(Math.max(0, n)) + '<span class="off">' + '♥'.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Herzen'); },
+      // Versuche (seit dem Testbericht): drei Pfoten pro Aufgabe, bei jeder neuen Aufgabe wieder voll
+      hearts(n, max = VERSUCHE) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; e.innerHTML = '🐾'.repeat(Math.max(0, n)) + '<span class="off">' + '🐾'.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Versuche'); e.title = 'Versuche für diese Aufgabe'; },
+      // Blitz-Runden: 9 Leben wie eine Katze
+      leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.textContent = `🐈 ${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
       counter(t) { const e = app.querySelector('.counter'); e.hidden = t == null; if (t != null) e.textContent = t; },
       timer(t, low) { const e = app.querySelector('.timer'); e.hidden = t == null; if (t != null) { e.textContent = t; e.classList.toggle('low', !!low); } },
       buttons(h) {
@@ -443,7 +489,7 @@
       if (finished || from !== st.pos || to === st.pos) return;
       if (!targets(st.type, st.pos, w()).includes(to)) {
         const g = st.guards.size && soloMoves(st.type, st.pos, blockers(st.walls, st.guards), st.mice).includes(to) ? watcher(to) : -1;
-        if (g >= 0) { errors++; ctx.shake(); b.arrow(g, to, 'bad', 2000); ctx.say(`Vorsicht! Die Wache auf ${sqName(g)} passt auf dieses Feld auf. Dort würde sie dich schlagen.`, 'bad'); b.flash(to, 'bad'); b.select(st.pos); if (errors >= 2) ctx.pulse('tip'); return; }
+        if (g >= 0) { errors++; ctx.shake(); b.arrow(g, to, 'bad', 2000); ctx.say(st.guards.get(g) === 'k' && st.type === 'k' ? 'Halt! Die Könige treffen sich nie. Direkt neben dem schwarzen König darf dein König nicht stehen.' : `Vorsicht! Die Wache auf ${sqName(g)} passt auf dieses Feld auf. Dort würde sie dich schlagen.`, 'bad'); b.flash(to, 'bad'); b.select(st.pos); if (errors >= 2) ctx.pulse('tip'); return; }
         return bad(from, to);
       }
       b.clearArrows(); tipLevel = 0; ctx.pulse('tip', false);
@@ -581,7 +627,7 @@
       type = r.figur || st.figur;
       const R = blackLetters(r.gen ? genCollect(type, r.gen) : { ...r }, r.schwarz);
       ctx.counter(`Runde ${k + 1}/${rounds.length}`);
-      const neuWache = R.guards && R.guards.length && !rounds.slice(0, k).some(x => (x.gen && x.gen.wachen) || (x.guards && x.guards.length));
+      const neuWache = !st.keinWachenHinweis && R.guards && R.guards.length && !rounds.slice(0, k).some(x => (x.gen && x.gen.wachen) || (x.guards && x.guards.length));
       ctx.say(neuWache ? 'Neu: schwarze Wachen! Bleib nie auf einem Feld stehen, das eine Wache angreift. Und durch eine Wache kommst du nicht durch.'
         : k === 0 ? st.intro : r.help >= 2 ? 'Jetzt ohne Punkte. Wenn du dich vertippst, helfen sie dir.' : (st.auftrag || 'Sammle alle Fische.'));
       game = playBoard(ctx, type, R, r.help, res => {
@@ -626,9 +672,9 @@
   // Rasenmäher: jeder Zug muss eine Maus fangen
   TYPES.mower = (ctx, st) => {
     const type = st.figur, b = ctx.board;
-    let k = 0, hearts = 5, lost = 0, failed = false, P = null, pos, mice, busy = false;
-    ctx.hearts(hearts);
+    let k = 0, hearts = VERSUCHE, lost = 0, failed = false, P = null, pos, mice, busy = false;
     function load() {
+      hearts = VERSUCHE; ctx.hearts(hearts);
       P = mowerGenerate(type, st.maeuse[k], rnd, k < 2 ? 3 : 2, k >= 2 ? 1 : 0) || mowerGenerate(type, st.maeuse[k], rnd, 6, 0) || mowerGenerate(type, 3, rnd, 50, 0);
       ctx.counter(`${k + 1}/${st.maeuse.length}`);
       reset();
@@ -653,7 +699,7 @@
         pos = P.start; mice = P.mice.slice(); draw();
         for (const to of P.path) { b.arrow(pos, to, 'good', 700); if (!await ctx.wait(800)) return; pos = to; mice = mice.filter(x => x !== to); draw(); }
         if (!await ctx.wait(900)) return;
-        hearts = 5; ctx.hearts(hearts); reset(); ctx.say('Jetzt du! Gleiche Aufgabe.');
+        hearts = VERSUCHE; ctx.hearts(hearts); reset(); ctx.say('Jetzt du! Gleiche Aufgabe.');
         return;
       }
       ctx.later(() => { reset(); ctx.say('Noch mal von vorn.'); }, 1300);
@@ -670,7 +716,7 @@
       if (!mice.length) {
         k++;
         if (k < st.maeuse.length) { ctx.say('Alle gefangen!', 'good'); busy = true; ctx.later(load, 900); }
-        else { const stars = failed ? 1 : lost === 0 ? 3 : lost <= 2 ? 2 : 1; ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Herz' : 'Herzen'} verloren.` : 'Kein Herz verloren!'); }
+        else { const stars = failed ? 1 : lost === 0 ? 3 : lost <= 2 ? 2 : 1; ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'); }
         return;
       }
       if (!mowerMoves(type, pos, mice).length) loseHeart('Sackgasse! Von hier aus fängst du keine Maus mehr.');
@@ -727,8 +773,7 @@
   // Dunkles Labyrinth
   TYPES.maze = (ctx, st) => {
     const type = st.figur, b = ctx.board;
-    let k = 0, hearts = 5, lost = 0, failed = false, peeks = 0, M, pos, dark = false, busy = true;
-    ctx.hearts(hearts);
+    let k = 0, hearts = VERSUCHE, lost = 0, failed = false, peeks = 0, M, pos, dark = false, busy = true;
     function draw() {
       const items = { [M.goal]: 'target' };
       if (!dark) M.walls.forEach(s => items[s] = 'wall');
@@ -741,6 +786,7 @@
       dark = true; draw(); busy = false; ctx.say('Jetzt im Dunkeln: Finde den Weg zum Ziel!');
     }
     function load() {
+      hearts = VERSUCHE; ctx.hearts(hearts);
       M = mazeGenerate(type, st.walls, st.min, st.max, rnd) || mazeGenerate(type, Math.max(4, st.walls - 4), 2, st.max + 2, rnd) || mazeGenerate(type, 6, 1, 8, rnd);
       pos = M.start; ctx.counter(`${k + 1}/${st.anzahl}`);
       show(st.zeigen, `Merk dir die Kisten! Bis zum Ziel sind es ${M.moves} Züge.`);
@@ -762,7 +808,7 @@
         b.set({ items: { [M.goal]: 'target', [hit]: 'wall' }, marks: { [M.goal]: 'goal', [hit]: 'bad' } });
         ctx.say('Autsch, eine Kiste!', 'bad'); busy = true;
         if (!await ctx.wait(1100)) return;
-        if (hearts <= 0) { failed = true; hearts = 5; ctx.hearts(hearts); show(4000, 'Schau dir die Kisten noch einmal an.'); return; }
+        if (hearts <= 0) { failed = true; hearts = VERSUCHE; ctx.hearts(hearts); show(4000, 'Schau dir die Kisten noch einmal an.'); return; }
         busy = false; draw(); ctx.say('Weiter im Dunkeln.');
         return;
       }
@@ -770,7 +816,7 @@
       if (pos === M.goal) {
         k++; busy = true; ctx.say('Ziel erreicht!', 'good');
         if (k < st.anzahl) ctx.later(load, 900);
-        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Herz' : 'Herzen'} verloren.` : 'Kein Herz verloren!'), 500); }
+        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'), 500); }
       }
     });
     ctx.buttons({ tip: () => { if (busy) return; peeks++; show(2000, 'Noch einmal kurz hinschauen …'); } });
@@ -984,7 +1030,7 @@
     start();
   };
 
-  // „Kann ich das?“: jede Figur einmal, Fisch mit einem Zug fangen, 5 Herzen, keine Hilfe
+  // „Kann ich das?“: jede Figur einmal, Fisch mit einem Zug fangen; Prüfung: der erste Zug zählt
   TYPES.boss = (ctx, st) => {
     const b = ctx.board;
     const order = shuffle(['r', 'b', 'q', 'k', 'n', 'p']);
@@ -1042,6 +1088,6 @@
   };
 
   // Für Tests und spätere Kapitel
-  window.CatAttack = { examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
+  window.CatAttack = { VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
   showHome();
 })();

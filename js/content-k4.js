@@ -1,7 +1,7 @@
 // ===== Kapitel 4: Schach (Rohbau) =====
 // Ziel angreifen → König nie auf angegriffene Felder → Schach erkennen → jedes Schach → sicheres Schach → drei Abwehrwege einzeln, dann gemischt → Blitz.
 // Rochade und en passant als Bonus am Ende (Pflicht dann in Kapitel 6 „Die erste richtige Partie“).
-// Entscheidungen: Unsicheres Schach kostet kein Herz (nur Hinweis). En passant gibt es erst ab hier.
+// Entscheidungen: Unsicheres Schach kostet keinen Versuch (nur Hinweis). En passant gibt es erst ab hier.
 window.KAPITEL4 = {
   id: 'k4', titel: 'Kapitel 4', name: 'Der Königshof', untertitel: 'Schach',
   stationen: [
@@ -9,6 +9,20 @@ window.KAPITEL4 = {
       intro: 'Zieh nicht auf die Zielscheibe! Stell deine Figur so hin, dass sie die Zielscheibe angreift.' },
     { id: 'k4-koenig', titel: 'Der König in Sicherheit', gruppe: 'Der König', typ: 'kingwalk', runden: 5,
       intro: 'Der König darf nie auf ein Feld, das angegriffen wird. Bring ihn zum Fisch. Rote Punkte zeigen die gefährlichen Felder.' },
+    { id: 'k4-abstand', titel: 'Könige auf Abstand', gruppe: 'Die Könige treffen sich nie', typ: 'collect', figur: 'k', keinWachenHinweis: true,
+      intro: 'Zwischen zwei Königen bleibt immer ein Feld frei, sonst gibt’s Fauchkrach! Sie stehen nie direkt nebeneinander, auch nicht schräg, denn sonst würden sie sich gegenseitig angreifen. Sammle die Fische und halte immer ein Feld Abstand zum schwarzen König. Rote Punkte zeigen die verbotenen Felder.',
+      auftrag: 'Sammle alle Fische. Nie direkt neben den schwarzen König!',
+      runden: [
+        { help: 1, gen: { fish: 2, wachen: ['k'], min: 3, max: 5 } },
+        { help: 1, gen: { fish: 3, wachen: ['k'], min: 4, max: 6 } },
+        { help: 2, gen: { fish: 3, walls: 1, wachen: ['k'], min: 4, max: 7 } }
+      ] },
+    { id: 'k4-duell', titel: 'Königsduell', gruppe: 'Die Könige treffen sich nie', typ: 'kingduel', runden: 4, help: 1,
+      stufen: [[3, 4, 1], [3, 5, 1], [4, 6, 2], [5, 7, 2]],
+      intro: 'Königsduell! Bring deinen König auf die letzte Reihe (golden markiert). Der schwarze König stellt sich dir in den Weg. Und denk dran: Die Könige treffen sich nie. Lauf an ihm vorbei!' },
+    { id: 'k4-duell2', titel: 'Nutze den Fehler!', gruppe: 'Die Könige treffen sich nie', typ: 'kingduel', runden: 3, fehler: 3,
+      stufen: [[4, 6, 1], [5, 7, 2], [5, 7, 2]],
+      intro: 'Diesmal macht der schwarze König ab und zu einen Fehler. Merkst du es? Dann nutz ihn sofort aus und lauf an ihm vorbei!' },
     { id: 'k4-erkennen', titel: 'Schach oder nicht?', gruppe: 'Schach', typ: 'checkquiz', runden: 8,
       intro: 'Wird der König angegriffen, steht er im Schach. Steht der schwarze König im Schach?' },
     { id: 'k4-geben0', titel: 'Gib Schach!', gruppe: 'Schach', typ: 'givecheck', jedesSchach: true, aufgaben: ['R', 'B', 'Q', 'N', 'R'],
@@ -18,7 +32,7 @@ window.KAPITEL4 = {
     { id: 'k4-geben2', titel: 'Schach mit zwei Figuren', gruppe: 'Schach', typ: 'givecheck', aufgaben: ['RB', 'QN', 'RN', 'BN', 'RB', 'QN'],
       intro: 'Jetzt hast du zwei Figuren. Welche kann sicher Schach geben?' },
     { id: 'k4-blitz1', bonus: true, titel: 'Blitz: Schach geben', gruppe: 'Schach', typ: 'givecheck', blitz: 60, sterne: [4, 7, 10], aufgaben: ['R', 'B', 'Q', 'N', 'RB', 'QN', 'RN'],
-      intro: 'Wie oft schaffst du ein sicheres Schach in 60 Sekunden?' },
+      intro: 'Wie oft schaffst du ein sicheres Schach in 60 Sekunden? Du hast 9 Leben wie eine Katze: Jeder Fehler kostet eins.' },
     { id: 'k4-flieht', titel: 'Der König flieht', gruppe: 'Aus dem Schach', typ: 'escape', weg: 'weg', aufgaben: [['R', 'R'], ['B', 'QB'], ['RN', 'R'], ['Q', 'RB']],
       intro: 'Dein König steht im Schach! Erster Rettungsweg: Zieh ihn auf ein sicheres Feld.' },
     { id: 'k4-schlagen', titel: 'Angreifer schlagen', gruppe: 'Aus dem Schach', typ: 'escape', weg: 'schlagen', aufgaben: [['R', 'R'], ['RN', 'R'], ['RB', 'RN'], ['Q', 'RB']],
@@ -30,7 +44,7 @@ window.KAPITEL4 = {
     { id: 'k4-raus2', titel: 'Finde alle Wege', gruppe: 'Aus dem Schach', typ: 'escape', alle: true, aufgaben: [['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
       intro: 'Finde ALLE Züge, die deinen König retten.' },
     { id: 'k4-blitz2', bonus: true, titel: 'Blitz: Raus aus dem Schach', gruppe: 'Aus dem Schach', typ: 'escape', blitz: 60, sterne: [5, 8, 12], aufgaben: [['R', 'R'], ['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
-      intro: 'Wie oft rettest du deinen König in 60 Sekunden?' },
+      intro: 'Wie oft rettest du deinen König in 60 Sekunden? Du hast 9 Leben wie eine Katze: Jeder Fehler kostet eins.' },
     { id: 'k4-rochade', bonus: true, titel: 'Die Rochade', gruppe: 'Sonderregeln', typ: 'special',
       intro: 'Bei der Rochade ziehen König und Turm zusammen: Der König geht zwei Felder zum Turm, der Turm springt über ihn drüber. Das geht nur, wenn König und Turm noch nie gezogen haben.',
       runden: [

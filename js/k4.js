@@ -63,11 +63,12 @@
   //      solution(P, s) → Zug als uci; tip1(P, s) → {marks, text}; count; blitz (Sekunden); illegalHeart
   function series(ctx, st, cfg) {
     const pos = position(ctx), b = ctx.board;
-    let k = 0, hearts = 5, lost = 0, failed = false, tips = 0, busy = true, P, sel = -1, showDots = false, timeUp = false, rescued = false;
+    let k = 0, hearts = CA.VERSUCHE, lost = 0, failed = false, tips = 0, busy = true, P, sel = -1, showDots = false, timeUp = false, rescued = false, leben = 9;
     const blitz = cfg.blitz, exam = !!cfg.boss, results = [];
     // Prüfung: Der erste Versuch zählt, keine Herzen, keine Wiederholung derselben Stellung (seit 1.12.2026)
-    if (exam) ctx.score(results, cfg.count); else if (!blitz) ctx.hearts(hearts);
+    if (exam) ctx.score(results, cfg.count); else if (blitz) ctx.leben(leben);
     function load(text) {
+      if (!exam && !blitz) { hearts = CA.VERSUCHE; ctx.hearts(hearts); } // jede Aufgabe: drei Versuche
       P = cfg.make(k); pos.load(P.fen); busy = false; sel = -1; showDots = false; rescued = false; b.clearArrows(); ctx.tray(null); b.set({ lens: null });
       if (!blitz) ctx.counter(`${k + 1}/${cfg.count}`);
       pos.draw();
@@ -103,14 +104,15 @@
       busy = true; ctx.say(text, 'bad');
       if (arrow) b.arrow(arrow[0], arrow[1], 'bad', 1800);
       if (heart && !blitz) { hearts--; lost++; ctx.hearts(hearts); }
+      if (heart && blitz) { leben--; ctx.leben(leben); if (leben <= 0) { blitzEnde('Alle 9 Leben verbraucht! '); return; } }
       if (!await ctx.wait(1600)) return;
       if (!blitz && hearts <= 0 && cfg.lensRescue && !cfg.boss && !rescued) {
         // Erst die Lupe als Hilfe (Suchins „Brettausschnitt“), die Lösung erst beim nächsten Mal
         failed = true; rescued = true; pos.load(P.fen);
         const L = kingLens(pos.s, cfg.lensRescue); b.set({ lens: L }); pos.draw();
-        ctx.say('Alle Herzen weg? Ich leihe dir meine Lupe. ' + lensText(L.n));
+        ctx.say('Drei Fehlversuche? Ich leihe dir meine Lupe. ' + lensText(L.n));
         if (!await ctx.wait(3200)) return;
-        hearts = 5; ctx.hearts(hearts); busy = false; return;
+        hearts = CA.VERSUCHE; ctx.hearts(hearts); busy = false; return;
       }
       if (!blitz && hearts <= 0) {
         failed = true; pos.load(P.fen); pos.draw();
@@ -118,7 +120,7 @@
         ctx.say('Schau, so geht es:');
         if (sol) b.arrow(S(sol.slice(0, 2)), S(sol.slice(2, 4)), 'good', 2200);
         if (!await ctx.wait(2400)) return;
-        hearts = 5; ctx.hearts(hearts);
+        hearts = CA.VERSUCHE; ctx.hearts(hearts);
       }
       pos.load(P.fen); busy = false; pos.draw(); ctx.say(cfg.task(P, k));
     }
@@ -131,7 +133,7 @@
       ctx.later(() => {
         if (cfg.boss) { if (failed) ctx.finish(0, 'Du hast alle Herzen gebraucht. Übe noch ein bisschen und versuch es dann noch mal!'); else ctx.finish(hearts === 5 ? 3 : hearts >= 3 ? 2 : 1, cfg.bossText || 'Geschafft!'); return; }
         const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tips > 3 ? 1 : 0));
-        ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Herz' : 'Herzen'} verloren.` : 'Kein Herz verloren!');
+        ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!');
       }, 900);
     }
     b.on('move', (from, to) => {
@@ -192,6 +194,13 @@
       },
       restart: blitz || exam ? null : () => { if (!busy) { pos.load(P.fen); pos.draw(); ctx.say(cfg.task(P, k)); } }
     });
+    let stopTick = () => {};
+    function blitzEnde(vorwort) {
+      if (timeUp) return;
+      timeUp = true; busy = true; stopTick();
+      const [a, b2, c] = st.sterne; const stars = k >= c ? 3 : k >= b2 ? 2 : k >= a ? 1 : 0;
+      ctx.finish(stars, vorwort + `${k} geschafft.` + (stars ? '' : ` Für einen Stern brauchst du ${a}.`));
+    }
     async function run() {
       if (blitz) {
         const k0 = await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>`, ['Los!']);
@@ -201,12 +210,9 @@
           if (!ctx.alive()) return clearInterval(tick);
           const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
           ctx.timer(left + ' s', left <= 10);
-          if (left === 0 && !timeUp) {
-            timeUp = true; busy = true; clearInterval(tick);
-            const [a, b2, c] = st.sterne; const stars = k >= c ? 3 : k >= b2 ? 2 : k >= a ? 1 : 0;
-            ctx.finish(stars, `${k} geschafft.` + (stars ? '' : ` Für einen Stern brauchst du ${a}.`));
-          }
+          if (left === 0 && !timeUp) { clearInterval(tick); blitzEnde(''); }
         }, 200);
+        stopTick = () => clearInterval(tick);
       }
       load(cfg.firstText || st.intro);
     }
@@ -479,6 +485,90 @@
   CA.k4 = { series, position, retry, whyIllegal, kingLens, lensText };
 
   // ---------- Kann ich das? (Kapitel 4) ----------
+  // ---------- Königsduell: Die Könige treffen sich nie (nach Fritz & Fertig) ----------
+  // Weiß bringt den König auf die letzte Reihe, der schwarze König (Computer, vollständig vorausberechnet) stellt sich
+  // in den Weg. Neben den schwarzen König darf der weiße nie ziehen. Daraus lernt man die Opposition.
+  TYPES.kingduel = (ctx, st) => {
+    const b = ctx.board, KD = window.Koenigsduell;
+    const stufen = st.stufen || [[3, 5, 1]];
+    let k = 0, P, w, s, moves = 0, busy = false, extra = 0, errors = 0, tips = 0, showDots = false;
+    // „Nutze den Fehler!“ (st.fehler = n): Jeder n-te schwarze Zug ist absichtlich schlecht (wie beim Sumospiel bei Fritz & Fertig)
+    let schwarzZuege = 0, chance = false, chancen = 0, genutzt = 0, note = '';
+    function draw() {
+      const marks = {};
+      for (let f = 0; f < 8; f++) marks[P.goal * 8 + f] = 'zone';
+      if (showDots) for (const q of KD.STEPS[s]) if (q !== w) marks[q] = ((marks[q] || '') + ' danger').trim();
+      b.set({ pieces: [{ id: 1, p: 'K', sq: w }, { id: 2, p: 'k', sq: s }], items: {}, marks });
+      b.select(busy ? -1 : w);
+    }
+    function reset(text) { w = P.w; s = P.s; moves = 0; busy = false; draw(); ctx.say(text); }
+    function load() {
+      const [min, max, ex] = stufen[Math.min(k, stufen.length - 1)];
+      P = KD.generate(Math.random, min, max, ex) || KD.generate(Math.random, 2, 8, 0);
+      showDots = st.help === 1 && k === 0;
+      ctx.counter(`${k + 1}/${st.runden}`);
+      reset(k === 0 ? st.intro : `Bring deinen König auf die letzte Reihe. Mit gutem Spiel geht es in ${P.opt} Zügen.`);
+    }
+    ctx.select(q => q === w && !busy, null, () => (busy ? -1 : w));
+    b.on('move', (from, to) => {
+      if (busy || from !== w) return;
+      if (!KD.STEPS[w].includes(to)) { ctx.shake(); ctx.say('Der König geht nur ein Feld weit.', 'bad'); b.select(w); return; }
+      if (to === s || KD.near(to, s) < 2) {
+        errors++; showDots = true; ctx.shake(); draw(); b.flash(to, 'bad', 900);
+        ctx.say('Halt! Die Könige treffen sich nie. Direkt neben dem schwarzen König darf dein König nicht stehen.', 'bad');
+        if (errors >= 2) ctx.pulse('tip');
+        return;
+      }
+      // Bewertung des Zugs: optimal, Umweg oder Fehler des Gegners ausgenutzt
+      const T = KD.solve(P.goal), vorher = T.zugW[w][s], nachher = KD.isGoal(to, P.goal) ? 0 : T.zugS[to][s];
+      const gegenueber = (w & 7) === (s & 7) && Math.abs((w >> 3) - (s >> 3)) === 2, seitlich = (to >> 3) === (w >> 3);
+      note = '';
+      if (chance) { chance = false; if (nachher <= vorher - 1) { genutzt++; note = 'Fehler ausgenutzt! '; } else note = 'Schade, die Chance ist vorbei. '; }
+      else if (nachher > vorher - 1) note = gegenueber && seitlich ? 'Umweg! Wenn sich die Könige gegenüberstehen, kostet seitliches Ausweichen oft Zeit. ' : 'Das war ein Umweg, jetzt dauert es einen Zug länger. ';
+      w = to; moves++; b.clearArrows(); ctx.pulse('tip', false);
+      if (KD.isGoal(w, P.goal)) {
+        busy = true; extra += Math.max(0, moves - P.opt); k++; draw();
+        ctx.say(note + (moves <= P.opt ? 'Geschafft, auf dem kürzesten Weg!' : 'Geschafft! Du bist auf der letzten Reihe.'), 'good');
+        if (k < st.runden) ctx.later(load, 1200);
+        else {
+          let stars = Math.max(1, (extra === 0 ? 3 : extra <= 3 ? 2 : 1) - (tips > 2 ? 1 : 0));
+          if (st.fehler && chancen) stars = Math.max(1, (genutzt === chancen ? 3 : genutzt * 2 >= chancen ? 2 : 1) - (tips > 2 ? 1 : 0));
+          const text = st.fehler ? `${genutzt} von ${chancen} Fehlern ausgenutzt.` : extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} ${extra === 1 ? 'Zug' : 'Züge'} mehr als nötig.`;
+          ctx.later(() => ctx.finish(stars, text), 900);
+        }
+        return;
+      }
+      busy = true; draw();
+      ctx.later(() => {
+        let ns = KD.blackMove(P.goal, w, s, Math.random, st.schwach || 0), patzer = false;
+        if (st.fehler && ++schwarzZuege % st.fehler === 0) {
+          // absichtlicher Fehler: ein Zug, nach dem Weiß schneller ans Ziel kommt (am liebsten seitlich)
+          const z = KD.solve(P.goal).zugW, ms = KD.movesS(w, s), best = z[w][ns];
+          const schlecht = ms.filter(u => z[w][u] < best).sort((a, c) => ((c >> 3) === (s >> 3)) - ((a >> 3) === (s >> 3)));
+          if (schlecht.length) { ns = schlecht[0]; patzer = true; chance = true; chancen++; }
+        }
+        b.arrow(s, ns, 'bad', 700); s = ns; busy = false; draw();
+        if (KD.solve(P.goal).zugW[w][s] === Infinity || moves > P.opt + 10) {
+          busy = true; ctx.say('Der schwarze König versperrt dir jetzt den Weg. Wir fangen diese Aufgabe neu an.', 'bad');
+          ctx.later(() => reset('Noch einmal. Tipp: Lauf nicht direkt auf ihn zu, sondern an ihm vorbei.'), 1900);
+          return;
+        }
+        ctx.say(note + (patzer ? 'Schwarz hat einen Fehler gemacht! Findest du jetzt den besten Zug?' : 'Schwarz stellt sich in den Weg. Du bist dran.'), patzer ? 'good' : '');
+      }, 550);
+    });
+    ctx.buttons({
+      tip: () => {
+        if (busy) return;
+        tips++;
+        if (!showDots) { showDots = true; draw(); ctx.say('Rote Punkte: Dort stünde dein König direkt neben dem schwarzen. Da darf er nie hin.'); return; }
+        const t = KD.whiteBest(P.goal, w, s);
+        if (t != null) { b.arrow(w, t, 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
+      },
+      restart: () => { if (!busy) reset('Neu aufgestellt.'); }
+    });
+    load();
+  };
+
   TYPES.boss4 = (ctx, st) => {
     // Drei Schach-Aufgaben und je eine Abwehr-Aufgabe für jeden Rettungsweg. In der Abwehr-Stellung führen
     // nur Züge dieser einen Art aus dem Schach (der Weg wird nicht verraten).

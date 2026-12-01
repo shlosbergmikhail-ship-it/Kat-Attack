@@ -162,3 +162,22 @@ button { font: inherit; cursor: pointer; }
 .badge.on { opacity: 1; filter: none; border-color: var(--gold); background: #fff8e6; }
 .kann { background: #eef8ee; border-radius: 10px; padding: 8px 10px; color: #245c24; }
 @media (max-width: 420px) { .stamps { grid-template-columns: repeat(5, 1fr); gap: 4px; } .stamp small { font-size: 9px; } }
+/* Königsduell: Zielreihe */
+.sq.m-zone { box-shadow: inset 0 0 0 100px rgba(212, 160, 23, .30); }
+/* Stempel und Abzeichen sind antippbar */
+button.stamp, button.badge { font: inherit; cursor: pointer; background: none; }
+button.stamp.on, button.badge.on { background: #fff8e6; }
+/* Druckseite „Das kann ich schon“ */
+.druck { max-width: 760px; margin: 0 auto; padding: 12px; }
+.druck h1 { margin: 8px 0; }
+.druck h2 { font-size: 18px; margin: 18px 0 6px; }
+.druck .kannliste { list-style: none; padding: 0; margin: 0; }
+.druck .kannliste li { padding: 3px 0; }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .druck { padding: 0; }
+  .druck .stamp { min-height: 48px; }
+}
+/* iPad: kein Zoom durch schnelles Doppeltippen (das Brett selbst hat touch-action: none) */
+html, body, button, .btn { touch-action: manipulation; }

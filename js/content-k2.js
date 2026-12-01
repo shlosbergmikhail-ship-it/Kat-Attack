@@ -32,6 +32,8 @@ window.KAPITEL2 = {
       intro: 'Der rote Pfeil zeigt: Deine Figur wird angegriffen! Zieh sie weg oder beschütze sie mit einer anderen Figur.' },
     { id: 'k2-tausch', titel: 'Lohnt sich der Tausch?', gruppe: 'Was ist sicher?', typ: 'trade', runden: 9,
       intro: 'Der grüne Pfeil zeigt einen Schlag. Schlägt Schwarz zurück? Und was bleibt übrig: Gewinn, gleich oder Verlust?' },
+    { id: 'k2-falle', titel: 'Maus in der Falle', gruppe: 'Fallen stellen', typ: 'falle', anzahl: 5, help: 1, opts: { ziele: ['n', 'b'] },
+      intro: 'Katzen sind Meister im Fallenstellen! Greif die schwarze Figur so an, dass sie nirgends mehr sicher hinkann. Die Punkte zeigen ihre Fluchtfelder.' },
     { id: 'k2-vorsicht1', titel: 'Vorsicht! Turm und Läufer', gruppe: 'Vorsicht', typ: 'guard', help: 1,
       aufgaben: ['vorsicht.r', 'vorsicht.b', 'vorsicht.r', 'vorsicht.b'],
       intro: 'Jetzt sind die schwarzen Figuren wach! Schwarz schlägt deine Figur, wenn sie nicht beschützt ist. Oder wenn sie mehr wert ist als die schwarze Figur, die schlägt: Einen Turm (5) für einen Bauern (1) tauscht Schwarz gern.' },

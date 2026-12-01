@@ -1,74 +1,90 @@
 # Grafikliste: Geschichte (Kapitel 1–5)
 
-Stand 1.12.2026 (roter Faden: Großes Katzenturnier; geändert: Motiv k1-start-2). Für Scenario: kein Text im Bild, alle Bilder im Format 4:3, gleicher Stil. Dateiname = Bildname + .png im Ordner bilder/. Die Sprechblase mit dem Text legt das Programm darüber.
+Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 1.12.2026.
 
-## Figuren
-- **Meisterin Mira**: alte, freundliche Katze mit Brille und Schal (Kopfbild: kopf-mira, quadratisch)
-- **Baron von Schnurr**: eingebildeter Adelskater mit Monokel und Weste (kopf-baron)
-- **Königin Samtpfote**: elegante Katze mit Krone (kopf-koenigin)
-- **Die Katze des Kindes**: wird vom Kind ausgewählt; in Szenen von hinten oder klein, damit jede Katze passt
+Für Scenario: kein Text im Bild, gleicher Stil, Szenen im Format 4:3, Kopfbilder quadratisch. Dateiname = Bildname + `.png` im Ordner `bilder/`. Die Sprechblase mit dem Text legt das Programm darüber.
 
-## K1
+Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ärger gemacht; das Kind hilft, und als Dank gibt es den Stempel für den Turnierpass. Die eigene Katze des Kindes erscheint von hinten oder klein, damit jede gewählte Katze passt.
 
-| Bild | Teil | Motiv |
+## Figuren (Kopfbilder, quadratisch)
+
+| Bild | Figur | Beschreibung |
 |---|---|---|
-| k1-start-1 | start | Ankunft im Katzendorf: kleine Häuser, überall Katzen an Schachbrettern; Mira (alte Katze, Brille, Schal) begrüßt die neue Katze |
-| k1-start-2 | start | Mira zeigt auf ein großes Plakat am Dorfplatz: Pokal über einem Schachbrett, viele Katzen davor (Plakat ohne Schrift) |
-| k1-start-3 | start | Mira hält einen Fisch hoch, auf dem Brett liegen Fische verteilt |
-| k1-baron-1 | vorPruefung | Baron von Schnurr (eingebildeter Adelskater, Monokel, Weste) taucht hochnäsig auf |
-| k1-baron-2 | vorPruefung | Der Baron zeigt mit der Pfote auf die neue Katze, grinst |
-| k1-ende-1 | ende | Der Baron verschränkt beleidigt die Arme, Monokel rutscht |
-| k1-ende-2 | ende | Mira lächelt, im Hintergrund der Weg zum Hafen |
+| kopf-mira | Meisterin Mira | alte, freundliche Katze mit Brille und Schal; früher dreimal Siegerin des Großen Katzenturniers |
+| kopf-baron | Baron von Schnurr | eingebildeter Adelskater mit Monokel und Weste; Turniersieger, seit Mira nicht mehr spielt |
+| kopf-brezel | Bäckerin Brezel | rundliche, gemütliche Katze mit weißer Schürze und Mehl auf der Nase (Katzendorf) |
+| kopf-flosse | Kapitän Flosse | alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen) |
+| kopf-tatze | Trainerin Tatze | sportliche, flinke Katze mit Stirnband und Trillerpfeife (Katzenarena) |
+| kopf-koenigin | Königin Samtpfote | elegante Katze mit Krone (Königshof) |
+| kopf-wolke | Turmwächterin Wolke | graue, weise Katze mit Laterne und langem Umhang (Mattturm) |
 
-## K2
+## K1: Das Katzendorf
 
-| Bild | Teil | Motiv |
-|---|---|---|
-| k2-start-1 | start | Hafen mit Booten, Fischer-Katzen, freche Mäuse huschen über Kisten |
-| k2-start-2 | start | Mira erklärt an einem Brett auf einer Kiste |
-| k2-start-3 | start | Eine Katze balanciert am Steg, fast fällt sie ins Wasser |
-| k2-baron-1 | vorPruefung | Der Baron steht als Kapitän auf einem Boot |
-| k2-baron-2 | vorPruefung | Der Baron zeigt auf seine Mannschaft |
-| k2-ende-1 | ende | Der Baron sitzt nass auf dem Steg |
-| k2-ende-2 | ende | Mira und die neue Katze gehen Richtung einer großen Arena |
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k1-start-1 | Kapitelanfang | Meisterin Mira | Ankunft im Katzendorf: kleine Häuser, überall Katzen an Schachbrettern; Mira (alte Katze, Brille, Schal) begrüßt die neue Katze |
+| k1-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein großes Plakat am Dorfplatz: Pokal über einem Schachbrett, viele Katzen davor (Plakat ohne Schrift) |
+| k1-start-3 | Kapitelanfang | Bäckerin Brezel | Bäckerin Brezel steht vor ihrer Bäckerei neben einem umgekippten Fischkorb, die Fische liegen über ein großes Schachbrett verstreut; im Hintergrund schleicht der Baron davon |
+| k1-baron-1 | vor der Prüfung | Baron von Schnurr | Baron von Schnurr (eingebildeter Adelskater, Monokel, Weste) taucht hochnäsig auf |
+| k1-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron zeigt mit der Pfote auf die neue Katze, grinst |
+| k1-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron verschränkt beleidigt die Arme, Monokel rutscht |
+| k1-dank | nach der Prüfung | Bäckerin Brezel | Bäckerin Brezel drückt der neuen Katze strahlend einen Stempel in den Turnierpass, daneben der volle Fischkorb |
+| k1-ende-2 | nach der Prüfung | Meisterin Mira | Mira lächelt, im Hintergrund der Weg zum Hafen |
 
-## K3
+## K2: Der Mäusehafen
 
-| Bild | Teil | Motiv |
-|---|---|---|
-| k3-start-1 | start | Große runde Arena mit Zuschauer-Katzen und Fahnen |
-| k3-start-2 | start | Mira zeigt auf ein Brett ohne Könige |
-| k3-start-3 | start | Gegenüber sitzt eine gegnerische Katze am Brett |
-| k3-baron-1 | vorPruefung | Der Baron betritt die Arena, Zuschauer jubeln ihm zu |
-| k3-baron-2 | vorPruefung | Der Baron stellt seine Figuren auf |
-| k3-ende-1 | ende | Der Baron starrt fassungslos aufs Brett |
-| k3-ende-2 | ende | Mira zeigt auf ein Schloss mit Krone auf dem Tor |
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k2-start-1 | Kapitelanfang | Meisterin Mira | Hafen mit Booten, Fischer-Katzen, freche Mäuse huschen über Kisten |
+| k2-start-2 | Kapitelanfang | Meisterin Mira | Mira erklärt an einem Brett auf einer Kiste |
+| k2-start-3 | Kapitelanfang | Kapitän Flosse | Kapitän Flosse am Steg, auf seinem Boot wimmeln freche Mäuse um die Fischkisten; der Baron lacht in einem Ruderboot im Hintergrund |
+| k2-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron steht als Kapitän auf einem Boot |
+| k2-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron zeigt auf seine Mannschaft |
+| k2-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron sitzt nass auf dem Steg |
+| k2-dank | nach der Prüfung | Kapitän Flosse | Kapitän Flosse salutiert auf seinem mäusefreien Boot und hält den zweiten Stempel hoch |
+| k2-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze gehen Richtung einer großen Arena |
 
-## K4
+## K3: Die Katzenarena
 
-| Bild | Teil | Motiv |
-|---|---|---|
-| k4-start-1 | start | Thronsaal, Königin Samtpfote (elegante Katze mit Krone) begrüßt die neue Katze |
-| k4-start-2 | start | Mira neben einem König auf dem Brett, ein Pfeil zeigt auf ihn |
-| k4-start-3 | start | Wachen-Katzen stehen schützend um einen König |
-| k4-baron-1 | vorPruefung | Der Baron verbeugt sich übertrieben vor der Königin |
-| k4-baron-2 | vorPruefung | Der Baron grinst listig |
-| k4-ende-1 | ende | Der Baron springt empört auf, Monokel fällt heraus |
-| k4-ende-2 | ende | Mira zeigt auf einen hohen Turm hinter dem Schloss |
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k3-start-1 | Kapitelanfang | Meisterin Mira | Große runde Arena mit Zuschauer-Katzen und Fahnen |
+| k3-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett ohne Könige |
+| k3-start-3 | Kapitelanfang | Trainerin Tatze | Trainerin Tatze mit Trillerpfeife vor fast leeren Zuschauerrängen, ein paar ängstliche Katzen lugen hinter einer Bank hervor |
+| k3-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron betritt die Arena, Zuschauer jubeln ihm zu |
+| k3-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron stellt seine Figuren auf |
+| k3-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron starrt fassungslos aufs Brett |
+| k3-dank | nach der Prüfung | Trainerin Tatze | Trainerin Tatze pfeift begeistert, die Ränge sind wieder voll, jubelnde Katzen; sie überreicht den dritten Stempel |
+| k3-ende-2 | nach der Prüfung | Meisterin Mira | Mira zeigt auf ein Schloss mit Krone auf dem Tor |
 
-## K5
+## K4: Der Königshof
 
-| Bild | Teil | Motiv |
-|---|---|---|
-| k5-start-1 | start | Hoher Turm mit Wendeltreppe, oben eine Fahne |
-| k5-start-2 | start | Mira zeigt einen umgekippten König auf dem Brett |
-| k5-start-3 | start | Treppenstufen, auf jeder liegt ein kleines Schachbrett |
-| k5-baron-1 | vorPruefung | Der Baron wartet oben auf der Turmspitze, Wind im Fell |
-| k5-baron-2 | vorPruefung | Der Baron hält sechs Rätselkarten hoch |
-| k5-ende-1 | ende | Der Baron reicht der neuen Katze die Pfote |
-| k5-ende-2 | ende | Mira hängt der neuen Katze eine Medaille um |
-| k5-ende-3 | ende | Blick vom Turm auf einen bunten Fischmarkt in der Ferne |
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k4-start-1 | Kapitelanfang | Königin Samtpfote | Thronsaal, Königin Samtpfote (elegante Katze mit Krone) begrüßt die neue Katze |
+| k4-start-2 | Kapitelanfang | Meisterin Mira | Mira neben einem König auf dem Brett, ein Pfeil zeigt auf ihn |
+| k4-start-3 | Kapitelanfang | Königin Samtpfote | Zwei Katerkönige mit Kronen stehen sich zu nah gegenüber und fauchen sich mit gesträubtem Fell an; die Wachen-Katzen schauen erschrocken |
+| k4-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron verbeugt sich übertrieben vor der Königin |
+| k4-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron grinst listig |
+| k4-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron springt empört auf, Monokel fällt heraus |
+| k4-dank | nach der Prüfung | Königin Samtpfote | Königin Samtpfote überreicht im Thronsaal feierlich den vierten Stempel, die Wachen verbeugen sich |
+| k4-ende-2 | nach der Prüfung | Meisterin Mira | Mira zeigt auf einen hohen Turm hinter dem Schloss |
 
+## K5: Der Mattturm
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k5-start-1 | Kapitelanfang | Meisterin Mira | Hoher Turm mit Wendeltreppe, oben eine Fahne |
+| k5-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt einen umgekippten König auf dem Brett |
+| k5-start-3 | Kapitelanfang | Turmwächterin Wolke | Turmwächterin Wolke mit erloschener Laterne am Fuß der Wendeltreppe, auf jeder Stufe liegt ein kleines Schachbrett |
+| k5-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron wartet oben auf der Turmspitze, Wind im Fell |
+| k5-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält sechs Rätselkarten hoch |
+| k5-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron reicht der neuen Katze die Pfote |
+| k5-dank | nach der Prüfung | Turmwächterin Wolke | Turmwächterin Wolke entzündet oben auf dem Turm ihre Laterne, das Licht leuchtet weit übers Land; sie reicht den fünften Stempel |
+| k5-ende-2 | nach der Prüfung | Meisterin Mira | Mira hängt der neuen Katze eine Medaille um |
+| k5-ende-3 | nach der Prüfung | Meisterin Mira | Blick vom Turm auf einen bunten Fischmarkt in der Ferne |
+
+**Summe:** 41 Szenenbilder + 7 Kopfbilder = 48 Bilder.
 
 ## Oberfläche (optional, klein)
 

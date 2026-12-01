@@ -106,21 +106,17 @@ window.KAPITEL1 = {
         { help: 2, start: 'b3', fish: ['b5', 'b7'] },
         { help: 2, start: 'g2', fish: ['g4', 'g6'], walls: ['g7'] }
       ] },
-    { id: 'k1-bauer2', titel: 'Bauer fängt schräg', gruppe: 'Bauer', typ: 'collect', figur: 'p',
-      intro: 'Mäuse fängt der Bauer nur schräg nach vorn. Steht etwas direkt vor ihm, kommt er nicht weiter.',
-      runden: [
-        { help: 1, start: 'd3', mice: ['e4'] },
-        { help: 1, start: 'c2', mice: ['d3', 'c5'], fish: ['d4'] },
-        { help: 2, start: 'e2', walls: ['e3'], mice: ['f3', 'e5'], fish: ['f4'] },
-        { help: 2, start: 'b2', walls: ['b3'], mice: ['c3', 'd5'], fish: ['c4', 'd6'] }
-      ] },
+    // Seit dem Testbericht keine Mischung mehr: Fische sammelt man in beliebiger Reihenfolge, Mäuse fängt man
+    // wie beim Rasenmäher mit jedem Zug, eine nach der anderen.
+    { id: 'k1-bauer2', titel: 'Bauer fängt schräg', gruppe: 'Bauer', typ: 'mower', figur: 'p', maeuse: [1, 2, 3, 3, 4], help: 1,
+      intro: 'Mäuse fängt der Bauer nur schräg nach vorn. Mit jedem Zug musst du eine Maus fangen, eine nach der anderen!' },
     { id: 'k1-bauer3', titel: 'Bauer wird Dame', gruppe: 'Bauer', typ: 'collect', figur: 'p',
       intro: 'Kommt der Bauer ganz nach hinten, darf er sich in eine andere Figur verwandeln. Meistens nimmt man die Dame, und hier wird er immer zur Dame.',
       runden: [
         { help: 1, start: 'g6', fish: ['g8'] },
         { help: 1, start: 'b6', fish: ['b8', 'f4'] },
-        { help: 2, start: 'f6', mice: ['g7'], fish: ['g8', 'a2'] },
-        { help: 2, start: 'c5', mice: ['d6'], fish: ['d8', 'a5'] }
+        { help: 2, start: 'f5', fish: ['f8', 'a3'] },
+        { help: 2, start: 'c4', fish: ['c8', 'h3'], walls: ['e6'] }
       ] },
     { id: 'k1-wer', titel: 'Wer fängt den Fisch?', gruppe: 'Alle Figuren', typ: 'whofish', runden: 8,
       intro: 'Jetzt hast du drei Figuren. Nur eine kann den Fisch mit einem Zug fangen. Welche?' },

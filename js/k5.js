@@ -54,20 +54,28 @@
     const pos = position(ctx), b = ctx.board;
     let k = 0, errors = 0, need, found, busy = false;
     ctx.select(() => false);
+    // Seit dem Testbericht: Der König steht im Schach (nach einem weißen Schachzug, der nicht matt ist),
+    // und mindestens ein freies Nachbarfeld ist angegriffen – einfach alle freien Felder antippen klappt nicht.
     function gen() {
       for (let t = 0; t < 500; t++) {
         const [pc, bl] = pick([['Q', 2], ['R', 2], ['RR', 0], ['N', 3], ['RB', 2]]);
         const P = matePuzzleGenerate(pc, bl, 1, Math.random, true); if (!P) continue;
-        const s = parseFEN(P.fen), sb = { ...s, turn: 'b', ep: -1 }, kq = s.b.indexOf('k');
-        const fl = [...new Set(legalMoves(sb).filter(m => m.from === kq).map(m => m.to))];
-        if (fl.length >= 1 && fl.length <= 4) return { fen: P.fen, kq, fl };
+        const s = parseFEN(P.fen);
+        for (const m of shuffle(legalMoves(s))) {
+          const n = makeMove(s, m); if (!inCheck(n)) continue;
+          const kq = n.b.indexOf('k'), ms = legalMoves(n); if (!ms.length) continue;
+          const fl = [...new Set(ms.filter(x => x.from === kq).map(x => x.to))];
+          const frei = [-9, -8, -7, -1, 1, 7, 8, 9].map(d => kq + d).filter(q => q >= 0 && q < 64 && Math.abs((q & 7) - (kq & 7)) <= 1 && !n.b[q]);
+          const fallen = frei.filter(q => !fl.includes(q));
+          if (fl.length >= 1 && fl.length <= 4 && fallen.length >= 1) { n.prev = null; return { fen: toFEN(n), kq, fl }; }
+        }
       }
     }
     function load() {
-      const P = gen() || gen() || { fen: '6k1/5p1p/8/8/8/8/8/R5K1 w - - 0 1', kq: sqIdx('g8'), fl: [sqIdx('f8'), sqIdx('g7'), sqIdx('h8')] }; pos.load(P.fen); need = new Set(P.fl); found = new Set(); busy = false; b.clearArrows();
+      const P = gen() || gen() || { fen: '6k1/5p1p/8/8/8/8/8/R5K1 b - - 0 1', kq: sqIdx('g8'), fl: [sqIdx('f8'), sqIdx('g7'), sqIdx('h8')] }; pos.load(P.fen); need = new Set(P.fl); found = new Set(); busy = false; b.clearArrows();
       pos.draw({ [P.kq]: 'threat' });
       ctx.counter(`${k + 1}/${st.runden}`);
-      ctx.say((k === 0 ? st.intro + ' ' : '') + `Der schwarze König hat ${need.size} ${need.size === 1 ? 'Fluchtfeld' : 'Fluchtfelder'}. Tipp sie an!`);
+      ctx.say((k === 0 ? st.intro + ' ' : '') + `Schach! Der schwarze König hat ${need.size} ${need.size === 1 ? 'Fluchtfeld' : 'Fluchtfelder'}. Tipp sie an!`);
       P0 = P;
     }
     let P0;
@@ -93,6 +101,122 @@
     load();
   };
 
+  // ---------- Patt: Matt, Patt oder keins von beiden? ----------
+  TYPES.pattquiz = (ctx, st) => {
+    const pos = position(ctx), E = window.Einkasten;
+    let k = 0, errors = 0, P;
+    const ARTEN = st.arten || ['matt', 'patt', 'keins'];
+    const arten = shuffle(Array.from({ length: st.runden }, (_, i) => ARTEN[i % ARTEN.length]));
+    const ERKL = { matt: 'Matt: Der König steht im Schach und kann nicht entkommen.', patt: 'Patt: Der König steht NICHT im Schach, aber Schwarz kann keinen Zug machen. Das ist unentschieden!', schach: 'Nur Schach: Der König steht im Schach, kann sich aber noch retten.', keins: 'Keins von beiden: Schwarz kann noch ziehen.' };
+    const LABEL = { matt: 'Matt', patt: 'Patt', schach: 'Nur Schach', keins: 'Keins von beiden' };
+    ctx.select(() => false);
+    function show() {
+      P = E.pattQuiz(arten[k]) || E.pattQuiz(arten[k]) || { fen: arten[k] === 'patt' ? 'k7/2Q5/1K6/8/8/8/8/8 b - - 0 1' : 'k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', art: arten[k] === 'patt' ? 'patt' : 'matt' };
+      pos.load(P.fen); pos.draw();
+      ctx.counter(`${k + 1}/${st.runden}`);
+      ctx.say(k === 0 ? st.intro : `Schwarz ist am Zug. ${ARTEN.map(a => LABEL[a]).join(', ').replace(/, ([^,]*)$/, ' oder $1')}?`);
+      const e = ctx.tray(ARTEN.map(a => `<button class="btn" data-a="${a}" style="width:auto;height:auto;min-width:96px">${LABEL[a]}</button>`).join(''));
+      e.querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => answer(x.dataset.a)));
+    }
+    function answer(a) {
+      ctx.tray(null);
+      const ok = a === P.art; if (!ok) errors++;
+      ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + ERKL[P.art], ok ? 'good' : 'bad');
+      const w = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Weiter</button>');
+      w.querySelector('button').addEventListener('click', () => { ctx.tray(null); k++; if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); });
+    }
+    ctx.buttons({});
+    show();
+  };
+
+  // ---------- Vorsicht, Patt! Matt in 1, aber ein verlockender Zug setzt patt ----------
+  TYPES.pattfalle = (ctx, st) => {
+    const E = window.Einkasten;
+    series(ctx, st, {
+      count: st.anzahl,
+      make: () => { const F = E.pattFalle(); return F ? { fen: F.fen, loesung: uci(F.matts[0]) } : { fen: 'k7/8/1K6/8/8/8/8/1R6 w - - 0 1', loesung: 'b1a1' }; },
+      task: () => 'Setz matt, aber pass auf: nicht patt!',
+      judge: (P, m, before, after) => {
+        if (isMate(after)) return { ok: true, text: 'Matt! Gut aufgepasst.' };
+        if (!legalMoves(after).length) return { ok: false, heart: true, text: 'Patt! Der König steht nicht im Schach und kann nicht ziehen. Das ist nur unentschieden.' };
+        if (inCheck(after)) return { ok: false, heart: true, text: 'Schach, aber kein Matt. Der König kann noch weg.' };
+        return { ok: false, heart: true, text: 'Das ist kein Matt.' };
+      },
+      solution: P => P.loesung,
+      tip1: (P, s) => { const L = CA.k4.kingLens(s, 'b'); return { lens: 'b', text: CA.k4.lensText(L ? L.n : 0) }; },
+      lensRescue: 'b'
+    });
+  };
+
+  // ---------- Einkasten: Matt mit König und Dame / König und Turm ----------
+  // Der goldene Kasten zeigt, wohin der schwarze König noch kann. Jeder gute Zug macht ihn kleiner.
+  TYPES.boxmate = (ctx, st) => {
+    const pos = position(ctx), b = ctx.board, E = window.Einkasten;
+    const NAME = st.figur === 'Q' ? 'Dame' : 'Turm', DIE = st.figur === 'Q' ? 'die Dame' : 'den Turm';
+    const ZIEL = st.figur === 'Q' ? 12 : 20, GRENZE = 50;
+    let k = 0, fen, moves = 0, busy = false, tips = 0, fails = 0, sel = -1, box = 0, extra = 0;
+    const zeigen = () => st.kasten !== false;
+    function marks() { const m = {}; if (zeigen()) for (const q of E.kasten(pos.s.b)) if (pos.s.b[q] !== 'k') m[q] = 'zone'; return m; }
+    function draw() { pos.draw(marks(), sel); }
+    function start(text) { pos.load(fen); moves = 0; busy = false; sel = -1; box = E.kasten(pos.s.b).size; draw(); ctx.say(text); }
+    function load() {
+      fen = E.generate(st.figur, Math.random, st.minKasten || 16);
+      ctx.counter(`${k + 1}/${st.runden}`);
+      start(k === 0 ? st.intro : `Neue Stellung. Mach den Kasten kleiner und setz matt.`);
+    }
+    ctx.select(q => !busy && pos.s.turn === 'w' && pos.s.b[q] && pos.s.b[q] === pos.s.b[q].toUpperCase(),
+      (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    b.on('select', q => { sel = q; });
+    async function fail(text) {
+      busy = true; fails++; ctx.say(text, 'bad');
+      if (!await ctx.wait(2600)) return;
+      start('Noch einmal von vorn, gleiche Stellung.');
+    }
+    b.on('move', (from, to) => {
+      if (busy || pos.s.turn !== 'w') return;
+      const m = legalMoves(pos.s).find(x => x.from === from && x.to === to && (!x.promo || x.promo === 'q'));
+      if (!m) { ctx.shake(); ctx.say(pos.s.b[from] === 'K' && pseudoMoves(pos.s).some(x => x.from === from && x.to === to) ? 'Die Könige treffen sich nie!' : 'Dieser Zug geht nicht.', 'bad'); sel = -1; draw(); return; }
+      pos.apply(m); moves++; sel = -1; b.clearArrows();
+      const after = legalMoves(pos.s);
+      if (!after.length) {
+        if (inCheck(pos.s)) {
+          busy = true; draw(); k++; extra += Math.max(0, moves - ZIEL);
+          ctx.say(`Matt in ${moves} Zügen!`, 'good');
+          if (k < st.runden) ctx.later(load, 1600);
+          else {
+            const stars = Math.max(1, (extra === 0 ? 3 : extra <= 10 ? 2 : 1) - (fails ? 1 : 0) - (tips > 4 ? 1 : 0));
+            ctx.later(() => ctx.finish(stars, extra === 0 ? `Schnell und sicher eingekastet!` : `Geschafft! Profis schaffen es mit ${NAME} in etwa ${ZIEL} Zügen.`), 1000);
+          }
+          return;
+        }
+        draw(); fail('Patt! Der König kann nicht ziehen, steht aber nicht im Schach. Das ist unentschieden. Lass ihm immer ein Feld, bis du matt setzen kannst.');
+        return;
+      }
+      if (moves >= GRENZE) { draw(); fail(`Schon ${GRENZE} Züge ohne Matt: Dann ist die Partie unentschieden (50-Züge-Regel).`); return; }
+      busy = true; draw();
+      ctx.later(() => {
+        const bm = E.blackMove(pos.s);
+        b.arrow(bm.from, bm.to, 'bad', 700);
+        const geschlagen = pos.s.b[bm.to] === st.figur;
+        pos.apply(bm); busy = false;
+        if (geschlagen) { draw(); fail(`Oh nein, der König hat ${DIE} geschlagen! Pass auf, dass ${DIE} immer beschützt ist oder weit genug weg steht.`); return; }
+        const nb = E.kasten(pos.s.b).size;
+        const msg = !zeigen() ? 'Du bist dran.' : nb < box ? 'Der Kasten ist kleiner geworden!' : nb > box ? 'Oh, der Kasten ist größer geworden. Hol ihn wieder ein!' : 'Du bist dran.';
+        const gut = zeigen() && nb < box; box = nb; draw(); ctx.say(msg, gut ? 'good' : '');
+      }, 500);
+    });
+    ctx.buttons({
+      tip: () => {
+        if (busy) return;
+        tips++;
+        const m = E.whiteHint(pos.s);
+        if (m) { b.arrow(m.from, m.to, 'good', 2600); ctx.say(tips === 1 ? `Der grüne Pfeil zeigt einen guten Zug. Er macht den Kasten kleiner oder bringt deinen König näher.` : 'Der grüne Pfeil zeigt einen guten Zug.'); }
+      },
+      restart: () => { if (!busy) start('Neu aufgestellt.'); }
+    });
+    load();
+  };
+
   // ---------- Matt in 1 ----------
   // motiv: ein Mattbild (erzeugt) · mix + nennen: gemischte Mattbilder, danach benennen
   // pfad + von/bis: Teil einer Schachpfad-Serie (auswahl: n zufällige daraus, für das Training)
@@ -112,7 +236,27 @@
     for (let t = 0; t < 3; t++) out.push(...shuffle(sorted.slice(t * third, (t + 1) * third)).slice(0, Math.round(n / 3)));
     return out; // von leicht nach schwer
   }
-  TYPES.mate = (ctx, st) => {
+  // Vorführung eines Mattbilds: Beispielstellung, Mattzug als Pfeil, dann ausgeführt, mit Erklärung (Wunsch aus dem Test)
+  async function vorfuehrung(ctx, motiv) {
+    const P = MB.generate(motiv); if (!P) return true;
+    const pos = position(ctx), b = ctx.board;
+    ctx.select(() => false);
+    pos.load(P.fen); pos.draw();
+    ctx.say(`Schau zu: So sieht ein ${MB.MOTIVE[motiv].name} aus.`);
+    if (!await ctx.wait(1600)) return false;
+    const m = legalMoves(pos.s).find(x => uci(x) === P.loesung);
+    b.arrow(m.from, m.to, 'good', 1400);
+    if (!await ctx.wait(1500)) return false;
+    pos.apply(m); pos.draw();
+    ctx.say(`Matt! ${MB.MOTIVE[motiv].erklaerung}`, 'good');
+    return new Promise(res => {
+      const e = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Jetzt du!</button>');
+      e.querySelector('button').addEventListener('click', () => { ctx.tray(null); res(ctx.alive()); });
+    });
+  }
+  TYPES.mate = async (ctx, st) => {
+    const mitVorfuehrung = st.demo && st.motiv && !st.kurz;
+    if (mitVorfuehrung && !await vorfuehrung(ctx, st.motiv)) return;
     const D = window.K5DATEN;
     let list;
     if (st.motiv) list = Array.from({ length: st.anzahl }, () => () => motivAufgabe(st.motiv));
@@ -126,7 +270,7 @@
     else list = shuffle(D.bonus).slice(0, st.zufall).map(a => () => a);
     const nameOf = m => MB.MOTIVE[m].name;
     series(ctx, st, {
-      count: list.length, boss: !!st.boss, bossText: 'Kapitel 5 geschafft!',
+      count: list.length, boss: !!st.boss, bossText: 'Kapitel 5 geschafft!', firstText: mitVorfuehrung ? 'Jetzt du! Setz den schwarzen König matt.' : null,
       make: k => list[k](),
       task: () => 'Setz den schwarzen König matt!',
       judge: (P, m, before, after) => {

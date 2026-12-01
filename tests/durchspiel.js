@@ -58,6 +58,100 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(CA.starsOf('k5-boss') === 2, 'K5-Prüfung 5/6 gibt 2 Sterne (' + CA.starsOf('k5-boss') + ')');
   CA.showHome(); await sleep(100);
   t(doc.querySelectorAll('.stamp.on').length === 1, 'Turnierpass zeigt einen Stempel');
+  // --- Königsduell: erst ein verbotener Zug neben den schwarzen König, dann bestes Spiel → 3 Sterne
+  const KD = w.Koenigsduell, ci4 = 3, i4 = CA.KAPITEL[3].stationen.findIndex(x => x.id === 'k4-duell');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(ci4, i4); await sleep(300);
+  const kings = () => { const o = {}; doc.querySelectorAll('[data-p]').forEach(d => { o[d.dataset.p] = idx(d.dataset.sq); }); return o; };
+  let K0 = kings();
+  const verboten = KD.STEPS[K0.K].find(q => KD.near(q, K0.k) < 2 && q !== K0.k);
+  if (verboten != null) { move(K0.K, verboten); await sleep(200); t(/Könige treffen sich nie/.test(doc.querySelector('.say').textContent) && kings().K === K0.K, 'Zug neben den schwarzen König wird abgelehnt'); }
+  else t(true, 'Kein verbotenes Nachbarfeld in der Startstellung (übersprungen)');
+  w.document.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(ci4, i4); await sleep(300);
+  for (let runde = 0; runde < 4; runde++) {
+    for (let z = 0; z < 15; z++) {
+      const P2 = kings(); const ziel = KD.whiteBest(7, P2.K, P2.k);
+      move(P2.K, ziel); await sleep(900);
+      if (KD.isGoal(ziel, 7)) break;
+    }
+    await sleep(900);
+  }
+  await sleep(1200);
+  const ovd = doc.querySelector('.overlay');
+  t(ovd && /Immer der kürzeste Weg/.test(ovd.textContent) && CA.starsOf('k4-duell') === 3, 'Königsduell mit bestem Spiel: 3 Sterne (' + CA.starsOf('k4-duell') + ')');
+  // --- Damenmatt: Einkasten – den Tipps folgen bis zum Matt
+  const E = w.Einkasten, Cw = w;
+  const i5k = CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-damenkasten');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(4, i5k); await sleep(300);
+  const zone = () => doc.querySelectorAll('.sq.m-zone').length;
+  t(zone() > 5, 'Einkasten zeigt den goldenen Kasten (' + zone() + ' Felder)');
+  const lies = () => { const b = Array(64).fill(''); doc.querySelectorAll('[data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
+  for (let runde = 0; runde < 2; runde++) {
+    for (let z = 0; z < 50; z++) {
+      const st0 = Cw.parseFEN(Cw.toFEN({ b: lies(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
+      const m = E.whiteHint(st0); move(m.from, m.to); await sleep(750);
+      const s1 = { ...st0, b: lies(), turn: 'b' };
+      if (/Matt in/.test(doc.querySelector('.say').textContent)) break;
+    }
+    await sleep(1800);
+  }
+  await sleep(1200);
+  const ovk = doc.querySelector('.overlay');
+  t(ovk && CA.starsOf('k5-damenkasten') > 0, 'Damenmatt mit Tipps geschafft (' + CA.starsOf('k5-damenkasten') + ' Sterne)');
+  // --- Maus in der Falle: richtige Lösung spielen
+  const i2f = CA.KAPITEL[1].stationen.findIndex(x => x.id === 'k2-falle');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(1, i2f); await sleep(300);
+  let gefangenGesagt = 0;
+  for (let a = 0; a < 5; a++) {
+    const b0 = lies(); const x = b0.findIndex(p => p && p === p.toLowerCase());
+    const fz = w.Falle.fangzuege(b0, x); move(fz[0].from, fz[0].to); await sleep(300);
+    if (/Gefangen!/.test(doc.querySelector('.say').textContent)) gefangenGesagt++;
+    await sleep(3400);
+  }
+  await sleep(500);
+  t(gefangenGesagt === 5 && CA.starsOf('k2-falle') === 3, `Maus in der Falle: 5 von 5 gefangen, ${CA.starsOf('k2-falle')} Sterne`);
+  // --- Druckseite
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.showHome(); await sleep(100); doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  doc.querySelector('[data-stamp="0"]').click(); await sleep(50);
+  t(/Das lernst du hier/.test(doc.querySelector('.overlay').textContent), 'Stempel antippen zeigt die Fähigkeiten des Kapitels');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  doc.querySelector('[data-badge="0"]').click(); await sleep(50);
+  t(/So bekommst du es/.test(doc.querySelector('.overlay').textContent), 'Abzeichen antippen zeigt die Voraussetzungen');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  doc.querySelector('#druck').click(); await sleep(50);
+  t(/Das kann ich schon!/.test(doc.querySelector('.druck h1').textContent) && doc.querySelectorAll('.kannliste li').length > 20, 'Druckseite mit Kann-Liste (' + doc.querySelectorAll('.kannliste li').length + ' Sätze)');
+  // --- Testbericht: drei Versuche pro Aufgabe (Maus in der Falle), danach wieder voll
+  const pfoten = () => { const e = doc.querySelector('.hearts'); return (e.childNodes[0] && e.childNodes[0].nodeType === 3 ? e.childNodes[0].textContent : '').length / 2; };
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(1, CA.KAPITEL[1].stationen.findIndex(x => x.id === 'k2-falle')); await sleep(300);
+  t(pfoten() === 3, 'Neue Aufgabe: 3 Versuche (' + pfoten() + ')');
+  let b0 = lies(), x0 = b0.findIndex(p => p && p === p.toLowerCase());
+  const loes = w.Falle.fangzuege(b0, x0).map(m => m.from + '-' + m.to);
+  const falsch = Cw.pseudoMoves({ b: b0, turn: 'w', castle: '', ep: -1 }).find(m => !loes.includes(m.from + '-' + m.to) && b0[m.to] === '');
+  move(falsch.from, falsch.to); await sleep(300);
+  t(pfoten() === 2, 'Fehlversuch: noch 2 Versuche (' + pfoten() + ')');
+  await sleep(2800);
+  b0 = lies(); x0 = b0.findIndex(p => p && p === p.toLowerCase());
+  const fz2 = w.Falle.fangzuege(b0, x0)[0]; move(fz2.from, fz2.to); await sleep(4200);
+  t(pfoten() === 3, 'Nächste Aufgabe: wieder 3 Versuche (' + pfoten() + ')');
+  // --- Kapitel 5: Fluchtfelder mit König im Schach, Quiz mit drei Antworten, Vorführung vor dem Mattbild
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-flucht')); await sleep(300);
+  const kq = doc.querySelector('[data-p="k"]').dataset.sq;
+  t(doc.querySelector(`.sq[data-sq="${kq}"]`).classList.contains('m-threat'), 'Fluchtfelder: der schwarze König steht im Schach');
+  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-erkennen')); await sleep(300);
+  t([...doc.querySelectorAll('.tray [data-a]')].map(x => x.textContent).join('/') === 'Matt/Patt/Nur Schach', 'Matt, Patt oder nur Schach: drei Antworten');
+  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-grundreihe')); await sleep(300);
+  const vorher = doc.querySelector('.say').textContent; await sleep(4200);
+  const knopf = [...doc.querySelectorAll('.tray button')].find(x => x.textContent === 'Jetzt du!');
+  t(/Grundreihenmatt/.test(vorher) && /^Matt!/.test(doc.querySelector('.say').textContent) && knopf, 'Vorführung des Grundreihenmatts vor den Aufgaben');
+  if (knopf) { knopf.click(); await sleep(300); }
+  t(/Setz den schwarzen König matt/.test(doc.querySelector('.say').textContent), 'Nach „Jetzt du!“ beginnen die Aufgaben');
+  t(w.STORY.k1.start.some(p => p.sprecher === 'brezel') && w.STORY.k4.start.some(p => /Fauchkrach/.test(p.text)), 'Geschichte: Bäckerin Brezel und der Fauchkrach sind da');
   t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.join(' | ').slice(0, 400) : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();
