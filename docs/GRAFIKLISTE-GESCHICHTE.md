@@ -85,7 +85,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k5-ende-2 | nach der Prüfung | Meisterin Mira | Mira hängt der neuen Katze eine Medaille um |
 | k5-ende-3 | nach der Prüfung | Meisterin Mira | Blick vom Turm auf einen bunten Fischmarkt in der Ferne |
 
-## K6: 
+## K6: Der Fischmarkt
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|

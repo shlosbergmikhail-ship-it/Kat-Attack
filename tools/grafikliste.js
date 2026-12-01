@@ -4,7 +4,7 @@ global.window = {};
 require('../js/story.js');
 const { STORY, SPRECHER } = window;
 const TEIL = { start: 'Kapitelanfang', vorPruefung: 'vor der Prüfung', ende: 'nach der Prüfung' };
-const ORT = { k1: 'Das Katzendorf', k2: 'Der Mäusehafen', k3: 'Die Katzenarena', k4: 'Der Königshof', k5: 'Der Mattturm' };
+const ORT = { k1: 'Das Katzendorf', k2: 'Der Mäusehafen', k3: 'Die Katzenarena', k4: 'Der Königshof', k5: 'Der Mattturm', k6: 'Der Fischmarkt' };
 const zeilen = [];
 let szenen = 0;
 zeilen.push('# Grafikliste: Geschichte (Kapitel 1–6)', '');
