@@ -13,6 +13,9 @@
   const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5].filter(Boolean);
   // Testphase: alle Stationen offen. Mit ?kind in der Adresse wird freigespielt wie später bei den Kindern.
   const ALLE_FREI = !/[?&]kind\b/.test(location.search);
+  // Testmodus (?test): Abkürzungen zum Ausprobieren – Station mit einem Tipp als geschafft markieren,
+  // alles auf einmal freispielen, Wiederholungen fällig machen, Szenen ansehen
+  const TEST = /[?&]test\b/.test(location.search);
 
   // ---------- Fortschritt (nur im Browser) ----------
   const KEY = 'catattack-rohbau-v1';
@@ -243,6 +246,8 @@
       html += `<section class="badges"><h2>Abzeichen</h2><div class="badge-row">${ABZ.map((a, j) => `<button class="badge${has(a) ? ' on' : ''}" data-badge="${j}" title="${a.text}"><span>${a.icon}</span><small>${a.name}</small></button>`).join('')}</div></section>`;
     }
     html += `<div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div>`;
+    if (TEST) html += `<section class="testmodus"><h2>🧪 Testmodus</h2><p class="ch-sub">Abkürzungen zum Ausprobieren. In jeder Station gibt es oben den Knopf ✓ „geschafft“.</p>
+      <div class="tools"><button class="btn" id="t-alles">Alles geschafft (3 Sterne)</button><button class="btn" id="t-halb">Kapitel 1–2 geschafft</button><button class="btn" id="t-faellig">Wiederholungen fällig</button><button class="btn" id="t-szenen">Alle Szenen ansehen</button></div></section>`;
     html += `<div class="tools"><button class="linkbtn" id="reset">Fortschritt löschen</button>${ALLE_FREI ? '<span>Testversion: alle Stationen offen</span>' : ''}</div></div>`;
     app.innerHTML = html;
     app.querySelectorAll('.st-btn').forEach(b => b.addEventListener('click', () => {
@@ -266,6 +271,18 @@
       popup(`<h3>${a.icon} ${a.name}</h3><p>${a.text}</p><p class="ch-sub">So bekommst du es: alle diese Stationen mit mindestens ${a.min || 2} Sternen.</p><ul class="tlist">${liste}</ul>`, ['OK']);
     }));
     $('#druck').addEventListener('click', showDruck);
+    if (TEST) {
+      const alle = bis => { KAPITEL.slice(0, bis).forEach(ch => ch.stationen.forEach(x => { progress.stars[x.id] = 3; logResult(x.id, 3, false); })); progress.seen = progress.seen || {}; KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(t => progress.seen[ch.id + '-' + t] = 1)); store.save(progress); begruesst = true; showHome(); };
+      $('#t-alles').addEventListener('click', () => alle(KAPITEL.length));
+      $('#t-halb').addEventListener('click', () => alle(2));
+      $('#t-faellig').addEventListener('click', () => {
+        // jede gespielte Station sofort fällig, eine davon „zuletzt schwierig“
+        const L = progress.log || {}; Object.values(L).forEach(l => { l.faellig = Date.now() - 1000; });
+        const ids = Object.keys(L); if (ids.length) L[ids[Math.floor(Math.random() * ids.length)]].stars = 1;
+        progress.trainiert = 0; store.save(progress); begruesst = false; showHome();
+      });
+      $('#t-szenen').addEventListener('click', async () => { for (const ch of KAPITEL) { await showScene(ch.id, 'start'); await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); } });
+    }
     const tb = $('#train');
     if (tb) tb.addEventListener('click', () => startTraining(plan.map(x => x.st.id), 'Miras Trainingsplatz', null, true));
     // Begrüßung beim ersten Öffnen: Mira bietet das Training an, wenn heute noch nicht trainiert wurde
@@ -290,11 +307,12 @@
     const ch = KAPITEL[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const token = {}; current = token;
     const app = $('#app');
-    app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : `${i + 1}. `}${st.titel}</div>
+    app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : `${i + 1}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="background:${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).farbe}" title="${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).name}">${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button></div>`;
     app.querySelector('.back').addEventListener('click', showHome);
+    const tok = app.querySelector('[data-a="testok"]'); if (tok) tok.addEventListener('click', () => ctx.finish(3, 'Im Testmodus als geschafft markiert.'));
     const sb = app.querySelector('.say-row .speak'); if (sb) sb.addEventListener('click', () => speak(app.querySelector('.say').textContent));
     stopSpeak();
     const handlers = {};

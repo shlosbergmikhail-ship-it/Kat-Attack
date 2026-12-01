@@ -181,3 +181,8 @@ button.stamp.on, button.badge.on { background: #fff8e6; }
 }
 /* iPad: kein Zoom durch schnelles Doppeltippen (das Brett selbst hat touch-action: none) */
 html, body, button, .btn { touch-action: manipulation; }
+/* Testmodus (?test) */
+.testmodus { background: #fff4e5; border: 1px dashed #d9a441; border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+.testmodus h2 { margin: 0 0 4px; font-size: 18px; }
+.testmodus .tools { flex-wrap: wrap; gap: 8px; }
+.testmodus .btn { width: auto; height: auto; padding: 8px 12px; }
