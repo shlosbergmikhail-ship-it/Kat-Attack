@@ -45,7 +45,7 @@ window.KAPITEL4 = {
       intro: 'Finde ALLE Züge, die deinen König retten.' },
     { id: 'k4-blitz2', bonus: true, titel: 'Blitz: Raus aus dem Schach', gruppe: 'Aus dem Schach', typ: 'escape', blitz: 60, sterne: [5, 8, 12], aufgaben: [['R', 'R'], ['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
       intro: 'Wie oft rettest du deinen König in 60 Sekunden? Du hast 9 Leben wie eine Katze: Jeder Fehler kostet eins.' },
-    { id: 'k4-rochade', bonus: true, titel: 'Die Rochade', gruppe: 'Sonderregeln', typ: 'special',
+    { id: 'k4-rochade', titel: 'Die Rochade', gruppe: 'Sonderregeln', typ: 'special',
       intro: 'Bei der Rochade ziehen König und Turm zusammen: Der König geht zwei Felder zum Turm, der Turm springt über ihn drüber. Das geht nur, wenn König und Turm noch nie gezogen haben.',
       runden: [
         { fen: 'r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 1', ziel: 'e1g1', text: 'Mach die kurze Rochade: Tipp auf den König und dann zwei Felder nach rechts.' },
@@ -55,17 +55,24 @@ window.KAPITEL4 = {
         { fen: 'r3k2r/ppp2ppp/2n5/2b5/8/8/PPPP2PP/R3K2R w KQkq - 0 1', frage: true, antwort: false, text: 'Darf Weiß kurz rochieren?', erklaerung: 'Nein: Der Läufer auf c5 greift g1 an. Der König darf nicht über oder auf ein angegriffenes Feld ziehen.' },
         { fen: 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K1NR w KQkq - 0 1', frage: true, antwort: false, text: 'Darf Weiß kurz rochieren?', erklaerung: 'Nein: Der Springer auf g1 steht im Weg.' },
         { fen: 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w kq - 0 1', frage: true, antwort: false, text: 'Der weiße König war vorhin schon einmal auf f1 und ist zurückgegangen. Darf Weiß jetzt kurz rochieren?', erklaerung: 'Nein: Hat der König schon einmal gezogen, ist die Rochade für die ganze Partie vorbei, auch wenn er zurückkommt.' },
-        { fen: 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w Qkq - 0 1', frage: true, antwort: false, text: 'Der Turm auf h1 war schon einmal auf h2 und ist zurückgegangen. Darf Weiß kurz rochieren?', erklaerung: 'Nein: Mit diesem Turm geht die Rochade nicht mehr. Mit dem anderen Turm (lang) ginge es noch.' }
+        { fen: 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w Qkq - 0 1', frage: true, antwort: false, text: 'Der Turm auf h1 war schon einmal auf h2 und ist zurückgegangen. Darf Weiß kurz rochieren?', erklaerung: 'Nein: Mit diesem Turm geht die Rochade nicht mehr. Mit dem anderen Turm (lang) ginge es noch.' },
+        { fen: 'r3k3/p1p2ppp/1r6/8/8/8/P1P2PPP/R3K2R w KQ - 0 1', frage: true, antwort: true, text: 'Der schwarze Turm greift b1 an. Darf Weiß lang rochieren?', erklaerung: 'Ja! Nur der König darf nicht über ein angegriffenes Feld ziehen, und er geht nur über d1 nach c1. Der Turm darf über b1 ziehen, auch wenn es angegriffen ist.' },
+        { fen: 'r3k3/p1p2ppp/1r6/8/8/8/P1P2PPP/R3K2R w KQ - 0 1', ziel: 'e1c1', text: 'Dann mach jetzt die lange Rochade!' }
       ] },
-    { id: 'k4-ep', bonus: true, titel: 'En passant', gruppe: 'Sonderregeln', typ: 'special',
+    { id: 'k4-ep', titel: 'En passant', gruppe: 'Sonderregeln', typ: 'special',
       intro: 'Zieht ein Bauer zwei Felder und landet direkt neben deinem Bauern, darfst du ihn sofort schräg schlagen, als wäre er nur ein Feld gegangen. Das heißt „en passant“ (im Vorbeigehen).',
       runden: [
         { fen: '4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1', vorzug: 'd7d5', ziel: 'e5d6', text: 'Schwarz zieht d7–d5. Schlag den Bauern en passant!' },
         { fen: '4k3/5p2/8/4P3/8/8/8/4K3 b - - 0 1', vorzug: 'f7f5', ziel: 'e5f6', text: 'Schwarz zieht zwei Felder. Schlag en passant!' },
         { fen: '4k3/1p6/8/P7/8/8/8/4K3 b - - 0 1', vorzug: 'b7b5', ziel: 'a5b6', text: 'Und hier?' },
         { fen: '4k3/8/3p4/4P3/8/8/8/4K3 b - - 0 1', vorzug: 'd6d5', frage: true, antwort: false, text: 'Schwarz zieht d6–d5, nur ein Feld. Darfst du en passant schlagen?', erklaerung: 'Nein: En passant geht nur, wenn der Bauer zwei Felder gezogen ist.' },
-        { fen: '4k3/2p5/8/3P4/8/8/8/4K3 b - - 0 1', vorzug: 'c7c5', ziel: 'd5c6', text: 'Noch einmal!' }
+        { fen: '4k3/2p5/8/3P4/8/8/8/4K3 b - - 0 1', vorzug: 'c7c5', ziel: 'd5c6', text: 'Noch einmal!' },
+        { fen: '4k3/8/8/3pP3/8/8/8/4K3 w - - 0 1', frage: true, antwort: false, text: 'Schwarz hat d7–d5 schon vor einem Zug gespielt. Weiß hat danach den König gezogen, Schwarz auch. Darf Weiß jetzt noch en passant schlagen?', erklaerung: 'Nein: En passant geht nur sofort, im Zug direkt danach. Wer wartet, verpasst die Chance.' }
       ] },
+    { id: 'k4-notation', titel: 'Züge lesen: + und 0-0', gruppe: 'Notation', typ: 'zuglesen', runden: 8, arten: ['schach', 'rochade', 'ep', 'umwandlung'],
+      intro: 'Neue Zeichen: + heißt Schach, # heißt matt. 0-0 ist die kurze Rochade, 0-0-0 die lange. e.p. heißt en passant. Bei der Umwandlung steht die neue Figur hinten dran: e8=D.' },
+    { id: 'k4-notation2', titel: 'Züge aufschreiben: + und 0-0', gruppe: 'Notation', typ: 'zugschreiben', runden: 8, arten: ['schach', 'rochade', 'ep', 'umwandlung'],
+      intro: 'Du siehst einen Zug. Wie schreibt man ihn richtig auf, mit allen Zeichen?' },
     { id: 'k4-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss4', boss: true,
       intro: 'Sechs Aufgaben ohne Tipps: dreimal sicheres Schach geben, dreimal den König retten. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]

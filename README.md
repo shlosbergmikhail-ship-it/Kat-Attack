@@ -49,6 +49,8 @@ Der Fortschritt liegt nur im Browser (localStorage).
 | `js/koenigsduell.js` | Königsduell: vollständig vorausberechnetes Spiel König gegen König |
 | `js/einkasten.js` | Einkasten (Damen- und Turmmatt) mit Kasten-Anzeige und Tipps; Patt-Aufgaben |
 | `js/falle.js` | Maus in der Falle: Figuren fangen (Generator und Station) |
+| `js/notation.js` | Deutsche Kurznotation lesen und schreiben (Sf3, Lxe5, 0-0, exd6 e.p., d8=S#), Stellungen als Text wie im DSB-Diplom |
+| `js/notation-stationen.js` | Stationen zur Notation: Figurenbuchstaben, Stellung aufbauen, Wie viele Felder?, Züge lesen und schreiben, Partie nachspielen |
 | `js/pieces.js` | Figurenbilder (Platzhalter, siehe unten) |
 | `bilder/` | Bilder der Geschichte, Dateinamen laut Grafikliste |
 | `tools/` | Werkzeuge: Schachpfad-Import, Aufgabenprüfung, Auswahl der Kernaufgaben, Generatoren |

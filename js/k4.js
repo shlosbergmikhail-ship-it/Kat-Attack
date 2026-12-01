@@ -460,23 +460,45 @@
       busy = false;
     }
     function next() { if (k < st.runden.length) load(); else ctx.finish(...CA.quizResult(errors, st.runden.length)); }
+    function pruefe(m) {
+      const u = uci(m) + (m.promo || '');
+      const nachher = makeMove(pos.s, m), istPatt = !inCheck(nachher) && !legalMoves(nachher).length;
+      const ok = R.nichtPatt ? (!!m.promo && !istPatt) : u === R.ziel;
+      if (!ok) {
+        if (R.nichtPatt && m.promo && istPatt) { errors++; ctx.say(R.falschFigur || 'Oh nein, das wäre Patt! Der schwarze König kann nicht ziehen, steht aber nicht im Schach. Nimm eine andere Figur.', 'bad'); pos.draw(); return; }
+        errors++;
+        if (m.promo && R.ziel && R.ziel.length === 5 && u.slice(0, 4) === R.ziel.slice(0, 4)) {
+          // falsche Figur gewählt: zeigen, was passiert wäre
+          ctx.say(R.falschFigur || (istPatt ? 'Oh nein, das wäre Patt! Der schwarze König kann nicht ziehen, steht aber nicht im Schach. Nimm eine andere Figur.' : R.ziel[4] === 'r' ? 'Kein Patt, aber mit Läufer oder Springer allein kann man nicht matt setzen. Welche starke Figur setzt hier nicht patt?' : 'Das ist noch kein Matt. Welche Figur setzt hier matt?'), 'bad');
+        } else ctx.say(R.falsch || st.falsch || ((R.ziel || '').startsWith('e1') ? 'Das geht, aber gesucht ist die Rochade.' : 'Das geht, aber gesucht ist en passant.'), 'bad');
+        pos.draw(); return;
+      }
+      busy = true; pos.apply(m); pos.draw();
+      ctx.say(R.gut || st.gut || (m.castle ? 'Rochade! Der König steht sicher, der Turm ist im Spiel.' : 'En passant! Der schwarze Bauer ist weg.'), 'good');
+      k++; ctx.later(next, R.gut ? 2600 : 1800);
+    }
     b.on('move', (from, to) => {
       if (busy || !isW(pos.s.b[from])) return;
-      const m = legalMoves(pos.s).find(x => x.from === from && x.to === to && (!x.promo || x.promo === 'q'));
-      if (!m) { errors++; ctx.shake(); ctx.say(whyIllegal(pos.s, from, to), 'bad'); pos.draw(); return; }
-      if (uci(m) !== R.ziel) { errors++; ctx.say(R.ziel.startsWith('e1') ? 'Das geht, aber gesucht ist die Rochade.' : 'Das geht, aber gesucht ist en passant.', 'bad'); return; }
-      busy = true; pos.apply(m); pos.draw();
-      ctx.say(m.castle ? 'Rochade! Der König steht sicher, der Turm ist im Spiel.' : 'En passant! Der schwarze Bauer ist weg.', 'good');
-      k++; ctx.later(next, 1800);
+      const ms = legalMoves(pos.s).filter(x => x.from === from && x.to === to);
+      if (!ms.length) { errors++; ctx.shake(); ctx.say(whyIllegal(pos.s, from, to), 'bad'); pos.draw(); return; }
+      if (ms.length > 1 && ms[0].promo) { // Umwandlung: Figur wählen
+        busy = true;
+        ctx.say('Welche Figur soll der Bauer werden?');
+        ctx.tray(['q', 'r', 'b', 'n'].map(t => `<button data-p="${t}" style="background-image:url('${PIECE_IMG[t.toUpperCase()]}')" aria-label="${DER[t].split(' ')[1]}"></button>`).join(''))
+          .querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { ctx.tray(null); busy = false; pruefe(ms.find(mm => mm.promo === x.dataset.p)); }));
+        return;
+      }
+      pruefe(ms[0]);
     });
     ctx.buttons({
       demo: () => {
-        if (busy || !R.ziel) return;
-        const f = S(R.ziel.slice(0, 2)), t = S(R.ziel.slice(2, 4));
+        const zz = R.ziel || R.demo;
+        if (busy || !zz) return;
+        const f = S(zz.slice(0, 2)), t = S(zz.slice(2, 4));
         b.arrow(f, t, 'good', 2500);
         if (R.ziel === 'e1g1') b.arrow(S('h1'), S('f1'), 'good', 2500);
         if (R.ziel === 'e1c1') b.arrow(S('a1'), S('d1'), 'good', 2500);
-        ctx.say('So geht es. Jetzt du!');
+        ctx.say(zz.length === 5 ? `So geht es: Der Bauer wird ${DER[zz[4]].replace('der ', 'zum ').replace('die ', 'zur ')}. Jetzt du!` : 'So geht es. Jetzt du!');
       }
     });
     load();

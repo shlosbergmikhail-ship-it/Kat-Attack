@@ -66,3 +66,12 @@ Stand: 24.11.2026 (Ziel neu gefasst; das Konzept-Dokument erwähnt noch die Scha
 - Offen zur Entscheidung: eigenes Katzenbild für „Die Könige treffen sich nie“, König als erste Figur in Kapitel 1, Abgleich von Klasse 5 mit dem Bauerndiplom des DSB.
 - Nach dem Testbericht (siehe docs/pruefungen/testbericht-2026-12-01-umsetzung.md): drei Versuche pro Aufgabe statt Herzen, 9 Leben in Blitz-Runden; Kapitel 5 auf 11 Pflichtstationen gekürzt; Bauer bleibt letzte Figur, Fische und Mäuse getrennt; in jedem Ort eine Katze, der der Baron Ärger gemacht hat, ihr Dank ist der Stempel; Merksatz „Zwischen zwei Königen bleibt immer ein Feld frei, sonst gibt’s Fauchkrach!“.
 - Ausrichtung an DSJ-Curriculum Schach (docs/CURRICULUM-ABGLEICH.md); Ziel am Ende von Klasse 5: Bauerndiplom des DSB, Klasse 6: Turmdiplom. Einkasten wird Pflicht in Kapitel 10 (Endspiele).
+
+## Entscheidungen 1.12.2026 (Vorbereitung auf das Bauerndiplom)
+- Notation wird über die Kapitel verteilt gelernt: Kapitel 1 Figurenbuchstaben, „Stellung aufbauen“ nach Text (Schreibweise wie in den Diplom-Aufgaben: „Weiß: Kg1, Tf1, Bauern f2, g2“) und „Wie viele Felder?“; Kapitel 2 Züge lesen und aufschreiben (mit x); Kapitel 4 Züge mit +, #, 0-0, 0-0-0, e.p. und Umwandlung.
+- Rochade und en passant sind Pflicht in Kapitel 4, mit Regelfragen wie im Diplom: keine Rochade im Schach oder über angegriffene Felder, der Turm darf über ein angegriffenes Feld; en passant nur sofort.
+- Umwandlung mit Figurenwahl. Station „Springer statt Dame!“ in Kapitel 5: zweimal Dame wäre Patt (Turm nehmen), viermal setzt nur der Springer matt.
+- Partien nachspielen mit Partieformular, Mira erzählt: „Der gierige Baron“ (Seekadettenmatt, Pflicht in Kapitel 5) und „Das Finale in der Oper“ (Morphys Opernpartie, Bonus). Den Mattzug findet das Kind am Ende selbst.
+- Als Nächstes: Kapitel 6 „Der Fischmarkt“ (Armee mit Fischen nach Figurenwerten kaufen und gegen den Baron spielen).
+- Die Aufgabenblätter des DSB liegen nicht im Repository; übernommen sind nur die Aufgabentypen, in eigenen Worten.
+

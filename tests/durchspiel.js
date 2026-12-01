@@ -151,6 +151,38 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(/Grundreihenmatt/.test(vorher) && /^Matt!/.test(doc.querySelector('.say').textContent) && knopf, 'Vorführung des Grundreihenmatts vor den Aufgaben');
   if (knopf) { knopf.click(); await sleep(300); }
   t(/Setz den schwarzen König matt/.test(doc.querySelector('.say').textContent), 'Nach „Jetzt du!“ beginnen die Aufgaben');
+  // --- Notation: Partie nachspielen (Seekadettenmatt), Stellung aufbauen, Züge lesen, Unterverwandlung
+  const N = w.Notation, brett = () => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
+  const oeffne = async id => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); for (let c = 0; c < CA.KAPITEL.length; c++) { const i = CA.KAPITEL[c].stationen.findIndex(x => x.id === id); if (i >= 0) { CA.openStation(c, i); await sleep(300); return CA.KAPITEL[c].stationen[i]; } } };
+  const sk = await oeffne('k5-seekadett'); await sleep(2700);
+  t(doc.querySelector('.formular') && /Weiß zieht e4/.test(doc.querySelector('.say').textContent), 'Nachspielen: Partieformular und erster Auftrag');
+  for (const z of N.partie(sk.partie).zuege) { move(z.m.from, z.m.to); await sleep(650); }
+  t(/Seekadettenmatt/.test(doc.querySelector('.say').textContent), 'Seekadettenmatt nachgespielt, Mira erklärt das Matt');
+  await sleep(2600);
+  t(CA.starsOf('k5-seekadett') === 3, 'Fehlerfrei nachgespielt: 3 Sterne (' + CA.starsOf('k5-seekadett') + ')');
+  await oeffne('k1-aufbau');
+  for (let r = 0; r < 4; r++) {
+    const txt = doc.querySelector('.aufbau-text').innerHTML.split('<br>');
+    const ziel = [...N.liesListe(txt[0].replace('Weiß: ', ''), true), ...N.liesListe(txt[1].replace('Schwarz: ', ''), false)];
+    for (const z of ziel) { doc.querySelector(`.aufbau-fig [data-p="${z.p}"]`).click(); tap(z.sq); }
+    doc.querySelector('.tray [data-a=fertig]').click(); await sleep(1500);
+  }
+  await sleep(300);
+  t(CA.starsOf('k1-aufbau') === 3, 'Stellung nach Text aufgebaut, 4 Runden: 3 Sterne (' + CA.starsOf('k1-aufbau') + ')');
+  await oeffne('k2-zuglesen');
+  for (let r = 0; r < 6; r++) {
+    const s0 = w.parseFEN(w.toFEN({ b: brett(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
+    const m = N.parse(s0, doc.querySelector('.notiz').textContent); move(m.from, m.to); await sleep(1700);
+  }
+  await sleep(300);
+  t(CA.starsOf('k2-zuglesen') === 3, 'Züge lesen: 6 von 6 richtig gespielt, 3 Sterne (' + CA.starsOf('k2-zuglesen') + ')');
+  await oeffne('k5-umwandlung'); await sleep(2600);
+  move(idx('c7'), idx('c8')); await sleep(100);
+  t(doc.querySelectorAll('.tray [data-p]').length === 4, 'Umwandlung: vier Figuren zur Auswahl');
+  doc.querySelector('.tray [data-p="q"]').click(); await sleep(100);
+  t(/Patt/.test(doc.querySelector('.say').textContent), 'Dame auf c8 wäre Patt: Mira warnt');
+  move(idx('c7'), idx('c8')); await sleep(100); doc.querySelector('.tray [data-p="r"]').click(); await sleep(100);
+  t(/ein Turm/.test(doc.querySelector('.say').textContent), 'Turm statt Dame: richtig');
   t(w.STORY.k1.start.some(p => p.sprecher === 'brezel') && w.STORY.k4.start.some(p => /Fauchkrach/.test(p.text)), 'Geschichte: Bäckerin Brezel und der Fauchkrach sind da');
   t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.join(' | ').slice(0, 400) : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);

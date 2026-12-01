@@ -46,6 +46,11 @@ window.KAPITEL2 = {
       intro: 'Dame und Läufer gegen fünf Figuren. Pass auf, welche schwarzen Figuren sich gegenseitig beschützen.' },
     { id: 'k2-armee3', titel: 'Armee 3', gruppe: 'Armee gegen Armee', typ: 'guard', help: 3, aufgaben: ['armee.a3', 'armee.a3'],
       intro: 'Turm, Springer und Läufer gegen die schwarze Dame und ihre Freunde. Jetzt ohne Punkte.' },
+    { id: 'k2-zuglesen', titel: 'Züge lesen', gruppe: 'Notation', typ: 'zuglesen', runden: 6, arten: ['zug', 'schlag'],
+      intro: 'Ein Zug wird so aufgeschrieben: Buchstabe der Figur, dann das Zielfeld. Ein x heißt „schlägt“. Lf4 heißt also: Läufer zieht nach f4. Sxe5 heißt: Springer schlägt auf e5.' },
+    { id: 'k2-zugschreiben', titel: 'Züge aufschreiben', gruppe: 'Notation', typ: 'zugschreiben', runden: 6, arten: ['zug', 'schlag'],
+      intro: 'Jetzt andersherum: Du siehst einen Zug. Wie schreibt man ihn auf? Bei Bauern, die schlagen, schreibt man die Linie vorne dran: exd5.' },
+
     { id: 'k2-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss2', boss: true,
       intro: 'Sechs Aufgaben ohne Tipps: Schlag ohne Gefahr oder bring deine Figur in Sicherheit. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]
