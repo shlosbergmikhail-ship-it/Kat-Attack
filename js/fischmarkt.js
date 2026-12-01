@@ -15,7 +15,7 @@
   const knopf = (t, a, extra = '') => `<button class="btn" data-a="${a}" style="width:auto;height:auto;min-width:64px" ${extra}>${t}</button>`;
   const summe = (b, weiss) => b.reduce((n, p) => n + (p && isW(p) === weiss && WERT[p.toLowerCase()] ? WERT[p.toLowerCase()] : 0), 0);
   const rechnung = (b, weiss) => { const xs = b.filter(p => p && isW(p) === weiss && WERT[p.toLowerCase()]).map(p => WERT[p.toLowerCase()]).sort((x, y) => y - x); return xs.length ? (xs.length > 1 ? xs.join(' + ') + ' = ' : '') + xs.reduce((a, c) => a + c, 0) : '0'; };
-  const figurBild = (p, gross = 44) => `<span class="fm-fig" style="width:${gross}px;height:${gross}px;background-image:url('${IMG(p)}')"></span>`;
+  const figurBild = (p, gross = 64) => `<span class="fm-fig" style="width:${gross}px;height:${gross}px;background-image:url('${IMG(p)}')"></span>`;
 
   // Zufällige Armee für einen Betrag (mit Obergrenzen wie im echten Schach)
   function armee(betrag, rnd = Math.random) {
@@ -135,17 +135,17 @@
     const b = materialStellung(gleich), w = summe(b, true), s = summe(b, false);
     return { art, b, w, s, richtig: art === 'wer' ? (w > s ? 'w' : s > w ? 'b' : '=') : String(Math.abs(w - s)) };
   }
-  function zeigeAufgabe(ctx, A, frageNr, n, intro) {
+  function zeigeAufgabe(ctx, A, intro, gemischt) {
     const pos = CA.k4.position(ctx);
     if (A.art === 'tausch') {
       ctx.showBoard(false);
-      ctx.say((intro ? intro + ' ' : '') + 'Lohnt sich dieser Tausch für dich?');
+      ctx.say(intro && !gemischt ? intro : (intro ? intro + ' ' : '') + 'Lohnt sich dieser Tausch für dich?');
       return ctx.tray(`<div class="fm-tausch"><div><small>Du gibst</small><div>${A.g.map(x => figurBild(x.toUpperCase())).join('')}</div></div><div class="fm-pfeil">⇄</div><div><small>Du bekommst</small><div>${A.k.map(x => figurBild(x)).join('')}</div></div></div><div class="row">${knopf('Gut für mich', 'gut')}${knopf('Gleich viel', 'gleich')}${knopf('Schlecht für mich', 'schlecht')}</div>`);
     }
     ctx.showBoard(true);
     pos.load(toFEN({ b: A.b, turn: 'w', castle: '', ep: -1, half: 0, full: 1 })); pos.draw();
     if (A.art === 'wer') {
-      ctx.say((intro ? intro + ' ' : '') + 'Wer hat mehr Fische auf dem Brett?');
+      ctx.say(intro && !gemischt ? intro : (intro ? intro + ' ' : '') + 'Wer hat mehr Fische auf dem Brett?');
       return ctx.tray(knopf('Weiß', 'w') + knopf('Gleich viel', '=') + knopf('Schwarz', 'b'));
     }
     const d = Math.abs(A.w - A.s), opts = shuffle([...new Set([d, d + 1, d + 2, Math.max(0, d - 1), Math.max(0, d - 2), d + 3])].slice(0, 4));
@@ -164,7 +164,7 @@
     function show() {
       const A = aufgabe(arten[k]);
       if (st.boss) ctx.score(results, st.runden); else ctx.counter(`${k + 1}/${st.runden}`);
-      zeigeAufgabe(ctx, A, k, st.runden, k === 0 ? st.intro : '').querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => {
+      zeigeAufgabe(ctx, A, k === 0 ? st.intro : '', !!st.mix).querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => {
         ctx.tray(null); const ok = x.dataset.a === A.richtig; if (!ok) errors++;
         results.push({ ok, art: A.art });
         if (st.boss) ctx.score(results, st.runden);
