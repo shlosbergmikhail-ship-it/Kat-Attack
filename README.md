@@ -29,6 +29,8 @@ python3 -m http.server
 und dann http://localhost:8000 aufrufen. In der Testphase sind alle Stationen offen.
 Mit `?kind` hinter der Adresse (`index.html?kind`) wird freigespielt wie später bei den Kindern.
 Mit `?alles-faellig` sind alle Wiederholungen sofort fällig (zum Testen von Miras Trainingsplatz).
+
+**Testmodus:** `index.html?test` zeigt auf der Startseite Abkürzungen (alles geschafft, Kapitel 1–2 geschafft, Wiederholungen fällig, alle Szenen ansehen) und in jeder Station einen Knopf ✓, der die Station als geschafft markiert.
 Der Fortschritt liegt nur im Browser (localStorage).
 
 ## Ordner
