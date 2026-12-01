@@ -64,8 +64,9 @@
   function series(ctx, st, cfg) {
     const pos = position(ctx), b = ctx.board;
     let k = 0, hearts = 5, lost = 0, failed = false, tips = 0, busy = true, P, sel = -1, showDots = false, timeUp = false, rescued = false;
-    const blitz = cfg.blitz;
-    if (!blitz) ctx.hearts(hearts);
+    const blitz = cfg.blitz, exam = !!cfg.boss, results = [];
+    // Prüfung: Der erste Versuch zählt, keine Herzen, keine Wiederholung derselben Stellung (seit 1.12.2026)
+    if (exam) ctx.score(results, cfg.count); else if (!blitz) ctx.hearts(hearts);
     function load(text) {
       P = cfg.make(k); pos.load(P.fen); busy = false; sel = -1; showDots = false; rescued = false; b.clearArrows(); ctx.tray(null); b.set({ lens: null });
       if (!blitz) ctx.counter(`${k + 1}/${cfg.count}`);
@@ -80,7 +81,25 @@
     ctx.select(q => !busy && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
     b.on('select', q => dots(q));
     b.on('tap', () => {});
+    async function examMiss(text, arrow) {
+      busy = true; ctx.say(text, 'bad');
+      if (arrow) b.arrow(arrow[0], arrow[1], 'bad', 1500);
+      results.push({ ok: false, art: cfg.art ? cfg.art(P) : null }); ctx.score(results, cfg.count);
+      if (!await ctx.wait(1700)) return;
+      pos.load(P.fen); pos.draw();
+      const sol = cfg.solution(P, pos.s);
+      if (sol) b.arrow(S(sol.slice(0, 2)), S(sol.slice(2, 4)), 'good', 2400);
+      ctx.say('So wäre es gegangen. Weiter mit der nächsten Aufgabe.');
+      if (!await ctx.wait(2600)) return;
+      next();
+    }
+    function next() {
+      k++;
+      if (k < cfg.count) { load(); return; }
+      if (exam) CA.examEnd(ctx, st, { results, nachtraining: cfg.nachtraining, bossText: cfg.bossText });
+    }
     async function fail(text, heart, arrow) {
+      if (exam) return examMiss(text, arrow);
       busy = true; ctx.say(text, 'bad');
       if (arrow) b.arrow(arrow[0], arrow[1], 'bad', 1800);
       if (heart && !blitz) { hearts--; lost++; ctx.hearts(hearts); }
@@ -104,7 +123,9 @@
       pos.load(P.fen); busy = false; pos.draw(); ctx.say(cfg.task(P, k));
     }
     function success(text) {
-      busy = true; ctx.say(text, 'good'); k++;
+      busy = true; ctx.say(text, 'good');
+      if (exam) { results.push({ ok: true }); ctx.score(results, cfg.count); ctx.later(next, 1100); return; }
+      k++;
       if (blitz) { ctx.counter('⚡ ' + k); ctx.later(() => { if (!timeUp) load(); }, 450); return; }
       if (k < cfg.count) { ctx.later(() => load(), 1100); return; }
       ctx.later(() => {
@@ -141,9 +162,22 @@
       const before = pos.s; pos.apply(m); pos.draw();
       const r = cfg.judge(P, m, before, pos.s);
       if (r.blitzKing) { const kq = pos.s.b.indexOf('k'); b.flash(kq, 'bad', 600); }
+      if (r.ok && r.frage) { ask(r); return; }
       if (r.ok && r.again) { busy = true; ctx.say(r.text, 'good'); ctx.later(() => { pos.load(P.fen); busy = false; pos.draw(); ctx.say(cfg.task(P, k)); }, 1100); return; }
       if (r.ok) { success(r.text); return; }
       fail(r.text, r.heart, r.arrow);
+    }
+    // Nach dem richtigen Zug noch eine Frage (z. B. „Welches Mattbild war das?“). Falsche Antwort kostet kein Herz, zählt aber für die Sterne.
+    function ask(r) {
+      busy = true; ctx.say(r.text + ' ' + r.frage.text, 'good');
+      const e = ctx.tray(r.frage.optionen.map((o, j) => `<button class="btn" data-j="${j}" style="width:auto;height:auto;min-width:110px">${o.label}</button>`).join(''));
+      e.querySelectorAll('[data-j]').forEach(x => x.addEventListener('click', () => {
+        ctx.tray(null);
+        const ok = r.frage.optionen[+x.dataset.j].richtig;
+        if (!ok) lost++;
+        ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + r.frage.erklaerung, ok ? 'good' : 'bad');
+        ctx.later(() => success(ok ? 'Weiter geht es.' : 'Weiter geht es.'), ok ? 2200 : 3600);
+      }));
     }
     ctx.buttons({
       tip: blitz || cfg.boss ? null : () => {
@@ -153,7 +187,7 @@
         const sol = cfg.solution(P, pos.s);
         if (sol) { b.arrow(S(sol.slice(0, 2)), S(sol.slice(2, 4)), 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
       },
-      restart: blitz ? null : () => { if (!busy) { pos.load(P.fen); pos.draw(); ctx.say(cfg.task(P, k)); } }
+      restart: blitz || exam ? null : () => { if (!busy) { pos.load(P.fen); pos.draw(); ctx.say(cfg.task(P, k)); } }
     });
     async function run() {
       if (blitz) {
@@ -443,13 +477,22 @@
 
   // ---------- Kann ich das? (Kapitel 4) ----------
   TYPES.boss4 = (ctx, st) => {
-    const kinds = shuffle(['check', 'check', 'check', 'escape', 'escape', 'escape']);
+    // Drei Schach-Aufgaben und je eine Abwehr-Aufgabe für jeden Rettungsweg. In der Abwehr-Stellung führen
+    // nur Züge dieser einen Art aus dem Schach (der Weg wird nicht verraten).
+    const kinds = shuffle(['check', 'check', 'check', 'weg', 'dazwischen', 'schlagen']);
+    const PAARE = { weg: [['R', 'R'], ['RN', 'R'], ['Q', 'RB']], dazwischen: [['B', 'QB'], ['RB', 'RN'], ['R', 'R']], schlagen: [['RN', 'R'], ['RB', 'RN'], ['Q', 'RB']] };
+    const onlyKind = kind => retry(() => {
+      for (let t = 0; t < 40; t++) { const p = escapePuzzleGenerate(...pick(PAARE[kind]), 3, Math.random, kind); if (p && p.solutions.every(x => x.kind === kind)) return p; }
+      return null;
+    }, () => retry(() => escapePuzzleGenerate(...pick(PAARE[kind]), 3, Math.random, kind), () => makeEscape(['R', 'R'])));
     series(ctx, st, {
       count: 6, boss: true, illegalHeart: true, bossText: 'Kapitel 4 geschafft!', firstText: null,
-      make: k => kinds[k] === 'check' ? { ...makeCheck(['R', 'Q', 'N', 'RB', 'QN'])(), art: 'check' } : { ...makeEscape(pick([['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']])), art: 'escape' },
+      make: k => kinds[k] === 'check' ? { ...makeCheck(['R', 'Q', 'N', 'RB', 'QN'])(), art: 'check' } : { ...onlyKind(kinds[k]), art: kinds[k] },
       task: P => (P.art === 'check' ? 'Gib dem schwarzen König ein sicheres Schach!' : 'Rette deinen König!'),
       judge: (P, m, before, after) => P.art === 'check' ? judgeCheck(P, m, before, after) : { ok: true, text: KIND[escapeKind(before, m)] },
-      solution: P => (P.art === 'check' ? P.checks[0] : P.solutions[0].move), tip1: () => ({ text: '' })
+      solution: P => (P.art === 'check' ? P.checks[0] : P.solutions[0].move), tip1: () => ({ text: '' }),
+      art: P => P.art,
+      nachtraining: { check: ['k4-geben1', 'k4-geben2'], weg: ['k4-flieht'], dazwischen: ['k4-dazwischen'], schlagen: ['k4-schlagen'] }
     });
     ctx.say(st.intro);
   };

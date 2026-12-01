@@ -35,6 +35,105 @@
     if (right < need) return [0, `${right} von ${n} richtig. Zum Weiterkommen brauchst du mindestens ${need}. Versuch es gleich noch einmal!`];
     return [errors === 0 ? 3 : errors === 1 ? 2 : 1, errors ? `${right} von ${n} richtig.` : 'Alles richtig!'];
   }
+  // ---------- Lernprotokoll und verteilte Wiederholung (seit 1.12.2026) ----------
+  // Je Station: wie oft, wann zuletzt, letzte und beste Sterne, Wiederholungsstufe, nächste fällige Wiederholung.
+  // Stufe steigt bei 2–3 Sternen (Abstand 1, 2, 4, 8, 16, 32 Tage), fällt bei 0–1 Sternen auf 0 zurück.
+  const KOMP = window.KOMPETENZ || {}, ABZ = window.ABZEICHEN || [], ORTE = window.TURNIER_ORTE || [];
+  const DAY = 864e5, STUFEN = [1, 2, 4, 8, 16, 32];
+  const ALLES_FAELLIG = /[?&]alles-faellig\b/.test(location.search); // zum Testen: alle Wiederholungen sofort fällig
+  function logResult(id, stars, training) {
+    progress.log = progress.log || {};
+    const L = progress.log[id] || { n: 0, stufe: 0 };
+    L.n++; L.last = Date.now(); L.stars = stars; L.best = Math.max(L.best || 0, stars);
+    if (training) L.training = (L.training || 0) + 1;
+    L.stufe = stars >= 2 ? Math.min((L.n > 1 ? L.stufe + 1 : 0), STUFEN.length - 1) : 0;
+    L.faellig = Date.now() + STUFEN[L.stufe] * DAY;
+    progress.log[id] = L; store.save(progress);
+  }
+  function findStation(id) {
+    for (let ci = 0; ci < KAPITEL.length; ci++) { const i = KAPITEL[ci].stationen.findIndex(x => x.id === id); if (i >= 0) return { ci, i, st: KAPITEL[ci].stationen[i] }; }
+    return null;
+  }
+  // Kurzfassung einer Station für das Training (null = eignet sich nicht, z. B. Partien, Zeitrennen, Prüfungen)
+  const KURZ = {
+    quiz: st => (st.zeit ? null : { runden: 4 }),
+    collect: st => { const g = st.runden.filter(x => x.gen); return { demo: false, runden: (g.length >= 2 ? g : st.runden).slice(-2).map(x => ({ ...x, help: Math.max(2, x.help) })) }; },
+    mower: st => ({ maeuse: st.maeuse.slice(1, 3) }),
+    target: () => ({ ziele: 2 }),
+    whofish: () => ({ runden: 3 }),
+    setup: () => ({}),
+    attacked: () => ({ runden: 3 }), defended: () => ({ runden: 3 }), trade: () => ({ runden: 3 }), values: () => ({ runden: 3 }),
+    guard: st => ({ aufgaben: st.aufgaben.slice(0, 1) }),
+    safe: () => ({ anzahl: 2 }),
+    aim: st => ({ runden: st.runden.slice(0, 2) }),
+    attack: st => ({ figuren: st.figuren.slice(0, 3) }),
+    kingwalk: () => ({ runden: 2 }),
+    checkquiz: () => ({ runden: 4 }),
+    givecheck: st => (st.blitz ? null : { aufgaben: shuffle(st.aufgaben).slice(0, 3) }),
+    escape: st => (st.blitz ? null : { aufgaben: st.aufgaben.slice(0, 2) }),
+    flight: () => ({ runden: 3 }), mattquiz: () => ({ runden: 4 }),
+    mate: st => (st.boss || st.zufall ? null : st.pfad != null ? { auswahl: 3 } : { anzahl: 3 })
+  };
+  function kurz(st) {
+    if (st.boss || st.bonus) return null;
+    const f = KURZ[st.typ], o = f && f(st);
+    return o ? { ...st, ...o, kurz: true, intro: 'Kurz wiederholen: ' + st.intro } : null;
+  }
+  // Miras Trainingsplatz: zuletzt Schwieriges, fällige Wiederholungen, dazu das aktuelle Lernziel. Höchstens eine Station je Fähigkeit.
+  function trainingsplan(max = 5) {
+    const L = progress.log || {}, now = Date.now(), out = [], cand = [];
+    KAPITEL.forEach((ch, ci) => ch.stationen.forEach((st, i) => { const l = L[st.id]; if (l && KOMP[st.id] && kurz(st)) cand.push({ ci, i, st, l }); }));
+    const add = (x, grund) => {
+      if (out.length >= max || out.some(o => o.st.id === x.st.id || KOMP[o.st.id].f === KOMP[x.st.id].f)) return;
+      out.push({ ...x, grund });
+    };
+    cand.filter(x => x.l.stars <= 1).sort((a, b) => b.l.last - a.l.last).slice(0, 2).forEach(x => add(x, 'Zuletzt schwierig'));
+    cand.filter(x => ALLES_FAELLIG || x.l.faellig <= now).sort((a, b) => a.l.faellig - b.l.faellig).forEach(x => add(x, 'Wiederholung'));
+    if (out.length) { const cur = cand.slice().sort((a, b) => b.l.last - a.l.last)[0]; if (cur) add(cur, 'Aktuelles Lernziel'); }
+    return out;
+  }
+  const kannHtml = (st, stars) => (stars > 0 && KOMP[st.id] ? `<p class="kann">✓ ${KOMP[st.id].kann}</p>` : '');
+  // Fenster ohne Bindung an eine Station (Startseite, Ende eines Trainings)
+  function popup(html, btns) {
+    return new Promise(res => {
+      const o = document.createElement('div'); o.className = 'overlay';
+      o.innerHTML = `<div class="card">${html}<div class="row">${btns.map((b, k) => `<button class="btn${k === 0 ? ' primary' : ''}" data-k="${k}">${b}</button>`).join('')}</div></div>`;
+      document.body.appendChild(o);
+      o.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { o.remove(); res(+b.dataset.k); }));
+    });
+  }
+  // ---------- Training (Miras Trainingsplatz und Nachtraining nach einer Prüfung) ----------
+  let trainingRun = null; // { items: [{ ci, i, st }], k, results, titel, back: { ci, i } | null }
+  function startTraining(ids, titel, back = null, nurKurz = false) {
+    const items = ids.map(findStation).filter(Boolean).map(x => ({ ...x, st: kurz(x.st) || (nurKurz ? null : x.st) })).filter(x => x.st);
+    if (!items.length) { showHome(); return; }
+    trainingRun = { items, k: 0, results: [], titel, back };
+    openStation(items[0].ci, items[0].i, { training: true, st: items[0].st });
+  }
+  async function trainingNext(stars) {
+    const R = trainingRun; if (!R) { showHome(); return; }
+    R.results.push({ titel: R.items[R.k].st.titel, stars }); R.k++;
+    if (R.k < R.items.length) { const it = R.items[R.k]; openStation(it.ci, it.i, { training: true, st: it.st }); return; }
+    trainingRun = null;
+    progress.trainiert = Date.now();
+    if (R.back) { const id = KAPITEL[R.back.ci].stationen[R.back.i].id; progress.nachtraining = progress.nachtraining || {}; progress.nachtraining[id] = (progress.nachtraining[id] || 0) + 1; }
+    store.save(progress);
+    showHome();
+    const liste = R.results.map(r => `<li>${r.titel} ${starHtml(r.stars)}</li>`).join('');
+    if (R.back) {
+      const k = await popup(`<h3>Training geschafft!</h3><ul class="tlist">${liste}</ul><p>Jetzt bist du gut vorbereitet. Versuchst du die Prüfung noch einmal?</p>`, ['Zur Prüfung', 'Später']);
+      if (k === 0) openStation(R.back.ci, R.back.i);
+    } else await popup(`<h3>Training geschafft!</h3><ul class="tlist">${liste}</ul><p>Mira: „Gut gemacht! Was man wiederholt, vergisst man nicht.“</p>`, ['Weiter']);
+  }
+  // Prüfungsende (Kapitel 1, 2, 4, 5): bestanden ab einem Fehler weniger als Aufgaben, sonst Nachtraining anbieten
+  function examEnd(ctx, st, o) {
+    const n = o.results.length, right = o.results.filter(r => r.ok).length, need = n - 1;
+    if (right >= need) { ctx.finish(right === n ? 3 : 2, `${right} von ${n} richtig. ${o.bossText || 'Geschafft!'}`); return; }
+    const arts = [...new Set(o.results.filter(r => !r.ok).map(r => r.art).filter(Boolean))];
+    const ids = [...new Set(arts.flatMap(a => (o.nachtraining || {})[a] || []))].slice(0, 3);
+    const namen = ids.map(id => { const f = findStation(id); return f ? `„${f.st.titel}“` : ''; }).filter(Boolean).join(', ');
+    ctx.finish(0, `${right} von ${n} richtig. Zum Bestehen brauchst du ${need}.` + (namen ? ` Mira hat ein kurzes Training für dich: ${namen}.` : ''), { nachtraining: ids });
+  }
   const starHtml = (n, max = 3) => '<span class="stars">' + '★'.repeat(n) + '<span class="off">' + '★'.repeat(max - n) + '</span></span>';
 
   // ---------- Vorlesen (Stimme des Geräts) ----------
@@ -79,10 +178,20 @@
   }
 
   // ---------- Startseite ----------
+  let begruesst = false;
   function showHome() {
-    current = null; stopSpeak();
+    current = null; stopSpeak(); trainingRun = null;
     const app = $('#app');
     let html = '<div class="home"><h1>Cat-Attack</h1><p class="sub">Rohbau · Schach lernen mit Katzen</p>';
+    // Turnierpass: ein Stempel für jede bestandene Kapitelprüfung
+    const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0; return `<div class="stamp${ok ? ' on' : ''}" title="${name}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></div>`; }).join('');
+    if (ORTE.length) html += `<section class="pass"><h2>Turnierpass</h2><div class="stamps">${stempel}</div><p class="ch-sub">Mit allen ${ORTE.length} Stempeln darfst du beim Großen Katzenturnier mitspielen.</p></section>`;
+    const plan = trainingsplan();
+    if (plan.some(x => x.grund !== 'Aktuelles Lernziel')) {
+      html += `<section class="training"><div class="say-row"><span class="avatar" style="background:${(SPRECHER.mira || {}).farbe}">M</span><div><b>Miras Trainingsplatz</b><br><span class="ch-sub">${plan.length} kurze ${plan.length === 1 ? 'Übung' : 'Übungen'} · etwa ${plan.length * 2} Minuten</span></div></div>
+        <ul class="tlist">${plan.map(x => `<li><span>${KOMP[x.st.id].f}</span><small>${x.grund}</small></li>`).join('')}</ul>
+        <button class="btn primary" id="train">Training starten</button></section>`;
+    }
     KAPITEL.forEach((ch, ci) => {
       const done = ch.stationen.filter(s => starsOf(s.id) > 0).length;
       const chapterOpen = ci === 0 || ALLE_FREI || starsOf(KAPITEL[ci - 1].stationen[KAPITEL[ci - 1].stationen.length - 1].id) > 0;
@@ -98,6 +207,11 @@
       });
       html += `</div><div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
     });
+    // Abzeichen: jedes steht für eine Fähigkeit (alle zugehörigen Stationen mit mindestens 2 Sternen)
+    if (ABZ.length) {
+      const has = a => a.stationen.every(id => starsOf(id) >= (a.min || 2));
+      html += `<section class="badges"><h2>Abzeichen</h2><div class="badge-row">${ABZ.map(a => `<div class="badge${has(a) ? ' on' : ''}" title="${a.text}"><span>${a.icon}</span><small>${a.name}</small></div>`).join('')}</div></section>`;
+    }
     html += `<div class="tools"><button class="linkbtn" id="reset">Fortschritt löschen</button>${ALLE_FREI ? '<span>Testversion: alle Stationen offen</span>' : ''}</div></div>`;
     app.innerHTML = html;
     app.querySelectorAll('.st-btn').forEach(b => b.addEventListener('click', () => {
@@ -109,6 +223,15 @@
       await showScene(ch.id, 'start');
       if (starsOf(ch.stationen[ch.stationen.length - 1].id) > 0) { await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); }
     }));
+    const tb = $('#train');
+    if (tb) tb.addEventListener('click', () => startTraining(plan.map(x => x.st.id), 'Miras Trainingsplatz', null, true));
+    // Begrüßung beim ersten Öffnen: Mira bietet das Training an, wenn heute noch nicht trainiert wurde
+    if (!begruesst && tb && !(progress.trainiert > new Date().setHours(0, 0, 0, 0))) {
+      begruesst = true;
+      popup(`<h3>Schön, dass du wieder da bist!</h3><p>Mira: „Trainieren wir kurz, bevor dein Abenteuer weitergeht?“</p><ul class="tlist">${plan.map(x => `<li><span>${KOMP[x.st.id].f}</span><small>${x.grund}</small></li>`).join('')}</ul>`, ['Training starten', 'Später'])
+        .then(k => { if (k === 0) startTraining(plan.map(x => x.st.id), 'Miras Trainingsplatz', null, true); });
+    }
+    begruesst = true;
     const r = $('#reset');
     r.addEventListener('click', () => {
       if (r.dataset.sure) { progress = { stars: {} }; store.save(progress); showHome(); return; }
@@ -120,11 +243,11 @@
 
   // ---------- Stationsrahmen ----------
   let current = null; // { token }
-  function openStation(ci, i) {
-    const ch = KAPITEL[ci], st = ch.stationen[i];
+  function openStation(ci, i, opts = {}) {
+    const ch = KAPITEL[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const token = {}; current = token;
     const app = $('#app');
-    app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${i + 1}. ${st.titel}</div>
+    app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : `${i + 1}. `}${st.titel}</div>
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="background:${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).farbe}" title="${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).name}">${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button></div>`;
@@ -143,6 +266,12 @@
       later(fn, ms) { const e = epoch; setTimeout(() => { if (alive() && e === epoch) fn(); }, ms); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
       say(t, kind = '') { const e = app.querySelector('.say'); e.textContent = t; e.className = 'say' + (kind ? ' ' + kind : ''); },
+      // Prüfung: ✓ / ✗ je Aufgabe statt Herzen
+      score(results, n) {
+        const e = app.querySelector('.hearts'); e.hidden = false;
+        e.innerHTML = Array.from({ length: n }, (_, j) => j < results.length ? (results[j].ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>') : '<span class="off">○</span>').join('');
+        e.setAttribute('aria-label', `${results.filter(r => r.ok).length} richtig`);
+      },
       hearts(n, max = 5) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; e.innerHTML = '♥'.repeat(Math.max(0, n)) + '<span class="off">' + '♥'.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Herzen'); },
       counter(t) { const e = app.querySelector('.counter'); e.hidden = t == null; if (t != null) e.textContent = t; },
       timer(t, low) { const e = app.querySelector('.timer'); e.hidden = t == null; if (t != null) { e.textContent = t; e.classList.toggle('low', !!low); } },
@@ -163,16 +292,28 @@
           o.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { clearInterval(stop); o.remove(); res(+b.dataset.k); }));
         });
       },
-      async finish(stars, text) {
+      async finish(stars, text, extra = {}) {
         if (!alive()) return;
+        if (training) {
+          // Im Training zählen die Sterne nur fürs Lernprotokoll, nicht für die Station
+          logResult(st.id, stars, true);
+          const R = trainingRun, last = !R || R.k + 1 >= R.items.length;
+          const k = await ctx.overlay(`<h3>${stars >= 2 ? 'Gut!' : stars ? 'Geschafft!' : 'Weiter üben!'}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${kannHtml(KAPITEL[ci].stationen[i], stars)}`, [last ? 'Fertig' : 'Weiter']);
+          if (k >= 0) trainingNext(stars);
+          return;
+        }
         if (stars > 0) setStars(st.id, stars);
+        logResult(st.id, stars, false);
         if (st.boss && stars > 0 && !seen(ch.id + '-ende')) { await showScene(ch.id, 'ende', alive); markSeen(ch.id + '-ende'); if (!alive()) return; }
         const nextCh = st.boss && ci + 1 < KAPITEL.length ? ci + 1 : -1;
         const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
         const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
-        const btns = stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
-        const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>`, btns);
+        const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
+        const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
+        const stempel = st.boss && stars > 0 ? '<p class="kann">🐾 Ein Stempel für deinen Turnierpass!</p>' : '';
+        const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${kannHtml(st, stars)}${stempel}`, btns);
         const choice = btns[k];
+        if (choice === 'Mit Mira üben') { startTraining(nach, 'Nachtraining', { ci, i }); return; }
         if (choice === 'Weiter') { if (i + 1 < ch.stationen.length) openStation(ci, i + 1); else openStation(nextCh, 0); }
         else if (choice === 'Nochmal') openStation(ci, i);
         else if (choice === 'Übersicht') showHome();
@@ -183,8 +324,8 @@
     const run = TYPES[st.typ];
     if (!run) { ctx.say('Diese Station gibt es noch nicht.'); return; }
     (async () => {
-      if (i === 0 && !seen(ch.id + '-start')) { await showScene(ch.id, 'start', alive); markSeen(ch.id + '-start'); }
-      if (st.boss && !seen(ch.id + '-vorPruefung')) { await showScene(ch.id, 'vorPruefung', alive); markSeen(ch.id + '-vorPruefung'); }
+      if (!training && i === 0 && !seen(ch.id + '-start')) { await showScene(ch.id, 'start', alive); markSeen(ch.id + '-start'); }
+      if (!training && st.boss && !seen(ch.id + '-vorPruefung')) { await showScene(ch.id, 'vorPruefung', alive); markSeen(ch.id + '-vorPruefung'); }
       if (alive()) run(ctx, st);
     })();
   }
@@ -847,8 +988,11 @@
   TYPES.boss = (ctx, st) => {
     const b = ctx.board;
     const order = shuffle(['r', 'b', 'q', 'k', 'n', 'p']);
-    let k = 0, hearts = 5, failed = false, T, busy = false;
-    ctx.hearts(hearts);
+    // Prüfung (seit 1.12.2026): Der erste Zug zählt, 5 von 6 richtig zum Bestehen
+    let k = 0, T, busy = false;
+    const results = [];
+    ctx.score(results, order.length);
+    const NACH = { r: ['k1-turm1'], b: ['k1-laeufer1'], q: ['k1-dame1'], k: ['k1-koenig1', 'k1-koenig4'], n: ['k1-springer1', 'k1-springer2'], p: ['k1-bauer2'] };
     function gen(type) {
       if (type === 'p') {
         const f = 1 + Math.floor(rnd() * 6), r = 1 + Math.floor(rnd() * 4), start = r * 8 + f;
@@ -871,15 +1015,14 @@
       b.select(T.start);
     }
     function load() { T = gen(order[k]); ctx.counter(`${k + 1}/6`); busy = false; draw(); ctx.say(T.text); }
+    function next() { k++; if (k < order.length) load(); else examEnd(ctx, st, { results, nachtraining: NACH, bossText: 'Kapitel 1 geschafft!' }); }
     async function miss(text) {
-      hearts--; ctx.hearts(hearts); ctx.say(text, 'bad'); busy = true;
+      busy = true; ctx.say(text, 'bad');
+      results.push({ ok: false, art: T.type }); ctx.score(results, order.length);
       if (!await ctx.wait(1500)) return;
-      if (hearts <= 0) {
-        failed = true; ctx.say('Schau, so geht es:'); b.arrow(T.start, T.goal, 'good', 1800);
-        if (!await ctx.wait(2000)) return;
-        hearts = 5; ctx.hearts(hearts);
-      }
-      busy = false; draw(); ctx.say(T.text);
+      draw(); b.arrow(T.start, T.goal, 'good', 2200); ctx.say('So wäre es gegangen. Weiter mit der nächsten Figur.');
+      if (!await ctx.wait(2400)) return;
+      next();
     }
     ctx.select(sq => !busy && sq === T.start, null, () => busy ? -1 : T.start);
     b.on('move', (from, to) => {
@@ -888,12 +1031,9 @@
       if (!legal.includes(to)) { b.arrow(from, to, 'bad', 1500); miss(`So zieht ${DER[T.type]} nicht.`); return; }
       b.set({ pieces: [{ id: k + 1, p: T.type.toUpperCase(), sq: to }] });
       if (to !== T.goal) { miss(T.goalKind === 'fish' ? 'Der Zug geht, aber da ist kein Fisch.' : 'Das ist keine Maus.'); return; }
-      busy = true; k++; ctx.say('Richtig!', 'good');
-      if (k < order.length) ctx.later(load, 800);
-      else ctx.later(() => {
-        if (failed) ctx.finish(0, 'Du hast alle Herzen gebraucht. Übe noch ein bisschen und versuch es dann noch mal!');
-        else ctx.finish(hearts === 5 ? 3 : hearts >= 3 ? 2 : 1, hearts === 5 ? 'Ohne einen einzigen Fehler. Kapitel 1 geschafft!' : 'Kapitel 1 geschafft!');
-      }, 700);
+      busy = true; ctx.say('Richtig!', 'good');
+      results.push({ ok: true }); ctx.score(results, order.length);
+      ctx.later(next, 800);
     });
     ctx.buttons({});
     load();
@@ -902,6 +1042,6 @@
   };
 
   // Für Tests und spätere Kapitel
-  window.CatAttack = { quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
+  window.CatAttack = { examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
   showHome();
 })();

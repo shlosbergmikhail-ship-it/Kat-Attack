@@ -55,3 +55,9 @@ Stand: 24.11.2026 (Ziel neu gefasst; das Konzept-Dokument erwähnt noch die Scha
 - Durch den Schachpfad sind die meisten von Fable vermissten Taktik-Kapitel abgedeckt. Noch selbst zu bauen: Patt/Remis, Mattbilder mit Namen, Partie-Leiter, Eröffnungsregeln, Endspiel.
 - Weil Cat-Attack freie Ergänzung ist: keine Etappen-Fristen; wichtig bleiben Aufwärm-Mix gegen das Vergessen, keine Sackgassen beim Selbstlernen, Lehrer-Übersicht.
 - Alle Rahmenfragen beantwortet (Stand 24.11.2026).
+
+## Entscheidungen 1.12.2026 (nach didaktischer Prüfung, siehe docs/pruefungen/didaktik-umsetzung.md)
+- Prüfungen: erster Versuch zählt, bestanden ab 5 von 6, bei Nichtbestehen gezieltes Nachtraining statt Herzen bzw. schwächerem Gegner.
+- Miras Trainingsplatz: verteilte Wiederholung über ein Lernprotokoll je Station, Kurzmodus jeder Stationsart.
+- Kapitel 5 nach Mattbildern geordnet, Schachpfad in Teilen zu 5 Aufgaben.
+- Roter Faden der Geschichte: das Große Katzenturnier, Stempel im Turnierpass für jede Kapitelprüfung. Abzeichen für Fähigkeiten.

@@ -678,4 +678,4 @@ function applesBestMove(st, level = 2, rnd = Math.random) {
   return pool[Math.floor(rnd() * pool.length)].to;
 }
 
-if (typeof module !== 'undefined') module.exports = { parseFEN, positionProblems, repetitions, insufficientMaterial, checkers, toFEN, legalMoves, makeMove, inCheck, gameStatus, bestMove, soloMoves, soloOptimal, sqIdx, sqName, pawnWinner, armyWinner, applesStart, applesMoves, applesMove, applesStatus, applesBestMove, mowerMoves, mowerSolve, mowerGenerate, shortestPath, nextTarget, mazeGenerate, mazeMoveOk, attackSquares, attackTargetGenerate, checkPuzzleGenerate, matePuzzleGenerate, escapePuzzleGenerate };
+if (typeof module !== 'undefined') module.exports = { parseFEN, pseudoMoves, positionProblems, repetitions, insufficientMaterial, checkers, toFEN, legalMoves, makeMove, inCheck, gameStatus, bestMove, soloMoves, soloOptimal, sqIdx, sqName, pawnWinner, armyWinner, applesStart, applesMoves, applesMove, applesStatus, applesBestMove, mowerMoves, mowerSolve, mowerGenerate, shortestPath, nextTarget, mazeGenerate, mazeMoveOk, attackSquares, attackTargetGenerate, checkPuzzleGenerate, matePuzzleGenerate, escapePuzzleGenerate };

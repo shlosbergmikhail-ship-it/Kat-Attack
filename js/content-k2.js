@@ -23,8 +23,8 @@ window.KAPITEL2 = {
     { id: 'k2-angreifen', titel: 'Angreifen ohne Gefahr', gruppe: 'Angreifen und Beschützen', typ: 'aim', modus: 'figur', help: 2,
       runden: [['r', ['b']], ['b', ['r']], ['n', ['q']], ['r', ['n']], ['q', ['n']], ['b', ['n']]],
       intro: 'Die schwarze Figur schläft. Greif sie an, aber stell dich so hin, dass sie dich nicht schlagen kann. Auch unterwegs nie auf ein Feld, das sie angreift!' },
-    { id: 'k2-kontrolle', bonus: true, titel: 'Das Feld erobern', gruppe: 'Angreifen und Beschützen', typ: 'aim', modus: 'feld', help: 2,
-      runden: [['r', ['b']], ['b', ['r']], ['n', ['r']], ['q', ['n']], ['r', ['b', 'n']], ['b', ['r', 'n']]],
+    { id: 'k2-kontrolle', titel: 'Das Feld erobern', gruppe: 'Angreifen und Beschützen', typ: 'aim', modus: 'feld', help: 2,
+      runden: [['r', ['b']], ['b', ['r']], ['q', ['n']]], // seit 1.12.2026 Pflicht, drei kurze Aufgaben
       intro: 'Erobere die Zielscheibe: Greif sie an, ohne dass eine Wache dich schlagen kann. Nicht draufziehen!' },
     { id: 'k2-werte', titel: 'Was ist mehr wert?', gruppe: 'Was ist sicher?', typ: 'values', runden: 8,
       intro: 'Jede Figur hat einen Wert. Je mehr sie kann, desto mehr ist sie wert.' },
@@ -45,6 +45,6 @@ window.KAPITEL2 = {
     { id: 'k2-armee3', titel: 'Armee 3', gruppe: 'Armee gegen Armee', typ: 'guard', help: 3, aufgaben: ['armee.a3', 'armee.a3'],
       intro: 'Turm, Springer und Läufer gegen die schwarze Dame und ihre Freunde. Jetzt ohne Punkte.' },
     { id: 'k2-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss2', boss: true,
-      intro: 'Sechs Aufgaben, 5 Herzen, keine Tipps: Schlag ohne Gefahr oder bring deine Figur in Sicherheit.' }
+      intro: 'Sechs Aufgaben ohne Tipps: Schlag ohne Gefahr oder bring deine Figur in Sicherheit. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]
 };

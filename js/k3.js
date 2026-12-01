@@ -25,25 +25,35 @@
       if (k < 0 || !ctx.alive()) return;
     }
     let losses = 0;
+    // Prüfung (seit 1.12.2026): Der Baron wird nicht von selbst schwächer. Nach zwei Niederlagen bietet Mira ein
+    // Nachtraining an; erst nach jedem abgeschlossenen Training spielt er etwas leichter.
+    const hilfe = st.boss ? ((CA.progress().nachtraining || {})[st.id] || 0) : 0;
+    const NACH = ['k2-sicher', 'k2-tausch', 'k3-dame2'];
     const opts = {
-        state: { variant: 'army', noEp: true, castle: '' }, level: 1, randomShare: st.zufall || 0, maxPly: st.maxZuege || 150,
+        state: { variant: 'army', noEp: true, castle: '' }, level: 1, randomShare: Math.min(0.55, (st.zufall || 0) + 0.15 * hilfe), maxPly: st.maxZuege || 150,
         onEnd: async r => {
           games++;
           if (r.result !== 'w') {
             losses++;
             // nach drei Niederlagen wird der Computer Schritt für Schritt leichter
-            if (losses >= 3) opts.randomShare = Math.min(0.95, (st.zufall || 0) + 0.15 * (losses - 2));
+            if (!st.boss && losses >= 3) opts.randomShare = Math.min(0.95, (st.zufall || 0) + 0.15 * (losses - 2));
           }
           const text = endText(g.s, r);
           if (r.result === 'w') {
             ctx.say(text, 'good');
-            const stars = Math.max(1, (games === 1 ? 3 : 2) - (tips > 3 ? 1 : 0));
+            const stars = Math.max(1, (games === 1 && !hilfe ? 3 : 2) - (tips > 3 ? 1 : 0));
             ctx.later(() => ctx.finish(stars, text), 900);
             return;
           }
           ctx.say(text, 'bad');
           if (!await ctx.wait(1200)) return;
-          const k = await ctx.overlay(`<h3>Noch mal?</h3><p>${text}</p><p>Tipp: ${st.tipp}</p>${losses >= 3 ? '<p>Dein Gegner spielt jetzt etwas leichter.</p>' : ''}`, ['Noch mal', 'Übersicht']);
+          if (st.boss && losses >= 2) {
+            const k = await ctx.overlay(`<h3>Noch mal?</h3><p>${text}</p><p>Mira: „Lass uns kurz üben, was dir gegen den Baron hilft: Was ist sicher, lohnt sich der Tausch, und wie stoppt man Bauern? Danach spielt der Baron nicht mehr ganz so stark.“</p>`, ['Mit Mira üben', 'Noch mal', 'Übersicht']);
+            if (k === 0) CA.startTraining(NACH, 'Nachtraining', { ci: CA.KAPITEL.indexOf(ch), i: ch.stationen.indexOf(st) });
+            else if (k === 1) { ctx.say('Neues Spiel. Du bist Weiß.'); g.restart(); tipStage = 0; } else if (k === 2) CA.showHome();
+            return;
+          }
+          const k = await ctx.overlay(`<h3>Noch mal?</h3><p>${text}</p><p>Tipp: ${st.tipp}</p>${!st.boss && losses >= 3 ? '<p>Dein Gegner spielt jetzt etwas leichter.</p>' : ''}`, ['Noch mal', 'Übersicht']);
           if (k === 0) { ctx.say('Neues Spiel. Du bist Weiß.'); g.restart(); tipStage = 0; } else if (k === 1) CA.showHome();
         }
     };

@@ -1,6 +1,6 @@
 # Grafikliste: Geschichte (Kapitel 1–5)
 
-Stand 29.11.2026. Für Scenario: kein Text im Bild, alle Bilder im Format 4:3, gleicher Stil. Dateiname = Bildname + .png im Ordner bilder/. Die Sprechblase mit dem Text legt das Programm darüber.
+Stand 1.12.2026 (roter Faden: Großes Katzenturnier; geändert: Motiv k1-start-2). Für Scenario: kein Text im Bild, alle Bilder im Format 4:3, gleicher Stil. Dateiname = Bildname + .png im Ordner bilder/. Die Sprechblase mit dem Text legt das Programm darüber.
 
 ## Figuren
 - **Meisterin Mira**: alte, freundliche Katze mit Brille und Schal (Kopfbild: kopf-mira, quadratisch)
@@ -13,7 +13,7 @@ Stand 29.11.2026. Für Scenario: kein Text im Bild, alle Bilder im Format 4:3, g
 | Bild | Teil | Motiv |
 |---|---|---|
 | k1-start-1 | start | Ankunft im Katzendorf: kleine Häuser, überall Katzen an Schachbrettern; Mira (alte Katze, Brille, Schal) begrüßt die neue Katze |
-| k1-start-2 | start | Mira zeigt auf ein großes Schachbrett auf dem Dorfplatz |
+| k1-start-2 | start | Mira zeigt auf ein großes Plakat am Dorfplatz: Pokal über einem Schachbrett, viele Katzen davor (Plakat ohne Schrift) |
 | k1-start-3 | start | Mira hält einen Fisch hoch, auf dem Brett liegen Fische verteilt |
 | k1-baron-1 | vorPruefung | Baron von Schnurr (eingebildeter Adelskater, Monokel, Weste) taucht hochnäsig auf |
 | k1-baron-2 | vorPruefung | Der Baron zeigt mit der Pfote auf die neue Katze, grinst |
@@ -69,3 +69,12 @@ Stand 29.11.2026. Für Scenario: kein Text im Bild, alle Bilder im Format 4:3, g
 | k5-ende-2 | ende | Mira hängt der neuen Katze eine Medaille um |
 | k5-ende-3 | ende | Blick vom Turm auf einen bunten Fischmarkt in der Ferne |
 
+
+## Oberfläche (optional, klein)
+
+Der Turnierpass und die Abzeichen auf der Startseite nutzen bisher Emojis. Wenn Scenario-Credits übrig sind:
+
+| Bild | Motiv |
+|---|---|
+| ui-stempel | Runder Stempelabdruck mit Katzenpfote, eine Farbe, transparenter Hintergrund (quadratisch) |
+| ui-turnierpass | Kleines aufgeklapptes Heft mit Stempelfeldern, ohne Schrift (quadratisch) |

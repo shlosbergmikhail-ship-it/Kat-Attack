@@ -1,0 +1,63 @@
+// Aufruf: npm run test:browser
+// Durchspiel-Test in jsdom: Prüfung K1 (nicht bestanden → Nachtraining) und K5 (bestanden), mit echten Klicks aufs Brett.
+const path = require('path');
+const { JSDOM, VirtualConsole } = require('jsdom');
+const root = path.join(__dirname, '..');
+const errors = []; const vc = new VirtualConsole();
+vc.on('jsdomError', e => errors.push(e.message)); vc.on('error', e => errors.push(String(e)));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', s); } else { fehl++; console.log('FEHL ', s); } };
+(async () => {
+  const dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, url: 'file://' + root + '/index.html',
+    beforeParse(w) { w.scrollTo = () => {}; w.addEventListener('error', e => errors.push(e.error && e.error.stack || e.message)); w.addEventListener('unhandledrejection', e => errors.push(String(e.reason && e.reason.stack || e.reason))); } });
+  const w = dom.window; await new Promise(r => w.addEventListener('load', r)); await sleep(200);
+  const CA = w.CatAttack, doc = w.document;
+  const P = CA.progress(); P.seen = {}; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => P.seen[ch.id + '-' + x] = 1));
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  const idx = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
+  function tap(sq) {
+    const el = doc.querySelector('#board'); el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 800 });
+    const col = sq & 7, row = 7 - (sq >> 3);
+    for (const type of ['pointerdown', 'pointerup']) { const e = new w.MouseEvent(type, { bubbles: true, clientX: col * 100 + 50, clientY: row * 100 + 50 }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); }
+  }
+  const move = (a, b) => { tap(a); tap(b); };
+  const sqOf = sel => { const d = doc.querySelector(sel); return d ? idx(d.dataset.sq) : -1; };
+  const clickBtn = txt => { const b = [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === txt); if (b) b.click(); return !!b; };
+  const score = () => doc.querySelector('.hearts').textContent;
+
+  // --- K1-Prüfung: 4 richtig, 2 falsch → nicht bestanden, Nachtraining
+  const ci1 = 0, i1 = CA.KAPITEL[0].stationen.findIndex(s => s.id === 'k1-boss');
+  CA.openStation(ci1, i1); await sleep(300);
+  for (let k = 0; k < 6; k++) {
+    const from = sqOf('.pieces [data-sq], [data-id][data-sq]');
+    const fish = sqOf('[data-kind="fish"]');
+    let goal = fish;
+    if (goal < 0) { const mice = [...doc.querySelectorAll('[data-kind="mouse"]')].map(d => idx(d.dataset.sq)); goal = mice.find(m => (m & 7) !== (from & 7)); }
+    const richtig = k < 4;
+    const ziel = richtig ? goal : [...Array(64).keys()].find(q => q !== from && q !== goal && !doc.querySelector(`[data-kind][data-sq="${'abcdefgh'[q & 7]}${(q >> 3) + 1}"]`));
+    move(from, ziel);
+    await sleep(richtig ? 1100 : 4300);
+  }
+  await sleep(800);
+  t(/✓✓✓✓✗✗/.test(score().replace(/[^✓✗]/g, '')), 'K1-Prüfung zeigt ✓/✗: ' + score());
+  const ov = doc.querySelector('.overlay');
+  t(ov && /4 von 6 richtig/.test(ov.textContent) && /Mira hat ein kurzes Training/.test(ov.textContent), 'K1 nicht bestanden: ' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 160)));
+  t(clickBtn('Mit Mira üben'), 'Knopf „Mit Mira üben“ vorhanden');
+  await sleep(300);
+  t(/^Training 1\//.test(doc.querySelector('.topbar .title').textContent), 'Nachtraining startet: ' + doc.querySelector('.topbar .title').textContent);
+  t(CA.starsOf('k1-boss') === 0, 'Nicht bestandene Prüfung gibt keine Sterne');
+
+  // --- K5-Prüfung mit bekannter Aufgabe: 5 richtig, 1 falsch → bestanden mit 2 Sternen und Stempel
+  w.K5DATEN.bonus = Array.from({ length: 30 }, () => ({ fen: '7k/6pp/3R4/8/8/8/6K1/8 w - - 0 1', loesung: 'd6d8', matts: ['d6d8'], quelle: 'Test' }));
+  const ci5 = 4, i5 = CA.KAPITEL[4].stationen.findIndex(s => s.id === 'k5-boss');
+  CA.openStation(ci5, i5); await sleep(300);
+  for (let k = 0; k < 6; k++) { if (k === 2) move(idx('d6'), idx('d7')); else move(idx('d6'), idx('d8')); await sleep(k === 2 ? 4800 : 1500); }
+  await sleep(1200);
+  const ov5 = doc.querySelector('.overlay');
+  t(ov5 && /5 von 6 richtig/.test(ov5.textContent) && /Stempel/.test(ov5.textContent), 'K5 bestanden: ' + (ov5 && ov5.textContent.replace(/\s+/g, ' ').slice(0, 160)));
+  t(CA.starsOf('k5-boss') === 2, 'K5-Prüfung 5/6 gibt 2 Sterne (' + CA.starsOf('k5-boss') + ')');
+  CA.showHome(); await sleep(100);
+  t(doc.querySelectorAll('.stamp.on').length === 1, 'Turnierpass zeigt einen Stempel');
+  t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.join(' | ').slice(0, 400) : ''));
+  console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
+})();

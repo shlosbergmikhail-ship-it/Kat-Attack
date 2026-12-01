@@ -10,6 +10,7 @@ Ziel am Ende: Taktikaufgaben mit 3 Halbzügen Tiefe lösen, die gängigen Mattbi
 - ✅ **Rohbau Kapitel 1–5** spielbar (Brett und Figuren, Schlagen und Beschützen, Mini-Partien, Schach, Matt in 1)
 - ✅ Geschichte mit Szenen für Kapitel 1–5 (`js/story.js`), Grafikliste fertig
 - ✅ Prüfung Kapitel 1–4 durch ChatGPT, Befunde umgesetzt
+- ✅ Didaktische Prüfung Kapitel 1–5 (1.12.2026) umgesetzt: neue Prüfungen, Miras Trainingsplatz, Mattbilder, Turnierpass, Abzeichen
 - ✅ Stil gefunden („einfacher, kräftiger Comic“), Scenario-Produktionstest am 30.11.2026
 - ⏳ Prüfung Kapitel 5 und Geschichte, Test auf Schul-PCs und Tablets
 - ⏳ Grafikproduktion mit Scenario (Dezember 2026 – Januar 2027)
@@ -27,6 +28,7 @@ python3 -m http.server
 
 und dann http://localhost:8000 aufrufen. In der Testphase sind alle Stationen offen.
 Mit `?kind` hinter der Adresse (`index.html?kind`) wird freigespielt wie später bei den Kindern.
+Mit `?alles-faellig` sind alle Wiederholungen sofort fällig (zum Testen von Miras Trainingsplatz).
 Der Fortschritt liegt nur im Browser (localStorage).
 
 ## Ordner
@@ -40,6 +42,8 @@ Der Fortschritt liegt nur im Browser (localStorage).
 | `js/k2.js` … `k5.js` | Stationsarten der Kapitel 2–5 |
 | `js/k2-pools.js`, `js/k5-daten.js` | erzeugte, geprüfte Aufgaben (nicht von Hand ändern) |
 | `js/story.js` | Geschichte: Szenen mit Sprecher, Text und Bildname |
+| `js/kompetenzen.js` | Fähigkeiten und Kann-Sätze je Station, Abzeichen, Orte des Turnierpasses |
+| `js/mattbilder.js` | Mattbilder erkennen und erzeugen (Grundreihe, Treppe, Kuss, erstickt) |
 | `js/pieces.js` | Figurenbilder (Platzhalter, siehe unten) |
 | `bilder/` | Bilder der Geschichte, Dateinamen laut Grafikliste |
 | `tools/` | Werkzeuge: Schachpfad-Import, Aufgabenprüfung, Auswahl der Kernaufgaben, Generatoren |
@@ -52,7 +56,8 @@ Der Fortschritt liegt nur im Browser (localStorage).
 Node.js 18 oder neuer:
 
 ```
-npm test                 # Regeln, Sonderfälle, Mini-Spiele und Generatoren
+npm test                 # Regeln, Sonderfälle, Mini-Spiele, Generatoren, Mattbilder
+npm install && npm run test:browser   # öffnet jede Station in jsdom (Rauchtest)
 npm run test:computer    # Stärke und Rechenzeit des Computergegners (dauert länger)
 ```
 
@@ -80,7 +85,7 @@ npm run test:computer    # Stärke und Rechenzeit des Computergegners (dauert l�
 | [docs/SCENARIO-STILTEST.md](docs/SCENARIO-STILTEST.md) | Stilentscheidung, Prompts |
 | [docs/SCENARIO-PRODUKTIONSTEST.md](docs/SCENARIO-PRODUKTIONSTEST.md) | Produktionstest vom 30.11.2026, Tarife, Empfehlung |
 | [docs/CHESSMATEC-ANALYSE.md](docs/CHESSMATEC-ANALYSE.md) | Strukturanalyse des Vorbilds ChessMatec/ChessWorld |
-| [docs/pruefungen/](docs/pruefungen/) | Prüfauftrag Runde 2, Umsetzung der Code-Befunde, Prüfung des Rohbaus durch ChatGPT |
+| [docs/pruefungen/](docs/pruefungen/) | Prüfauftrag Runde 2, Umsetzung der Code-Befunde, Prüfungen des Rohbaus durch ChatGPT (technisch, didaktisch) mit Umsetzung |
 
 ## Rechte und Datenschutz
 

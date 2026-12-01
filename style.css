@@ -139,3 +139,26 @@ button { font: inherit; cursor: pointer; }
 
 /* Szenenbild nie höher als ein Teil des Fensters, damit Text und Knöpfe immer sichtbar bleiben */
 .scene-pic { max-height: 45vh; aspect-ratio: auto; height: min(45vh, calc((min(100vw, 520px) - 60px) * .75)); }
+
+/* ===== seit 1.12.2026: Prüfungsanzeige, Turnierpass, Miras Trainingsplatz, Abzeichen, Kann-Sätze ===== */
+.hearts .ok { color: var(--good); font-weight: 700; }
+.hearts .no { color: var(--bad); font-weight: 700; }
+.pass, .training, .badges { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+.pass h2, .badges h2 { margin: 0 0 8px; font-size: 20px; }
+.stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.stamp { border: 2px dashed var(--line); border-radius: 12px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); text-align: center; padding: 4px; }
+.stamp b { font-size: 20px; }
+.stamp small { font-size: 11px; line-height: 1.2; }
+.stamp.on { border-style: solid; border-color: var(--gold); background: #fff8e6; color: var(--ink); }
+.training { border-color: #b9aed6; background: #f7f4fd; }
+.training .say-row { padding: 0 0 8px; }
+.tlist { list-style: none; margin: 6px 0 12px; padding: 0; }
+.tlist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.tlist li small { color: var(--muted); }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { width: 92px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--line); opacity: .35; filter: grayscale(1); }
+.badge span { font-size: 28px; }
+.badge small { font-size: 11px; line-height: 1.2; }
+.badge.on { opacity: 1; filter: none; border-color: var(--gold); background: #fff8e6; }
+.kann { background: #eef8ee; border-radius: 10px; padding: 8px 10px; color: #245c24; }
+@media (max-width: 420px) { .stamps { grid-template-columns: repeat(5, 1fr); gap: 4px; } .stamp small { font-size: 9px; } }
