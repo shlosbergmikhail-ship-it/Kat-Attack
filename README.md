@@ -17,7 +17,9 @@ Ziel am Ende: Taktikaufgaben mit 3 Halbzügen Tiefe lösen, die gängigen Mattbi
 
 ## Rohbau starten
 
-`index.html` im Browser öffnen, am einfachsten über einen kleinen Webserver:
+**Online:** https://shlosbergmikhail-ship-it.github.io/Kat-Attack/ (GitHub Pages, wird nach jedem Push auf `main` neu gebaut)
+
+Lokal: `index.html` im Browser öffnen, am einfachsten über einen kleinen Webserver:
 
 ```
 python3 -m http.server
@@ -82,6 +84,6 @@ npm run test:computer    # Stärke und Rechenzeit des Computergegners (dauert l�
 
 ## Rechte und Datenschutz
 
-- **Repository privat halten.** `daten/kern.json` und `js/k5-daten.js` enthalten Aufgaben aus Büchern (Iwaschtschenko, Kostrow, Chanukow). Das Urheberrecht klärt die Schule; jede Aufgabe trägt ein Quellenfeld.
+- Das Repository ist öffentlich (seit 1.12.2026). `daten/kern.json` und `js/k5-daten.js` enthalten Aufgaben aus Büchern (Iwaschtschenko, Kostrow, Chanukow). Das Urheberrecht klärt die Schule; jede Aufgabe trägt ein Quellenfeld und lässt sich abschalten.
 - Figuren in `js/pieces.js`: cburnett-Satz von Colin M. L. Burnett (über Lichess), GPLv2+ / CC BY-SA 3.0. Platzhalter bis zum eigenen Stil.
 - Keine Namen auf dem Server, Anmeldung nur mit Klassencode. Keine Schülerdaten in dieses Repository.
