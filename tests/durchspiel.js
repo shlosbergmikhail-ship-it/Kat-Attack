@@ -183,6 +183,29 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(/Patt/.test(doc.querySelector('.say').textContent), 'Dame auf c8 wäre Patt: Mira warnt');
   move(idx('c7'), idx('c8')); await sleep(100); doc.querySelector('.tray [data-p="r"]').click(); await sleep(100);
   t(/ein Turm/.test(doc.querySelector('.say').textContent), 'Turm statt Dame: richtig');
+  // --- Fischmarkt: genau passend einkaufen, Armee kaufen und spielen, Spielautomat mit Fischkonto
+  const FM = CA.fischmarkt, W = FM.WERT;
+  const ek = await oeffne('k6-einkauf');
+  const loese = R => { const L = ['q', 'r', 'b', 'n', 'p'].filter(x => !(R.ohne || []).includes(x)); const geh = (rest, korb) => { if (rest === 0) return !R.anzahl || korb.length === R.anzahl ? korb : null; if (R.anzahl && korb.length >= R.anzahl) return null; for (const x of L) if (W[x] <= rest && (!korb.length || W[x] <= W[korb[korb.length - 1]])) { const r = geh(rest - W[x], [...korb, x]); if (r) return r; } return null; }; return geh(R.summe, []); };
+  doc.querySelector('.fm-laden [data-p="p"]').click(); doc.querySelector('.tray [data-a=zahlen]').click(); await sleep(50);
+  t(/erst 1 Fisch/.test(doc.querySelector('.say').textContent), 'Einkauf: falsche Summe wird erklärt');
+  doc.querySelector('.fm-korb [data-j="0"]').click(); await sleep(20);
+  for (const R of ek.runden) { for (const x of loese(R)) doc.querySelector(`.fm-laden [data-p="${x}"]`).click(); doc.querySelector('.tray [data-a=zahlen]').click(); await sleep(2600); }
+  await sleep(300);
+  t(CA.starsOf('k6-einkauf') === 2, 'Einkauf: 6 Aufgaben gelöst, ein Fehler, 2 Sterne (' + CA.starsOf('k6-einkauf') + ')');
+  await oeffne('k6-markt1');
+  for (const [x, f] of [['r', 'a1'], ['b', 'c1'], ['p', 'd2'], ['p', 'e2']]) { doc.querySelector(`.fm-laden [data-p="${x}"]`).click(); tap(idx(f)); await sleep(20); }
+  t(/Noch <b>0<\/b> von 10/.test(doc.querySelector('.fm-summe').innerHTML) && brett().filter(Boolean).length === 5, 'Markttag: Armee für 10 Fische gekauft und aufgestellt');
+  doc.querySelector('.tray [data-a=los]').click(); await sleep(200);
+  t(brett().filter(p => p && p === p.toLowerCase()).length >= 2 && /Baron 10/.test(doc.querySelector('.counter').textContent), 'Der Baron kauft für 10 Fische ein, Zähler läuft: ' + doc.querySelector('.counter').textContent);
+  { const s0 = w.parseFEN(w.toFEN({ b: brett(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 })); const m = w.bestMove(s0, 2); move(m.from, m.to); await sleep(1200); }
+  t(/Zug 1\/15/.test(doc.querySelector('.counter').textContent) && /Du bist dran/.test(doc.querySelector('.say').textContent), 'Ein Zug gespielt, der Baron antwortet');
+  await oeffne('k6-automaten');
+  const konto = CA.fischKonto();
+  t(konto > 0 && new RegExp('Fischkonto: <b>' + konto).test(doc.querySelector('.fm-summe').innerHTML), 'Spielautomaten zeigen das Fischkonto (' + konto + ')');
+  doc.querySelector('.fm-automat[data-j="0"]').click(); await sleep(300);
+  t(CA.fischKonto() === konto - 3 && /Fischregen/.test(doc.querySelector('.title').textContent), 'Fischregen kostet 3 Fische und startet');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
   t(w.STORY.k1.start.some(p => p.sprecher === 'brezel') && w.STORY.k4.start.some(p => /Fauchkrach/.test(p.text)), 'Geschichte: Bäckerin Brezel und der Fauchkrach sind da');
   t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.join(' | ').slice(0, 400) : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);

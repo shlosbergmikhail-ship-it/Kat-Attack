@@ -96,6 +96,15 @@ window.KOMPETENZ = {
   'k5-pfad3-1': { f: 'Matt in 1', kann: 'Du findest das Matt auch in schweren Stellungen.' },
   'k5-pfad3-2': { f: 'Matt in 1', kann: 'Du findest das Matt auch in schweren Stellungen.' },
   'k5-pfad3-3': { f: 'Matt in 1', kann: 'Du findest das Matt auch mit Umwandlung.' },
+  // Kapitel 6
+  'k6-preise': { f: 'Figurenwerte', kann: 'Du kennst die Werte: Bauer 1, Springer und Läufer 3, Turm 5, Dame 9.' },
+  'k6-rechnen': { f: 'Material zählen', kann: 'Du zählst, wer mehr Material auf dem Brett hat.' },
+  'k6-rechnen2': { f: 'Material zählen', kann: 'Du rechnest aus, um wie viel eine Seite vorn liegt.' },
+  'k6-tausch': { f: 'Tausch bewerten', kann: 'Du erkennst, ob sich ein Tausch für dich lohnt.' },
+  'k6-einkauf': { f: 'Werte rechnen', kann: 'Du stellst Figuren für einen bestimmten Wert zusammen.' },
+  'k6-markt1': { f: 'Armee führen', kann: 'Du spielst mit deiner eigenen Armee und gewinnst Material.' },
+  'k6-markt2': { f: 'Armee führen', kann: 'Du kaufst klug ein und schlägst den Baron mit gleich viel Material.' },
+  'k6-boss': { f: 'Figurenwerte', kann: 'Du rechnest mit Figurenwerten wie ein Händler.' },
   'k5-boss': { f: 'Matt in 1', kann: 'Du setzt in leichten und schweren Stellungen matt.' }
 };
 
@@ -112,8 +121,9 @@ window.ABZEICHEN = [
   { id: 'einkasten', icon: '📦', name: 'Einkastprofi', text: 'Du setzt mit König und Dame und mit König und Turm matt.', stationen: ['k5-damenkasten', 'k5-turmkasten', 'k5-turmmatt'] },
   { id: 'schreiber', icon: '✍️', name: 'Schachschreiber', text: 'Du liest und schreibst Schachzüge wie ein Turnierspieler.', stationen: ['k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'] },
   { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k5-umwandlung'] },
+  { id: 'haendler', icon: '🐟', name: 'Fischhändler', text: 'Du kennst die Werte der Figuren und tauschst klug.', stationen: ['k6-preise', 'k6-rechnen2', 'k6-tausch', 'k6-einkauf'] },
   { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1', 'k5-pfad1-2', 'k5-pfad1-3', 'k5-pfad2-1', 'k5-pfad2-2', 'k5-pfad2-3', 'k5-pfad3-1', 'k5-pfad3-2', 'k5-pfad3-3'] }
 ];
 
 // Orte 6–10 stehen noch nicht fest (Kapitel 6–10 in Planung)
-window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', '?', '?', '?', '?', '?'];
+window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', '?', '?', '?', '?'];

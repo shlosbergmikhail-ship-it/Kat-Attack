@@ -12,6 +12,7 @@ window.SPRECHER = {
   flosse: { name: 'Kapitän Flosse', kurz: 'F', farbe: '#3f6f8f', bild: 'kopf-flosse', figur: 'alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen)' },
   tatze: { name: 'Trainerin Tatze', kurz: 'T', farbe: '#4f8a4f', bild: 'kopf-tatze', figur: 'sportliche, flinke Katze mit Stirnband und Trillerpfeife (Katzenarena)' },
   koenigin: { name: 'Königin Samtpfote', kurz: 'K', farbe: '#b08a2e', bild: 'kopf-koenigin', figur: 'elegante Katze mit Krone (Königshof)' },
+  makrele: { name: 'Marktfrau Makrele', kurz: 'Ma', farbe: '#2f8a86', bild: 'kopf-makrele', figur: 'flinke, gesprächige Katze mit Kopftuch, Gummistiefeln und Geldbeutel am Gürtel (Fischmarkt)' },
   wolke: { name: 'Turmwächterin Wolke', kurz: 'W', farbe: '#6f7f99', bild: 'kopf-wolke', figur: 'graue, weise Katze mit Laterne und langem Umhang (Mattturm)' }
 };
 window.STORY = {
@@ -94,6 +95,22 @@ window.STORY = {
       { bild: 'k5-dank', sprecher: 'wolke', motiv: 'Turmwächterin Wolke entzündet oben auf dem Turm ihre Laterne, das Licht leuchtet weit übers Land; sie reicht den fünften Stempel', text: 'Mein Turmlicht leuchtet wieder! Danke. Hier ist der fünfte Stempel.' },
       { bild: 'k5-ende-2', sprecher: 'mira', motiv: 'Mira hängt der neuen Katze eine Medaille um', text: 'Und von mir die Mattmedaille! Jetzt kannst du eine ganze Partie gewinnen.' },
       { bild: 'k5-ende-3', sprecher: 'mira', motiv: 'Blick vom Turm auf einen bunten Fischmarkt in der Ferne', text: 'Dein Turnierpass ist schon halb voll. Bald geht die Reise weiter, zum großen Fischmarkt!' }
+    ]
+  },
+  k6: {
+    start: [
+      { bild: 'k6-start-1', sprecher: 'mira', motiv: 'Bunter Fischmarkt mit vielen Ständen, Katzen feilschen, Fischkisten, Waagen, Wimpel', text: 'Willkommen auf dem großen Fischmarkt! Hier bezahlt man mit Fischen. Und hier lernst du, was jede Schachfigur wert ist.' },
+      { bild: 'k6-start-2', sprecher: 'makrele', motiv: 'Marktfrau Makrele (Kopftuch, Gummistiefel) steht ratlos vor ihrem leeren Stand, daneben ein Schild mit durchgestrichenen Preisen (ohne Schrift, nur Fischsymbole)', text: 'Ach, gut, dass ihr kommt! Der Baron hat alle Schachfiguren auf dem Markt aufgekauft. Jetzt verkauft er sie zu Wucherpreisen: einen Bauern für zehn Fische!' },
+      { bild: 'k6-start-3', sprecher: 'mira', motiv: 'Mira hält eine Tafel mit Figuren und Fischsymbolen hoch: ein Fisch beim Bauern, drei bei Springer und Läufer, fünf beim Turm, neun bei der Dame', text: 'Lern die echten Preise, dann kann dich niemand übers Ohr hauen. Bauer 1, Springer und Läufer 3, Turm 5, Dame 9. Und der König? Der ist unbezahlbar.' }
+    ],
+    vorPruefung: [
+      { bild: 'k6-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt hinter einem Marktstand voller Schachfiguren und zählt gierig Fische', text: 'Soso, du willst mir mein Geschäft verderben? Dann zeig mal, ob du überhaupt rechnen kannst!' },
+      { bild: 'k6-baron-2', sprecher: 'baron', motiv: 'Der Baron hält sechs Preisschilder hoch (Schilder ohne Schrift)', text: 'Sechs Rechenaufgaben. Wer sich verrechnet, kauft bei mir zum doppelten Preis!' }
+    ],
+    ende: [
+      { bild: 'k6-ende-1', sprecher: 'baron', motiv: 'Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste', text: 'Pah! Wenn jeder die Preise kennt, verdient man ja nichts mehr. Ich gehe!' },
+      { bild: 'k6-dank', sprecher: 'makrele', motiv: 'Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, drückt den sechsten Stempel in den Turnierpass', text: 'Jetzt gibt es wieder ehrliche Preise auf dem Markt! Danke dir. Hier ist dein sechster Stempel.' },
+      { bild: 'k6-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein See', text: 'Mehr als die Hälfte deines Turnierpasses ist voll. Wer die Werte kennt, tauscht klug. Weiter geht die Reise!' }
     ]
   }
 };

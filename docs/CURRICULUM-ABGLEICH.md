@@ -18,12 +18,15 @@ Zeichen: ✅ abgedeckt · 🟡 teilweise / nur Bonus · ⏳ geplant in Kapitel 6
 | Regeln | eine ganze Partie spielen | Kapitel 3 (Mini-Partien), Kapitel 10 „Die ganze Partie“ | ⏳ |
 | Taktik | Angreifen und Verteidigen: Wegziehen, Decken, Schlagen, Dazwischenstellen | Kapitel 2 (Retten, Beschützen), Kapitel 4 (drei Rettungswege vor Schach) | ✅ |
 | Taktik | Schach geben und abwehren | Kapitel 4 | ✅ |
-| Taktik | Doppelangriff: Gabel | Schachpfad 05 (Doppelangriff), Kapitel 6 | ⏳ |
-| Taktik | Fesselung | Schachpfad 06, Kapitel 7 | ⏳ |
-| Taktik | Spieß | Kapitel 7 | ⏳ |
-| Taktik | Abzug | Kapitel 7 | ⏳ |
+| Regeln | Figurenwerte, Material zählen, Tausch bewerten | Kapitel 2 (Werte, Tausch), Kapitel 6 „Der Fischmarkt“ | ✅ |
+| Regeln | Notation lesen und schreiben, Stellung aufbauen | Kapitel 1, 2 und 4 (Notation), Kapitel 5 (Partien nachspielen) | ✅ |
+| Regeln | Rochade, en passant, Umwandlung | Kapitel 4 (Pflicht, mit Regelfragen), Kapitel 5 „Springer statt Dame!“ | ✅ |
+| Taktik | Doppelangriff: Gabel | Schachpfad 05 (Doppelangriff), Kapitel 7 | ⏳ |
+| Taktik | Fesselung | Schachpfad 06, Kapitel 7/8 | ⏳ |
+| Taktik | Spieß | Kapitel 8 | ⏳ |
+| Taktik | Abzug | Kapitel 8 | ⏳ |
 | Taktik | Figuren fangen (nicht im Curriculum, Fritz & Fertig) | Kapitel 2: „Maus in der Falle“ | ✅ |
-| Strategie | Rochade | Kapitel 4 (Sonderregeln, bisher Bonus) | 🟡 |
+| Strategie | Rochade | Kapitel 4 (Sonderregeln, Pflicht seit 1.12.2026) | ✅ |
 | Strategie | Routenplanung | Kapitel 1 (Zielfeld-Rennen, Rasenmäher), Kapitel 4 (König in Sicherheit, Königsduell) | ✅ |
 | Strategie | Methode der Zugsuche, Stellungsanalyse | „Was hängt?“ in Kapitel 2/3; ausdrücklich noch nicht | ❌ |
 | Eröffnung | 3 goldene Regeln (Zentrum, Entwicklung, Königssicherheit) | Kapitel 10 „Die ganze Partie“ | ❌ |
@@ -47,7 +50,7 @@ Zeichen: ✅ abgedeckt · 🟡 teilweise / nur Bonus · ⏳ geplant in Kapitel 6
 
 ## Folgerungen für die Kapitel 6–10
 
-1. Kapitel 6 und 7 brauchen alle vier Doppelangriffe (Gabel, Fesselung, Spieß, Abzug), jeweils erst einzeln, dann gemischt.
+1. Kapitel 6 ist seit 1.12.2026 „Der Fischmarkt“ (Figurenwerte). Kapitel 7 und 8 brauchen alle vier Doppelangriffe (Gabel, Fesselung, Spieß, Abzug), jeweils erst einzeln, dann gemischt.
 2. Kapitel 10 bekommt drei Pflichtteile: Damen- und Turmmatt (Einkasten aus Kapitel 5 übernehmen), Bauer zur Dame, und „Die ganze Partie“ mit den 3 goldenen Eröffnungsregeln und typischen Eröffnungsfehlern.
 3. Rochade wird vor der ersten ganzen Partie Pflicht, mit Erklärung vorweg (Wunsch aus dem Test).
 4. Eine einfache „Methode der Zugsuche“ als wiederkehrender Dreischritt: Was droht? Was hängt? Was ist mein bester Zug? – als Tipp-Stufe in allen Partie-Stationen.

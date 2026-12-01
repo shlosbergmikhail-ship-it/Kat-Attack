@@ -26,7 +26,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const report = (label) => { if (errors.length) { console.log('FEHL', label); errors.splice(0).forEach(e => console.log('   ', String(e).split('\n').slice(0, 4).join('\n    '))); return false; } return true; };
   let ok = 0, fail = 0;
   const check = (cond, label) => { if (cond && report(label)) ok++; else { fail++; if (!cond) console.log('FEHL', label); report(label); } };
-  check(doc.querySelectorAll('.chapter').length === 5, 'Startseite: 5 Kapitel');
+  check(doc.querySelectorAll('.chapter').length === 6, 'Startseite: 6 Kapitel');
   check(doc.querySelectorAll('.stamp').length === 10, 'Startseite: Turnierpass mit 10 Feldern');
   check(doc.querySelectorAll('.badge').length > 5, 'Startseite: Abzeichen');
   // Szenen als gesehen markieren, damit sie die Stationen nicht verdecken
