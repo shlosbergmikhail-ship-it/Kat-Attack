@@ -26,7 +26,9 @@
     }
     const answers = shuffle(Array.from({ length: st.runden }, (_, i) => i % 2 === 0));
     function show() {
-      pos.load(gen(answers[k])); b.clearArrows(); pos.draw();
+      // Absicherung: Findet der Generator nichts, nochmal versuchen; als Notnagel feste Stellungen
+      const fen = gen(answers[k]) || gen(answers[k]) || (answers[k] ? 'R5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1' : 'R5k1/6pp/8/8/8/8/5PPP/6K1 b - - 0 1');
+      pos.load(fen); b.clearArrows(); pos.draw();
       ctx.counter(`${k + 1}/${st.runden}`);
       ctx.say(k === 0 ? st.intro : 'Ist der schwarze König matt?');
       const e = ctx.tray('<button class="btn" data-v="1" style="width:auto;height:auto;min-width:110px">Matt</button><button class="btn" data-v="0" style="width:auto;height:auto;min-width:110px">Nur Schach</button>');
@@ -62,7 +64,7 @@
       }
     }
     function load() {
-      const P = gen(); pos.load(P.fen); need = new Set(P.fl); found = new Set(); busy = false; b.clearArrows();
+      const P = gen() || gen() || { fen: '6k1/5p1p/8/8/8/8/8/R5K1 w - - 0 1', kq: sqIdx('g8'), fl: [sqIdx('f8'), sqIdx('g7'), sqIdx('h8')] }; pos.load(P.fen); need = new Set(P.fl); found = new Set(); busy = false; b.clearArrows();
       pos.draw({ [P.kq]: 'threat' });
       ctx.counter(`${k + 1}/${st.runden}`);
       ctx.say((k === 0 ? st.intro + ' ' : '') + `Der schwarze König hat ${need.size} ${need.size === 1 ? 'Fluchtfeld' : 'Fluchtfelder'}. Tipp sie an!`);
@@ -92,24 +94,52 @@
   };
 
   // ---------- Matt in 1 ----------
+  // motiv: ein Mattbild (erzeugt) · mix + nennen: gemischte Mattbilder, danach benennen
+  // pfad + von/bis: Teil einer Schachpfad-Serie (auswahl: n zufällige daraus, für das Training)
+  // zufall: n Aufgaben aus dem Bonus-Vorrat · boss: Prüfung mit je zwei leichten, mittleren und schweren Aufgaben
+  const MB = window.Mattbilder;
+  const figuren = fen => fen.split(' ')[0].replace(/[^a-zA-Z]/g, '').length;
+  function motivAufgabe(m) {
+    const P = MB.generate(m) || MB.generate(m, Math.random, 2000);
+    if (P) return P;
+    const Q = retry(() => matePuzzleGenerate('Q', 2, 1, Math.random, true), () => null); // Notnagel, praktisch nie gebraucht
+    return { fen: Q.fen, loesung: Q.mates[0], matts: Q.mates, motiv: 'andere' };
+  }
+  // Prüfung: Vorrat nach Figurenzahl in drei Drittel teilen, aus jedem zwei ziehen
+  function pruefungsAufgaben(pool, n) {
+    const sorted = pool.slice().sort((a, b) => figuren(a.fen) - figuren(b.fen));
+    const third = Math.ceil(sorted.length / 3), out = [];
+    for (let t = 0; t < 3; t++) out.push(...shuffle(sorted.slice(t * third, (t + 1) * third)).slice(0, Math.round(n / 3)));
+    return out; // von leicht nach schwer
+  }
   TYPES.mate = (ctx, st) => {
     const D = window.K5DATEN;
     let list;
-    // figuren: [Figuren, Blocker, mit weißem König, erlaubte mattsetzende Figuren]
-    const mover = P => parseFEN(P.fen).b[sqIdx(P.mates[0].slice(0, 2))];
-    if (st.figuren) list = st.figuren.map(([pc, bl, kg, wer]) => () => {
-      const P = retry(() => { for (let t = 0; t < 30; t++) { const x = matePuzzleGenerate(pc, bl, 1, Math.random, kg); if (x && (!wer || wer.includes(mover(x)))) return x; } return null; },
-        () => matePuzzleGenerate('Q', 2, 1, Math.random, true));
-      return { fen: P.fen, loesung: P.mates[0], matts: P.mates };
-    });
-    else if (st.pfad != null) list = D.pfad[st.pfad].aufgaben.map(a => () => a);
+    if (st.motiv) list = Array.from({ length: st.anzahl }, () => () => motivAufgabe(st.motiv));
+    else if (st.mix) { const order = shuffle(Array.from({ length: st.anzahl }, (_, i) => st.mix[i % st.mix.length])); list = order.map(m => () => motivAufgabe(m)); }
+    else if (st.pfad != null) {
+      let part = D.pfad[st.pfad].aufgaben.slice(st.von || 0, st.bis || undefined);
+      if (st.auswahl) part = shuffle(part).slice(0, st.auswahl);
+      list = part.map(a => () => a);
+    }
+    else if (st.boss) list = pruefungsAufgaben(D.bonus, 6).map(a => () => a);
     else list = shuffle(D.bonus).slice(0, st.zufall).map(a => () => a);
+    const nameOf = m => MB.MOTIVE[m].name;
     series(ctx, st, {
       count: list.length, boss: !!st.boss, bossText: 'Kapitel 5 geschafft!',
       make: k => list[k](),
       task: () => 'Setz den schwarzen König matt!',
       judge: (P, m, before, after) => {
-        if (isMate(after)) return { ok: true, blitzKing: true, text: 'Matt!' };
+        if (isMate(after)) {
+          const motiv = MB.classify(before, m);
+          if (st.nennen) {
+            const andere = shuffle(st.mix.filter(x => x !== motiv)).slice(0, 2);
+            const optionen = shuffle([motiv, ...andere]).map(x => ({ label: MB.MOTIVE[x].name, richtig: x === motiv }));
+            return { ok: true, blitzKing: true, text: 'Matt!', frage: { text: 'Welches Mattbild war das?', optionen, erklaerung: `Das war ein ${nameOf(motiv)}. ${MB.MOTIVE[motiv].erklaerung}` } };
+          }
+          const bild = motiv && !['andere', 'leicht'].includes(motiv) && !st.motiv ? ` Das war ein ${nameOf(motiv)}.` : '';
+          return { ok: true, blitzKing: true, text: 'Matt!' + bild };
+        }
         if (inCheck(after)) {
           const esc = legalMoves(after)[0];
           const how = esc.piece === 'k' ? 'Der König kann noch weg.' : esc.cap && checkers(after).includes(esc.to) ? 'Schwarz kann deine Figur schlagen.' : 'Schwarz kann etwas dazwischenstellen.';
@@ -119,7 +149,10 @@
       },
       solution: P => P.loesung,
       lensRescue: 'b',
-      tip1: (P, s) => { const L = CA.k4.kingLens(s, 'b'); return { lens: 'b', text: CA.k4.lensText(L ? L.n : 0) }; }
+      tip1: (P, s) => { const L = CA.k4.kingLens(s, 'b'); return { lens: 'b', text: CA.k4.lensText(L ? L.n : 0) }; },
+      // Nachtraining nach der Prüfung: Fluchtfelder, Matt erkennen und das Mattbild der verpassten Aufgabe
+      art: P => { const m = MB.classify(P.fen, P.loesung); return { grundreihe: 'k5-grundreihe', treppe: 'k5-treppe', kuss: 'k5-kuss', erstickt: 'k5-erstickt', leicht: 'k5-leicht' }[m] || 'k5-flucht'; },
+      nachtraining: { 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-kuss': ['k5-kuss'], 'k5-erstickt': ['k5-erstickt'], 'k5-leicht': ['k5-leicht'], 'k5-flucht': ['k5-flucht', 'k5-erkennen'] }
     });
   };
 })();

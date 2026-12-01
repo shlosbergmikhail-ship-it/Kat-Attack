@@ -53,6 +53,6 @@ window.KAPITEL4 = {
         { fen: '4k3/2p5/8/3P4/8/8/8/4K3 b - - 0 1', vorzug: 'c7c5', ziel: 'd5c6', text: 'Noch einmal!' }
       ] },
     { id: 'k4-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss4', boss: true,
-      intro: 'Sechs Aufgaben, 5 Herzen, keine Tipps: Schach geben und den König retten.' }
+      intro: 'Sechs Aufgaben ohne Tipps: dreimal sicheres Schach geben, dreimal den König retten. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]
 };

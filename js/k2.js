@@ -357,14 +357,16 @@
 
   // ---------- Kann ich das? (Kapitel 2) ----------
   TYPES.boss2 = (ctx, st) => {
+    // Prüfung (seit 1.12.2026): Der erste Zug zählt, keine Herzen, 5 von 6 richtig zum Bestehen.
     const V = view(ctx);
     const list = shuffle([
       ...shuffle(window.K2POOLS.boss).slice(0, 3).map(x => ({ ...x, art: 'schlag' })),
       ...shuffle(window.K2POOLS.sicher).slice(0, 3).map(x => ({ ...x, art: 'sicher' }))
     ]);
-    let k = 0, hearts = 5, failed = false, P;
+    let k = 0, P;
+    const results = [];
     const state = { busy: false, showDots: false, danger: false, help: 3 };
-    ctx.hearts(hearts);
+    ctx.score(results, list.length);
     function load(text) {
       P = list[k]; V.load(P.fen); state.busy = false; state.extraMarks = {};
       ctx.counter(`${k + 1}/${list.length}`);
@@ -372,25 +374,22 @@
       else H.dots(-1);
       ctx.say(text || (P.art === 'sicher' ? 'Rette deine angegriffene Figur!' : 'Schlag eine Figur, ohne eine eigene zu verlieren.'));
     }
+    function next() { k++; if (k < list.length) load(); else CA.examEnd(ctx, st, { results, bossText: 'Kapitel 2 geschafft!', nachtraining: { schlag: ['k2-vorsicht1', 'k2-tausch'], sicher: ['k2-sicher', 'k2-beschuetzt'] } }); }
     async function miss(text) {
-      hearts--; ctx.hearts(hearts); state.busy = true; if (text) ctx.say(text, 'bad');
-      if (!await ctx.wait(2200)) return;
-      if (hearts <= 0) {
-        failed = true; load('Schau, so geht es:'); state.busy = true;
-        const g = P.gut[0]; ctx.board.arrow(sqi(g.slice(0, 2)), sqi(g.slice(2, 4)), 'good', 2000);
-        if (!await ctx.wait(2200)) return;
-        hearts = 5; ctx.hearts(hearts);
-      }
-      load();
+      state.busy = true; if (text) ctx.say(text, 'bad');
+      results.push({ ok: false, art: P.art }); ctx.score(results, list.length);
+      if (!await ctx.wait(2000)) return;
+      V.load(P.fen); H.dots(-1);
+      const g = P.gut[0]; ctx.board.arrow(sqi(g.slice(0, 2)), sqi(g.slice(2, 4)), 'good', 2200);
+      ctx.say('So wäre es gegangen. Weiter mit der nächsten Aufgabe.');
+      if (!await ctx.wait(2600)) return;
+      next();
     }
     const H = whiteMoveHandler(ctx, V, state, (from, to, before) => {
-      if (P.art === 'schlag' && !before[to]) { miss('Das war kein Schlag. Schlag eine schwarze Figur!'); return; }
-      k++; state.busy = true; ctx.say('Richtig!', 'good');
-      if (k < list.length) ctx.later(() => load(), 900);
-      else ctx.later(() => {
-        if (failed) ctx.finish(0, 'Du hast alle Herzen gebraucht. Übe noch ein bisschen und versuch es dann noch mal!');
-        else ctx.finish(hearts === 5 ? 3 : hearts >= 3 ? 2 : 1, 'Kapitel 2 geschafft!');
-      }, 700);
+      if (P.art === 'schlag' && !before[to]) { miss('Das war kein Schlag. Gesucht war ein sicherer Schlag.'); return; }
+      state.busy = true; ctx.say('Richtig!', 'good');
+      results.push({ ok: true }); ctx.score(results, list.length);
+      ctx.later(next, 900);
     }, () => miss(null));
     ctx.buttons({});
     load();

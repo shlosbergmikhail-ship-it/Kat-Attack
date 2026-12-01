@@ -1,4 +1,5 @@
 // ===== Kapitel 1: Brett und Figuren (Rohbau) =====
+// Seit 1.12.2026: Erst ein Fisch mit dem Turm (schneller erster Erfolg), dann die Feldnamen. Zweite Pflichtstation für den König.
 // Pro Figur: 1× Lernen (Fische sammeln, mit Vorführung) und 2× Festigen.
 // help: 1 = erlaubte Felder leuchten sofort, falsche Züge gehen nicht
 //       2 = erlaubte Felder leuchten erst nach einem Fehlversuch
@@ -11,12 +12,7 @@
 window.KAPITEL1 = {
   id: 'k1', titel: 'Kapitel 1', name: 'Das Katzendorf', untertitel: 'Brett und Figuren',
   stationen: [
-    { id: 'k1-brett1', titel: 'Felder finden', gruppe: 'Brett', typ: 'quiz', runden: 8, coords: true,
-      intro: 'Jedes Feld hat einen Namen: erst der Buchstabe, dann die Zahl.' },
-    { id: 'k1-brett2', bonus: true, titel: 'Felder-Rennen', gruppe: 'Brett', typ: 'quiz', runden: 12, coords: false, zeit: true,
-      intro: 'Jetzt ohne Buchstaben am Rand. So schnell du kannst!' },
-
-    { id: 'k1-turm1', titel: 'Der Turm', gruppe: 'Turm', typ: 'collect', figur: 'r', demo: true,
+    { id: 'k1-turm1', titel: 'Der Turm', gruppe: 'Der erste Fisch', typ: 'collect', figur: 'r', demo: true,
       intro: 'Der Turm zieht gerade: vor, zurück und zur Seite, so weit er will.',
       runden: [
         { help: 1, start: 'b2', fish: ['b6'] },
@@ -25,10 +21,16 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 3, min: 3, max: 5 } },
         { help: 2, gen: { fish: 3, walls: 4, wachen: ['r'], min: 4, max: 6 } }
       ] },
-    { id: 'k1-turm2', bonus: true, titel: 'Turm-Rennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 90, sterne: [2, 4, 6],
+
+    { id: 'k1-brett1', titel: 'Felder finden', gruppe: 'Brett', typ: 'quiz', runden: 8, coords: true,
+      intro: 'Jedes Feld hat einen Namen: erst der Buchstabe, dann die Zahl.' },
+    { id: 'k1-brett2', bonus: true, titel: 'Felder-Rennen', gruppe: 'Brett', typ: 'quiz', runden: 12, coords: false, zeit: true,
+      intro: 'Jetzt ohne Buchstaben am Rand. So schnell du kannst!' },
+
+    { id: 'k1-turm2', bonus: true, titel: 'Turm-Rennen', gruppe: 'Turm üben', typ: 'race', figur: 'r', zeit: 90, sterne: [2, 4, 6],
       intro: 'Sammle in 90 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, wachen: ['r'], min: 3, max: 5 } },
-    { id: 'k1-turm3', titel: 'Turm-Rasenmäher', gruppe: 'Turm', typ: 'mower', figur: 'r', maeuse: [3, 4, 4, 5, 5], help: 2,
+    { id: 'k1-turm3', titel: 'Turm-Rasenmäher', gruppe: 'Turm üben', typ: 'mower', figur: 'r', maeuse: [3, 4, 4, 5, 5], help: 2,
       intro: 'Mit jedem Zug musst du eine Maus fangen. Überleg dir die Reihenfolge!' },
 
     { id: 'k1-laeufer1', titel: 'Der Läufer', gruppe: 'Läufer', typ: 'collect', figur: 'b', demo: true,
@@ -66,6 +68,15 @@ window.KAPITEL1 = {
         { help: 1, start: 'e1', fish: ['f2', 'f3', 'e4'] },
         { help: 2, gen: { fish: 3, walls: 3, min: 4, max: 6 } },
         { help: 2, gen: { fish: 3, walls: 5, wachen: ['r', 'b'], min: 5, max: 7 } }
+      ] },
+    { id: 'k1-koenig4', titel: 'Sicherer König', gruppe: 'König', typ: 'collect', figur: 'k',
+      intro: 'Der König darf nie auf ein Feld, das eine schwarze Figur angreift. Rote Punkte zeigen solche Felder.',
+      auftrag: 'Sammle alle Fische, ohne auf ein angegriffenes Feld zu treten.',
+      runden: [
+        { help: 1, gen: { fish: 2, walls: 1, wachen: ['r'], min: 3, max: 5 } },
+        { help: 1, gen: { fish: 2, walls: 2, wachen: ['b'], min: 3, max: 5 } },
+        { help: 2, gen: { fish: 3, walls: 2, wachen: ['r', 'b'], min: 4, max: 6 } },
+        { help: 2, gen: { fish: 2, walls: 2, wachen: ['q'], min: 3, max: 6 } }
       ] },
     { id: 'k1-koenig2', bonus: true, titel: 'Königs-Rennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 90, sterne: [2, 3, 5],
       intro: 'Immer nur ein Feld! Sammle in 90 Sekunden so viele Fische wie möglich.',
@@ -118,6 +129,6 @@ window.KAPITEL1 = {
       intro: 'Stell die weißen Figuren auf: Tipp unten auf eine Figur, dann auf ihr Feld.' },
 
     { id: 'k1-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss', boss: true,
-      intro: 'Jede Figur einmal: Fang den Fisch mit einem einzigen Zug. Du hast 5 Herzen.' }
+      intro: 'Jede Figur einmal: Fang den Fisch mit einem einzigen Zug. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]
 };
