@@ -44,6 +44,7 @@ Der Fortschritt liegt nur im Browser (localStorage).
 | `js/story.js` | Geschichte: Szenen mit Sprecher, Text und Bildname |
 | `js/kompetenzen.js` | Fähigkeiten und Kann-Sätze je Station, Abzeichen, Orte des Turnierpasses |
 | `js/mattbilder.js` | Mattbilder erkennen und erzeugen (Grundreihe, Treppe, Kuss, erstickt) |
+| `js/koenigsduell.js` | Königsduell: vollständig vorausberechnetes Spiel König gegen König |
 | `js/pieces.js` | Figurenbilder (Platzhalter, siehe unten) |
 | `bilder/` | Bilder der Geschichte, Dateinamen laut Grafikliste |
 | `tools/` | Werkzeuge: Schachpfad-Import, Aufgabenprüfung, Auswahl der Kernaufgaben, Generatoren |

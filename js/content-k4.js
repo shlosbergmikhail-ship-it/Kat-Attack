@@ -9,6 +9,17 @@ window.KAPITEL4 = {
       intro: 'Zieh nicht auf die Zielscheibe! Stell deine Figur so hin, dass sie die Zielscheibe angreift.' },
     { id: 'k4-koenig', titel: 'Der König in Sicherheit', gruppe: 'Der König', typ: 'kingwalk', runden: 5,
       intro: 'Der König darf nie auf ein Feld, das angegriffen wird. Bring ihn zum Fisch. Rote Punkte zeigen die gefährlichen Felder.' },
+    { id: 'k4-abstand', titel: 'Könige auf Abstand', gruppe: 'Die Könige treffen sich nie', typ: 'collect', figur: 'k', keinWachenHinweis: true,
+      intro: 'Zwei Könige stehen nie direkt nebeneinander, auch nicht schräg. Sonst würden sie sich gegenseitig angreifen. Sammle die Fische und halte immer ein Feld Abstand zum schwarzen König. Rote Punkte zeigen die verbotenen Felder.',
+      auftrag: 'Sammle alle Fische. Nie direkt neben den schwarzen König!',
+      runden: [
+        { help: 1, gen: { fish: 2, wachen: ['k'], min: 3, max: 5 } },
+        { help: 1, gen: { fish: 3, wachen: ['k'], min: 4, max: 6 } },
+        { help: 2, gen: { fish: 3, walls: 1, wachen: ['k'], min: 4, max: 7 } }
+      ] },
+    { id: 'k4-duell', titel: 'Königsduell', gruppe: 'Die Könige treffen sich nie', typ: 'kingduel', runden: 4, help: 1,
+      stufen: [[3, 4, 1], [3, 5, 1], [4, 6, 2], [5, 7, 2]],
+      intro: 'Königsduell! Bring deinen König auf die letzte Reihe (golden markiert). Der schwarze König stellt sich dir in den Weg. Und denk dran: Die Könige treffen sich nie. Lauf an ihm vorbei!' },
     { id: 'k4-erkennen', titel: 'Schach oder nicht?', gruppe: 'Schach', typ: 'checkquiz', runden: 8,
       intro: 'Wird der König angegriffen, steht er im Schach. Steht der schwarze König im Schach?' },
     { id: 'k4-geben0', titel: 'Gib Schach!', gruppe: 'Schach', typ: 'givecheck', jedesSchach: true, aufgaben: ['R', 'B', 'Q', 'N', 'R'],

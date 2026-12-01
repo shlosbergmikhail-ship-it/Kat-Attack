@@ -69,6 +69,7 @@
     attack: st => ({ figuren: st.figuren.slice(0, 3) }),
     kingwalk: () => ({ runden: 2 }),
     checkquiz: () => ({ runden: 4 }),
+    kingduel: () => ({ runden: 2, stufen: [[3, 5, 1], [4, 6, 2]] }),
     givecheck: st => (st.blitz ? null : { aufgaben: shuffle(st.aufgaben).slice(0, 3) }),
     escape: st => (st.blitz ? null : { aufgaben: st.aufgaben.slice(0, 2) }),
     flight: () => ({ runden: 3 }), mattquiz: () => ({ runden: 4 }),
@@ -443,7 +444,7 @@
       if (finished || from !== st.pos || to === st.pos) return;
       if (!targets(st.type, st.pos, w()).includes(to)) {
         const g = st.guards.size && soloMoves(st.type, st.pos, blockers(st.walls, st.guards), st.mice).includes(to) ? watcher(to) : -1;
-        if (g >= 0) { errors++; ctx.shake(); b.arrow(g, to, 'bad', 2000); ctx.say(`Vorsicht! Die Wache auf ${sqName(g)} passt auf dieses Feld auf. Dort würde sie dich schlagen.`, 'bad'); b.flash(to, 'bad'); b.select(st.pos); if (errors >= 2) ctx.pulse('tip'); return; }
+        if (g >= 0) { errors++; ctx.shake(); b.arrow(g, to, 'bad', 2000); ctx.say(st.guards.get(g) === 'k' && st.type === 'k' ? 'Halt! Die Könige treffen sich nie. Direkt neben dem schwarzen König darf dein König nicht stehen.' : `Vorsicht! Die Wache auf ${sqName(g)} passt auf dieses Feld auf. Dort würde sie dich schlagen.`, 'bad'); b.flash(to, 'bad'); b.select(st.pos); if (errors >= 2) ctx.pulse('tip'); return; }
         return bad(from, to);
       }
       b.clearArrows(); tipLevel = 0; ctx.pulse('tip', false);
@@ -581,7 +582,7 @@
       type = r.figur || st.figur;
       const R = blackLetters(r.gen ? genCollect(type, r.gen) : { ...r }, r.schwarz);
       ctx.counter(`Runde ${k + 1}/${rounds.length}`);
-      const neuWache = R.guards && R.guards.length && !rounds.slice(0, k).some(x => (x.gen && x.gen.wachen) || (x.guards && x.guards.length));
+      const neuWache = !st.keinWachenHinweis && R.guards && R.guards.length && !rounds.slice(0, k).some(x => (x.gen && x.gen.wachen) || (x.guards && x.guards.length));
       ctx.say(neuWache ? 'Neu: schwarze Wachen! Bleib nie auf einem Feld stehen, das eine Wache angreift. Und durch eine Wache kommst du nicht durch.'
         : k === 0 ? st.intro : r.help >= 2 ? 'Jetzt ohne Punkte. Wenn du dich vertippst, helfen sie dir.' : (st.auftrag || 'Sammle alle Fische.'));
       game = playBoard(ctx, type, R, r.help, res => {

@@ -48,6 +48,8 @@ window.KOMPETENZ = {
   // Kapitel 4
   'k4-ziel': { f: 'Ziel angreifen', kann: 'Du greifst ein Ziel an, ohne draufzuziehen.' },
   'k4-koenig': { f: 'Sicherer König', kann: 'Du bringst den König über sichere Felder ans Ziel.' },
+  'k4-abstand': { f: 'Könige auf Abstand', kann: 'Du weißt: Zwei Könige stehen nie direkt nebeneinander.' },
+  'k4-duell': { f: 'Königsduell', kann: 'Du kommst mit deinem König am gegnerischen König vorbei.' },
   'k4-erkennen': { f: 'Schach erkennen', kann: 'Du erkennst, ob ein König im Schach steht.' },
   'k4-geben0': { f: 'Schach geben', kann: 'Du gibst mit jeder Figur Schach.' },
   'k4-geben1': { f: 'Sicheres Schach', kann: 'Du gibst ein Schach, bei dem deine Figur nicht geschlagen wird.' },

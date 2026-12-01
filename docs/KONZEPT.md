@@ -61,3 +61,4 @@ Stand: 24.11.2026 (Ziel neu gefasst; das Konzept-Dokument erwähnt noch die Scha
 - Miras Trainingsplatz: verteilte Wiederholung über ein Lernprotokoll je Station, Kurzmodus jeder Stationsart.
 - Kapitel 5 nach Mattbildern geordnet, Schachpfad in Teilen zu 5 Aufgaben.
 - Roter Faden der Geschichte: das Große Katzenturnier, Stempel im Turnierpass für jede Kapitelprüfung. Abzeichen für Fähigkeiten.
+- Kapitel 4 bekommt die Gruppe „Die Könige treffen sich nie“ (nach Fritz & Fertig): „Könige auf Abstand“ (Fische sammeln neben einem stehenden schwarzen König) und „Königsduell“ (auf die letzte Reihe kommen, der schwarze König verteidigt fehlerfrei, vollständig vorausberechnet; lehrt nebenbei die Opposition). Ziel ist eine ganze Reihe, weil ein einzelner König ein einzelnes Feld für immer bewachen kann.

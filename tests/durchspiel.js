@@ -58,6 +58,28 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(CA.starsOf('k5-boss') === 2, 'K5-Prüfung 5/6 gibt 2 Sterne (' + CA.starsOf('k5-boss') + ')');
   CA.showHome(); await sleep(100);
   t(doc.querySelectorAll('.stamp.on').length === 1, 'Turnierpass zeigt einen Stempel');
+  // --- Königsduell: erst ein verbotener Zug neben den schwarzen König, dann bestes Spiel → 3 Sterne
+  const KD = w.Koenigsduell, ci4 = 3, i4 = CA.KAPITEL[3].stationen.findIndex(x => x.id === 'k4-duell');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(ci4, i4); await sleep(300);
+  const kings = () => { const o = {}; doc.querySelectorAll('[data-p]').forEach(d => { o[d.dataset.p] = idx(d.dataset.sq); }); return o; };
+  let K0 = kings();
+  const verboten = KD.STEPS[K0.K].find(q => KD.near(q, K0.k) < 2 && q !== K0.k);
+  if (verboten != null) { move(K0.K, verboten); await sleep(200); t(/Könige treffen sich nie/.test(doc.querySelector('.say').textContent) && kings().K === K0.K, 'Zug neben den schwarzen König wird abgelehnt'); }
+  else t(true, 'Kein verbotenes Nachbarfeld in der Startstellung (übersprungen)');
+  w.document.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.openStation(ci4, i4); await sleep(300);
+  for (let runde = 0; runde < 4; runde++) {
+    for (let z = 0; z < 15; z++) {
+      const P2 = kings(); const ziel = KD.whiteBest(7, P2.K, P2.k);
+      move(P2.K, ziel); await sleep(900);
+      if (KD.isGoal(ziel, 7)) break;
+    }
+    await sleep(900);
+  }
+  await sleep(1200);
+  const ovd = doc.querySelector('.overlay');
+  t(ovd && /Immer der kürzeste Weg/.test(ovd.textContent) && CA.starsOf('k4-duell') === 3, 'Königsduell mit bestem Spiel: 3 Sterne (' + CA.starsOf('k4-duell') + ')');
   t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.join(' | ').slice(0, 400) : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();

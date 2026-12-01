@@ -476,6 +476,74 @@
   CA.k4 = { series, position, retry, whyIllegal, kingLens, lensText };
 
   // ---------- Kann ich das? (Kapitel 4) ----------
+  // ---------- Königsduell: Die Könige treffen sich nie (nach Fritz & Fertig) ----------
+  // Weiß bringt den König auf die letzte Reihe, der schwarze König (Computer, vollständig vorausberechnet) stellt sich
+  // in den Weg. Neben den schwarzen König darf der weiße nie ziehen. Daraus lernt man die Opposition.
+  TYPES.kingduel = (ctx, st) => {
+    const b = ctx.board, KD = window.Koenigsduell;
+    const stufen = st.stufen || [[3, 5, 1]];
+    let k = 0, P, w, s, moves = 0, busy = false, extra = 0, errors = 0, tips = 0, showDots = false;
+    function draw() {
+      const marks = {};
+      for (let f = 0; f < 8; f++) marks[P.goal * 8 + f] = 'zone';
+      if (showDots) for (const q of KD.STEPS[s]) if (q !== w) marks[q] = ((marks[q] || '') + ' danger').trim();
+      b.set({ pieces: [{ id: 1, p: 'K', sq: w }, { id: 2, p: 'k', sq: s }], items: {}, marks });
+      b.select(busy ? -1 : w);
+    }
+    function reset(text) { w = P.w; s = P.s; moves = 0; busy = false; draw(); ctx.say(text); }
+    function load() {
+      const [min, max, ex] = stufen[Math.min(k, stufen.length - 1)];
+      P = KD.generate(Math.random, min, max, ex) || KD.generate(Math.random, 2, 8, 0);
+      showDots = st.help === 1 && k === 0;
+      ctx.counter(`${k + 1}/${st.runden}`);
+      reset(k === 0 ? st.intro : `Bring deinen König auf die letzte Reihe. Mit gutem Spiel geht es in ${P.opt} Zügen.`);
+    }
+    ctx.select(q => q === w && !busy, null, () => (busy ? -1 : w));
+    b.on('move', (from, to) => {
+      if (busy || from !== w) return;
+      if (!KD.STEPS[w].includes(to)) { ctx.shake(); ctx.say('Der König geht nur ein Feld weit.', 'bad'); b.select(w); return; }
+      if (to === s || KD.near(to, s) < 2) {
+        errors++; showDots = true; ctx.shake(); draw(); b.flash(to, 'bad', 900);
+        ctx.say('Halt! Die Könige treffen sich nie. Direkt neben dem schwarzen König darf dein König nicht stehen.', 'bad');
+        if (errors >= 2) ctx.pulse('tip');
+        return;
+      }
+      w = to; moves++; b.clearArrows(); ctx.pulse('tip', false);
+      if (KD.isGoal(w, P.goal)) {
+        busy = true; extra += Math.max(0, moves - P.opt); k++; draw();
+        ctx.say(moves <= P.opt ? 'Geschafft, auf dem kürzesten Weg!' : 'Geschafft! Du bist auf der letzten Reihe.', 'good');
+        if (k < st.runden) ctx.later(load, 1200);
+        else {
+          const stars = Math.max(1, (extra === 0 ? 3 : extra <= 3 ? 2 : 1) - (tips > 2 ? 1 : 0));
+          ctx.later(() => ctx.finish(stars, extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} ${extra === 1 ? 'Zug' : 'Züge'} mehr als nötig.`), 900);
+        }
+        return;
+      }
+      busy = true; draw();
+      ctx.later(() => {
+        const ns = KD.blackMove(P.goal, w, s, Math.random, st.schwach || 0);
+        b.arrow(s, ns, 'bad', 700); s = ns; busy = false; draw();
+        if (KD.solve(P.goal).zugW[w][s] === Infinity || moves > P.opt + 10) {
+          busy = true; ctx.say('Der schwarze König versperrt dir jetzt den Weg. Wir fangen diese Aufgabe neu an.', 'bad');
+          ctx.later(() => reset('Noch einmal. Tipp: Lauf nicht direkt auf ihn zu, sondern an ihm vorbei.'), 1900);
+          return;
+        }
+        ctx.say('Schwarz stellt sich in den Weg. Du bist dran.');
+      }, 550);
+    });
+    ctx.buttons({
+      tip: () => {
+        if (busy) return;
+        tips++;
+        if (!showDots) { showDots = true; draw(); ctx.say('Rote Punkte: Dort stünde dein König direkt neben dem schwarzen. Da darf er nie hin.'); return; }
+        const t = KD.whiteBest(P.goal, w, s);
+        if (t != null) { b.arrow(w, t, 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
+      },
+      restart: () => { if (!busy) reset('Neu aufgestellt.'); }
+    });
+    load();
+  };
+
   TYPES.boss4 = (ctx, st) => {
     // Drei Schach-Aufgaben und je eine Abwehr-Aufgabe für jeden Rettungsweg. In der Abwehr-Stellung führen
     // nur Züge dieser einen Art aus dem Schach (der Weg wird nicht verraten).
