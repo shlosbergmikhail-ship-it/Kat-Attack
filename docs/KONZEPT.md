@@ -72,6 +72,11 @@ Stand: 24.11.2026 (Ziel neu gefasst; das Konzept-Dokument erwähnt noch die Scha
 - Rochade und en passant sind Pflicht in Kapitel 4, mit Regelfragen wie im Diplom: keine Rochade im Schach oder über angegriffene Felder, der Turm darf über ein angegriffenes Feld; en passant nur sofort.
 - Umwandlung mit Figurenwahl. Station „Springer statt Dame!“ in Kapitel 5: zweimal Dame wäre Patt (Turm nehmen), viermal setzt nur der Springer matt.
 - Partien nachspielen mit Partieformular, Mira erzählt: „Der gierige Baron“ (Seekadettenmatt, Pflicht in Kapitel 5) und „Das Finale in der Oper“ (Morphys Opernpartie, Bonus). Den Mattzug findet das Kind am Ende selbst.
-- Als Nächstes: Kapitel 6 „Der Fischmarkt“ (Armee mit Fischen nach Figurenwerten kaufen und gegen den Baron spielen).
 - Die Aufgabenblätter des DSB liegen nicht im Repository; übernommen sind nur die Aufgabentypen, in eigenen Worten.
+
+## Entscheidungen 1.12.2026 (Kapitel 6 „Der Fischmarkt“, nach Fritz & Fertig)
+- Kapitel 6 ist jetzt „Der Fischmarkt“ (Figurenwerte); der Doppelangriff rückt nach Kapitel 7. Ortskatze: Marktfrau Makrele. Der Baron hat alle Figuren aufgekauft und verlangt Wucherpreise; wer die echten Preise kennt, verdirbt ihm das Geschäft.
+- Werte in Fischen: Bauer 1, Springer und Läufer 3, Turm 5, Dame 9, König unbezahlbar.
+- Stationen: Was kostet was?, Wer hat mehr Fische?, Um wie viel?, Guter Tausch?, Genau passend (einkaufen ohne Wechselgeld), Kleiner und Großer Markttag (eigene Armee für 10 bzw. 20 Fische kaufen und aufstellen, der Baron bekommt eine gleich teure Zufallsarmee; nach 15 bzw. 20 Zügen gewinnt, wer mehr Fische auf dem Brett hat, Matt gewinnt sofort), Prüfung mit sechs Rechenaufgaben (erste Antwort zählt).
+- Fischkonto: Jeder Stern bringt einen Fisch, nur einmal je Stern. Ausgeben kann man die Fische an den Spielautomaten (Bonus): Fischregen (3), Zufallsarmee (4), Großer Einkauf mit 30 Fischen (5). Automaten-Spiele geben keine Sterne.
 

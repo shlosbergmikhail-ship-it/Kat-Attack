@@ -1,4 +1,4 @@
-# Grafikliste: Geschichte (Kapitel 1–5)
+# Grafikliste: Geschichte (Kapitel 1–6)
 
 Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 1.12.2026.
 
@@ -16,6 +16,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | kopf-flosse | Kapitän Flosse | alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen) |
 | kopf-tatze | Trainerin Tatze | sportliche, flinke Katze mit Stirnband und Trillerpfeife (Katzenarena) |
 | kopf-koenigin | Königin Samtpfote | elegante Katze mit Krone (Königshof) |
+| kopf-makrele | Marktfrau Makrele | flinke, gesprächige Katze mit Kopftuch, Gummistiefeln und Geldbeutel am Gürtel (Fischmarkt) |
 | kopf-wolke | Turmwächterin Wolke | graue, weise Katze mit Laterne und langem Umhang (Mattturm) |
 
 ## K1: Das Katzendorf
@@ -84,7 +85,20 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k5-ende-2 | nach der Prüfung | Meisterin Mira | Mira hängt der neuen Katze eine Medaille um |
 | k5-ende-3 | nach der Prüfung | Meisterin Mira | Blick vom Turm auf einen bunten Fischmarkt in der Ferne |
 
-**Summe:** 41 Szenenbilder + 7 Kopfbilder = 48 Bilder.
+## K6: Der Fischmarkt
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k6-start-1 | Kapitelanfang | Meisterin Mira | Bunter Fischmarkt mit vielen Ständen, Katzen feilschen, Fischkisten, Waagen, Wimpel |
+| k6-start-2 | Kapitelanfang | Marktfrau Makrele | Marktfrau Makrele (Kopftuch, Gummistiefel) steht ratlos vor ihrem leeren Stand, daneben ein Schild mit durchgestrichenen Preisen (ohne Schrift, nur Fischsymbole) |
+| k6-start-3 | Kapitelanfang | Meisterin Mira | Mira hält eine Tafel mit Figuren und Fischsymbolen hoch: ein Fisch beim Bauern, drei bei Springer und Läufer, fünf beim Turm, neun bei der Dame |
+| k6-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron sitzt hinter einem Marktstand voller Schachfiguren und zählt gierig Fische |
+| k6-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält sechs Preisschilder hoch (Schilder ohne Schrift) |
+| k6-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste |
+| k6-dank | nach der Prüfung | Marktfrau Makrele | Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, drückt den sechsten Stempel in den Turnierpass |
+| k6-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein See |
+
+**Summe:** 49 Szenenbilder + 8 Kopfbilder = 57 Bilder.
 
 ## Oberfläche (optional, klein)
 

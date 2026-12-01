@@ -10,7 +10,7 @@
   const NAME = { k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' };
   const DER = { k: 'der König', q: 'die Dame', r: 'der Turm', b: 'der Läufer', n: 'der Springer', p: 'der Bauer' };
   const cap = s => s[0].toUpperCase() + s.slice(1);
-  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5].filter(Boolean);
+  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL6].filter(Boolean);
   // Testphase: alle Stationen offen. Mit ?kind in der Adresse wird freigespielt wie später bei den Kindern.
   const ALLE_FREI = !/[?&]kind\b/.test(location.search);
   // Testmodus (?test): Abkürzungen zum Ausprobieren – Station mit einem Tipp als geschafft markieren,
@@ -25,6 +25,10 @@
   };
   let progress = store.load();
   const starsOf = id => progress.stars[id] || 0;
+  // Fischkonto (Kapitel 6): Jeder Stern bringt einen Fisch, und zwar nur einmal (Sterne einer Station steigen nur).
+  // Ausgegeben wird an den Spielautomaten. Kontostand = alle Sterne − ausgegebene Fische.
+  function fischKonto() { let n = 0; KAPITEL.forEach(ch => ch.stationen.forEach(x => { n += starsOf(x.id); })); return Math.max(0, n - (progress.ausgegeben || 0)); }
+  function fischAusgeben(n) { if (fischKonto() < n) return false; progress.ausgegeben = (progress.ausgegeben || 0) + n; store.save(progress); return true; }
   function setStars(id, n) { if (n > starsOf(id)) { progress.stars[id] = n; store.save(progress); } }
   // Freischaltung: Die letzte Pflichtstation davor muss geschafft sein. Bonus-Stationen (Zeitrennen, Blitz, Labyrinth) sperren nichts.
   function unlocked(ch, i) {
@@ -79,7 +83,11 @@
     givecheck: st => (st.blitz ? null : { aufgaben: shuffle(st.aufgaben).slice(0, 3) }),
     escape: st => (st.blitz ? null : { aufgaben: st.aufgaben.slice(0, 2) }),
     flight: () => ({ runden: 3 }), mattquiz: () => ({ runden: 4 }), pattquiz: () => ({ runden: 3 }), pattfalle: () => ({ anzahl: 2 }),
-    mate: st => (st.boss || st.zufall ? null : st.pfad != null ? { auswahl: 3 } : { anzahl: 3 })
+    mate: st => (st.boss || st.zufall ? null : st.pfad != null ? { auswahl: 3 } : { anzahl: 3 }),
+    special: st => ({ runden: st.runden.filter(r => !r.frage).slice(0, 2).concat(st.runden.filter(r => r.frage).slice(0, 1)) }),
+    buchstaben: () => ({ runden: 4 }), zaehlen: () => ({ runden: 3 }), aufbau: () => ({ runden: 2, groessen: [3, 4] }),
+    zuglesen: () => ({ runden: 3 }), zugschreiben: () => ({ runden: 3 }),
+    preise: () => ({ runden: 4 }), material: () => ({ runden: 3 }), einkauf: st => ({ runden: st.runden.slice(0, 2) })
   };
   function kurz(st) {
     if (st.boss || st.bonus) return null;
@@ -218,7 +226,7 @@
     let html = '<div class="home"><h1>Cat-Attack</h1><p class="sub">Rohbau · Schach lernen mit Katzen</p>';
     // Turnierpass: ein Stempel für jede bestandene Kapitelprüfung
     const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0; return `<button class="stamp${ok ? ' on' : ''}" data-stamp="${ci}" title="${name}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></button>`; }).join('');
-    if (ORTE.length) html += `<section class="pass"><h2>Turnierpass</h2><div class="stamps">${stempel}</div><p class="ch-sub">Mit allen ${ORTE.length} Stempeln darfst du beim Großen Katzenturnier mitspielen.</p></section>`;
+    if (ORTE.length) html += `<section class="pass"><h2>Turnierpass</h2><div class="stamps">${stempel}</div><p class="ch-sub">Mit allen ${ORTE.length} Stempeln darfst du beim Großen Katzenturnier mitspielen.</p><p class="konto" title="Jeder Stern bringt einen Fisch. Ausgeben kannst du sie an den Spielautomaten auf dem Fischmarkt.">🐟 Fischkonto: <b>${fischKonto()}</b></p></section>`;
     const plan = trainingsplan();
     if (plan.some(x => x.grund !== 'Aktuelles Lernziel')) {
       html += `<section class="training"><div class="say-row"><span class="avatar" style="background:${(SPRECHER.mira || {}).farbe}">M</span><div><b>Miras Trainingsplatz</b><br><span class="ch-sub">${plan.length} kurze ${plan.length === 1 ? 'Übung' : 'Übungen'} · etwa ${plan.length * 2} Minuten</span></div></div>
@@ -358,6 +366,12 @@
       },
       async finish(stars, text, extra = {}) {
         if (!alive()) return;
+        if (st.automat) {
+          // Spielautomat: nur zum Spaß, keine Sterne, kein Lernprotokoll
+          const k = await ctx.overlay(`<h3>${stars ? 'Gewonnen!' : 'Vorbei!'}</h3><p>${text || ''}</p><p class="ch-sub">🐟 Auf deinem Fischkonto: ${fischKonto()}</p>`, ['Zurück zu den Automaten', 'Übersicht']);
+          if (k === 0) openStation(ci, i); else if (k === 1) showHome();
+          return;
+        }
         if (training) {
           // Im Training zählen die Sterne nur fürs Lernprotokoll, nicht für die Station
           logResult(st.id, stars, true);
@@ -917,13 +931,13 @@
         if (p && p === p.toUpperCase()) { ctx.shake(); ctx.say(`So zieht ${DER[p.toLowerCase()]} nicht. Die Punkte helfen dir.`, 'bad'); draw(from); b.select(from); }
         return;
       }
-      apply(ms.find(m => !m.promo || m.promo === 'q')); ply++; extra = {}; b.clearArrows();
+      apply(ms.find(m => !m.promo || m.promo === 'q')); ply++; extra = {}; b.clearArrows(); if (opts.onMove) opts.onMove(s, ply);
       draw(); b.select(-1);
       if (check()) return;
       busy = true; ctx.say('Schwarz überlegt …');
       ctx.later(() => {
         const m = bestMove(s, opts.level || 1, rnd, opts.randomShare || 0);
-        apply(m); ply++; b.arrow(m.from, m.to, 'good', 900); draw(); busy = false;
+        apply(m); ply++; if (opts.onMove) opts.onMove(s, ply); b.arrow(m.from, m.to, 'good', 900); draw(); busy = false;
         if (!check()) ctx.say('Du bist dran.');
       }, 650);
     });
@@ -1106,6 +1120,6 @@
   };
 
   // Für Tests und spätere Kapitel
-  window.CatAttack = { VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
+  window.CatAttack = { fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
   showHome();
 })();

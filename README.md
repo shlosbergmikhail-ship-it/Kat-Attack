@@ -50,6 +50,7 @@ Der Fortschritt liegt nur im Browser (localStorage).
 | `js/einkasten.js` | Einkasten (Damen- und Turmmatt) mit Kasten-Anzeige und Tipps; Patt-Aufgaben |
 | `js/falle.js` | Maus in der Falle: Figuren fangen (Generator und Station) |
 | `js/notation.js` | Deutsche Kurznotation lesen und schreiben (Sf3, Lxe5, 0-0, exd6 e.p., d8=S#), Stellungen als Text wie im DSB-Diplom |
+| `js/content-k6.js`, `js/fischmarkt.js` | Kapitel 6 „Der Fischmarkt“: Figurenwerte, Material zählen, Tausch, Einkaufen, Armee kaufen und gegen den Baron spielen, Spielautomaten (Fischkonto) |
 | `js/notation-stationen.js` | Stationen zur Notation: Figurenbuchstaben, Stellung aufbauen, Wie viele Felder?, Züge lesen und schreiben, Partie nachspielen |
 | `js/pieces.js` | Figurenbilder (Platzhalter, siehe unten) |
 | `bilder/` | Bilder der Geschichte, Dateinamen laut Grafikliste |
