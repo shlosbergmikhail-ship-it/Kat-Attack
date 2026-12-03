@@ -111,7 +111,7 @@
     };
     const pieceAt = sq => state.pieces.find(p => p.sq === sq);
     el.addEventListener('pointerdown', e => {
-      if (active !== null && active !== e.pointerId) return;
+      if (active !== null && active !== e.pointerId && drag) return; // ohne laufendes Ziehen übernimmt ein neuer Finger (Fable S11)
       active = e.pointerId;
       const sq = sqFromEvent(e); if (sq < 0) return;
       const pc = pieceAt(sq);

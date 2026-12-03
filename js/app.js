@@ -11,16 +11,35 @@
   const DER = { k: 'der König', q: 'die Dame', r: 'der Turm', b: 'der Läufer', n: 'der Springer', p: 'der Bauer' };
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL6].filter(Boolean);
-  // Testphase: alle Stationen offen. Mit ?kind in der Adresse wird freigespielt wie später bei den Kindern.
-  const ALLE_FREI = !/[?&]kind\b/.test(location.search);
-  // Testmodus (?test): Abkürzungen zum Ausprobieren – Station mit einem Tipp als geschafft markieren,
-  // alles auf einmal freispielen, Wiederholungen fällig machen, Szenen ansehen
-  const TEST = /[?&]test\b/.test(location.search);
+  // Seit 3.12.2026 (Fable S11): Ohne Zusatz spielt man frei wie die Kinder (?kind bleibt als alte Adresse gültig).
+  // Testmodus nur für Lehrkräfte: ?test plus Lehrer-Code (einmal eingeben, das Gerät merkt es sich; oder ?test=CODE).
+  // Dann ist alles offen, und es gibt Abkürzungen: Station als geschafft markieren, alles freispielen, Wiederholungen fällig machen.
+  const LEHRER_CODE = 'turnier2027';
+  const testAngabe = location.search.match(/[?&]test(?:=([^&]*))?/);
+  let lehrer = false;
+  try { lehrer = localStorage.getItem('catattack-lehrer') === '1'; } catch (e) { /* kein Speicher */ }
+  if (testAngabe && testAngabe[1] && decodeURIComponent(testAngabe[1]).trim().toLowerCase() === LEHRER_CODE) {
+    lehrer = true; try { localStorage.setItem('catattack-lehrer', '1'); } catch (e) { /* kein Speicher */ }
+  }
+  const TEST_GEWUENSCHT = !!testAngabe;
+  const TEST = TEST_GEWUENSCHT && lehrer;
+  const ALLE_FREI = TEST;
 
   // ---------- Fortschritt (nur im Browser) ----------
   const KEY = 'catattack-rohbau-v1';
+  // Gespeicherten Stand prüfen: falsche Form darf nie zu einer leeren Seite führen (Fable S1)
+  const istObjekt = x => x && typeof x === 'object' && !Array.isArray(x);
+  function pruefeStand(d) {
+    if (!istObjekt(d)) return { stars: {} };
+    const stars = {};
+    if (istObjekt(d.stars)) for (const [id, n] of Object.entries(d.stars)) { const z = Math.round(Number(n)); if (z > 0) stars[id] = Math.min(3, z); }
+    const out = { ...d, stars };
+    for (const f of ['log', 'seen', 'nachtraining']) if (f in out && !istObjekt(out[f])) delete out[f];
+    if ('ausgegeben' in out && !(Number(out.ausgegeben) >= 0)) delete out.ausgegeben;
+    return out;
+  }
   const store = {
-    load() { try { return JSON.parse(localStorage.getItem(KEY)) || { stars: {} }; } catch (e) { return { stars: {} }; } },
+    load() { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; } return pruefeStand(d); },
     save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* privat-Modus: dann eben nur bis zum Neuladen */ } }
   };
   let progress = store.load();
@@ -37,10 +56,13 @@
     return true;
   }
   // Erkennungsaufgaben: bestanden erst ab drei Vierteln richtig (z. B. 6 von 8); Sterne zeigen die Güte
-  function quizResult(errors, n) {
-    const right = Math.max(0, n - errors), need = Math.ceil(n * 0.75);
-    if (right < need) return [0, `${right} von ${n} richtig. Zum Weiterkommen brauchst du mindestens ${need}. Versuch es gleich noch einmal!`];
-    return [errors === 0 ? 3 : errors === 1 ? 2 : 1, errors ? `${right} von ${n} richtig.` : 'Alles richtig!'];
+  // Lösungspfeil (Fable W6): in einer Aufgabe gebraucht → höchstens 2 Sterne, in mehreren → höchstens 1
+  const pfeilDeckel = (stars, pfeilIn) => pfeilIn.size > 1 ? Math.min(stars, 1) : pfeilIn.size === 1 ? Math.min(stars, 2) : stars;
+  // ersterVersuch: errors = Zahl der Aufgaben, die nicht beim ersten Versuch klappten (Stationen mit mehreren Versuchen, Fable W1)
+  function quizResult(errors, n, ersterVersuch = false) {
+    const right = Math.max(0, n - errors), need = Math.ceil(n * 0.75), wie = ersterVersuch ? ' beim ersten Versuch' : '';
+    if (right < need) return [0, `${right} von ${n}${wie} richtig. Zum Weiterkommen brauchst du mindestens ${need}. Versuch es gleich noch einmal!`];
+    return [errors === 0 ? 3 : errors === 1 ? 2 : 1, errors ? `${right} von ${n}${wie} richtig.` : 'Alles richtig!'];
   }
   // ---------- Lernprotokoll und verteilte Wiederholung (seit 1.12.2026) ----------
   // Je Station: wie oft, wann zuletzt, letzte und beste Sterne, Wiederholungsstufe, nächste fällige Wiederholung.
@@ -87,6 +109,7 @@
     special: st => ({ runden: st.runden.filter(r => !r.frage).slice(0, 2).concat(st.runden.filter(r => r.frage).slice(0, 1)) }),
     buchstaben: () => ({ runden: 4 }), zaehlen: () => ({ runden: 3 }), aufbau: () => ({ runden: 2, groessen: [3, 4] }),
     zuglesen: () => ({ runden: 3 }), zugschreiben: () => ({ runden: 3 }),
+    bedroht: st => ({ zeit: 30, sterne: (st.sterne || [5, 10, 15]).map(x => Math.ceil(x / 2)) }),
     preise: () => ({ runden: 4 }), material: () => ({ runden: 3 }), einkauf: st => ({ runden: st.runden.slice(0, 2) })
   };
   function kurz(st) {
@@ -222,7 +245,7 @@
   let begruesst = false;
   function showHome() {
     current = null; stopSpeak(); trainingRun = null;
-    const app = $('#app');
+    const app = $('#app'); app.classList.remove('station-view');
     let html = '<div class="home"><h1>Cat-Attack</h1><p class="sub">Rohbau · Schach lernen mit Katzen</p>';
     // Turnierpass: ein Stempel für jede bestandene Kapitelprüfung
     const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0; return `<button class="stamp${ok ? ' on' : ''}" data-stamp="${ci}" title="${name}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></button>`; }).join('');
@@ -254,6 +277,8 @@
       html += `<section class="badges"><h2>Abzeichen</h2><div class="badge-row">${ABZ.map((a, j) => `<button class="badge${has(a) ? ' on' : ''}" data-badge="${j}" title="${a.text}"><span>${a.icon}</span><small>${a.name}</small></button>`).join('')}</div></section>`;
     }
     html += `<div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div>`;
+    if (TEST_GEWUENSCHT && !TEST) html += `<section class="testmodus"><h2>🔒 Testmodus</h2><p class="ch-sub">Der Testmodus ist für Lehrkräfte. Bitte den Lehrer-Code eingeben (nur einmal je Gerät).</p>
+      <p><input id="lehrer-code" type="password" autocomplete="off" style="font-size:18px;padding:8px;border-radius:8px;border:1px solid var(--line)"> <button class="btn" id="lehrer-ok">Freischalten</button></p><p class="ch-sub" id="lehrer-msg"></p></section>`;
     if (TEST) html += `<section class="testmodus"><h2>🧪 Testmodus</h2><p class="ch-sub">Abkürzungen zum Ausprobieren. In jeder Station gibt es oben den Knopf ✓ „geschafft“.</p>
       <div class="tools"><button class="btn" id="t-alles">Alles geschafft (3 Sterne)</button><button class="btn" id="t-halb">Kapitel 1–2 geschafft</button><button class="btn" id="t-faellig">Wiederholungen fällig</button><button class="btn" id="t-szenen">Alle Szenen ansehen</button></div></section>`;
     html += `<div class="tools"><button class="linkbtn" id="reset">Fortschritt löschen</button>${ALLE_FREI ? '<span>Testversion: alle Stationen offen</span>' : ''}</div></div>`;
@@ -279,6 +304,14 @@
       popup(`<h3>${a.icon} ${a.name}</h3><p>${a.text}</p><p class="ch-sub">So bekommst du es: alle diese Stationen mit mindestens ${a.min || 2} Sternen.</p><ul class="tlist">${liste}</ul>`, ['OK']);
     }));
     $('#druck').addEventListener('click', showDruck);
+    if (TEST_GEWUENSCHT && !TEST) {
+      const pruefen = () => {
+        if ($('#lehrer-code').value.trim().toLowerCase() !== LEHRER_CODE) { $('#lehrer-msg').textContent = 'Der Code stimmt nicht.'; return; }
+        try { localStorage.setItem('catattack-lehrer', '1'); location.reload(); } catch (e) { location.search = '?test=' + LEHRER_CODE; }
+      };
+      $('#lehrer-ok').addEventListener('click', pruefen);
+      $('#lehrer-code').addEventListener('keydown', e => { if (e.key === 'Enter') pruefen(); });
+    }
     if (TEST) {
       const alle = bis => { KAPITEL.slice(0, bis).forEach(ch => ch.stationen.forEach(x => { progress.stars[x.id] = 3; logResult(x.id, 3, false); })); progress.seen = progress.seen || {}; KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(t => progress.seen[ch.id + '-' + t] = 1)); store.save(progress); begruesst = true; showHome(); };
       $('#t-alles').addEventListener('click', () => alle(KAPITEL.length));
@@ -314,7 +347,7 @@
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const token = {}; current = token;
-    const app = $('#app');
+    const app = $('#app'); app.classList.add('station-view');
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : `${i + 1}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="background:${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).farbe}" title="${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).name}">${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
@@ -332,6 +365,7 @@
     const ctx = {
       st, board, alive, restartStation: () => openStation(ci, i),
       bump() { epoch++; board.clearArrows(); },
+      alive() { return alive(); },
       later(fn, ms) { const e = epoch; setTimeout(() => { if (alive() && e === epoch) fn(); }, ms); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
       say(t, kind = '') { const e = app.querySelector('.say'); e.textContent = t; e.className = 'say' + (kind ? ' ' + kind : ''); },
@@ -404,9 +438,18 @@
     (async () => {
       if (!training && i === 0 && !seen(ch.id + '-start')) { await showScene(ch.id, 'start', alive); markSeen(ch.id + '-start'); }
       if (!training && st.boss && !seen(ch.id + '-vorPruefung')) { await showScene(ch.id, 'vorPruefung', alive); markSeen(ch.id + '-vorPruefung'); }
+      // Längere Erklärungen stehen in einem Fenster mit „Los!“, damit sie nicht nach zwei Sekunden verschwinden (Fable W2)
+      if (alive() && st.intro && INTRO_FENSTER(st) && !st.automat) {
+        await ctx.overlay(`<h3>${st.titel}</h3><p class="einfuehrung">${st.intro}</p>`, ['Los!']);
+        if (!alive()) return;
+      }
       if (alive()) run(ctx, st);
     })();
   }
+
+  // Stationen, deren Erklärung sonst sofort vom ersten Auftrag überschrieben würde, oder die viel Neues erklären
+  const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !st.blitz && !st.zeit && (['special', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen'].includes(st.typ)
+    || st.typ === 'quiz' || (st.intro && st.intro.split(' ').length > 24)); // Stationen mit eigenem Fenster ausgenommen
 
   // ---------- Hilfen für Sammelspiele ----------
   // Wachen (nach Suchins „Überliste die Wachen“): schwarze Figuren, die stehen bleiben. Sie blockieren wie Kisten,
@@ -563,10 +606,14 @@
   }
 
   // Vorführung: Figur in der Mitte, erlaubte Felder leuchten, drei Züge werden gezeigt
+  // Wird die Vorführung abgebrochen (z. B. „Neu“), geht es trotzdem mit after() weiter, solange die Station offen ist;
+  // sonst blieben Brett und Figur ohne Bedienung (Fable K2).
   async function demoPiece(ctx, type, after) {
     if (ctx._demo) return;
     ctx._demo = true;
-    try { await demoRun(ctx, type, after); } finally { ctx._demo = false; }
+    let fertig = false;
+    try { fertig = await demoRun(ctx, type, after); } finally { ctx._demo = false; }
+    if (!fertig && ctx.alive()) after();
   }
   async function demoRun(ctx, type, after) {
     const b = ctx.board;
@@ -592,6 +639,7 @@
     ctx.say('Jetzt du!', 'good');
     if (!await ctx.wait(700)) return;
     after();
+    return true;
   }
 
   // ---------- Stationsarten ----------
@@ -602,6 +650,7 @@
     const b = ctx.board;
     const all = shuffle([...Array(64).keys()]).slice(0, st.runden);
     let k = 0, errors = 0, t0 = 0, tick = null;
+    const fehlerIn = new Set();
     b.set({ pieces: [], items: {}, marks: {}, coords: st.coords });
     ctx.select(() => false);
     ctx.counter(`0/${st.runden}`);
@@ -623,14 +672,14 @@
           const secs = st.zeit ? (Date.now() - t0) / 1000 : 0;
           let stars;
           if (st.zeit) { const score = secs + 3 * errors; stars = score <= 30 ? 3 : score <= 50 ? 2 : 1; }
-          else [stars] = quizResult(errors, st.runden);
-          if (!st.zeit && !stars) { ctx.finish(0, quizResult(errors, st.runden)[1]); return; }
-          ctx.finish(stars, st.zeit ? `${Math.round(secs)} Sekunden, ${errors} ${errors === 1 ? 'Fehler' : 'Fehler'}.` : `${errors} ${errors === 1 ? 'Fehler' : 'Fehler'}.`);
+          else [stars] = quizResult(fehlerIn.size, st.runden, true);
+          if (!st.zeit) { ctx.finish(...quizResult(fehlerIn.size, st.runden, true)); return; }
+          ctx.finish(stars, `${Math.round(secs)} Sekunden, ${errors} Fehler.`);
           return;
         }
         ask();
       } else {
-        errors++;
+        errors++; fehlerIn.add(k);
         b.flash(sq, 'bad', 900);
         b.set({ labels: { [sq]: sqName(sq) } });
         ctx.later(() => b.set({ labels: {} }), 900);
@@ -640,7 +689,7 @@
     });
     ctx.buttons({ restart: ctx.restartStation });
     if (!st.zeit) ctx.say(st.intro + ' Los geht es!');
-    ctx.later(begin, st.zeit ? 0 : 1200);
+    ctx.later(begin, st.zeit ? 0 : 500); // die Erklärung stand schon im Einführungsfenster
   };
 
   // Lernen: Fische sammeln, mehrere Runden
@@ -705,9 +754,10 @@
   TYPES.mower = (ctx, st) => {
     const type = st.figur, b = ctx.board;
     let k = 0, hearts = VERSUCHE, lost = 0, failed = false, P = null, pos, mice, busy = false;
+    const pfeilIn = new Set();
     function load() {
       hearts = VERSUCHE; ctx.hearts(hearts);
-      P = mowerGenerate(type, st.maeuse[k], rnd, k < 2 ? 3 : 2, k >= 2 ? 1 : 0) || mowerGenerate(type, st.maeuse[k], rnd, 6, 0) || mowerGenerate(type, 3, rnd, 50, 0);
+      P = mowerGenerate(type, st.maeuse[k], rnd, k < 2 ? 3 : 2, k >= 2 && type !== 'p' ? 1 : 0) || mowerGenerate(type, st.maeuse[k], rnd, 6, 0) || mowerGenerate(type, 3, rnd, 50, 0);
       ctx.counter(`${k + 1}/${st.maeuse.length}`);
       reset();
       ctx.say(k === 0 ? st.intro : 'Fang alle Mäuse, mit jedem Zug eine.');
@@ -748,14 +798,14 @@
       if (!mice.length) {
         k++;
         if (k < st.maeuse.length) { ctx.say('Alle gefangen!', 'good'); busy = true; ctx.later(load, 900); }
-        else { const stars = failed ? 1 : lost === 0 ? 3 : lost <= 2 ? 2 : 1; ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'); }
+        else { const stars = pfeilDeckel(failed ? 1 : lost === 0 ? 3 : lost <= 2 ? 2 : 1, pfeilIn); ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'); }
         return;
       }
       if (!mowerMoves(type, pos, mice).length) loseHeart('Sackgasse! Von hier aus fängst du keine Maus mehr.');
       else ctx.say(`Noch ${mice.length}.`);
     });
     ctx.buttons({
-      tip: () => { if (busy) return; const sol = mowerSolve(type, pos, mice, 1); if (sol.path) { b.arrow(pos, sol.path[0], 'good', 2500); ctx.say('Mit dieser Maus geht es weiter.'); } else ctx.say('Von hier geht es nicht mehr. Tipp auf „Neu“.', 'bad'); },
+      tip: () => { if (busy) return; const sol = mowerSolve(type, pos, mice, 1); if (sol.path) { pfeilIn.add(k); b.arrow(pos, sol.path[0], 'good', 2500); ctx.say('Mit dieser Maus geht es weiter.'); } else ctx.say('Von hier geht es nicht mehr. Tippe auf „Neu“.', 'bad'); },
       restart: () => { if (!busy) reset(); }
     });
     load();
@@ -765,6 +815,7 @@
   TYPES.target = (ctx, st) => {
     const type = st.figur, b = ctx.board;
     let pos = S(pick(['b1', 'g1', 'b8', 'g8'])), k = 0, moves = 0, extra = 0, goal, opt, showDots = st.help === 1, busy = false;
+    const pfeilIn = new Set();
     function draw() {
       const marks = { [goal]: 'goal' }; if (showDots) for (const t of soloMoves(type, pos, new Set(), new Set())) if (t !== goal) marks[t] = 'dot';
       b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items: { [goal]: 'target' }, marks });
@@ -790,14 +841,14 @@
         ctx.say(moves === opt ? 'Treffer, auf dem kürzesten Weg!' : 'Treffer!', 'good');
         b.set({ items: {}, marks: {} }); b.select(pos);
         if (k < st.ziele) ctx.later(next, 800);
-        else ctx.later(() => ctx.finish(extra === 0 ? 3 : extra <= 3 ? 2 : 1, extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} Sprünge mehr als nötig.`), 600);
+        else ctx.later(() => ctx.finish(pfeilDeckel(extra === 0 ? 3 : extra <= 3 ? 2 : 1, pfeilIn), extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} Sprünge mehr als nötig.`), 600);
         return;
       }
       ctx.say(moves >= opt ? `Noch nicht. Ziel: ${sqName(goal)}.` : `Weiter! Ziel: ${sqName(goal)}.`);
       draw();
     });
     ctx.buttons({
-      tip: () => { if (busy) return; const p = shortestPath(type, pos, goal); if (p && p.length > 1) { b.arrow(p[0], p[1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Sprung.'); } }
+      tip: () => { if (busy) return; const p = shortestPath(type, pos, goal); if (p && p.length > 1) { pfeilIn.add(k); b.arrow(p[0], p[1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Sprung.'); } }
     });
     next();
   };
@@ -908,11 +959,14 @@
       const pieces = []; s.b.forEach((p, q) => { if (p) pieces.push({ id: ids[q], p, sq: q }); });
       const marks = { ...extra };
       if (sel >= 0 && showDots) for (const m of legalMoves(s)) if (m.from === sel) marks[m.to] = m.cap ? 'cap' : 'dot';
+      if (mitKoenig() && s.turn === 'w' && inCheck(s)) marks[s.b.indexOf('K')] = 'threat'; // Schach sichtbar machen (Fable W3)
       b.set({ pieces, marks, items: {} });
     }
+    const mitKoenig = () => s.b.includes('K');
     function apply(m) {
       const nid = ids.slice(); nid[m.to] = nid[m.from]; nid[m.from] = null;
       if (m.ep) nid[m.to + (s.turn === 'w' ? -8 : 8)] = null;
+      if (m.castle) { const r = m.from + (m.to > m.from ? 3 : -4), z = m.from + (m.to > m.from ? 1 : -1); nid[z] = nid[r]; nid[r] = null; } // Turm mitnehmen
       ids = nid; s = makeMove(s, m);
     }
     function check() {
@@ -928,7 +982,12 @@
       if (!ms.length) {
         showDots = true;
         const p = s.b[from];
-        if (p && p === p.toUpperCase()) { ctx.shake(); ctx.say(`So zieht ${DER[p.toLowerCase()]} nicht. Die Punkte helfen dir.`, 'bad'); draw(from); b.select(from); }
+        if (p && p === p.toUpperCase()) {
+          ctx.shake();
+          // Mit Königen: echte Begründung (Schach, Fesselung) wie in Kapitel 4
+          const warum = mitKoenig() && window.CatAttack.k4 ? window.CatAttack.k4.whyIllegal(s, from, to) : `So zieht ${DER[p.toLowerCase()]} nicht.`;
+          ctx.say(warum + (/zieht .* nicht\./.test(warum) ? ' Die Punkte helfen dir.' : ''), 'bad'); draw(from); b.select(from);
+        }
         return;
       }
       apply(ms.find(m => !m.promo || m.promo === 'q')); ply++; extra = {}; b.clearArrows(); if (opts.onMove) opts.onMove(s, ply);
@@ -938,7 +997,7 @@
       ctx.later(() => {
         const m = bestMove(s, opts.level || 1, rnd, opts.randomShare || 0);
         apply(m); ply++; if (opts.onMove) opts.onMove(s, ply); b.arrow(m.from, m.to, 'good', 900); draw(); busy = false;
-        if (!check()) ctx.say('Du bist dran.');
+        if (!check()) ctx.say(mitKoenig() && inCheck(s) ? 'Schach! Rette deinen König.' : 'Du bist dran.', mitKoenig() && inCheck(s) ? 'bad' : '');
       }, 650);
     });
     load();
@@ -1040,7 +1099,7 @@
     function start() { ctx.bump(); placed = pawns(); chosen = null; errors = 0; errType = {}; b.set({ pieces: placed, items: {}, marks: {} }); tray(); ctx.say('Die Bauern stehen schon. ' + st.intro); }
     ctx.select(() => false);
     b.on('tap', sq => {
-      if (!chosen) { ctx.say('Tipp zuerst unten auf eine Figur.'); return; }
+      if (!chosen) { ctx.say('Tippe zuerst unten auf eine Figur.'); return; }
       if (placed.some(p => p.sq === sq)) { ctx.say('Da steht schon eine Figur.', 'bad'); return; }
       if (HOME[chosen].map(S).includes(sq)) {
         placed = placed.concat({ id: nid++, p: chosen, sq }); b.flash(sq, 'good', 400);
@@ -1058,7 +1117,7 @@
         marks();
       }
     });
-    ctx.buttons({ restart: start, tip: () => { if (!chosen) { ctx.say('Tipp zuerst unten auf eine Figur.'); return; } errType[chosen] = Math.max(2, errType[chosen] || 0); ctx.say(HINT[chosen]); marks(); } });
+    ctx.buttons({ restart: start, tip: () => { if (!chosen) { ctx.say('Tippe zuerst unten auf eine Figur.'); return; } errType[chosen] = Math.max(2, errType[chosen] || 0); ctx.say(HINT[chosen]); marks(); } });
     start();
   };
 
@@ -1120,6 +1179,6 @@
   };
 
   // Für Tests und spätere Kapitel
-  window.CatAttack = { fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
+  window.CatAttack = { pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
   showHome();
 })();

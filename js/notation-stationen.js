@@ -50,6 +50,7 @@
     const b = ctx.board; let k = 0, errors = 0, R;
     const typen = ['k', 'q', 'r', 'b', 'n', 'p'];
     const runden = shuffle(Array.from({ length: st.runden }, (_, i) => ({ art: i % 2 ? 'zeigen' : 'nennen', t: typen[i % 6] })));
+    const n0 = runden.findIndex(r => r.art === 'nennen'); if (n0 > 0) [runden[0], runden[n0]] = [runden[n0], runden[0]]; // mit der Erklärung beginnen (Fable W2)
     ctx.select(() => false);
     function show() {
       R = runden[k]; ctx.counter(`${k + 1}/${st.runden}`);
@@ -62,7 +63,7 @@
         const felder = ['b4', 'c6', 'd3', 'e5', 'f4', 'g6'].map(S), ps = shuffle(typen);
         b.set({ pieces: ps.map((t, j) => ({ id: 10 + j, p: t.toUpperCase(), sq: felder[j] })), items: {}, marks: {} });
         ctx.tray(null);
-        ctx.say(R.t === 'p' ? 'Welche Figur hat keinen Buchstaben? Tipp sie an!' : `In der Notation steht „${N.BUCHSTABE[R.t]}“. Tipp die Figur an!`);
+        ctx.say(R.t === 'p' ? 'Welche Figur hat keinen Buchstaben? Tippe sie an!' : `In der Notation steht „${N.BUCHSTABE[R.t]}“. Tippe die Figur an!`);
         b.on('tap', q => { if (R.art !== 'zeigen') return; const j = felder.indexOf(q); if (j >= 0) antwort(ps[j] === R.t); });
       }
     }
@@ -90,7 +91,7 @@
     let text;
     function tray() {
       const fig = ['K', 'Q', 'R', 'B', 'N', 'P', 'k', 'q', 'r', 'b', 'n', 'p'];
-      const e = ctx.tray(`<div class="aufbau-text">${text.replace('\n', '<br>')}</div><div class="aufbau-fig">${fig.map(p => `<button data-p="${p}" class="${chosen === p ? 'on' : ''}" style="background-image:url('${BILD(p)}')" aria-label="${isW(p) ? 'weiß' : 'schwarz'} ${NAME[p.toLowerCase()]}"></button>`).join('')}</div><div class="row">${knopf('Fertig!', 'fertig')}</div>`);
+      const e = ctx.tray(`<div class="aufbau-text">${text.replace('\n', '<br>')}</div><div class="aufbau-fig">${fig.map(p => `<button data-p="${p}" class="${chosen === p ? 'on' : ''}" style="background-image:url('${BILD(p)}')" aria-label="${isW(p) ? 'weiß' : 'schwarz'} ${NAME[p.toLowerCase()]}"></button>`).join('')}${knopf('Fertig!', 'fertig')}</div>`);
       e.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { chosen = x.dataset.p; tray(); }));
       e.querySelector('[data-a=fertig]').addEventListener('click', pruefen);
     }
@@ -104,7 +105,7 @@
     b.on('tap', q => {
       if (busy) return;
       if (placed.has(q)) { placed.delete(q); draw(); return; } // antippen = wegnehmen
-      if (!chosen) { ctx.say('Tipp zuerst unten auf eine Figur, dann auf das Feld.'); return; }
+      if (!chosen) { ctx.say('Tippe zuerst unten auf eine Figur, dann auf das Feld.'); return; }
       placed.set(q, { id: nid++, p: chosen }); draw();
     });
     function pruefen() {
@@ -133,12 +134,21 @@
     function show() {
       const t = typen[k % typen.length], mitHindernis = k >= st.runden / 2;
       const q = Math.floor(Math.random() * 64);
-      const walls = new Set(); if (mitHindernis) while (walls.size < 2) { const w = Math.floor(Math.random() * 64); if (w !== q) walls.add(w); }
-      const ziele = soloMoves(t, q, walls, new Set()), n = ziele.length;
-      const items = {}; walls.forEach(w => items[w] = 'wall');
-      b.set({ pieces: [{ id: 1, p: t.toUpperCase(), sq: q }], items, marks: {} });
+      // Zweite Hälfte wie im Lehrbuch (Fable W9): eine eigene Figur versperrt den Weg, eine schwarze darf geschlagen werden
+      let eigene = -1, fremd = -1;
+      if (mitHindernis) for (let v = 0; v < 200; v++) {
+        const a = soloMoves(t, q, new Set(), new Set()); if (a.length < 3) break;
+        const e1 = pick(a), f1 = pick(a.filter(x => x !== e1));
+        eigene = e1; fremd = f1; break;
+      }
+      const ziele = soloMoves(t, q, new Set(eigene >= 0 ? [eigene] : []), new Set(fremd >= 0 ? [fremd] : [])), n = ziele.length;
+      const pieces = [{ id: 1, p: t.toUpperCase(), sq: q }];
+      if (eigene >= 0) pieces.push({ id: 2, p: pick((eigene >> 3) % 7 ? ['P', 'N', 'B'] : ['N', 'B']), sq: eigene });
+      if (fremd >= 0) pieces.push({ id: 3, p: pick((fremd >> 3) % 7 ? ['p', 'n', 'r'] : ['n', 'r']), sq: fremd });
+      b.set({ pieces, items: {}, marks: {} });
       ctx.counter(`${k + 1}/${st.runden}`);
-      ctx.say(k === 0 ? st.intro : `${NAME[t]} auf ${sqName(q)}${mitHindernis ? ' (Kisten blockieren)' : ''}: Auf wie viele Felder kann ${DER[t]} ziehen?`);
+      const zusatz = eigene >= 0 ? ' Die eigene weiße Figur versperrt den Weg, die schwarze darfst du schlagen.' : '';
+      ctx.say((k === 0 ? st.intro + ' ' : '') + `${NAME[t]} auf ${sqName(q)}: Auf wie viele Felder kann ${DER[t]} ziehen?` + (eigene >= 0 && k === Math.ceil(st.runden / 2) ? zusatz : ''));
       const opts = shuffle([...new Set([n, n + 1, Math.max(1, n - 1), n + 2, Math.max(1, n - 2)])].slice(0, 4));
       if (!opts.includes(n)) opts[0] = n;
       ctx.tray(shuffle(opts).map(x => knopf(String(x), x)).join('')).querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => {
@@ -179,6 +189,7 @@
   TYPES.zuglesen = (ctx, st) => {
     const pos = CA.k4.position(ctx), b = ctx.board;
     let k = 0, errors = 0, A, busy = false, versuche;
+    const fehlerIn = new Set();
     const arten = Array.from({ length: st.runden }, (_, i) => st.arten[i % st.arten.length]);
     ctx.select(q => !busy && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
     b.on('select', q => pos.draw({}, q));
@@ -190,12 +201,12 @@
     }
     function weiter(ok) {
       busy = true; k++;
-      ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, ok ? 1500 : 3000);
+      ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(fehlerIn.size, st.runden, true)); }, ok ? 1500 : 3000);
     }
     function ausfuehren(m) {
       const t = N.san(pos.s, m);
       if (t === A.text) { pos.apply(m); pos.draw(); ctx.say(`Richtig: ${A.text} heißt ${inWorten(A.text)}.`, 'good'); weiter(true); return; }
-      versuche--; ctx.hearts(versuche); errors++; ctx.shake();
+      versuche--; ctx.hearts(versuche); errors++; fehlerIn.add(k); ctx.shake();
       if (versuche > 0) { ctx.say(`Das wäre ${t}. Gesucht ist ${A.text}: ${inWorten(A.text)}.`, 'bad'); pos.draw(); return; }
       b.arrow(A.m.from, A.m.to, 'good', 2400); ctx.say(`So geht ${A.text}: ${inWorten(A.text)}.`, 'bad'); weiter(false);
     }
@@ -314,6 +325,6 @@
     });
     pos.load(toFEN(P.zuege[0].vorher)); pos.draw();
     ctx.say(st.intro);
-    ctx.later(weiter, 2600);
+    ctx.later(weiter, 900); // die Erklärung stand schon im Einführungsfenster
   };
 })();

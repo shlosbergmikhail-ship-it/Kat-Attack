@@ -19,11 +19,11 @@ window.KAPITEL1 = {
         { help: 1, start: 'a1', fish: ['a5', 'e5', 'e1'] },
         { help: 1, start: 'd4', fish: ['d8', 'h8'], walls: ['d6'] },
         { help: 2, gen: { fish: 3, walls: 3, min: 3, max: 5 } },
-        { help: 2, gen: { fish: 3, walls: 4, wachen: ['r'], min: 4, max: 6 } }
+        { help: 2, gen: { fish: 3, walls: 4, min: 4, max: 6 } } // Wachen erst später, „angreifen“ ist hier noch nicht erklärt (Fable S11)
       ] },
 
     { id: 'k1-brett1', titel: 'Felder finden', gruppe: 'Brett', typ: 'quiz', runden: 8, coords: true,
-      intro: 'Jedes Feld hat einen Namen: erst der Buchstabe, dann die Zahl.' },
+      intro: 'Jedes Feld hat einen Namen: erst der Buchstabe, dann die Zahl. Die Felder von unten nach oben mit demselben Buchstaben heißen Linie, zum Beispiel die e-Linie. Die Felder von links nach rechts mit derselben Zahl heißen Reihe. Übrigens: Rechts unten ist immer ein weißes Feld.' },
     { id: 'k1-brett2', bonus: true, titel: 'Felder-Rennen', gruppe: 'Brett', typ: 'quiz', runden: 12, coords: false, zeit: true,
       intro: 'Jetzt ohne Buchstaben am Rand. So schnell du kannst!' },
 
@@ -111,7 +111,7 @@ window.KAPITEL1 = {
     { id: 'k1-bauer2', titel: 'Bauer fängt schräg', gruppe: 'Bauer', typ: 'mower', figur: 'p', maeuse: [1, 2, 3, 3, 4], help: 1,
       intro: 'Mäuse fängt der Bauer nur schräg nach vorn. Mit jedem Zug musst du eine Maus fangen, eine nach der anderen!' },
     { id: 'k1-bauer3', titel: 'Bauer wird Dame', gruppe: 'Bauer', typ: 'collect', figur: 'p',
-      intro: 'Kommt der Bauer ganz nach hinten, darf er sich in eine andere Figur verwandeln. Meistens nimmt man die Dame, und hier wird er immer zur Dame.',
+      intro: 'Kommt der Bauer auf die letzte Reihe, darf er sich in eine andere Figur verwandeln. Meistens nimmt man die Dame, und hier wird er immer zur Dame.',
       runden: [
         { help: 1, start: 'g6', fish: ['g8'] },
         { help: 1, start: 'b6', fish: ['b8', 'f4'] },
@@ -122,14 +122,14 @@ window.KAPITEL1 = {
       intro: 'Jetzt hast du drei Figuren. Nur eine kann den Fisch mit einem Zug fangen. Welche?' },
 
     { id: 'k1-aufstellung', titel: 'Die Grundstellung', gruppe: 'Aufstellung', typ: 'setup',
-      intro: 'Stell die weißen Figuren auf: Tipp unten auf eine Figur, dann auf ihr Feld.' },
+      intro: 'Stell die weißen Figuren auf: Tippe unten auf eine Figur, dann auf ihr Feld.' },
 
     { id: 'k1-zaehlen', titel: 'Wie viele Felder?', gruppe: 'Notation', typ: 'zaehlen', runden: 6,
       intro: 'Auf wie viele Felder kann diese Figur ziehen? Zähl genau, auch an den Rändern!' },
     { id: 'k1-buchstaben', titel: 'Figuren-Buchstaben', gruppe: 'Notation', typ: 'buchstaben', runden: 8,
       intro: 'Schachspieler schreiben ihre Züge auf. Jede Figur hat dafür einen Buchstaben: K König, D Dame, T Turm, L Läufer, S Springer. Bauern bekommen keinen Buchstaben.' },
     { id: 'k1-aufbau', titel: 'Stellung aufbauen', gruppe: 'Notation', typ: 'aufbau', runden: 4,
-      intro: 'So steht eine Stellung im Schachbuch: erst der Buchstabe der Figur, dann ihr Feld. Bau sie auf! Tipp unten auf eine Figur, dann auf das Feld. Schau genau, ob die Figur unter „Weiß“ oder unter „Schwarz“ steht.' },
+      intro: 'So steht eine Stellung im Schachbuch: erst der Buchstabe der Figur, dann ihr Feld. Bau sie auf! Tippe unten auf eine Figur, dann auf das Feld. Schau genau, ob die Figur unter „Weiß“ oder unter „Schwarz“ steht.' },
 
     { id: 'k1-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss', boss: true,
       intro: 'Jede Figur einmal: Fang den Fisch mit einem einzigen Zug. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }

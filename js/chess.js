@@ -466,6 +466,7 @@ function mowerGenerate(type, n, rnd = Math.random, maxSolutions = 3, minTraps = 
       mice.push(pos);
     }
     if (!ok) continue;
+    if (type === 'p' && mice.some(m => (m >> 3) === 7)) continue; // Bauer bleibt vor der letzten Reihe: Umwandlung kommt erst später
     const res = mowerSolve(type, start, mice, maxSolutions + 1);
     if (res.solutions < 1 || res.solutions > maxSolutions) continue;
     const traps = mowerMoves(type, start, mice).filter(to => mowerSolve(type, to, mice.filter(x => x !== to), 1).solutions === 0).length;
@@ -557,7 +558,11 @@ function checkPuzzleGenerate(pieces = 'R', maxChecks = 2, rnd = Math.random, saf
     const s = { b, turn: 'w', castle: '', ep: -1, half: 0, full: 1, variant: null };
     if (inCheck(s, 'b') || inCheck(s, 'w')) continue;
     let checks = legalMoves(s).filter(m => inCheck(makeMove(s, m), 'b'));
-    if (safe) checks = checks.filter(m => { const n = makeMove(s, m); return !legalMoves(n).some(r => r.to === m.to); });
+    const alle = checks.length;
+    // sicher = danach kann Schwarz gar keine weiße Figur schlagen (auch nicht die andere, Fable W7)
+    if (safe) checks = checks.filter(m => { const n = makeMove(s, m); return !legalMoves(n).some(r => n.b[r.to]); });
+    // Es muss auch ein unsicheres Schach geben, sonst wird nichts geprüft (beim Springer allein geht das nicht)
+    if (safe && /[QRB]/.test(pieces) && alle === checks.length) continue;
     if (!allowPromo && legalMoves(s).some(m => m.promo)) continue; // Umwandlung kommt später, nicht beim ersten Schachgeben
     const mates = checks.filter(m => !legalMoves(makeMove(s, m)).length);
     if (checks.length >= 1 && checks.length <= maxChecks && !mates.length) return { fen: toFEN(s), checks: checks.map(m => sqName(m.from) + sqName(m.to)) };

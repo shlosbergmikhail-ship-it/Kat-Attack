@@ -139,7 +139,7 @@
     function load() { P = gen(); V.load(P.fen); busy = false; ctx.board.clearArrows(); V.draw(); ctx.counter(`${k + 1}/${st.runden}`); ctx.say(k === 0 ? st.intro : st.frage); }
     ctx.board.on('tap', q => {
       if (busy) return;
-      if (!isW(V.b[q])) { ctx.say('Tipp auf eine weiße Figur.', 'bad'); return; }
+      if (!isW(V.b[q])) { ctx.say('Tippe auf eine weiße Figur.', 'bad'); return; }
       busy = true;
       const r = judge(P, q, V.b);
       if (r.ok) ctx.say(r.text, 'good'); else { errors++; ctx.say(r.text, 'bad'); }
@@ -191,6 +191,8 @@
         for (const m of shuffle(caps)) {
           const after = applyMove(b, m.from, m.to);
           const back = attackersOn(after, m.to, 'b');
+          // Kann Weiß nach dem Rückschlag noch einmal schlagen, stimmt „Schlag und Rückschlag“ nicht mehr (Fable K4): verwerfen
+          if (back.some(r => attackersOn(applyMove(after, r, m.to), m.to, 'w').length)) continue;
           const net = back.length ? WERT[m.cap.toLowerCase()] - WERT[m.piece.toLowerCase()] : WERT[m.cap.toLowerCase()];
           const res = !back.length || net > 0 ? 'gewinn' : net === 0 ? 'gleich' : 'verlust';
           if (res === kind) return { fen: toFEN(mk(b, 'w')), m, back: back[0], res, net };
@@ -260,23 +262,28 @@
   // ---------- Vorsicht! / Armee gegen Armee ----------
   TYPES.guard = (ctx, st) => {
     const V = view(ctx);
-    const list = st.aufgaben.map(path => pick(poolGet(path)));
+    const benutzt = new Set(); // dieselbe Aufgabe nicht zweimal in einem Durchlauf (Fable S11)
+    const list = st.aufgaben.map(path => { const pool = poolGet(path), frei = pool.filter(a => !benutzt.has(a.fen)), a = pick(frei.length ? frei : pool); benutzt.add(a.fen); return a; });
     let k = 0, hearts = CA.VERSUCHE, lost = 0, failed = false, tipUsed = 0, P, lastK = -1;
+    const pfeilIn = new Set();
+    let schritt = 0, aufWeg = true; // Solange das Kind dem geprüften Lösungsweg folgt, kommt der Tipp ohne Rechnen von dort
     const state = { busy: false, showDots: st.help === 1, danger: false, help: st.help };
     function load(text) {
       if (k !== lastK) { lastK = k; hearts = CA.VERSUCHE; ctx.hearts(hearts); } // neue Aufgabe: Versuche wieder voll
+      schritt = 0; aufWeg = true;
       P = list[k]; V.load(P.fen); state.busy = false; state.showDots = st.help === 1; state.danger = false; state.extraMarks = {};
       ctx.counter(`${k + 1}/${list.length}`);
       H.dots(-1);
       ctx.say(text || (k === 0 ? st.intro : `Schlag alle ${blacks(V.b)} schwarzen Figuren.`));
     }
-    const H = whiteMoveHandler(ctx, V, state, () => {
+    const H = whiteMoveHandler(ctx, V, state, (from, to) => {
+      if (aufWeg && P.loesung[schritt] && P.loesung[schritt].slice(0, 4) === sqn(from) + sqn(to)) schritt++; else aufWeg = false;
       const n = blacks(V.b);
       if (!n) {
         k++; state.busy = true; ctx.say('Alle geschlagen!', 'good');
         if (k < list.length) ctx.later(() => load(), 1000);
         else {
-          const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tipUsed > 2 ? 1 : 0));
+          const stars = CA.pfeilDeckel(failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tipUsed > 2 ? 1 : 0)), pfeilIn);
           ctx.later(() => ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Figur' : 'Figuren'} verloren.` : 'Keine einzige Figur verloren!'), 600);
         }
         return;
@@ -302,10 +309,13 @@
       tip: () => {
         if (state.busy) return;
         tipUsed++;
-        if (!state.danger) { state.danger = true; ctx.say('Tipp auf eine Figur: Rote Punkte sind gefährlich, dort wird sie geschlagen.'); H.dots(ctx.board.selected); return; }
-        const sol = solve(V.b, blacks(V.b) + 3);
-        if (sol) { ctx.board.arrow(sol[0][0], sol[0][1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
-        else ctx.say('Von hier wird es schwierig. Tipp auf „Neu“.', 'bad');
+        if (!state.danger) { state.danger = true; ctx.say('Tippe auf eine Figur: Rote Punkte sind gefährlich, dort wird sie geschlagen.'); H.dots(ctx.board.selected); return; }
+        // Auf dem Lösungsweg: nächsten Zug von dort (sofort). Sonst kurz suchen, mit kleinem Budget (Fable K3: Einfrieren).
+        let zug = null;
+        if (aufWeg && P.loesung[schritt]) { const mv = P.loesung[schritt]; zug = [sqi(mv.slice(0, 2)), sqi(mv.slice(2, 4))]; }
+        else { const sol = solve(V.b, blacks(V.b) + 2, 6000); if (sol) zug = sol[0]; }
+        if (zug) { pfeilIn.add(k); ctx.board.arrow(zug[0], zug[1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
+        else ctx.say('Von hier finde ich keinen sicheren Weg. Tippe auf „Neu“ und dann noch einmal auf „Tipp“: Dann zeige ich dir den Weg von Anfang an.', 'bad');
       },
       restart: () => { if (!state.busy) load('Neu aufgebaut.'); }
     });

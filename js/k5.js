@@ -53,6 +53,7 @@
   TYPES.flight = (ctx, st) => {
     const pos = position(ctx), b = ctx.board;
     let k = 0, errors = 0, need, found, busy = false;
+    const fehlerIn = new Set();
     ctx.select(() => false);
     // Seit dem Testbericht: Der König steht im Schach (nach einem weißen Schachzug, der nicht matt ist),
     // und mindestens ein freies Nachbarfeld ist angegriffen – einfach alle freien Felder antippen klappt nicht.
@@ -72,10 +73,10 @@
       }
     }
     function load() {
-      const P = gen() || gen() || { fen: '6k1/5p1p/8/8/8/8/8/R5K1 b - - 0 1', kq: sqIdx('g8'), fl: [sqIdx('f8'), sqIdx('g7'), sqIdx('h8')] }; pos.load(P.fen); need = new Set(P.fl); found = new Set(); busy = false; b.clearArrows();
+      const P = gen() || gen() || { fen: 'R5k1/7p/8/8/8/8/8/6K1 b - - 0 1', kq: sqIdx('g8'), fl: [sqIdx('f7'), sqIdx('g7')] }; pos.load(P.fen); need = new Set(P.fl); found = new Set(); busy = false; b.clearArrows();
       pos.draw({ [P.kq]: 'threat' });
       ctx.counter(`${k + 1}/${st.runden}`);
-      ctx.say((k === 0 ? st.intro + ' ' : '') + `Schach! Der schwarze König hat ${need.size} ${need.size === 1 ? 'Fluchtfeld' : 'Fluchtfelder'}. Tipp sie an!`);
+      ctx.say((k === 0 ? st.intro + ' ' : '') + `Schach! Der schwarze König hat ${need.size} ${need.size === 1 ? 'Fluchtfeld' : 'Fluchtfelder'}. Tippe sie an!`);
       P0 = P;
     }
     let P0;
@@ -84,14 +85,14 @@
       if (busy || found.has(q)) return;
       if (need.has(q)) {
         found.add(q); pos.draw(marks());
-        if (found.size === need.size) { busy = true; k++; ctx.say('Richtig, alle Fluchtfelder gefunden!', 'good'); ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, 1400); }
+        if (found.size === need.size) { busy = true; k++; ctx.say('Richtig, alle Fluchtfelder gefunden!', 'good'); ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(fehlerIn.size, st.runden, true)); }, 1400); }
         else ctx.say(`Gut! Noch ${need.size - found.size}.`, 'good');
         return;
       }
-      errors++;
+      if (q !== P0.kq) { errors++; fehlerIn.add(k); } // ein Tippe auf den König selbst ist kein Fehler
       const s = pos.s, dr = Math.abs((q >> 3) - (P0.kq >> 3)), df = Math.abs((q & 7) - (P0.kq & 7));
       let why = 'Dort kann der König nicht hin.';
-      if (q === P0.kq) why = 'Das ist der König selbst. Tipp auf die Felder um ihn herum.';
+      if (q === P0.kq) why = 'Das ist der König selbst. Tippe auf die Felder um ihn herum.';
       else if (dr > 1 || df > 1) why = 'Der König geht nur ein Feld weit.';
       else if (s.b[q] && s.b[q] === s.b[q].toLowerCase()) why = 'Da steht eine eigene schwarze Figur.';
       else { const n = s.b.slice(); n[P0.kq] = ''; n[q] = 'k'; const att = pseudoMoves({ ...s, b: n, turn: 'w', ep: -1 }).find(m => m.to === q); if (att) { b.arrow(att.from, q, 'bad', 2000); why = 'Dieses Feld wird angegriffen (roter Pfeil). Da wäre der König im Schach.'; } }
@@ -134,7 +135,7 @@
     const E = window.Einkasten;
     series(ctx, st, {
       count: st.anzahl,
-      make: () => { const F = E.pattFalle(); return F ? { fen: F.fen, loesung: uci(F.matts[0]) } : { fen: 'k7/8/1K6/8/8/8/8/1R6 w - - 0 1', loesung: 'b1a1' }; },
+      make: () => { const F = E.pattFalle(); return F ? { fen: F.fen, loesung: uci(F.matts[0]) } : { fen: 'k7/8/K7/8/8/8/8/7R w - - 0 1', loesung: 'h1h8' }; },
       task: () => 'Setz matt, aber pass auf: nicht patt!',
       judge: (P, m, before, after) => {
         if (isMate(after)) return { ok: true, text: 'Matt! Gut aufgepasst.' };
@@ -175,7 +176,7 @@
     b.on('move', (from, to) => {
       if (busy || pos.s.turn !== 'w') return;
       const m = legalMoves(pos.s).find(x => x.from === from && x.to === to && (!x.promo || x.promo === 'q'));
-      if (!m) { ctx.shake(); ctx.say(pos.s.b[from] === 'K' && pseudoMoves(pos.s).some(x => x.from === from && x.to === to) ? 'Die Könige treffen sich nie!' : 'Dieser Zug geht nicht.', 'bad'); sel = -1; draw(); return; }
+      if (!m) { ctx.shake(); ctx.say(pos.s.b[from] === 'K' && pseudoMoves(pos.s).some(x => x.from === from && x.to === to) ? 'Die Könige treffen sich nie!' : CA.k4.whyIllegal(pos.s, from, to), 'bad'); sel = -1; draw(); return; }
       pos.apply(m); moves++; sel = -1; b.clearArrows();
       const after = legalMoves(pos.s);
       if (!after.length) {
@@ -223,8 +224,8 @@
   // zufall: n Aufgaben aus dem Bonus-Vorrat · boss: Prüfung mit je zwei leichten, mittleren und schweren Aufgaben
   const MB = window.Mattbilder;
   const figuren = fen => fen.split(' ')[0].replace(/[^a-zA-Z]/g, '').length;
-  function motivAufgabe(m) {
-    const P = MB.generate(m) || MB.generate(m, Math.random, 2000);
+  function motivAufgabe(m, klassisch = false) {
+    const P = (klassisch && MB.generate(m, Math.random, 3000, { klassisch: true })) || MB.generate(m) || MB.generate(m, Math.random, 2000);
     if (P) return P;
     const Q = retry(() => matePuzzleGenerate('Q', 2, 1, Math.random, true), () => null); // Notnagel, praktisch nie gebraucht
     return { fen: Q.fen, loesung: Q.mates[0], matts: Q.mates, motiv: 'andere' };
@@ -259,7 +260,7 @@
     if (mitVorfuehrung && !await vorfuehrung(ctx, st.motiv)) return;
     const D = window.K5DATEN;
     let list;
-    if (st.motiv) list = Array.from({ length: st.anzahl }, () => () => motivAufgabe(st.motiv));
+    if (st.motiv) list = Array.from({ length: st.anzahl }, (_, i) => () => motivAufgabe(st.motiv, i < 2 && st.motiv === 'grundreihe')); // erste Grundreihen-Aufgaben wie im Lehrbuch
     else if (st.mix) { const order = shuffle(Array.from({ length: st.anzahl }, (_, i) => st.mix[i % st.mix.length])); list = order.map(m => () => motivAufgabe(m)); }
     else if (st.pfad != null) {
       let part = D.pfad[st.pfad].aufgaben.slice(st.von || 0, st.bis || undefined);

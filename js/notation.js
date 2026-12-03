@@ -41,7 +41,7 @@
     return t;
   }
   // Zug aus Notation finden (verzeiht fehlende +, #, x und e.p.; 0 und O bei der Rochade)
-  const norm = t => t.replace(/[+#!?]|e\.p\./g, '').replace(/x/g, '').replace(/O/g, '0').replace(/\s/g, '');
+  const norm = t => t.replace(/[+#!?=]|e\.p\./g, '').replace(/x/g, '').replace(/O/g, '0').replace(/\s/g, '');
   function parse(s, text) {
     const ziel = norm(text);
     return legalMoves(s).find(m => norm(san(s, m)) === ziel) || null;

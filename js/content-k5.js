@@ -6,7 +6,7 @@ window.KAPITEL5 = {
   id: 'k5', titel: 'Kapitel 5', name: 'Der Mattturm', untertitel: 'Matt in 1',
   stationen: [
     { id: 'k5-flucht', titel: 'Wo kann der König hin?', gruppe: 'Was ist Matt?', typ: 'flight', runden: 6,
-      intro: 'Der schwarze König steht im Schach. Wohin kann er fliehen? Nicht auf angegriffene Felder, nicht auf eigene Figuren – und Vorsicht: Manche freien Felder sind trotzdem angegriffen.' },
+      intro: 'Der schwarze König steht im Schach. Wohin kann er fliehen? Nicht auf angegriffene Felder, nicht auf eigene Figuren – und Vorsicht: Manche freien Felder sind trotzdem angegriffen. Und: Eine ungeschützte weiße Figur darf der König schlagen. Dieses Feld zählt auch!' },
     { id: 'k5-erkennen', titel: 'Matt, Patt oder nur Schach?', gruppe: 'Was ist Matt?', typ: 'pattquiz', arten: ['matt', 'patt', 'schach'], runden: 9,
       intro: 'Matt: Der König steht im Schach und kann sich nicht retten. Nur Schach: Er kann sich noch retten. Patt: Er steht NICHT im Schach, aber Schwarz kann gar nicht ziehen – dann ist es unentschieden! Schwarz ist am Zug: Was ist es?' },
 
@@ -17,8 +17,8 @@ window.KAPITEL5 = {
       intro: 'Kommt ein Bauer auf die letzte Reihe, darfst du dir eine Figur aussuchen: Dame, Turm, Läufer oder Springer. Meistens ist die Dame am besten. Aber nicht immer! Zieh den Bauern nach vorn und wähl die Figur.',
       falsch: 'Hier geht es um den Bauern. Zieh ihn auf die letzte Reihe!',
       runden: [
-        { fen: '8/k1P5/2K5/8/8/8/8/8 w - - 0 1', ziel: 'c7c8r', text: 'Mach aus dem Bauern eine starke Figur. Aber Vorsicht vor Patt!', gut: 'Richtig, ein Turm! Eine Dame wäre hier Patt gewesen. Mit dem Turm setzt du bald matt.' },
-        { fen: '8/5P1k/5K2/8/8/8/8/8 w - - 0 1', ziel: 'f7f8r', text: 'Noch einmal: Welche Figur gewinnt, ohne Patt zu setzen?', gut: 'Genau! Mit der Dame wäre es Patt gewesen.' },
+        { fen: '8/k1P5/2K5/8/8/8/8/8 w - - 0 1', falle: true, ziel: 'c7c8r', text: 'Mach aus dem Bauern eine starke Figur. Aber Vorsicht vor Patt!', gut: 'Richtig, ein Turm! Eine Dame wäre hier Patt gewesen. Mit dem Turm setzt du bald matt.' },
+        { fen: '8/5P1k/5K2/8/8/8/8/8 w - - 0 1', falle: true, ziel: 'f7f8r', text: 'Noch einmal: Welche Figur gewinnt, ohne Patt zu setzen?', gut: 'Genau! Mit der Dame wäre es Patt gewesen.' },
         { fen: '4K3/3P4/3pkp2/7R/8/8/8/8 w - - 0 1', ziel: 'd7d8n', text: 'Hier setzt nur eine einzige Figur matt. Welche?', gut: 'Springer-Matt! Eine Dame auf d8 gibt kein Schach. Das nennt man Unterverwandlung.' },
         { fen: '8/6Pp/5K1k/7p/8/8/8/8 w - - 0 1', ziel: 'g7g8n', text: 'Matt mit Umwandlung! Welche Figur?', gut: 'Springer-Matt! Er springt dem König direkt ins Gesicht.' },
         { fen: '8/pP6/k1K5/p7/8/8/8/8 w - - 0 1', ziel: 'b7b8n', text: 'Und hier?', gut: 'Wieder der Springer! Du hast es raus.' },
@@ -64,7 +64,7 @@ window.KAPITEL5 = {
     { id: 'k5-turmkasten', titel: 'Turmmatt: Einkasten', gruppe: 'Für Profis: Einkasten (Pflicht in Kapitel 10)', typ: 'boxmate', bonus: true, figur: 'R', runden: 2,
       intro: 'König und Turm gegen König. Der Turm baut die Wand, dein König drückt nach. Mach den goldenen Kasten immer kleiner und setz am Rand matt.' },
     { id: 'k5-turmmatt', titel: 'Turmmatt ohne Hilfe', gruppe: 'Für Profis: Einkasten (Pflicht in Kapitel 10)', typ: 'boxmate', bonus: true, figur: 'R', runden: 2, kasten: false,
-      intro: 'Jetzt ohne goldenen Kasten: Setz mit König und Turm matt. Denk an die 50-Züge-Regel!' },
+      intro: 'Jetzt ohne goldenen Kasten: Setz mit König und Turm matt. Denk an die 50-Züge-Regel: Wer 50 Züge lang nicht matt setzt (und nichts schlägt), hat nur Remis!' },
 
     { id: 'k5-mehr', titel: 'Mehr Matt in 1', gruppe: 'Bonus', typ: 'mate', bonus: true, zufall: 10,
       intro: 'Zehn weitere Aufgaben aus dem Schachpfad, jedes Mal andere.' },

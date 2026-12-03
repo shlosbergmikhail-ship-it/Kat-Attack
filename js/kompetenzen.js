@@ -42,6 +42,7 @@ window.KOMPETENZ = {
   'k2-armee3': { f: 'Armee', kann: 'Du schlägst sicher, auch ganz ohne Hilfe.' },
   'k2-zuglesen': { f: 'Notation', kann: 'Du liest Züge wie Sf3 oder Lxe5 und spielst sie auf dem Brett.' },
   'k2-zugschreiben': { f: 'Notation', kann: 'Du schreibst Züge richtig auf, auch Schlagzüge.' },
+  'k2-bedroht': { f: 'Angriffe sehen', kann: 'Du siehst schnell, welche Figuren auf dem Brett bedroht sind.' },
   'k2-boss': { f: 'Sicher schlagen', kann: 'Du weißt, was sicher ist und was nicht.' },
   // Kapitel 3
   'k3-bauern3': { f: 'Bauernkampf', kann: 'Du lässt deine Bauern zusammen laufen, damit sie sich beschützen.' },
