@@ -352,7 +352,7 @@
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : `${i + 1}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="background:${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).farbe}" title="${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).name}">${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
-      <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button></div>`;
+      <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button><button class="btn" data-a="wachen" hidden>👁 Wachen-Felder</button></div>`;
     app.querySelector('.back').addEventListener('click', showHome);
     const tok = app.querySelector('[data-a="testok"]'); if (tok) tok.addEventListener('click', () => ctx.finish(3, 'Im Testmodus als geschafft markiert.'));
     const sb = app.querySelector('.say-row .speak'); if (sb) sb.addEventListener('click', () => speak(app.querySelector('.say').textContent));
@@ -383,7 +383,7 @@
       counter(t) { const e = app.querySelector('.counter'); e.hidden = t == null; if (t != null) e.textContent = t; },
       timer(t, low) { const e = app.querySelector('.timer'); e.hidden = t == null; if (t != null) { e.textContent = t; e.classList.toggle('low', !!low); } },
       buttons(h) {
-        for (const a of ['tip', 'demo', 'restart']) { handlers[a] = h[a] || null; const b = app.querySelector(`[data-a="${a}"]`); b.hidden = !h[a]; b.classList.remove('pulse'); }
+        for (const a of ['tip', 'demo', 'restart', 'wachen']) { handlers[a] = h[a] || null; const b = app.querySelector(`[data-a="${a}"]`); b.hidden = !h[a]; b.classList.remove('pulse'); }
       },
       showBoard(on) { app.querySelector('.board-wrap').hidden = !on; },
       pulse(a, on = true) { app.querySelector(`[data-a="${a}"]`).classList.toggle('pulse', on); },
@@ -449,7 +449,7 @@
   }
 
   // Stationen, deren Erklärung sonst sofort vom ersten Auftrag überschrieben würde, oder die viel Neues erklären
-  const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !st.blitz && !st.zeit && (['special', 'taktik', 'gabelfeld', 'linienfeld', 'remisquiz', 'dauerschach', 'alleschach', 'zugwahl', 'quadrat', 'partie', 'diplom', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen'].includes(st.typ)
+  const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !(st.typ === 'apples') && !st.blitz && !st.zeit && (['special', 'taktik', 'gabelfeld', 'linienfeld', 'remisquiz', 'dauerschach', 'alleschach', 'zugwahl', 'quadrat', 'partie', 'diplom', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen'].includes(st.typ)
     || st.typ === 'quiz' || (st.intro && st.intro.split(' ').length > 24)); // Stationen mit eigenem Fenster ausgenommen
 
   // ---------- Hilfen für Sammelspiele ----------
@@ -524,6 +524,8 @@
     return R;
   }
   // Ein Sammelbrett spielen. Gibt ein Objekt mit Steuerfunktionen zurück; onDone(Ergebnis) am Ende.
+  // Felder, auf die schwarze Wachen aufpassen, rot einfärben (Rückmeldung 3.12.: anfangs sichtbar, dann schaltbar)
+  let wachenFelder = false;
   function playBoard(ctx, type, R, help, onDone, opts = {}) {
     const b = ctx.board;
     const st = { type, pos: R.start, fish: new Set(R.fish), mice: new Set(R.mice), walls: new Set(R.walls), guards: new Map(R.guards || []) };
@@ -537,6 +539,7 @@
       st.guards.forEach((t, q) => pieces.push({ id: 200 + q, p: t, sq: q }));
       st.mice.forEach(s => { if (R.miceP) pieces.push({ id: 100 + s, p: R.miceP[s], sq: s }); else items[s] = 'mouse'; });
       const marks = {};
+      if (wachenFelder && st.guards.size) guarded(st.walls, st.mice, st.guards).forEach(q => { if (q !== st.pos) marks[q] = 'wache'; });
       if (showDots) {
         for (const t of targets(st.type, st.pos, w())) marks[t] = st.mice.has(t) ? 'cap' : 'dot';
         // erreichbar, aber bewacht: roter Punkt
@@ -545,6 +548,7 @@
       b.set({ pieces, items, marks, water: [] });
       b.select(st.pos);
     }
+    opts.neuZeichnen && opts.neuZeichnen(draw);
     ctx.select(sq => sq === st.pos, null, () => finished ? -1 : st.pos);
     // Welche Wache greift das Feld an?
     function watcher(to) { const bl = blockers(st.walls, st.guards); for (const [q, t] of st.guards) if (soloMoves(t, q, bl, st.mice).includes(to)) return q; return -1; }
@@ -710,15 +714,20 @@
       const R = blackLetters(r.gen ? genCollect(type, r.gen) : { ...r }, r.schwarz);
       ctx.counter(`Runde ${k + 1}/${rounds.length}`);
       const neuWache = !st.keinWachenHinweis && R.guards && R.guards.length && !rounds.slice(0, k).some(x => (x.gen && x.gen.wachen) || (x.guards && x.guards.length));
-      ctx.say(neuWache ? 'Neu: schwarze Wachen! Bleib nie auf einem Feld stehen, das eine Wache angreift. Und durch eine Wache kommst du nicht durch.'
+      if (neuWache) wachenFelder = true; // beim ersten Mal sieht man die bewachten Felder
+      ctx.say(neuWache ? 'Neu: schwarze Wachen! Die rot gefärbten Felder bewacht eine Wache: Dort darfst du nicht stehen bleiben. Und durch eine Wache kommst du nicht durch. Mit „Wachen-Felder“ kannst du die Farbe ein- und ausschalten.'
         : k === 0 ? st.intro : r.help >= 2 ? 'Jetzt ohne Punkte. Wenn du dich vertippst, helfen sie dir.' : (st.auftrag || 'Sammle alle Fische.'));
       game = playBoard(ctx, type, R, r.help, res => {
         results.push(res.stars); k++;
         if (k < rounds.length) round();
         else { const avg = results.reduce((a, c) => a + c, 0) / results.length; ctx.finish(Math.max(1, Math.round(avg)), `${rounds.length} Runden geschafft.`); }
-      }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null });
+      }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; } });
+      knoepfe(R.guards && R.guards.length);
     }
-    ctx.buttons({ tip: () => game && game.tip(), restart: () => game && game.reset(), demo: st.demo ? () => game && demoPiece(ctx, type, () => game.resume()) : null });
+    let zeichnen = null;
+    const knoepfe = mitWachen => ctx.buttons({ tip: () => game && game.tip(), restart: () => game && game.reset(), demo: st.demo ? () => game && demoPiece(ctx, type, () => game.resume()) : null,
+      wachen: mitWachen ? () => { wachenFelder = !wachenFelder; zeichnen && zeichnen(); ctx.say(wachenFelder ? 'Die roten Felder bewachen die schwarzen Figuren.' : 'Wachen-Felder ausgeblendet. Pass selbst auf!'); } : null });
+    knoepfe(false);
     if (st.demo) demoPiece(ctx, type, round); else round();
   };
 
@@ -794,7 +803,7 @@
         if (st.help >= 3) { b.arrow(from, to, 'bad', 2000); } else { showDots = true; ctx.shake(); }
         ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); draw(); return;
       }
-      if (!mice.includes(to)) { ctx.shake(); b.flash(to, 'bad'); ctx.say('Beim Rasenmäher musst du mit jedem Zug eine Maus fangen.', 'bad'); b.select(pos); return; }
+      if (!mice.includes(to)) { ctx.shake(); b.flash(to, 'bad'); ctx.say('Kein Zug umsonst: Du musst mit jedem Zug eine Maus fangen.', 'bad'); b.select(pos); return; }
       pos = to; mice = mice.filter(x => x !== to); b.clearArrows(); draw();
       if (!mice.length) {
         k++;
@@ -839,13 +848,15 @@
       pos = to; moves++; b.clearArrows();
       if (pos === goal) {
         extra += moves - opt; k++; busy = true;
-        ctx.say(moves === opt ? 'Treffer, auf dem kürzesten Weg!' : 'Treffer!', 'good');
+        // Umwege freundlich, aber deutlich zurückmelden (Rückmeldung 3.12.)
+        const um = moves - opt, weg = `${moves} statt ${opt} Sprünge`;
+        ctx.say(um === 0 ? 'Treffer, auf dem kürzesten Weg!' : um === 1 ? `Treffer! Aber ${weg}: Dein Springer wollte wohl noch die Aussicht genießen.` : um <= 3 ? `Treffer! ${weg}: Dein Springer schnauft ganz schön. Mit ${opt} wäre es gegangen.` : `Puh, ${weg}! Das war ja eine Weltreise. Mit ${opt} Sprüngen geht es auch.`, um === 0 ? 'good' : '');
         b.set({ items: {}, marks: {} }); b.select(pos);
-        if (k < st.ziele) ctx.later(next, 800);
+        if (k < st.ziele) ctx.later(next, moves === opt ? 800 : 2400);
         else ctx.later(() => ctx.finish(pfeilDeckel(extra === 0 ? 3 : extra <= 3 ? 2 : 1, pfeilIn), extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} Sprünge mehr als nötig.`), 600);
         return;
       }
-      ctx.say(moves >= opt ? `Noch nicht. Ziel: ${sqName(goal)}.` : `Weiter! Ziel: ${sqName(goal)}.`);
+      ctx.say(moves >= opt ? `Schon ${moves} ${moves === 1 ? 'Sprung' : 'Sprünge'}, geplant waren ${opt}. Jetzt wird es ein Umweg. Ziel: ${sqName(goal)}.` : `Weiter! Ziel: ${sqName(goal)}.`);
       draw();
     });
     ctx.buttons({
@@ -864,16 +875,22 @@
       b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items, marks: { [M.goal]: 'goal' }, dark });
       b.select(pos);
     }
+    // Mit st.bereit bestimmt das Kind selbst, wann es dunkel wird (Rückmeldung 3.12.: mehr Zeit zum Merken)
     async function show(ms, text) {
       busy = true; dark = false; draw(); ctx.say(text);
-      if (!await ctx.wait(ms)) return;
+      if (st.bereit) {
+        const e = ctx.tray(`<button class="btn primary" data-a="bereit" style="width:auto;height:auto;min-width:140px">Bereit!</button>`);
+        await new Promise(res => e.querySelector('[data-a=bereit]').addEventListener('click', res));
+        ctx.tray(null); if (!ctx.alive()) return;
+      } else if (!await ctx.wait(ms)) return;
       dark = true; draw(); busy = false; ctx.say('Jetzt im Dunkeln: Finde den Weg zum Ziel!');
     }
     function load() {
       hearts = VERSUCHE; ctx.hearts(hearts);
-      M = mazeGenerate(type, st.walls, st.min, st.max, rnd) || mazeGenerate(type, Math.max(4, st.walls - 4), 2, st.max + 2, rnd) || mazeGenerate(type, 6, 1, 8, rnd);
+      const [wl, mn, mx] = st.stufen ? st.stufen[Math.min(k, st.stufen.length - 1)] : [st.walls, st.min, st.max]; // leicht beginnen
+      M = mazeGenerate(type, wl, mn, mx, rnd) || mazeGenerate(type, Math.max(4, wl - 4), 2, mx + 2, rnd) || mazeGenerate(type, 6, 1, 8, rnd);
       pos = M.start; ctx.counter(`${k + 1}/${st.anzahl}`);
-      show(st.zeigen, `Merk dir die Kisten! Bis zum Ziel sind es ${M.moves} Züge.`);
+      show(st.zeigen || 5000, `Merk dir die Kisten! Bis zum Ziel sind es ${M.moves} Züge.` + (st.bereit ? ' Tippe auf „Bereit“, wenn du sie dir gemerkt hast.' : ''));
     }
     // erste Kiste auf dem Weg (bei Gleitfiguren) oder das Zielfeld selbst
     function blocker(from, to) {
@@ -892,7 +909,7 @@
         b.set({ items: { [M.goal]: 'target', [hit]: 'wall' }, marks: { [M.goal]: 'goal', [hit]: 'bad' } });
         ctx.say('Autsch, eine Kiste!', 'bad'); busy = true;
         if (!await ctx.wait(1100)) return;
-        if (hearts <= 0) { failed = true; hearts = VERSUCHE; ctx.hearts(hearts); show(4000, 'Schau dir die Kisten noch einmal an.'); return; }
+        if (hearts <= 0) { failed = true; hearts = VERSUCHE; ctx.hearts(hearts); show(4000, 'Schau dir die Kisten noch einmal an.' + (st.bereit ? ' Tippe auf „Bereit“, wenn du so weit bist.' : '')); return; }
         busy = false; draw(); ctx.say('Weiter im Dunkeln.');
         return;
       }
@@ -1084,6 +1101,7 @@
   TYPES.setup = (ctx, st) => {
     const b = ctx.board;
     const HOME = { R: ['a1', 'h1'], N: ['b1', 'g1'], B: ['c1', 'f1'], Q: ['d1'], K: ['e1'] };
+    const LOB = { R: 'Richtig! Die Türme stehen außen in den Ecken, wie bei einer echten Burg, und beschützen alles.', N: 'Richtig! Die Springer stehen neben den Türmen, wie Pferde neben dem Burgtor.', B: 'Richtig! Die Läufer stehen neben den Springern, bei König und Dame.', Q: 'Richtig! Die Dame mag ihre Farbe: Die weiße Dame steht auf dem weißen Feld, die schwarze auf dem schwarzen.', K: 'Richtig! Der König steht auf dem letzten freien Feld, neben seiner Dame.' };
     const HINT = { R: 'Die Türme stehen in den Ecken.', N: 'Die Springer stehen neben den Türmen.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame steht auf ihrer eigenen Farbe: die weiße Dame auf dem hellen Feld.', K: 'Der König steht neben der Dame.' };
     let placed, chosen = null, errors = 0, errType = {}, nid = 100;
     const pawns = () => 'abcdefgh'.split('').map((f, j) => ({ id: j + 1, p: 'P', sq: S(f + '2') }));
@@ -1097,7 +1115,21 @@
       if (chosen && (errType[chosen] || 0) >= 2) HOME[chosen].forEach(q => { if (!placed.some(p => p.sq === S(q))) m[S(q)] = 'hint'; });
       b.set({ pieces: placed, marks: m });
     }
-    function start() { ctx.bump(); placed = pawns(); chosen = null; errors = 0; errType = {}; b.set({ pieces: placed, items: {}, marks: {} }); tray(); ctx.say('Die Bauern stehen schon. ' + st.intro); }
+    // Erst die ganze Grundstellung zeigen, dann werden die Figuren weggefegt (Rückmeldung 3.12.)
+    const GRUND = 'RNBQKBNR'.split('');
+    const alle = () => GRUND.map((p, j) => ({ id: 300 + j, p, sq: j })).concat(pawns(), GRUND.map((p, j) => ({ id: 400 + j, p: p.toLowerCase(), sq: 56 + j })), 'abcdefgh'.split('').map((f, j) => ({ id: 500 + j, p: 'p', sq: S(f + '7') })));
+    async function start(zeigen = true) {
+      ctx.bump(); placed = pawns(); chosen = null; errors = 0; errType = {}; ctx.tray(null);
+      if (zeigen) {
+        b.set({ pieces: alle(), items: {}, marks: {} });
+        ctx.say('So sieht die Grundstellung aus: Weiß steht auf den Reihen 1 und 2, Schwarz auf den Reihen 7 und 8. Schau sie dir gut an!');
+        if (!await ctx.wait(5000)) return;
+        ctx.say('Und jetzt … wusch! Alles weggefegt. Bau die weißen Figuren wieder auf.');
+        b.set({ pieces: pawns() });
+        if (!await ctx.wait(1400)) return;
+      }
+      b.set({ pieces: placed, items: {}, marks: {} }); tray(); ctx.say('Die Bauern stehen schon. ' + st.intro);
+    }
     ctx.select(() => false);
     b.on('tap', sq => {
       if (!chosen) { ctx.say('Tippe zuerst unten auf eine Figur.'); return; }
@@ -1111,14 +1143,17 @@
           const black = placed.map(p => ({ id: p.id + 500, p: p.p.toLowerCase(), sq: (7 - (p.sq >> 3)) * 8 + (p.sq & 7) }));
           ctx.later(() => b.set({ pieces: placed.concat(black) }), 700);
           ctx.later(() => ctx.finish(errors <= 1 ? 3 : errors <= 4 ? 2 : 1, errors ? `${errors} ${errors === 1 ? 'Fehler' : 'Fehler'}.` : 'Ohne Fehler!'), 2200);
-        } else ctx.say(chosen ? `Gut! Noch ein${chosen === 'B' || chosen === 'N' || chosen === 'R' ? '' : 'e'} ${NAME[chosen.toLowerCase()]}.` : 'Gut! Welche Figur kommt als Nächstes?', 'good');
+        } else {
+          const t = placed[placed.length - 1].p, erstes = placed.filter(p => p.p === t).length === 1;
+          ctx.say((erstes ? LOB[t] : 'Gut!') + (chosen ? ` Noch ein${chosen === 'B' || chosen === 'N' || chosen === 'R' ? '' : 'e'} ${NAME[chosen.toLowerCase()]}.` : ' Welche Figur kommt als Nächstes?'), 'good');
+        }
       } else {
         errors++; errType[chosen] = (errType[chosen] || 0) + 1; b.flash(sq, 'bad');
         ctx.say(errType[chosen] >= 2 ? HINT[chosen] : 'Nicht ganz. Versuch es noch mal.', 'bad');
         marks();
       }
     });
-    ctx.buttons({ restart: start, tip: () => { if (!chosen) { ctx.say('Tippe zuerst unten auf eine Figur.'); return; } errType[chosen] = Math.max(2, errType[chosen] || 0); ctx.say(HINT[chosen]); marks(); } });
+    ctx.buttons({ restart: () => start(false), tip: () => { if (!chosen) { ctx.say('Tippe zuerst unten auf eine Figur.'); return; } errType[chosen] = Math.max(2, errType[chosen] || 0); ctx.say(HINT[chosen]); marks(); } });
     start();
   };
 

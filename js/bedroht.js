@@ -32,6 +32,7 @@
         const q = frei(); if (p.toLowerCase() === 'p' && ((q >> 3) === 0 || (q >> 3) === 7)) { i--; continue; }
         b[q] = p;
       }
+      if (!C.plausibel(b)) continue;
       const x = bedrohte(b);
       const [min, max] = stufe === 1 ? [2, 4] : [3, 6];
       if (x.length < min || x.length > max) continue;

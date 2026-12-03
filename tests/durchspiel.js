@@ -286,6 +286,15 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     await oeffne('k10-partie'); await sleep(300);
     move(idx('e2'), idx('e4')); await sleep(1300);
     t(lies().filter(p => p && p === p.toLowerCase()).length === 16 && /Du bist dran|Schach/.test(doc.querySelector('.say').textContent), 'Ganze Partie: 1.e4, der Baron antwortet'); }
+  // --- Rückmeldung 3.12.: Grundstellung erst ganz zeigen, Labyrinth mit „Bereit“, Pferdeäpfel mit Schlagen
+  { await oeffne('k1-aufstellung'); await sleep(400);
+    t(doc.querySelectorAll('#board [data-p]').length === 32 && /Grundstellung/.test(doc.querySelector('.say').textContent), 'Grundstellung: erst alle 32 Figuren zu sehen');
+    await sleep(6800); t(doc.querySelectorAll('#board [data-p]').length === 8 && doc.querySelector('.tray [data-t]'), 'Grundstellung: dann weggefegt, nur die Bauern bleiben, Auswahl erscheint');
+    await oeffne('k1-dame2'); await sleep(400);
+    t(!!doc.querySelector('.tray [data-a=bereit]'), 'Dunkles Labyrinth: Knopf „Bereit“ statt Zeitdruck');
+    doc.querySelector('.tray [data-a=bereit]').click(); await sleep(200); t(/im Dunkeln/.test(doc.querySelector('.say').textContent), 'Dunkles Labyrinth: nach „Bereit“ wird es dunkel');
+    await oeffne('k2-aepfel'); await sleep(300);
+    t(doc.querySelectorAll('#board [data-p="N"]').length === 2 && doc.querySelectorAll('#board [data-p="n"]').length === 2, 'Pferdeäpfel mit Schlagen: zwei Springer je Seite'); }
   // --- Wer ist bedroht? (Fritz & Fertig): alle bedrohten Figuren antippen → neues Brett
   { const o = CA.findStation('k2-bedroht'); CA.openStation(o.ci, o.i); await sleep(300);
     [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!').click(); await sleep(300);

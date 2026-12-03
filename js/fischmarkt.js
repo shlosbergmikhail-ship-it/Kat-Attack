@@ -120,6 +120,7 @@
         if (x === 'p' && (r === 0 || r === 7)) { i--; continue; }
         b[q] = i < nw ? x.toUpperCase() : x;
       }
+      if (!plausibel(b)) continue;
       const w = summe(b, true), s = summe(b, false);
       if (gleich !== (w === s)) continue;
       if (!gleich && Math.abs(w - s) > 8) continue;

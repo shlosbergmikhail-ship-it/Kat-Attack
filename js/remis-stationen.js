@@ -19,6 +19,7 @@
       for (const p of (teile[0] + teile[1])) { let q; do q = Math.floor(Math.random() * 64); while (b[q] || (p.toLowerCase() === 'p' && [0, 7].includes(q >> 3))); b[q] = p; }
       // Läufer bei KB gegen kb: gleiche Feldfarbe, sonst ist es kein sicheres Remis-Beispiel
       if (teile[0] === 'KB' && teile[1] === 'kb') { const wb = b.indexOf('B'), bb = b.indexOf('b'); if ((((wb & 7) + (wb >> 3)) & 1) !== (((bb & 7) + (bb >> 3)) & 1)) continue; }
+      if (!plausibel(b)) continue;
       const s = parseFEN(toFEN({ b, turn, castle: '', ep: -1, half: 0, full: 1 }));
       if (positionProblems(s).length || inCheck(s) || !legalMoves(s).length) continue;
       return toFEN(s);
@@ -131,6 +132,7 @@
         brett[frei()] = 'k'; brett[frei()] = 'K';
         for (const p of shuffle(['Q', 'R', 'B', 'N', 'R', 'B', 'N', 'P']).slice(0, 2 + Math.floor(Math.random() * 2))) { const q = frei(); if (p === 'P' && [0, 6, 7].includes(q >> 3)) continue; brett[q] = p; }
         for (let i = 0; i < 2; i++) { const q = frei(); if ([0, 7].includes(q >> 3)) continue; brett[q] = pick(['p', 'n', 'b']); }
+        if (!plausibel(brett)) continue;
         const s = parseFEN(toFEN({ b: brett, turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
         if (positionProblems(s).length || inCheck(s) || inCheck({ ...s, turn: 'b' })) continue;
         const schachs = legalMoves(s).filter(m => inCheck(makeMove(s, m)) && (!m.promo || m.promo === 'q'));

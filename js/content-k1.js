@@ -30,8 +30,8 @@ window.KAPITEL1 = {
     { id: 'k1-turm2', bonus: true, titel: 'Turm-Rennen', gruppe: 'Turm üben', typ: 'race', figur: 'r', zeit: 90, sterne: [2, 4, 6],
       intro: 'Sammle in 90 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, wachen: ['r'], min: 3, max: 5 } },
-    { id: 'k1-turm3', titel: 'Turm-Rasenmäher', gruppe: 'Turm üben', typ: 'mower', figur: 'r', maeuse: [3, 4, 4, 5, 5], help: 2,
-      intro: 'Mit jedem Zug musst du eine Maus fangen. Überleg dir die Reihenfolge!' },
+    { id: 'k1-turm3', titel: 'Der fleißige Turm', gruppe: 'Turm üben', typ: 'mower', figur: 'r', maeuse: [3, 4, 4, 5, 5], help: 2,
+      intro: 'Kein Zug umsonst: Mit jedem Zug musst du eine Maus fangen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Maus da!' },
 
     { id: 'k1-laeufer1', titel: 'Der Läufer', gruppe: 'Läufer', typ: 'collect', figur: 'b', demo: true,
       intro: 'Der Läufer zieht schräg, so weit er will. Er bleibt immer auf seiner Farbe.',
@@ -45,21 +45,21 @@ window.KAPITEL1 = {
     { id: 'k1-laeufer2', bonus: true, titel: 'Läufer-Rennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 90, sterne: [2, 4, 6],
       intro: 'Sammle in 90 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, wachen: ['b', 'r'], sameColor: true, min: 3, max: 5 } },
-    { id: 'k1-laeufer3', titel: 'Läufer-Rasenmäher', gruppe: 'Läufer', typ: 'mower', figur: 'b', maeuse: [3, 4, 4, 5, 5], help: 2,
-      intro: 'Mit jedem Zug musst du eine Maus fangen. Überleg dir die Reihenfolge!' },
+    { id: 'k1-laeufer3', titel: 'Der fleißige Läufer', gruppe: 'Läufer', typ: 'mower', figur: 'b', maeuse: [3, 4, 4, 5, 5], help: 2,
+      intro: 'Kein Zug umsonst: Mit jedem Zug musst du eine Maus fangen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Maus da!' },
 
     { id: 'k1-dame1', titel: 'Die Dame', gruppe: 'Dame', typ: 'collect', figur: 'q', demo: true,
-      intro: 'Die Dame zieht gerade und schräg, so weit sie will. Sie ist die stärkste Figur.',
+      intro: 'Die Dame kennst du eigentlich schon: Sie zieht wie der Turm und wie der Läufer zusammen, also gerade und schräg, so weit sie will. Deshalb ist sie die stärkste Figur.',
       runden: [
         { help: 1, start: 'd1', fish: ['h5'] },
         { help: 1, start: 'd1', fish: ['d6', 'a3', 'c1'] },
         { help: 2, gen: { fish: 4, walls: 3, min: 3, max: 5 } },
         { help: 2, gen: { fish: 4, walls: 5, wachen: ['r', 'b'], min: 4, max: 6 } }
       ] },
-    { id: 'k1-dame2', bonus: true, titel: 'Dunkles Labyrinth', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 4, walls: 12, min: 2, max: 3, zeigen: 5000,
-      intro: 'Merk dir die Kisten! Dann wird es dunkel und du musst den Weg zum Ziel finden.' },
-    { id: 'k1-dame3', titel: 'Damen-Rasenmäher', gruppe: 'Dame', typ: 'mower', figur: 'q', maeuse: [4, 5, 5, 6, 6], help: 3,
-      intro: 'Mit jedem Zug musst du eine Maus fangen. Überleg dir die Reihenfolge!' },
+    { id: 'k1-dame2', bonus: true, titel: 'Dunkles Labyrinth', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 4, walls: 12, min: 2, max: 3, stufen: [[6, 2, 2], [9, 2, 2], [12, 2, 3], [12, 3, 3]], bereit: true,
+      intro: 'Merk dir die Kisten und den Weg zum Ziel. Wenn du bereit bist, tippe auf „Bereit“: Dann wird es dunkel, und du musst den Weg aus dem Kopf finden. Es fängt leicht an!' },
+    { id: 'k1-dame3', titel: 'Die fleißige Dame', gruppe: 'Dame', typ: 'mower', figur: 'q', maeuse: [4, 5, 5, 6, 6], help: 3,
+      intro: 'Kein Zug umsonst: Mit jedem Zug musst du eine Maus fangen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Maus da!' },
 
     { id: 'k1-koenig1', titel: 'Der König', gruppe: 'König', typ: 'collect', figur: 'k', demo: true,
       intro: 'Der König zieht nur ein Feld weit, aber in jede Richtung.',
@@ -81,8 +81,8 @@ window.KAPITEL1 = {
     { id: 'k1-koenig2', bonus: true, titel: 'Königs-Rennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 90, sterne: [2, 3, 5],
       intro: 'Immer nur ein Feld! Sammle in 90 Sekunden so viele Fische wie möglich.',
       gen: { fish: 2, walls: 3, wachen: ['r'], min: 3, max: 5 } },
-    { id: 'k1-koenig3', bonus: true, titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, walls: 10, min: 3, max: 5, zeigen: 5000,
-      intro: 'Merk dir die Kisten! Dann wird es dunkel und du musst den Weg zum Ziel finden.' },
+    { id: 'k1-koenig3', bonus: true, titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, walls: 10, min: 3, max: 5, bereit: true,
+      intro: 'Merk dir die Kisten und den Weg zum Ziel. Wenn du bereit bist, tippe auf „Bereit“: Dann wird es dunkel, und du musst den Weg aus dem Kopf finden.' },
 
     { id: 'k1-springer1', titel: 'Der Springer', gruppe: 'Springer', typ: 'collect', figur: 'n', demo: true,
       intro: 'Der Springer springt wie ein L: zwei Felder gerade, dann eins zur Seite. Er springt über alles drüber.',
@@ -96,7 +96,7 @@ window.KAPITEL1 = {
     { id: 'k1-springer2', titel: 'Springer-Ziele', gruppe: 'Springer', typ: 'target', figur: 'n', ziele: 5, help: 2,
       intro: 'Spring auf das Zielfeld. Schaffst du es mit wenigen Sprüngen?' },
     { id: 'k1-springer3', bonus: true, titel: 'Pferdeäpfel', gruppe: 'Springer', typ: 'apples', stufe: 1,
-      intro: 'Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel. Wer nicht mehr springen kann, verliert.' },
+      intro: 'Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel. Auf Pferdeäpfel darf keiner springen, und hier wird auch noch nicht geschlagen: Auf das Feld des anderen Springers darf keiner. Wer nicht mehr springen kann, verliert. (In Kapitel 2 kommt die Fortsetzung, mit zwei Springern und mit Schlagen!)' },
 
     { id: 'k1-bauer1', titel: 'Der Bauer', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: true,
       intro: 'Der Bauer geht nur vorwärts, ein Feld. Beim allerersten Zug darf er auch zwei Felder.',
@@ -111,7 +111,7 @@ window.KAPITEL1 = {
     { id: 'k1-bauer2', titel: 'Bauer fängt schräg', gruppe: 'Bauer', typ: 'mower', figur: 'p', maeuse: [1, 2, 3, 3, 4], help: 1,
       intro: 'Mäuse fängt der Bauer nur schräg nach vorn. Mit jedem Zug musst du eine Maus fangen, eine nach der anderen!' },
     { id: 'k1-bauer3', titel: 'Bauer wird Dame', gruppe: 'Bauer', typ: 'collect', figur: 'p',
-      intro: 'Kommt der Bauer auf die letzte Reihe, darf er sich in eine andere Figur verwandeln. Meistens nimmt man die Dame, und hier wird er immer zur Dame.',
+      intro: 'Kommt der Bauer auf die letzte Reihe, verwandelt er sich: in jede Figur, die du willst, außer in einen König. Meistens nimmt man die Dame, weil sie die stärkste und mächtigste Figur ist. Hier wird er immer zur Dame.',
       runden: [
         { help: 1, start: 'g6', fish: ['g8'] },
         { help: 1, start: 'b6', fish: ['b8', 'f4'] },
