@@ -37,9 +37,17 @@ Bericht: [fable-2026-12-03.md](fable-2026-12-03.md). Jeder Fund wurde nachgestel
 | S4 Bauern-Rasenmäher | ✅ | Beim Bauern keine Fallen verlangt; keine Maus auf der letzten Reihe. 200 Aufgaben in 14 ms. |
 | S5 Mattbilder gedreht | ✅ | Die ersten beiden Grundreihen-Aufgaben wie im Lehrbuch: König auf der 8. Reihe, keine Doppelbauern, kein schwarzer Bauer auf der 2. Reihe. |
 | S6 Wörter | ✅ | „letzte Reihe“ überall; „beschützen“ statt „decken“; „Tippe auf …“ als Befehl; „Linie“ erklärt; „# heißt matt (das lernst du im nächsten Kapitel)“; 50-Züge-Regel erklärt. |
-| S7 Rückmeldungen, Länge | 🟡 | Vage Rückmeldungen in „Maus in der Falle“ und beim Einkasten verbessert. Offen (Entscheidung des Lehrers): Armee 3 als Bonus? Rochade/Notation in die Prüfung von Kapitel 4? |
+| S7 Rückmeldungen, Länge | ✅ | Vage Rückmeldungen in „Maus in der Falle“ und beim Einkasten verbessert. „Armee 3“ ist jetzt Bonus (Kapitel 2 hat 16 Pflichtstationen). Die Prüfung von Kapitel 4 bleibt bei Schach geben und abwehren; Rochade, en passant und Notation kommen in die Probe zum Bauerndiplom. |
 | S8 Kleine Schrift | ✅ | Koordinaten größer und kräftiger (mindestens 11 px), Stempel- und Abzeichen-Namen 13 px, Textknöpfe der Startseite 44 px hoch, Korb-Figuren 46 px. |
 | S9 Einkasten mit Turm: Tipp-Pfeil 4,3 % ohne Matt | ⏳ | Noch offen. |
 | S10 Notation | ✅ | „e8D“ ohne Gleichheitszeichen wird verstanden. „exd6“ ohne e.p. bleibt in „Züge aufschreiben“ falsch (Aufgabe verlangt alle Zeichen). |
-| S11 Kleinigkeiten | 🟡 | Armee/Vorsicht ziehen keine Aufgabe doppelt; ein neuer Finger übernimmt, wenn kein Ziehen läuft; `playGame` nimmt bei der Rochade den Turm mit. Offen: schwarze Wache schon in „Der Turm“ Runde 5; Testmodus vor dem Start im September absichern. |
+| S11 Kleinigkeiten | 🟡 | Armee/Vorsicht ziehen keine Aufgabe doppelt; ein neuer Finger übernimmt, wenn kein Ziehen läuft; `playGame` nimmt bei der Rochade den Turm mit. Die schwarze Wache kommt nicht mehr in „Der Turm“. Testmodus abgesichert: ohne Zusatz spielt man frei wie die Kinder; `?test` braucht einmal je Gerät den Lehrer-Code (oder `?test=CODE`), erst dann ist alles offen. |
 | S12 Code | 🟡 | Kommentar in `content-k4.js` aktualisiert. Doppelter Code bleibt vorerst. |
+
+## Dazu am 3.12.2026: „Wer ist bedroht?“ (nach Fritz & Fertig)
+
+Neue Stationsart `bedroht` (`js/bedroht.js`): 60 Sekunden, alle Figuren antippen, die gerade geschlagen werden könnten, egal welche Farbe und egal ob beschützt. Sind alle gefunden, kommt sofort ein neues Brett. Punkte = gefundene minus falsch getippte; Sterne ab 5/10/15. Nach einem richtigen Tipp zeigt ein roter Pfeil, wer angreift; am Ende sind die nicht gefundenen rot markiert.
+- Kapitel 2, Gruppe „Angreifen und Beschützen“, als Bonus: „Wer ist bedroht?“ (7–8 Figuren, 2–4 bedroht)
+- Spielautomat auf dem Fischmarkt: „Bedroht-Blitz“ für 3 Fische (9–10 Figuren, 3–6 bedroht)
+- Gegenprobe: 400 Stellungen gegen die Schlagzüge beider Seiten, 0 Fehler
+

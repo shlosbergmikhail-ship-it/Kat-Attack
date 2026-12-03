@@ -19,7 +19,7 @@ window.KAPITEL1 = {
         { help: 1, start: 'a1', fish: ['a5', 'e5', 'e1'] },
         { help: 1, start: 'd4', fish: ['d8', 'h8'], walls: ['d6'] },
         { help: 2, gen: { fish: 3, walls: 3, min: 3, max: 5 } },
-        { help: 2, gen: { fish: 3, walls: 4, wachen: ['r'], min: 4, max: 6 } }
+        { help: 2, gen: { fish: 3, walls: 4, min: 4, max: 6 } } // Wachen erst später, „angreifen“ ist hier noch nicht erklärt (Fable S11)
       ] },
 
     { id: 'k1-brett1', titel: 'Felder finden', gruppe: 'Brett', typ: 'quiz', runden: 8, coords: true,

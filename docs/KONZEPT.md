@@ -80,3 +80,9 @@ Stand: 24.11.2026 (Ziel neu gefasst; das Konzept-Dokument erwähnt noch die Scha
 - Stationen: Was kostet was?, Wer hat mehr Fische?, Um wie viel?, Guter Tausch?, Genau passend (einkaufen ohne Wechselgeld), Kleiner und Großer Markttag (eigene Armee für 10 bzw. 20 Fische kaufen und aufstellen, der Baron bekommt eine gleich teure Zufallsarmee; nach 15 bzw. 20 Zügen gewinnt, wer mehr Fische auf dem Brett hat, Matt gewinnt sofort), Prüfung mit sechs Rechenaufgaben (erste Antwort zählt).
 - Fischkonto: Jeder Stern bringt einen Fisch, nur einmal je Stern. Ausgeben kann man die Fische an den Spielautomaten (Bonus): Fischregen (3), Zufallsarmee (4), Großer Einkauf mit 30 Fischen (5). Automaten-Spiele geben keine Sterne.
 
+## Entscheidungen 3.12.2026 (nach dem Prüfbericht von Claude Fable)
+- Testmodus nur mit Lehrer-Code (`?test`, Code einmal je Gerät). Ohne Zusatz spielt man frei wie die Kinder.
+- „Armee 3“ ist Bonus. Die Prüfung von Kapitel 4 bleibt bei Schach geben und abwehren; Rochade, en passant und Notation kommen in die Probe zum Bauerndiplom.
+- Schwarze Wachen erst ab der zweiten Turm-Station.
+- Neue Station „Wer ist bedroht?“ (Fritz & Fertig): auf Zeit alle bedrohten Figuren antippen; Bonus in Kapitel 2 und Spielautomat „Bedroht-Blitz“.
+

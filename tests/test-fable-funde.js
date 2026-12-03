@@ -49,6 +49,18 @@ let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
   delete global.window;
 }
 
+// Neu (3.12.2026): Wer ist bedroht? – Gegenprobe mit den Schlagzügen beider Seiten
+{
+  const B = require('../js/bedroht.js'); let falsch = 0, n = 0;
+  for (let i = 0; i < 400; i++) {
+    const P = B.generate(rnd, i % 2 + 1); if (!P) { falsch++; continue; } n++;
+    const soll = new Set();
+    for (const farbe of ['w', 'b']) for (const m of C.pseudoMoves({ b: P.b, turn: farbe, castle: '', ep: -1, half: 0, full: 1, noEp: true })) if (P.b[m.to]) soll.add(m.to);
+    if (soll.size !== P.bedroht.length || P.bedroht.some(q => !soll.has(q))) falsch++;
+  }
+  t(falsch === 0, `Wer ist bedroht?: ${n} Stellungen, ${falsch} mit falscher Lösung`);
+}
+
 // ---------- Browser-Teil (jsdom) ----------
 (async () => {
   let JSDOM; try { ({ JSDOM } = require('jsdom')); } catch (e) { console.log('(Browser-Teil übersprungen: jsdom fehlt)'); return ende(); }

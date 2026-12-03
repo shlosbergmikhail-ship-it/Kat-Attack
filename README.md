@@ -26,11 +26,10 @@ Lokal: `index.html` im Browser öffnen, am einfachsten über einen kleinen Webse
 python3 -m http.server
 ```
 
-und dann http://localhost:8000 aufrufen. In der Testphase sind alle Stationen offen.
-Mit `?kind` hinter der Adresse (`index.html?kind`) wird freigespielt wie später bei den Kindern.
+und dann http://localhost:8000 aufrufen. Ohne Zusatz wird freigespielt wie bei den Kindern (`?kind` geht weiterhin).
 Mit `?alles-faellig` sind alle Wiederholungen sofort fällig (zum Testen von Miras Trainingsplatz).
 
-**Testmodus:** `index.html?test` zeigt auf der Startseite Abkürzungen (alles geschafft, Kapitel 1–2 geschafft, Wiederholungen fällig, alle Szenen ansehen) und in jeder Station einen Knopf ✓, der die Station als geschafft markiert.
+**Testmodus (nur für Lehrkräfte):** `index.html?test` fragt einmal je Gerät nach dem Lehrer-Code (den kennt der Lehrer; alternativ `?test=CODE`). Dann sind alle Stationen offen, die Startseite zeigt Abkürzungen (alles geschafft, Kapitel 1–2 geschafft, Wiederholungen fällig, alle Szenen ansehen), und in jeder Station markiert ein Knopf ✓ die Station als geschafft.
 Der Fortschritt liegt nur im Browser (localStorage).
 
 ## Ordner
@@ -50,6 +49,7 @@ Der Fortschritt liegt nur im Browser (localStorage).
 | `js/einkasten.js` | Einkasten (Damen- und Turmmatt) mit Kasten-Anzeige und Tipps; Patt-Aufgaben |
 | `js/falle.js` | Maus in der Falle: Figuren fangen (Generator und Station) |
 | `js/notation.js` | Deutsche Kurznotation lesen und schreiben (Sf3, Lxe5, 0-0, exd6 e.p., d8=S#), Stellungen als Text wie im DSB-Diplom |
+| `js/bedroht.js` | Wer ist bedroht? (Fritz & Fertig): auf Zeit alle bedrohten Figuren antippen |
 | `js/content-k6.js`, `js/fischmarkt.js` | Kapitel 6 „Der Fischmarkt“: Figurenwerte, Material zählen, Tausch, Einkaufen, Armee kaufen und gegen den Baron spielen, Spielautomaten (Fischkonto) |
 | `js/notation-stationen.js` | Stationen zur Notation: Figurenbuchstaben, Stellung aufbauen, Wie viele Felder?, Züge lesen und schreiben, Partie nachspielen |
 | `js/pieces.js` | Figurenbilder (Platzhalter, siehe unten) |

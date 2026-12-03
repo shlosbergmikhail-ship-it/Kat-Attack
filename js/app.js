@@ -11,11 +11,19 @@
   const DER = { k: 'der König', q: 'die Dame', r: 'der Turm', b: 'der Läufer', n: 'der Springer', p: 'der Bauer' };
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL6].filter(Boolean);
-  // Testphase: alle Stationen offen. Mit ?kind in der Adresse wird freigespielt wie später bei den Kindern.
-  const ALLE_FREI = !/[?&]kind\b/.test(location.search);
-  // Testmodus (?test): Abkürzungen zum Ausprobieren – Station mit einem Tipp als geschafft markieren,
-  // alles auf einmal freispielen, Wiederholungen fällig machen, Szenen ansehen
-  const TEST = /[?&]test\b/.test(location.search);
+  // Seit 3.12.2026 (Fable S11): Ohne Zusatz spielt man frei wie die Kinder (?kind bleibt als alte Adresse gültig).
+  // Testmodus nur für Lehrkräfte: ?test plus Lehrer-Code (einmal eingeben, das Gerät merkt es sich; oder ?test=CODE).
+  // Dann ist alles offen, und es gibt Abkürzungen: Station als geschafft markieren, alles freispielen, Wiederholungen fällig machen.
+  const LEHRER_CODE = 'turnier2027';
+  const testAngabe = location.search.match(/[?&]test(?:=([^&]*))?/);
+  let lehrer = false;
+  try { lehrer = localStorage.getItem('catattack-lehrer') === '1'; } catch (e) { /* kein Speicher */ }
+  if (testAngabe && testAngabe[1] && decodeURIComponent(testAngabe[1]).trim().toLowerCase() === LEHRER_CODE) {
+    lehrer = true; try { localStorage.setItem('catattack-lehrer', '1'); } catch (e) { /* kein Speicher */ }
+  }
+  const TEST_GEWUENSCHT = !!testAngabe;
+  const TEST = TEST_GEWUENSCHT && lehrer;
+  const ALLE_FREI = TEST;
 
   // ---------- Fortschritt (nur im Browser) ----------
   const KEY = 'catattack-rohbau-v1';
@@ -101,6 +109,7 @@
     special: st => ({ runden: st.runden.filter(r => !r.frage).slice(0, 2).concat(st.runden.filter(r => r.frage).slice(0, 1)) }),
     buchstaben: () => ({ runden: 4 }), zaehlen: () => ({ runden: 3 }), aufbau: () => ({ runden: 2, groessen: [3, 4] }),
     zuglesen: () => ({ runden: 3 }), zugschreiben: () => ({ runden: 3 }),
+    bedroht: st => ({ zeit: 30, sterne: (st.sterne || [5, 10, 15]).map(x => Math.ceil(x / 2)) }),
     preise: () => ({ runden: 4 }), material: () => ({ runden: 3 }), einkauf: st => ({ runden: st.runden.slice(0, 2) })
   };
   function kurz(st) {
@@ -268,6 +277,8 @@
       html += `<section class="badges"><h2>Abzeichen</h2><div class="badge-row">${ABZ.map((a, j) => `<button class="badge${has(a) ? ' on' : ''}" data-badge="${j}" title="${a.text}"><span>${a.icon}</span><small>${a.name}</small></button>`).join('')}</div></section>`;
     }
     html += `<div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div>`;
+    if (TEST_GEWUENSCHT && !TEST) html += `<section class="testmodus"><h2>🔒 Testmodus</h2><p class="ch-sub">Der Testmodus ist für Lehrkräfte. Bitte den Lehrer-Code eingeben (nur einmal je Gerät).</p>
+      <p><input id="lehrer-code" type="password" autocomplete="off" style="font-size:18px;padding:8px;border-radius:8px;border:1px solid var(--line)"> <button class="btn" id="lehrer-ok">Freischalten</button></p><p class="ch-sub" id="lehrer-msg"></p></section>`;
     if (TEST) html += `<section class="testmodus"><h2>🧪 Testmodus</h2><p class="ch-sub">Abkürzungen zum Ausprobieren. In jeder Station gibt es oben den Knopf ✓ „geschafft“.</p>
       <div class="tools"><button class="btn" id="t-alles">Alles geschafft (3 Sterne)</button><button class="btn" id="t-halb">Kapitel 1–2 geschafft</button><button class="btn" id="t-faellig">Wiederholungen fällig</button><button class="btn" id="t-szenen">Alle Szenen ansehen</button></div></section>`;
     html += `<div class="tools"><button class="linkbtn" id="reset">Fortschritt löschen</button>${ALLE_FREI ? '<span>Testversion: alle Stationen offen</span>' : ''}</div></div>`;
@@ -293,6 +304,14 @@
       popup(`<h3>${a.icon} ${a.name}</h3><p>${a.text}</p><p class="ch-sub">So bekommst du es: alle diese Stationen mit mindestens ${a.min || 2} Sternen.</p><ul class="tlist">${liste}</ul>`, ['OK']);
     }));
     $('#druck').addEventListener('click', showDruck);
+    if (TEST_GEWUENSCHT && !TEST) {
+      const pruefen = () => {
+        if ($('#lehrer-code').value.trim().toLowerCase() !== LEHRER_CODE) { $('#lehrer-msg').textContent = 'Der Code stimmt nicht.'; return; }
+        try { localStorage.setItem('catattack-lehrer', '1'); location.reload(); } catch (e) { location.search = '?test=' + LEHRER_CODE; }
+      };
+      $('#lehrer-ok').addEventListener('click', pruefen);
+      $('#lehrer-code').addEventListener('keydown', e => { if (e.key === 'Enter') pruefen(); });
+    }
     if (TEST) {
       const alle = bis => { KAPITEL.slice(0, bis).forEach(ch => ch.stationen.forEach(x => { progress.stars[x.id] = 3; logResult(x.id, 3, false); })); progress.seen = progress.seen || {}; KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(t => progress.seen[ch.id + '-' + t] = 1)); store.save(progress); begruesst = true; showHome(); };
       $('#t-alles').addEventListener('click', () => alle(KAPITEL.length));
@@ -429,8 +448,8 @@
   }
 
   // Stationen, deren Erklärung sonst sofort vom ersten Auftrag überschrieben würde, oder die viel Neues erklären
-  const INTRO_FENSTER = st => !['race', 'minigame'].includes(st.typ) && !st.blitz && !st.zeit && ['special', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen'].includes(st.typ)
-    || (st.typ === 'quiz' && !st.zeit) || (st.intro && st.intro.split(' ').length > 24);
+  const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !st.blitz && !st.zeit && (['special', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen'].includes(st.typ)
+    || st.typ === 'quiz' || (st.intro && st.intro.split(' ').length > 24)); // Stationen mit eigenem Fenster ausgenommen
 
   // ---------- Hilfen für Sammelspiele ----------
   // Wachen (nach Suchins „Überliste die Wachen“): schwarze Figuren, die stehen bleiben. Sie blockieren wie Kisten,

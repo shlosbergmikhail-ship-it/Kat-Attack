@@ -209,6 +209,14 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(/kostet 🐟 3/.test(doc.querySelector('.overlay').textContent), 'Automat fragt vor dem Bezahlen'); [...doc.querySelectorAll('.overlay button')].find(b => b.textContent === 'Spielen').click(); await sleep(300);
   t(CA.fischKonto() === konto - 3 && /Fischregen/.test(doc.querySelector('.title').textContent), 'Fischregen kostet 3 Fische und startet');
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  // --- Wer ist bedroht? (Fritz & Fertig): alle bedrohten Figuren antippen → neues Brett
+  { const o = CA.findStation('k2-bedroht'); CA.openStation(o.ci, o.i); await sleep(300);
+    [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!').click(); await sleep(300);
+    const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; });
+    const ziel = w.Bedroht.bedrohte(b); for (const q of ziel) { tap(q); await sleep(60); }
+    await sleep(900);
+    t(/Neues Brett/.test(doc.querySelector('.say').textContent) && /^0\//.test(doc.querySelector('.counter').textContent), 'Wer ist bedroht?: ' + ziel.length + ' Figuren gefunden, neues Brett kommt');
+    doc.querySelector('.back').click(); await sleep(200); }
   // --- Fable K2: „Zeig es mir“ abbrechen mit „Neu“ → Figur bleibt bedienbar
   await oeffne('k1-turm1'); await sleep(8500);
   doc.querySelector('[data-a=demo]').click(); await sleep(900); doc.querySelector('[data-a=restart]').click(); await sleep(400);

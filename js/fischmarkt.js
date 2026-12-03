@@ -324,7 +324,9 @@
     { id: 'automat-armee', name: 'Zufallsarmee', preis: 4, text: 'Du und der Baron bekommt je eine zufällige Armee für 15 Fische.',
       st: () => ({ typ: 'markt', titel: 'Zufallsarmee', budget: 15, zuege: 15, level: 1, zufall: 0.3, zufallsArmee: true, intro: 'Zufallsarmee!', tipp: 'Schlag nur, was nicht beschützt ist.' }) },
     { id: 'automat-gross', name: 'Großer Einkauf', preis: 5, text: 'Kauf für 30 Fische ein und spiel gegen den Baron.',
-      st: () => ({ typ: 'markt', titel: 'Großer Einkauf', budget: 30, zuege: 20, level: 1, zufall: 0.2, intro: 'Großer Einkauf: 30 Fische! Kauf deine Armee und stell sie auf.', tipp: 'Schlag nur, was nicht beschützt ist.' }) }
+      st: () => ({ typ: 'markt', titel: 'Großer Einkauf', budget: 30, zuege: 20, level: 1, zufall: 0.2, intro: 'Großer Einkauf: 30 Fische! Kauf deine Armee und stell sie auf.', tipp: 'Schlag nur, was nicht beschützt ist.' }) },
+    { id: 'automat-bedroht', name: 'Bedroht-Blitz', preis: 3, text: '60 Sekunden: Tippe alle bedrohten Figuren an, auf vollen Brettern.',
+      st: () => ({ typ: 'bedroht', titel: 'Bedroht-Blitz', zeit: 60, stufe: 2, sterne: [4, 8, 12], intro: 'Bedroht-Blitz! Volle Bretter: Tippe jede Figur an, die geschlagen werden könnte, egal welche Farbe. 60 Sekunden!' }) }
   ];
   TYPES.automat = (ctx, st) => {
     ctx.showBoard(false);
