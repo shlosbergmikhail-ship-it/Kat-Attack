@@ -46,7 +46,7 @@
       b[x] = x0;
       const pool = x0 === 'q' ? ['R', 'B', 'N', 'R', 'B'] : ['R', 'B', 'N', 'Q', 'P'];
       const anz = 2 + (rnd() < 0.4 ? 1 : 0);
-      for (let i = 0; i < anz; i++) { const p = pool[Math.floor(rnd() * pool.length)], q = frei(); if (p === 'P' && (q >> 3 === 0 || q >> 3 === 7)) { i--; continue; } b[q] = p; }
+      for (let i = 0; i < anz; i++) { const p = pool[Math.floor(rnd() * pool.length)], q = frei(); if (p === 'P' && (q >> 3 === 0 || q >> 3 >= 6)) { i--; continue; } /* kein Bauer auf der 7. Reihe: die Station kennt keine Umwandlung */ b[q] = p; }
       if (attacked(b, x, 'w')) continue; // vorher nicht angegriffen
       // keine weiße Figur hängt schon vorher (sonst schlägt Schwarz einfach)
       if (fluchten(b, x).some(f => b[f.to] && f.sicher)) continue;
@@ -120,7 +120,7 @@
       if (!attacked(cur, x, 'w')) { miss(`Damit greifst du ${name.replace('der ', 'den ')} gar nicht an.`); return; }
       const raus = fluchten(cur, x).find(f => f.sicher);
       if (raus) miss(`Angegriffen, aber ${name} kann noch fliehen. Schau, wohin!`, [x, raus.to]);
-      else miss('Das klappt so nicht.');
+      else miss('Fast! Aber so ist die Figur noch nicht gefangen. Versuch einen anderen Angriff.');
     });
     ctx.buttons({
       tip: () => {

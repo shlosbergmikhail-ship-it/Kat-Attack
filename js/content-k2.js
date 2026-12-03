@@ -17,9 +17,9 @@ window.KAPITEL2 = {
         { help: 2, figur: 'k', gen: { mice: 3, walls: 0, min: 4, max: 6 } }
       ] },
     { id: 'k2-angegriffen', titel: 'Wer wird angegriffen?', gruppe: 'Angreifen und Beschützen', typ: 'attacked', runden: 8, frage: 'Welche deiner Figuren wird angegriffen?',
-      intro: 'Eine Figur wird angegriffen, wenn eine gegnerische Figur sie schlagen könnte. Tipp auf die weiße Figur, die angegriffen wird.' },
+      intro: 'Eine Figur wird angegriffen, wenn eine gegnerische Figur sie schlagen könnte. Tippe auf die weiße Figur, die angegriffen wird.' },
     { id: 'k2-beschuetzt', titel: 'Wer wird beschützt?', gruppe: 'Angreifen und Beschützen', typ: 'defended', runden: 8, frage: 'Welche deiner Figuren ist beschützt?',
-      intro: 'Eine Figur ist beschützt, wenn eine eigene Figur zurückschlagen könnte. Tipp auf die weiße Figur, die beschützt ist.' },
+      intro: 'Eine Figur ist beschützt, wenn eine eigene Figur zurückschlagen könnte. Tippe auf die weiße Figur, die beschützt ist.' },
     { id: 'k2-angreifen', titel: 'Angreifen ohne Gefahr', gruppe: 'Angreifen und Beschützen', typ: 'aim', modus: 'figur', help: 2,
       runden: [['r', ['b']], ['b', ['r']], ['n', ['q']], ['r', ['n']], ['q', ['n']], ['b', ['n']]],
       intro: 'Die schwarze Figur schläft. Greif sie an, aber stell dich so hin, dass sie dich nicht schlagen kann. Auch unterwegs nie auf ein Feld, das sie angreift!' },

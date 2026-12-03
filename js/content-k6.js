@@ -14,7 +14,7 @@ window.KAPITEL6 = {
     { id: 'k6-tausch', titel: 'Guter Tausch?', gruppe: 'Rechnen', typ: 'material', art: 'tausch', runden: 8,
       intro: 'Du gibst Figuren her und bekommst andere dafür. Lohnt sich das? Zähl die Fische auf beiden Seiten.' },
     { id: 'k6-einkauf', titel: 'Genau passend', gruppe: 'Einkaufen', typ: 'einkauf',
-      intro: 'Marktfrau Makrele hat kein Wechselgeld. Kauf genau passend ein! Tipp auf eine Figur im Laden, dann kommt sie in deinen Korb.',
+      intro: 'Marktfrau Makrele hat kein Wechselgeld. Kauf genau passend ein! Tippe auf eine Figur im Laden, dann kommt sie in deinen Korb.',
       runden: [
         { summe: 8, text: 'Kauf für genau 8 Fische ein.' },
         { summe: 9, ohne: ['q'], text: 'Kauf für genau 9 Fische ein, aber ohne Dame.', lob: 'So viel wie eine Dame, nur in kleinen Stücken!' },
@@ -24,7 +24,7 @@ window.KAPITEL6 = {
         { summe: 13, ohne: ['p'], text: 'Kauf für genau 13 Fische ein, aber ohne Bauern.' }
       ] },
     { id: 'k6-markt1', titel: 'Kleiner Markttag', gruppe: 'Gegen den Baron', typ: 'markt', budget: 10, zuege: 15, level: 1, zufall: 0.35,
-      intro: 'Du hast 10 Fische. Kauf dir eine Armee: Tipp unten auf eine Figur und dann auf ein Feld in deinen ersten beiden Reihen. Der Baron kauft für genauso viel ein. Wer nach 15 Zügen mehr Fische auf dem Brett hat, gewinnt.',
+      intro: 'Du hast 10 Fische. Kauf dir eine Armee: Tippe unten auf eine Figur und dann auf ein Feld in deinen ersten beiden Reihen. Der Baron kauft für genauso viel ein. Wer nach 15 Zügen mehr Fische auf dem Brett hat, gewinnt.',
       tipp: 'Schlag nur Figuren, die nicht beschützt sind, und lass deine eigenen nicht ungeschützt stehen.' },
     { id: 'k6-markt2', titel: 'Großer Markttag', gruppe: 'Gegen den Baron', typ: 'markt', budget: 20, zuege: 20, level: 1, zufall: 0.15,
       intro: 'Jetzt hast du 20 Fische. Kauf klug ein und stell deine Armee gut auf! Wer nach 20 Zügen mehr Fische auf dem Brett hat, gewinnt. Matt gewinnt sofort.',

@@ -68,13 +68,21 @@
     erstickt: [['N', 3], ['N', 4], ['NR', 3]],
     leicht: [['N', 3], ['B', 3], ['NB', 2]]
   };
-  function generate(motiv, rnd = Math.random, tries = 400) {
+  // klassisch: wie im Lehrbuch (Fable S5): schwarzer König auf der 8. Reihe, kein schwarzer Bauer auf der 2. Reihe, keine Doppelbauern
+  function klassischOk(s) {
+    const k = s.b.indexOf('k'); if ((k >> 3) !== 7) return false;
+    const linien = new Set();
+    for (let q = 0; q < 64; q++) if (s.b[q] === 'p') { if ((q >> 3) === 1 || linien.has(q & 7)) return false; linien.add(q & 7); }
+    return true;
+  }
+  function generate(motiv, rnd = Math.random, tries = 400, opts = {}) {
     const plan = PLAN[motiv]; if (!plan) return null;
     for (let t = 0; t < tries; t++) {
       const [pc, bl] = plan[Math.floor(rnd() * plan.length)];
       const P = matePuzzleGenerate(pc, bl, 1, rnd, true);
       if (!P) continue;
       const s = parseFEN(P.fen);
+      if (opts.klassisch && !klassischOk(s)) continue;
       if (P.mates.every(u => classify(s, u) === motiv)) return { fen: P.fen, loesung: P.mates[0], matts: P.mates, motiv };
     }
     return null;

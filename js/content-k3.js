@@ -6,15 +6,15 @@
 // Stärke per Simulation eingestellt (tools/sim3.js), mit Kindern noch zu prüfen.
 window.KAPITEL3 = {
   id: 'k3', titel: 'Kapitel 3', name: 'Die Katzenarena', untertitel: 'Mini-Partien ohne König',
-  regeln: 'Es gibt keinen König. Du gewinnst, wenn du alle schwarzen Figuren schlägst oder ein Bauer von dir die letzte Reihe erreicht. Wer nicht mehr ziehen kann, verliert.',
+  regeln: 'Es gibt keinen König. Du gewinnst, wenn du alle schwarzen Figuren schlägst oder ein Bauer von dir die letzte Reihe erreicht. Wer nicht mehr ziehen kann, verliert. Und wie im echten Turnier: Wer eine Figur berührt, muss sie auch ziehen (berührt, geführt).',
   stationen: [
     { id: 'k3-bauern3', titel: 'Kleine Bauernschlacht', gruppe: 'Erste Kämpfe', typ: 'minigame', zufall: 0.35, maxZuege: 80,
       fen: '8/3ppp2/8/8/8/8/3PPP2/8 w - - 0 1',
-      intro: 'Drei Bauern gegen drei Bauern. Ihr zieht abwechselnd. Wer zuerst unten ankommt oder alle fängt, gewinnt!',
+      intro: 'Drei Bauern gegen drei Bauern. Ihr zieht abwechselnd. Wer zuerst die letzte Reihe erreicht oder alle fängt, gewinnt!',
       tipp: 'Ein Bauer beschützt den Bauern, der schräg vor ihm steht. Lauf nicht allein los.' },
     { id: 'k3-dame2', titel: 'Die schnelle Dame', gruppe: 'Erste Kämpfe', typ: 'minigame', zufall: 0.4, maxZuege: 80,
       fen: '8/2p2p2/8/8/8/8/8/3Q4 w - - 0 1',
-      intro: 'Deine Dame gegen 2 Bauern. Schlag sie, bevor einer unten ankommt!',
+      intro: 'Deine Dame gegen 2 Bauern. Schlag sie, bevor einer die letzte Reihe erreicht!',
       tipp: 'Stell die Dame nie schräg vor einen Bauern, sonst schlägt er sie.' },
     { id: 'k3-dame5', titel: 'Die Bauernjagd', gruppe: 'Erste Kämpfe', typ: 'minigame', zufall: 0.65, maxZuege: 120,
       fen: '8/p1p1p1p1/8/7p/8/8/8/3Q4 w - - 0 1',

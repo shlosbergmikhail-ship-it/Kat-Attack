@@ -12,6 +12,8 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     beforeParse(w) { w.scrollTo = () => {}; w.addEventListener('error', e => errors.push(e.error && e.error.stack || e.message)); w.addEventListener('unhandledrejection', e => errors.push(String(e.reason && e.reason.stack || e.reason))); } });
   const w = dom.window; await new Promise(r => w.addEventListener('load', r)); await sleep(200);
   const CA = w.CatAttack, doc = w.document;
+  // Einführungsfenster („Los!“) bestätigt der Test sofort, wie ein Kind, das gelesen hat
+  new w.MutationObserver(() => { const e = doc.querySelector('.overlay .einfuehrung'); if (e) { const b = [...e.closest('.overlay').querySelectorAll('button')].find(x => x.textContent === 'Los!'); if (b) b.click(); } }).observe(doc.body, { childList: true, subtree: true });
   const P = CA.progress(); P.seen = {}; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => P.seen[ch.id + '-' + x] = 1));
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
   const idx = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
@@ -203,9 +205,28 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   await oeffne('k6-automaten');
   const konto = CA.fischKonto();
   t(konto > 0 && new RegExp('Fischkonto: <b>' + konto).test(doc.querySelector('.fm-summe').innerHTML), 'Spielautomaten zeigen das Fischkonto (' + konto + ')');
-  doc.querySelector('.fm-automat[data-j="0"]').click(); await sleep(300);
+  doc.querySelector('.fm-automat[data-j="0"]').click(); await sleep(100);
+  t(/kostet 🐟 3/.test(doc.querySelector('.overlay').textContent), 'Automat fragt vor dem Bezahlen'); [...doc.querySelectorAll('.overlay button')].find(b => b.textContent === 'Spielen').click(); await sleep(300);
   t(CA.fischKonto() === konto - 3 && /Fischregen/.test(doc.querySelector('.title').textContent), 'Fischregen kostet 3 Fische und startet');
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  // --- Fable K2: „Zeig es mir“ abbrechen mit „Neu“ → Figur bleibt bedienbar
+  await oeffne('k1-turm1'); await sleep(8500);
+  doc.querySelector('[data-a=demo]').click(); await sleep(900); doc.querySelector('[data-a=restart]').click(); await sleep(400);
+  { const von = idx(doc.querySelector('#board [data-p="R"]').dataset.sq), fz = [...doc.querySelectorAll('[data-kind="fish"]')].map(d => idx(d.dataset.sq));
+    const ziel = fz.find(f => (f & 7) === (von & 7) || (f >> 3) === (von >> 3)) ?? fz[0];
+    const weg = CA.plan('r', von, fz, [], new Set()); const z1 = weg && weg.path ? weg.path[1] : ziel;
+    move(von, z1); await sleep(700);
+    t(idx(doc.querySelector('#board [data-p="R"]').dataset.sq) === z1, 'Fable K2: nach „Zeig es mir“ + „Neu“ lässt sich der Turm ziehen'); }
+  // --- Fable W1: zwei Fehlversuche in derselben Aufgabe kosten nur diese Aufgabe
+  await oeffne('k1-brett1'); await sleep(1500);
+  for (let r = 0; r < 8; r++) {
+    const m = doc.querySelector('.say').textContent.match(/Tippe auf ([a-h][1-8])/); if (!m) { console.log('   Sprechblase:', doc.querySelector('.say').textContent, '| Fenster:', [...doc.querySelectorAll('.overlay')].map(o => o.textContent).join(' / ')); break; }
+    const ziel = idx(m[1]);
+    if (r === 0) { tap(ziel === 0 ? 1 : 0); await sleep(50); tap(ziel === 63 ? 62 : 63); await sleep(50); }
+    tap(ziel); await sleep(80);
+  }
+  await sleep(600);
+  { const ov = doc.querySelector('.overlay'); t(ov && /7 von 8 beim ersten Versuch richtig/.test(ov.textContent) && CA.starsOf('k1-brett1') === 2, 'Fable W1: 2 Fehlversuche in einer Aufgabe → 7 von 8, 2 Sterne (' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 80)) + ')'); }
   t(w.STORY.k1.start.some(p => p.sprecher === 'brezel') && w.STORY.k4.start.some(p => /Fauchkrach/.test(p.text)), 'Geschichte: Bäckerin Brezel und der Fauchkrach sind da');
   t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.join(' | ').slice(0, 400) : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);

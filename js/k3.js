@@ -9,7 +9,7 @@
   };
   function endText(s, r) {
     if (r.result === 'draw') return 'Unentschieden: Die Partie hat zu lange gedauert.';
-    if (s.lastPromo) return r.result === 'w' ? 'Dein Bauer ist ganz hinten angekommen. Gewonnen!' : 'Ein schwarzer Bauer ist unten angekommen. Schwarz gewinnt.';
+    if (s.lastPromo) return r.result === 'w' ? 'Dein Bauer hat die letzte Reihe erreicht. Gewonnen!' : 'Ein schwarzer Bauer hat seine letzte Reihe erreicht. Schwarz gewinnt.';
     if (r.reason === 'stuck') return REASON.stuck[r.result];
     const left = c => s.b.some(p => p && (c === 'w' ? p === p.toUpperCase() : p === p.toLowerCase()));
     if (r.result === 'w' && !left('b')) return 'Alle schwarzen Figuren geschlagen. Gewonnen!';

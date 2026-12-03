@@ -72,6 +72,14 @@
       const s = parseFEN(toFEN({ b, turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
       if (positionProblems(s).length || inCheck(s)) continue;
       if (legalMoves(s).some(m => s.b[m.to])) continue;
+      // Auch aus Sicht von Schwarz: keine lohnende Drohung und kein Matt in 1 schon in der Startstellung (Fable W11)
+      const sb = { ...s, turn: 'b' };
+      const droht = legalMoves(sb).some(m => {
+        if (!sb.b[m.to]) { const n = makeMove(sb, m); return inCheck(n) && !legalMoves(n).length; }
+        const n = makeMove(sb, m), opfer = WERT[sb.b[m.to].toLowerCase()] || 0, taeter = WERT[sb.b[m.from].toLowerCase()] || 0;
+        return opfer > taeter || !attacked(n.b, m.to, 'w') || (inCheck(n) && !legalMoves(n).length);
+      });
+      if (droht) continue;
       return { teile: sch, liste };
     }
     return { teile: aufstellen(liste, false), liste };
@@ -187,11 +195,12 @@
     let k = 0, errors = 0, korb = [];
     ctx.showBoard(false);
     function draw(meldung) {
+      if (k >= st.runden.length) return;
       const R = st.runden[k], sum = korb.reduce((a, x) => a + WERT[x], 0);
       ctx.counter(`${k + 1}/${st.runden.length}`);
       const e = ctx.tray(`<div class="fm-auftrag">${R.text}</div>
         <div class="fm-laden">${LADEN.map(x => `<button data-p="${x}" style="background-image:url('${IMG(x.toUpperCase())}')" aria-label="${NAME[x]} für ${WERT[x]} Fische"><b>🐟${WERT[x]}</b></button>`).join('')}</div>
-        <div class="fm-korb">${korb.length ? korb.map((x, j) => `<button data-j="${j}" title="zurücklegen" style="background-image:url('${IMG(x.toUpperCase())}')"></button>`).join('') : '<small>Dein Korb ist leer. Tipp oben auf eine Figur.</small>'}</div>
+        <div class="fm-korb">${korb.length ? korb.map((x, j) => `<button data-j="${j}" title="zurücklegen" style="background-image:url('${IMG(x.toUpperCase())}')"></button>`).join('') : '<small>Dein Korb ist leer. Tippe oben auf eine Figur.</small>'}</div>
         <div class="fm-summe">Im Korb: 🐟 <b>${sum}</b></div><div class="row">${knopf('Bezahlen', 'zahlen', korb.length ? '' : 'disabled')}</div>`);
       e.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { korb.push(x.dataset.p); draw(); }));
       e.querySelectorAll('[data-j]').forEach(x => x.addEventListener('click', () => { korb.splice(+x.dataset.j, 1); draw(); }));
@@ -203,7 +212,7 @@
       const fehler = sum !== R.summe ? (sum > R.summe ? `Das sind ${fische(sum)}, ${sum - R.summe} zu viel.` : `Das sind erst ${fische(sum)}, es fehlen noch ${sum < R.summe ? R.summe - sum : 0}.`)
         : R.anzahl && korb.length !== R.anzahl ? `Die Summe stimmt, aber es sollen genau ${R.anzahl} Figuren sein.`
         : R.ohne && korb.some(x => R.ohne.includes(x)) ? `Die Summe stimmt, aber ${R.ohne.map(x => DER[x].split(' ')[1]).join(' und ')} ${R.ohne.length > 1 ? 'sind' : 'ist'} nicht erlaubt.` : '';
-      if (fehler) { errors++; ctx.shake(); draw([fehler + ' Tipp auf eine Figur im Korb, um sie zurückzulegen.', 'bad']); return; }
+      if (fehler) { errors++; ctx.shake(); draw([fehler + ' Tippe auf eine Figur im Korb, um sie zurückzulegen.', 'bad']); return; }
       ctx.tray(null); ctx.say(`Passt genau: ${korb.map(x => WERT[x]).join(' + ')} = ${sum}. ${R.lob || 'Gut eingekauft!'}`, 'good');
       k++; korb = [];
       ctx.later(() => { if (k < st.runden.length) { ctx.say(st.runden[k].text); draw(); } else { ctx.showBoard(true); ctx.finish(errors === 0 ? 3 : errors <= 2 ? 2 : 1, errors ? `${errors} Mal falsch bezahlt.` : 'Jedes Mal genau richtig bezahlt!'); } }, 2400);
@@ -238,9 +247,8 @@
     function laden() {
       const rest = budget - ausgegeben();
       const e = ctx.tray(`<div class="fm-summe">🐟 Noch <b>${rest}</b> von ${budget} Fischen</div>
-        <div class="fm-laden">${LADEN.map(x => { const geht = WERT[x] <= rest && anzahl(x) < MAX[x]; return `<button data-p="${x}" class="${gewaehlt === x ? 'on' : ''} ${geht ? '' : 'used'}" ${geht ? '' : 'disabled'} style="background-image:url('${IMG(x.toUpperCase())}')" aria-label="${NAME[x]} für ${WERT[x]} Fische"><b>🐟${WERT[x]}</b></button>`; }).join('')}</div>
-        <div class="row">${knopf('Fertig, los!', 'los', ausgegeben() ? '' : 'disabled')}</div>`);
-      e.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { gewaehlt = x.dataset.p; laden(); draw(); ctx.say(gewaehlt === 'p' ? 'Bauern kommen in die zweite Reihe. Tipp auf ein freies Feld.' : 'Tipp auf ein freies Feld in deinen ersten beiden Reihen.'); }));
+        <div class="fm-laden">${LADEN.map(x => { const geht = WERT[x] <= rest && anzahl(x) < MAX[x]; return `<button data-p="${x}" class="${gewaehlt === x ? 'on' : ''} ${geht ? '' : 'used'}" ${geht ? '' : 'disabled'} style="background-image:url('${IMG(x.toUpperCase())}')" aria-label="${NAME[x]} für ${WERT[x]} Fische"><b>🐟${WERT[x]}</b></button>`; }).join('')}${knopf('Fertig, los!', 'los', ausgegeben() ? '' : 'disabled')}</div>`);
+      e.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { gewaehlt = x.dataset.p; laden(); draw(); ctx.say(gewaehlt === 'p' ? 'Bauern kommen in die zweite Reihe. Tippe auf ein freies Feld.' : 'Tippe auf ein freies Feld in deinen ersten beiden Reihen.'); }));
       e.querySelector('[data-a=los]').addEventListener('click', async () => {
         const rest2 = budget - ausgegeben();
         if (rest2 > 0) { const k = await ctx.overlay(`<h3>Noch ${fische(rest2)} übrig</h3><p>Der Baron bekommt genau so viele Fische, wie du ausgegeben hast. Trotzdem los?</p>`, ['Weiter einkaufen', 'Los!']); if (k !== 1) return; }
@@ -250,7 +258,7 @@
     function tapKauf(q) {
       if (phase !== 'kauf') return;
       if (teile[q] && teile[q] !== 'K') { delete teile[q]; draw(); laden(); ctx.say('Zurück in den Laden gelegt.'); return; }
-      if (!gewaehlt) { ctx.say('Tipp zuerst unten auf eine Figur, die du kaufen willst.'); return; }
+      if (!gewaehlt) { ctx.say('Tippe zuerst unten auf eine Figur, die du kaufen willst.'); return; }
       if (q >= 16 || teile[q]) { ctx.shake(); ctx.say('Deine Armee steht in deinen ersten beiden Reihen, auf freien Feldern.', 'bad'); return; }
       if (gewaehlt === 'p' && q < 8) { ctx.shake(); ctx.say('Bauern stehen in der zweiten Reihe.', 'bad'); return; }
       if (WERT[gewaehlt] > budget - ausgegeben() || anzahl(gewaehlt) >= MAX[gewaehlt]) { ctx.say('Dafür reichen deine Fische nicht mehr.', 'bad'); gewaehlt = null; laden(); draw(); return; }
@@ -279,7 +287,7 @@
       zaehler(g.s);
     }
     async function ende(r) {
-      spiele++;
+      spiele++; phase = 'ende';
       const s = g.s, w = summe(s.b, true), sw = summe(s.b, false);
       let sieg, text;
       if (r.reason === 'mate') { sieg = r.result === 'w'; text = sieg ? 'Matt! Du hast den Baron matt gesetzt.' : 'Oh nein, der Baron hat dich matt gesetzt.'; }
@@ -300,11 +308,11 @@
     }
     ctx.buttons({
       tip: () => {
-        if (phase === 'kauf') { ctx.say('Tipp: Türme und Dame sind stark, Bauern schützen sich gegenseitig. Stell deine Figuren so, dass sie sich decken.'); return; }
+        if (phase === 'kauf') { ctx.say('Tipp: Türme und Dame sind stark, Bauern schützen sich gegenseitig. Stell deine Figuren so, dass sie sich gegenseitig beschützen.'); return; }
         if (!g || g.busy || g.s.turn !== 'w') return;
         tips++; const m = bestMove(g.s, 2); if (m) { b.arrow(m.from, m.to, 'good', 2200); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
       },
-      restart: () => { ctx.say('Neu einkaufen.'); kaufStart(); }
+      restart: st.automat ? null : () => { if (phase === 'ende') return; ctx.say('Neu einkaufen.'); kaufStart(); }
     });
     kaufStart();
   };
@@ -326,9 +334,12 @@
         <div class="fm-automaten">${AUTOMATEN.map((a, j) => `<button class="fm-automat" data-j="${j}" ${konto >= a.preis ? '' : 'disabled'}><b>${a.name}</b><small>${a.text}</small><span>🐟 ${a.preis}</span></button>`).join('')}</div>`);
       e.querySelectorAll('[data-j]').forEach(x => x.addEventListener('click', () => {
         const a = AUTOMATEN[+x.dataset.j];
-        if (!CA.fischAusgeben(a.preis)) { zeige(); ctx.say('Dafür reichen deine Fische nicht.', 'bad'); return; }
-        const ort = CA.findStation(st.id);
-        CA.openStation(ort.ci, ort.i, { st: { ...a.st(), id: a.id, automat: true } });
+        ctx.overlay(`<h3>${a.name}</h3><p>${a.text}</p><p>Das kostet 🐟 ${a.preis}. Auf deinem Konto sind ${CA.fischKonto()}.</p>`, ['Spielen', 'Doch nicht']).then(w => {
+          if (w !== 0 || !ctx.alive()) return;
+          if (!CA.fischAusgeben(a.preis)) { zeige(); ctx.say('Dafür reichen deine Fische nicht.', 'bad'); return; }
+          const ort = CA.findStation(st.id);
+          CA.openStation(ort.ci, ort.i, { st: { ...a.st(), id: a.id, automat: true } });
+        });
       }));
       ctx.say(meldung || st.intro);
     }

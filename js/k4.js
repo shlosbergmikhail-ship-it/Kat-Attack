@@ -65,6 +65,7 @@
     const pos = position(ctx), b = ctx.board;
     let k = 0, hearts = CA.VERSUCHE, lost = 0, failed = false, tips = 0, busy = true, P, sel = -1, showDots = false, timeUp = false, rescued = false, leben = 9;
     const blitz = cfg.blitz, exam = !!cfg.boss, results = [];
+    const pfeilIn = new Set(); // Aufgaben, in denen der Lösungspfeil kam
     // Prüfung: Der erste Versuch zählt, keine Herzen, keine Wiederholung derselben Stellung (seit 1.12.2026)
     if (exam) ctx.score(results, cfg.count); else if (blitz) ctx.leben(leben);
     function load(text) {
@@ -132,7 +133,7 @@
       if (k < cfg.count) { ctx.later(() => load(), 1100); return; }
       ctx.later(() => {
         if (cfg.boss) { if (failed) ctx.finish(0, 'Du hast alle Herzen gebraucht. Übe noch ein bisschen und versuch es dann noch mal!'); else ctx.finish(hearts === 5 ? 3 : hearts >= 3 ? 2 : 1, cfg.bossText || 'Geschafft!'); return; }
-        const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tips > 3 ? 1 : 0));
+        const stars = CA.pfeilDeckel(failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tips > 3 ? 1 : 0)), pfeilIn);
         ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!');
       }, 900);
     }
@@ -148,7 +149,7 @@
           const kq = n.b.indexOf('K'), att = pseudoMoves({ ...n, turn: 'b', ep: -1 }).find(m => m.to === kq);
           if (cfg.illegalHeart) { fail(text, true, att ? [att.from, kq] : null); return; }
           if (att) b.arrow(att.from, kq, 'bad', 1800);
-        } else { showDots = true; ctx.shake(); }
+        } else { if (!exam) showDots = true; ctx.shake(); } // in Prüfungen nie die Lösungspunkte einschalten (Fable W5)
         ctx.say(text, 'bad'); dots(from); return;
       }
       if (ms.length > 1 && ms[0].promo) {
@@ -190,7 +191,7 @@
         tips++;
         if (!showDots) { showDots = true; const t = cfg.tip1(P, pos.s); if (t.lens) b.set({ lens: kingLens(pos.s, t.lens) }); pos.draw(t.marks || {}); if (t.arrow) b.arrow(t.arrow[0], t.arrow[1], 'bad', 2500); ctx.say(t.text); return; }
         const sol = cfg.solution(P, pos.s);
-        if (sol) { b.arrow(S(sol.slice(0, 2)), S(sol.slice(2, 4)), 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
+        if (sol) { pfeilIn.add(k); b.arrow(S(sol.slice(0, 2)), S(sol.slice(2, 4)), 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
       },
       restart: blitz || exam ? null : () => { if (!busy) { pos.load(P.fen); pos.draw(); ctx.say(cfg.task(P, k)); } }
     });
@@ -434,13 +435,14 @@
   TYPES.special = (ctx, st) => {
     const pos = position(ctx), b = ctx.board;
     let k = 0, errors = 0, busy = true, R;
+    const fehlerIn = new Set(), fehler = () => { errors++; if (!R.falle) fehlerIn.add(k); }; // je Aufgabe nur einmal; Fallen-Runden zählen nicht
     ctx.select(q => !busy && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
     b.on('select', q => pos.draw({}, q)); b.on('tap', () => {});
     async function load() {
       R = st.runden[k]; pos.load(R.fen); busy = true; ctx.tray(null); b.clearArrows();
       ctx.counter(`${k + 1}/${st.runden.length}`); pos.draw();
       ctx.say(k === 0 ? st.intro : R.text);
-      if (k === 0 && !await ctx.wait(2500)) return;
+      if (k === 0 && !await ctx.wait(800)) return; // Erklärung stand im Einführungsfenster
       if (R.vorzug) {
         const m = legalMoves(pos.s).find(x => uci(x) === R.vorzug);
         if (!await ctx.wait(700)) return;
@@ -451,7 +453,7 @@
       if (R.frage) {
         const e = ctx.tray('<button class="btn" data-v="1" style="width:auto;height:auto;min-width:110px">Ja</button><button class="btn" data-v="0" style="width:auto;height:auto;min-width:110px">Nein</button>');
         e.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => {
-          ctx.tray(null); const ok = (x.dataset.v === '1') === R.antwort; if (!ok) errors++;
+          ctx.tray(null); const ok = (x.dataset.v === '1') === R.antwort; if (!ok) fehler();
           ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + R.erklaerung, ok ? 'good' : 'bad');
           k++; ctx.later(next, ok ? 2600 : 3800);
         }));
@@ -459,14 +461,14 @@
       }
       busy = false;
     }
-    function next() { if (k < st.runden.length) load(); else ctx.finish(...CA.quizResult(errors, st.runden.length)); }
+    function next() { if (k < st.runden.length) load(); else { const n = st.runden.filter(r => !r.falle).length; ctx.finish(...CA.quizResult(fehlerIn.size, n, true)); } }
     function pruefe(m) {
       const u = uci(m) + (m.promo || '');
       const nachher = makeMove(pos.s, m), istPatt = !inCheck(nachher) && !legalMoves(nachher).length;
       const ok = R.nichtPatt ? (!!m.promo && !istPatt) : u === R.ziel;
       if (!ok) {
-        if (R.nichtPatt && m.promo && istPatt) { errors++; ctx.say(R.falschFigur || 'Oh nein, das wäre Patt! Der schwarze König kann nicht ziehen, steht aber nicht im Schach. Nimm eine andere Figur.', 'bad'); pos.draw(); return; }
-        errors++;
+        if (R.nichtPatt && m.promo && istPatt) { fehler(); ctx.say(R.falschFigur || 'Oh nein, das wäre Patt! Der schwarze König kann nicht ziehen, steht aber nicht im Schach. Nimm eine andere Figur.', 'bad'); pos.draw(); return; }
+        fehler();
         if (m.promo && R.ziel && R.ziel.length === 5 && u.slice(0, 4) === R.ziel.slice(0, 4)) {
           // falsche Figur gewählt: zeigen, was passiert wäre
           ctx.say(R.falschFigur || (istPatt ? 'Oh nein, das wäre Patt! Der schwarze König kann nicht ziehen, steht aber nicht im Schach. Nimm eine andere Figur.' : R.ziel[4] === 'r' ? 'Kein Patt, aber mit Läufer oder Springer allein kann man nicht matt setzen. Welche starke Figur setzt hier nicht patt?' : 'Das ist noch kein Matt. Welche Figur setzt hier matt?'), 'bad');
@@ -480,7 +482,7 @@
     b.on('move', (from, to) => {
       if (busy || !isW(pos.s.b[from])) return;
       const ms = legalMoves(pos.s).filter(x => x.from === from && x.to === to);
-      if (!ms.length) { errors++; ctx.shake(); ctx.say(whyIllegal(pos.s, from, to), 'bad'); pos.draw(); return; }
+      if (!ms.length) { fehler(); ctx.shake(); ctx.say(whyIllegal(pos.s, from, to), 'bad'); pos.draw(); return; }
       if (ms.length > 1 && ms[0].promo) { // Umwandlung: Figur wählen
         busy = true;
         ctx.say('Welche Figur soll der Bauer werden?');
