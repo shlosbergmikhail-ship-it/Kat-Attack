@@ -19,7 +19,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   const idx = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
   function tap(sq) {
     const el = doc.querySelector('#board'); el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 800 });
-    const col = sq & 7, row = 7 - (sq >> 3);
+    const gedreht = el.classList.contains('gedreht'), col = gedreht ? 7 - (sq & 7) : sq & 7, row = gedreht ? sq >> 3 : 7 - (sq >> 3);
     for (const type of ['pointerdown', 'pointerup']) { const e = new w.MouseEvent(type, { bubbles: true, clientX: col * 100 + 50, clientY: row * 100 + 50 }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); }
   }
   const move = (a, b) => { tap(a); tap(b); };
@@ -243,6 +243,23 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     await sleep(400);
     t(matt === 5 && CA.starsOf('k8-matt2') === 3, 'Kapitel 8 Matt in 2: 5 Aufgaben gelöst, 3 Sterne (' + matt + ')'); }
   { await oeffne('k8-spiessfeld'); await sleep(200); t(!!doc.querySelector('#board [data-p="R"], #board [data-p="B"]'), 'Kapitel 8 Spieß-Feld: Figur steht bereit'); }
+  // --- Kapitel 9: alle Schachgebote, Dauerschach, Schwarz am Zug
+  { const lies = turn => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return w.parseFEN(w.toFEN({ b, turn, castle: '', ep: -1, half: 0, full: 1 })); };
+    await oeffne('k9-alleschach'); await sleep(300);
+    let runden = 0;
+    for (let r = 0; r < 5; r++) { const s = lies('w'); const ch = w.legalMoves(s).filter(m => w.inCheck(w.makeMove(s, m)) && (!m.promo || m.promo === 'q')); for (const m of ch) { move(m.from, m.to); await sleep(120); } if (/Alle Schachgebote/.test(doc.querySelector('.say').textContent)) runden++; await sleep(1900); }
+    await sleep(300); t(runden === 5 && CA.starsOf('k9-alleschach') === 3, 'Kapitel 9 Finde alle Schachgebote: 5 Stellungen, 3 Sterne (' + runden + ')');
+    await oeffne('k9-dauerschach'); await sleep(300);
+    let gerettet = 0;
+    for (let r = 0; r < 3; r++) {
+      for (let z = 0; z < 6; z++) { const s = lies('w'); const L = w.Taktik.dauerschachZuege(s, 5)[0]; if (!L) break; move(L.from, L.to); await sleep(1800); if (/Remis/.test(doc.querySelector('.say').textContent)) { gerettet++; break; } }
+      await sleep(2400);
+    }
+    t(gerettet === 3 && CA.starsOf('k9-dauerschach') === 3, 'Kapitel 9 Dauerschach: 3 Partien gerettet, 3 Sterne (' + gerettet + ', ' + CA.starsOf('k9-dauerschach') + ')');
+    await oeffne('k9-schwarz-matt'); await sleep(300);
+    let matt = 0;
+    for (let r = 0; r < 5; r++) { const s = lies('b'); const M = w.Taktik.mattZuege(s)[0]; if (!M) { console.log('   kein Matt für Schwarz'); break; } move(M.from, M.to); await sleep(300); if (/Matt/.test(doc.querySelector('.say').textContent)) matt++; await sleep(2200); }
+    await sleep(1200); t(matt === 5 && CA.starsOf('k9-schwarz-matt') === 3, 'Kapitel 9 Schwarz am Zug: 5 Mattzüge auf dem gedrehten Brett, 3 Sterne (' + matt + ', ' + CA.starsOf('k9-schwarz-matt') + ', ' + (doc.querySelector('.overlay') ? doc.querySelector('.overlay').textContent.slice(0, 80) : '-') + ')'); }
   // --- Wer ist bedroht? (Fritz & Fertig): alle bedrohten Figuren antippen → neues Brett
   { const o = CA.findStation('k2-bedroht'); CA.openStation(o.ci, o.i); await sleep(300);
     [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!').click(); await sleep(300);

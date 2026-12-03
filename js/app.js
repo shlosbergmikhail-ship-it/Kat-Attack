@@ -110,7 +110,7 @@
     buchstaben: () => ({ runden: 4 }), zaehlen: () => ({ runden: 3 }), aufbau: () => ({ runden: 2, groessen: [3, 4] }),
     zuglesen: () => ({ runden: 3 }), zugschreiben: () => ({ runden: 3 }),
     bedroht: st => ({ zeit: 30, sterne: (st.sterne || [5, 10, 15]).map(x => Math.ceil(x / 2)) }),
-    taktik: st => (st.boss ? null : { anzahl: 3 }), gabelfeld: () => ({ runden: 3 }), linienfeld: () => ({ runden: 3 }),
+    taktik: st => (st.boss ? null : { anzahl: 3 }), gabelfeld: () => ({ runden: 3 }), linienfeld: () => ({ runden: 3 }), remisquiz: st => (st.boss ? null : { runden: 4 }), dauerschach: () => ({ anzahl: 1 }), alleschach: () => ({ runden: 2 }),
     preise: () => ({ runden: 4 }), material: () => ({ runden: 3 }), einkauf: st => ({ runden: st.runden.slice(0, 2) })
   };
   function kurz(st) {
@@ -449,7 +449,7 @@
   }
 
   // Stationen, deren Erklärung sonst sofort vom ersten Auftrag überschrieben würde, oder die viel Neues erklären
-  const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !st.blitz && !st.zeit && (['special', 'taktik', 'gabelfeld', 'linienfeld', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen'].includes(st.typ)
+  const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !st.blitz && !st.zeit && (['special', 'taktik', 'gabelfeld', 'linienfeld', 'remisquiz', 'dauerschach', 'alleschach', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen'].includes(st.typ)
     || st.typ === 'quiz' || (st.intro && st.intro.split(' ').length > 24)); // Stationen mit eigenem Fenster ausgenommen
 
   // ---------- Hilfen für Sammelspiele ----------

@@ -12,6 +12,7 @@ window.SPRECHER = {
   flosse: { name: 'Kapitän Flosse', kurz: 'F', farbe: '#3f6f8f', bild: 'kopf-flosse', figur: 'alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen)' },
   tatze: { name: 'Trainerin Tatze', kurz: 'T', farbe: '#4f8a4f', bild: 'kopf-tatze', figur: 'sportliche, flinke Katze mit Stirnband und Trillerpfeife (Katzenarena)' },
   koenigin: { name: 'Königin Samtpfote', kurz: 'K', farbe: '#b08a2e', bild: 'kopf-koenigin', figur: 'elegante Katze mit Krone (Königshof)' },
+  moos: { name: 'Försterin Moos', kurz: 'Mo', farbe: '#4f7a3a', bild: 'kopf-moos', figur: 'ruhige, alte Waldkatze mit grünem Filzhut, Moos im Fell und einer Laterne (Nebelwald)' },
   komet: { name: 'Professorin Komet', kurz: 'Ko', farbe: '#3b4f9c', bild: 'kopf-komet', figur: 'zerstreute Sternenforscherin mit runder Brille, Sternenumhang und kleinem Fernrohr unter dem Arm (Sternwarte)' },
   pirouette: { name: 'Akrobatin Pirouette', kurz: 'Pi', farbe: '#c2477a', bild: 'kopf-pirouette', figur: 'schlanke, gelenkige Zirkuskatze im glitzernden Trikot, jongliert mit zwei Bällen (Zirkuswiese)' },
   makrele: { name: 'Marktfrau Makrele', kurz: 'Ma', farbe: '#2f8a86', bild: 'kopf-makrele', figur: 'flinke, gesprächige Katze mit Kopftuch, Gummistiefeln und Geldbeutel am Gürtel (Fischmarkt)' },
@@ -145,6 +146,22 @@ window.STORY = {
       { bild: 'k8-ende-1', sprecher: 'baron', motiv: 'Der Baron stolpert im Dunkeln über einen Teleskopfuß', text: 'Hätte ich mal genauer hingeschaut …' },
       { bild: 'k8-dank', sprecher: 'komet', motiv: 'Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht den achten Stempel', text: 'Jetzt sehe ich wieder bis zum letzten Stern! Danke dir. Hier ist dein achter Stempel.' },
       { bild: 'k8-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze wandern im Morgengrauen in einen nebligen Wald hinein', text: 'Noch zwei Stempel. Im Nebelwald lernst du, wie man eine schwierige Partie rettet.' }
+    ]
+  },
+  k9: {
+    start: [
+      { bild: 'k9-start-1', sprecher: 'mira', motiv: 'Dichter Nebelwald mit hohen Bäumen, nur ein schmaler Pfad ist zu sehen; Mira und die neue Katze gehen vorsichtig hinein', text: 'Der Nebelwald. Hier verirrt sich jeder einmal. Aber wer ruhig bleibt, findet immer einen Weg heraus.' },
+      { bild: 'k9-start-2', sprecher: 'moos', motiv: 'Försterin Moos mit Laterne an einem Baumstumpf, auf dem ein Schachbrett steht; im Nebel lauert der Schatten des Barons', text: 'Der Baron erzählt allen, eine schlechte Partie sei immer verloren. Unsinn! Manchmal kann man sie noch retten.' },
+      { bild: 'k9-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: zwei Könige allein, dazwischen ein Händedruck-Symbol', text: 'Wenn keiner gewinnen kann, heißt das Remis. Und wer Remis kennt, verliert viel seltener.' }
+    ],
+    vorPruefung: [
+      { bild: 'k9-baron-1', sprecher: 'baron', motiv: 'Der Baron tritt aus dem Nebel, er hat sich offensichtlich verlaufen und ist voller Blätter', text: 'Remis? Das gibt es bei mir nicht! Ich gewinne immer … meistens.' },
+      { bild: 'k9-baron-2', sprecher: 'baron', motiv: 'Der Baron stellt sechs kleine Bretter auf einen Baumstamm', text: 'Sechs Stellungen. Sag mir, ob da noch einer gewinnen kann!' }
+    ],
+    ende: [
+      { bild: 'k9-ende-1', sprecher: 'baron', motiv: 'Der Baron sitzt im Nebel und sucht vergeblich den Weg', text: 'Dann ist das eben remis … Wo geht es hier raus?' },
+      { bild: 'k9-dank', sprecher: 'moos', motiv: 'Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht den neunten Stempel', text: 'Du findest immer einen Ausweg. Danke dir! Hier ist dein neunter Stempel.' },
+      { bild: 'k9-ende-2', sprecher: 'mira', motiv: 'Der Nebel lichtet sich, in der Ferne ein großes Turnierzelt mit Fahnen und vielen Katzen', text: 'Ein Stempel fehlt noch. Dort hinten beginnt bald das Große Katzenturnier!' }
     ]
   }
 };

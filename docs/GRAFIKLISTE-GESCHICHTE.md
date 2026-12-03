@@ -16,6 +16,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | kopf-flosse | Kapitän Flosse | alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen) |
 | kopf-tatze | Trainerin Tatze | sportliche, flinke Katze mit Stirnband und Trillerpfeife (Katzenarena) |
 | kopf-koenigin | Königin Samtpfote | elegante Katze mit Krone (Königshof) |
+| kopf-moos | Försterin Moos | ruhige, alte Waldkatze mit grünem Filzhut, Moos im Fell und einer Laterne (Nebelwald) |
 | kopf-komet | Professorin Komet | zerstreute Sternenforscherin mit runder Brille, Sternenumhang und kleinem Fernrohr unter dem Arm (Sternwarte) |
 | kopf-pirouette | Akrobatin Pirouette | schlanke, gelenkige Zirkuskatze im glitzernden Trikot, jongliert mit zwei Bällen (Zirkuswiese) |
 | kopf-makrele | Marktfrau Makrele | flinke, gesprächige Katze mit Kopftuch, Gummistiefeln und Geldbeutel am Gürtel (Fischmarkt) |
@@ -126,7 +127,20 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k8-dank | nach der Prüfung | Professorin Komet | Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht den achten Stempel |
 | k8-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze wandern im Morgengrauen in einen nebligen Wald hinein |
 
-**Summe:** 65 Szenenbilder + 10 Kopfbilder = 75 Bilder.
+## K9: Der Nebelwald
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k9-start-1 | Kapitelanfang | Meisterin Mira | Dichter Nebelwald mit hohen Bäumen, nur ein schmaler Pfad ist zu sehen; Mira und die neue Katze gehen vorsichtig hinein |
+| k9-start-2 | Kapitelanfang | Försterin Moos | Försterin Moos mit Laterne an einem Baumstumpf, auf dem ein Schachbrett steht; im Nebel lauert der Schatten des Barons |
+| k9-start-3 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett: zwei Könige allein, dazwischen ein Händedruck-Symbol |
+| k9-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron tritt aus dem Nebel, er hat sich offensichtlich verlaufen und ist voller Blätter |
+| k9-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron stellt sechs kleine Bretter auf einen Baumstamm |
+| k9-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron sitzt im Nebel und sucht vergeblich den Weg |
+| k9-dank | nach der Prüfung | Försterin Moos | Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht den neunten Stempel |
+| k9-ende-2 | nach der Prüfung | Meisterin Mira | Der Nebel lichtet sich, in der Ferne ein großes Turnierzelt mit Fahnen und vielen Katzen |
+
+**Summe:** 73 Szenenbilder + 11 Kopfbilder = 84 Bilder.
 
 ## Oberfläche (optional, klein)
 

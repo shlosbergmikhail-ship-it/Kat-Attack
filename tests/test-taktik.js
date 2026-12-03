@@ -11,6 +11,8 @@ for (const [k, liste] of Object.entries(window.TAKTIK)) {
   liste.forEach((P, i) => {
     if (schnell && i % 4) return; n++;
     const s = C.parseFEN(P.fen);
+    if (P.motiv === 'matt1') { const M = T.mattZuege(s); if (M.length === 1 && C.sqName(M[0].from) + C.sqName(M[0].to) === P.loesung.slice(0, 4)) gut++; else console.log('   ', k, P.fen); return; }
+    if (P.motiv === 'dauerschach') { if (T.dauerschach(s, 8) && !T.mattIn2(s).length && !T.mattZuege(s).length && T.material(s) <= -8) gut++; else console.log('   ', k, P.fen); return; }
     if (P.motiv === 'matt2') { const L = T.mattIn2(s); if (L.length === 1 && C.sqName(L[0].from) + C.sqName(L[0].to) === P.loesung.slice(0, 4) && !T.mattZuege(s).length) gut++; else console.log('   ', k, P.fen); return; }
     const A = T.pruefeAufgabe(s);
     const motiv = P.motiv === 'familie' ? 'gabel' : P.motiv;

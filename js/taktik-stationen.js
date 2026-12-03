@@ -150,7 +150,8 @@
     spiess: 'Finde den Spieß: Greif die wertvolle Figur an, dahinter steht die nächste.',
     fesselung: 'Fessle eine Figur: Sie darf nicht weg, weil dahinter eine wertvollere steht.',
     abzug: 'Abzug: Zieh eine Figur weg, und die Figur dahinter greift an!',
-    matt2: 'Matt in 2! Finde den ersten Zug.'
+    matt2: 'Matt in 2! Finde den ersten Zug.',
+    matt1: 'Matt in 1! Finde den Mattzug.'
   };
   const HINWEIS = {
     gabel: 'Welche Figuren stehen ungeschützt oder sind viel wert? Such ein Feld, von dem aus du zwei angreifst.',
@@ -158,11 +159,21 @@
     spiess: 'Greif die wertvolle Figur an. Wenn sie weggeht, ist die Figur dahinter dran.',
     fesselung: 'Stell deine Figur so, dass eine schwarze Figur zwischen dir und dem König (oder der Dame) steht.',
     abzug: 'Welche deiner Figuren steht vor einem Turm, Läufer oder einer Dame? Zieh sie weg, am besten mit Angriff!',
-    matt2: 'Der erste Zug muss den König einsperren oder ihm keine Wahl lassen.'
+    matt2: 'Der erste Zug muss den König einsperren oder ihm keine Wahl lassen.',
+    matt1: 'Welche Felder hat der König noch? Welcher Zug nimmt ihm alle?'
   };
+  // Aufgabe für Schwarz am Zug: Brett spiegeln (Reihen umdrehen, Farben tauschen)
+  const spiegelFeld = f => f[0] + (9 - +f[1]);
+  function spiegeln(P) {
+    const [brett] = P.fen.split(' ');
+    const neu = brett.split('/').reverse().map(r => r.replace(/[a-zA-Z]/g, c => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()))).join('/');
+    return { ...P, fen: neu + ' b - - 0 1', loesung: spiegelFeld(P.loesung.slice(0, 2)) + spiegelFeld(P.loesung.slice(2, 4)) + P.loesung.slice(4) };
+  }
   TYPES.taktik = (ctx, st) => {
-    const pos = CA.k4.position(ctx), b = ctx.board, exam = !!st.boss;
-    const vorrat = st.pools.flatMap(p => (window.TAKTIK[p] || []).map(x => ({ ...x, pool: p })));
+    const pos = CA.k4.position(ctx), b = ctx.board, exam = !!st.boss, kid = st.schwarz ? 'b' : 'w';
+    const farbe = p => (p ? (isW(p) ? 'w' : 'b') : '');
+    b.set({ flipped: kid === 'b' });
+    const vorrat = st.pools.flatMap(p => (window.TAKTIK[p] || []).map(x => ({ ...(st.schwarz ? spiegeln(x) : x), pool: p })));
     const list = shuffle(vorrat).slice(0, st.anzahl);
     let k = 0, P, phase, versuche, lost = 0, failed = false, tips = 0, busy = false, start;
     const results = [], pfeilIn = new Set();
@@ -172,7 +183,7 @@
       if (exam) ctx.score(results, list.length); else ctx.counter(`${k + 1}/${list.length}`);
       ctx.say(k === 0 && !exam ? st.intro : (st.auftrag || AUFTRAG[P.motiv]));
     }
-    ctx.select(q => !busy && isW(pos.s.b[q]) && pos.s.turn === 'w', (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    ctx.select(q => !busy && farbe(pos.s.b[q]) === kid && pos.s.turn === kid, (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
     b.on('select', q => pos.draw({}, q));
     b.on('tap', () => {});
     function fertig(text) {
@@ -213,12 +224,12 @@
       if (m) { pos.apply(m); pos.draw(); if (phase === 1) { if (exam) return; baronZieht(); } else abschluss(); }
     }
     function abschluss() {
-      const g = T.material(pos.s.turn === 'w' ? pos.s : { ...pos.s, turn: 'w' }) - start;
+      const g = T.material({ ...pos.s, turn: kid }) - start;
       if (P.motiv === 'matt2') fertig('Matt in 2! Großartig.');
       else fertig(g > 0 ? `Gewonnen! Du hast ${g} ${g === 1 ? 'Fisch' : 'Fische'} mehr als vorher.` : 'Geschafft!');
     }
     b.on('move', (from, to) => {
-      if (busy || pos.s.turn !== 'w') return;
+      if (busy || pos.s.turn !== kid) return;
       const ms = legalMoves(pos.s).filter(m => m.from === from && m.to === to);
       if (!ms.length) { ctx.shake(); ctx.say(CA.k4.whyIllegal(pos.s, from, to), 'bad'); pos.draw(); return; }
       const m = ms.find(x => !x.promo || x.promo === 'q') || ms[0];
@@ -227,12 +238,13 @@
           if (exam) { results.push({ ok: true, art: P.motiv }); ctx.score(results, list.length); }
           pos.apply(m); pos.draw();
           const z = T.ziele(pos.s.b, m.to); if (z.length && P.motiv !== 'matt2') z.forEach(x => b.arrow(m.to, x, 'good', 1200));
+          if (P.motiv === 'matt1') { fertig('Matt! Genau.'); return; }
           ctx.say(P.motiv === 'matt2' ? 'Stark!' : 'Genau!', 'good');
           if (exam) { busy = true; ctx.later(() => { k++; if (k < list.length) load(); else CA.examEnd(ctx, st, { results, nachtraining: st.nachtraining || {}, bossText: st.bossText }); }, 1400); return; }
           baronZieht(); return;
         }
         const n = makeMove(pos.s, m), z = T.ziele(n.b, m.to);
-        const text = P.motiv === 'matt2' ? 'Damit setzt du nicht in 2 Zügen matt.' : z.length >= 2 ? 'Zwei Angriffe, aber Schwarz kann sich wehren. Schau genauer, was beschützt ist!' : 'Das gewinnt nichts. ' + HINWEIS[P.motiv];
+        const text = P.motiv === 'matt1' ? (inCheck(n) ? 'Schach, aber kein Matt. Der König kann noch weg.' : 'Das ist noch kein Matt.') : P.motiv === 'matt2' ? 'Damit setzt du nicht in 2 Zügen matt.' : z.length >= 2 ? 'Zwei Angriffe, aber der Baron kann sich wehren. Schau genauer, was beschützt ist!' : 'Das gewinnt nichts. ' + HINWEIS[P.motiv];
         const L = legalMoves(pos.s).find(x => uci(x).startsWith(P.loesung.slice(0, 4)));
         fehlversuch(text, L ? [L.from, L.to] : null); return;
       }

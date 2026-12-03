@@ -235,7 +235,54 @@
   }
   const pick = (rnd, a) => a[Math.floor(rnd() * a.length)];
 
-  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2 };
+  // ---------- Dauerschach ----------
+  // haelt(s, d): Weiß kann d-mal hintereinander ein sicheres Schach geben, egal wie Schwarz antwortet
+  // (sicher = die schachgebende Figur kann nicht geschlagen werden). Mit Merkzettel; tief genug gerechnet heißt das Dauerschach.
+  const schluessel = s => s.b.join(',') + s.turn;
+  function sichereSchachs(s) {
+    const out = [];
+    for (const m of legalMoves(s)) { const n = makeMove(s, m); if (!inCheck(n)) continue; const rz = legalMoves(n); if (!rz.length || rz.some(r => r.to === m.to)) continue; out.push({ m, n, rz }); }
+    return out;
+  }
+  function haelt(s, d, memo = new Map()) {
+    if (d === 0) return true;
+    const k = schluessel(s) + d; if (memo.has(k)) return memo.get(k);
+    memo.set(k, false);
+    const ok = sichereSchachs(s).some(c => c.rz.every(r => haelt(makeMove(c.n, r), d - 1, memo)));
+    memo.set(k, ok); return ok;
+  }
+  // Welche Schachzüge halten das Dauerschach (für die Station im Browser)?
+  function dauerschachZuege(s, d = 6) {
+    const memo = new Map();
+    return sichereSchachs(s).filter(c => c.rz.every(r => haelt(makeMove(c.n, r), d - 1, memo))).map(c => c.m);
+  }
+  function dauerschach(s0, d = 8) { return haelt(s0, d) ? { tiefe: d } : null; }
+  function genDauerschach(rnd, versuche = 20000) {
+    const KOENIG = [62, 63, 55, 54];
+    for (let t = 0; t < versuche; t++) {
+      const b = Array(64).fill('');
+      const k = pick(rnd, KOENIG); b[k] = 'k';
+      // zwei, drei eigene Bauern in der Nähe (Schutz, aber auch Gefängnis)
+      const um = [45, 46, 47, 52, 53, 54, 55, 61, 62, 63].filter(x => x !== k && !nachbar(x, k) === false && (x >> 3) >= 5 && (x >> 3) <= 6);
+      um.sort(() => rnd() - 0.5).slice(0, 2 + Math.floor(rnd() * 2)).forEach(q => { b[q] = 'p'; });
+      for (const p of ['q', 'r', pick(rnd, ['r', 'b', 'n'])]) { const q = frei(b, rnd, x => (x >> 3) <= 2 && (x & 7) <= 4); if (q >= 0) b[q] = p; }
+      const wq = frei(b, rnd, x => (x >> 3) >= 3 && (x & 7) >= 3); if (wq < 0) continue; b[wq] = 'Q';
+      const wk = frei(b, rnd, x => (x >> 3) <= 1 && (x & 7) >= 4); if (wk < 0) continue; b[wk] = 'K';
+      for (const q of [wk + 7, wk + 8, wk + 9]) if (q < 64 && !b[q] && rnd() < 0.6 && ((q & 7) - (wk & 7)) ** 2 <= 1) b[q] = 'P';
+      const s = fertig(b);
+      if (positionProblems(s).length || inCheck(s) || inCheck({ ...s, turn: 'b' })) continue;
+      if (material(s) > -8) continue;
+      if (!legalMoves(s).some(m => inCheck(makeMove(s, m)))) continue;
+      if (mattZuege(s).length) continue;
+      if (mattIn2(s).length) continue;
+      if (!dauerschach(s, 8)) continue;
+      return { fen: toFEN(s), motiv: 'dauerschach' };
+    }
+    return null;
+  }
+
+
+  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2, dauerschach, dauerschachZuege, genDauerschach };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Taktik = API;
 })(typeof window !== 'undefined' ? window : globalThis);

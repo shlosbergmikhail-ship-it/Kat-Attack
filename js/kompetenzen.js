@@ -126,6 +126,14 @@ window.KOMPETENZ = {
   'k8-matt2': { f: 'Matt in 2', kann: 'Du findest Matt in 2 Zügen.' },
   'k8-matt2b': { f: 'Matt in 2', kann: 'Du findest auch schwere Matt-in-2-Aufgaben.' },
   'k8-boss': { f: 'Taktik', kann: 'Du gewinnst mit Spieß, Fesselung und Abzug und setzt in 2 Zügen matt.' },
+  // Kapitel 9
+  'k9-remis': { f: 'Remis', kann: 'Du erkennst Patt und zu wenig Material.' },
+  'k9-regeln': { f: 'Remis', kann: 'Du kennst Dauerschach, Stellungswiederholung, 50-Züge-Regel und Remisangebot.' },
+  'k9-dauerschach': { f: 'Dauerschach', kann: 'Du rettest eine verlorene Partie mit Dauerschach.' },
+  'k9-schwarz-matt': { f: 'Schwarz am Zug', kann: 'Du setzt auch mit Schwarz matt, auf dem umgedrehten Brett.' },
+  'k9-schwarz-gabel': { f: 'Schwarz am Zug', kann: 'Du findest auch mit Schwarz eine Gabel.' },
+  'k9-alleschach': { f: 'Genau hinschauen', kann: 'Du findest alle Schachgebote in einer Stellung.' },
+  'k9-boss': { f: 'Remis', kann: 'Du weißt, wann eine Partie remis ist.' },
   'k5-boss': { f: 'Matt in 1', kann: 'Du setzt in leichten und schweren Stellungen matt.' }
 };
 
@@ -146,8 +154,9 @@ window.ABZEICHEN = [
   { id: 'gabel', icon: '🤹', name: 'Gabelmeister', text: 'Du greifst zwei Figuren auf einmal an.', stationen: ['k7-springer', 'k7-familie', 'k7-bauer', 'k7-dame'] },
   { id: 'linien', icon: '🔭', name: 'Linienseher', text: 'Du siehst Spieß, Fesselung und Abzug.', stationen: ['k8-spiess', 'k8-fessel', 'k8-abzug'] },
   { id: 'matt2', icon: '✌️', name: 'Matt in 2', text: 'Du setzt in zwei Zügen matt.', stationen: ['k8-matt2'] },
+  { id: 'retter', icon: '🛟', name: 'Retter', text: 'Du rettest schwierige Partien und kennst alle Remis-Regeln.', stationen: ['k9-remis', 'k9-regeln', 'k9-dauerschach'] },
   { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1', 'k5-pfad1-2', 'k5-pfad1-3', 'k5-pfad2-1', 'k5-pfad2-2', 'k5-pfad2-3', 'k5-pfad3-1', 'k5-pfad3-2', 'k5-pfad3-3'] }
 ];
 
 // Orte 6–10 stehen noch nicht fest (Kapitel 6–10 in Planung)
-window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', '?', '?'];
+window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', 'Nebelwald', '?'];

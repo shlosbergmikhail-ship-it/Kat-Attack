@@ -1,0 +1,166 @@
+// ===== Stationen für Kapitel 9: Remis und Verteidigung =====
+// remisquiz: Patt, zu wenig Material oder geht es weiter? (auch als Prüfung)
+// dauerschach: mit Übermacht gegen sich die Partie durch ewiges Schach retten
+// alleschach: alle Schachgebote finden (wie im Lehrbuch: „Finde alle …“)
+// Braucht app.js, k4.js (position), einkasten.js (Patt-Stellungen), taktik.js, taktik-pools.js.
+(function () {
+  'use strict';
+  const CA = window.CatAttack, TYPES = CA.TYPES, { shuffle, pick, DER } = CA, T = window.Taktik;
+  const isW = p => p && p === p.toUpperCase();
+  const sqName = q => 'abcdefgh'[q & 7] + ((q >> 3) + 1);
+  const knopf = (t, a) => `<button class="btn" data-a="${a}" style="width:auto;height:auto;min-width:120px">${t}</button>`;
+
+  // ---------- Remis oder nicht? ----------
+  const MATERIAL_REMIS = [['K', 'k'], ['KB', 'k'], ['KN', 'k'], ['K', 'kb'], ['K', 'kn'], ['KB', 'kb']];
+  const MATERIAL_WEITER = [['KR', 'k'], ['KQ', 'k'], ['KP', 'k'], ['K', 'kr'], ['KBB', 'k'], ['KN', 'kp']];
+  function stellung(teile, turn) {
+    for (let t = 0; t < 500; t++) {
+      const b = Array(64).fill('');
+      for (const p of (teile[0] + teile[1])) { let q; do q = Math.floor(Math.random() * 64); while (b[q] || (p.toLowerCase() === 'p' && [0, 7].includes(q >> 3))); b[q] = p; }
+      // Läufer bei KB gegen kb: gleiche Feldfarbe, sonst ist es kein sicheres Remis-Beispiel
+      if (teile[0] === 'KB' && teile[1] === 'kb') { const wb = b.indexOf('B'), bb = b.indexOf('b'); if ((((wb & 7) + (wb >> 3)) & 1) !== (((bb & 7) + (bb >> 3)) & 1)) continue; }
+      const s = parseFEN(toFEN({ b, turn, castle: '', ep: -1, half: 0, full: 1 }));
+      if (positionProblems(s).length || inCheck(s) || !legalMoves(s).length) continue;
+      return toFEN(s);
+    }
+    return null;
+  }
+  function remisAufgabe(art) {
+    if (art === 'patt') { const P = window.Einkasten.pattQuiz('patt'); return { fen: P.fen, richtig: 'patt' }; }
+    if (art === 'material') return { fen: stellung(pick(MATERIAL_REMIS), 'w'), richtig: 'material' };
+    return { fen: stellung(pick(MATERIAL_WEITER), 'w'), richtig: 'weiter' };
+  }
+  const LABEL = { patt: 'Remis: Patt', material: 'Remis: zu wenig Material', weiter: 'Es geht weiter' };
+  const ERKL = {
+    patt: 'Patt: Wer am Zug ist, steht nicht im Schach, kann aber keinen Zug machen. Remis!',
+    material: 'Zu wenig Material: Mit König allein, König und Läufer oder König und Springer kann niemand matt setzen. Remis!',
+    weiter: 'Hier ist noch nicht Schluss: Mit Dame, Turm oder zwei Läufern kann man matt setzen, und solange noch Bauern auf dem Brett sind, kann einer zur Dame werden.'
+  };
+  TYPES.remisquiz = (ctx, st) => {
+    const pos = CA.k4.position(ctx), arten = shuffle(Array.from({ length: st.runden }, (_, i) => (st.arten || ['patt', 'material', 'weiter'])[i % (st.arten || [1, 2, 3]).length]));
+    let k = 0, errors = 0; const results = [];
+    ctx.select(() => false);
+    function show() {
+      const A = remisAufgabe(arten[k]); pos.load(A.fen); pos.draw();
+      if (st.boss) ctx.score(results, st.runden); else ctx.counter(`${k + 1}/${st.runden}`);
+      ctx.say(`${pos.s.turn === 'w' ? 'Weiß' : 'Schwarz'} ist am Zug. Ist die Partie remis, oder geht es weiter?`);
+      ctx.tray(Object.keys(LABEL).map(a => knopf(LABEL[a], a)).join('')).querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => {
+        ctx.tray(null); const ok = x.dataset.a === A.richtig; if (!ok) errors++;
+        results.push({ ok, art: A.richtig }); if (st.boss) ctx.score(results, st.runden);
+        ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + ERKL[A.richtig], ok ? 'good' : 'bad');
+        k++;
+        ctx.later(() => {
+          if (k < st.runden) { show(); return; }
+          if (st.boss) CA.examEnd(ctx, st, { results, nachtraining: { patt: ['k9-remis'], material: ['k9-remis'], weiter: ['k9-remis'] }, bossText: st.bossText });
+          else ctx.finish(...CA.quizResult(errors, st.runden));
+        }, ok ? 2300 : 3800);
+      }));
+    }
+    ctx.buttons({});
+    show();
+  };
+
+  // ---------- Dauerschach ----------
+  TYPES.dauerschach = (ctx, st) => {
+    const pos = CA.k4.position(ctx), b = ctx.board;
+    const list = shuffle(window.TAKTIK.dauerschach || []).slice(0, st.anzahl);
+    let k = 0, schachs, gesehen, busy = false, lost = 0, failed = false, versuche, tips = 0;
+    const pfeilIn = new Set(), ZIEL = st.schachs || 5;
+    function load(text) {
+      pos.load(list[k].fen); pos.draw(); schachs = 0; gesehen = new Map(); busy = false;
+      if (!text) { versuche = CA.VERSUCHE; ctx.hearts(versuche); }
+      ctx.counter(`${k + 1}/${list.length} · Schach 0/${ZIEL}`);
+      ctx.say(text || (k === 0 ? st.auftrag : 'Der Baron hat viel mehr Figuren. Rette dich mit Dauerschach!'));
+    }
+    ctx.select(q => !busy && isW(pos.s.b[q]) && pos.s.turn === 'w', (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    b.on('select', q => pos.draw({}, q));
+    async function verloren(text) {
+      lost++; versuche--; ctx.hearts(versuche); busy = true;
+      ctx.say(text, 'bad');
+      if (!await ctx.wait(2600)) return;
+      if (versuche <= 0) { failed = true; versuche = CA.VERSUCHE; ctx.hearts(versuche); }
+      load('Noch einmal von vorn. Gib immer Schach, und zwar so, dass der König nicht entkommt!');
+    }
+    b.on('move', async (from, to) => {
+      if (busy || pos.s.turn !== 'w') return;
+      const m = legalMoves(pos.s).find(x => x.from === from && x.to === to && (!x.promo || x.promo === 'q'));
+      if (!m) { ctx.shake(); ctx.say(CA.k4.whyIllegal(pos.s, from, to), 'bad'); pos.draw(); return; }
+      const n = makeMove(pos.s, m);
+      if (!inCheck(n)) { pos.apply(m); pos.draw(); verloren('Kein Schach! Jetzt hat der Baron freie Hand, und mit seiner Übermacht gewinnt er.'); return; }
+      const halten = T.dauerschachZuege(pos.s, 5).some(x => x.from === m.from && x.to === m.to);
+      pos.apply(m); pos.draw(); busy = true; schachs++;
+      ctx.counter(`${k + 1}/${list.length} · Schach ${schachs}/${ZIEL}`);
+      if (!await ctx.wait(600)) return;
+      // Der Baron sucht einen Ausweg: zuerst eine Antwort, nach der kein Dauerschach mehr geht
+      const antw = legalMoves(pos.s);
+      const raus = antw.find(r => r.to === m.to) || antw.find(r => !T.dauerschachZuege(makeMove(pos.s, r), 3).length) || pick(antw);
+      b.arrow(raus.from, raus.to, 'bad', 1000); pos.apply(raus); pos.draw();
+      if (!halten || !T.dauerschachZuege(pos.s, 3).length) { verloren(raus.to === m.to ? 'Oh, deine Figur wurde geschlagen!' : 'Der König ist entkommen. Jetzt gibt es kein Schach mehr, das ihn festhält.'); return; }
+      const key = pos.s.b.join(',');
+      gesehen.set(key, (gesehen.get(key) || 0) + 1);
+      if (gesehen.get(key) >= 3 || schachs >= ZIEL) {
+        k++;
+        ctx.say(gesehen.get(key) >= 3 ? 'Dreimal dieselbe Stellung: Remis durch Stellungswiederholung!' : 'Remis durch Dauerschach! Der Baron kommt nicht heraus.', 'good');
+        ctx.later(() => {
+          if (k < list.length) { load(); return; }
+          const stars = CA.pfeilDeckel(failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tips > 3 ? 1 : 0)), pfeilIn);
+          ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Jede Partie gerettet, ohne Fehler!');
+        }, 2400);
+        return;
+      }
+      busy = false; ctx.say(`Schach Nummer ${schachs}! Weiter so.`, 'good');
+    });
+    ctx.buttons({
+      tip: () => {
+        if (busy) return; tips++;
+        if (tips % 2) { ctx.say('Die Dame muss immer Schach geben, von einem Feld, auf dem sie nicht geschlagen wird. Oft pendelt sie zwischen zwei Feldern hin und her.'); return; }
+        const L = T.dauerschachZuege(pos.s, 5)[0]; if (L) { pfeilIn.add(k); b.arrow(L.from, L.to, 'good', 2500); ctx.say('Der grüne Pfeil zeigt ein gutes Schach.'); }
+      },
+      restart: () => { if (!busy) load(); }
+    });
+    load();
+  };
+
+  // ---------- Finde alle Schachgebote ----------
+  TYPES.alleschach = (ctx, st) => {
+    const pos = CA.k4.position(ctx), b = ctx.board;
+    let k = 0, A, gefunden, busy = false; const fehlerIn = new Set();
+    function gen() {
+      for (let t = 0; t < 3000; t++) {
+        const brett = Array(64).fill(''); const frei = () => { let q; do q = Math.floor(Math.random() * 64); while (brett[q]); return q; };
+        brett[frei()] = 'k'; brett[frei()] = 'K';
+        for (const p of shuffle(['Q', 'R', 'B', 'N', 'R', 'B', 'N', 'P']).slice(0, 2 + Math.floor(Math.random() * 2))) { const q = frei(); if (p === 'P' && [0, 6, 7].includes(q >> 3)) continue; brett[q] = p; }
+        for (let i = 0; i < 2; i++) { const q = frei(); if ([0, 7].includes(q >> 3)) continue; brett[q] = pick(['p', 'n', 'b']); }
+        const s = parseFEN(toFEN({ b: brett, turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
+        if (positionProblems(s).length || inCheck(s) || inCheck({ ...s, turn: 'b' })) continue;
+        const schachs = legalMoves(s).filter(m => inCheck(makeMove(s, m)) && (!m.promo || m.promo === 'q'));
+        if (schachs.length < (st.min || 2) || schachs.length > (st.max || 5)) continue;
+        return { fen: toFEN(s), schachs };
+      }
+      return null;
+    }
+    const key = m => m.from * 64 + m.to;
+    function draw() { pos.draw(); b.clearArrows(); A.schachs.filter(m => gefunden.has(key(m))).forEach(m => b.arrow(m.from, m.to, 'good')); }
+    function load() {
+      A = gen(); pos.load(A.fen); gefunden = new Set(); busy = false; draw();
+      ctx.counter(`${k + 1}/${st.runden} · 0/${A.schachs.length}`);
+      ctx.say(k === 0 ? st.auftrag : `Finde alle ${A.schachs.length} Schachgebote. Ziehe jede Figur dorthin, wo sie Schach gibt.`);
+    }
+    ctx.select(q => !busy && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    b.on('select', q => pos.draw({}, q));
+    b.on('move', (from, to) => {
+      if (busy) return;
+      const m = A.schachs.find(x => x.from === from && x.to === to);
+      if (!legalMoves(pos.s).some(x => x.from === from && x.to === to)) { ctx.shake(); ctx.say(CA.k4.whyIllegal(pos.s, from, to), 'bad'); draw(); return; }
+      if (!m) { fehlerIn.add(k); ctx.shake(); ctx.say('Das ist kein Schach.', 'bad'); draw(); return; }
+      if (gefunden.has(key(m))) { ctx.say('Das hast du schon gefunden.'); draw(); return; }
+      gefunden.add(key(m)); draw();
+      ctx.counter(`${k + 1}/${st.runden} · ${gefunden.size}/${A.schachs.length}`);
+      if (gefunden.size < A.schachs.length) { ctx.say(`Richtig! Noch ${A.schachs.length - gefunden.size}.`, 'good'); return; }
+      busy = true; k++; ctx.say('Alle Schachgebote gefunden!', 'good');
+      ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(fehlerIn.size, st.runden, true)); }, 1800);
+    });
+    ctx.buttons({ tip: () => { if (busy) return; const fehlt = A.schachs.find(x => !gefunden.has(key(x))); if (fehlt) { fehlerIn.add(k); b.arrow(fehlt.from, fehlt.to, 'good', 2000); ctx.say(`${DER[pos.s.b[fehlt.from].toLowerCase()].replace(/^./, c => c.toUpperCase())} kann noch Schach geben.`); } } });
+    load();
+  };
+})();
