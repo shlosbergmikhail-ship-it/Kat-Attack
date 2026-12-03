@@ -106,6 +106,16 @@ window.KOMPETENZ = {
   'k6-markt1': { f: 'Armee führen', kann: 'Du spielst mit deiner eigenen Armee und gewinnst Material.' },
   'k6-markt2': { f: 'Armee führen', kann: 'Du kaufst klug ein und schlägst den Baron mit gleich viel Material.' },
   'k6-boss': { f: 'Figurenwerte', kann: 'Du rechnest mit Figurenwerten wie ein Händler.' },
+  // Kapitel 7
+  'k7-gabelfeld1': { f: 'Gabel', kann: 'Du findest das Feld, von dem aus der Springer zwei Figuren angreift.' },
+  'k7-springer': { f: 'Springergabel', kann: 'Du findest Springergabeln und gewinnst damit Material.' },
+  'k7-familie': { f: 'Familienschach', kann: 'Du erkennst Familienschach: König, Dame und Turm auf einmal.' },
+  'k7-bauer': { f: 'Bauerngabel', kann: 'Du gabelst mit dem Bauern.' },
+  'k7-gabelfeld2': { f: 'Damengabel', kann: 'Du findest das Gabelfeld für die Dame.' },
+  'k7-dame': { f: 'Damengabel', kann: 'Du findest Damengabeln, ohne die Dame zu verlieren.' },
+  'k7-linie': { f: 'Gabel', kann: 'Du gabelst auch mit Läufer und Turm.' },
+  'k7-mix': { f: 'Gabel', kann: 'Du findest Gabeln mit Springer, Bauer und Dame.' },
+  'k7-boss': { f: 'Doppelangriff', kann: 'Du gewinnst Material mit einem Doppelangriff.' },
   'k5-boss': { f: 'Matt in 1', kann: 'Du setzt in leichten und schweren Stellungen matt.' }
 };
 
@@ -123,8 +133,9 @@ window.ABZEICHEN = [
   { id: 'schreiber', icon: '✍️', name: 'Schachschreiber', text: 'Du liest und schreibst Schachzüge wie ein Turnierspieler.', stationen: ['k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'] },
   { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k5-umwandlung'] },
   { id: 'haendler', icon: '🐟', name: 'Fischhändler', text: 'Du kennst die Werte der Figuren und tauschst klug.', stationen: ['k6-preise', 'k6-rechnen2', 'k6-tausch', 'k6-einkauf'] },
+  { id: 'gabel', icon: '🤹', name: 'Gabelmeister', text: 'Du greifst zwei Figuren auf einmal an.', stationen: ['k7-springer', 'k7-familie', 'k7-bauer', 'k7-dame'] },
   { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1', 'k5-pfad1-2', 'k5-pfad1-3', 'k5-pfad2-1', 'k5-pfad2-2', 'k5-pfad2-3', 'k5-pfad3-1', 'k5-pfad3-2', 'k5-pfad3-3'] }
 ];
 
 // Orte 6–10 stehen noch nicht fest (Kapitel 6–10 in Planung)
-window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', '?', '?', '?', '?'];
+window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', 'Zirkuswiese', '?', '?', '?'];

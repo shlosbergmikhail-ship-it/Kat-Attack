@@ -12,6 +12,7 @@ window.SPRECHER = {
   flosse: { name: 'Kapitän Flosse', kurz: 'F', farbe: '#3f6f8f', bild: 'kopf-flosse', figur: 'alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen)' },
   tatze: { name: 'Trainerin Tatze', kurz: 'T', farbe: '#4f8a4f', bild: 'kopf-tatze', figur: 'sportliche, flinke Katze mit Stirnband und Trillerpfeife (Katzenarena)' },
   koenigin: { name: 'Königin Samtpfote', kurz: 'K', farbe: '#b08a2e', bild: 'kopf-koenigin', figur: 'elegante Katze mit Krone (Königshof)' },
+  pirouette: { name: 'Akrobatin Pirouette', kurz: 'Pi', farbe: '#c2477a', bild: 'kopf-pirouette', figur: 'schlanke, gelenkige Zirkuskatze im glitzernden Trikot, jongliert mit zwei Bällen (Zirkuswiese)' },
   makrele: { name: 'Marktfrau Makrele', kurz: 'Ma', farbe: '#2f8a86', bild: 'kopf-makrele', figur: 'flinke, gesprächige Katze mit Kopftuch, Gummistiefeln und Geldbeutel am Gürtel (Fischmarkt)' },
   wolke: { name: 'Turmwächterin Wolke', kurz: 'W', farbe: '#6f7f99', bild: 'kopf-wolke', figur: 'graue, weise Katze mit Laterne und langem Umhang (Mattturm)' }
 };
@@ -110,7 +111,23 @@ window.STORY = {
     ende: [
       { bild: 'k6-ende-1', sprecher: 'baron', motiv: 'Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste', text: 'Pah! Wenn jeder die Preise kennt, verdient man ja nichts mehr. Ich gehe!' },
       { bild: 'k6-dank', sprecher: 'makrele', motiv: 'Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, drückt den sechsten Stempel in den Turnierpass', text: 'Jetzt gibt es wieder ehrliche Preise auf dem Markt! Danke dir. Hier ist dein sechster Stempel.' },
-      { bild: 'k6-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein See', text: 'Mehr als die Hälfte deines Turnierpasses ist voll. Wer die Werte kennt, tauscht klug. Weiter geht die Reise!' }
+      { bild: 'k6-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein bunt gestreiftes Zirkuszelt', text: 'Mehr als die Hälfte deines Turnierpasses ist voll. Wer die Werte kennt, tauscht klug. Weiter geht die Reise!' }
+    ]
+  },
+  k7: {
+    start: [
+      { bild: 'k7-start-1', sprecher: 'mira', motiv: 'Wiese mit großem, bunt gestreiftem Zirkuszelt, Wimpel, Wohnwagen; Mira und die neue Katze kommen an', text: 'Die Zirkuswiese! Hier üben die besten Akrobatenkatzen. Und hier lernst du einen der stärksten Tricks im Schach.' },
+      { bild: 'k7-start-2', sprecher: 'pirouette', motiv: 'Akrobatin Pirouette sitzt traurig in der Manege, neben ihr liegen zwei Jonglierbälle; der Baron sitzt grinsend in der ersten Reihe', text: 'Der Baron hat gewettet, dass niemand zwei Dinge auf einmal schafft. Seitdem fallen mir die Bälle herunter. Kannst du es mir zeigen?' },
+      { bild: 'k7-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: Ein Springer greift zwei schwarze Figuren gleichzeitig an (zwei Pfeile, ohne Schrift)', text: 'Im Schach heißt das Gabel: Eine Figur greift zwei auf einmal an. Der Gegner kann nur eine retten.' }
+    ],
+    vorPruefung: [
+      { bild: 'k7-baron-1', sprecher: 'baron', motiv: 'Der Baron steht als Zirkusdirektor mit Zylinder in der Manege', text: 'Zwei auf einmal? Das ist doch nur ein Zirkustrick! Zeig mir das sechsmal hintereinander.' },
+      { bild: 'k7-baron-2', sprecher: 'baron', motiv: 'Der Baron hält sechs Reifen hoch, durch die man springen muss', text: 'Bei jedem Fehler lache ich laut. Manege frei!' }
+    ],
+    ende: [
+      { bild: 'k7-ende-1', sprecher: 'baron', motiv: 'Der Baron versucht selbst zu jonglieren, die Bälle fallen ihm auf den Kopf', text: 'Autsch! So schwer kann das doch nicht sein …' },
+      { bild: 'k7-dank', sprecher: 'pirouette', motiv: 'Pirouette jongliert strahlend mit zwei Bällen und drückt dabei den siebten Stempel in den Turnierpass', text: 'Zwei auf einmal, ich kann es wieder! Danke dir. Hier ist dein siebter Stempel.' },
+      { bild: 'k7-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze gehen bei Nacht los, in der Ferne eine Sternwarte mit Kuppel auf einem Hügel', text: 'Noch drei Stempel. Als Nächstes schauen wir uns Linien genauer an, dort oben bei der Sternwarte.' }
     ]
   }
 };

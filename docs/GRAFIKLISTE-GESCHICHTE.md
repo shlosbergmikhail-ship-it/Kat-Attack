@@ -1,6 +1,6 @@
-# Grafikliste: Geschichte (Kapitel 1–6)
+# Grafikliste: Geschichte (Kapitel 1–10)
 
-Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 1.12.2026.
+Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 3.12.2026.
 
 Für Scenario: kein Text im Bild, gleicher Stil, Szenen im Format 4:3, Kopfbilder quadratisch. Dateiname = Bildname + `.png` im Ordner `bilder/`. Die Sprechblase mit dem Text legt das Programm darüber.
 
@@ -16,6 +16,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | kopf-flosse | Kapitän Flosse | alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen) |
 | kopf-tatze | Trainerin Tatze | sportliche, flinke Katze mit Stirnband und Trillerpfeife (Katzenarena) |
 | kopf-koenigin | Königin Samtpfote | elegante Katze mit Krone (Königshof) |
+| kopf-pirouette | Akrobatin Pirouette | schlanke, gelenkige Zirkuskatze im glitzernden Trikot, jongliert mit zwei Bällen (Zirkuswiese) |
 | kopf-makrele | Marktfrau Makrele | flinke, gesprächige Katze mit Kopftuch, Gummistiefeln und Geldbeutel am Gürtel (Fischmarkt) |
 | kopf-wolke | Turmwächterin Wolke | graue, weise Katze mit Laterne und langem Umhang (Mattturm) |
 
@@ -96,9 +97,22 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k6-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält sechs Preisschilder hoch (Schilder ohne Schrift) |
 | k6-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste |
 | k6-dank | nach der Prüfung | Marktfrau Makrele | Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, drückt den sechsten Stempel in den Turnierpass |
-| k6-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein See |
+| k6-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein bunt gestreiftes Zirkuszelt |
 
-**Summe:** 49 Szenenbilder + 8 Kopfbilder = 57 Bilder.
+## K7: Die Zirkuswiese
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k7-start-1 | Kapitelanfang | Meisterin Mira | Wiese mit großem, bunt gestreiftem Zirkuszelt, Wimpel, Wohnwagen; Mira und die neue Katze kommen an |
+| k7-start-2 | Kapitelanfang | Akrobatin Pirouette | Akrobatin Pirouette sitzt traurig in der Manege, neben ihr liegen zwei Jonglierbälle; der Baron sitzt grinsend in der ersten Reihe |
+| k7-start-3 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett: Ein Springer greift zwei schwarze Figuren gleichzeitig an (zwei Pfeile, ohne Schrift) |
+| k7-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron steht als Zirkusdirektor mit Zylinder in der Manege |
+| k7-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält sechs Reifen hoch, durch die man springen muss |
+| k7-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron versucht selbst zu jonglieren, die Bälle fallen ihm auf den Kopf |
+| k7-dank | nach der Prüfung | Akrobatin Pirouette | Pirouette jongliert strahlend mit zwei Bällen und drückt dabei den siebten Stempel in den Turnierpass |
+| k7-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze gehen bei Nacht los, in der Ferne eine Sternwarte mit Kuppel auf einem Hügel |
+
+**Summe:** 57 Szenenbilder + 9 Kopfbilder = 66 Bilder.
 
 ## Oberfläche (optional, klein)
 

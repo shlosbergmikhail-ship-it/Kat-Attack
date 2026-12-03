@@ -82,7 +82,7 @@ let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
   // S1: falsche Form im Speicher → trotzdem Startseite
   for (const sp of ['{}', '[]', '5', '"abc"', '{"stars":null}', '{"stars":{"k1-turm1":7,"k1-dame1":-2}}', '{"stars":[]}']) {
     const { doc, errors, w } = await seite(sp);
-    t(doc.querySelectorAll('.chapter').length === 6 && !errors.length && w.CatAttack.starsOf('k1-turm1') <= 3, `S1 Speicherstand ${sp}: Startseite erscheint`);
+    t(doc.querySelectorAll('.chapter').length === w.CatAttack.KAPITEL.length && !errors.length && w.CatAttack.starsOf('k1-turm1') <= 3, `S1 Speicherstand ${sp}: Startseite erscheint`);
     w.close();
   }
   // K2 (Vorführung abbrechen) und W1 (Fehlversuche je Aufgabe) prüft tests/durchspiel.js mit seinen Tipp-Helfern.

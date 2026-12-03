@@ -201,7 +201,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   doc.querySelector('.tray [data-a=los]').click(); await sleep(200);
   t(brett().filter(p => p && p === p.toLowerCase()).length >= 2 && /Baron 10/.test(doc.querySelector('.counter').textContent), 'Der Baron kauft für 10 Fische ein, Zähler läuft: ' + doc.querySelector('.counter').textContent);
   { const s0 = w.parseFEN(w.toFEN({ b: brett(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 })); const m = w.bestMove(s0, 2); move(m.from, m.to); await sleep(1200); }
-  t(/Zug 1\/15/.test(doc.querySelector('.counter').textContent) && /Du bist dran/.test(doc.querySelector('.say').textContent), 'Ein Zug gespielt, der Baron antwortet');
+  t(/Zug 1\/15/.test(doc.querySelector('.counter').textContent) && /Du bist dran|Schach!/.test(doc.querySelector('.say').textContent), 'Ein Zug gespielt, der Baron antwortet');
   await oeffne('k6-automaten');
   const konto = CA.fischKonto();
   t(konto > 0 && new RegExp('Fischkonto: <b>' + konto).test(doc.querySelector('.fm-summe').innerHTML), 'Spielautomaten zeigen das Fischkonto (' + konto + ')');
@@ -209,6 +209,24 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(/kostet 🐟 3/.test(doc.querySelector('.overlay').textContent), 'Automat fragt vor dem Bezahlen'); [...doc.querySelectorAll('.overlay button')].find(b => b.textContent === 'Spielen').click(); await sleep(300);
   t(CA.fischKonto() === konto - 3 && /Fischregen/.test(doc.querySelector('.title').textContent), 'Fischregen kostet 3 Fische und startet');
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  // --- Kapitel 7: Springergabel spielen, Baron antwortet, Gewinn holen
+  { const st7 = await oeffne('k7-springer'); await sleep(300);
+    const lies = () => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
+    let geschafft = 0;
+    for (let r = 0; r < 5; r++) {
+      const s0 = w.parseFEN(w.toFEN({ b: lies(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
+      const P = Object.values(w.TAKTIK).flat().find(x => x.fen.split(' ')[0] === w.toFEN(s0).split(' ')[0]);
+      if (!P) { console.log('   Aufgabe nicht gefunden'); break; }
+      move(idx(P.loesung.slice(0, 2)), idx(P.loesung.slice(2, 4))); await sleep(1500);
+      const s1 = w.parseFEN(w.toFEN({ b: lies(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
+      const m = w.Taktik.besterZug(s1, 2); move(m.from, m.to); await sleep(400);
+      if (/Gewonnen|Geschafft/.test(doc.querySelector('.say').textContent)) geschafft++;
+      await sleep(2300);
+    }
+    await sleep(500);
+    t(geschafft === 5 && CA.starsOf('k7-springer') === 3, 'Kapitel 7 Springergabel: 5 Gabeln gespielt und Gewinn geholt, 3 Sterne (' + geschafft + ', ' + CA.starsOf('k7-springer') + ')'); }
+  { await oeffne('k7-gabelfeld1'); await sleep(200);
+    const ok0 = !!doc.querySelector('#board [data-p="N"]'); t(ok0, 'Kapitel 7 Gabelfeld: Springer steht bereit'); }
   // --- Wer ist bedroht? (Fritz & Fertig): alle bedrohten Figuren antippen → neues Brett
   { const o = CA.findStation('k2-bedroht'); CA.openStation(o.ci, o.i); await sleep(300);
     [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!').click(); await sleep(300);
