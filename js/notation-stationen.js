@@ -23,6 +23,7 @@
         if (p.toLowerCase() === 'p' && ((q >> 3) === 0 || (q >> 3) === 7)) { i--; continue; }
         b[q] = p;
       }
+      if (!plausibel(b)) continue; // keine zwei gleichfarbigen Läufer usw.
       const fen = toFEN({ b, turn, castle: '', ep: -1, half: 0, full: 1 }), s = parseFEN(fen);
       if (positionProblems(s).length || !legalMoves(s).length) continue;
       return s;
@@ -143,7 +144,7 @@
       }
       const ziele = soloMoves(t, q, new Set(eigene >= 0 ? [eigene] : []), new Set(fremd >= 0 ? [fremd] : [])), n = ziele.length;
       const pieces = [{ id: 1, p: t.toUpperCase(), sq: q }];
-      if (eigene >= 0) pieces.push({ id: 2, p: pick((eigene >> 3) % 7 ? ['P', 'N', 'B'] : ['N', 'B']), sq: eigene });
+      if (eigene >= 0) pieces.push({ id: 2, p: pick(((eigene >> 3) % 7 ? ['P', 'N', 'B'] : ['N', 'B']).filter(x => !(x === 'B' && t === 'b'))), sq: eigene }); // kein zweiter Läufer (könnte dieselbe Feldfarbe haben)
       if (fremd >= 0) pieces.push({ id: 3, p: pick((fremd >> 3) % 7 ? ['p', 'n', 'r'] : ['n', 'r']), sq: fremd });
       b.set({ pieces, items: {}, marks: {} });
       ctx.counter(`${k + 1}/${st.runden}`);

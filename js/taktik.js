@@ -1,0 +1,288 @@
+// ===== Taktik: Materialsuche, Motive und Matt in 2 =====
+// Grundlage für Kapitel 7 (Gabel) und 8 (Fesselung, Spieß, Abzug, Matt in 2).
+// Die Aufgaben werden mit tools/gen-taktik.js vorab erzeugt und geprüft (js/taktik-pools.js);
+// im Browser rechnet die Suche nur die Antwort von Schwarz und prüft die Züge des Kindes.
+// Läuft im Browser und in Node.
+(function (root) {
+  'use strict';
+  const C = (typeof module !== 'undefined' && module.exports) ? require('./chess.js') : root;
+  const { parseFEN, legalMoves, makeMove, inCheck, toFEN, positionProblems } = C;
+  const WERT = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+  const isW = p => p && p === p.toUpperCase();
+  const MATT = 1000;
+
+  // Material aus Sicht der Seite am Zug
+  function material(s) { let n = 0; for (const p of s.b) if (p) n += isW(p) ? WERT[p.toLowerCase()] : -WERT[p]; return s.turn === 'w' ? n : -n; }
+  const opfer = (s, m) => (s.b[m.to] ? WERT[s.b[m.to].toLowerCase()] : m.ep ? 1 : 0) + (m.promo ? WERT[m.promo] - 1 : 0);
+  function ordne(s, ms) { return ms.map(m => [m, opfer(s, m) * 10 - (WERT[s.b[m.from].toLowerCase()] || 0)]).sort((a, b) => b[1] - a[1]).map(x => x[0]); }
+
+  // Ruhesuche: nur Schlagzüge und Umwandlungen; im Schach alle Züge (begrenzt)
+  function ruhe(s, alpha, beta, tiefe = 0) {
+    const ms = legalMoves(s), schach = inCheck(s);
+    if (!ms.length) return schach ? -MATT : 0;
+    if (!schach) { const stand = material(s); if (stand >= beta) return stand; if (stand > alpha) alpha = stand; }
+    if (tiefe > 8) return material(s);
+    const kand = schach ? ordne(s, ms) : ordne(s, ms.filter(m => s.b[m.to] || m.ep || m.promo));
+    for (const m of kand) {
+      const v = -ruhe(makeMove(s, m), -beta, -alpha, tiefe + 1);
+      if (v >= beta) return v;
+      if (v > alpha) alpha = v;
+    }
+    return alpha;
+  }
+  function suche(s, d, alpha = -1e9, beta = 1e9) {
+    if (d <= 0) return ruhe(s, alpha, beta);
+    const ms = legalMoves(s);
+    if (!ms.length) return inCheck(s) ? -MATT - d : 0;
+    for (const m of ordne(s, ms)) {
+      const v = -suche(makeMove(s, m), d - 1, -beta, -alpha);
+      if (v >= beta) return v;
+      if (v > alpha) alpha = v;
+    }
+    return alpha;
+  }
+  // Gewinn eines Zuges in Bauerneinheiten (aus Sicht der Seite am Zug), d = Gesamttiefe in Halbzügen
+  function gewinn(s, m, d = 2) { return -suche(makeMove(s, m), d - 1) - material(s); }
+  // Beste Antwort (für Schwarz im Browser und für die Lösungsprüfung)
+  function besterZug(s, d = 2) {
+    let best = null, bv = -1e9;
+    for (const m of ordne(s, legalMoves(s))) { const v = -suche(makeMove(s, m), d - 1); if (v > bv) { bv = v; best = m; } }
+    return best;
+  }
+
+  // ---------- Angriffe einer einzelnen Figur ----------
+  const RICHT = { r: [[1, 0], [-1, 0], [0, 1], [0, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]] };
+  RICHT.q = RICHT.r.concat(RICHT.b);
+  const SPR = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+  function angriffe(b, q) {
+    const p = b[q]; if (!p) return [];
+    const t = p.toLowerCase(), f0 = q & 7, r0 = q >> 3, out = [];
+    const auf = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8;
+    if (t === 'n' || t === 'k') { for (const [df, dr] of t === 'n' ? SPR : RICHT.q) if (auf(f0 + df, r0 + dr)) out.push((r0 + dr) * 8 + f0 + df); return out; }
+    if (t === 'p') { const dr = isW(p) ? 1 : -1; for (const df of [-1, 1]) if (auf(f0 + df, r0 + dr)) out.push((r0 + dr) * 8 + f0 + df); return out; }
+    for (const [df, dr] of RICHT[t]) { let f = f0 + df, r = r0 + dr; while (auf(f, r)) { out.push(r * 8 + f); if (b[r * 8 + f]) break; f += df; r += dr; } }
+    return out;
+  }
+  // Figuren der Gegenseite, die die Figur auf q angreift
+  const ziele = (b, q) => angriffe(b, q).filter(t => b[t] && isW(b[t]) !== isW(b[q]));
+  // Strahl hinter einem Ziel: nächste Figur auf derselben Linie hinter t, von q aus gesehen
+  function dahinter(b, q, t) {
+    const df = Math.sign((t & 7) - (q & 7)), dr = Math.sign((t >> 3) - (q >> 3));
+    let f = (t & 7) + df, r = (t >> 3) + dr;
+    while (f >= 0 && f < 8 && r >= 0 && r < 8) { if (b[r * 8 + f]) return r * 8 + f; f += df; r += dr; }
+    return -1;
+  }
+  const wert = p => (p.toLowerCase() === 'k' ? 100 : WERT[p.toLowerCase()]);
+
+  // ---------- Motiv eines Lösungszugs ----------
+  // Gibt alle Motive zurück, die der Zug zeigt: gabel, spiess, fesselung, abzug
+  function motive(s, m) {
+    const n = makeMove(s, m), b = n.b, q = m.to, out = new Set();
+    const zs = ziele(b, q);
+    const mWert = wert(b[q]);
+    // Gabel: mindestens zwei lohnende Ziele (König, wertvoller oder ungeschützt)
+    const lohnend = zs.filter(t => b[t].toLowerCase() === 'k' || wert(b[t]) > mWert || !angreiferVon(b, t, isW(b[t]) ? 'w' : 'b').length);
+    if (lohnend.length >= 2) out.add('gabel');
+    if ('rbq'.includes(b[q].toLowerCase())) for (const t of zs) {
+      const h = dahinter(b, q, t); if (h < 0 || isW(b[h]) === isW(b[q])) continue;
+      if (wert(b[t]) > wert(b[h])) out.add('spiess'); // vorne die wertvollere (oft König oder Dame), dahinter wird geschlagen
+      else if (wert(b[t]) < wert(b[h])) out.add('fesselung'); // vorne die schwächere, sie darf (kann) nicht weg
+    }
+    // Abzug: eine andere eigene Langschrittfigur greift durch das freie Feld neu an
+    for (let x = 0; x < 64; x++) {
+      if (x === q || !b[x] || isW(b[x]) !== isW(b[q]) || !'rbq'.includes(b[x].toLowerCase())) continue;
+      const vorher = new Set(ziele(s.b, x)), neu = ziele(b, x).filter(t => !vorher.has(t) && wert(b[t]) >= 3);
+      if (neu.length) out.add('abzug');
+    }
+    return [...out];
+  }
+  // Wer greift das Feld t an? (Figuren der Farbe farbe)
+  function angreiferVon(b, t, farbe) { const out = []; for (let x = 0; x < 64; x++) if (b[x] && (isW(b[x]) ? 'w' : 'b') === farbe && angriffe(b, x).includes(t)) out.push(x); return out; }
+
+  // ---------- Aufgabe prüfen ----------
+  // Weiß am Zug; genau ein Zug gewinnt mindestens min Bauerneinheiten; kein Matt im Spiel; Gewinn hält auch tiefer gerechnet
+  function pruefeAufgabe(s, min = 2) {
+    if (s.turn !== 'w' || inCheck(s) || positionProblems(s).length) return null;
+    const ms = legalMoves(s); if (ms.length < 4) return null;
+    const g = ms.map(m => ({ m, g: gewinn(s, m, 2) }));
+    if (g.some(x => x.g >= 50)) return null; // Mattaufgaben gehören woandershin
+    const gut = g.filter(x => x.g >= min);
+    if (gut.length !== 1) return null;
+    const L = gut[0];
+    if (g.some(x => x !== L && x.g >= 1)) return null; // eindeutig: nichts anderes gewinnt Material
+    const tief = gewinn(s, L.m, 4); if (tief < min || tief >= 50) return null;
+    return { m: L.m, gewinn: Math.round(tief), motive: motive(s, L.m) };
+  }
+
+  // ---------- Generatoren ----------
+  const frei = (b, rnd, pred = () => true) => { for (let i = 0; i < 200; i++) { const q = Math.floor(rnd() * 64); if (!b[q] && pred(q)) return q; } return -1; };
+  const nachbar = (a, b2) => Math.abs((a & 7) - (b2 & 7)) <= 1 && Math.abs((a >> 3) - (b2 >> 3)) <= 1;
+  function fertig(b) { return parseFEN(toFEN({ b, turn: 'w', castle: '', ep: -1, half: 0, full: 1 })); }
+  function rauschen(b, rnd, n) { // ein paar Bauern als Kulisse
+    for (let i = 0; i < n; i++) { const p = rnd() < 0.5 ? 'P' : 'p', q = frei(b, rnd, x => (x >> 3) > 0 && (x >> 3) < 7); if (q >= 0) b[q] = p; }
+  }
+  function koenige(b, rnd, schwarzFehlt = true) {
+    if (schwarzFehlt) { const k = frei(b, rnd); if (k < 0) return false; b[k] = 'k'; }
+    const bk = b.indexOf('k'), wk = frei(b, rnd, x => !nachbar(x, bk)); if (wk < 0) return false; b[wk] = 'K'; return true;
+  }
+  // Gabel: Figur t ('n','p','q','b','r','k') springt auf f und greift zwei (oder drei) Ziele an
+  const ZIELPAARE = { familie: [['k', 'q', 'r']], gabel: [['k', 'r'], ['k', 'q'], ['q', 'r'], ['r', 'r'], ['k', 'b'], ['r', 'b'], ['q', 'b'], ['k', 'n'], ['r', 'n']] };
+  function genGabel(rnd, figur = 'n', art = 'gabel') {
+    for (let t = 0; t < 3000; t++) {
+      const b = Array(64).fill('');
+      const f = Math.floor(rnd() * 64); if (figur === 'p' && ((f >> 3) < 2 || (f >> 3) > 5)) continue;
+      b[f] = figur.toUpperCase(); const att = angriffe(b, f); b[f] = '';
+      const paar = ZIELPAARE[art][Math.floor(rnd() * ZIELPAARE[art].length)];
+      if (att.length < paar.length) continue;
+      const plaetze = [...att].sort(() => rnd() - 0.5).slice(0, paar.length);
+      if (plaetze.some(x => paar[plaetze.indexOf(x)] === 'p' && ((x >> 3) === 0 || (x >> 3) === 7))) continue;
+      plaetze.forEach((x, i) => { b[x] = paar[i]; });
+      // Startfeld der Figur: ein Zug vor f
+      let start = -1;
+      if (figur === 'p') { start = f - 8; if (b[start]) continue; }
+      else { b[f] = figur.toUpperCase(); const von = angriffe(b, f).filter(x => !b[x]); b[f] = ''; if (!von.length) continue; start = von[Math.floor(rnd() * von.length)]; }
+      if (figur === 'p' && ((start >> 3) < 1)) continue;
+      b[start] = figur.toUpperCase();
+      if (!b.includes('k') && !koenige(b, rnd)) continue; else if (b.includes('k') && !koenige(b, rnd, false)) continue;
+      rauschen(b, rnd, Math.floor(rnd() * 3));
+      const s = fertig(b), P = pruefeAufgabe(s);
+      if (!P || P.m.from !== start || P.m.to !== f || !P.motive.includes('gabel')) continue;
+      return { fen: toFEN(s), loesung: C.sqName(P.m.from) + C.sqName(P.m.to), gewinn: P.gewinn, motiv: art === 'familie' ? 'familie' : 'gabel', figur };
+    }
+    return null;
+  }
+  // Linienmotive: Spieß (vorne wertvoller), Fesselung (vorne schwächer), mit Läufer, Turm oder Dame
+  function genLinie(rnd, motiv, figur = 'b') {
+    const RAY = RICHT[figur];
+    for (let t = 0; t < 4000; t++) {
+      const b = Array(64).fill('');
+      const f = Math.floor(rnd() * 64), [df, dr] = RAY[Math.floor(rnd() * RAY.length)];
+      const abst1 = 1 + Math.floor(rnd() * 3), abst2 = 1 + Math.floor(rnd() * 2);
+      const f1 = (f & 7) + df * abst1, r1 = (f >> 3) + dr * abst1, f2 = f1 + df * abst2, r2 = r1 + dr * abst2;
+      if ([f1, r1, f2, r2].some(x => x < 0 || x > 7)) continue;
+      const t1 = r1 * 8 + f1, t2 = r2 * 8 + f2;
+      const paare = motiv === 'spiess' ? [['k', 'q'], ['k', 'r'], ['q', 'r'], ['k', 'b'], ['q', 'b'], ['k', 'n']] : [['n', 'k'], ['b', 'k'], ['r', 'k'], ['n', 'q'], ['r', 'q'], ['b', 'q'], ['n', 'r']];
+      const [p1, p2] = paare[Math.floor(rnd() * paare.length)];
+      b[t1] = p1; b[t2] = p2;
+      // Weg zwischen f und t1 frei lassen; Startfeld der Linienfigur: ein Zug vor f, nicht auf derselben Linie
+      b[f] = figur.toUpperCase(); const von = angriffe(b, f).filter(x => !b[x] && x !== t1 && dahinter(b, x, f) !== t1); b[f] = '';
+      if (!von.length) continue;
+      const start = von[Math.floor(rnd() * von.length)]; b[start] = figur.toUpperCase();
+      if (!b.includes('k') && !koenige(b, rnd)) continue; else if (b.includes('k') && !koenige(b, rnd, false)) continue;
+      // bei der Fesselung: ein weißer Bauer oder eine zweite Figur hilft, die gefesselte Figur zu gewinnen
+      if (motiv === 'fesselung' && rnd() < 0.6) { const q = frei(b, rnd, x => (x >> 3) > 0 && (x >> 3) < 6); if (q >= 0) b[q] = 'P'; }
+      rauschen(b, rnd, Math.floor(rnd() * 3));
+      const s = fertig(b), P = pruefeAufgabe(s);
+      if (!P || P.m.from !== start || P.m.to !== f || !P.motive.includes(motiv)) continue;
+      return { fen: toFEN(s), loesung: C.sqName(P.m.from) + C.sqName(P.m.to), gewinn: P.gewinn, motiv, figur };
+    }
+    return null;
+  }
+  // Abzug: weiße Langschrittfigur L hinter eigener Figur M; M zieht weg (mit Schach oder Angriff), L greift dahinter an
+  function genAbzug(rnd) {
+    for (let t = 0; t < 4000; t++) {
+      const b = Array(64).fill('');
+      const lf = ['b', 'r', 'q'][Math.floor(rnd() * 3)], RAY = RICHT[lf];
+      const L = Math.floor(rnd() * 64), [df, dr] = RAY[Math.floor(rnd() * RAY.length)];
+      const a = 1 + Math.floor(rnd() * 2), z = a + 1 + Math.floor(rnd() * 3);
+      const fm = (L & 7) + df * a, rm = (L >> 3) + dr * a, fz = (L & 7) + df * z, rz = (L >> 3) + dr * z;
+      if ([fm, rm, fz, rz].some(x => x < 0 || x > 7)) continue;
+      const M = rm * 8 + fm, Z = rz * 8 + fz;
+      const mf = ['n', 'b', 'r', 'p'][Math.floor(rnd() * 4)]; if (mf === 'p' && (rm === 0 || rm >= 6)) continue;
+      b[L] = lf.toUpperCase(); b[M] = mf.toUpperCase(); b[Z] = ['q', 'k', 'r'][Math.floor(rnd() * 3)];
+      if (!koenige(b, rnd, !b.includes('k'))) continue;
+      // ein zweites Ziel für die abziehende Figur
+      const q2 = frei(b, rnd); if (q2 < 0) continue; b[q2] = ['r', 'q', 'b', 'n'][Math.floor(rnd() * 4)];
+      rauschen(b, rnd, Math.floor(rnd() * 3));
+      const s = fertig(b), P = pruefeAufgabe(s);
+      if (!P || P.m.from !== M || !P.motive.includes('abzug')) continue;
+      return { fen: toFEN(s), loesung: C.sqName(P.m.from) + C.sqName(P.m.to), gewinn: P.gewinn, motiv: 'abzug', figur: mf };
+    }
+    return null;
+  }
+
+  // ---------- Matt in 2 ----------
+  const mattZuege = s => legalMoves(s).filter(m => { const n = makeMove(s, m); return inCheck(n) && !legalMoves(n).length; });
+  // Alle ersten Züge, nach denen jede Antwort ein Matt in 1 erlaubt (und die selbst kein Matt sind)
+  function mattIn2(s) {
+    const out = [];
+    for (const m of legalMoves(s)) {
+      const n = makeMove(s, m), antw = legalMoves(n);
+      if (!antw.length) continue; // Matt oder Patt sofort: keine Matt-in-2-Aufgabe
+      if (antw.every(r => mattZuege(makeMove(n, r)).length)) out.push(m);
+    }
+    return out;
+  }
+  function genMatt2(rnd) {
+    const PLAN = [['Q', 'R'], ['R', 'R'], ['Q', 'B'], ['Q', 'N'], ['R', 'B'], ['R', 'N'], ['Q'], ['R', 'B', 'N']];
+    for (let t = 0; t < 20000; t++) {
+      const b = Array(64).fill('');
+      const rand = [...Array(64).keys()].filter(q => (q & 7) === 0 || (q & 7) === 7 || (q >> 3) === 7);
+      const bk = rand[Math.floor(rnd() * rand.length)]; b[bk] = 'k';
+      // zwei, drei schwarze Steine um den König
+      const nb = 1 + Math.floor(rnd() * 3);
+      for (let i = 0; i < nb; i++) { const q = frei(b, rnd, x => Math.abs((x & 7) - (bk & 7)) <= 2 && Math.abs((x >> 3) - (bk >> 3)) <= 2); if (q < 0) continue; const r = q >> 3; b[q] = r === 0 || r === 7 ? pick(rnd, ['r', 'b', 'n']) : pick(rnd, ['p', 'p', 'p', 'n', 'b']); }
+      const plan = PLAN[Math.floor(rnd() * PLAN.length)];
+      for (const p of plan) { const q = frei(b, rnd); if (q >= 0) b[q] = p; }
+      if (!koenige(b, rnd, false)) continue;
+      const s = fertig(b);
+      if (positionProblems(s).length || inCheck(s) || inCheck({ ...s, turn: 'b' })) continue;
+      if (mattZuege(s).length) continue;
+      const L = mattIn2(s); if (L.length !== 1) continue;
+      return { fen: toFEN(s), loesung: C.sqName(L[0].from) + C.sqName(L[0].to) + (L[0].promo || ''), motiv: 'matt2' };
+    }
+    return null;
+  }
+  const pick = (rnd, a) => a[Math.floor(rnd() * a.length)];
+
+  // ---------- Dauerschach ----------
+  // haelt(s, d): Weiß kann d-mal hintereinander ein sicheres Schach geben, egal wie Schwarz antwortet
+  // (sicher = die schachgebende Figur kann nicht geschlagen werden). Mit Merkzettel; tief genug gerechnet heißt das Dauerschach.
+  const schluessel = s => s.b.join(',') + s.turn;
+  function sichereSchachs(s) {
+    const out = [];
+    for (const m of legalMoves(s)) { const n = makeMove(s, m); if (!inCheck(n)) continue; const rz = legalMoves(n); if (!rz.length || rz.some(r => r.to === m.to)) continue; out.push({ m, n, rz }); }
+    return out;
+  }
+  function haelt(s, d, memo = new Map()) {
+    if (d === 0) return true;
+    const k = schluessel(s) + d; if (memo.has(k)) return memo.get(k);
+    memo.set(k, false);
+    const ok = sichereSchachs(s).some(c => c.rz.every(r => haelt(makeMove(c.n, r), d - 1, memo)));
+    memo.set(k, ok); return ok;
+  }
+  // Welche Schachzüge halten das Dauerschach (für die Station im Browser)?
+  function dauerschachZuege(s, d = 6) {
+    const memo = new Map();
+    return sichereSchachs(s).filter(c => c.rz.every(r => haelt(makeMove(c.n, r), d - 1, memo))).map(c => c.m);
+  }
+  function dauerschach(s0, d = 8) { return haelt(s0, d) ? { tiefe: d } : null; }
+  function genDauerschach(rnd, versuche = 20000) {
+    const KOENIG = [62, 63, 55, 54];
+    for (let t = 0; t < versuche; t++) {
+      const b = Array(64).fill('');
+      const k = pick(rnd, KOENIG); b[k] = 'k';
+      // zwei, drei eigene Bauern in der Nähe (Schutz, aber auch Gefängnis)
+      const um = [45, 46, 47, 52, 53, 54, 55, 61, 62, 63].filter(x => x !== k && !nachbar(x, k) === false && (x >> 3) >= 5 && (x >> 3) <= 6);
+      um.sort(() => rnd() - 0.5).slice(0, 2 + Math.floor(rnd() * 2)).forEach(q => { b[q] = 'p'; });
+      for (const p of ['q', 'r', pick(rnd, ['r', 'b', 'n'])]) { const q = frei(b, rnd, x => (x >> 3) <= 2 && (x & 7) <= 4); if (q >= 0) b[q] = p; }
+      const wq = frei(b, rnd, x => (x >> 3) >= 3 && (x & 7) >= 3); if (wq < 0) continue; b[wq] = 'Q';
+      const wk = frei(b, rnd, x => (x >> 3) <= 1 && (x & 7) >= 4); if (wk < 0) continue; b[wk] = 'K';
+      for (const q of [wk + 7, wk + 8, wk + 9]) if (q < 64 && !b[q] && rnd() < 0.6 && ((q & 7) - (wk & 7)) ** 2 <= 1) b[q] = 'P';
+      const s = fertig(b);
+      if (positionProblems(s).length || inCheck(s) || inCheck({ ...s, turn: 'b' })) continue;
+      if (material(s) > -8) continue;
+      if (!legalMoves(s).some(m => inCheck(makeMove(s, m)))) continue;
+      if (mattZuege(s).length) continue;
+      if (mattIn2(s).length) continue;
+      if (!dauerschach(s, 8)) continue;
+      return { fen: toFEN(s), motiv: 'dauerschach' };
+    }
+    return null;
+  }
+
+
+  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2, dauerschach, dauerschachZuege, genDauerschach };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.Taktik = API;
+})(typeof window !== 'undefined' ? window : globalThis);

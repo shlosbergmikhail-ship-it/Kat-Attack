@@ -12,6 +12,9 @@ window.SPRECHER = {
   flosse: { name: 'Kapitän Flosse', kurz: 'F', farbe: '#3f6f8f', bild: 'kopf-flosse', figur: 'alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen)' },
   tatze: { name: 'Trainerin Tatze', kurz: 'T', farbe: '#4f8a4f', bild: 'kopf-tatze', figur: 'sportliche, flinke Katze mit Stirnband und Trillerpfeife (Katzenarena)' },
   koenigin: { name: 'Königin Samtpfote', kurz: 'K', farbe: '#b08a2e', bild: 'kopf-koenigin', figur: 'elegante Katze mit Krone (Königshof)' },
+  moos: { name: 'Försterin Moos', kurz: 'Mo', farbe: '#4f7a3a', bild: 'kopf-moos', figur: 'ruhige, alte Waldkatze mit grünem Filzhut, Moos im Fell und einer Laterne (Nebelwald)' },
+  komet: { name: 'Professorin Komet', kurz: 'Ko', farbe: '#3b4f9c', bild: 'kopf-komet', figur: 'zerstreute Sternenforscherin mit runder Brille, Sternenumhang und kleinem Fernrohr unter dem Arm (Sternwarte)' },
+  pirouette: { name: 'Akrobatin Pirouette', kurz: 'Pi', farbe: '#c2477a', bild: 'kopf-pirouette', figur: 'schlanke, gelenkige Zirkuskatze im glitzernden Trikot, jongliert mit zwei Bällen (Zirkuswiese)' },
   makrele: { name: 'Marktfrau Makrele', kurz: 'Ma', farbe: '#2f8a86', bild: 'kopf-makrele', figur: 'flinke, gesprächige Katze mit Kopftuch, Gummistiefeln und Geldbeutel am Gürtel (Fischmarkt)' },
   wolke: { name: 'Turmwächterin Wolke', kurz: 'W', farbe: '#6f7f99', bild: 'kopf-wolke', figur: 'graue, weise Katze mit Laterne und langem Umhang (Mattturm)' }
 };
@@ -110,7 +113,71 @@ window.STORY = {
     ende: [
       { bild: 'k6-ende-1', sprecher: 'baron', motiv: 'Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste', text: 'Pah! Wenn jeder die Preise kennt, verdient man ja nichts mehr. Ich gehe!' },
       { bild: 'k6-dank', sprecher: 'makrele', motiv: 'Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, drückt den sechsten Stempel in den Turnierpass', text: 'Jetzt gibt es wieder ehrliche Preise auf dem Markt! Danke dir. Hier ist dein sechster Stempel.' },
-      { bild: 'k6-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein See', text: 'Mehr als die Hälfte deines Turnierpasses ist voll. Wer die Werte kennt, tauscht klug. Weiter geht die Reise!' }
+      { bild: 'k6-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein bunt gestreiftes Zirkuszelt', text: 'Mehr als die Hälfte deines Turnierpasses ist voll. Wer die Werte kennt, tauscht klug. Weiter geht die Reise!' }
+    ]
+  },
+  k7: {
+    start: [
+      { bild: 'k7-start-1', sprecher: 'mira', motiv: 'Wiese mit großem, bunt gestreiftem Zirkuszelt, Wimpel, Wohnwagen; Mira und die neue Katze kommen an', text: 'Die Zirkuswiese! Hier üben die besten Akrobatenkatzen. Und hier lernst du einen der stärksten Tricks im Schach.' },
+      { bild: 'k7-start-2', sprecher: 'pirouette', motiv: 'Akrobatin Pirouette sitzt traurig in der Manege, neben ihr liegen zwei Jonglierbälle; der Baron sitzt grinsend in der ersten Reihe', text: 'Der Baron hat gewettet, dass niemand zwei Dinge auf einmal schafft. Seitdem fallen mir die Bälle herunter. Kannst du es mir zeigen?' },
+      { bild: 'k7-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: Ein Springer greift zwei schwarze Figuren gleichzeitig an (zwei Pfeile, ohne Schrift)', text: 'Im Schach heißt das Gabel: Eine Figur greift zwei auf einmal an. Der Gegner kann nur eine retten.' }
+    ],
+    vorPruefung: [
+      { bild: 'k7-baron-1', sprecher: 'baron', motiv: 'Der Baron steht als Zirkusdirektor mit Zylinder in der Manege', text: 'Zwei auf einmal? Das ist doch nur ein Zirkustrick! Zeig mir das sechsmal hintereinander.' },
+      { bild: 'k7-baron-2', sprecher: 'baron', motiv: 'Der Baron hält sechs Reifen hoch, durch die man springen muss', text: 'Bei jedem Fehler lache ich laut. Manege frei!' }
+    ],
+    ende: [
+      { bild: 'k7-ende-1', sprecher: 'baron', motiv: 'Der Baron versucht selbst zu jonglieren, die Bälle fallen ihm auf den Kopf', text: 'Autsch! So schwer kann das doch nicht sein …' },
+      { bild: 'k7-dank', sprecher: 'pirouette', motiv: 'Pirouette jongliert strahlend mit zwei Bällen und drückt dabei den siebten Stempel in den Turnierpass', text: 'Zwei auf einmal, ich kann es wieder! Danke dir. Hier ist dein siebter Stempel.' },
+      { bild: 'k7-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze gehen bei Nacht los, in der Ferne eine Sternwarte mit Kuppel auf einem Hügel', text: 'Noch drei Stempel. Als Nächstes schauen wir uns Linien genauer an, dort oben bei der Sternwarte.' }
+    ]
+  },
+  k8: {
+    start: [
+      { bild: 'k8-start-1', sprecher: 'mira', motiv: 'Sternwarte mit großer Kuppel auf einem Hügel bei Nacht, Sternenhimmel; Mira und die neue Katze steigen die Treppe hinauf', text: 'Die Sternwarte. Von hier sieht man die Sterne in langen Linien stehen, wie die Figuren auf dem Schachbrett.' },
+      { bild: 'k8-start-2', sprecher: 'komet', motiv: 'Professorin Komet steht ratlos am großen Fernrohr, dessen Linsen verdreht sind; auf dem Boden liegt ein Schraubenschlüssel des Barons', text: 'Der Baron hat mein Fernrohr verstellt! Jetzt sehe ich nur noch den vordersten Stern und nicht, was dahinter steht.' },
+      { bild: 'k8-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: ein Läufer, auf seiner Linie zwei schwarze Figuren hintereinander (Pfeil durch beide)', text: 'Im Schach muss man auch sehen, was hinter einer Figur steht. Daraus entstehen Spieß, Fesselung und Abzug.' }
+    ],
+    vorPruefung: [
+      { bild: 'k8-baron-1', sprecher: 'baron', motiv: 'Der Baron schaut verkehrt herum durch ein Fernrohr', text: 'Linien, Strahlen, Sterne … pah! Ich sehe nur, was direkt vor mir steht, und das reicht.' },
+      { bild: 'k8-baron-2', sprecher: 'baron', motiv: 'Der Baron legt sechs Sternenkarten auf einen Tisch', text: 'Sechs Aufgaben. Mal sehen, ob du hinter die Figuren schauen kannst.' }
+    ],
+    ende: [
+      { bild: 'k8-ende-1', sprecher: 'baron', motiv: 'Der Baron stolpert im Dunkeln über einen Teleskopfuß', text: 'Hätte ich mal genauer hingeschaut …' },
+      { bild: 'k8-dank', sprecher: 'komet', motiv: 'Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht den achten Stempel', text: 'Jetzt sehe ich wieder bis zum letzten Stern! Danke dir. Hier ist dein achter Stempel.' },
+      { bild: 'k8-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze wandern im Morgengrauen in einen nebligen Wald hinein', text: 'Noch zwei Stempel. Im Nebelwald lernst du, wie man eine schwierige Partie rettet.' }
+    ]
+  },
+  k9: {
+    start: [
+      { bild: 'k9-start-1', sprecher: 'mira', motiv: 'Dichter Nebelwald mit hohen Bäumen, nur ein schmaler Pfad ist zu sehen; Mira und die neue Katze gehen vorsichtig hinein', text: 'Der Nebelwald. Hier verirrt sich jeder einmal. Aber wer ruhig bleibt, findet immer einen Weg heraus.' },
+      { bild: 'k9-start-2', sprecher: 'moos', motiv: 'Försterin Moos mit Laterne an einem Baumstumpf, auf dem ein Schachbrett steht; im Nebel lauert der Schatten des Barons', text: 'Der Baron erzählt allen, eine schlechte Partie sei immer verloren. Unsinn! Manchmal kann man sie noch retten.' },
+      { bild: 'k9-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: zwei Könige allein, dazwischen ein Händedruck-Symbol', text: 'Wenn keiner gewinnen kann, heißt das Remis. Und wer Remis kennt, verliert viel seltener.' }
+    ],
+    vorPruefung: [
+      { bild: 'k9-baron-1', sprecher: 'baron', motiv: 'Der Baron tritt aus dem Nebel, er hat sich offensichtlich verlaufen und ist voller Blätter', text: 'Remis? Das gibt es bei mir nicht! Ich gewinne immer … meistens.' },
+      { bild: 'k9-baron-2', sprecher: 'baron', motiv: 'Der Baron stellt sechs kleine Bretter auf einen Baumstamm', text: 'Sechs Stellungen. Sag mir, ob da noch einer gewinnen kann!' }
+    ],
+    ende: [
+      { bild: 'k9-ende-1', sprecher: 'baron', motiv: 'Der Baron sitzt im Nebel und sucht vergeblich den Weg', text: 'Dann ist das eben remis … Wo geht es hier raus?' },
+      { bild: 'k9-dank', sprecher: 'moos', motiv: 'Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht den neunten Stempel', text: 'Du findest immer einen Ausweg. Danke dir! Hier ist dein neunter Stempel.' },
+      { bild: 'k9-ende-2', sprecher: 'mira', motiv: 'Der Nebel lichtet sich, in der Ferne ein großes Turnierzelt mit Fahnen und vielen Katzen', text: 'Ein Stempel fehlt noch. Dort hinten beginnt bald das Große Katzenturnier!' }
+    ]
+  },
+  k10: {
+    start: [
+      { bild: 'k10-start-1', sprecher: 'mira', motiv: 'Großes Turnierzelt voller Katzen an Schachbrettern, Fahnen, eine Anzeigetafel ohne Schrift; Mira und die neue Katze am Eingang', text: 'Das Große Katzenturnier! Zehn Stempel hast du fast zusammen. Jetzt zeigst du, was du in einer ganzen Partie kannst.' },
+      { bild: 'k10-start-2', sprecher: 'brezel', motiv: 'Alle Katzen aus den Orten (Brezel, Flosse, Tatze, Samtpfote, Wolke, Makrele, Pirouette, Komet, Moos) sitzen jubelnd auf der Tribüne', text: 'Wir sind alle gekommen, um dich anzufeuern!' },
+      { bild: 'k10-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett in der Grundstellung, daneben drei kleine Symbole: Mitte, Figuren, Burg', text: 'Eine Partie beginnt mit drei goldenen Regeln. Und sie endet oft mit dem, was du im Endspiel gelernt hast.' }
+    ],
+    vorPruefung: [
+      { bild: 'k10-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt am Finaltisch, diesmal ernst und konzentriert, er rückt sein Monokel zurecht', text: 'Du bist also bis ins Finale gekommen. Respekt. Aber jetzt spielst du gegen mich, den Turniersieger.' },
+      { bild: 'k10-baron-2', sprecher: 'baron', motiv: 'Der Baron und die neue Katze geben sich vor dem Finale die Pfote, Mira schaut von der Seite zu', text: 'Sechs Aufgaben. Wer mehr kann, gewinnt das Turnier. Möge die bessere Katze gewinnen!' }
+    ],
+    ende: [
+      { bild: 'k10-ende-1', sprecher: 'baron', motiv: 'Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich', text: 'Du hast gewonnen. Ehrlich und verdient. Ich habe viel von dir gelernt, und ich glaube, ich muss noch viel üben.' },
+      { bild: 'k10-dank', sprecher: 'mira', motiv: 'Mira überreicht der neuen Katze den großen Pokal und drückt den zehnten Stempel in den vollen Turnierpass; alle Katzen jubeln, Konfetti', text: 'Der zehnte Stempel, und der Pokal! Du bist Siegerin oder Sieger des Großen Katzenturniers. Jetzt bist du bereit für das echte Bauerndiplom!' },
+      { bild: 'k10-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein hoher Turm mit Fahne', text: 'Und nächstes Jahr? Dann wartet das Turmdiplom. Aber jetzt wird erst einmal gefeiert!' }
     ]
   }
 };

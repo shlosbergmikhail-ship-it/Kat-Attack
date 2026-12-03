@@ -61,6 +61,23 @@ let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
   t(falsch === 0, `Wer ist bedroht?: ${n} Stellungen, ${falsch} mit falscher Lösung`);
 }
 
+// Rückmeldung 3.12.: keine unmöglichen Stellungen (zwei gleichfarbige Läufer, zwei Damen) in Zufallsaufgaben
+{
+  const B = require('../js/bedroht.js'); let schlecht = 0;
+  for (let i = 0; i < 400; i++) { const P = B.generate(rnd, i % 2 + 1); if (P && !C.plausibel(P.b)) schlecht++; }
+  t(schlecht === 0 && C.plausibel(C.parseFEN('8/8/8/8/8/8/8/2B2B2 w - - 0 1').b) && !C.plausibel(C.parseFEN('8/8/8/8/8/8/8/2B1B3 w - - 0 1').b), `Wer ist bedroht?: 400 Stellungen, ${schlecht} unmöglich; Läufer-Farben werden erkannt`);
+}
+// Rückmeldung 3.12.: Pferdeäpfel mit Schlagen – der Baron lässt sich keinen Springer schenken
+{
+  const P = require('../js/pferdeaepfel.js'); let n = 0, schlaegt = 0;
+  for (let i = 0; i < 300; i++) {
+    let s = P.start(); for (let z = 0; z < 5 + 2 * (i % 3) && !P.vorbei(s); z++) { const ms = P.zuege(s); s = P.ziehe(s, ms[Math.floor(rnd() * ms.length)]); }
+    if (P.vorbei(s) || s.turn !== 'b' || !P.zuege(s).some(m => m.schlag)) continue; n++;
+    if (P.besterZug(s, 1, rnd).schlag) schlaegt++;
+  }
+  t(n > 10 && schlaegt === n, `Pferdeäpfel 2: in ${n} Stellungen mit Schlagmöglichkeit schlägt der Baron ${schlaegt}-mal`);
+}
+
 // ---------- Browser-Teil (jsdom) ----------
 (async () => {
   let JSDOM; try { ({ JSDOM } = require('jsdom')); } catch (e) { console.log('(Browser-Teil übersprungen: jsdom fehlt)'); return ende(); }
@@ -82,7 +99,7 @@ let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
   // S1: falsche Form im Speicher → trotzdem Startseite
   for (const sp of ['{}', '[]', '5', '"abc"', '{"stars":null}', '{"stars":{"k1-turm1":7,"k1-dame1":-2}}', '{"stars":[]}']) {
     const { doc, errors, w } = await seite(sp);
-    t(doc.querySelectorAll('.chapter').length === 6 && !errors.length && w.CatAttack.starsOf('k1-turm1') <= 3, `S1 Speicherstand ${sp}: Startseite erscheint`);
+    t(doc.querySelectorAll('.chapter').length === w.CatAttack.KAPITEL.length && !errors.length && w.CatAttack.starsOf('k1-turm1') <= 3, `S1 Speicherstand ${sp}: Startseite erscheint`);
     w.close();
   }
   // K2 (Vorführung abbrechen) und W1 (Fehlversuche je Aufgabe) prüft tests/durchspiel.js mit seinen Tipp-Helfern.

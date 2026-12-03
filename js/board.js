@@ -166,6 +166,7 @@
     return {
       set(patch) {
         state = { ...state, ...patch };
+        el.classList.toggle('gedreht', !!state.flipped); // Schwarz unten
         if (patch.water && !(patch.water instanceof Set)) state.water = new Set(patch.water);
         render();
       },

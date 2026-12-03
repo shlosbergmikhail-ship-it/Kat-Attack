@@ -42,6 +42,7 @@ window.KOMPETENZ = {
   'k2-armee3': { f: 'Armee', kann: 'Du schlägst sicher, auch ganz ohne Hilfe.' },
   'k2-zuglesen': { f: 'Notation', kann: 'Du liest Züge wie Sf3 oder Lxe5 und spielst sie auf dem Brett.' },
   'k2-zugschreiben': { f: 'Notation', kann: 'Du schreibst Züge richtig auf, auch Schlagzüge.' },
+  'k2-aepfel': { f: 'Springer', kann: 'Du spielst mit zwei Springern und schlägst, wenn es geht.' },
   'k2-bedroht': { f: 'Angriffe sehen', kann: 'Du siehst schnell, welche Figuren auf dem Brett bedroht sind.' },
   'k2-boss': { f: 'Sicher schlagen', kann: 'Du weißt, was sicher ist und was nicht.' },
   // Kapitel 3
@@ -106,6 +107,43 @@ window.KOMPETENZ = {
   'k6-markt1': { f: 'Armee führen', kann: 'Du spielst mit deiner eigenen Armee und gewinnst Material.' },
   'k6-markt2': { f: 'Armee führen', kann: 'Du kaufst klug ein und schlägst den Baron mit gleich viel Material.' },
   'k6-boss': { f: 'Figurenwerte', kann: 'Du rechnest mit Figurenwerten wie ein Händler.' },
+  // Kapitel 7
+  'k7-gabelfeld1': { f: 'Gabel', kann: 'Du findest das Feld, von dem aus der Springer zwei Figuren angreift.' },
+  'k7-springer': { f: 'Springergabel', kann: 'Du findest Springergabeln und gewinnst damit Material.' },
+  'k7-familie': { f: 'Familienschach', kann: 'Du erkennst Familienschach: König, Dame und Turm auf einmal.' },
+  'k7-bauer': { f: 'Bauerngabel', kann: 'Du gabelst mit dem Bauern.' },
+  'k7-gabelfeld2': { f: 'Damengabel', kann: 'Du findest das Gabelfeld für die Dame.' },
+  'k7-dame': { f: 'Damengabel', kann: 'Du findest Damengabeln, ohne die Dame zu verlieren.' },
+  'k7-linie': { f: 'Gabel', kann: 'Du gabelst auch mit Läufer und Turm.' },
+  'k7-mix': { f: 'Gabel', kann: 'Du findest Gabeln mit Springer, Bauer und Dame.' },
+  'k7-boss': { f: 'Doppelangriff', kann: 'Du gewinnst Material mit einem Doppelangriff.' },
+  // Kapitel 8
+  'k8-spiessfeld': { f: 'Spieß', kann: 'Du stellst einen Spieß auf: vorne die wertvollere Figur, dahinter die nächste.' },
+  'k8-spiess': { f: 'Spieß', kann: 'Du gewinnst Material mit einem Spieß, auch mit Schach.' },
+  'k8-fesselfeld': { f: 'Fesselung', kann: 'Du fesselst eine Figur an eine wertvollere.' },
+  'k8-fessel': { f: 'Fesselung', kann: 'Du gewinnst eine gefesselte Figur.' },
+  'k8-abzug': { f: 'Abzug', kann: 'Du nutzt einen Abzug für einen doppelten Angriff.' },
+  'k8-mix': { f: 'Taktik', kann: 'Du erkennst Gabel, Spieß, Fesselung und Abzug.' },
+  'k8-matt2': { f: 'Matt in 2', kann: 'Du findest Matt in 2 Zügen.' },
+  'k8-matt2b': { f: 'Matt in 2', kann: 'Du findest auch schwere Matt-in-2-Aufgaben.' },
+  'k8-boss': { f: 'Taktik', kann: 'Du gewinnst mit Spieß, Fesselung und Abzug und setzt in 2 Zügen matt.' },
+  // Kapitel 9
+  'k9-remis': { f: 'Remis', kann: 'Du erkennst Patt und zu wenig Material.' },
+  'k9-regeln': { f: 'Remis', kann: 'Du kennst Dauerschach, Stellungswiederholung, 50-Züge-Regel und Remisangebot.' },
+  'k9-dauerschach': { f: 'Dauerschach', kann: 'Du rettest eine verlorene Partie mit Dauerschach.' },
+  'k9-schwarz-matt': { f: 'Schwarz am Zug', kann: 'Du setzt auch mit Schwarz matt, auf dem umgedrehten Brett.' },
+  'k9-schwarz-gabel': { f: 'Schwarz am Zug', kann: 'Du findest auch mit Schwarz eine Gabel.' },
+  'k9-alleschach': { f: 'Genau hinschauen', kann: 'Du findest alle Schachgebote in einer Stellung.' },
+  'k9-boss': { f: 'Remis', kann: 'Du weißt, wann eine Partie remis ist.' },
+  // Kapitel 10
+  'k10-regeln': { f: 'Eröffnung', kann: 'Du kennst die drei goldenen Regeln der Eröffnung.' },
+  'k10-schaefer': { f: 'Eröffnung', kann: 'Du wehrst das Schäfermatt ab und erkennst es.' },
+  'k10-damenmatt': { f: 'Damenmatt', kann: 'Du setzt mit König und Dame matt.' },
+  'k10-turmmatt': { f: 'Turmmatt', kann: 'Du setzt mit König und Turm matt.' },
+  'k10-quadrat': { f: 'Quadratregel', kann: 'Du weißt mit der Quadratregel, ob ein Bauer durchläuft.' },
+  'k10-partie': { f: 'Ganze Partie', kann: 'Du spielst eine ganze Partie und gewinnst gegen den Baron.' },
+  'k10-boss': { f: 'Turnier', kann: 'Du hast das Große Katzenturnier gewonnen.' },
+  'k10-diplom': { f: 'Bauerndiplom', kann: 'Du hast die Probe zum Bauerndiplom gemacht.' },
   'k5-boss': { f: 'Matt in 1', kann: 'Du setzt in leichten und schweren Stellungen matt.' }
 };
 
@@ -123,8 +161,14 @@ window.ABZEICHEN = [
   { id: 'schreiber', icon: '✍️', name: 'Schachschreiber', text: 'Du liest und schreibst Schachzüge wie ein Turnierspieler.', stationen: ['k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'] },
   { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k5-umwandlung'] },
   { id: 'haendler', icon: '🐟', name: 'Fischhändler', text: 'Du kennst die Werte der Figuren und tauschst klug.', stationen: ['k6-preise', 'k6-rechnen2', 'k6-tausch', 'k6-einkauf'] },
+  { id: 'gabel', icon: '🤹', name: 'Gabelmeister', text: 'Du greifst zwei Figuren auf einmal an.', stationen: ['k7-springer', 'k7-familie', 'k7-bauer', 'k7-dame'] },
+  { id: 'linien', icon: '🔭', name: 'Linienseher', text: 'Du siehst Spieß, Fesselung und Abzug.', stationen: ['k8-spiess', 'k8-fessel', 'k8-abzug'] },
+  { id: 'matt2', icon: '✌️', name: 'Matt in 2', text: 'Du setzt in zwei Zügen matt.', stationen: ['k8-matt2'] },
+  { id: 'retter', icon: '🛟', name: 'Retter', text: 'Du rettest schwierige Partien und kennst alle Remis-Regeln.', stationen: ['k9-remis', 'k9-regeln', 'k9-dauerschach'] },
+  { id: 'endspiel', icon: '👑', name: 'Mattmeister', text: 'Du setzt mit Dame und mit Turm sicher matt.', stationen: ['k10-damenmatt', 'k10-turmmatt'] },
+  { id: 'diplom', icon: '🎓', name: 'Bereit fürs Diplom', text: 'Du hast das Probe-Bauerndiplom bestanden.', stationen: ['k10-diplom'] },
   { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1', 'k5-pfad1-2', 'k5-pfad1-3', 'k5-pfad2-1', 'k5-pfad2-2', 'k5-pfad2-3', 'k5-pfad3-1', 'k5-pfad3-2', 'k5-pfad3-3'] }
 ];
 
 // Orte 6–10 stehen noch nicht fest (Kapitel 6–10 in Planung)
-window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', '?', '?', '?', '?'];
+window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', 'Nebelwald', 'Großes Turnier'];

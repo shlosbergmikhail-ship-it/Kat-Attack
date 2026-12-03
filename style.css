@@ -235,3 +235,5 @@ html, body, button, .btn { touch-action: manipulation; }
   .app.station-view:has(> .board-wrap[hidden]) { max-width: 760px; grid-template-columns: 1fr; }
   .app.station-view:has(> .board-wrap[hidden]) > * { grid-column: 1; grid-row: auto; }
 }
+/* Felder, die eine schwarze Wache angreift (schaltbar) */
+.sq.m-wache { box-shadow: inset 0 0 0 100px rgba(214, 69, 65, .26); }

@@ -683,4 +683,16 @@ function applesBestMove(st, level = 2, rnd = Math.random) {
   return pool[Math.floor(rnd() * pool.length)].to;
 }
 
-if (typeof module !== 'undefined') module.exports = { parseFEN, pseudoMoves, attacked, positionProblems, repetitions, insufficientMaterial, checkers, toFEN, legalMoves, makeMove, inCheck, gameStatus, bestMove, soloMoves, soloOptimal, sqIdx, sqName, pawnWinner, armyWinner, applesStart, applesMoves, applesMove, applesStatus, applesBestMove, mowerMoves, mowerSolve, mowerGenerate, shortestPath, nextTarget, mazeGenerate, mazeMoveOk, attackSquares, attackTargetGenerate, checkPuzzleGenerate, matePuzzleGenerate, escapePuzzleGenerate };
+// Kann diese Figurenmenge in einer echten Partie vorkommen, ohne Umwandlung? (Rückmeldung 3.12.: keine zwei Läufer
+// derselben Feldfarbe, nicht zwei Damen usw.) Für zufällig erzeugte Stellungen.
+function plausibel(b) {
+  for (const weiss of [true, false]) {
+    const z = {}, lf = [];
+    b.forEach((p, q) => { if (!p || (p === p.toUpperCase()) !== weiss) return; const t = p.toLowerCase(); z[t] = (z[t] || 0) + 1; if (t === 'b') lf.push(((q & 7) + (q >> 3)) & 1); });
+    if ((z.q || 0) > 1 || (z.r || 0) > 2 || (z.n || 0) > 2 || (z.b || 0) > 2 || (z.p || 0) > 8 || (z.k || 0) > 1) return false;
+    if (lf.length === 2 && lf[0] === lf[1]) return false;
+  }
+  return true;
+}
+
+if (typeof module !== 'undefined') module.exports = { plausibel, parseFEN, pseudoMoves, attacked, positionProblems, repetitions, insufficientMaterial, checkers, toFEN, legalMoves, makeMove, inCheck, gameStatus, bestMove, soloMoves, soloOptimal, sqIdx, sqName, pawnWinner, armyWinner, applesStart, applesMoves, applesMove, applesStatus, applesBestMove, mowerMoves, mowerSolve, mowerGenerate, shortestPath, nextTarget, mazeGenerate, mazeMoveOk, attackSquares, attackTargetGenerate, checkPuzzleGenerate, matePuzzleGenerate, escapePuzzleGenerate };
