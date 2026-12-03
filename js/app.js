@@ -110,7 +110,7 @@
     buchstaben: () => ({ runden: 4 }), zaehlen: () => ({ runden: 3 }), aufbau: () => ({ runden: 2, groessen: [3, 4] }),
     zuglesen: () => ({ runden: 3 }), zugschreiben: () => ({ runden: 3 }),
     bedroht: st => ({ zeit: 30, sterne: (st.sterne || [5, 10, 15]).map(x => Math.ceil(x / 2)) }),
-    taktik: st => (st.boss ? null : { anzahl: 3 }), gabelfeld: () => ({ runden: 3 }), linienfeld: () => ({ runden: 3 }), remisquiz: st => (st.boss ? null : { runden: 4 }), dauerschach: () => ({ anzahl: 1 }), alleschach: () => ({ runden: 2 }),
+    taktik: st => (st.boss ? null : { anzahl: 3 }), gabelfeld: () => ({ runden: 3 }), linienfeld: () => ({ runden: 3 }), remisquiz: st => (st.boss ? null : { runden: 4 }), dauerschach: () => ({ anzahl: 1 }), alleschach: () => ({ runden: 2 }), zugwahl: st => ({ runden: shuffle(st.runden).slice(0, 2) }), quadrat: () => ({ runden: 3 }), diplom: () => ({ kurz: true }),
     preise: () => ({ runden: 4 }), material: () => ({ runden: 3 }), einkauf: st => ({ runden: st.runden.slice(0, 2) })
   };
   function kurz(st) {
@@ -424,7 +424,7 @@
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
         const stempel = st.boss && stars > 0 ? '<p class="kann">🐾 Ein Stempel für deinen Turnierpass!</p>' : '';
-        const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${kannHtml(st, stars)}${stempel}`, btns);
+        const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${stempel}`, btns);
         const choice = btns[k];
         if (choice === 'Mit Mira üben') { startTraining(nach, 'Nachtraining', { ci, i }); return; }
         if (choice === 'Weiter') { if (i + 1 < ch.stationen.length) openStation(ci, i + 1); else openStation(nextCh, 0); }
@@ -449,7 +449,7 @@
   }
 
   // Stationen, deren Erklärung sonst sofort vom ersten Auftrag überschrieben würde, oder die viel Neues erklären
-  const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !st.blitz && !st.zeit && (['special', 'taktik', 'gabelfeld', 'linienfeld', 'remisquiz', 'dauerschach', 'alleschach', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen'].includes(st.typ)
+  const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !st.blitz && !st.zeit && (['special', 'taktik', 'gabelfeld', 'linienfeld', 'remisquiz', 'dauerschach', 'alleschach', 'zugwahl', 'quadrat', 'partie', 'diplom', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen'].includes(st.typ)
     || st.typ === 'quiz' || (st.intro && st.intro.split(' ').length > 24)); // Stationen mit eigenem Fenster ausgenommen
 
   // ---------- Hilfen für Sammelspiele ----------

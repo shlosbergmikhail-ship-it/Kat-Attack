@@ -260,6 +260,32 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     let matt = 0;
     for (let r = 0; r < 5; r++) { const s = lies('b'); const M = w.Taktik.mattZuege(s)[0]; if (!M) { console.log('   kein Matt für Schwarz'); break; } move(M.from, M.to); await sleep(300); if (/Matt/.test(doc.querySelector('.say').textContent)) matt++; await sleep(2200); }
     await sleep(1200); t(matt === 5 && CA.starsOf('k9-schwarz-matt') === 3, 'Kapitel 9 Schwarz am Zug: 5 Mattzüge auf dem gedrehten Brett, 3 Sterne (' + matt + ', ' + CA.starsOf('k9-schwarz-matt') + ', ' + (doc.querySelector('.overlay') ? doc.querySelector('.overlay').textContent.slice(0, 80) : '-') + ')'); }
+  // --- Kapitel 10: Eröffnungsregeln, Probe-Bauerndiplom (alles richtig beantwortet), ganze Partie startet
+  { const lies = turn => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
+    const st10 = await oeffne('k10-regeln'); await sleep(300);
+    for (const R of st10.runden) { move(idx(R.gut[0].slice(0, 2)), idx(R.gut[0].slice(2, 4))); await sleep(3400); }
+    await sleep(500); t(CA.starsOf('k10-regeln') === 3, 'Kapitel 10 Goldene Regeln: 5 gute Züge, 3 Sterne');
+    await oeffne('k10-diplom'); await sleep(400);
+    const knopfMit = txt => [...doc.querySelectorAll('.tray [data-a]')].find(b => b.dataset.a === String(txt));
+    for (let a = 0; a < 8; a++) {
+      const say = doc.querySelector('.say').textContent, b = lies();
+      const s = w.parseFEN(w.toFEN({ b, turn: 'w', castle: /Rochade ist jetzt erlaubt/.test(say) ? 'KQ' : '', ep: -1, half: 0, full: 1 }));
+      if (/Auf wie viele Felder/.test(say)) { const q = idx(say.match(/auf ([a-h][1-8]) ziehen/)[1]); const n = w.Taktik.angriffe(b, q).filter(x => !b[x] || b[x] === b[x].toLowerCase()).length; knopfMit(n).click(); }
+      else if (/weiße König ziehen/.test(say)) { const kq = b.indexOf('K'); const z = [...new Set(w.legalMoves(s).filter(m => m.from === kq).map(m => m.to))]; for (const q of z) { tap(q); await sleep(30); } knopfMit('fertig').click(); }
+      else if (/en passant/.test(say)) { knopfMit(/d7–d5/.test(say) ? 'ja' : 'nein').click(); }
+      else if (/Rochade ist jetzt erlaubt/.test(say)) { const ms = w.legalMoves(s), k = ms.some(m => m.castle === 'k'), l = ms.some(m => m.castle === 'q'); knopfMit(k && l ? 'beide' : k ? 'kurz' : l ? 'lang' : 'keine').click(); }
+      else if (/Wie viele Züge hat Weiß/.test(say)) { knopfMit(w.legalMoves(s).length).click(); }
+      else if (/Umwandlung/.test(say)) { const M = w.Taktik.mattZuege(s)[0]; move(M.from, M.to); await sleep(80); doc.querySelector(`.tray [data-p="${M.promo}"]`).click(); }
+      else if (/in 2 Zügen matt/.test(say)) { const P = w.TAKTIK.matt2.find(x => x.fen.split(' ')[0] === w.toFEN(s).split(' ')[0]); move(idx(P.loesung.slice(0, 2)), idx(P.loesung.slice(2, 4))); }
+      else if (/in 1 Zug matt/.test(say)) { const M = w.Taktik.mattZuege(s)[0]; move(M.from, M.to); }
+      else console.log('   unbekannte Aufgabe:', say);
+      await sleep(2000);
+    }
+    await sleep(800);
+    { const ov = doc.querySelector('.overlay'); t(ov && /8 von 8/.test(ov.textContent) && /bereit für das echte Bauerndiplom/.test(ov.textContent) && CA.starsOf('k10-diplom') === 3, 'Probe-Bauerndiplom: 8 von 8, Auswertung für die Lehrkraft (' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 120)) + ')'); }
+    await oeffne('k10-partie'); await sleep(300);
+    move(idx('e2'), idx('e4')); await sleep(1300);
+    t(lies().filter(p => p && p === p.toLowerCase()).length === 16 && /Du bist dran|Schach/.test(doc.querySelector('.say').textContent), 'Ganze Partie: 1.e4, der Baron antwortet'); }
   // --- Wer ist bedroht? (Fritz & Fertig): alle bedrohten Figuren antippen → neues Brett
   { const o = CA.findStation('k2-bedroht'); CA.openStation(o.ci, o.i); await sleep(300);
     [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!').click(); await sleep(300);

@@ -86,3 +86,10 @@ Stand: 24.11.2026 (Ziel neu gefasst; das Konzept-Dokument erwähnt noch die Scha
 - Schwarze Wachen erst ab der zweiten Turm-Station.
 - Neue Station „Wer ist bedroht?“ (Fritz & Fertig): auf Zeit alle bedrohten Figuren antippen; Bonus in Kapitel 2 und Spielautomat „Bedroht-Blitz“.
 
+## Entscheidungen 3.12.2026 (Kapitel 7–10, Bauerndiplom abgeschlossen)
+- Orte und Ortskatzen: 7 Zirkuswiese (Akrobatin Pirouette, Gabel = zwei Bälle jonglieren), 8 Sternwarte (Professorin Komet, Linien hinter Figuren), 9 Nebelwald (Försterin Moos, Remis und Rettung), 10 Das Große Katzenturnier (alle Katzen, Finale gegen den Baron, Pokal).
+- Taktikaufgaben werden vorab erzeugt und geprüft (tools/gen-taktik.js → js/taktik-pools.js): genau ein Zug gewinnt Material (auch 4 Halbzüge tief), kein anderer Zug gewinnt etwas, Motiv erkannt; Matt in 2 mit genau einem ersten Zug; Dauerschach mit 8 erzwingbaren sicheren Schachs und ohne Matt in 2. tests/test-taktik.js rechnet alles bei jedem Lauf nach.
+- Ablauf einer Taktikaufgabe: Motivzug, der Baron verteidigt sich bestmöglich, dann holt das Kind den Gewinn (bzw. setzt matt). In Prüfungen zählt nur der erste Zug.
+- Schwarz am Zug: Brett gedreht, Aufgaben gespiegelt (Kapitel 9 und Schäfermatt in Kapitel 10).
+- Kapitel 10: Damen- und Turmmatt sind Pflicht; „Die ganze Partie“ (der Baron gibt bei 10 Fischen Rückstand auf); Finale mit Aufgaben aus allen Kapiteln; Probe-Bauerndiplom als Bonus mit Auswertung für die Lehrkraft.
+

@@ -140,7 +140,20 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k9-dank | nach der Prüfung | Försterin Moos | Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht den neunten Stempel |
 | k9-ende-2 | nach der Prüfung | Meisterin Mira | Der Nebel lichtet sich, in der Ferne ein großes Turnierzelt mit Fahnen und vielen Katzen |
 
-**Summe:** 73 Szenenbilder + 11 Kopfbilder = 84 Bilder.
+## K10: Das Große Katzenturnier
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k10-start-1 | Kapitelanfang | Meisterin Mira | Großes Turnierzelt voller Katzen an Schachbrettern, Fahnen, eine Anzeigetafel ohne Schrift; Mira und die neue Katze am Eingang |
+| k10-start-2 | Kapitelanfang | Bäckerin Brezel | Alle Katzen aus den Orten (Brezel, Flosse, Tatze, Samtpfote, Wolke, Makrele, Pirouette, Komet, Moos) sitzen jubelnd auf der Tribüne |
+| k10-start-3 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett in der Grundstellung, daneben drei kleine Symbole: Mitte, Figuren, Burg |
+| k10-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron sitzt am Finaltisch, diesmal ernst und konzentriert, er rückt sein Monokel zurecht |
+| k10-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron und die neue Katze geben sich vor dem Finale die Pfote, Mira schaut von der Seite zu |
+| k10-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich |
+| k10-dank | nach der Prüfung | Meisterin Mira | Mira überreicht der neuen Katze den großen Pokal und drückt den zehnten Stempel in den vollen Turnierpass; alle Katzen jubeln, Konfetti |
+| k10-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein hoher Turm mit Fahne |
+
+**Summe:** 81 Szenenbilder + 11 Kopfbilder = 92 Bilder.
 
 ## Oberfläche (optional, klein)
 

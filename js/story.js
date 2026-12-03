@@ -163,5 +163,21 @@ window.STORY = {
       { bild: 'k9-dank', sprecher: 'moos', motiv: 'Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht den neunten Stempel', text: 'Du findest immer einen Ausweg. Danke dir! Hier ist dein neunter Stempel.' },
       { bild: 'k9-ende-2', sprecher: 'mira', motiv: 'Der Nebel lichtet sich, in der Ferne ein großes Turnierzelt mit Fahnen und vielen Katzen', text: 'Ein Stempel fehlt noch. Dort hinten beginnt bald das Große Katzenturnier!' }
     ]
+  },
+  k10: {
+    start: [
+      { bild: 'k10-start-1', sprecher: 'mira', motiv: 'Großes Turnierzelt voller Katzen an Schachbrettern, Fahnen, eine Anzeigetafel ohne Schrift; Mira und die neue Katze am Eingang', text: 'Das Große Katzenturnier! Zehn Stempel hast du fast zusammen. Jetzt zeigst du, was du in einer ganzen Partie kannst.' },
+      { bild: 'k10-start-2', sprecher: 'brezel', motiv: 'Alle Katzen aus den Orten (Brezel, Flosse, Tatze, Samtpfote, Wolke, Makrele, Pirouette, Komet, Moos) sitzen jubelnd auf der Tribüne', text: 'Wir sind alle gekommen, um dich anzufeuern!' },
+      { bild: 'k10-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett in der Grundstellung, daneben drei kleine Symbole: Mitte, Figuren, Burg', text: 'Eine Partie beginnt mit drei goldenen Regeln. Und sie endet oft mit dem, was du im Endspiel gelernt hast.' }
+    ],
+    vorPruefung: [
+      { bild: 'k10-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt am Finaltisch, diesmal ernst und konzentriert, er rückt sein Monokel zurecht', text: 'Du bist also bis ins Finale gekommen. Respekt. Aber jetzt spielst du gegen mich, den Turniersieger.' },
+      { bild: 'k10-baron-2', sprecher: 'baron', motiv: 'Der Baron und die neue Katze geben sich vor dem Finale die Pfote, Mira schaut von der Seite zu', text: 'Sechs Aufgaben. Wer mehr kann, gewinnt das Turnier. Möge die bessere Katze gewinnen!' }
+    ],
+    ende: [
+      { bild: 'k10-ende-1', sprecher: 'baron', motiv: 'Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich', text: 'Du hast gewonnen. Ehrlich und verdient. Ich habe viel von dir gelernt, und ich glaube, ich muss noch viel üben.' },
+      { bild: 'k10-dank', sprecher: 'mira', motiv: 'Mira überreicht der neuen Katze den großen Pokal und drückt den zehnten Stempel in den vollen Turnierpass; alle Katzen jubeln, Konfetti', text: 'Der zehnte Stempel, und der Pokal! Du bist Siegerin oder Sieger des Großen Katzenturniers. Jetzt bist du bereit für das echte Bauerndiplom!' },
+      { bild: 'k10-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein hoher Turm mit Fahne', text: 'Und nächstes Jahr? Dann wartet das Turmdiplom. Aber jetzt wird erst einmal gefeiert!' }
+    ]
   }
 };

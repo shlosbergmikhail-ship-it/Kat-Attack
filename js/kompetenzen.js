@@ -134,6 +134,15 @@ window.KOMPETENZ = {
   'k9-schwarz-gabel': { f: 'Schwarz am Zug', kann: 'Du findest auch mit Schwarz eine Gabel.' },
   'k9-alleschach': { f: 'Genau hinschauen', kann: 'Du findest alle Schachgebote in einer Stellung.' },
   'k9-boss': { f: 'Remis', kann: 'Du weißt, wann eine Partie remis ist.' },
+  // Kapitel 10
+  'k10-regeln': { f: 'Eröffnung', kann: 'Du kennst die drei goldenen Regeln der Eröffnung.' },
+  'k10-schaefer': { f: 'Eröffnung', kann: 'Du wehrst das Schäfermatt ab und erkennst es.' },
+  'k10-damenmatt': { f: 'Damenmatt', kann: 'Du setzt mit König und Dame matt.' },
+  'k10-turmmatt': { f: 'Turmmatt', kann: 'Du setzt mit König und Turm matt.' },
+  'k10-quadrat': { f: 'Quadratregel', kann: 'Du weißt mit der Quadratregel, ob ein Bauer durchläuft.' },
+  'k10-partie': { f: 'Ganze Partie', kann: 'Du spielst eine ganze Partie und gewinnst gegen den Baron.' },
+  'k10-boss': { f: 'Turnier', kann: 'Du hast das Große Katzenturnier gewonnen.' },
+  'k10-diplom': { f: 'Bauerndiplom', kann: 'Du hast die Probe zum Bauerndiplom gemacht.' },
   'k5-boss': { f: 'Matt in 1', kann: 'Du setzt in leichten und schweren Stellungen matt.' }
 };
 
@@ -155,8 +164,10 @@ window.ABZEICHEN = [
   { id: 'linien', icon: '🔭', name: 'Linienseher', text: 'Du siehst Spieß, Fesselung und Abzug.', stationen: ['k8-spiess', 'k8-fessel', 'k8-abzug'] },
   { id: 'matt2', icon: '✌️', name: 'Matt in 2', text: 'Du setzt in zwei Zügen matt.', stationen: ['k8-matt2'] },
   { id: 'retter', icon: '🛟', name: 'Retter', text: 'Du rettest schwierige Partien und kennst alle Remis-Regeln.', stationen: ['k9-remis', 'k9-regeln', 'k9-dauerschach'] },
+  { id: 'endspiel', icon: '👑', name: 'Mattmeister', text: 'Du setzt mit Dame und mit Turm sicher matt.', stationen: ['k10-damenmatt', 'k10-turmmatt'] },
+  { id: 'diplom', icon: '🎓', name: 'Bereit fürs Diplom', text: 'Du hast das Probe-Bauerndiplom bestanden.', stationen: ['k10-diplom'] },
   { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1', 'k5-pfad1-2', 'k5-pfad1-3', 'k5-pfad2-1', 'k5-pfad2-2', 'k5-pfad2-3', 'k5-pfad3-1', 'k5-pfad3-2', 'k5-pfad3-3'] }
 ];
 
 // Orte 6–10 stehen noch nicht fest (Kapitel 6–10 in Planung)
-window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', 'Nebelwald', '?'];
+window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', 'Nebelwald', 'Großes Turnier'];
