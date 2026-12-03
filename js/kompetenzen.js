@@ -116,6 +116,16 @@ window.KOMPETENZ = {
   'k7-linie': { f: 'Gabel', kann: 'Du gabelst auch mit Läufer und Turm.' },
   'k7-mix': { f: 'Gabel', kann: 'Du findest Gabeln mit Springer, Bauer und Dame.' },
   'k7-boss': { f: 'Doppelangriff', kann: 'Du gewinnst Material mit einem Doppelangriff.' },
+  // Kapitel 8
+  'k8-spiessfeld': { f: 'Spieß', kann: 'Du stellst einen Spieß auf: vorne die wertvollere Figur, dahinter die nächste.' },
+  'k8-spiess': { f: 'Spieß', kann: 'Du gewinnst Material mit einem Spieß, auch mit Schach.' },
+  'k8-fesselfeld': { f: 'Fesselung', kann: 'Du fesselst eine Figur an eine wertvollere.' },
+  'k8-fessel': { f: 'Fesselung', kann: 'Du gewinnst eine gefesselte Figur.' },
+  'k8-abzug': { f: 'Abzug', kann: 'Du nutzt einen Abzug für einen doppelten Angriff.' },
+  'k8-mix': { f: 'Taktik', kann: 'Du erkennst Gabel, Spieß, Fesselung und Abzug.' },
+  'k8-matt2': { f: 'Matt in 2', kann: 'Du findest Matt in 2 Zügen.' },
+  'k8-matt2b': { f: 'Matt in 2', kann: 'Du findest auch schwere Matt-in-2-Aufgaben.' },
+  'k8-boss': { f: 'Taktik', kann: 'Du gewinnst mit Spieß, Fesselung und Abzug und setzt in 2 Zügen matt.' },
   'k5-boss': { f: 'Matt in 1', kann: 'Du setzt in leichten und schweren Stellungen matt.' }
 };
 
@@ -134,8 +144,10 @@ window.ABZEICHEN = [
   { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k5-umwandlung'] },
   { id: 'haendler', icon: '🐟', name: 'Fischhändler', text: 'Du kennst die Werte der Figuren und tauschst klug.', stationen: ['k6-preise', 'k6-rechnen2', 'k6-tausch', 'k6-einkauf'] },
   { id: 'gabel', icon: '🤹', name: 'Gabelmeister', text: 'Du greifst zwei Figuren auf einmal an.', stationen: ['k7-springer', 'k7-familie', 'k7-bauer', 'k7-dame'] },
+  { id: 'linien', icon: '🔭', name: 'Linienseher', text: 'Du siehst Spieß, Fesselung und Abzug.', stationen: ['k8-spiess', 'k8-fessel', 'k8-abzug'] },
+  { id: 'matt2', icon: '✌️', name: 'Matt in 2', text: 'Du setzt in zwei Zügen matt.', stationen: ['k8-matt2'] },
   { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1', 'k5-pfad1-2', 'k5-pfad1-3', 'k5-pfad2-1', 'k5-pfad2-2', 'k5-pfad2-3', 'k5-pfad3-1', 'k5-pfad3-2', 'k5-pfad3-3'] }
 ];
 
 // Orte 6–10 stehen noch nicht fest (Kapitel 6–10 in Planung)
-window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', 'Zirkuswiese', '?', '?', '?'];
+window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', '?', '?'];

@@ -227,6 +227,22 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     t(geschafft === 5 && CA.starsOf('k7-springer') === 3, 'Kapitel 7 Springergabel: 5 Gabeln gespielt und Gewinn geholt, 3 Sterne (' + geschafft + ', ' + CA.starsOf('k7-springer') + ')'); }
   { await oeffne('k7-gabelfeld1'); await sleep(200);
     const ok0 = !!doc.querySelector('#board [data-p="N"]'); t(ok0, 'Kapitel 7 Gabelfeld: Springer steht bereit'); }
+  // --- Kapitel 8: Matt in 2 durchspielen, Linienfeld öffnet
+  { await oeffne('k8-matt2'); await sleep(300);
+    const lies = () => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
+    let matt = 0;
+    for (let r = 0; r < 5; r++) {
+      const fen0 = w.toFEN({ b: lies(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }).split(' ')[0];
+      const P = w.TAKTIK.matt2.find(x => x.fen.split(' ')[0] === fen0); if (!P) { console.log('   Matt-Aufgabe nicht gefunden'); break; }
+      move(idx(P.loesung.slice(0, 2)), idx(P.loesung.slice(2, 4))); await sleep(1500);
+      const s1 = w.parseFEN(w.toFEN({ b: lies(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
+      const m = w.Taktik.mattZuege(s1)[0]; if (!m) { console.log('   kein Matt nach Antwort'); break; } move(m.from, m.to); await sleep(300);
+      if (/Matt in 2/.test(doc.querySelector('.say').textContent)) matt++;
+      await sleep(2300);
+    }
+    await sleep(400);
+    t(matt === 5 && CA.starsOf('k8-matt2') === 3, 'Kapitel 8 Matt in 2: 5 Aufgaben gelöst, 3 Sterne (' + matt + ')'); }
+  { await oeffne('k8-spiessfeld'); await sleep(200); t(!!doc.querySelector('#board [data-p="R"], #board [data-p="B"]'), 'Kapitel 8 Spieß-Feld: Figur steht bereit'); }
   // --- Wer ist bedroht? (Fritz & Fertig): alle bedrohten Figuren antippen → neues Brett
   { const o = CA.findStation('k2-bedroht'); CA.openStation(o.ci, o.i); await sleep(300);
     [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!').click(); await sleep(300);

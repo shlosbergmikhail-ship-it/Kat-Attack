@@ -16,6 +16,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | kopf-flosse | Kapitän Flosse | alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen) |
 | kopf-tatze | Trainerin Tatze | sportliche, flinke Katze mit Stirnband und Trillerpfeife (Katzenarena) |
 | kopf-koenigin | Königin Samtpfote | elegante Katze mit Krone (Königshof) |
+| kopf-komet | Professorin Komet | zerstreute Sternenforscherin mit runder Brille, Sternenumhang und kleinem Fernrohr unter dem Arm (Sternwarte) |
 | kopf-pirouette | Akrobatin Pirouette | schlanke, gelenkige Zirkuskatze im glitzernden Trikot, jongliert mit zwei Bällen (Zirkuswiese) |
 | kopf-makrele | Marktfrau Makrele | flinke, gesprächige Katze mit Kopftuch, Gummistiefeln und Geldbeutel am Gürtel (Fischmarkt) |
 | kopf-wolke | Turmwächterin Wolke | graue, weise Katze mit Laterne und langem Umhang (Mattturm) |
@@ -112,7 +113,20 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k7-dank | nach der Prüfung | Akrobatin Pirouette | Pirouette jongliert strahlend mit zwei Bällen und drückt dabei den siebten Stempel in den Turnierpass |
 | k7-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze gehen bei Nacht los, in der Ferne eine Sternwarte mit Kuppel auf einem Hügel |
 
-**Summe:** 57 Szenenbilder + 9 Kopfbilder = 66 Bilder.
+## K8: Die Sternwarte
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k8-start-1 | Kapitelanfang | Meisterin Mira | Sternwarte mit großer Kuppel auf einem Hügel bei Nacht, Sternenhimmel; Mira und die neue Katze steigen die Treppe hinauf |
+| k8-start-2 | Kapitelanfang | Professorin Komet | Professorin Komet steht ratlos am großen Fernrohr, dessen Linsen verdreht sind; auf dem Boden liegt ein Schraubenschlüssel des Barons |
+| k8-start-3 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett: ein Läufer, auf seiner Linie zwei schwarze Figuren hintereinander (Pfeil durch beide) |
+| k8-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron schaut verkehrt herum durch ein Fernrohr |
+| k8-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron legt sechs Sternenkarten auf einen Tisch |
+| k8-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron stolpert im Dunkeln über einen Teleskopfuß |
+| k8-dank | nach der Prüfung | Professorin Komet | Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht den achten Stempel |
+| k8-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze wandern im Morgengrauen in einen nebligen Wald hinein |
+
+**Summe:** 65 Szenenbilder + 10 Kopfbilder = 75 Bilder.
 
 ## Oberfläche (optional, klein)
 
