@@ -282,7 +282,23 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     }
     await sleep(400);
     t(matt === 5 && CA.starsOf('k8-matt2') === 3, 'Kapitel 8 Matt in 2: 5 Aufgaben gelöst, 3 Sterne (' + matt + ')'); }
-  { await oeffne('k8-spiessfeld'); await sleep(200); t(!!doc.querySelector('#board [data-p="R"], #board [data-p="B"]'), 'Kapitel 8 Spieß-Feld: Figur steht bereit'); }
+  // Befunde H-17, H-18 (Dezember 2026): Einstieg mit Königen; der Test sucht das richtige Feld mit Taktik.linieWirkt und spielt beide Stationen durch.
+  for (const [id, motiv] of [['k8-spiessfeld', 'spiess'], ['k8-fesselfeld', 'fesselung']]) {
+    await oeffne(id); await sleep(300);
+    let runden = 0, koenige = true;
+    for (let r = 0; r < 5; r++) {
+      const brett = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { brett[idx(d.dataset.sq)] = d.dataset.p; });
+      koenige = koenige && brett.includes('K') && brett.includes('k');
+      const start = brett.findIndex(p => p === 'R' || p === 'B');
+      const x = w.Taktik.angriffe(brett, start).filter(q => !brett[q]).find(q => w.Taktik.linieWirkt(brett, start, q, motiv));
+      if (x == null) break;
+      move(start, x); await sleep(400);
+      if (/Spieß|Gefesselt/.test(doc.querySelector('.say').textContent)) runden++;
+      await sleep(motiv === 'spiess' ? 5200 : 2600);
+    }
+    await sleep(400);
+    t(runden === 5 && koenige && CA.starsOf(id) === 3, `Kapitel 8 ${id}: 5 Runden mit Königen, 3 Sterne (${runden}, ${CA.starsOf(id)})`);
+  }
   // --- Kapitel 9: alle Schachgebote, Dauerschach, Schwarz am Zug
   { const lies = turn => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return w.parseFEN(w.toFEN({ b, turn, castle: '', ep: -1, half: 0, full: 1 })); };
     await oeffne('k9-alleschach'); await sleep(300);

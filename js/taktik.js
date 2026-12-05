@@ -156,6 +156,81 @@
     return null;
   }
 
+  // ---------- Linienfeld (Kapitel 8): Spieß oder Fesselung aufbauen, mit Königen ----------
+  // Befunde H-17, H-18, H-20 (Dezember 2026): Der alte Einstieg ohne Könige versprach Gewinn, wo keiner war (Spieß in
+  // 100 % der Stellungen). Jetzt echte Stellungen mit beiden Königen, und jede Aussage der Station wird geprüft:
+  //  Spieß: vorne die wertvollere Figur (am liebsten der König), dahinter eine weitere. Der Zug gewinnt bei bester
+  //    Verteidigung mindestens 2 Bauerneinheiten.
+  //  Fesselung an den König: Die vordere Figur hat danach keinen einzigen legalen Zug (also schlägt sie auch nicht entlang
+  //    der Linie). Fesselung an Dame oder Turm: Jeder Wegzug der vorderen Figur kostet Schwarz mindestens 2.
+  //  Immer: Die angreifende Figur kann nicht geschlagen werden; vom Startfeld aus besteht noch kein Motiv und kein Schach;
+  //    höchstens zwei richtige Felder.
+  const LINIE_PAARE = {
+    spiess: [['k', 'q'], ['k', 'r'], ['k', 'b'], ['k', 'n'], ['q', 'r'], ['q', 'b'], ['q', 'n'], ['r', 'b'], ['r', 'n']],
+    fesselung: [['n', 'k'], ['b', 'k'], ['r', 'k'], ['n', 'q'], ['b', 'q'], ['n', 'r'], ['b', 'r'], ['r', 'q']]
+  };
+  const LWERT = { k: 100, q: 9, r: 5, b: 3, n: 3, p: 1 };
+  // vordere und hintere Figur auf der Linie, die die Figur auf f angreift (oder null)
+  function linie(brett, f, motiv) {
+    for (const t of angriffe(brett, f)) {
+      if (!brett[t] || isW(brett[t])) continue;
+      const df = Math.sign((t & 7) - (f & 7)), dr = Math.sign((t >> 3) - (f >> 3));
+      let x = (t & 7) + df, y = (t >> 3) + dr, h = -1;
+      while (x >= 0 && x < 8 && y >= 0 && y < 8) { if (brett[y * 8 + x]) { h = y * 8 + x; break; } x += df; y += dr; }
+      if (h < 0 || isW(brett[h])) continue;
+      const v1 = LWERT[brett[t]], v2 = LWERT[brett[h]];
+      if (motiv === 'spiess' ? v1 > v2 : v1 < v2) return { vorn: t, hinten: h };
+    }
+    return null;
+  }
+  // Prüft, ob der Zug der Figur von start nach x das Motiv wirklich bringt (Weiß zieht, dann ist Schwarz am Zug)
+  function linieWirkt(brett, start, x, motiv) {
+    const n = brett.slice(); n[x] = n[start]; n[start] = '';
+    const L = linie(n, x, motiv); if (!L) return null;
+    const s = parseFEN(toFEN({ b: n, turn: 'b', castle: '', ep: -1, half: 0, full: 1 }));
+    if (positionProblems(s).length) return null;
+    const antw = legalMoves(s); if (!antw.length) return null;
+    if (antw.some(m => m.to === x)) return null; // die angreifende Figur hängt
+    const basis = -material(s); // Weiß-Sicht
+    if (motiv === 'spiess') {
+      const g = -suche(s, 3) - basis; // Schwarz zieht, Weiß schlägt, Schwarz schlägt zurück, dann Ruhesuche
+      return g >= 2 && g < 50 ? { ...L, gewinn: g, art: n[L.vorn] === 'k' ? 'schach' : 'figur' } : null;
+    }
+    const vornZuege = antw.filter(m => m.from === L.vorn);
+    if (n[L.hinten] === 'k') return vornZuege.length ? null : { ...L, art: 'koenig' };
+    // relative Fesselung: jeder Wegzug der vorderen Figur kostet mindestens 2
+    for (const m of vornZuege) {
+      const s2 = makeMove(s, m); // Weiß am Zug
+      if (suche(s2, 2) - material(s2) < 2) return null;
+    }
+    return { ...L, art: 'figur' };
+  }
+  function genLinienfeld(rnd, motiv = 'spiess', figuren = ['r', 'b']) {
+    const R = { r: [[1, 0], [-1, 0], [0, 1], [0, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]] };
+    for (let t = 0; t < 6000; t++) {
+      const figur = figuren[Math.floor(rnd() * figuren.length)];
+      const [p1, p2] = LINIE_PAARE[motiv][Math.floor(rnd() * LINIE_PAARE[motiv].length)];
+      const brett = Array(64).fill('');
+      const t1 = Math.floor(rnd() * 64), [df, dr] = R[figur][Math.floor(rnd() * 4)], a = 1 + Math.floor(rnd() * 2);
+      const f2 = (t1 & 7) + df * a, r2 = (t1 >> 3) + dr * a;
+      if (f2 < 0 || f2 > 7 || r2 < 0 || r2 > 7) continue;
+      brett[t1] = p1; brett[r2 * 8 + f2] = p2;
+      if (!brett.includes('k') && !koenige(brett, rnd, true)) continue;
+      if (brett.includes('k') && !brett.includes('K') && !koenige(brett, rnd, false)) continue;
+      const start = Math.floor(rnd() * 64); if (brett[start]) continue;
+      brett[start] = figur.toUpperCase();
+      const s0 = parseFEN(toFEN({ b: brett, turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
+      if (positionProblems(s0).length || inCheck(s0)) continue;
+      // vom Startfeld aus noch kein Angriff auf eine schwarze Figur und kein Schach
+      if (ziele(brett, start).length || angriffe(brett, start).some(q => brett[q] === 'k')) continue;
+      const kand = legalMoves(s0).filter(m => m.from === start && !brett[m.to]).map(m => m.to);
+      const felder = kand.filter(x => linieWirkt(brett, start, x, motiv));
+      if (!felder.length || felder.length > 2) continue;
+      return { brett, start, figur, felder, motiv };
+    }
+    return null;
+  }
+
   // ---------- Aufgabe prüfen ----------
   // Weiß am Zug; genau ein Zug gewinnt mindestens min Bauerneinheiten; kein Matt im Spiel; Gewinn hält auch tiefer gerechnet
   function pruefeAufgabe(s, min = 2) {
@@ -381,7 +456,7 @@
   }
 
 
-  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, gewinnNachGabel, genGabelfeld, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2, dauerschach, dauerschachZuege, genDauerschach, ewig };
+  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, gewinnNachGabel, genGabelfeld, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2, dauerschach, dauerschachZuege, genDauerschach, ewig, genLinienfeld, linieWirkt };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Taktik = API;
 })(typeof window !== 'undefined' ? window : globalThis);
