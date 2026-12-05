@@ -232,6 +232,11 @@
           if (exam) { busy = true; ctx.later(() => { k++; if (k < list.length) load(); else CA.examEnd(ctx, st, { results, nachtraining: st.nachtraining || {}, bossText: st.bossText }); }, 1400); return; }
           baronZieht(); return;
         }
+        // Befund D-15: Gewinnt der Zug des Kindes ebenfalls sicher Material, ist „Das gewinnt nichts“ falsch. Die Vorräte
+        // schließen das aus (T.strengePruefung); falls es doch vorkommt, gibt es kein Herz Abzug und einen ehrlichen Satz.
+        if (P.motiv !== 'matt1' && P.motiv !== 'matt2' && T.gewinn(pos.s, m, 4) >= 2) {
+          ctx.say('Das gewinnt auch etwas. Es gibt aber einen Zug, der noch sicherer gewinnt. Versuch es noch einmal.'); pos.draw(); return;
+        }
         const n = makeMove(pos.s, m), z = T.ziele(n.b, m.to);
         const text = P.motiv === 'matt1' ? (inCheck(n) ? 'Schach, aber kein Matt. Der König kann noch weg.' : 'Das ist noch kein Matt.') : P.motiv === 'matt2' ? 'Damit setzt du nicht in 2 Zügen matt.' : z.length >= 2 ? 'Zwei Angriffe, aber der Baron kann sich wehren. Schau genauer, was beschützt ist!' : 'Das gewinnt nichts. ' + HINWEIS[P.motiv];
         const L = legalMoves(pos.s).find(x => uci(x).startsWith(P.loesung.slice(0, 4)));
