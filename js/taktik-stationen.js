@@ -20,7 +20,16 @@
     // denen die Gabel bei bester Verteidigung wirklich Material gewinnt. Vorher stimmte „Schwarz kann nur eine Figur
     // retten“ bei rund der Hälfte der Stellungen nicht (Messung: docs/pruefungen/fable-2026-12-04-didaktik-pilot.md).
     const zielListe = st.ziele || ['r', 'q', 'b', 'n', 'r'];
-    const gen = () => T.genGabelfeld(Math.random, figur, zielListe) || T.genGabelfeld(Math.random, figur, zielListe, false);
+    // Kein Rückfall auf Stellungen ohne Gewinnprüfung: Findet der Erzeuger (sehr selten) nichts, kommt eine feste,
+    // geprüfte Stellung (Springer d7 nach c5 gegen Dame b3 und Turm b7; Dame c5 nach g5 gegen Springer g2 und g7).
+    const FEST = {
+      n: { brett: Object.assign(Array(64).fill(''), { 17: 'q', 49: 'r', 51: 'N' }), start: 51, gabel: [34], ziele: [17, 49] },
+      q: { brett: Object.assign(Array(64).fill(''), { 14: 'n', 34: 'Q', 54: 'n' }), start: 34, gabel: [38], ziele: [14, 54] }
+    };
+    const gen = () => {
+      for (let i = 0; i < 5; i++) { const g = T.genGabelfeld(Math.random, figur, zielListe); if (g) return g; }
+      const f = FEST[figur]; return { ...f, brett: f.brett.slice() };
+    };
     function draw(marks = {}) {
       const pieces = []; P.brett.forEach((p, q) => { if (p && q !== P.start) pieces.push({ id: 10 + q, p, sq: q }); });
       pieces.push({ id: 1, p: figur.toUpperCase(), sq: pos });
