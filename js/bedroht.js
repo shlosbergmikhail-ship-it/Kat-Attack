@@ -94,7 +94,8 @@
         return;
       }
       fehler++; b.flash(q, 'bad', 700);
-      ctx.say(`${cap(CA.DER[P.b[q].toLowerCase()])} kann gerade niemand schlagen.`, 'bad');
+      // Befund A-09: früher „Der Bauer kann gerade niemand schlagen“ (liest sich wie das Gegenteil)
+      ctx.say(`${cap({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer', p: 'den Bauern' }[P.b[q].toLowerCase()])} kann gerade niemand schlagen.`, 'bad');
     });
     ctx.buttons({});
   };

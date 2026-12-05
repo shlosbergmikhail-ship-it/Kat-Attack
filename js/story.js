@@ -27,7 +27,7 @@ window.STORY = {
     ],
     vorPruefung: [
       { bild: 'k1-baron-1', sprecher: 'baron', motiv: 'Baron von Schnurr (eingebildeter Adelskater, Monokel, Weste) taucht hochnäsig auf', text: 'Na so was, ein Neuling! Ich bin Baron von Schnurr. Das Große Turnier gewinne ich, seit Mira nicht mehr spielt. Und das bleibt so!' },
-      { bild: 'k1-baron-2', sprecher: 'baron', motiv: 'Der Baron zeigt mit der Pfote auf die neue Katze, grinst', text: 'Ich wette, du weißt nicht mal, wie ein Springer springt. Beweis es mir!' }
+      { bild: 'k1-baron-2', sprecher: 'baron', motiv: 'Der Baron zeigt mit der Pfote auf die neue Katze, grinst', text: 'Niemand im Katzendorf springt so elegant wie ich. Jetzt zeig mal, was du kannst!' }
     ],
     ende: [
       { bild: 'k1-ende-1', sprecher: 'baron', motiv: 'Der Baron verschränkt beleidigt die Arme, Monokel rutscht', text: 'Pah! Anfängerglück. Beim nächsten Mal bin ich vorbereitet!' },
@@ -91,7 +91,7 @@ window.STORY = {
     ],
     vorPruefung: [
       { bild: 'k5-baron-1', sprecher: 'baron', motiv: 'Der Baron wartet oben auf der Turmspitze, Wind im Fell', text: 'Ganz oben treffen wir uns wieder! Diesmal setze ICH dich matt.' },
-      { bild: 'k5-baron-2', sprecher: 'baron', motiv: 'Der Baron hält sechs Rätselkarten hoch', text: 'Sechs Rätsel. Wer sie löst, bekommt den Stempel vom Mattturm. Das schaffst du nie!' }
+      { bild: 'k5-baron-2', sprecher: 'baron', motiv: 'Der Baron hält sechs Rätselkarten hoch', text: 'Sechs Rätsel. Wer sie löst, bekommt den Stempel vom Mattturm. Ich habe sie mir selbst ausgedacht!' }
     ],
     ende: [
       { bild: 'k5-ende-1', sprecher: 'baron', motiv: 'Der Baron reicht der neuen Katze die Pfote', text: 'Matt ... ich bin matt. Weißt du was? Du bist richtig gut. Wir sehen uns beim Turnier!' },
@@ -107,8 +107,8 @@ window.STORY = {
       { bild: 'k6-start-3', sprecher: 'mira', motiv: 'Mira hält eine Tafel mit Figuren und Fischsymbolen hoch: ein Fisch beim Bauern, drei bei Springer und Läufer, fünf beim Turm, neun bei der Dame', text: 'Lern die echten Preise, dann kann dich niemand übers Ohr hauen. Bauer 1, Springer und Läufer 3, Turm 5, Dame 9. Und der König? Der ist unbezahlbar.' }
     ],
     vorPruefung: [
-      { bild: 'k6-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt hinter einem Marktstand voller Schachfiguren und zählt gierig Fische', text: 'Soso, du willst mir mein Geschäft verderben? Dann zeig mal, ob du überhaupt rechnen kannst!' },
-      { bild: 'k6-baron-2', sprecher: 'baron', motiv: 'Der Baron hält sechs Preisschilder hoch (Schilder ohne Schrift)', text: 'Sechs Rechenaufgaben. Wer sich verrechnet, kauft bei mir zum doppelten Preis!' }
+      { bild: 'k6-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt hinter einem Marktstand voller Schachfiguren und zählt gierig Fische', text: 'Soso, du willst auf meinem Markt mitreden? Hier rechnet niemand schneller als ich!' },
+      { bild: 'k6-baron-2', sprecher: 'baron', motiv: 'Der Baron hält sechs Preisschilder hoch (Schilder ohne Schrift)', text: 'Sechs Rechenaufgaben. Ich löse so etwas im Schlaf. Jetzt bist du dran.' }
     ],
     ende: [
       { bild: 'k6-ende-1', sprecher: 'baron', motiv: 'Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste', text: 'Pah! Wenn jeder die Preise kennt, verdient man ja nichts mehr. Ich gehe!' },
@@ -124,7 +124,7 @@ window.STORY = {
     ],
     vorPruefung: [
       { bild: 'k7-baron-1', sprecher: 'baron', motiv: 'Der Baron steht als Zirkusdirektor mit Zylinder in der Manege', text: 'Zwei auf einmal? Das ist doch nur ein Zirkustrick! Zeig mir das sechsmal hintereinander.' },
-      { bild: 'k7-baron-2', sprecher: 'baron', motiv: 'Der Baron hält sechs Reifen hoch, durch die man springen muss', text: 'Bei jedem Fehler lache ich laut. Manege frei!' }
+      { bild: 'k7-baron-2', sprecher: 'baron', motiv: 'Der Baron hält sechs Reifen hoch, durch die man springen muss', text: 'Sechs Reifen, sechs Kunststücke. Ich springe durch alle! Manege frei!' }
     ],
     ende: [
       { bild: 'k7-ende-1', sprecher: 'baron', motiv: 'Der Baron versucht selbst zu jonglieren, die Bälle fallen ihm auf den Kopf', text: 'Autsch! So schwer kann das doch nicht sein …' },
