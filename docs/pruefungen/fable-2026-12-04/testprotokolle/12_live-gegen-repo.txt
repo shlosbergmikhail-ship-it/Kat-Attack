@@ -1,0 +1,55 @@
+Vergleich Live-Spiel gegen Repository
+Live: https://shlosbergmikhail-ship-it.github.io/Kat-Attack/
+Repo: main, Commit 5dd79576c6820c1f29773834a93d8818d7ed182f (2026-12-03T20:47:31+01:00)
+Zeitpunkt (UTC): 2026-12-04T21:23:15Z
+Methode: jede vom Spiel ausgelieferte Datei per HTTPS abgerufen, SHA-256 gegen 'git show HEAD:<Pfad>' verglichen.
+
+Ergebnis   Datei                                        SHA-256 (erste 16 Zeichen)
+gleich     index.html                                   8295a133369c17fb
+gleich     daten/kern.json                              b7b22edb8fa4b48c
+gleich     js/app.js                                    8172b20fef140138
+gleich     js/bedroht.js                                2d1c70f5d7af186d
+gleich     js/board.js                                  a116a8ce3a014465
+gleich     js/chess.js                                  a925afb9c8684f7f
+gleich     js/content-k1.js                             84e9bb3c79e463bf
+gleich     js/content-k10.js                            e00a9897940fb98b
+gleich     js/content-k2.js                             8fdbf6c83f53edac
+gleich     js/content-k3.js                             3c00856fa857f4c0
+gleich     js/content-k4.js                             28240166a60bcb4e
+gleich     js/content-k5.js                             a7555298febced8b
+gleich     js/content-k6.js                             cdcb478438c6f24a
+gleich     js/content-k7.js                             5c695a6ec6f51213
+gleich     js/content-k8.js                             38cd441ee11c9a5a
+gleich     js/content-k9.js                             9fb7d820dbccb7fa
+gleich     js/einkasten.js                              c233637525a24f3a
+gleich     js/falle.js                                  184c41bfc31c8093
+gleich     js/fischmarkt.js                             9ce0b56268fc07af
+gleich     js/k10.js                                    f54cc035542705d6
+gleich     js/k2-pools.js                               9d4ccdbc114b9a71
+gleich     js/k2.js                                     5f37aa7e33522dfd
+gleich     js/k3.js                                     2f8f1f0bdb17efa0
+gleich     js/k4.js                                     72b51ab2d10f837b
+gleich     js/k5-daten.js                               955118a077656dc8
+gleich     js/k5.js                                     dee71004bc86f995
+gleich     js/koenigsduell.js                           6bebe3dd9b689e19
+gleich     js/kompetenzen.js                            e0db653f01ba37a0
+gleich     js/mattbilder.js                             4fb17bc032f9c585
+gleich     js/notation-stationen.js                     658059c1f2852b24
+gleich     js/notation.js                               4c492bc1496e3618
+gleich     js/pferdeaepfel.js                           2a3175dd13386518
+gleich     js/pieces.js                                 0e08533c85e818ef
+gleich     js/remis-stationen.js                        7fe5612f1ea0b082
+gleich     js/story.js                                  7bcf5201ed80f1ac
+gleich     js/taktik-pools.js                           4dd66c069acb9050
+gleich     js/taktik-stationen.js                       0943be2ac6b1f48f
+gleich     js/taktik.js                                 f555b2621e845427
+gleich     style.css                                    76263fc5c95f03f5
+
+Summe: 39 gleich, 0 abweichend.
+Kopfzeilen der Startseite:
+Server: GitHub.com
+Last-Modified: Thu, 03 Dec 2026 19:48:04 GMT
+ETag: "6b11c774-6b2"
+Cache-Control: max-age=600
+X-GitHub-Request-Id: 474E:27C94B:942D1F:9508C7:6B132F59
+x-github-edge-region: fra
