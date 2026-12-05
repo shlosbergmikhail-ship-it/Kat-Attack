@@ -1158,6 +1158,44 @@
   };
 
   // „Kann ich das?“: jede Figur einmal, Fisch mit einem Zug fangen; Prüfung: der erste Zug zählt
+  // ---------- Prüfung Kapitel 1: eine Aufgabe je Figur ----------
+  // Befund A-01 (Dezember 2026, Lehrer-Anmerkung L12): Früher stand je Aufgabe genau ein Fisch auf dem Brett, immer
+  // erreichbar; wer nur das Tier antippte, bestand jede Prüfung. Jetzt stehen drei Tiere da, nur eines ist mit einem Zug
+  // erreichbar. Die beiden anderen stehen auf typischen Verwechslungsfeldern: Turm schräg, Läufer gerade, Dame im
+  // Springerabstand, Springer daneben oder zwei Felder geradeaus, König zwei Felder weit, oder hinter einer Kiste.
+  // Wer rät, besteht mit etwa 2 % Wahrscheinlichkeit (5 von 6 bei 1/3 je Aufgabe).
+  const KOEDER = {
+    r: [[1, 1], [1, -1], [-1, 1], [-1, -1], [2, 2], [2, -2], [-2, 2], [-2, -2]],
+    b: [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]],
+    q: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]],
+    n: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]],
+    k: [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [2, -2], [-2, 2], [-2, -2], [2, 1], [1, 2], [-2, 1], [-1, 2], [2, -1], [1, -2], [-2, -1], [-1, -2]]
+  };
+  function bossAufgabe(type) {
+    const auf = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8;
+    if (type === 'p') {
+      // eine Maus schräg vorn (richtig), eine gerade davor, eine schräg hinten
+      const f = 1 + Math.floor(rnd() * 6), r = 1 + Math.floor(rnd() * 4), start = r * 8 + f, seite = rnd() < .5 ? -1 : 1;
+      const diag = start + 8 + seite, mice = shuffle([diag, start + 8, start - 8 - seite]);
+      return { type, start, goal: diag, goalKind: 'mouse', walls: [], mice, fische: [], text: 'Fang eine Maus mit einem Zug.' };
+    }
+    for (let tries = 0; tries < 2000; tries++) {
+      const start = Math.floor(rnd() * 64);
+      const walls = new Set(); while (walls.size < 3) { const w = Math.floor(rnd() * 64); if (w !== start) walls.add(w); }
+      const ts = soloMoves(type, start, walls, new Set());
+      if (ts.length < 3) continue;
+      const far = ts.filter(t => Math.max(Math.abs((t & 7) - (start & 7)), Math.abs((t >> 3) - (start >> 3))) >= 2);
+      const goal = pick(type === 'k' || type === 'n' || !far.length ? ts : far);
+      // Köder: Verwechslungsfelder und Felder hinter einer Kiste (auf der Linie, aber versperrt)
+      const frei = q => q !== start && q !== goal && !walls.has(q) && !ts.includes(q);
+      const verwechselt = KOEDER[type].map(([df, dr]) => [(start & 7) + df, (start >> 3) + dr]).filter(([f, r]) => auf(f, r)).map(([f, r]) => r * 8 + f).filter(frei);
+      const hinterKiste = type === 'r' || type === 'b' || type === 'q' ? soloMoves(type, start, new Set(), new Set()).filter(frei) : [];
+      const pool = shuffle([...new Set(verwechselt.concat(hinterKiste))]);
+      if (pool.length < 2) continue;
+      return { type, start, goal, goalKind: 'fish', walls: [...walls], mice: [], fische: shuffle([goal, pool[0], pool[1]]), text: `Fang einen Fisch mit ${DER[type].replace('der ', 'dem ').replace('die ', 'der ')} in einem Zug. Nur einer ist erreichbar!` };
+    }
+  }
+
   TYPES.boss = (ctx, st) => {
     const b = ctx.board;
     const order = shuffle(['r', 'b', 'q', 'k', 'n', 'p']);
@@ -1166,24 +1204,9 @@
     const results = [];
     ctx.score(results, order.length);
     const NACH = { r: ['k1-turm1'], b: ['k1-laeufer1'], q: ['k1-dame1'], k: ['k1-koenig1', 'k1-koenig4'], n: ['k1-springer1', 'k1-springer2'], p: ['k1-bauer2'] };
-    function gen(type) {
-      if (type === 'p') {
-        const f = 1 + Math.floor(rnd() * 6), r = 1 + Math.floor(rnd() * 4), start = r * 8 + f;
-        const diag = start + 8 + (rnd() < .5 ? -1 : 1);
-        return { type, start, goal: diag, goalKind: 'mouse', walls: [], mice: [diag, start + 8], text: 'Fang eine Maus mit einem Zug.' };
-      }
-      for (let tries = 0; tries < 2000; tries++) {
-        const start = Math.floor(rnd() * 64);
-        const walls = new Set(); while (walls.size < 3) { const w = Math.floor(rnd() * 64); if (w !== start) walls.add(w); }
-        const ts = soloMoves(type, start, walls, new Set());
-        if (ts.length < 3) continue;
-        const far = ts.filter(t => Math.max(Math.abs((t & 7) - (start & 7)), Math.abs((t >> 3) - (start >> 3))) >= 2);
-        const goal = pick(type === 'k' || type === 'n' || !far.length ? ts : far);
-        return { type, start, goal, goalKind: 'fish', walls: [...walls], mice: [], text: `Fang den Fisch mit ${DER[type].replace('der ', 'dem ').replace('die ', 'der ')} in einem Zug.` };
-      }
-    }
+    const gen = bossAufgabe;
     function draw() {
-      const items = {}; T.walls.forEach(s => items[s] = 'wall'); T.mice.forEach(s => items[s] = 'mouse'); if (T.goalKind === 'fish') items[T.goal] = 'fish';
+      const items = {}; T.walls.forEach(s => items[s] = 'wall'); T.mice.forEach(s => items[s] = 'mouse'); (T.fische || []).forEach(s => items[s] = 'fish');
       b.set({ pieces: [{ id: k + 1, p: T.type.toUpperCase(), sq: T.start }], items, marks: {} });
       b.select(T.start);
     }
@@ -1215,6 +1238,6 @@
   };
 
   // Für Tests und spätere Kapitel
-  window.CatAttack = { pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
+  window.CatAttack = { bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
   showHome();
 })();
