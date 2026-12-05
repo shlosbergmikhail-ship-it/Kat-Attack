@@ -18,6 +18,8 @@ anderer Ordner mit dem Spiel angegeben werden, zum Beispiel eine Kopie des Haupt
 | `pruefe-pool-schlagzuege.js` | Wie oft gibt die Lösung Schach, wie oft schlägt sie nur eine hängende Figur? | `node tools/pruefung/pruefe-pool-schlagzuege.js` |
 | `pruefe-dauerschach.js` | Dauerschach-Vorrat von Kapitel 9: Wie viele Schachgebote kann Weiß wirklich erzwingen? | `node tools/pruefung/pruefe-dauerschach.js "" 75 14` |
 | `pruefe-kandidat.js` | Prüft eine vorgeschlagene Stellung für ein Remis durch Dauerschach (Beweis durch geschlossenen Plan) | `node tools/pruefung/pruefe-kandidat.js "" "<FEN>" 10` |
+| `pruefe-kandidat-station.js` | Wie würde die vorhandene Station „Rette dich mit Dauerschach“ eine vorgeschlagene Stellung behandeln (Vorratskriterium, Matt in 1 oder 2, angenommene Schachgebote entlang einer Zugfolge)? | `node tools/pruefung/pruefe-kandidat-station.js "" "<FEN>" "h4g5 g8h8 g5f6 h8g8"` |
+| `pruefe-fesselung-zieht.js` | Fesselungs-Vorräte von Kapitel 8: Kann eine an den König gefesselte Figur trotzdem ziehen? | `node tools/pruefung/pruefe-fesselung-zieht.js` |
 | `pruefe-screenshots.js` | Rechnet die Stellungen aus den Bildern der Lehrkraft nach (`screenshots.json`) | `node tools/pruefung/pruefe-screenshots.js` |
 
 Hilfsdateien: `lade.js` lädt die Spielmodule in Node, `material.js` ist eine eigene Materialsuche (rechnet auch
