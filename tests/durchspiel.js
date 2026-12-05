@@ -292,7 +292,8 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     await oeffne('k9-dauerschach'); await sleep(300);
     let gerettet = 0;
     for (let r = 0; r < 3; r++) {
-      for (let z = 0; z < 6; z++) { const s = lies('w'); const L = w.Taktik.dauerschachZuege(s, 5)[0]; if (!L) break; move(L.from, L.to); await sleep(1800); if (/Remis/.test(doc.querySelector('.say').textContent)) { gerettet++; break; } }
+      // Seit Dezember 2026 hat jede Vorratsstellung einen bewiesenen Plan; der Test folgt dem ersten haltenden Schach.
+      for (let z = 0; z < 10; z++) { const s = lies('w'), brett = w.toFEN(s).split(' ')[0]; const P = w.TAKTIK.dauerschach.find(x => x.plan && x.plan[brett]); const L = P && P.plan[brett].gut[0]; if (!L) break; move(idx(L.slice(0, 2)), idx(L.slice(2, 4))); await sleep(1800); if (/Remis/.test(doc.querySelector('.say').textContent)) { gerettet++; break; } }
       await sleep(2400);
     }
     t(gerettet === 3 && CA.starsOf('k9-dauerschach') === 3, 'Kapitel 9 Dauerschach: 3 Partien gerettet, 3 Sterne (' + gerettet + ', ' + CA.starsOf('k9-dauerschach') + ')');
@@ -308,6 +309,11 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
       await sleep(400);
       { const ov = doc.querySelector('.overlay'); t(!!ov && /gerettet|Fehlversuch/.test(ov.textContent), 'Kapitel 9 Dauerschach: Nach drei Mattzügen endet die Station mit dem Abschlussfenster'); }
       w.TAKTIK.dauerschach = vorrat; }
+    // Befund B-09: Im Remis-Quiz kommen in jeder Art beide Farben am Zug vor, und gespiegelte Patt-Stellungen sind wirklich patt.
+    { const farben = { patt: new Set(), material: new Set(), weiter: new Set() }; let pattOk = true;
+      for (let i = 0; i < 90; i++) { const art = ['patt', 'material', 'weiter'][i % 3], A = CA.k9.remisAufgabe(art), s = w.parseFEN(A.fen); farben[art].add(s.turn);
+        if (art === 'patt' && (w.inCheck(s) || w.legalMoves(s).length)) pattOk = false; }
+      t(Object.values(farben).every(f => f.size === 2) && pattOk, 'Kapitel 9 Remis-Quiz: Zugrecht verrät nichts, Patt bleibt Patt (' + Object.entries(farben).map(([a, f]) => a + ':' + [...f].join('')).join(' ') + ')'); }
     await oeffne('k9-schwarz-matt'); await sleep(300);
     let matt = 0;
     for (let r = 0; r < 5; r++) { const s = lies('b'); const M = w.Taktik.mattZuege(s)[0]; if (!M) { console.log('   kein Matt für Schwarz'); break; } move(M.from, M.to); await sleep(300); if (/Matt/.test(doc.querySelector('.say').textContent)) matt++; await sleep(2200); }

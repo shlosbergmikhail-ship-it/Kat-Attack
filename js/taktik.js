@@ -314,6 +314,48 @@
     return sichereSchachs(s).filter(c => c.rz.every(r => haelt(makeMove(c.n, r), d - 1, memo))).map(c => c.m);
   }
   function dauerschach(s0, d = 8) { return haelt(s0, d) ? { tiefe: d } : null; }
+
+  // ---------- Ewiges Schach mit Beweis (Befunde B-01 bis B-04, Dezember 2026) ----------
+  // „Acht Schachs in Folge“ beweist kein Dauerschach: Manche Könige entkommen erst beim neunten. Hier zählt nur ein
+  // geschlossener Plan: Aus jeder Stellung des Plans gibt Weiß Schach, und JEDE Antwort führt wieder in den Plan
+  // (oder auf dem Weg zu einer schon gesehenen Stellung). Matt zählt ebenfalls als Erfolg.
+  // ewig() liefert ein Prüfobjekt, das bewiesene Stellungen behält: Spätere Fragen in derselben Aufgabe sind dann schnell.
+  function ewig(maxTiefe = 10) {
+    const plan = new Set(), stapel = [];
+    const k = s => s.b.join(',') + s.turn;
+    function schachZuege(s) {
+      const out = [];
+      for (const m of legalMoves(s)) { const n = makeMove(s, m); if (inCheck(n)) out.push({ m, n, rz: legalMoves(n) }); }
+      // erst Schachs, bei denen die schachgebende Figur nicht geschlagen werden kann
+      return out.sort((a, b) => (a.rz.some(r => r.to === a.m.to) ? 1 : 0) - (b.rz.some(r => r.to === b.m.to) ? 1 : 0));
+    }
+    function haeltAb(s, pfad, tiefe) {
+      const key = k(s);
+      if (pfad.has(key) || plan.has(key)) return true;
+      if (tiefe === 0) return false;
+      pfad.add(key);
+      for (const c of schachZuege(s)) {
+        const marke = stapel.length;
+        plan.add(key); stapel.push(key);
+        if (!c.rz.length || c.rz.every(r => haeltAb(makeMove(c.n, r), pfad, tiefe - 1))) { pfad.delete(key); return true; }
+        while (stapel.length > marke) plan.delete(stapel.pop());
+      }
+      pfad.delete(key); return false;
+    }
+    const haelt = (s, tiefe = maxTiefe) => haeltAb(s, new Set(), tiefe);
+    // Hält dieses Schach (Weiß am Zug in s)? Jede Antwort muss in eine Stellung führen, aus der das ewige Schach hält.
+    // Liefert zusätzlich die Antwort, mit der der König entkommt (raus), wenn das Schach nicht hält.
+    function pruefeZug(s, m, tiefe = maxTiefe) {
+      const n = makeMove(s, m); if (!inCheck(n)) return { haelt: false, raus: null };
+      const rz = legalMoves(n); if (!rz.length) return { haelt: true, raus: null };
+      const pfad = new Set([k(s)]);
+      const raus = rz.find(r => r.to === m.to && !haeltAb(makeMove(n, r), pfad, tiefe - 1)) || rz.find(r => !haeltAb(makeMove(n, r), pfad, tiefe - 1));
+      return { haelt: !raus, raus: raus || null };
+    }
+    const zugHaelt = (s, m, tiefe) => pruefeZug(s, m, tiefe).haelt;
+    const gute = (s, tiefe = maxTiefe) => schachZuege(s).filter(c => zugHaelt(s, c.m, tiefe)).map(c => c.m);
+    return { haelt, zugHaelt, pruefeZug, gute, plan };
+  }
   function genDauerschach(rnd, versuche = 20000) {
     const KOENIG = [62, 63, 55, 54];
     for (let t = 0; t < versuche; t++) {
@@ -339,7 +381,7 @@
   }
 
 
-  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, gewinnNachGabel, genGabelfeld, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2, dauerschach, dauerschachZuege, genDauerschach };
+  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, gewinnNachGabel, genGabelfeld, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2, dauerschach, dauerschachZuege, genDauerschach, ewig };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Taktik = API;
 })(typeof window !== 'undefined' ? window : globalThis);

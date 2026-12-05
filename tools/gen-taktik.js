@@ -33,5 +33,31 @@ for (const [k, [n, gen]] of Object.entries(PLAN)) {
   process.stderr.write(`${k}: ${out[k].length}\n`);
 }
 for (const k in out) out[k] = out[k].filter(P => !GESTRICHEN.has(P.fen.split(' ')[0]));
+
+// Kapitel 9 (Befunde B-01 bis B-04, Dezember 2026): „acht Schachs in Folge“ war kein Beweis; 6 der 12 Stellungen waren
+// kein Dauerschach. Es bleiben nur Stellungen mit bewiesenem ewigem Schach (T.ewig). Dazu bekommt jede Stellung ihren
+// Plan für die Station: zu jeder Stellung, die beim Pendeln entstehen kann, die haltenden Schachgebote (gut) und für jedes
+// andere Schach eine Antwort, mit der der König entkommt (raus). So rechnet der Browser nichts Schweres.
+const brettKey = s => C.toFEN(s).split(' ')[0];
+const uci = m => C.sqName(m.from) + C.sqName(m.to);
+function mitPlan(P) {
+  const s0 = C.parseFEN(P.fen), E = T.ewig(10);
+  if (!E.haelt(s0)) return null;
+  const plan = {}, warte = [s0];
+  while (warte.length) {
+    const s = warte.shift(), key = brettKey(s); if (plan[key]) continue;
+    const gut = [], raus = {};
+    for (const m of C.legalMoves(s)) {
+      const n = C.makeMove(s, m); if (!C.inCheck(n)) continue;
+      const z = E.pruefeZug(s, m);
+      if (z.haelt) { gut.push(uci(m)); for (const r of C.legalMoves(n)) { const f = C.makeMove(n, r); if (!plan[brettKey(f)]) warte.push(f); } }
+      else raus[uci(m)] = uci(z.raus);
+    }
+    plan[key] = { gut, raus };
+  }
+  return { ...P, plan };
+}
+out.dauerschach = out.dauerschach.map(mitPlan).filter(Boolean);
+process.stderr.write(`dauerschach (bewiesen): ${out.dauerschach.length}\n`);
 console.log('// Erzeugt mit tools/gen-taktik.js (nicht von Hand ändern). Geprüfte Taktikaufgaben für Kapitel 7 und 8.');
 console.log('window.TAKTIK = ' + JSON.stringify(out) + ';');
