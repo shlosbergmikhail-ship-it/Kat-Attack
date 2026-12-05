@@ -49,11 +49,22 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(/^Training 1\//.test(doc.querySelector('.topbar .title').textContent), 'Nachtraining startet: ' + doc.querySelector('.topbar .title').textContent);
   t(CA.starsOf('k1-boss') === 0, 'Nicht bestandene Prüfung gibt keine Sterne');
 
-  // --- K5-Prüfung mit bekannter Aufgabe: 5 richtig, 1 falsch → bestanden mit 2 Sternen und Stempel
-  w.K5DATEN.bonus = Array.from({ length: 30 }, () => ({ fen: '7k/6pp/3R4/8/8/8/6K1/8 w - - 0 1', loesung: 'd6d8', matts: ['d6d8'], quelle: 'Test' }));
+  // --- K5-Prüfung: 5 richtig, 1 falsch → bestanden mit 2 Sternen und Stempel
+  // Seit dem Didaktik-Pilot (Dez. 2026) mischt die Prüfung zwei Lehrbuch-Mattbilder mit vier Vorratsaufgaben ohne
+  // Voraussetzungen. Der Test liest deshalb jede Stellung vom Brett und sucht den Mattzug selbst (früher: sechsmal
+  // dieselbe eingeschleuste Aufgabe). Nebenbei prüft er, dass keine Aufgabe Abzug, Fesselung oder Umwandlung braucht.
+  const stellung = turn => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return w.parseFEN(w.toFEN({ b, turn, castle: '', ep: -1, half: 0, full: 1 })); };
   const ci5 = 4, i5 = CA.KAPITEL[4].stationen.findIndex(s => s.id === 'k5-boss');
   CA.openStation(ci5, i5); await sleep(300);
-  for (let k = 0; k < 6; k++) { if (k === 2) move(idx('d6'), idx('d7')); else move(idx('d6'), idx('d8')); await sleep(k === 2 ? 4800 : 1500); }
+  let voraus5 = 0, figurenMax5 = 0, gefunden5 = 0;
+  for (let k = 0; k < 6; k++) {
+    const s5 = stellung('w'), zuege5 = w.legalMoves(s5), matt5 = m => { const n = w.makeMove(s5, m); return w.inCheck(n) && !w.legalMoves(n).length; };
+    const L5 = zuege5.find(matt5); if (L5) { gefunden5++; voraus5 += w.Mattbilder.voraussetzungen(s5, L5).length; }
+    figurenMax5 = Math.max(figurenMax5, s5.b.filter(Boolean).length);
+    const m5 = k === 2 ? zuege5.find(m => !matt5(m) && !m.promo) : L5;
+    move(m5.from, m5.to); await sleep(k === 2 ? 4800 : 1500);
+  }
+  t(gefunden5 === 6 && voraus5 === 0 && figurenMax5 <= 16, `K5-Prüfung: sechs Matt-in-1-Aufgaben ohne Abzug, Fesselung, Umwandlung, höchstens 16 Figuren (Matt gefunden ${gefunden5}, Voraussetzungen ${voraus5}, größte Stellung ${figurenMax5})`);
   await sleep(1200);
   const ov5 = doc.querySelector('.overlay');
   t(ov5 && /5 von 6 richtig/.test(ov5.textContent) && /Stempel/.test(ov5.textContent), 'K5 bestanden: ' + (ov5 && ov5.textContent.replace(/\s+/g, ' ').slice(0, 160)));
@@ -142,11 +153,31 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(pfoten() === 3, 'Nächste Aufgabe: wieder 3 Versuche (' + pfoten() + ')');
   // --- Kapitel 5: Fluchtfelder mit König im Schach, Quiz mit drei Antworten, Vorführung vor dem Mattbild
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  const sagt = () => doc.querySelector('.say').textContent;
+  const trayKnopf = txt => [...doc.querySelectorAll('.tray button')].find(x => x.textContent === txt);
   CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-flucht')); await sleep(300);
   const kq = doc.querySelector('[data-p="k"]').dataset.sq;
   t(doc.querySelector(`.sq[data-sq="${kq}"]`).classList.contains('m-threat'), 'Fluchtfelder: der schwarze König steht im Schach');
+  // Didaktik-Pilot: erst die Vorführung (Turmschach, Lupe), dann die Aufgaben; Fluchtfelder sind immer leere Felder
+  t(/Schau zu/.test(sagt()) && doc.querySelectorAll('#board [data-p]').length === 3, 'Fluchtfelder: Vorführung mit einem einfachen Turmschach (nur drei Figuren)');
+  await sleep(3200);
+  t(!!trayKnopf('Jetzt du!') && /Fluchtfelder/.test(sagt()), 'Fluchtfelder: Die Lupe erklärt Fluchtfelder und verbotene Felder, dann „Jetzt du!“');
+  if (trayKnopf('Jetzt du!')) { trayKnopf('Jetzt du!').click(); await sleep(300); }
+  const sF = stellung('b'), kF = sF.b.indexOf('k'), zF = w.legalMoves(sF);
+  t(/Wohin kann der schwarze König fliehen/.test(sagt()) && w.inCheck(sF) && zF.length > 0 && zF.every(m => m.from === kF && !sF.b[m.to]), 'Fluchtfelder, erste Aufgabe: Schach, nur Königszüge auf leere Felder (' + zF.length + ' Fluchtfelder)');
+  for (const m of zF) { tap(m.to); await sleep(60); }
+  t(/alle Fluchtfelder gefunden/.test(sagt()), 'Fluchtfelder: alle angetippt → richtig');
   CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-erkennen')); await sleep(300);
+  // Didaktik-Pilot: Matt, nur Schach und Patt werden erst gezeigt; die erste Frage ist nie ein Patt
+  t(/MATT/.test(sagt()) && !!trayKnopf('Weiter'), 'Matt, Patt oder nur Schach: Vorführung beginnt mit dem Matt');
+  if (trayKnopf('Weiter')) { trayKnopf('Weiter').click(); await sleep(150); }
+  t(/NUR SCHACH/.test(sagt()), 'Vorführung 2: nur Schach (Fluchtfeld)');
+  if (trayKnopf('Weiter')) { trayKnopf('Weiter').click(); await sleep(150); }
+  t(/PATT/.test(sagt()) && !!trayKnopf('Jetzt du!'), 'Vorführung 3: Patt wird gezeigt und erklärt, bevor gefragt wird');
+  if (trayKnopf('Jetzt du!')) { trayKnopf('Jetzt du!').click(); await sleep(300); }
   t([...doc.querySelectorAll('.tray [data-a]')].map(x => x.textContent).join('/') === 'Matt/Patt/Nur Schach', 'Matt, Patt oder nur Schach: drei Antworten');
+  const sE = stellung('b');
+  t(w.inCheck(sE) && !w.legalMoves(sE).length, 'Erste Frage ist ein Matt (Patt kommt nie zuerst)');
   CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-grundreihe')); await sleep(300);
   const vorher = doc.querySelector('.say').textContent; await sleep(4200);
   const knopf = [...doc.querySelectorAll('.tray button')].find(x => x.textContent === 'Jetzt du!');

@@ -1,20 +1,42 @@
 // ===== Kapitel 5: Matt in 1 (Rohbau) =====
-// Erst erkennen (Matt oder nur Schach?), dann die Mattbilder einzeln (erzeugt, js/mattbilder.js) und gemischt mit Benennen,
-// dann der Pflichtweg mit den geprüften Kernaufgaben aus dem Schachpfad (Stationen 01–03, je 15, in Teilen zu 5).
-// Bonus und Prüfung aus den übrigen Pfad-Aufgaben; die Prüfung zieht je zwei leichte, mittlere und schwere.
+// Reihenfolge seit dem Didaktik-Pilot (Dez. 2026, docs/pruefungen/fable-2026-12-04-didaktik-pilot.md):
+// 1. Schach und Fluchtfelder (mit Vorführung) · 2. Matt an drei Mattbildern zeigen und nachmachen (Lehrbuch-Stellungen aus
+// js/mattbilder.js: Grundreihe, Treppe, Todeskuss) · 3. gemischt benennen · 4. erst dann Patt als Sonderfall (mit Vorführung)
+// · 5. Pflichtweg: 15 ausgesuchte Matt-in-1-Aufgaben aus dem Schachpfad ohne Abzug, Fesselung oder Doppelschach (liste)
+// · 6. Unterverwandlung · danach Bonus. Die Stationskennungen (id) sind unverändert, gespeicherte Sterne bleiben gültig.
+// Die Prüfung zieht nur Aufgaben, die mit dem Stoff des Kapitels lösbar sind (js/k5.js, pruefungsAufgaben).
 window.KAPITEL5 = {
   id: 'k5', titel: 'Kapitel 5', name: 'Der Mattturm', untertitel: 'Matt in 1',
   stationen: [
-    { id: 'k5-flucht', titel: 'Wo kann der König hin?', gruppe: 'Was ist Matt?', typ: 'flight', runden: 6,
-      intro: 'Der schwarze König steht im Schach. Wohin kann er fliehen? Nicht auf angegriffene Felder, nicht auf eigene Figuren – und Vorsicht: Manche freien Felder sind trotzdem angegriffen. Und: Eine ungeschützte weiße Figur darf der König schlagen. Dieses Feld zählt auch!' },
-    { id: 'k5-erkennen', titel: 'Matt, Patt oder nur Schach?', gruppe: 'Was ist Matt?', typ: 'pattquiz', arten: ['matt', 'patt', 'schach'], runden: 9,
+    { id: 'k5-flucht', titel: 'Wo kann der König hin?', gruppe: 'Schach und Matt', typ: 'flight', runden: 6, demo: true,
+      intro: 'Der schwarze König steht im Schach und muss weg. Tippe alle Felder an, auf die er fliehen darf. Aufgepasst: Manche freien Felder sind angegriffen, dort stünde er wieder im Schach.' },
+    { id: 'k5-grundreihe', titel: 'Grundreihenmatt', gruppe: 'Mattbilder', typ: 'mate', motiv: 'grundreihe', anzahl: 3, demo: true,
+      intro: 'Grundreihenmatt: Der König steht hinter seinen eigenen Bauern, wie nach der Rochade. Kommt ein Turm oder die Dame auf die letzte Reihe, hat er kein Fluchtfeld mehr.' },
+    { id: 'k5-treppe', titel: 'Treppenmatt', gruppe: 'Mattbilder', typ: 'mate', motiv: 'treppe', anzahl: 3, demo: true,
+      intro: 'Treppenmatt: Ein Turm sperrt die Reihe vor dem König, der andere setzt auf der Randreihe matt, wie zwei Stufen einer Treppe. Erst mit zwei Türmen, zum Schluss hilft die Dame.' },
+    { id: 'k5-kuss', titel: 'Todeskuss', gruppe: 'Mattbilder', typ: 'mate', motiv: 'kuss', anzahl: 3, demo: true,
+      intro: 'Todeskuss (auch Kussmatt genannt): Die Dame stellt sich direkt vor den König. Sie muss beschützt sein, sonst schlägt er sie. Zuerst beschützt sie dein König, danach eine andere Figur.' },
+    { id: 'k5-erstickt', titel: 'Ersticktes Matt', gruppe: 'Mattbilder', typ: 'mate', bonus: true, motiv: 'erstickt', anzahl: 4, stufen: [1, 1, 2, 3],
+      intro: 'Ersticktes Matt: Der König ist von seinen eigenen Figuren eingesperrt. Nur der Springer kann ihn jetzt noch erreichen.' },
+    { id: 'k5-leicht', titel: 'Springer und Läufer', gruppe: 'Mattbilder', typ: 'mate', bonus: true, motiv: 'leicht', anzahl: 5,
+      intro: 'Auch Springer und Läufer können matt setzen, wenn der König keinen Platz mehr hat.' },
+    { id: 'k5-motive', titel: 'Welches Mattbild?', gruppe: 'Mattbilder', typ: 'mate', mix: ['grundreihe', 'treppe', 'kuss'], anzahl: 5, nennen: true,
+      intro: 'Jetzt gemischt. Setz matt und sag dann, welches Mattbild das war.' },
+    { id: 'k5-erkennen', titel: 'Matt, Patt oder nur Schach?', gruppe: 'Matt oder Patt?', typ: 'pattquiz', arten: ['matt', 'patt', 'schach'], runden: 9, demo: true, einstieg: ['matt', 'schach', 'patt'],
       intro: 'Matt: Der König steht im Schach und kann sich nicht retten. Nur Schach: Er kann sich noch retten. Patt: Er steht NICHT im Schach, aber Schwarz kann gar nicht ziehen – dann ist es unentschieden! Schwarz ist am Zug: Was ist es?' },
-
-    { id: 'k5-pattfalle', titel: 'Vorsicht, Patt!', gruppe: 'Was ist Matt?', typ: 'pattfalle', anzahl: 5,
+    { id: 'k5-pattfalle', titel: 'Vorsicht, Patt!', gruppe: 'Matt oder Patt?', typ: 'pattfalle', anzahl: 5,
       intro: 'Hier kannst du matt setzen. Aber ein Zug sieht gut aus und ist trotzdem nur Patt. Lass dich nicht reinlegen!' },
-
-    { id: 'k5-umwandlung', titel: 'Springer statt Dame!', gruppe: 'Was ist Matt?', typ: 'special',
-      intro: 'Kommt ein Bauer auf die letzte Reihe, darfst du dir eine Figur aussuchen: Dame, Turm, Läufer oder Springer. Meistens ist die Dame am besten. Aber nicht immer! Zieh den Bauern nach vorn und wähl die Figur.',
+    { id: 'k5-pfad1-1', titel: 'Teil 1', gruppe: 'Schachpfad 1', typ: 'mate',
+      liste: ['4k3/8/4K3/8/8/8/R7/8', '4k3/7R/8/8/8/3K4/8/R7', '5k2/p7/5K2/8/8/8/Q7/8', '5qk1/Q7/6K1/8/8/8/8/8', 'kr6/7Q/1P6/8/2K5/8/8/8'],
+      intro: 'Echte Aufgaben aus dem Schachpfad, zuerst die übersichtlichen: Turm und Dame setzen matt, dein König hilft. Finde das Matt in einem Zug!' },
+    { id: 'k5-pfad1-2', titel: 'Teil 2', gruppe: 'Schachpfad 1', typ: 'mate',
+      liste: ['6k1/5ppp/8/8/8/6P1/5PK1/R7', 'kbK5/p7/pP6/8/8/8/8/8', 'R7/8/8/8/8/5K2/7p/6k1', '8/kppN4/8/8/8/1P6/1KP5/2R5', '4k3/7R/3KN3/8/8/8/8/q7'],
+      intro: 'Fünf weitere Aufgaben. Schau zuerst: Welche Felder hat der schwarze König noch? Dann finde das Matt in einem Zug!' },
+    { id: 'k5-pfad1-3', titel: 'Teil 3', gruppe: 'Schachpfad 1', typ: 'mate',
+      liste: ['4qrk1/5ppp/8/8/8/6P1/1Q4K1/B7', '1N3rk1/5p2/1Q3Bp1/8/8/8/6K1/7R', 'k1b5/p2R4/1pN5/8/8/1K6/8/8', '6k1/5p1p/1r4N1/8/8/1P2P2q/1Q3P1P/6K1', '5rk1/5N1p/6p1/8/8/8/6K1/B7'],
+      intro: 'Jetzt stehen mehr Figuren auf dem Brett, und einmal setzt der Springer matt. Finde das Matt in einem Zug!' },
+    { id: 'k5-umwandlung', titel: 'Nicht immer die Dame!', gruppe: 'Besondere Umwandlung', typ: 'special',
+      intro: 'Kommt ein Bauer auf die letzte Reihe, darfst du dir eine Figur aussuchen: Dame, Turm, Läufer oder Springer. Meistens ist die Dame am besten. Aber nicht immer: Manchmal setzt die Dame patt, dann ist der Turm besser. Und manchmal setzt nur der Springer matt! Zieh den Bauern nach vorn und wähl die Figur.',
       falsch: 'Hier geht es um den Bauern. Zieh ihn auf die letzte Reihe!',
       runden: [
         { fen: '8/k1P5/2K5/8/8/8/8/8 w - - 0 1', falle: true, ziel: 'c7c8r', text: 'Mach aus dem Bauern eine starke Figur. Aber Vorsicht vor Patt!', gut: 'Richtig, ein Turm! Eine Dame wäre hier Patt gewesen. Mit dem Turm setzt du bald matt.' },
@@ -24,51 +46,26 @@ window.KAPITEL5 = {
         { fen: '8/pP6/k1K5/p7/8/8/8/8 w - - 0 1', ziel: 'b7b8n', text: 'Und hier?', gut: 'Wieder der Springer! Du hast es raus.' },
         { fen: '1K6/2P5/pk6/pp6/8/2R5/8/8 w - - 0 1', ziel: 'c7c8n', text: 'Die letzte: Welche Figur setzt matt?', gut: 'Springer-Matt! Du weißt jetzt: Bei der Umwandlung immer kurz nachdenken.' }
       ] },
-
-    { id: 'k5-grundreihe', titel: 'Grundreihenmatt', gruppe: 'Mattbilder', typ: 'mate', motiv: 'grundreihe', anzahl: 3, demo: true,
-      intro: 'Grundreihenmatt: Der König steht am Rand, seine eigenen Bauern sperren ihn ein. Ein Turm oder die Dame setzt ihn auf der Randreihe matt.' },
-    { id: 'k5-treppe', titel: 'Treppenmatt', gruppe: 'Mattbilder', typ: 'mate', motiv: 'treppe', anzahl: 3, demo: true,
-      intro: 'Treppenmatt: Eine Figur sperrt die Reihe vor dem König, die andere setzt auf der Randreihe matt.' },
-    { id: 'k5-kuss', titel: 'Kussmatt', gruppe: 'Mattbilder', typ: 'mate', motiv: 'kuss', anzahl: 3, demo: true,
-      intro: 'Kussmatt: Die Dame stellt sich direkt neben den König. Sie muss beschützt sein, sonst schlägt er sie.' },
-    { id: 'k5-erstickt', titel: 'Ersticktes Matt', gruppe: 'Mattbilder', typ: 'mate', bonus: true, motiv: 'erstickt', anzahl: 4,
-      intro: 'Ersticktes Matt: Der König ist von seinen eigenen Figuren eingesperrt. Nur der Springer kann ihn jetzt noch erreichen.' },
-    { id: 'k5-leicht', titel: 'Springer und Läufer', gruppe: 'Mattbilder', typ: 'mate', bonus: true, motiv: 'leicht', anzahl: 5,
-      intro: 'Auch Springer und Läufer können matt setzen, wenn der König keinen Platz mehr hat.' },
-    { id: 'k5-motive', titel: 'Welches Mattbild?', gruppe: 'Mattbilder', typ: 'mate', mix: ['grundreihe', 'treppe', 'kuss'], anzahl: 5, nennen: true,
-      intro: 'Jetzt gemischt. Setz matt und sag dann, welches Mattbild das war.' },
-
-    { id: 'k5-pfad1-1', titel: 'Teil 1', gruppe: 'Schachpfad 1', typ: 'mate', pfad: 0, von: 0, bis: 5,
-      intro: 'Echte Aufgaben aus dem Schachpfad, zuerst die übersichtlichen. Finde das Matt in einem Zug!' },
-    { id: 'k5-pfad1-2', titel: 'Teil 2', gruppe: 'Schachpfad 1', typ: 'mate', pfad: 0, von: 5, bis: 10,
-      intro: 'Fünf weitere Aufgaben. Finde das Matt in einem Zug!' },
-    { id: 'k5-pfad1-3', titel: 'Teil 3', gruppe: 'Schachpfad 1', typ: 'mate', pfad: 0, von: 10, bis: 15,
-      intro: 'Fünf weitere Aufgaben. Finde das Matt in einem Zug!' },
-
     { id: 'k5-pfad2-1', titel: 'Pfad 2 · Teil 1', gruppe: 'Schachpfad für Starke', typ: 'mate', bonus: true, pfad: 1, von: 0, bis: 5,
-      intro: 'Mehr Figuren auf dem Brett. Schau zuerst: Wohin könnte der schwarze König fliehen?' },
+      intro: 'Für Starke: mehr Figuren auf dem Brett, und manche Aufgabe braucht einen Trick, den du erst später lernst. Steht „Profi-Aufgabe“ dabei, hilft dir der Tipp-Knopf weiter.' },
     { id: 'k5-pfad2-2', titel: 'Pfad 2 · Teil 2', gruppe: 'Schachpfad für Starke', typ: 'mate', bonus: true, pfad: 1, von: 5, bis: 10,
       intro: 'Fünf weitere Aufgaben. Finde das Matt in einem Zug!' },
     { id: 'k5-pfad2-3', titel: 'Pfad 2 · Teil 3', gruppe: 'Schachpfad für Starke', typ: 'mate', bonus: true, pfad: 1, von: 10, bis: 15,
       intro: 'Fünf weitere Aufgaben. Finde das Matt in einem Zug!' },
-
     { id: 'k5-pfad3-1', titel: 'Pfad 3 · Teil 1', gruppe: 'Schachpfad für Starke', typ: 'mate', bonus: true, pfad: 2, von: 0, bis: 5,
-      intro: 'Die schwersten, mit vielen Figuren. Am Ende kommen Matts mit Umwandlung: Dann darfst du wählen, in welche Figur sich dein Bauer verwandelt.' },
+      intro: 'Die schwersten, mit vielen Figuren und oft mit einem Trick aus späteren Kapiteln (Profi-Aufgaben). Am Ende kommen Matts mit Umwandlung: Dann darfst du wählen, in welche Figur sich dein Bauer verwandelt.' },
     { id: 'k5-pfad3-2', titel: 'Pfad 3 · Teil 2', gruppe: 'Schachpfad für Starke', typ: 'mate', bonus: true, pfad: 2, von: 5, bis: 10,
       intro: 'Fünf weitere Aufgaben. Finde das Matt in einem Zug!' },
     { id: 'k5-pfad3-3', titel: 'Pfad 3 · Teil 3', gruppe: 'Schachpfad für Starke', typ: 'mate', bonus: true, pfad: 2, von: 10, bis: 15,
       intro: 'Fünf weitere Aufgaben. Finde das Matt in einem Zug!' },
-
     { id: 'k5-damenkasten', titel: 'Damenmatt: Einkasten', gruppe: 'Für Profis: Einkasten (Pflicht in Kapitel 10)', typ: 'boxmate', bonus: true, figur: 'Q', runden: 2,
       intro: 'König und Dame gegen König. Der goldene Kasten zeigt, wohin der schwarze König noch kann. Mach den Kasten mit jedem Zug kleiner, hol deinen König dazu und setz matt. Vorsicht vor Patt!' },
     { id: 'k5-turmkasten', titel: 'Turmmatt: Einkasten', gruppe: 'Für Profis: Einkasten (Pflicht in Kapitel 10)', typ: 'boxmate', bonus: true, figur: 'R', runden: 2,
       intro: 'König und Turm gegen König. Der Turm baut die Wand, dein König drückt nach. Mach den goldenen Kasten immer kleiner und setz am Rand matt.' },
     { id: 'k5-turmmatt', titel: 'Turmmatt ohne Hilfe', gruppe: 'Für Profis: Einkasten (Pflicht in Kapitel 10)', typ: 'boxmate', bonus: true, figur: 'R', runden: 2, kasten: false,
       intro: 'Jetzt ohne goldenen Kasten: Setz mit König und Turm matt. Denk an die 50-Züge-Regel: Wer 50 Züge lang nicht matt setzt (und nichts schlägt), hat nur Remis!' },
-
     { id: 'k5-mehr', titel: 'Mehr Matt in 1', gruppe: 'Bonus', typ: 'mate', bonus: true, zufall: 10,
-      intro: 'Zehn weitere Aufgaben aus dem Schachpfad, jedes Mal andere.' },
-
+      intro: 'Zehn weitere Aufgaben aus dem Schachpfad, jedes Mal andere. Steht „Profi-Aufgabe“ dabei, braucht sie einen Trick aus einem späteren Kapitel. Der Tipp-Knopf hilft.' },
     { id: 'k5-seekadett', titel: 'Der gierige Baron', gruppe: 'Partien nachspielen', typ: 'nachspielen', letzterSelbst: true,
       partie: ['e4', 'e5', 'Lc4', 'd6', 'Sf3', 'Lg4', 'Sc3', 'g6', 'Sxe5', 'Lxd1', 'Lxf7+', 'Ke7', 'Sd5#'],
       intro: 'Mira erzählt: „Das war meine erste Partie gegen den Baron. Ich hab sie aufgeschrieben, Zug für Zug. Lies mit und spiel sie nach, du ziehst für beide Seiten!“',
@@ -96,8 +93,7 @@ window.KAPITEL5 = {
       },
       tippLetzter: 'Ein Turm kann noch ziehen … und die letzte Reihe ist offen.',
       schluss: 'Matt! Mira hat Springer, Turm und Dame geopfert und trotzdem gewonnen, weil ihre Figuren schneller im Spiel waren. Diese Partie hat wirklich jemand so gespielt: Paul Morphy, 1858 in der Oper von Paris.' },
-
     { id: 'k5-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'mate', boss: true, zufall: 6,
-      intro: 'Sechs Matt-in-1-Aufgaben: zwei leichte, zwei mittlere, zwei schwere. Keine Tipps, der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
+      intro: 'Sechs Matt-in-1-Aufgaben: zwei Mattbilder, die du kennst, dann zwei leichte und zwei mittlere Stellungen. Keine Tipps, der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]
 };
