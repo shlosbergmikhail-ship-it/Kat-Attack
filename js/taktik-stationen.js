@@ -16,27 +16,20 @@
   TYPES.gabelfeld = (ctx, st) => {
     const b = ctx.board, figur = st.figur || 'n';
     let k = 0, P, pos, versuche, fehlerIn = new Set(), busy = false;
-    function gen() {
-      for (let t = 0; t < 2000; t++) {
-        const brett = Array(64).fill('');
-        const f = Math.floor(Math.random() * 64); brett[f] = figur.toUpperCase();
-        const att = T.angriffe(brett, f); brett[f] = '';
-        if (att.length < 2) continue;
-        const [t1, t2] = shuffle(att).slice(0, 2), ziele = shuffle(st.ziele || ['r', 'q', 'b', 'n', 'r']).slice(0, 2);
-        if (ziele.some((z, i) => z === 'p' && [0, 7].includes([t1, t2][i] >> 3))) continue;
-        brett[t1] = ziele[0]; brett[t2] = ziele[1];
-        brett[f] = figur.toUpperCase(); const von = T.angriffe(brett, f).filter(x => !brett[x]); brett[f] = '';
-        if (!von.length) continue;
-        const start = pick(von); brett[start] = figur.toUpperCase();
-        // Gabelfelder: von dort beide angreifen, in einem Zug erreichbar, nicht von den Zielen selbst angreifbar
-        const zuege = T.angriffe(brett, start).filter(x => !brett[x]);
-        const gabel = zuege.filter(x => { const n = brett.slice(); n[x] = n[start]; n[start] = ''; const z = T.ziele(n, x); return z.length >= 2 && ![t1, t2].some(y => T.angriffe(n, y).includes(x)); });
-        if (!gabel.length || gabel.length > 2) continue;
-        if (T.ziele(brett, start).length) continue; // vorher noch kein Angriff
-        return { brett, start, gabel, ziele: [t1, t2] };
-      }
-      return null;
-    }
+    // Didaktik-Pilot: Der Erzeuger steht jetzt in js/taktik.js (Taktik.genGabelfeld) und lässt nur Stellungen zu, in
+    // denen die Gabel bei bester Verteidigung wirklich Material gewinnt. Vorher stimmte „Schwarz kann nur eine Figur
+    // retten“ bei rund der Hälfte der Stellungen nicht (Messung: docs/pruefungen/fable-2026-12-04-didaktik-pilot.md).
+    const zielListe = st.ziele || ['r', 'q', 'b', 'n', 'r'];
+    // Kein Rückfall auf Stellungen ohne Gewinnprüfung: Findet der Erzeuger (sehr selten) nichts, kommt eine feste,
+    // geprüfte Stellung (Springer d7 nach c5 gegen Dame b3 und Turm b7; Dame c5 nach g5 gegen Springer g2 und g7).
+    const FEST = {
+      n: { brett: Object.assign(Array(64).fill(''), { 17: 'q', 49: 'r', 51: 'N' }), start: 51, gabel: [34], ziele: [17, 49] },
+      q: { brett: Object.assign(Array(64).fill(''), { 14: 'n', 34: 'Q', 54: 'n' }), start: 34, gabel: [38], ziele: [14, 54] }
+    };
+    const gen = () => {
+      for (let i = 0; i < 5; i++) { const g = T.genGabelfeld(Math.random, figur, zielListe); if (g) return g; }
+      const f = FEST[figur]; return { ...f, brett: f.brett.slice() };
+    };
     function draw(marks = {}) {
       const pieces = []; P.brett.forEach((p, q) => { if (p && q !== P.start) pieces.push({ id: 10 + q, p, sq: q }); });
       pieces.push({ id: 1, p: figur.toUpperCase(), sq: pos });

@@ -57,7 +57,7 @@
       R = runden[k]; ctx.counter(`${k + 1}/${st.runden}`);
       if (R.art === 'nennen') {
         b.set({ pieces: [{ id: 1, p: R.t.toUpperCase(), sq: S('d4') }], items: {}, marks: {} });
-        ctx.say(k === 0 ? st.intro : `Welcher Buchstabe steht für ${DER[R.t]}?`);
+        ctx.say(k === 0 ? st.intro : `Welcher Buchstabe steht für ${({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer', p: 'den Bauern' })[R.t]}?`);
         ctx.tray(['K', 'D', 'T', 'L', 'S', 'kein'].map(x => knopf(x === 'kein' ? 'kein Buchstabe' : x, x)).join(''))
           .querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => antwort(x.dataset.a === (N.BUCHSTABE[R.t] || 'kein'))));
       } else {

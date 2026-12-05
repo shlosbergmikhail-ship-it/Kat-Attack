@@ -99,6 +99,63 @@
   // Wer greift das Feld t an? (Figuren der Farbe farbe)
   function angreiferVon(b, t, farbe) { const out = []; for (let x = 0; x < 64; x++) if (b[x] && (isW(b[x]) ? 'w' : 'b') === farbe && angriffe(b, x).includes(t)) out.push(x); return out; }
 
+  // ---------- Einstieg ohne Könige: gewinnt die Gabel wirklich etwas? ----------
+  // Kleine vollständige Rechnung für Mini-Stellungen ohne Könige. Die Materialsuche oben taugt dafür nicht:
+  // Hat eine Seite keinen Zug mehr (ihre letzte Figur ist geschlagen), meldet sie „Patt“ (0) statt des Materials.
+  // Züge einer Farbe auf einem bloßen Brett (Bauern: ein Schritt vor oder schräg schlagen; keine Umwandlung)
+  function miniZuege(b, weiss) {
+    const out = [];
+    for (let q = 0; q < 64; q++) {
+      const p = b[q]; if (!p || isW(p) !== weiss) continue;
+      if (p.toLowerCase() === 'p') {
+        const v = q + (weiss ? 8 : -8); if (v >= 0 && v < 64 && !b[v]) out.push([q, v]);
+        for (const t of angriffe(b, q)) if (b[t] && isW(b[t]) !== weiss) out.push([q, t]);
+      } else for (const t of angriffe(b, q)) if (!b[t] || isW(b[t]) !== weiss) out.push([q, t]);
+    }
+    return out;
+  }
+  const zieh = (b, z) => { const n = b.slice(); n[z[1]] = n[z[0]]; n[z[0]] = ''; return n; };
+  // Beste Schlagfolge für die Seite am Zug (sie darf jederzeit aufhören), in Bauerneinheiten
+  function schlagfolge(b, weiss) {
+    let best = 0;
+    for (const z of miniZuege(b, weiss)) if (b[z[1]]) best = Math.max(best, wert(b[z[1]]) - schlagfolge(zieh(b, z), !weiss));
+    return best;
+  }
+  // Was gewinnt Weiß mindestens, wenn Schwarz am Zug ist und sich so gut wie möglich wehrt (wegziehen, die andere
+  // Figur beschützen, selbst schlagen)? Danach wird nur noch geschlagen. 0 heißt: Die Gabel gewinnt nichts.
+  function gewinnNachGabel(b) {
+    let min = Infinity;
+    for (const z of miniZuege(b, false)) min = Math.min(min, schlagfolge(zieh(b, z), true) - (b[z[1]] ? wert(b[z[1]]) : 0));
+    return min === Infinity ? schlagfolge(b, true) : min;
+  }
+  // Gabelfeld-Aufgabe (Kapitel 7, Einstieg): eine weiße Figur, zwei schwarze Ziele; gesucht ist das Feld, von dem aus
+  // sie beide angreift. Vom Startfeld aus greift sie noch nichts an; kein Ziel greift das Gabelfeld an; höchstens zwei
+  // Gabelfelder. Didaktik-Pilot (mitGewinn): Jede Gabel gewinnt bei bester Verteidigung wirklich Material, sonst
+  // stimmt der Satz „Schwarz kann nur eine Figur retten“ nicht (vorher bei rund der Hälfte der Stellungen).
+  function genGabelfeld(rnd, figur = 'n', zielListe = ['r', 'q', 'b', 'n', 'r'], mitGewinn = true) {
+    const misch = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    for (let t = 0; t < 4000; t++) {
+      const brett = Array(64).fill('');
+      const f = Math.floor(rnd() * 64); brett[f] = figur.toUpperCase();
+      const att = angriffe(brett, f); brett[f] = '';
+      if (att.length < 2) continue;
+      const [t1, t2] = misch(att).slice(0, 2), zs = misch(zielListe).slice(0, 2);
+      if (zs.some((z, i) => z === 'p' && [0, 7].includes([t1, t2][i] >> 3))) continue;
+      brett[t1] = zs[0]; brett[t2] = zs[1];
+      brett[f] = figur.toUpperCase(); const von = angriffe(brett, f).filter(x => !brett[x]); brett[f] = '';
+      if (!von.length) continue;
+      const start = von[Math.floor(rnd() * von.length)]; brett[start] = figur.toUpperCase();
+      const nach = x => { const n = brett.slice(); n[x] = n[start]; n[start] = ''; return n; };
+      // Gabelfelder: von dort beide angreifen, in einem Zug erreichbar, nicht von den Zielen selbst angreifbar
+      const gabel = angriffe(brett, start).filter(x => !brett[x]).filter(x => { const n = nach(x); return ziele(n, x).length >= 2 && ![t1, t2].some(y => angriffe(n, y).includes(x)); });
+      if (!gabel.length || gabel.length > 2) continue;
+      if (ziele(brett, start).length) continue; // vorher noch kein Angriff
+      if (mitGewinn && !gabel.every(x => gewinnNachGabel(nach(x)) >= 2)) continue;
+      return { brett, start, gabel, ziele: [t1, t2] };
+    }
+    return null;
+  }
+
   // ---------- Aufgabe prüfen ----------
   // Weiß am Zug; genau ein Zug gewinnt mindestens min Bauerneinheiten; kein Matt im Spiel; Gewinn hält auch tiefer gerechnet
   function pruefeAufgabe(s, min = 2) {
@@ -282,7 +339,7 @@
   }
 
 
-  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2, dauerschach, dauerschachZuege, genDauerschach };
+  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, gewinnNachGabel, genGabelfeld, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2, dauerschach, dauerschachZuege, genDauerschach };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Taktik = API;
 })(typeof window !== 'undefined' ? window : globalThis);
