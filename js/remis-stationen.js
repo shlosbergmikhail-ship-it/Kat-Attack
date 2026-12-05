@@ -82,6 +82,12 @@
       if (versuche <= 0) { failed = true; versuche = CA.VERSUCHE; ctx.hearts(versuche); }
       load('Noch einmal von vorn. Gib immer Schach, und zwar so, dass der König nicht entkommt!');
     }
+    // Nächste Aufgabe oder Abschluss der Station
+    function weiter() {
+      if (k < list.length) { load(); return; }
+      const stars = CA.pfeilDeckel(failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tips > 3 ? 1 : 0)), pfeilIn);
+      ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Jede Partie gerettet, ohne Fehler!');
+    }
     b.on('move', async (from, to) => {
       if (busy || pos.s.turn !== 'w') return;
       const m = legalMoves(pos.s).find(x => x.from === from && x.to === to && (!x.promo || x.promo === 'q'));
@@ -94,6 +100,9 @@
       if (!await ctx.wait(600)) return;
       // Der Baron sucht einen Ausweg: zuerst eine Antwort, nach der kein Dauerschach mehr geht
       const antw = legalMoves(pos.s);
+      // Didaktik-Pilot (Befund B-05): Ist das Schach schon Matt, hat der Baron keine Antwort. Vorher blieb die Station hier
+      // mit einem Skriptfehler stehen (auch „Neu“ half nicht). Ein Matt ist besser als jedes Remis und zählt als gelöst.
+      if (!antw.length) { k++; ctx.say('Matt! Das ist sogar noch besser als ein Remis.', 'good'); ctx.later(weiter, 2400); return; }
       const raus = antw.find(r => r.to === m.to) || antw.find(r => !T.dauerschachZuege(makeMove(pos.s, r), 3).length) || pick(antw);
       b.arrow(raus.from, raus.to, 'bad', 1000); pos.apply(raus); pos.draw();
       if (!halten || !T.dauerschachZuege(pos.s, 3).length) { verloren(raus.to === m.to ? 'Oh, deine Figur wurde geschlagen!' : 'Der König ist entkommen. Jetzt gibt es kein Schach mehr, das ihn festhält.'); return; }
@@ -102,11 +111,7 @@
       if (gesehen.get(key) >= 3 || schachs >= ZIEL) {
         k++;
         ctx.say(gesehen.get(key) >= 3 ? 'Dreimal dieselbe Stellung: Remis durch Stellungswiederholung!' : 'Remis durch Dauerschach! Der Baron kommt nicht heraus.', 'good');
-        ctx.later(() => {
-          if (k < list.length) { load(); return; }
-          const stars = CA.pfeilDeckel(failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tips > 3 ? 1 : 0)), pfeilIn);
-          ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Jede Partie gerettet, ohne Fehler!');
-        }, 2400);
+        ctx.later(weiter, 2400);
         return;
       }
       busy = false; ctx.say(`Schach Nummer ${schachs}! Weiter so.`, 'good');

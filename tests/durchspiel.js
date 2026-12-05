@@ -296,6 +296,18 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
       await sleep(2400);
     }
     t(gerettet === 3 && CA.starsOf('k9-dauerschach') === 3, 'Kapitel 9 Dauerschach: 3 Partien gerettet, 3 Sterne (' + gerettet + ', ' + CA.starsOf('k9-dauerschach') + ')');
+    // Didaktik-Pilot (Befund B-05): Setzt das Schach matt, blieb die Station mit einem Skriptfehler stehen. Jetzt zählt das Matt als gelöst.
+    { const vorrat = w.TAKTIK.dauerschach; w.TAKTIK.dauerschach = [1, 2, 3].map(() => ({ fen: '6k1/5ppp/8/8/8/8/8/R6K w - - 0 1', motiv: 'dauerschach' }));
+      await oeffne('k9-dauerschach'); await sleep(300);
+      move(idx('a1'), idx('a8')); await sleep(900);
+      const gesagt = doc.querySelector('.say').textContent;
+      await sleep(2300);
+      const zaehler = doc.querySelector('.counter').textContent, turm = doc.querySelector('#board [data-p="R"]');
+      t(/Matt!/.test(gesagt) && /^2\/3/.test(zaehler) && turm && turm.dataset.sq === 'a1', 'Kapitel 9 Dauerschach: Ein Mattzug zählt als gelöst, die Station läuft weiter (' + gesagt + ' · ' + zaehler + ')');
+      for (let r = 0; r < 2; r++) { move(idx('a1'), idx('a8')); await sleep(3300); }
+      await sleep(400);
+      { const ov = doc.querySelector('.overlay'); t(!!ov && /gerettet|Fehlversuch/.test(ov.textContent), 'Kapitel 9 Dauerschach: Nach drei Mattzügen endet die Station mit dem Abschlussfenster'); }
+      w.TAKTIK.dauerschach = vorrat; }
     await oeffne('k9-schwarz-matt'); await sleep(300);
     let matt = 0;
     for (let r = 0; r < 5; r++) { const s = lies('b'); const M = w.Taktik.mattZuege(s)[0]; if (!M) { console.log('   kein Matt für Schwarz'); break; } move(M.from, M.to); await sleep(300); if (/Matt/.test(doc.querySelector('.say').textContent)) matt++; await sleep(2200); }
