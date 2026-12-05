@@ -40,8 +40,20 @@
   }
   const store = {
     load() { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; } return pruefeStand(d); },
-    save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* privat-Modus: dann eben nur bis zum Neuladen */ } }
+    // Befund D-02 (Dezember 2026): Scheitert das Speichern (Privatmodus, voller Speicher, gesperrter Speicher), merkte
+    // das bisher niemand. Jetzt erscheint ein dauerhafter Hinweis für Kind und Lehrkraft.
+    save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
   };
+  function speicherWarnung() {
+    if (document.getElementById('speicher-warnung')) return;
+    const w = document.createElement('div');
+    w.id = 'speicher-warnung'; w.setAttribute('role', 'alert');
+    w.style.cssText = 'position:sticky;top:0;z-index:50;background:#fff3cd;color:#5c4400;border-bottom:2px solid #e0b100;padding:10px 14px;font-size:16px;line-height:1.35';
+    w.textContent = 'Achtung: Dieser Browser speichert deine Sterne nicht. Wenn du die Seite schließt, sind sie weg. Sag bitte deiner Lehrerin oder deinem Lehrer Bescheid.';
+    document.body.prepend(w);
+  }
+  // Schreibprobe beim Start: So sieht man das Problem sofort, nicht erst nach einer Stunde Spielen.
+  try { localStorage.setItem(KEY + '-probe', '1'); localStorage.removeItem(KEY + '-probe'); } catch (e) { speicherWarnung(); }
   let progress = store.load();
   const starsOf = id => progress.stars[id] || 0;
   // Fischkonto (Kapitel 6): Jeder Stern bringt einen Fisch, und zwar nur einmal (Sterne einer Station steigen nur).
@@ -49,6 +61,15 @@
   function fischKonto() { let n = 0; KAPITEL.forEach(ch => ch.stationen.forEach(x => { n += starsOf(x.id); })); return Math.max(0, n - (progress.ausgegeben || 0)); }
   function fischAusgeben(n) { if (fischKonto() < n) return false; progress.ausgegeben = (progress.ausgegeben || 0) + n; store.save(progress); return true; }
   function setStars(id, n) { if (n > starsOf(id)) { progress.stars[id] = n; store.save(progress); } }
+  // Befunde D-04, C-04 (Dezember 2026): Ein Kapitel gilt als geschafft, wenn seine Prüfung bestanden ist, nicht wenn die
+  // letzte Station Sterne hat. Vorher sperrte eine Station hinter der Prüfung das ganze nächste Kapitel, und eine Prüfung
+  // in der Mitte ließ das nächste Kapitel ohne Prüfung öffnen.
+  function kapitelGeschafft(ch) {
+    const boss = ch.stationen.find(x => x.boss);
+    return starsOf((boss || ch.stationen[ch.stationen.length - 1]).id) > 0;
+  }
+  // Ein Kapitel ist offen, wenn das vorige geschafft ist oder hier schon Sterne liegen (dann bleibt Gelöstes spielbar).
+  const kapitelOffen = ci => ci === 0 || ALLE_FREI || kapitelGeschafft(KAPITEL[ci - 1]) || KAPITEL[ci].stationen.some(x => starsOf(x.id) > 0);
   // Freischaltung: Die letzte Pflichtstation davor muss geschafft sein. Bonus-Stationen (Zeitrennen, Blitz, Labyrinth) sperren nichts.
   function unlocked(ch, i) {
     if (ALLE_FREI || i === 0 || starsOf(ch.stationen[i].id) > 0) return true;
@@ -259,7 +280,7 @@
     }
     KAPITEL.forEach((ch, ci) => {
       const done = ch.stationen.filter(s => starsOf(s.id) > 0).length;
-      const chapterOpen = ci === 0 || ALLE_FREI || starsOf(KAPITEL[ci - 1].stationen[KAPITEL[ci - 1].stationen.length - 1].id) > 0;
+      const chapterOpen = kapitelOffen(ci);
       html += `<section class="chapter"><h2>${ch.titel} · ${ch.name}</h2><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       let group = null, nextMarked = false;
@@ -291,7 +312,7 @@
     app.querySelectorAll('[data-story]').forEach(b => b.addEventListener('click', async () => {
       const ch = KAPITEL[+b.dataset.story];
       await showScene(ch.id, 'start');
-      if (starsOf(ch.stationen[ch.stationen.length - 1].id) > 0) { await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); }
+      if (kapitelGeschafft(ch)) { await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); }
     }));
     // Stempel: Was habe ich in diesem Kapitel gelernt? Abzeichen: Wie bekomme ich es?
     app.querySelectorAll('[data-stamp]').forEach(x => x.addEventListener('click', () => {
@@ -1238,6 +1259,6 @@
   };
 
   // Für Tests und spätere Kapitel
-  window.CatAttack = { bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
+  window.CatAttack = { kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
   showHome();
 })();

@@ -412,6 +412,22 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   await sleep(600);
   { const ov = doc.querySelector('.overlay'); t(ov && /7 von 8 beim ersten Versuch richtig/.test(ov.textContent) && CA.starsOf('k1-brett1') === 2, 'Fable W1: 2 Fehlversuche in einer Aufgabe → 7 von 8, 2 Sterne (' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 80)) + ')'); }
   t(w.STORY.k1.start.some(p => p.sprecher === 'brezel') && w.STORY.k4.start.some(p => /Fauchkrach/.test(p.text)), 'Geschichte: Bäckerin Brezel und der Fauchkrach sind da');
+  // --- Befunde D-04, C-04: Kapitel öffnen über die Prüfung, nicht über die letzte Station
+  { const P = CA.progress(), alt = { ...P.stars };
+    for (const k of Object.keys(P.stars)) delete P.stars[k];
+    const k10 = CA.KAPITEL[9], k1 = CA.KAPITEL[0];
+    const vorher = CA.kapitelOffen(1);
+    P.stars['k1-boss'] = 1; const nachPruefung = CA.kapitelOffen(1);
+    delete P.stars['k1-boss']; P.stars['k2-schlagen'] = 2; const mitSternen = CA.kapitelOffen(1);
+    delete P.stars['k2-schlagen']; P.stars['k10-boss'] = 2; const k10ohneDiplom = CA.kapitelGeschafft(k10);
+    delete P.stars['k10-boss']; P.stars[k1.stationen[k1.stationen.length - 2].id] = 3; const ohnePruefung = CA.kapitelOffen(1);
+    for (const k of Object.keys(P.stars)) delete P.stars[k]; Object.assign(P.stars, alt);
+    t(!vorher && nachPruefung && mitSternen && k10ohneDiplom && !ohnePruefung, `Freischaltung über die Prüfung: ohne Prüfung zu, mit Prüfung offen, mit Sternen offen, Kapitel 10 ohne Diplom geschafft (${vorher} ${nachPruefung} ${mitSternen} ${k10ohneDiplom} ${ohnePruefung})`); }
+  // --- Befund D-02: Scheitert das Speichern, erscheint ein dauerhafter Hinweis. In jsdom mit file://-Adresse gibt es
+  // keinen localStorage; das ist genau der Fall „Speicher gesperrt“ (wie im Privatmodus mancher Browser).
+  { const gespeichert = CA.store.save(CA.progress()), hinweis = doc.getElementById('speicher-warnung');
+    t(!w.localStorage && gespeichert === false && !!hinweis && /speichert deine Sterne nicht/.test(hinweis.textContent) && doc.querySelectorAll('#speicher-warnung').length === 1,
+      'Speicher gesperrt: genau ein sichtbarer Hinweis für Kind und Lehrkraft'); }
   t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.join(' | ').slice(0, 400) : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();
