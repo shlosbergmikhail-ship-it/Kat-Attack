@@ -32,9 +32,12 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   CA.openStation(ci1, i1); await sleep(300);
   for (let k = 0; k < 6; k++) {
     const from = sqOf('.pieces [data-sq], [data-id][data-sq]');
-    const fish = sqOf('[data-kind="fish"]');
-    let goal = fish;
-    if (goal < 0) { const mice = [...doc.querySelectorAll('[data-kind="mouse"]')].map(d => idx(d.dataset.sq)); goal = mice.find(m => (m & 7) !== (from & 7)); }
+    // Seit Dezember 2026 (A-01) stehen drei Tiere da, nur eines ist erreichbar: der Test sucht es mit den Zugregeln.
+    const typ = doc.querySelector('#board [data-p]').dataset.p.toLowerCase();
+    const sqs = kind => [...doc.querySelectorAll(`[data-kind="${kind}"]`)].map(d => idx(d.dataset.sq));
+    const kisten = new Set(sqs('wall')), maeuse = new Set(sqs('mouse'));
+    const erreichbar = new Set(w.soloMoves(typ, from, kisten, maeuse));
+    const goal = sqs('fish').concat(sqs('mouse')).find(q => erreichbar.has(q));
     const richtig = k < 4;
     const ziel = richtig ? goal : [...Array(64).keys()].find(q => q !== from && q !== goal && !doc.querySelector(`[data-kind][data-sq="${'abcdefgh'[q & 7]}${(q >> 3) + 1}"]`));
     move(from, ziel);
@@ -48,6 +51,19 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   await sleep(300);
   t(/^Training 1\//.test(doc.querySelector('.topbar .title').textContent), 'Nachtraining startet: ' + doc.querySelector('.topbar .title').textContent);
   t(CA.starsOf('k1-boss') === 0, 'Nicht bestandene Prüfung gibt keine Sterne');
+
+  // --- K1-Prüfung (Befund A-01): Wer nur ein Tier antippt, besteht fast nie; wer die Gangarten kennt, immer
+  { let einErreichbar = true, drei = true; const N = 400;
+    for (const typ of ['r', 'b', 'q', 'k', 'n', 'p']) for (let i = 0; i < N; i++) {
+      const A = CA.bossAufgabe(typ), tiere = A.fische.concat(A.mice);
+      const erreichbar = w.soloMoves(typ, A.start, new Set(A.walls), new Set(A.mice)).filter(q => tiere.includes(q));
+      if (erreichbar.length !== 1 || erreichbar[0] !== A.goal) einErreichbar = false;
+      if (tiere.length !== 3) drei = false;
+    }
+    let bestandenRaten = 0;
+    for (let p = 0; p < 2000; p++) { let richtig = 0; for (const typ of ['r', 'b', 'q', 'k', 'n', 'p']) { const A = CA.bossAufgabe(typ), tiere = A.fische.concat(A.mice); if (tiere[Math.floor(Math.random() * tiere.length)] === A.goal) richtig++; } if (richtig >= 5) bestandenRaten++; }
+    t(einErreichbar && drei, 'K1-Prüfung: je Aufgabe drei Tiere, genau eines mit einem Zug erreichbar (2400 Aufgaben)');
+    t(bestandenRaten < 100, `K1-Prüfung: Wer nur rät, besteht selten (${bestandenRaten} von 2000 Prüfungen, Grenze 100)`); }
 
   // --- K5-Prüfung: 5 richtig, 1 falsch → bestanden mit 2 Sternen und Stempel
   // Seit dem Didaktik-Pilot (Dez. 2026) mischt die Prüfung zwei Lehrbuch-Mattbilder mit vier Vorratsaufgaben ohne
