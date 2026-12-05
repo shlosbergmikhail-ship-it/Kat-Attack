@@ -71,7 +71,7 @@ Stand: 24.11.2026 (Ziel neu gefasst; das Konzept-Dokument erwähnt noch die Scha
 - Notation wird über die Kapitel verteilt gelernt: Kapitel 1 Figurenbuchstaben, „Stellung aufbauen“ nach Text (Schreibweise wie in den Diplom-Aufgaben: „Weiß: Kg1, Tf1, Bauern f2, g2“) und „Wie viele Felder?“; Kapitel 2 Züge lesen und aufschreiben (mit x); Kapitel 4 Züge mit +, #, 0-0, 0-0-0, e.p. und Umwandlung.
 - Rochade und en passant sind Pflicht in Kapitel 4, mit Regelfragen wie im Diplom: keine Rochade im Schach oder über angegriffene Felder, der Turm darf über ein angegriffenes Feld; en passant nur sofort.
 - Umwandlung mit Figurenwahl. Station „Springer statt Dame!“ in Kapitel 5: zweimal Dame wäre Patt (Turm nehmen), viermal setzt nur der Springer matt.
-- Partien nachspielen mit Partieformular, Mira erzählt: „Der gierige Baron“ (Seekadettenmatt, Pflicht in Kapitel 5) und „Das Finale in der Oper“ (Morphys Opernpartie, Bonus). Den Mattzug findet das Kind am Ende selbst.
+- Partien nachspielen mit Partieformular, Mira erzählt: „Die Falle mit der Dame“ (Seekadettenmatt, Pflicht in Kapitel 5) und „Morphys Partie in der Oper“ (Morphys Opernpartie, Bonus). Den Mattzug findet das Kind am Ende selbst.
 - Die Aufgabenblätter des DSB liegen nicht im Repository; übernommen sind nur die Aufgabentypen, in eigenen Worten.
 
 ## Entscheidungen 1.12.2026 (Kapitel 6 „Der Fischmarkt“, nach Fritz & Fertig)

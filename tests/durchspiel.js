@@ -209,6 +209,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(/Seekadettenmatt/.test(doc.querySelector('.say').textContent), 'Seekadettenmatt nachgespielt, Mira erklärt das Matt');
   await sleep(2600);
   t(CA.starsOf('k5-seekadett') === 3, 'Fehlerfrei nachgespielt: 3 Sterne (' + CA.starsOf('k5-seekadett') + ')');
+  { const ov = doc.querySelector('.overlay'); t(!!ov && /Seekadettenmatt/.test(ov.textContent) && !/gierige Baron/.test(doc.body.textContent), 'Befund C-03/C-02: Der Merksatz steht in der Ergebniskarte, kein „gieriger Baron“ mehr'); }
   await oeffne('k1-aufbau');
   for (let r = 0; r < 4; r++) {
     const txt = doc.querySelector('.aufbau-text').innerHTML.split('<br>');
@@ -428,6 +429,15 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   { const gespeichert = CA.store.save(CA.progress()), hinweis = doc.getElementById('speicher-warnung');
     t(!w.localStorage && gespeichert === false && !!hinweis && /speichert deine Sterne nicht/.test(hinweis.textContent) && doc.querySelectorAll('#speicher-warnung').length === 1,
       'Speicher gesperrt: genau ein sichtbarer Hinweis für Kind und Lehrkraft'); }
+  // --- Befund C-08: Vor den Prüfungen sagt der Baron kein Scheitern voraus und kündigt kein Auslachen an
+  { const vor = Object.values(w.STORY).flatMap(k => (k.vorPruefung || []).map(p => p.text)).join(' | ');
+    t(!/schaffst du nie|lache ich|nicht mal|überhaupt rechnen|doppelten Preis/.test(vor), 'Befund C-08: kein Spott des Barons vor den Prüfungen'); }
+  // --- Befund C-14: Ohne Testmodus zeigt der Bildplatzhalter keine Regieanweisung
+  { doc.querySelectorAll('.overlay').forEach(o => o.remove()); CA.showHome(); await sleep(200);
+    doc.querySelector('[data-story="0"]').click(); await sleep(300);
+    const ph = doc.querySelector('.overlay.scene .scene-ph');
+    t(!!ph && !/Bild k1|Mira \(alte Katze/.test(ph.textContent), 'Befund C-14: Szenenbild ohne Regietext (' + (ph ? ph.textContent.slice(0, 40) : 'kein Platzhalter') + ')');
+    const skip = doc.querySelector('.overlay.scene [data-a=skip]'); if (skip) skip.click(); await sleep(200); }
   t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.join(' | ').slice(0, 400) : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();
