@@ -1,5 +1,6 @@
 // ===== Stationen für Kapitel 7 und 8: Gabel, Spieß, Fesselung, Abzug, Matt in 2 =====
 // gabelfeld: ohne Könige, eine Figur auf das Feld ziehen, von dem sie zwei Ziele angreift (Einstieg)
+// linienfeld: mit Königen, Spieß oder Fesselung aufbauen; jede Aussage ist vom Erzeuger geprüft (Einstieg Kapitel 8)
 // taktik: Aufgaben aus js/taktik-pools.js; erster Zug = Motiv, dann antwortet der Baron, dann holt das Kind den Gewinn
 //         (bei Matt in 2: das Matt) – auch als Prüfung (erster Versuch zählt)
 // Braucht app.js, k4.js (position, whyIllegal), taktik.js, taktik-pools.js.
@@ -66,72 +67,67 @@
     load();
   };
 
-  // ---------- Linienfeld (ohne Könige): Spieß oder Fesselung aufbauen ----------
-  // spiess: vorne die wertvollere Figur, dahinter eine weitere; fesselung: vorne die schwächere, dahinter die wertvollere
-  const WERTE = { k: 100, q: 9, r: 5, b: 3, n: 3, p: 1 };
+  // ---------- Linienfeld: Spieß oder Fesselung aufbauen (mit Königen) ----------
+  // Befunde H-17, H-18, H-20 (Dezember 2026): Der alte Einstieg ohne Könige versprach Gewinn, wo keiner war. Die Stellungen
+  // kommen jetzt aus T.genLinienfeld: Jede Aussage der Station ist dort geprüft (siehe js/taktik.js). Beim Spieß spielt
+  // die Station danach den Gewinn vor: Schwarz antwortet, du schlägst die Figur dahinter.
+  const NOM = { k: 'der König', q: 'die Dame', r: 'der Turm', b: 'der Läufer', n: 'der Springer', p: 'der Bauer' };
   TYPES.linienfeld = (ctx, st) => {
     const b = ctx.board, motiv = st.motiv;
-    let k = 0, P, pos, figur, versuche, fehlerIn = new Set(), busy = false;
-    const paare = motiv === 'spiess' ? [['q', 'r'], ['q', 'b'], ['r', 'n'], ['q', 'n'], ['r', 'b']] : [['n', 'q'], ['b', 'q'], ['n', 'r'], ['b', 'r'], ['r', 'q']];
-    function passt(brett, f) {
-      for (const t of T.ziele(brett, f)) {
-        const df = Math.sign((t & 7) - (f & 7)), dr = Math.sign((t >> 3) - (f >> 3));
-        let x = (t & 7) + df, y = (t >> 3) + dr, h = -1;
-        while (x >= 0 && x < 8 && y >= 0 && y < 8) { if (brett[y * 8 + x]) { h = y * 8 + x; break; } x += df; y += dr; }
-        if (h < 0 || isW(brett[h])) continue;
-        const v1 = WERTE[brett[t]], v2 = WERTE[brett[h]];
-        if (motiv === 'spiess' ? v1 > v2 : v1 < v2) return [t, h];
-      }
-      return null;
+    let k = 0, P, pos, versuche, fehlerIn = new Set(), busy = false;
+    function zeig(brett, marks = {}) {
+      const pieces = []; brett.forEach((p, q) => { if (p) pieces.push({ id: q === pos ? 1 : 10 + q, p, sq: q }); });
+      b.set({ pieces, items: {}, marks }); b.select(busy ? -1 : pos);
     }
-    const sicher = (brett, f) => !brett.some((p, q) => p && !isW(p) && T.angriffe(brett, q).includes(f));
-    function gen() {
-      for (let t = 0; t < 4000; t++) {
-        figur = pick(st.figuren || ['r', 'b']);
-        const brett = Array(64).fill(''), [p1, p2] = pick(paare);
-        const t1 = Math.floor(Math.random() * 64), RAY = figur === 'r' ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[1, 1], [1, -1], [-1, 1], [-1, -1]];
-        const [df, dr] = pick(RAY), a = 1 + Math.floor(Math.random() * 2), f2 = (t1 & 7) + df * a, r2 = (t1 >> 3) + dr * a;
-        if (f2 < 0 || f2 > 7 || r2 < 0 || r2 > 7) continue;
-        brett[t1] = p1; brett[r2 * 8 + f2] = p2;
-        // Startfeld: von dort kein Motiv, aber ein Zug zu einem passenden Feld
-        const start = Math.floor(Math.random() * 64); if (brett[start]) continue;
-        brett[start] = figur.toUpperCase();
-        if (passt(brett, start) || T.ziele(brett, start).length) continue;
-        const ziele = T.angriffe(brett, start).filter(x => !brett[x] && (() => { const n = brett.slice(); n[x] = n[start]; n[start] = ''; return passt(n, x) && sicher(n, x); })());
-        if (!ziele.length || ziele.length > 2) continue;
-        return { brett, start, ziele };
-      }
-      return null;
-    }
-    function draw(marks = {}) {
-      const pieces = []; P.brett.forEach((p, q) => { if (p && q !== P.start) pieces.push({ id: 10 + q, p, sq: q }); });
-      pieces.push({ id: 1, p: figur.toUpperCase(), sq: pos }); b.set({ pieces, items: {}, marks }); b.select(busy ? -1 : pos);
-    }
+    const jetzt = () => { const n = P.brett.slice(); if (pos !== P.start) { n[pos] = n[P.start]; n[P.start] = ''; } return n; };
     function load() {
-      P = gen(); pos = P.start; versuche = CA.VERSUCHE; ctx.hearts(versuche); busy = false;
+      P = T.genLinienfeld(Math.random, motiv, st.figuren || ['r', 'b']); pos = P.start; versuche = CA.VERSUCHE; ctx.hearts(versuche); busy = false;
       ctx.counter(`${k + 1}/${st.runden}`);
-      draw(st.help === 1 ? Object.fromEntries(T.angriffe(P.brett, P.start).filter(x => !P.brett[x]).map(x => [x, 'dot'])) : {});
+      zeig(P.brett, st.help === 1 ? Object.fromEntries(T.angriffe(P.brett, P.start).filter(x => !P.brett[x]).map(x => [x, 'dot'])) : {});
       ctx.say(st.auftrag);
     }
-    ctx.select(q => !busy && q === pos, (from, to) => T.angriffe(P.brett, from).includes(to) && !P.brett[to], () => (busy ? -1 : pos));
+    const ziehbar = to => T.angriffe(P.brett, P.start).includes(to) && !P.brett[to];
+    ctx.select(q => !busy && q === pos, (from, to) => from === pos && ziehbar(to), () => (busy ? -1 : pos));
     b.on('select', () => {});
-    b.on('move', (from, to) => {
+    function geschafft() {
+      k++; ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(fehlerIn.size, st.runden, true)); }, 2400);
+    }
+    b.on('move', async (from, to) => {
       if (busy || from !== pos) return;
-      if (!T.angriffe(P.brett, from).includes(to) || P.brett[to]) { ctx.shake(); ctx.say(P.brett[to] ? 'Noch nicht schlagen! Erst angreifen.' : `So zieht ${DER[figur]} nicht.`, 'bad'); return; }
-      const n = P.brett.slice(); n[to] = n[from]; n[from] = '';
-      if (P.ziele.includes(to)) {
-        const [t1, h] = passt(n, to); busy = true; pos = to; draw({ [t1]: 'threat', [h]: 'threat' }); b.arrow(to, h, 'good', 1800);
-        ctx.say(motiv === 'spiess' ? `Spieß! ${cap(AKK[n[t1]])} muss weg, dann schlägst du ${AKK[n[h]]} dahinter.` : `Gefesselt! ${cap(AKK[n[t1]])} darf nicht weg, sonst ist ${AKK[n[h]]} dahinter verloren.`, 'good');
-        k++; ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(fehlerIn.size, st.runden, true)); }, 2400);
-        return;
+      if (!ziehbar(to)) { ctx.shake(); ctx.say(P.brett[to] ? 'Noch nicht schlagen! Erst angreifen.' : `So zieht ${DER[P.figur]} nicht.`, 'bad'); return; }
+      const W = T.linieWirkt(P.brett, P.start, to, motiv);
+      if (P.felder.includes(to) && W) {
+        pos = to; busy = true; const n = jetzt(), vorn = n[W.vorn], hinten = n[W.hinten];
+        zeig(n, { [W.vorn]: 'threat', [W.hinten]: 'threat' }); b.arrow(to, W.hinten, 'good', 1800);
+        if (motiv === 'fesselung') {
+          ctx.say(W.art === 'koenig'
+            ? `Gefesselt! ${cap(NOM[vorn])} darf nicht ziehen, sonst stünde der König im Schach.`
+            : `Gefesselt! Zieht ${NOM[vorn]} weg, schlägst du ${AKK[hinten]} dahinter.`, 'good');
+          geschafft(); return;
+        }
+        ctx.say(W.art === 'schach'
+          ? `Spieß mit Schach! Der König muss aus der Linie, dann schlägst du ${AKK[hinten]}.`
+          : `Spieß! ${cap(NOM[vorn])} muss weg, dann schlägst du ${AKK[hinten]} dahinter.`, 'good');
+        // Den Gewinn vorspielen: Schwarz antwortet, Weiß schlägt
+        if (!await ctx.wait(1500)) return;
+        let s = parseFEN(toFEN({ b: n, turn: 'b', castle: '', ep: -1, half: 0, full: 1 }));
+        const a = T.besterZug(s, 3); if (a) { b.arrow(a.from, a.to, 'bad', 900); s = makeMove(s, a); zeig(s.b); }
+        if (!await ctx.wait(1100)) return;
+        const w = legalMoves(s).filter(m => s.b[m.to]).sort((x, y) => T.gewinn(s, y, 3) - T.gewinn(s, x, 3))[0];
+        if (w) { b.arrow(w.from, w.to, 'good', 900); const was = s.b[w.to]; s = makeMove(s, w); zeig(s.b); ctx.say(`Du schlägst ${AKK[was]}!`, 'good'); }
+        geschafft(); return;
       }
       fehlerIn.add(k); versuche--; ctx.hearts(versuche); ctx.shake();
-      const text = !sicher(n, to) ? 'Dort wird deine Figur geschlagen!' : passt(n, to) ? 'Fast!' : T.ziele(n, to).length ? 'Du greifst an, aber dahinter steht nichts Passendes.' : 'Von dort greifst du nichts an.';
-      if (versuche > 0) { ctx.say(text + ' Versuch es noch einmal.', 'bad'); draw(); return; }
-      busy = true; b.arrow(pos, P.ziele[0], 'good', 2500); ctx.say(text + ' Schau, hier ist das Feld.', 'bad');
-      ctx.later(() => { busy = false; versuche = CA.VERSUCHE; ctx.hearts(versuche); draw(); ctx.say('Jetzt du!'); }, 2600);
+      const n = P.brett.slice(); n[to] = n[from]; n[from] = '';
+      const sb = parseFEN(toFEN({ b: n, turn: 'b', castle: '', ep: -1, half: 0, full: 1 }));
+      const haengt = legalMoves(sb).some(m => m.to === to);
+      const text = haengt ? 'Dort wird deine Figur geschlagen!' : T.linieWirkt(P.brett, P.start, to, motiv) ? 'Fast!'
+        : (T.ziele(n, to).length || T.angriffe(n, to).some(q => n[q] === 'k')) ? (motiv === 'spiess' ? 'Du greifst an, aber das gewinnt nichts: Schau, was dahinter steht.' : 'Du greifst an, aber das ist keine Fesselung, die hält.') : 'Von dort greifst du nichts an.';
+      if (versuche > 0) { ctx.say(text + ' Versuch es noch einmal.', 'bad'); zeig(jetzt()); return; }
+      busy = true; b.arrow(pos, P.felder[0], 'good', 2500); ctx.say(text + ' Schau, hier ist das Feld.', 'bad');
+      ctx.later(() => { busy = false; versuche = CA.VERSUCHE; ctx.hearts(versuche); zeig(jetzt()); ctx.say('Jetzt du!'); }, 2600);
     });
-    ctx.buttons({ tip: () => { if (busy) return; ctx.say(motiv === 'spiess' ? 'Such eine Linie, auf der vorne die wertvollere schwarze Figur steht und dahinter eine weitere.' : 'Such eine Linie, auf der vorne die schwächere schwarze Figur steht und dahinter die wertvollere.'); } });
+    ctx.buttons({ tip: () => { if (busy) return; ctx.say(motiv === 'spiess' ? 'Such eine Linie, auf der vorne die wertvollere schwarze Figur steht, am besten der König, und dahinter eine weitere.' : 'Such eine Linie, auf der vorne die schwächere schwarze Figur steht und dahinter der König oder eine wertvollere Figur.'); } });
     load();
   };
   const cap = s => s[0].toUpperCase() + s.slice(1);
