@@ -4,8 +4,9 @@
 window.KAPITEL7 = {
   id: 'k7', titel: 'Kapitel 7', name: 'Die Zirkuswiese', untertitel: 'Zwei auf einmal: die Gabel',
   stationen: [
-    { id: 'k7-gabelfeld1', titel: 'Zwei auf einmal', gruppe: 'Die Gabel', typ: 'gabelfeld', figur: 'n', runden: 5, help: 1, ziele: ['r', 'q', 'b', 'r', 'n'],
-      intro: 'Eine Gabel ist ein Doppelangriff: Eine Figur greift zwei gegnerische Figuren auf einmal an. Schwarz kann nur eine retten, die andere schlägst du! Der Springer ist der Meister der Gabel. Zieh ihn auf das Feld, von dem aus er beide schwarzen Figuren angreift.',
+    // Didaktik-Pilot: Ziele des Springers sind nur Turm und Dame (das klassische Bild; jede Gabel gewinnt wirklich etwas).
+    { id: 'k7-gabelfeld1', titel: 'Zwei auf einmal', gruppe: 'Die Gabel', typ: 'gabelfeld', figur: 'n', runden: 5, help: 1, ziele: ['r', 'q', 'r'],
+      intro: 'Eine Gabel ist ein Doppelangriff: Eine Figur greift zwei gegnerische Figuren auf einmal an. Schwarz kann nur eine retten, die andere schlägst du! Der Springer ist der Meister der Gabel: Turm und Dame können ihn von dort nicht schlagen. Zieh ihn auf das Feld, von dem aus er beide schwarzen Figuren angreift.',
       auftrag: 'Zieh den Springer auf das Feld, von dem aus er beide schwarzen Figuren angreift.' },
     { id: 'k7-springer', titel: 'Die Springergabel', gruppe: 'Die Gabel', typ: 'taktik', pools: ['gabel.n'], anzahl: 5,
       intro: 'Jetzt mit Königen! Finde die Springergabel. Am stärksten ist sie mit Schach: Dann muss der König weg, und du schlägst die andere Figur. Danach zieht der Baron, und du holst dir deinen Gewinn.' },
@@ -14,7 +15,7 @@ window.KAPITEL7 = {
     { id: 'k7-bauer', titel: 'Die Bauerngabel', gruppe: 'Gabel mit anderen Figuren', typ: 'taktik', pools: ['gabel.p'], anzahl: 5,
       intro: 'Auch der kleine Bauer kann gabeln: Er schlägt schräg nach vorn, nach links und nach rechts. Zieh ihn so, dass er zwei Figuren auf einmal angreift.' },
     { id: 'k7-gabelfeld2', titel: 'Wohin mit der Dame?', gruppe: 'Gabel mit anderen Figuren', typ: 'gabelfeld', figur: 'q', runden: 5, help: 2, ziele: ['r', 'b', 'n', 'r', 'n'],
-      intro: 'Die Dame greift in acht Richtungen an. Finde das Feld, von dem aus sie beide schwarzen Figuren angreift, ohne selbst geschlagen zu werden.',
+      intro: 'Die Dame greift in acht Richtungen an. Finde das Feld, von dem aus sie beide schwarzen Figuren angreift, ohne selbst geschlagen zu werden. Das gewinnt eine Figur, wenn beide ungeschützt sind und sich nicht gegenseitig beschützen können.',
       auftrag: 'Zieh die Dame auf das Feld, von dem aus sie beide schwarzen Figuren angreift.' },
     { id: 'k7-dame', titel: 'Die Damengabel', gruppe: 'Gabel mit anderen Figuren', typ: 'taktik', pools: ['gabel.q'], anzahl: 5,
       intro: 'Die Damengabel: oft mit Schach und einem ungeschützten Turm, Läufer oder Springer. Achtung: Die Dame ist viel wert, stell sie nicht dorthin, wo sie geschlagen wird!' },

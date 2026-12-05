@@ -257,7 +257,16 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     await sleep(500);
     t(geschafft === 5 && CA.starsOf('k7-springer') === 3, 'Kapitel 7 Springergabel: 5 Gabeln gespielt und Gewinn geholt, 3 Sterne (' + geschafft + ', ' + CA.starsOf('k7-springer') + ')'); }
   { await oeffne('k7-gabelfeld1'); await sleep(200);
-    const ok0 = !!doc.querySelector('#board [data-p="N"]'); t(ok0, 'Kapitel 7 Gabelfeld: Springer steht bereit'); }
+    const ok0 = !!doc.querySelector('#board [data-p="N"]'); t(ok0, 'Kapitel 7 Gabelfeld: Springer steht bereit');
+    // Didaktik-Pilot: Ziele sind Turm oder Dame, und jede Gabel gewinnt bei bester Verteidigung wirklich Material
+    const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; });
+    const start = b.indexOf('N'), ziele = b.filter(p => p && p !== 'N').join('');
+    const nach = x => { const n = b.slice(); n[x] = 'N'; n[start] = ''; return n; };
+    const felder = w.Taktik.angriffe(b, start).filter(x => !b[x] && w.Taktik.ziele(nach(x), x).length === 2);
+    const gewinn = felder.map(x => w.Taktik.gewinnNachGabel(nach(x)));
+    t(/^[rq]{2}$/.test(ziele) && felder.length >= 1 && gewinn.every(g => g >= 2), `Kapitel 7 Gabelfeld: Ziele Turm oder Dame (${ziele}), die Gabel gewinnt Material (+${gewinn.join(', +')})`);
+    move(start, felder[0]); await sleep(300);
+    t(/Gabel! .*Schwarz kann nur eine Figur retten/.test(doc.querySelector('main').textContent), 'Kapitel 7 Gabelfeld: Gabel gespielt, Rückmeldung stimmt jetzt mit der Stellung überein'); }
   // --- Kapitel 8: Matt in 2 durchspielen, Linienfeld öffnet
   { await oeffne('k8-matt2'); await sleep(300);
     const lies = () => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
