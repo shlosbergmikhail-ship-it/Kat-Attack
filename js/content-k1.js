@@ -121,7 +121,7 @@ window.KAPITEL1 = {
       intro: 'Eine Figur steht auf einem Feld, aber sie passt auf viele Felder auf: Auf jedes davon könnte sie ziehen. Schachspieler sagen: Sie kontrolliert diese Felder. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Wenn du fertig bist, tippe auf „Fertig“.' },
     { id: 'k1-buchstaben', titel: 'Figuren-Buchstaben', gruppe: 'Notation', typ: 'buchstaben', runden: 8, merkhilfe: true,
       intro: 'Schachspieler schreiben ihre Züge auf. Jede Figur hat dafür einen Buchstaben: K König, D Dame, T Turm, L Läufer, S Springer. Bauern bekommen keinen Buchstaben.' },
-    { id: 'k1-aufbau', titel: 'Stellung aufbauen', gruppe: 'Notation', typ: 'aufbau', runden: 4,
+    { id: 'k1-aufbau', titel: 'Stellung aufbauen', gruppe: 'Notation', typ: 'aufbau', runden: 4, bauernAb: 2,
       intro: 'So steht eine Stellung im Schachbuch: erst der Buchstabe der Figur, dann ihr Feld. Bau sie auf! Tippe unten auf eine Figur, dann auf das Feld. Schau genau, ob die Figur unter „Weiß“ oder unter „Schwarz“ steht.' },
     { id: 'k1-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss', boss: true,
       intro: 'Jede Figur einmal: Fang den Fisch mit einem einzigen Zug. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }

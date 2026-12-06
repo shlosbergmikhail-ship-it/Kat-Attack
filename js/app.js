@@ -1335,30 +1335,35 @@
       ctx.say('Alles wieder an seinem Platz!', 'good');
       ctx.later(() => ctx.finish(stars, `Erdbeben in ${secs} Sekunden aufgeräumt${neu ? (alt ? ' – neuer Rekord!' : '.') : `. Dein Rekord: ${alt} Sekunden.`} ${fehlversuche ? `Beim Prüfen ${fehlversuche === 1 ? 'einmal' : fehlversuche + '-mal'} noch etwas falsch.` : 'Jedes Mal sofort richtig!'}`), 1200);
     }
-    ctx.select(() => false);
-    // Ist eine Figur ausgewählt, meldet das Brett den nächsten Tipp als Zug (von, nach)
-    b.on('move', (von, nach) => { if (sel >= 0 && placed[sel] && placed[sel].sq === von) antippen(nach); else antippen(nach); });
-    b.on('tap', sq => antippen(sq));
-    function antippen(sq) {
+    // Figuren auf dem Brett lassen sich antippen und dann ein Feld antippen, oder mit gedrückter Maus/Finger ziehen
+    // (Johannes 6.12.). Steht auf dem Ziel schon eine Figur, tauschen die beiden die Plätze.
+    ctx.select(q => !busy && placed.some(p => p.sq === q), () => true);
+    const fertigHinweis = () => { if (alleDa()) ctx.say('Alle Figuren stehen. Stimmt alles? Dann tippe auf „Fertig – prüfen“.'); };
+    b.on('select', q => {
       if (busy) return;
-      const j = placed.findIndex(p => p.sq === sq);
-      if (sel >= 0) {
-        if (j === sel) { if (runde === 1) { falsch.delete(placed[j].sq); placed.splice(j, 1); ctx.say('Die Figur liegt wieder unten.'); } sel = -1; draw(); tray(); return; }
-        const von = placed[sel].sq;
-        if (j >= 0) placed[j].sq = von;
-        placed[sel].sq = sq; falsch.delete(von); falsch.delete(sq);
-        sel = -1; draw(); tray();
-        if (alleDa()) ctx.say('Alle Figuren stehen. Stimmt alles? Dann tippe auf „Fertig – prüfen“.');
-        return;
+      if (q < 0) { // dieselbe Figur noch einmal angetippt
+        if (runde === 1 && sel >= 0 && placed[sel]) { falsch.delete(placed[sel].sq); placed.splice(sel, 1); ctx.say('Die Figur liegt wieder unten.'); }
+        sel = -1; draw(); tray(); return;
       }
-      if (j >= 0) { sel = j; chosen = null; draw(); tray(); ctx.say(runde === 1 ? 'Tippe auf das Feld, wohin die Figur soll. Tippst du sie noch einmal an, kommt sie wieder nach unten.' : 'Tippe auf das Feld, wohin die Figur soll.'); return; }
+      sel = placed.findIndex(p => p.sq === q); chosen = null; tray();
+      ctx.say(runde === 1 ? 'Tippe auf das Feld, wohin die Figur soll, oder zieh sie dorthin. Tippst du sie noch einmal an, kommt sie wieder nach unten.' : 'Tippe auf das Feld, wohin die Figur soll, oder zieh sie dorthin.');
+    });
+    b.on('move', (von, nach) => {
+      if (busy) return;
+      const i = placed.findIndex(p => p.sq === von); if (i < 0) return;
+      const j = placed.findIndex(p => p.sq === nach);
+      if (j >= 0) placed[j].sq = von;
+      placed[i].sq = nach; falsch.delete(von); falsch.delete(nach);
+      sel = -1; draw(); tray(); fertigHinweis();
+    });
+    b.on('tap', sq => {
+      if (busy) return;
       if (!chosen) { ctx.say(runde === 1 ? 'Tippe zuerst unten auf eine Figur.' : 'Tippe zuerst eine Figur an, dann ihr Feld.'); return; }
       placed = placed.concat({ id: nid++, p: chosen, sq });
       if (!left(chosen)) chosen = null;
       draw(); tray();
-      if (alleDa()) ctx.say('Alle Figuren stehen. Stimmt alles? Dann tippe auf „Fertig – prüfen“.');
-      else if (!chosen) ctx.say('Welche Figur kommt als Nächstes?');
-    }
+      if (alleDa()) fertigHinweis(); else if (!chosen) ctx.say('Welche Figur kommt als Nächstes?');
+    });
     ctx.buttons({ restart: () => start(false), tip: () => {
       if (busy) return;
       const t = sel >= 0 ? placed[sel].p : chosen || (placed.find(p => !richtig(p)) || {}).p;
