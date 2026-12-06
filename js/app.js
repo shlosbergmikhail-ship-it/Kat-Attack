@@ -532,15 +532,29 @@
       const start = take(s => type !== 'p' || ((s >> 3) >= 1 && (s >> 3) <= 5));
       const same = s => !g.sameColor || col(s) === col(start);
       const walls = [], guards = [], fish = [], mice = [];
-      for (let k = 0; k < (g.walls || 0); k++) walls.push(take());
       for (const t of (g.wachen || [])) guards.push([take(), t]);
       for (let k = 0; k < (g.fish || 0); k++) fish.push(take(same));
       for (let k = 0; k < (g.mice || 0); k++) mice.push(take(same));
+      // Kisten nur auf Felder, die die Figur vom Start oder von einem Tier aus erreichen könnte (dort stehen sie im Weg)
+      if (g.walls) {
+        const leer = new Set(), kandidaten = shuffle([...new Set([start, ...fish, ...mice].flatMap(q => q < 0 ? [] : soloMoves(type, q, leer, leer)))].filter(q => !used.has(q)));
+        for (let k = 0; k < g.walls; k++) { const q = kandidaten.pop(); if (q == null) { walls.push(-1); break; } used.add(q); walls.push(q); }
+      }
       if ([...walls, ...guards.map(x => x[0]), ...fish, ...mice].includes(-1)) continue;
       const gm = new Map(guards);
       if (guarded(new Set(walls), new Set(mice), gm).has(start)) continue; // nicht schon am Start bedroht
       const p = plan(type, start, fish, mice, new Set(walls), gm);
-      if (p && p.moves >= (g.min || 1) && p.moves <= (g.max || 99)) return { start, fish, mice, walls, guards, opt: p.moves };
+      if (!p || p.moves < (g.min || 1) || p.moves > (g.max || 99)) continue;
+      // Hindernisse müssen im Weg stehen (Lehrkraft 6.12.: „stehen nur abseits und stören gar nicht“): jede Kiste liegt auf
+      // einer Zuglinie vom Start oder von einem Tier aus, und zusammen machen die Kisten den kürzesten Weg länger.
+      // Beim Läufer schließt das Kisten auf der anderen Feldfarbe aus.
+      if (walls.length) {
+        const leer = new Set(), punkte = [start, ...fish, ...mice];
+        if (!walls.every(q => punkte.some(s => soloMoves(type, s, leer, leer).includes(q)))) continue;
+        const ohne = plan(type, start, fish, mice, new Set(), gm);
+        if (ohne && ohne.moves >= p.moves) continue;
+      }
+      return { start, fish, mice, walls, guards, opt: p.moves };
     }
     return null;
   }
@@ -595,8 +609,17 @@
     function onMove(from, to) {
       if (finished || from !== st.pos || to === st.pos) return;
       if (!targets(st.type, st.pos, w()).includes(to)) {
+        // Auf eine Wache ziehen: Schlagen ist hier noch nicht dran (Lehrkraft 6.12.: „So zieht der König nicht“ stimmt nicht)
+        if (st.guards.has(to)) {
+          const geradeaus = st.type === 'p' && to === st.pos + 8;
+          if (geradeaus || soloMoves(st.type, st.pos, blockers(st.walls, new Map()), st.mice).includes(to)) {
+            errors++; ctx.shake(); b.select(st.pos);
+            ctx.say(geradeaus ? 'Geradeaus kann der Bauer nicht schlagen. Steht eine Figur vor ihm, bleibt er stecken.' : 'Die Wachen darfst du hier nicht schlagen. Das lernst du später.', 'bad');
+            return;
+          }
+        }
         const g = st.guards.size && soloMoves(st.type, st.pos, blockers(st.walls, st.guards), st.mice).includes(to) ? watcher(to) : -1;
-        if (g >= 0) { errors++; ctx.shake(); b.arrow(g, to, 'bad', 2000); ctx.say(st.guards.get(g) === 'k' && st.type === 'k' ? 'Halt! Die Könige treffen sich nie. Direkt neben dem schwarzen König darf dein König nicht stehen.' : `Vorsicht! Die Wache auf ${sqName(g)} passt auf dieses Feld auf. Dort würde sie dich schlagen.`, 'bad'); b.flash(to, 'bad'); b.select(st.pos); if (errors >= 2) ctx.pulse('tip'); return; }
+        if (g >= 0) { errors++; ctx.shake(); b.arrow(g, to, 'bad', 2000); ctx.say(st.guards.get(g) === 'k' && st.type === 'k' ? 'Halt! Die Könige treffen sich nie. Direkt neben dem schwarzen König darf dein König nicht stehen.' : 'Vorsicht! Der rote Pfeil zeigt: Eine Wache passt auf dieses Feld auf. Dort würde sie dich schlagen.', 'bad'); b.flash(to, 'bad'); b.select(st.pos); if (errors >= 2) ctx.pulse('tip'); return; }
         return bad(from, to);
       }
       b.clearArrows(); tipLevel = 0; ctx.pulse('tip', false);
@@ -674,6 +697,27 @@
     return true;
   }
 
+  // Vorführungen vor einzelnen Runden einer Sammelstation
+  const VORFUEHRUNG = {
+    async zweiBauern(ctx) {
+      const b = ctx.board;
+      b.on('move', () => {}); b.on('tap', () => {}); b.on('select', () => {}); ctx.select(() => false); b.select(-1);
+      const zeige = pcs => b.set({ pieces: pcs.map(([p, q], j) => ({ id: 700 + j, p, sq: S(q) })), items: {}, marks: {} });
+      zeige([['P', 'e2'], ['P', 'e3']]);
+      ctx.say('Schau zu: Zwei weiße Bauern stehen hintereinander. Der hintere kommt nicht weiter, denn vor ihm steht eine Figur, auch wenn es eine eigene ist.');
+      b.arrow(S('e2'), S('e3'), 'bad', 2600); if (!await ctx.wait(3600)) return;
+      b.arrow(S('e3'), S('e4'), 'good', 900); if (!await ctx.wait(900)) return;
+      zeige([['P', 'e2'], ['P', 'e4']]);
+      ctx.say('Erst wenn der vordere Bauer weiterzieht, ist der Weg frei.');
+      if (!await ctx.wait(1600)) return;
+      b.arrow(S('e2'), S('e3'), 'good', 900); if (!await ctx.wait(900)) return;
+      zeige([['P', 'e3'], ['P', 'e4'], ['n', 'e5']]);
+      ctx.say('Auch vor einer schwarzen Figur bleibt der Bauer stecken: Geradeaus kann er nicht schlagen.');
+      b.arrow(S('e4'), S('e5'), 'bad', 2600); if (!await ctx.wait(3400)) return;
+      ctx.say('Jetzt du!', 'good'); await ctx.wait(700);
+    }
+  };
+
   // ---------- Stationsarten ----------
   const TYPES = {};
 
@@ -683,10 +727,17 @@
     const all = shuffle([...Array(64).keys()]).slice(0, st.runden);
     let k = 0, errors = 0, t0 = 0, tick = null;
     const fehlerIn = new Set();
-    b.set({ pieces: [], items: {}, marks: {}, coords: st.coords });
+    // randBis: die ersten Runden mit Buchstaben und Zahlen am Rand, danach ohne (Lehrkraft 6.12.)
+    const mitRand = () => st.randBis != null ? k < st.randBis : st.coords;
+    b.set({ pieces: [], items: {}, marks: {}, coords: mitRand() });
     ctx.select(() => false);
-    ctx.counter(`0/${st.runden}`);
-    const ask = () => ctx.say(`Tippe auf ${sqName(all[k])}.`);
+    ctx.counter(`${st.post ? '✉ ' : ''}0/${st.runden}`);
+    // Post-Rahmen: Buchstabe = Straße, Zahl = Hausnummer
+    const ask = () => {
+      if (st.randBis != null && k === st.randBis) ctx.say('Jetzt ohne Straßenschilder am Rand! ' + (st.post ? `Brief für ${sqName(all[k])}.` : `Tippe auf ${sqName(all[k])}.`));
+      else ctx.say(st.post ? `Brief für ${sqName(all[k])}: Straße ${sqName(all[k])[0]}, Hausnummer ${sqName(all[k])[1]}.` : `Tippe auf ${sqName(all[k])}.`);
+      b.set({ coords: mitRand() });
+    };
     async function begin() {
       if (st.zeit) {
         await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>`, ['Los!']);
@@ -698,7 +749,7 @@
     b.on('tap', sq => {
       if (k >= all.length) return;
       if (sq === all[k]) {
-        b.flash(sq, 'good', 400); k++; ctx.counter(`${k}/${st.runden}`);
+        b.flash(sq, 'good', st.post ? 600 : 400); k++; ctx.counter(`${st.post ? '✉ ' : ''}${k}/${st.runden}`);
         if (k === all.length) {
           clearInterval(tick);
           const secs = st.zeit ? (Date.now() - t0) / 1000 : 0;
@@ -716,7 +767,7 @@
         b.set({ labels: { [sq]: sqName(sq) } });
         ctx.later(() => b.set({ labels: {} }), 900);
         ctx.say(`Das ist ${sqName(sq)}. Gesucht ist ${sqName(all[k])}.`, 'bad');
-        if (st.coords) ctx.later(() => { if (k < all.length) b.flash(all[k], 'goal', 1200); }, 1000);
+        if (mitRand()) ctx.later(() => { if (k < all.length) b.flash(all[k], 'goal', 1200); }, 1000);
       }
     });
     ctx.buttons({ restart: ctx.restartStation });
@@ -727,7 +778,7 @@
   // Lernen: Fische sammeln, mehrere Runden
   TYPES.collect = (ctx, st) => {
     let type = st.figur;
-    const rounds = st.runden.map(r => r.gen ? { gen: r.gen, help: r.help, figur: r.figur } : { ...fixedRound(r.figur || st.figur, r), help: r.help, figur: r.figur, schwarz: r.schwarz });
+    const rounds = st.runden.map(r => r.gen ? { gen: r.gen, help: r.help, figur: r.figur, vorfuehrung: r.vorfuehrung } : { ...fixedRound(r.figur || st.figur, r), help: r.help, figur: r.figur, schwarz: r.schwarz, vorfuehrung: r.vorfuehrung });
     let k = 0, results = [], game = null;
     function blackLetters(R, given) {
       if (!st.schwarzeFiguren) return R;
@@ -737,6 +788,8 @@
     }
     function round() {
       const r = rounds[k];
+      // kurze Vorführung vor einer Runde (Lehrkraft 6.12.: zwei weiße Bauern zeigen, dass der Bauer stecken bleibt)
+      if (r.vorfuehrung && VORFUEHRUNG[r.vorfuehrung] && !r.gezeigt) { r.gezeigt = true; VORFUEHRUNG[r.vorfuehrung](ctx).then(() => { if (ctx.alive()) round(); }); return; }
       type = r.figur || st.figur;
       const R = blackLetters(r.gen ? genCollect(type, r.gen) : { ...r }, r.schwarz);
       ctx.counter(`Runde ${k + 1}/${rounds.length}`);
@@ -862,7 +915,7 @@
       goal = nextTarget(type, pos, k < 2 ? 2 : 3, k < 2 ? 2 : 4, rnd); if (goal == null) goal = nextTarget(type, pos, 1, 6, rnd);
       opt = shortestPath(type, pos, goal).length - 1; moves = 0; showDots = st.help === 1;
       ctx.counter(`${k + 1}/${st.ziele}`);
-      ctx.say(`Spring nach ${sqName(goal)}. Es geht mit ${opt} Sprüngen.`);
+      ctx.say(`Spring auf das Zielfeld. Es geht mit ${opt} ${opt === 1 ? 'Sprung' : 'Sprüngen'}.`);
       busy = false; draw();
     }
     ctx.select(sq => sq === pos && !busy, null, () => (busy ? -1 : pos));
@@ -883,7 +936,7 @@
         else ctx.later(() => ctx.finish(pfeilDeckel(extra === 0 ? 3 : extra <= 3 ? 2 : 1, pfeilIn), extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} Sprünge mehr als nötig.`), 600);
         return;
       }
-      ctx.say(moves >= opt ? `Schon ${moves} ${moves === 1 ? 'Sprung' : 'Sprünge'}, geplant waren ${opt}. Jetzt wird es ein Umweg. Ziel: ${sqName(goal)}.` : `Weiter! Ziel: ${sqName(goal)}.`);
+      ctx.say(moves >= opt ? `Schon ${moves} ${moves === 1 ? 'Sprung' : 'Sprünge'}, geplant waren ${opt}. Jetzt wird es ein Umweg.` : 'Weiter zum Zielfeld!');
       draw();
     });
     ctx.buttons({
@@ -1125,62 +1178,118 @@
   };
 
   // Grundstellung aufbauen
+  // Die Grundstellung (Lehrkraft 6.12.): alle weißen Figuren werden weggefegt, auch die Bauern. Das Kind stellt erst alles
+  // auf und prüft dann selbst („Fertig – prüfen“); falsch stehende Figuren werden rot markiert und können umgestellt werden.
+  // Runde 2 „Erdbeben!“: Die weißen Figuren purzeln durcheinander und werden auf Zeit neu aufgestellt (mit Rekord).
   TYPES.setup = (ctx, st) => {
     const b = ctx.board;
-    const HOME = { R: ['a1', 'h1'], N: ['b1', 'g1'], B: ['c1', 'f1'], Q: ['d1'], K: ['e1'] };
-    const LOB = { R: 'Richtig! Die Türme stehen außen in den Ecken, wie bei einer echten Burg, und beschützen alles.', N: 'Richtig! Die Springer stehen neben den Türmen, wie Pferde neben dem Burgtor.', B: 'Richtig! Die Läufer stehen neben den Springern, bei König und Dame.', Q: 'Richtig! Die Dame mag ihre Farbe: Die weiße Dame steht auf dem weißen Feld, die schwarze auf dem schwarzen.', K: 'Richtig! Der König steht auf dem letzten freien Feld, neben seiner Dame.' };
-    const HINT = { R: 'Die Türme stehen in den Ecken.', N: 'Die Springer stehen neben den Türmen.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame steht auf ihrer eigenen Farbe: die weiße Dame auf dem hellen Feld.', K: 'Der König steht neben der Dame.' };
-    let placed, chosen = null, errors = 0, errType = {}, nid = 100;
-    const pawns = () => 'abcdefgh'.split('').map((f, j) => ({ id: j + 1, p: 'P', sq: S(f + '2') }));
-    function left(t) { return HOME[t].filter(q => !placed.some(p => p.sq === S(q))).length; }
+    const HOME = { R: ['a1', 'h1'], N: ['b1', 'g1'], B: ['c1', 'f1'], Q: ['d1'], K: ['e1'], P: ['a2', 'b2', 'c2', 'd2', 'e2', 'f2', 'g2', 'h2'] };
+    const LOB = { R: 'Die Türme stehen außen in den Ecken, wie bei einer echten Burg.', N: 'Die Springer stehen neben den Türmen, wie Pferde neben dem Burgtor.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame mag ihre Farbe: Die weiße Dame steht auf dem hellen Feld.', K: 'Der König steht neben seiner Dame.', P: 'Die Bauern stehen wie eine Mauer davor.' };
+    const HINT = { R: 'Die Türme stehen in den Ecken.', N: 'Die Springer stehen neben den Türmen.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame steht auf ihrer eigenen Farbe: die weiße Dame auf dem hellen Feld.', K: 'Der König steht neben der Dame.', P: 'Die acht Bauern stehen in der Reihe direkt vor den anderen Figuren.' };
+    const TYPEN = ['R', 'N', 'B', 'Q', 'K', 'P'];
+    const NAME_PL = { R: 'Türme', N: 'Springer', B: 'Läufer', Q: 'Dame', K: 'König', P: 'Bauern' };
+    let placed = [], chosen = null, sel = -1, errors = 0, fehlversuche = 0, runde = 1, nid = 100, t0 = 0, tick = null, busy = true, falsch = new Set();
+    const richtig = p => HOME[p.p].map(S).includes(p.sq);
+    const left = t => HOME[t].length - placed.filter(p => p.p === t).length;
+    const alleDa = () => TYPEN.every(t => !left(t));
     function tray() {
-      const e = ctx.tray(Object.keys(HOME).map(t => `<button data-t="${t}" class="${chosen === t ? 'on' : ''} ${left(t) ? '' : 'used'}" style="background-image:url('${PIECE_IMG[t]}')" aria-label="${NAME[t.toLowerCase()]}">${left(t) > 1 ? '<b>×' + left(t) + '</b>' : ''}</button>`).join(''));
-      e.querySelectorAll('button').forEach(x => x.addEventListener('click', () => { if (!left(x.dataset.t)) return; chosen = x.dataset.t; tray(); marks(); ctx.say(`Wohin gehört ${DER[chosen.toLowerCase()]}?`); }));
+      const fig = runde === 1 ? TYPEN.map(t => `<button data-t="${t}" class="${chosen === t ? 'on' : ''} ${left(t) ? '' : 'used'}" style="background-image:url('${PIECE_IMG[t]}')" aria-label="${NAME[t.toLowerCase()]}">${left(t) > 1 ? '<b>×' + left(t) + '</b>' : ''}</button>`).join('') : '';
+      const e = ctx.tray(fig + `<button class="fm-automat" data-pruefen ${alleDa() ? '' : 'disabled'}>Fertig – prüfen<small>${alleDa() ? 'Alle Figuren stehen' : 'Erst alle 16 Figuren aufstellen'}</small><span>✓</span></button>`);
+      e.querySelectorAll('[data-t]').forEach(x => x.addEventListener('click', () => { if (busy || !left(x.dataset.t)) return; chosen = x.dataset.t; sel = -1; tray(); draw(); ctx.say(`Wohin gehört ${x.dataset.t === 'P' ? 'ein Bauer' : DER[x.dataset.t.toLowerCase()]}?`); }));
+      e.querySelector('[data-pruefen]').addEventListener('click', pruefen);
     }
-    function marks() {
-      const m = {};
-      if (chosen && (errType[chosen] || 0) >= 2) HOME[chosen].forEach(q => { if (!placed.some(p => p.sq === S(q))) m[S(q)] = 'hint'; });
-      b.set({ pieces: placed, marks: m });
+    function draw(extra = {}) {
+      const m = { ...extra };
+      falsch.forEach(q => { if (placed.some(p => p.sq === q)) m[q] = 'bad'; });
+      b.set({ pieces: placed, items: {}, marks: m });
+      b.select(sel >= 0 && placed[sel] ? placed[sel].sq : -1);
     }
-    // Erst die ganze Grundstellung zeigen, dann werden die Figuren weggefegt (Rückmeldung 3.12.)
     const GRUND = 'RNBQKBNR'.split('');
-    const alle = () => GRUND.map((p, j) => ({ id: 300 + j, p, sq: j })).concat(pawns(), GRUND.map((p, j) => ({ id: 400 + j, p: p.toLowerCase(), sq: 56 + j })), 'abcdefgh'.split('').map((f, j) => ({ id: 500 + j, p: 'p', sq: S(f + '7') })));
+    const weiss = () => GRUND.map((p, j) => ({ id: 300 + j, p, sq: j })).concat('abcdefgh'.split('').map((f, j) => ({ id: 320 + j, p: 'P', sq: S(f + '2') })));
+    const schwarz = () => GRUND.map((p, j) => ({ id: 400 + j, p: p.toLowerCase(), sq: 56 + j })).concat('abcdefgh'.split('').map((f, j) => ({ id: 500 + j, p: 'p', sq: S(f + '7') })));
     async function start(zeigen = true) {
-      ctx.bump(); placed = pawns(); chosen = null; errors = 0; errType = {}; ctx.tray(null);
+      ctx.bump(); clearInterval(tick); ctx.timer(null); busy = true;
+      runde = 1; placed = []; chosen = null; sel = -1; errors = 0; fehlversuche = 0; falsch = new Set(); ctx.tray(null); ctx.counter('Runde 1/2');
       if (zeigen) {
-        b.set({ pieces: alle(), items: {}, marks: {} });
+        b.set({ pieces: weiss().concat(schwarz()), items: {}, marks: {} });
         ctx.say('So sieht die Grundstellung aus: Weiß steht auf den Reihen 1 und 2, Schwarz auf den Reihen 7 und 8. Schau sie dir gut an!');
         if (!await ctx.wait(5000)) return;
-        ctx.say('Und jetzt … wusch! Alles weggefegt. Bau die weißen Figuren wieder auf.');
-        b.set({ pieces: pawns() });
+        ctx.say('Und jetzt … wusch! Alles weggefegt, auch die Bauern. Bau die weißen Figuren wieder auf.');
+        b.set({ pieces: [] });
         if (!await ctx.wait(1400)) return;
       }
-      b.set({ pieces: placed, items: {}, marks: {} }); tray(); ctx.say('Die Bauern stehen schon. ' + st.intro);
+      busy = false; draw(); tray(); ctx.say(st.intro);
+    }
+    async function erdbeben() {
+      busy = true; runde = 2; sel = -1; chosen = null; falsch = new Set(); ctx.counter('Runde 2/2');
+      const P = progress.rekorde || {}, rek = P[st.id];
+      const k = await ctx.overlay(`<h3>Runde 2: Erdbeben!</h3><p>Gleich wackelt das Brett, und alle weißen Figuren purzeln durcheinander. Stell sie so schnell du kannst wieder richtig auf: Tippe eine Figur an, dann ihr Feld. Steht dort schon eine, tauschen die beiden die Plätze. Wenn alles stimmt, tippe auf „Fertig – prüfen“.</p>${rek ? `<p>Dein Rekord: <b>${rek} Sekunden</b></p>` : ''}`, ['Los!']);
+      if (k < 0 || !ctx.alive()) return;
+      placed = weiss(); ctx.tray(null); draw(); ctx.say('Achtung … ERDBEBEN!', 'bad');
+      for (let i = 0; i < 3; i++) { ctx.shake(); if (!await ctx.wait(450)) return; }
+      const frei = shuffle([...Array(32).keys()].map(i => i + 16)); // Reihen 3 bis 6
+      placed = placed.map((p, j) => ({ ...p, sq: frei[j] }));
+      draw(); tray(); busy = false;
+      ctx.say('Alles durcheinander! Stell die Figuren wieder auf. Die Uhr läuft.');
+      t0 = Date.now(); tick = setInterval(() => { if (!ctx.alive()) return clearInterval(tick); ctx.timer(((Date.now() - t0) / 1000).toFixed(0) + ' s'); }, 250);
+    }
+    function pruefen() {
+      if (busy || !alleDa()) return;
+      const F = placed.filter(p => !richtig(p));
+      if (F.length) {
+        errors += F.length; fehlversuche++; falsch = new Set(F.map(p => p.sq)); sel = -1; draw(); tray();
+        const typen = [...new Set(F.map(p => p.p))];
+        ctx.say(`${F.length === 1 ? 'Eine Figur steht' : F.length + ' Figuren stehen'} noch falsch, die roten Felder zeigen sie. ${HINT[typen[0]]}` + (typen.length > 1 ? ` Und: ${HINT[typen[1]]}` : ''), 'bad');
+        return;
+      }
+      busy = true; falsch = new Set(); sel = -1; ctx.tray(null);
+      if (runde === 1) {
+        ctx.say('Alles richtig! ' + LOB.R + ' ' + LOB.Q + ' Und Schwarz stellt sich genau gegenüber auf.', 'good');
+        ctx.later(() => b.set({ pieces: placed.concat(schwarz()), marks: {} }), 700);
+        ctx.later(erdbeben, 3200);
+        return;
+      }
+      clearInterval(tick);
+      const secs = Math.round((Date.now() - t0) / 1000);
+      progress.rekorde = progress.rekorde || {};
+      const alt = progress.rekorde[st.id], neu = !alt || secs < alt;
+      if (neu) { progress.rekorde[st.id] = secs; store.save(progress); }
+      b.set({ pieces: placed.concat(schwarz()), marks: {} });
+      const stars = fehlversuche === 0 ? 3 : fehlversuche === 1 ? 2 : 1; // gezählt wird, wie oft „Prüfen“ noch Fehler fand
+      ctx.say('Alles wieder an seinem Platz!', 'good');
+      ctx.later(() => ctx.finish(stars, `Erdbeben in ${secs} Sekunden aufgeräumt${neu ? (alt ? ' – neuer Rekord!' : '.') : `. Dein Rekord: ${alt} Sekunden.`} ${fehlversuche ? `Beim Prüfen ${fehlversuche === 1 ? 'einmal' : fehlversuche + '-mal'} noch etwas falsch.` : 'Jedes Mal sofort richtig!'}`), 1200);
     }
     ctx.select(() => false);
-    b.on('tap', sq => {
-      if (!chosen) { ctx.say('Tippe zuerst unten auf eine Figur.'); return; }
-      if (placed.some(p => p.sq === sq)) { ctx.say('Da steht schon eine Figur.', 'bad'); return; }
-      if (HOME[chosen].map(S).includes(sq)) {
-        placed = placed.concat({ id: nid++, p: chosen, sq }); b.flash(sq, 'good', 400);
-        if (!left(chosen)) chosen = null;
-        tray(); marks();
-        if (Object.keys(HOME).every(t => !left(t))) {
-          ctx.tray(null); ctx.say('Richtig! Und Schwarz stellt sich genau gegenüber auf.', 'good');
-          const black = placed.map(p => ({ id: p.id + 500, p: p.p.toLowerCase(), sq: (7 - (p.sq >> 3)) * 8 + (p.sq & 7) }));
-          ctx.later(() => b.set({ pieces: placed.concat(black) }), 700);
-          ctx.later(() => ctx.finish(errors <= 1 ? 3 : errors <= 4 ? 2 : 1, errors ? `${errors} ${errors === 1 ? 'Fehler' : 'Fehler'}.` : 'Ohne Fehler!'), 2200);
-        } else {
-          const t = placed[placed.length - 1].p, erstes = placed.filter(p => p.p === t).length === 1;
-          ctx.say((erstes ? LOB[t] : 'Gut!') + (chosen ? ` Noch ein${chosen === 'B' || chosen === 'N' || chosen === 'R' ? '' : 'e'} ${NAME[chosen.toLowerCase()]}.` : ' Welche Figur kommt als Nächstes?'), 'good');
-        }
-      } else {
-        errors++; errType[chosen] = (errType[chosen] || 0) + 1; b.flash(sq, 'bad');
-        ctx.say(errType[chosen] >= 2 ? HINT[chosen] : 'Nicht ganz. Versuch es noch mal.', 'bad');
-        marks();
+    // Ist eine Figur ausgewählt, meldet das Brett den nächsten Tipp als Zug (von, nach)
+    b.on('move', (von, nach) => { if (sel >= 0 && placed[sel] && placed[sel].sq === von) antippen(nach); else antippen(nach); });
+    b.on('tap', sq => antippen(sq));
+    function antippen(sq) {
+      if (busy) return;
+      const j = placed.findIndex(p => p.sq === sq);
+      if (sel >= 0) {
+        if (j === sel) { if (runde === 1) { falsch.delete(placed[j].sq); placed.splice(j, 1); ctx.say('Die Figur liegt wieder unten.'); } sel = -1; draw(); tray(); return; }
+        const von = placed[sel].sq;
+        if (j >= 0) placed[j].sq = von;
+        placed[sel].sq = sq; falsch.delete(von); falsch.delete(sq);
+        sel = -1; draw(); tray();
+        if (alleDa()) ctx.say('Alle Figuren stehen. Stimmt alles? Dann tippe auf „Fertig – prüfen“.');
+        return;
       }
-    });
-    ctx.buttons({ restart: () => start(false), tip: () => { if (!chosen) { ctx.say('Tippe zuerst unten auf eine Figur.'); return; } errType[chosen] = Math.max(2, errType[chosen] || 0); ctx.say(HINT[chosen]); marks(); } });
+      if (j >= 0) { sel = j; chosen = null; draw(); tray(); ctx.say(runde === 1 ? 'Tippe auf das Feld, wohin die Figur soll. Tippst du sie noch einmal an, kommt sie wieder nach unten.' : 'Tippe auf das Feld, wohin die Figur soll.'); return; }
+      if (!chosen) { ctx.say(runde === 1 ? 'Tippe zuerst unten auf eine Figur.' : 'Tippe zuerst eine Figur an, dann ihr Feld.'); return; }
+      placed = placed.concat({ id: nid++, p: chosen, sq });
+      if (!left(chosen)) chosen = null;
+      draw(); tray();
+      if (alleDa()) ctx.say('Alle Figuren stehen. Stimmt alles? Dann tippe auf „Fertig – prüfen“.');
+      else if (!chosen) ctx.say('Welche Figur kommt als Nächstes?');
+    }
+    ctx.buttons({ restart: () => start(false), tip: () => {
+      if (busy) return;
+      const t = sel >= 0 ? placed[sel].p : chosen || (placed.find(p => !richtig(p)) || {}).p;
+      if (!t) { ctx.say('Tippe zuerst unten auf eine Figur.'); return; }
+      const m = {}; HOME[t].forEach(q => { if (!placed.some(p => p.sq === S(q) && p.p === t)) m[S(q)] = 'hint'; });
+      draw(m); ctx.say(HINT[t]);
+    } });
     start();
   };
 

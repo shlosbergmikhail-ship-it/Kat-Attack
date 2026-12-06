@@ -26,6 +26,7 @@
       if (!plausibel(b)) continue; // keine zwei gleichfarbigen Läufer usw.
       const fen = toFEN({ b, turn, castle: '', ep: -1, half: 0, full: 1 }), s = parseFEN(fen);
       if (positionProblems(s).length || !legalMoves(s).length) continue;
+      if (opts.ohneSchach && (inCheck(s, 'w') || inCheck(s, 'b'))) continue; // Lehrkraft 6.12.: kein König im Schach
       return s;
     }
     return parseFEN('4k3/8/8/8/8/8/8/4K2R w - - 0 1');
@@ -47,6 +48,11 @@
   CA.notation = { inWorten, zufallsStellung };
 
   // ---------- Figurenbuchstaben ----------
+  // Merkhilfe „T wie Turm“ (Lehrkraft 6.12.): erst alle fünf Buchstaben nacheinander, nach jeder Antwort die passende Karte
+  const MERK = { k: ['K', 'König'], q: ['D', 'Dame'], r: ['T', 'Turm'], b: ['L', 'Läufer'], n: ['S', 'Springer'] };
+  const merkKarte = t => t === 'p'
+    ? `<div class="merk"><span class="merk-bild" style="background-image:url('${(window.PIECE_IMG || {}).P}')"></span><span><b>–</b> Der Bauer hat keinen Buchstaben: nur das Feld, zum Beispiel e4</span></div>`
+    : `<div class="merk"><span class="merk-bild" style="background-image:url('${(window.PIECE_IMG || {})[t.toUpperCase()]}')"></span><span><b>${MERK[t][0]}</b> wie <b class="merk-wort">${MERK[t][1]}</b></span></div>`;
   TYPES.buchstaben = (ctx, st) => {
     const b = ctx.board; let k = 0, errors = 0, R;
     const typen = ['k', 'q', 'r', 'b', 'n', 'p'];
@@ -72,11 +78,21 @@
       ctx.tray(null); if (!ok) errors++;
       const erkl = R.t === 'p' ? 'Bauern haben keinen Buchstaben: Man schreibt nur das Feld, zum Beispiel e4.' : `${N.BUCHSTABE[R.t]} steht für ${NAME[R.t]}.`;
       ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + erkl, ok ? 'good' : 'bad');
+      if (st.merkhilfe) ctx.tray(merkKarte(R.t));
       R.art = 'fertig'; k++;
       ctx.later(() => { if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, ok ? 1400 : 2600);
     }
     ctx.buttons({});
-    show();
+    if (!st.merkhilfe) { show(); return; }
+    (async () => {
+      ctx.say(st.intro);
+      for (const t of ['k', 'q', 'r', 'b', 'n', 'p']) {
+        b.set({ pieces: [{ id: 1, p: t.toUpperCase(), sq: S('d4') }], items: {}, marks: {} });
+        ctx.tray(merkKarte(t));
+        if (!await ctx.wait(t === 'p' ? 2600 : 1700)) return;
+      }
+      ctx.tray(null); show();
+    })();
   };
 
   // ---------- Stellung nach Text aufbauen (wie im Diplom) ----------
@@ -84,7 +100,7 @@
     const b = ctx.board; let k = 0, errors = 0, ziel, placed, chosen = null, nid = 1, busy = false;
     const groessen = st.groessen || [2, 3, 4, 5];
     function neu() {
-      const s = zufallsStellung(groessen[Math.min(k, groessen.length - 1)], 'w', { pool: st.pool });
+      const s = zufallsStellung(groessen[Math.min(k, groessen.length - 1)], 'w', { pool: st.pool, ohneSchach: true });
       ziel = new Map(); s.b.forEach((p, q) => { if (p) ziel.set(q, p); });
       const T = N.stellungText(s);
       return `Weiß: ${T.weiss}\nSchwarz: ${T.schwarz}`;
@@ -150,6 +166,7 @@
       ctx.counter(`${k + 1}/${st.runden}`);
       const zusatz = eigene >= 0 ? ' Die eigene weiße Figur versperrt den Weg, die schwarze darfst du schlagen.' : '';
       ctx.say((k === 0 ? st.intro + ' ' : '') + `${NAME[t]} auf ${sqName(q)}: Auf wie viele Felder kann ${DER[t]} ziehen?` + (eigene >= 0 && k === Math.ceil(st.runden / 2) ? zusatz : ''));
+      if (st.antippen) { antippen(t, q, ziele, pieces); return; }
       const opts = shuffle([...new Set([n, n + 1, Math.max(1, n - 1), n + 2, Math.max(1, n - 2)])].slice(0, 4));
       if (!opts.includes(n)) opts[0] = n;
       ctx.tray(shuffle(opts).map(x => knopf(String(x), x)).join('')).querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => {
@@ -158,6 +175,29 @@
         ctx.say((ok ? 'Richtig! ' : `Nicht ganz: Es sind ${n}. `) + 'Die Punkte zeigen alle Felder.', ok ? 'good' : 'bad');
         k++; ctx.later(() => { if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, ok ? 1800 : 3000);
       }));
+    }
+    // Lehrkraft 6.12.: Felder antippen statt zählen. Angetippte Felder leuchten; „Fertig“ prüft: grün richtig,
+    // rot zu viel, gelb vergessen. Danach steht die Anzahl dabei.
+    function antippen(t, q, ziele, pieces) {
+      const soll = new Set(ziele), gewaehlt = new Set(); let fertig = false;
+      const zeichne = (m = null) => { const marks = m || {}; if (!m) gewaehlt.forEach(z => marks[z] = 'zone'); b.set({ pieces, items: {}, marks }); };
+      const knopfZeile = () => ctx.tray(`<button class="fm-automat" data-a="fertig">Fertig<small>${gewaehlt.size} ${gewaehlt.size === 1 ? 'Feld' : 'Felder'} angetippt</small><span>✓</span></button>`).querySelector('[data-a]').addEventListener('click', pruefe);
+      b.on('tap', z => {
+        if (fertig || pieces.some(p => p.sq === z && p.p === p.p.toUpperCase())) return;
+        if (gewaehlt.has(z)) gewaehlt.delete(z); else gewaehlt.add(z);
+        zeichne(); knopfZeile();
+      });
+      function pruefe() {
+        fertig = true; ctx.tray(null);
+        const zuviel = [...gewaehlt].filter(z => !soll.has(z)), vergessen = ziele.filter(z => !gewaehlt.has(z)), ok = !zuviel.length && !vergessen.length;
+        if (!ok) errors++;
+        const m = {}; ziele.forEach(z => m[z] = gewaehlt.has(z) ? 'good' : 'hint'); zuviel.forEach(z => m[z] = 'bad');
+        zeichne(m);
+        ctx.say(ok ? `Richtig, alle ${ziele.length} Felder!` : `Es sind ${ziele.length} Felder.${vergessen.length ? ` Gelb: ${vergessen.length} vergessen.` : ''}${zuviel.length ? ` Rot: ${zuviel.length} zu viel.` : ''}`, ok ? 'good' : 'bad');
+        k++; ctx.later(() => { if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, ok ? 1800 : 3400);
+      }
+      zeichne(); knopfZeile();
+      ctx.say((k === 0 ? `${st.intro} Los geht es mit: ${NAME[t]} auf ${sqName(q)}.` : `${NAME[t]} auf ${sqName(q)}: Tippe alle Felder an, auf die ${DER[t]} ziehen kann.`) + (pieces.length > 1 && k === Math.ceil(st.runden / 2) ? ' Die eigene weiße Figur versperrt den Weg, die schwarze darfst du schlagen.' : ''));
     }
     ctx.buttons({});
     show();
