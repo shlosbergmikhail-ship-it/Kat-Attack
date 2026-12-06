@@ -111,7 +111,7 @@ window.KAPITEL1 = {
     { id: 'k1-bauer2', titel: 'Bauer fängt schräg', gruppe: 'Bauer', typ: 'mower', figur: 'p', maeuse: [1, 2, 3, 3, 4], help: 1,
       intro: 'Mäuse fängt der Bauer nur schräg nach vorn. Mit jedem Zug musst du eine Maus fangen, eine nach der anderen!' },
     { id: 'k1-bauer3', titel: 'Bauer wird Dame', gruppe: 'Bauer', typ: 'collect', figur: 'p',
-      intro: 'Kommt der Bauer auf die letzte Reihe, verwandelt er sich: in jede Figur, die du willst, außer in einen König. Meistens nimmt man die Dame, weil sie die stärkste und mächtigste Figur ist. Hier wird er immer zur Dame.',
+      intro: 'Kommt der Bauer auf die letzte Reihe, verwandelt er sich: in eine Dame, einen Turm, einen Läufer oder einen Springer, ganz wie du willst. Er darf aber kein Bauer bleiben und kein König werden. Meistens nimmt man die Dame, weil sie die stärkste und mächtigste Figur ist. Hier wird er immer zur Dame.',
       runden: [
         { help: 1, start: 'g6', fish: ['g8'] },
         { help: 1, start: 'b6', fish: ['b8', 'f4'] },

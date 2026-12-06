@@ -245,7 +245,7 @@
   // ---------- Matt in 1 ----------
   // motiv: ein Mattbild (erzeugt) · mix + nennen: gemischte Mattbilder, danach benennen
   // pfad + von/bis: Teil einer Schachpfad-Serie (auswahl: n zufällige daraus, für das Training)
-  // zufall: n Aufgaben aus dem Bonus-Vorrat · boss: Prüfung mit je zwei leichten, mittleren und schweren Aufgaben
+  // zufall: n Aufgaben aus dem Bonus-Vorrat · Prüfung des Mattturms: TYPES.mattturm (unten)
   const figuren = fen => brett(fen).replace(/[^a-zA-Z]/g, '').length;
   // Didaktik-Pilot: Mattbild-Aufgaben kommen als Lehrbuch-Stellung in drei Stufen (Mattbilder.lehrbuch):
   // 1 = wie in der Vorführung, 2 = mit etwas Kulisse, 3 = Varianten. Der alte Zufallserzeuger bleibt als Ersatz
@@ -263,11 +263,16 @@
   // Fesselung, keine Umwandlung, kein Matt mit Springer oder Läufer, höchstens sechs mögliche Schachgebote.
   // Zwei Mattbilder aus dem Kapitel, zwei leichte (bis 8 Figuren) und zwei mittlere (9 bis 16 Figuren) Stellungen;
   // Aufgaben aus den Pflichtlisten kommen nicht noch einmal. Vorher: Drittel nach Figurenzahl bis 32 Figuren.
+  // Prüfung des Mattturms, Teil 1 (Entscheidung der Lehrkraft, 6.12.2026): vier übersichtliche Matt-in-1-Aufgaben, zwei
+  // Mattbilder aus dem Kapitel, eine leichte Vorratsaufgabe (bis 8 Figuren) und eine Matt-in-1-Aufgabe mit Pattfalle.
+  // Bestanden mit 3 von 4. Die mittleren Aufgaben (9 bis 16 Figuren) entfallen, weil ihr Stoff jetzt Bonus ist.
   function pruefungsAufgaben() {
     const V = MB.pruefungsVorrat(vorrat(), inListen());
-    const leicht = shuffle(V.leicht).slice(0, 2), mittel = shuffle(V.mittel).slice(0, 2);
     const bilder = shuffle(['grundreihe', 'treppe', 'kuss']).slice(0, 2).map((m, i) => motivAufgabe(m, 2 + i));
-    return [...bilder, ...leicht, ...mittel]; // vom Bekannten zum Neuen
+    const leicht = shuffle(V.leicht)[0];
+    const F = window.Einkasten.pattFalle();
+    const patt = F ? { fen: F.fen, loesung: uci(F.matts[0]), patt: true } : { fen: 'k7/8/K7/8/8/8/8/7R w - - 0 1', loesung: 'h1h8', patt: true };
+    return [...bilder, leicht, patt]; // vom Bekannten zum Neuen
   }
   // Kurzer Hinweis für Bonus-Aufgaben, die ein noch nicht gelehrtes Motiv brauchen (erscheint mit dem Tipp-Knopf)
   const HINWEIS = {
@@ -343,5 +348,71 @@
       art: P => { const m = MB.classify(P.fen, P.loesung); return { grundreihe: 'k5-grundreihe', treppe: 'k5-treppe', kuss: 'k5-kuss', erstickt: 'k5-erstickt', leicht: 'k5-leicht' }[m] || 'k5-flucht'; },
       nachtraining: { 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-kuss': ['k5-kuss'], 'k5-erstickt': ['k5-erstickt'], 'k5-leicht': ['k5-leicht'], 'k5-flucht': ['k5-flucht', 'k5-erkennen'] }
     });
+  };
+
+  // ---------- Prüfung des Mattturms (Kapitel 5) ----------
+  // Teil 1: vier Matt-in-1-Aufgaben ohne Tipps, der erste Zug zählt, bestanden mit 3 von 4. Die Aufgabe mit Pattfalle
+  // hat denselben Auftrag wie die anderen, ohne Warnung (Entscheidung 6.12.); ein Pattzug wird danach erklärt.
+  // Teil 2: König und Dame gegen König aus einer nachweislich gewonnenen Stellung, ohne Hilfen und ohne Zurücknehmen,
+  // matt innerhalb von 50 eigenen Zügen (mattlehrgang-station.js, CA.damenmattPruefung).
+  // Ein bestandener Teil wird gespeichert und bei einem neuen Versuch nicht noch einmal geprüft; beide Teile werden
+  // immer gespielt, damit jeder Teil für sich nachgewiesen werden kann. Nach dem Bestehen wird der Speicher geleert.
+  const TEIL1_NACH = { 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-kuss': ['k5-kuss'], 'k5-pattfalle': ['k5-pattfalle'], 'k5-flucht': ['k5-flucht', 'k5-erkennen'] };
+  function teil1(ctx, st) {
+    return new Promise(res => {
+      const list = pruefungsAufgaben();
+      series(ctx, st, {
+        count: list.length, boss: true,
+        make: k => list[k],
+        task: () => 'Setz den schwarzen König matt!', // keine Warnung vor der Pattfalle: in einer echten Partie warnt auch niemand
+        judge: (P, m, before, after) => {
+          if (isMate(after)) return { ok: true, blitzKing: true, text: 'Matt!' };
+          if (!legalMoves(after).length) return { ok: false, heart: true, text: 'Patt! Der König steht nicht im Schach und kann nicht ziehen. Das ist nur unentschieden.' };
+          if (inCheck(after)) return { ok: false, heart: true, blitzKing: true, text: 'Schach, aber kein Matt. Der König kann sich noch retten.' };
+          return { ok: false, heart: true, text: 'Das ist kein Schach. Für ein Matt musst du den König angreifen.' };
+        },
+        solution: P => P.loesung,
+        art: P => P.patt ? 'k5-pattfalle' : ({ grundreihe: 'k5-grundreihe', treppe: 'k5-treppe', kuss: 'k5-kuss' }[MB.classify(P.fen, P.loesung)] || 'k5-flucht'),
+        onExamEnd: results => res(results)
+      });
+    });
+  }
+  TYPES.mattturm = async (ctx, st) => {
+    const prog = CA.progress(); prog.pruefungsteile = prog.pruefungsteile || {};
+    const merk = prog.pruefungsteile[st.id] = prog.pruefungsteile[st.id] || {};
+    const speichern = () => CA.store.save(prog);
+    const nach = [];
+    let t1 = merk.teil1 || null, t1text;
+    if (!t1) {
+      const R = await teil1(ctx, st); if (!R || !ctx.alive()) return;
+      const right = R.filter(r => r.ok).length;
+      if (right >= R.length - 1) { t1 = merk.teil1 = { right, n: R.length }; speichern(); t1text = `Teil 1: ${right} von ${R.length} richtig, bestanden.`; }
+      else {
+        t1text = `Teil 1: ${right} von ${R.length} richtig. Zum Bestehen brauchst du ${R.length - 1}.`;
+        for (const r of R) if (!r.ok && r.art) nach.push(...(TEIL1_NACH[r.art] || []));
+      }
+      if (!await ctx.wait(400)) return;
+      const k = await ctx.overlay(`<h3>${t1 ? 'Teil 1 bestanden' : 'Teil 1 vorbei'}</h3><p>${t1text}</p><p>Jetzt kommt Teil 2: König und Dame gegen König. Setz ohne Hilfe matt. Du hast 50 Züge Zeit, Umwege sind erlaubt.</p>`, ['Weiter zu Teil 2']);
+      if (k < 0) return;
+    } else {
+      t1text = `Teil 1: schon bestanden (${t1.right} von ${t1.n}).`;
+      const k = await ctx.overlay(`<h3>Nur noch Teil 2</h3><p>Die Matt-in-1-Aufgaben hast du schon bestanden. Jetzt nur noch das Damenmatt: König und Dame gegen König, ohne Hilfe. Du hast 50 Züge Zeit, Umwege sind erlaubt.</p>`, ['Los!']);
+      if (k < 0) return;
+    }
+    let t2 = !!merk.teil2, t2text;
+    if (!t2) {
+      const R2 = await CA.damenmattPruefung(ctx, st); if (!R2 || !ctx.alive()) return;
+      if (R2.ok) { t2 = merk.teil2 = true; speichern(); t2text = `Teil 2: Matt in ${R2.zuege} Zügen.`; }
+      else { t2text = `Teil 2: ${R2.grund}.`; nach.push(...R2.nachtraining); }
+    } else t2text = 'Teil 2: schon bestanden.';
+    if (t1 && t2) {
+      prog.pruefungsteile[st.id] = {}; speichern();
+      ctx.finish(t1.right === t1.n ? 3 : 2, `${t1text} ${t2text} Kapitel 5 geschafft!`);
+      return;
+    }
+    const offen = !t1 && !t2 ? 'beide Teile' : !t1 ? 'nur Teil 1' : 'nur Teil 2';
+    const ids = [...new Set(nach)].slice(0, 3);
+    const namen = ids.map(id => { const f = CA.findStation(id); return f ? `„${f.st.titel}“` : ''; }).filter(Boolean).join(', ');
+    ctx.finish(0, `${t1text} ${t2text} Beim nächsten Versuch wiederholst du ${offen}.` + (namen ? ` Mira hat ein kurzes Training für dich: ${namen}.` : ''), { nachtraining: ids });
   };
 })();

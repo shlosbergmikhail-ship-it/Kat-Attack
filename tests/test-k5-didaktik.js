@@ -31,7 +31,10 @@ t(V('4k3/7R/8/8/8/3K4/8/R7 w - - 0 1', 'a1a8') === '', 'Treppenmatt mit zwei Tü
 // ---------- 2. Reihenfolge der Stationen ----------
 const ids = K5.stationen.map(s => s.id), pos = id => ids.indexOf(id);
 const ALT = ['k5-flucht', 'k5-erkennen', 'k5-pattfalle', 'k5-umwandlung', 'k5-grundreihe', 'k5-treppe', 'k5-kuss', 'k5-erstickt', 'k5-leicht', 'k5-motive', 'k5-pfad1-1', 'k5-pfad1-2', 'k5-pfad1-3', 'k5-pfad2-1', 'k5-pfad2-2', 'k5-pfad2-3', 'k5-pfad3-1', 'k5-pfad3-2', 'k5-pfad3-3', 'k5-damenkasten', 'k5-turmkasten', 'k5-turmmatt', 'k5-mehr', 'k5-seekadett', 'k5-oper', 'k5-boss'];
-t(ids.slice().sort().join() === ALT.slice().sort().join(), 'alle 26 Stationskennungen wie vor dem Pilot (gespeicherte Sterne bleiben gültig)');
+// Neugewichtung 6.12.2026: Damen- und Turmmatt-Vorgeschmack (drei Bonus-Stationen) entfällt, Damenmatt 1 bis 3 und allein kommen dazu
+const WEG = ['k5-damenkasten', 'k5-turmkasten', 'k5-turmmatt'], NEU = ['k5-damen-1', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt'];
+t(ids.slice().sort().join() === ALT.filter(x => !WEG.includes(x)).concat(NEU).sort().join(), 'alle übrigen Stationskennungen wie vor dem Pilot (gespeicherte Sterne bleiben gültig), dazu vier Damenmatt-Stationen');
+t(!K5.stationen.some(s => s.typ === 'mattlehrgang' && s.phase[0] === 'R'), 'kein Turmmatt in Kapitel 5 (steht ganz in Kapitel 10)');
 t(new Set(ids).size === ids.length, 'keine Kennung doppelt');
 t(pos('k5-flucht') === 0 && K5.stationen[0].demo === true, 'Einstieg: Fluchtfelder, mit Vorführung');
 for (const m of ['k5-grundreihe', 'k5-treppe', 'k5-kuss', 'k5-motive']) t(pos(m) < pos('k5-erkennen') && pos(m) < pos('k5-pattfalle'), `${m} kommt vor dem Patt`);
@@ -41,7 +44,14 @@ t(K5.stationen[pos('k5-erkennen')].demo === true && K5.stationen[pos('k5-erkenne
 for (const m of ['k5-grundreihe', 'k5-treppe', 'k5-kuss']) t(K5.stationen[pos(m)].demo === true && !K5.stationen[pos(m)].bonus, `${m}: Pflicht und mit Vorführung`);
 t(ids[ids.length - 1] === 'k5-boss', 'die Prüfung steht am Ende');
 const pflicht = K5.stationen.filter(s => !s.bonus).map(s => s.id);
-t(pflicht.indexOf('k5-boss') === pflicht.length - 1 && pflicht.includes('k5-pfad1-3'), 'Pflichtweg endet mit der Prüfung: ' + pflicht.join(' → '));
+const SOLL = ['k5-flucht', 'k5-grundreihe', 'k5-treppe', 'k5-kuss', 'k5-pfad1-1', 'k5-pfad1-2', 'k5-erkennen', 'k5-pattfalle', 'k5-damen-1', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt', 'k5-boss'];
+t(pflicht.join() === SOLL.join(), 'Pflichtweg wie entschieden, 12 Stationen und Prüfung: ' + pflicht.join(' → '));
+for (const b of ['k5-motive', 'k5-pfad1-3', 'k5-umwandlung', 'k5-seekadett', 'k5-oper', 'k5-erstickt', 'k5-leicht']) t(K5.stationen[pos(b)].bonus === true, `${b} ist Bonus`);
+t(pos('k5-pattfalle') < pos('k5-damen-1') && pos('k5-damenmatt') < pos('k5-boss'), 'Damenmatt nach „Vorsicht, Patt!“ und vor der Prüfung');
+t(['k5-damen-1', 'k5-damen-2', 'k5-damen-3'].every(id => { const st = K5.stationen[pos(id)]; return st.typ === 'mattlehrgang' && !st.ohneVorfuehrung && st.hilfen.length === 2; }), 'Damenmatt 1 bis 3: mit Vorführung, je zwei Runden');
+t(K5.stationen[pos('k5-damenmatt')].hilfen.join() === 'kasten,ohne', 'Damenmatt allein: erst mit Kasten, dann ohne Hilfe');
+t(K5.stationen[pos('k5-boss')].typ === 'mattturm', 'Prüfung des Mattturms in zwei Teilen');
+t(/#/.test(K5.stationen[pos('k5-grundreihe')].intro), 'das Zeichen # für Matt kommt im Pflichtweg vor (Kapitel 4 kündigt es an)');
 
 // ---------- 3. Lehrbuch-Stellungen: gültig, eindeutig, richtiges Mattbild, keine Voraussetzungen, natürliche Struktur ----------
 const rnd = rng(20261204);
