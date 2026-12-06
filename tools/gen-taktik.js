@@ -1,9 +1,16 @@
-// Erzeugt js/taktik-pools.js: geprüfte Taktikaufgaben für Kapitel 7 und 8.
-// Aufruf: node tools/gen-taktik.js > js/taktik-pools.js
-// Jede Aufgabe: genau ein Zug gewinnt Material (auch 4 Halbzüge tief gerechnet), das Motiv ist erkannt;
+// Erzeugt js/taktik-pools.js: geprüfte Taktikaufgaben für Kapitel 7 bis 10.
+// Aufruf: node tools/gen-taktik.js > js/taktik-pools.js          (Gabel, Spieß, Fesselung, Abzug neu; Rest bleibt)
+//         node tools/gen-taktik.js --alles > js/taktik-pools.js  (auch Matt in 1, Matt in 2 und Dauerschach neu, dauert lange)
+// Gabel, Spieß, Fesselung, Abzug (Paket F8, Dezember 2026): Jede Aufgabe besteht T.pruefeAufgabe UND T.strengePruefung:
+// Lösung schlägt nichts, Angreifer nicht schlagbar, Gewinn hält 6 Halbzüge tief, kein anderer Zug gewinnt 4 Halbzüge tief
+// auch nur einen Bauern, der Gewinn kommt durch Schlagen eines Motiv-Ziels. Jede Aufgabe trägt eine Kennung und ihre Stufe.
 // Matt in 2: genau ein erster Zug, kein Matt in 1.
 const T = require('../js/taktik.js'), C = require('../js/chess.js');
-let seed = 20261203; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const ALLES = process.argv.includes('--alles');
+let seed = 20261205; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const MATERIAL = new Set(['gabel.n', 'gabel.familie', 'gabel.p', 'gabel.q', 'gabel.b', 'gabel.r', 'spiess.b', 'spiess.r', 'spiess.q', 'fesselung.b', 'fesselung.r', 'fesselung.q', 'abzug']);
+const alt = (() => { const ctx = { window: {} }; try { vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/taktik-pools.js'), 'utf8'), ctx); } catch (e) { /* noch keine Datei */ } return ctx.window.TAKTIK || {}; })();
 const PLAN = {
   'gabel.n': [40, () => T.genGabel(rnd, 'n')], 'gabel.familie': [20, () => T.genGabel(rnd, 'n', 'familie')],
   'gabel.p': [25, () => T.genGabel(rnd, 'p')], 'gabel.q': [25, () => T.genGabel(rnd, 'q')], 'gabel.b': [15, () => T.genGabel(rnd, 'b')], 'gabel.r': [15, () => T.genGabel(rnd, 'r')],
@@ -21,16 +28,25 @@ const GESTRICHEN = new Set([
   '8/4Pk1n/8/6P1/8/K7/8/8',   // gabel.p-02
   '8/2n1kP2/8/3P4/K7/7p/8/8'  // gabel.p-24
 ]);
-const out = {}, fens = new Set();
+const out = {}, fens = new Set(), gruende = {};
 for (const [k, [n, gen]] of Object.entries(PLAN)) {
+  if (!ALLES && !MATERIAL.has(k) && alt[k]) { out[k] = alt[k]; out[k].forEach(P => fens.add(P.fen.split(' ')[0])); process.stderr.write(`${k}: ${out[k].length} (unverändert)\n`); continue; }
   out[k] = [];
   let tries = 0;
-  while (out[k].length < n && tries++ < n * 6) {
-    const P = gen(); if (!P) continue;
-    const key = P.fen.split(' ')[0]; if (fens.has(key)) continue; fens.add(key);
+  const grenze = MATERIAL.has(k) ? n * 200 : n * 6;
+  while (out[k].length < n && tries++ < grenze) {
+    let P = gen(); if (!P) continue;
+    const key = P.fen.split(' ')[0]; if (fens.has(key) || GESTRICHEN.has(key)) continue;
+    if (MATERIAL.has(k)) {
+      const s = C.parseFEN(P.fen), m = C.legalMoves(s).find(x => C.sqName(x.from) + C.sqName(x.to) === P.loesung.slice(0, 4));
+      const R = m && T.strengePruefung(s, m, 2);
+      if (!R || !R.ok) { const g = R ? R.grund : 'Lösung fehlt'; gruende[k] = gruende[k] || {}; gruende[k][g] = (gruende[k][g] || 0) + 1; continue; }
+      P = { id: `${k}-${String(out[k].length + 1).padStart(2, '0')}`, ...P, gewinn: R.gewinn, stufe: R.stufe };
+    }
+    fens.add(key);
     out[k].push(P);
   }
-  process.stderr.write(`${k}: ${out[k].length}\n`);
+  process.stderr.write(`${k}: ${out[k].length}${gruende[k] ? '  verworfen: ' + JSON.stringify(gruende[k]) : ''}\n`);
 }
 for (const k in out) out[k] = out[k].filter(P => !GESTRICHEN.has(P.fen.split(' ')[0]));
 
@@ -57,7 +73,7 @@ function mitPlan(P) {
   }
   return { ...P, plan };
 }
-out.dauerschach = out.dauerschach.map(mitPlan).filter(Boolean);
+if (ALLES || !alt.dauerschach) out.dauerschach = out.dauerschach.map(mitPlan).filter(Boolean);
 process.stderr.write(`dauerschach (bewiesen): ${out.dauerschach.length}\n`);
-console.log('// Erzeugt mit tools/gen-taktik.js (nicht von Hand ändern). Geprüfte Taktikaufgaben für Kapitel 7 und 8.');
+console.log('// Erzeugt mit tools/gen-taktik.js (nicht von Hand ändern). Geprüfte Taktikaufgaben für Kapitel 7 bis 10.');
 console.log('window.TAKTIK = ' + JSON.stringify(out) + ';');

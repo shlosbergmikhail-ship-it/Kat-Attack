@@ -315,7 +315,8 @@
       if (i >= st.partie.length) {
         zeige();
         ctx.say(st.schluss || 'Matt! Partie nachgespielt.', 'good');
-        ctx.later(() => ctx.finish(Math.max(1, (errors === 0 ? 3 : errors <= 3 ? 2 : 1) - (tips > 3 ? 1 : 0)), errors ? `${errors} ${errors === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Ohne einen einzigen Fehler!'), 2200);
+        // Befund C-03: Der Schlusstext (Merksatz) steht auch in der Ergebniskarte; vorher legte sich die Karte nach 2 s darüber.
+        ctx.later(() => ctx.finish(Math.max(1, (errors === 0 ? 3 : errors <= 3 ? 2 : 1) - (tips > 3 ? 1 : 0)), errors ? `${errors} ${errors === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Ohne einen einzigen Fehler!', st.schluss ? { html: `<p class="ch-sub">${st.schluss}</p>` } : {}), 2200);
         return;
       }
       ctx.later(() => { busy = false; weiter(); }, 450);

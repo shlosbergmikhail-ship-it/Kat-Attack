@@ -174,7 +174,7 @@
   }, (P, q, b) => {
     const def = defendersOf(b, P.target);
     const arrows = def.map(a => [a, P.target, 'good']);
-    if (q === P.target) return { ok: true, text: `Richtig! ${cap(DER[b[def[0]].toLowerCase()])} beschützt ${DEIN[b[q].toLowerCase()]}. Würde Schwarz sie schlagen, schlägt Weiß zurück.`, arrows, marks: { [q]: 'good' } };
+    if (q === P.target) return { ok: true, text: `Richtig! ${cap(DER[b[def[0]].toLowerCase()])} beschützt ${DEIN[b[q].toLowerCase()]}. Würde Schwarz ${b[q].toLowerCase() === 'q' ? 'sie' : 'ihn'} schlagen, schlägt Weiß zurück.`, arrows, marks: { [q]: 'good' } };
     return { ok: false, text: `Diese Figur ist nicht beschützt. Beschützt ist ${DEIN_NOM[b[P.target].toLowerCase()]}: Der grüne Pfeil zeigt, von wem.`, arrows, marks: { [P.target]: 'hint' } };
   });
 

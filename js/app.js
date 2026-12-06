@@ -223,10 +223,11 @@
       document.body.appendChild(o);
       const close = () => { stopSpeak(); o.remove(); clearInterval(stop); res(); };
       const stop = setInterval(() => { if (!alive()) close(); }, 300);
+      // Befund C-14: Regieanweisung und Bildname nur im Testmodus; Kinder sehen bis zu den echten Bildern nur den Sprecher.
       function draw() {
         const p = panels[k], sp = SPRECHER[p.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png" onerror="this.remove()"><span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span></div>
+          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png" onerror="this.remove()">${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="background:${sp.farbe};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${sp.kurz}</span></span>`}</div>
           <div class="bubble"><span class="avatar" style="background:${sp.farbe}">${sp.kurz}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
@@ -439,7 +440,6 @@
         }
         if (stars > 0) setStars(st.id, stars);
         logResult(st.id, stars, false);
-        if (st.boss && stars > 0 && !seen(ch.id + '-ende')) { await showScene(ch.id, 'ende', alive); markSeen(ch.id + '-ende'); if (!alive()) return; }
         const nextCh = st.boss && ci + 1 < KAPITEL.length ? ci + 1 : -1;
         const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
         const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
@@ -449,6 +449,11 @@
         const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${stempel}`, btns);
         const choice = btns[k];
         if (choice === 'Mit Mira üben') { startTraining(nach, 'Nachtraining', { ci, i }); return; }
+        // Befund C-18: Erst die Ergebniskarte mit den Sternen, dann die Abschlussszene. Danach geht es zur Übersicht;
+        // die Ankunft im nächsten Ort kommt, wenn das Kind dort die erste Station öffnet (nicht gleich hinterher).
+        const endeSzene = st.boss && stars > 0 && !seen(ch.id + '-ende') && choice !== 'Nochmal';
+        if (endeSzene) { await showScene(ch.id, 'ende', alive); markSeen(ch.id + '-ende'); if (!alive()) return; }
+        if (choice === 'Weiter' && endeSzene) { showHome(); return; }
         if (choice === 'Weiter') { if (i + 1 < ch.stationen.length) openStation(ci, i + 1); else openStation(nextCh, 0); }
         else if (choice === 'Nochmal') openStation(ci, i);
         else if (choice === 'Übersicht') showHome();
