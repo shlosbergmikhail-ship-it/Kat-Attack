@@ -57,8 +57,14 @@
   TYPES.buchstaben = (ctx, st) => {
     const b = ctx.board; let k = 0, errors = 0, R;
     const typen = ['k', 'q', 'r', 'b', 'n', 'p'];
-    const runden = shuffle(Array.from({ length: st.runden }, (_, i) => ({ art: i % 2 ? 'zeigen' : 'nennen', t: typen[i % 6] })));
-    const n0 = runden.findIndex(r => r.art === 'nennen'); if (n0 > 0) [runden[0], runden[n0]] = [runden[n0], runden[0]]; // mit der Erklärung beginnen (Fable W2)
+    // mit der Erklärung beginnen (Fable W2) und nie zweimal hintereinander dieselbe Figur (Johannes 6.12.)
+    const basis = Array.from({ length: st.runden }, (_, i) => ({ art: i % 2 ? 'zeigen' : 'nennen', t: typen[i % 6] }));
+    let runden = basis;
+    for (let v = 0; v < 500; v++) {
+      runden = shuffle(basis);
+      const n0 = runden.findIndex(r => r.art === 'nennen'); if (n0 > 0) [runden[0], runden[n0]] = [runden[n0], runden[0]];
+      if (runden.every((r, x) => x === 0 || r.t !== runden[x - 1].t)) break;
+    }
     ctx.select(() => false);
     function show() {
       R = runden[k]; ctx.counter(`${k + 1}/${st.runden}`);
@@ -101,10 +107,12 @@
 
   // ---------- Stellung nach Text aufbauen (wie im Diplom) ----------
   TYPES.aufbau = (ctx, st) => {
-    const b = ctx.board; let k = 0, errors = 0, ziel, placed, chosen = null, nid = 1, busy = false;
+    const b = ctx.board; let k = 0, errors = 0, ziel, placed, chosen = null, nid = 1, busy = false, gezeigtBauer = false;
     const groessen = st.groessen || [2, 3, 4, 5];
     function neu() {
-      const s = zufallsStellung(groessen[Math.min(k, groessen.length - 1)], 'w', { pool: st.pool, ohneSchach: true });
+      // bauernAb: die ersten Stellungen ohne Bauern, danach mit (Johannes 6.12.; im Diplom stehen Bauern nur als Feld da)
+      const pool = k < (st.bauernAb || 0) ? (st.pool || 'QRRBBNNPPPPqrrbbnnpppp').replace(/[Pp]/g, '') : st.pool;
+      const s = zufallsStellung(groessen[Math.min(k, groessen.length - 1)], 'w', { pool, ohneSchach: true });
       ziel = new Map(); s.b.forEach((p, q) => { if (p) ziel.set(q, p); });
       const T = N.stellungText(s);
       return `Weiß: ${T.weiss}\nSchwarz: ${T.schwarz}`;
@@ -120,7 +128,8 @@
     function load() {
       text = neu(); placed = new Map(); chosen = null; busy = false;
       ctx.counter(`${k + 1}/${st.runden}`); draw(); tray();
-      ctx.say(k === 0 ? st.intro : 'Bau die nächste Stellung auf.');
+      const bauern = [...ziel.values()].some(p => p === 'P' || p === 'p');
+      ctx.say(k === 0 ? st.intro : bauern && !gezeigtBauer ? (gezeigtBauer = true, 'Jetzt sind auch Bauern dabei: Ein Feld ohne Buchstaben ist ein Bauer, zum Beispiel e4.') : 'Bau die nächste Stellung auf.');
     }
     ctx.select(() => false);
     b.on('tap', q => {

@@ -232,6 +232,40 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(ov && /Pferde geparkt mit \d+ Sprüngen \(es geht mit 32\)/.test(ov.textContent), 'Alle Pferde geparkt: ' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 140)));
     doc.querySelectorAll('.overlay').forEach(o => o.remove());
   }
+  // 12. Nachtrag (Johannes): Grundstellung mit Ziehen, keine doppelte Frage bei den Buchstaben, Stellungen erst ohne Bauern
+  {
+    const zieheMaus = (a, z) => {
+      const el = doc.querySelector('#board'); el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 800 });
+      const pt = q => ({ x: (q & 7) * 100 + 50, y: (7 - (q >> 3)) * 100 + 50 });
+      const ev = (type, q, dx = 0) => { const p = pt(q); const e = new w.MouseEvent(type, { bubbles: true, clientX: p.x + dx, clientY: p.y }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); };
+      ev('pointerdown', a); ev('pointermove', a, 20); ev('pointermove', z); ev('pointerup', z);
+    };
+    await oeffne('k1-aufstellung', 300); await sleep(6700);
+    doc.querySelector('.tray [data-t="R"]').click(); tap(idx('a1')); await sleep(20);
+    zieheMaus(idx('a1'), idx('h1')); await sleep(50);
+    t(figuren().some(f => f.p === 'R' && f.sq === idx('h1')) && !figuren().some(f => f.sq === idx('a1')), 'Grundstellung: Figur lässt sich mit gedrückter Maus ziehen');
+    // Buchstaben: in 6 Durchgängen nie zweimal hintereinander dieselbe Figur
+    const st = K1.stationen.find(s => s.id === 'k1-buchstaben'), ib = K1.stationen.indexOf(st);
+    const LB = { K: 'k', D: 'q', T: 'r', L: 'b', S: 'n' };
+    let doppelt = 0, fragen = 0;
+    for (let v = 0; v < 6; v++) {
+      CA.openStation(0, ib, { st: { ...st, merkhilfe: false } }); await sleep(250);
+      let vorher = null;
+      for (let k = 0; k < 8; k++) {
+        const text = sag(); let typ;
+        const nenn = doc.querySelectorAll('.tray [data-a]').length > 0;
+        if (nenn) { typ = figuren()[0].p.toLowerCase(); const L = { k: 'K', q: 'D', r: 'T', b: 'L', n: 'S', p: 'kein' }[typ]; doc.querySelector(`.tray [data-a="${L}"]`).click(); }
+        else { const m = text.match(/steht „([KDTLS])“/); typ = m ? LB[m[1]] : 'p'; const f = figuren().find(x => x.p.toLowerCase() === typ); tap(f.sq); }
+        fragen++; if (typ === vorher) doppelt++; vorher = typ;
+        await sleep(1500);
+      }
+      doc.querySelectorAll('.overlay').forEach(o => o.remove());
+    }
+    t(doppelt === 0 && fragen === 48, `Figuren-Buchstaben: ${fragen} Fragen, nie zweimal hintereinander dieselbe Figur (${doppelt})`);
+    let mitBauer = 0;
+    for (let v = 0; v < 15; v++) { await oeffne('k1-aufbau', 120); const txt = (doc.querySelector('.tray .aufbau-text') || {}).textContent || ''; if (/(:|,)\s*[a-h][1-8]\b/.test(txt)) mitBauer++; }
+    t(mitBauer === 0, `Stellung aufbauen: die ersten Stellungen ohne Bauern (15 geprüft, ${mitBauer} mit Bauer)`);
+  }
   // 10. Stellung aufbauen: kein König im Schach
   {
     let schach = 0; for (let i = 0; i < 400; i++) { const s = CA.notation.zufallsStellung(2 + (i % 4), 'w', { ohneSchach: true }); if (w.inCheck(s, 'w') || w.inCheck(s, 'b')) schach++; }
