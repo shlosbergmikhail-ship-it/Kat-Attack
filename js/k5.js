@@ -351,7 +351,8 @@
   };
 
   // ---------- Prüfung des Mattturms (Kapitel 5) ----------
-  // Teil 1: vier Matt-in-1-Aufgaben ohne Tipps, der erste Zug zählt, bestanden mit 3 von 4.
+  // Teil 1: vier Matt-in-1-Aufgaben ohne Tipps, der erste Zug zählt, bestanden mit 3 von 4. Die Aufgabe mit Pattfalle
+  // hat denselben Auftrag wie die anderen, ohne Warnung (Entscheidung 6.12.); ein Pattzug wird danach erklärt.
   // Teil 2: König und Dame gegen König aus einer nachweislich gewonnenen Stellung, ohne Hilfen und ohne Zurücknehmen,
   // matt innerhalb von 50 eigenen Zügen (mattlehrgang-station.js, CA.damenmattPruefung).
   // Ein bestandener Teil wird gespeichert und bei einem neuen Versuch nicht noch einmal geprüft; beide Teile werden
@@ -363,7 +364,7 @@
       series(ctx, st, {
         count: list.length, boss: true,
         make: k => list[k],
-        task: P => P.patt ? 'Setz matt in einem Zug! Achtung: Ein Zug sieht gut aus, ist aber nur Patt.' : 'Setz den schwarzen König matt!',
+        task: () => 'Setz den schwarzen König matt!', // keine Warnung vor der Pattfalle: in einer echten Partie warnt auch niemand
         judge: (P, m, before, after) => {
           if (isMate(after)) return { ok: true, blitzKing: true, text: 'Matt!' };
           if (!legalMoves(after).length) return { ok: false, heart: true, text: 'Patt! Der König steht nicht im Schach und kann nicht ziehen. Das ist nur unentschieden.' };

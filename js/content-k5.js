@@ -4,7 +4,7 @@
 // Fluchtfelder · Grundreihenmatt, Treppenmatt, Todeskuss · Matt in 1, Teil 1 und 2 · Matt, Patt oder Schach · Vorsicht, Patt!
 // · Damenmatt 1 bis 3 und Damenmatt allein · Prüfung in zwei Teilen (Matt in 1, dann Damenmatt ohne Hilfe).
 // Bonus: Welches Mattbild?, Matt in 1 Teil 3, Unterverwandlung als Mattmotiv, Partien nachspielen, Schachpfad für Starke.
-// Das Turmmatt steht ganz in Kapitel 10. Die Regel, dass ein Bauer sich in jede Figur außer dem König verwandeln darf,
+// Das Turmmatt steht ganz in Kapitel 10. Die Regel, dass ein Bauer sich in Dame, Turm, Läufer oder Springer verwandelt,
 // lehren Kapitel 1 und die Notation in Kapitel 4; in jeder ganzen Partie wählt das Kind die Figur selbst.
 // Stationskennungen bleiben, gespeicherte Sterne bleiben gültig. Die Prüfung zieht nur Aufgaben, die mit dem Stoff lösbar sind.
 window.KAPITEL5 = {
