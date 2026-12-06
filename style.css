@@ -6,7 +6,7 @@
   --sq-light: #e4e4e4; --sq-dark: #a8a8a8; --sel: rgba(255, 210, 60, .55);
   --dot: rgba(40, 40, 40, .32); --hint: rgba(47, 143, 70, .45);
   --fish: #9fc3e0; --wool: #e6a0b8; --mouse: #bdbdbd; --wall: #b98b5a; --puddle: #7fb4e6;
-  --apple: #8a6236; --target: #c0392b; --item-line: #333;
+  --apple: #d6402e; /* rot statt braun (Lehrkraft 6.12.) */ --target: #c0392b; --item-line: #333;
   --radius: 14px; --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 * { box-sizing: border-box; }

@@ -722,57 +722,80 @@
   const TYPES = {};
 
   // Felder finden
+  // Felder finden (Kapitel 1). Seit 6.12.2026 (Lehrkraft und Johannes):
+  // · zweiSchritte: n – die ersten n Aufgaben wie eine Adresse: erst die Straße antippen (die Linie leuchtet), dann die Hausnummer
+  // · bei einem Fehler leuchten Straße und Reihe des gesuchten Feldes als Spur, das Feld selbst nicht
+  // · fische: Brezel ruft die Adresse eines verstreuten Fisches; rekord: Zeit nur als Rekord, Sterne für richtige Treffer
+  // · zeit (ohne rekord): Zeitspiel wie bisher; randBis: die ersten Runden mit Rand, danach ohne
   TYPES.quiz = (ctx, st) => {
     const b = ctx.board;
     const all = shuffle([...Array(64).keys()]).slice(0, st.runden);
-    let k = 0, errors = 0, t0 = 0, tick = null;
+    let k = 0, errors = 0, t0 = 0, tick = null, strasse = false, fertig = false;
     const fehlerIn = new Set();
-    // randBis: die ersten Runden mit Buchstaben und Zahlen am Rand, danach ohne (Lehrkraft 6.12.)
     const mitRand = () => st.randBis != null ? k < st.randBis : st.coords;
+    const zweiSchritte = () => k < (st.zweiSchritte || 0);
+    const linie = q => [...Array(8).keys()].map(r => r * 8 + (q & 7)), reihe = q => [...Array(8).keys()].map(f => (q & ~7) + f);
+    const markiere = (felder, art) => { const m = {}; felder.forEach(x => m[x] = art); return m; };
     b.set({ pieces: [], items: {}, marks: {}, coords: mitRand() });
     ctx.select(() => false);
-    ctx.counter(`${st.post ? '✉ ' : ''}0/${st.runden}`);
-    // Post-Rahmen: Buchstabe = Straße, Zahl = Hausnummer
+    const zeichen = st.fische ? '🐟 ' : st.post ? '✉ ' : '';
+    ctx.counter(`${zeichen}0/${st.runden}`);
+    const adresse = q => `Straße ${sqName(q)[0]}, Hausnummer ${sqName(q)[1]}`;
     const ask = () => {
-      if (st.randBis != null && k === st.randBis) ctx.say('Jetzt ohne Straßenschilder am Rand! ' + (st.post ? `Brief für ${sqName(all[k])}.` : `Tippe auf ${sqName(all[k])}.`));
-      else ctx.say(st.post ? `Brief für ${sqName(all[k])}: Straße ${sqName(all[k])[0]}, Hausnummer ${sqName(all[k])[1]}.` : `Tippe auf ${sqName(all[k])}.`);
-      b.set({ coords: mitRand() });
+      strasse = false;
+      const q = all[k], name = sqName(q);
+      if (zweiSchritte()) ctx.say(`${k === 0 ? 'Erst die Straße, dann das Haus. ' : ''}Gesucht: ${name}. Tippe zuerst irgendwo in die Straße ${name[0]}.`);
+      else if (st.fische) ctx.say(`Brezel ruft: „Da liegt noch ein Fisch! ${adresse(q)}.“ Tippe auf ${name}.`);
+      else if (st.randBis != null && k === st.randBis) ctx.say('Jetzt ohne Straßenschilder am Rand! ' + (st.post ? `Brief für ${name}.` : `Tippe auf ${name}.`));
+      else ctx.say(st.post ? `Brief für ${name}: ${adresse(q)}.` : `Tippe auf ${name}.`);
+      b.set({ coords: mitRand(), marks: {}, items: {} });
     };
     async function begin() {
-      if (st.zeit) {
-        await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>`, ['Los!']);
+      if (st.zeit || st.rekord) {
+        await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>${st.rekord && (progress.rekorde || {})[st.id] ? `<p>Dein Rekord: <b>${progress.rekorde[st.id]} Sekunden</b></p>` : ''}`, ['Los!']);
         if (!ctx.alive()) return;
         t0 = Date.now(); tick = setInterval(() => { if (!ctx.alive()) return clearInterval(tick); ctx.timer(((Date.now() - t0) / 1000).toFixed(0) + ' s'); }, 250);
       }
       ask();
     }
-    b.on('tap', sq => {
-      if (k >= all.length) return;
-      if (sq === all[k]) {
-        b.flash(sq, 'good', st.post ? 600 : 400); k++; ctx.counter(`${st.post ? '✉ ' : ''}${k}/${st.runden}`);
-        if (k === all.length) {
-          clearInterval(tick);
-          const secs = st.zeit ? (Date.now() - t0) / 1000 : 0;
-          let stars;
-          if (st.zeit) { const score = secs + 3 * errors; stars = score <= 30 ? 3 : score <= 50 ? 2 : 1; }
-          else [stars] = quizResult(fehlerIn.size, st.runden, true);
-          if (!st.zeit) { ctx.finish(...quizResult(fehlerIn.size, st.runden, true)); return; }
-          ctx.finish(stars, `${Math.round(secs)} Sekunden, ${errors} Fehler.`);
-          return;
-        }
-        ask();
-      } else {
-        errors++; fehlerIn.add(k);
-        b.flash(sq, 'bad', 900);
-        b.set({ labels: { [sq]: sqName(sq) } });
-        ctx.later(() => b.set({ labels: {} }), 900);
-        ctx.say(`Das ist ${sqName(sq)}. Gesucht ist ${sqName(all[k])}.`, 'bad');
-        if (mitRand()) ctx.later(() => { if (k < all.length) b.flash(all[k], 'goal', 1200); }, 1000);
+    function treffer(sq) {
+      b.flash(sq, 'good', st.fische || st.post ? 700 : 400);
+      if (st.fische) { b.set({ items: { [sq]: 'fish' } }); ctx.later(() => { if (!fertig) b.set({ items: {} }); }, 650); }
+      k++; ctx.counter(`${zeichen}${k}/${st.runden}`);
+      if (k < all.length) { if (st.fische) ctx.say('Fisch gefunden!', 'good'); ctx.later(ask, st.fische ? 650 : 0); return; }
+      fertig = true; clearInterval(tick);
+      const secs = t0 ? (Date.now() - t0) / 1000 : 0;
+      if (st.zeit && !st.rekord) { const score = secs + 3 * errors; ctx.finish(score <= 30 ? 3 : score <= 50 ? 2 : 1, `${Math.round(secs)} Sekunden, ${errors} Fehler.`); return; }
+      if (st.rekord) {
+        const s2 = Math.round(secs); progress.rekorde = progress.rekorde || {};
+        const alt = progress.rekorde[st.id], neu = !alt || s2 < alt; if (neu) { progress.rekorde[st.id] = s2; store.save(progress); }
+        const [stars, text] = quizResult(fehlerIn.size, st.runden, true);
+        ctx.finish(stars, `${text} ${s2} Sekunden${neu ? (alt ? ' – neuer Rekord!' : '.') : `, dein Rekord: ${alt} Sekunden.`}`);
+        return;
       }
+      ctx.finish(...quizResult(fehlerIn.size, st.runden, true));
+    }
+    b.on('tap', sq => {
+      if (fertig || k >= all.length) return;
+      const ziel = all[k];
+      if (zweiSchritte() && !strasse) {
+        if ((sq & 7) === (ziel & 7)) { strasse = true; b.set({ marks: markiere(linie(ziel), 'zone') }); ctx.say(`Richtig, das ist die Straße ${sqName(ziel)[0]}! Jetzt die Hausnummer ${sqName(ziel)[1]}.`, 'good'); }
+        else { errors++; fehlerIn.add(k); b.flash(sq, 'bad', 700); ctx.say(`Das ist die Straße ${sqName(sq)[0]}. Gesucht ist die Straße ${sqName(ziel)[0]}.`, 'bad'); }
+        return;
+      }
+      if (sq === ziel) { treffer(sq); return; }
+      errors++; fehlerIn.add(k);
+      b.flash(sq, 'bad', 900);
+      b.set({ labels: { [sq]: sqName(sq) } });
+      ctx.later(() => b.set({ labels: {} }), 900);
+      if (strasse) { ctx.say(`Das ist Hausnummer ${sqName(sq)[1]}. Gesucht ist Hausnummer ${sqName(ziel)[1]} in der leuchtenden Straße.`, 'bad'); return; }
+      ctx.say(`Das ist ${sqName(sq)}. Gesucht ist ${sqName(ziel)}.`, 'bad');
+      // Spur: Straße und Reihe des gesuchten Feldes leuchten kurz, das Feld findet das Kind selbst
+      ctx.later(() => { if (!fertig && k < all.length && all[k] === ziel) { b.set({ marks: markiere([...linie(ziel), ...reihe(ziel)], 'zone') }); ctx.later(() => { if (!fertig && all[k] === ziel) b.set({ marks: {} }); }, 1600); } }, 900);
     });
     ctx.buttons({ restart: ctx.restartStation });
-    if (!st.zeit) ctx.say(st.intro + ' Los geht es!');
-    ctx.later(begin, st.zeit ? 0 : 500); // die Erklärung stand schon im Einführungsfenster
+    if (!st.zeit && !st.rekord) ctx.say(st.intro + ' Los geht es!');
+    ctx.later(begin, st.zeit || st.rekord ? 0 : 500); // die Erklärung stand schon im Einführungsfenster
   };
 
   // Lernen: Fische sammeln, mehrere Runden
@@ -931,19 +954,70 @@
         // Umwege freundlich, aber deutlich zurückmelden (Rückmeldung 3.12.)
         const um = moves - opt, weg = `${moves} statt ${opt} Sprünge`;
         ctx.say(um === 0 ? 'Treffer, auf dem kürzesten Weg!' : um === 1 ? `Treffer! Aber ${weg}: Dein Springer wollte wohl noch die Aussicht genießen.` : um <= 3 ? `Treffer! ${weg}: Dein Springer schnauft ganz schön. Mit ${opt} wäre es gegangen.` : `Puh, ${weg}! Das war ja eine Weltreise. Mit ${opt} Sprüngen geht es auch.`, um === 0 ? 'good' : '');
-        b.set({ items: {}, marks: {} }); b.select(pos);
+        // Springer sichtbar auf das Ziel stellen (Johannes 6.12.: „springt am Ende nicht auf das Ziel“)
+        b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items: {}, marks: {} }); b.select(-1);
+        const sterneZiele = extra === 0 ? 3 : extra <= 3 ? 2 : 1, textZiele = extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} Sprünge mehr als nötig.`;
         if (k < st.ziele) ctx.later(next, moves === opt ? 800 : 2400);
-        else ctx.later(() => ctx.finish(pfeilDeckel(extra === 0 ? 3 : extra <= 3 ? 2 : 1, pfeilIn), extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} Sprünge mehr als nötig.`), 600);
+        else if (st.parken) ctx.later(() => parken(sterneZiele, textZiele), moves === opt ? 1200 : 2600);
+        else ctx.later(() => ctx.finish(pfeilDeckel(sterneZiele, pfeilIn), textZiele), 600);
         return;
       }
       ctx.say(moves >= opt ? `Schon ${moves} ${moves === 1 ? 'Sprung' : 'Sprünge'}, geplant waren ${opt}. Jetzt wird es ein Umweg.` : 'Weiter zum Zielfeld!');
       draw();
     });
+    let parkTipp = null;
     ctx.buttons({
-      tip: () => { if (busy) return; const p = shortestPath(type, pos, goal); if (p && p.length > 1) { pfeilIn.add(k); b.arrow(p[0], p[1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Sprung.'); } }
+      tip: () => { if (parkTipp) { parkTipp(); return; } if (busy) return; const p = shortestPath(type, pos, goal); if (p && p.length > 1) { pfeilIn.add(k); b.arrow(p[0], p[1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Sprung.'); } }
     });
+    // „Parke die Pferde“ (Lehrkraft 6.12.): acht Springer von Reihe 1 auf Reihe 8, auf jedes Feld einer, ohne Hilfspunkte.
+    // Geparkte Springer bleiben stehen. Gezählt werden die Sprünge; die kleinste mögliche Zahl steht in PARK_OPT.
+    function parken(sterneZiele, textZiele) {
+      if (!ctx.alive()) return;
+      let pferde = 'abcdefgh'.split('').map((f, j) => ({ id: 10 + j, sq: S(f + '1') })), spruenge = 0, sel = -1, fertig = false;
+      const oben = q => (q >> 3) === 7, belegt = q => pferde.some(p => p.sq === q);
+      const zeichne = () => { const marks = {}; for (let f = 0; f < 8; f++) if (!belegt(56 + f)) marks[56 + f] = 'goal'; b.set({ pieces: pferde.map(p => ({ id: p.id, p: 'N', sq: p.sq })), items: {}, marks }); b.select(sel); };
+      ctx.counter('Parken'); busy = false;
+      ctx.say('Zum Schluss: Parke die Pferde! Bring alle acht Springer von ganz unten in die oberste Reihe, auf jedes Feld einen. Ein Springer, der oben steht, bleibt geparkt. Diesmal ohne Hilfspunkte.');
+      zeichne();
+      ctx.select(q => !fertig && belegt(q) && !oben(q));
+      b.on('select', q => { sel = q; });
+      b.on('move', (von, nach) => {
+        if (fertig || !belegt(von) || oben(von)) return;
+        if (!soloMoves('n', von, new Set(), new Set()).includes(nach)) { ctx.shake(); ctx.say('So springt der Springer nicht.', 'bad'); sel = -1; zeichne(); return; }
+        if (belegt(nach)) { ctx.shake(); ctx.say('Da steht schon ein Pferd.', 'bad'); sel = -1; zeichne(); return; }
+        pferde.find(p => p.sq === von).sq = nach; spruenge++; sel = -1; b.clearArrows();
+        ctx.counter(`Parken: ${spruenge} Sprünge`);
+        if (oben(nach)) b.flash(nach, 'good', 500);
+        zeichne();
+        const offen = pferde.filter(p => !oben(p.sq)).length;
+        if (offen) { ctx.say(oben(nach) ? `Geparkt! Noch ${offen}.` : '', oben(nach) ? 'good' : ''); return; }
+        fertig = true; parkTipp = null;
+        const mehr = spruenge - PARK_OPT, sterneParken = mehr <= 4 ? 3 : mehr <= 12 ? 2 : 1;
+        ctx.say('Alle acht Pferde sind geparkt!', 'good');
+        ctx.later(() => ctx.finish(pfeilDeckel(Math.min(sterneZiele, sterneParken), pfeilIn), `${textZiele} Pferde geparkt mit ${spruenge} Sprüngen (es geht mit ${PARK_OPT}).`), 1200);
+      });
+      // Tipp: ein Springer, der am schnellsten ein freies Feld oben erreicht, und sein nächster Sprung
+      parkTipp = () => {
+        if (fertig) return;
+        let best = null;
+        for (const p of pferde.filter(x => !oben(x.sq))) {
+          const prev = new Map([[p.sq, -1]]), Q = [p.sq];
+          while (Q.length) { const q = Q.shift(); if (oben(q) && !belegt(q)) { let c = q; while (prev.get(c) !== p.sq) c = prev.get(c); const d = (function l(x, n) { return x === p.sq ? n : l(prev.get(x), n + 1); })(q, 0); if (!best || d < best.d) best = { von: p.sq, nach: c, d }; break; }
+            for (const z of soloMoves('n', q, new Set(), new Set())) if (!prev.has(z) && (!belegt(z) || z === p.sq)) { prev.set(z, q); Q.push(z); } }
+        }
+        if (best) { pfeilIn.add('parken'); b.arrow(best.von, best.nach, 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Sprung.'); }
+      };
+    }
     next();
   };
+  // kleinste Zahl an Sprüngen, um acht Springer von Reihe 1 auf Reihe 8 zu bringen (ohne gegenseitige Behinderung)
+  const PARK_OPT = (() => {
+    const dist = (a, z) => { const seen = new Map([[a, 0]]), Q = [a]; while (Q.length) { const q = Q.shift(); if (q === z) return seen.get(q); for (const n of soloMoves('n', q, new Set(), new Set())) if (!seen.has(n)) { seen.set(n, seen.get(q) + 1); Q.push(n); } } return 99; };
+    const D = [...Array(8).keys()].map(i => [...Array(8).keys()].map(j => dist(i, 56 + j)));
+    const memo = new Map();
+    const best = (i, frei) => { if (i === 8) return 0; const key = i * 256 + frei; if (memo.has(key)) return memo.get(key); let m = 1e9; for (let j = 0; j < 8; j++) if (frei & (1 << j)) m = Math.min(m, D[i][j] + best(i + 1, frei & ~(1 << j))); memo.set(key, m); return m; };
+    return best(0, 255);
+  })();
 
   // Dunkles Labyrinth
   TYPES.maze = (ctx, st) => {
@@ -1187,13 +1261,15 @@
     const LOB = { R: 'Die Türme stehen außen in den Ecken, wie bei einer echten Burg.', N: 'Die Springer stehen neben den Türmen, wie Pferde neben dem Burgtor.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame mag ihre Farbe: Die weiße Dame steht auf dem hellen Feld.', K: 'Der König steht neben seiner Dame.', P: 'Die Bauern stehen wie eine Mauer davor.' };
     const HINT = { R: 'Die Türme stehen in den Ecken.', N: 'Die Springer stehen neben den Türmen.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame steht auf ihrer eigenen Farbe: die weiße Dame auf dem hellen Feld.', K: 'Der König steht neben der Dame.', P: 'Die acht Bauern stehen in der Reihe direkt vor den anderen Figuren.' };
     const TYPEN = ['R', 'N', 'B', 'Q', 'K', 'P'];
-    const NAME_PL = { R: 'Türme', N: 'Springer', B: 'Läufer', Q: 'Dame', K: 'König', P: 'Bauern' };
+    // Auswahl unten gemischt, damit sie die Reihenfolge der Aufstellung nicht verrät (Johannes 6.12.)
+    let reihe = TYPEN;
+    const mischen = () => { do reihe = shuffle(TYPEN); while (reihe.slice(0, 5).join('') === 'RNBQK'); };
     let placed = [], chosen = null, sel = -1, errors = 0, fehlversuche = 0, runde = 1, nid = 100, t0 = 0, tick = null, busy = true, falsch = new Set();
     const richtig = p => HOME[p.p].map(S).includes(p.sq);
     const left = t => HOME[t].length - placed.filter(p => p.p === t).length;
     const alleDa = () => TYPEN.every(t => !left(t));
     function tray() {
-      const fig = runde === 1 ? TYPEN.map(t => `<button data-t="${t}" class="${chosen === t ? 'on' : ''} ${left(t) ? '' : 'used'}" style="background-image:url('${PIECE_IMG[t]}')" aria-label="${NAME[t.toLowerCase()]}">${left(t) > 1 ? '<b>×' + left(t) + '</b>' : ''}</button>`).join('') : '';
+      const fig = runde === 1 ? reihe.map(t => `<button data-t="${t}" class="${chosen === t ? 'on' : ''} ${left(t) ? '' : 'used'}" style="background-image:url('${PIECE_IMG[t]}')" aria-label="${NAME[t.toLowerCase()]}">${left(t) > 1 ? '<b>×' + left(t) + '</b>' : ''}</button>`).join('') : '';
       const e = ctx.tray(fig + `<button class="fm-automat" data-pruefen ${alleDa() ? '' : 'disabled'}>Fertig – prüfen<small>${alleDa() ? 'Alle Figuren stehen' : 'Erst alle 16 Figuren aufstellen'}</small><span>✓</span></button>`);
       e.querySelectorAll('[data-t]').forEach(x => x.addEventListener('click', () => { if (busy || !left(x.dataset.t)) return; chosen = x.dataset.t; sel = -1; tray(); draw(); ctx.say(`Wohin gehört ${x.dataset.t === 'P' ? 'ein Bauer' : DER[x.dataset.t.toLowerCase()]}?`); }));
       e.querySelector('[data-pruefen]').addEventListener('click', pruefen);
@@ -1209,7 +1285,7 @@
     const schwarz = () => GRUND.map((p, j) => ({ id: 400 + j, p: p.toLowerCase(), sq: 56 + j })).concat('abcdefgh'.split('').map((f, j) => ({ id: 500 + j, p: 'p', sq: S(f + '7') })));
     async function start(zeigen = true) {
       ctx.bump(); clearInterval(tick); ctx.timer(null); busy = true;
-      runde = 1; placed = []; chosen = null; sel = -1; errors = 0; fehlversuche = 0; falsch = new Set(); ctx.tray(null); ctx.counter('Runde 1/2');
+      runde = 1; placed = []; chosen = null; sel = -1; errors = 0; fehlversuche = 0; falsch = new Set(); mischen(); ctx.tray(null); ctx.counter('Runde 1/2');
       if (zeigen) {
         b.set({ pieces: weiss().concat(schwarz()), items: {}, marks: {} });
         ctx.say('So sieht die Grundstellung aus: Weiß steht auf den Reihen 1 und 2, Schwarz auf den Reihen 7 und 8. Schau sie dir gut an!');

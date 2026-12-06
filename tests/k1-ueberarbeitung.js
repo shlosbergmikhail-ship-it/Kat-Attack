@@ -57,6 +57,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   {
     const rennen = K1.stationen.filter(s => s.typ === 'race'), bedroht = CA.KAPITEL[1].stationen.find(s => s.id === 'k2-bedroht');
     t(rennen.length === 3 && rennen.every(s => s.zeit === 45 && /45 Sekunden/.test(s.intro)), 'Turm-, Läufer- und Königs-Rennen: 45 Sekunden');
+    t(!K1.stationen.find(s => s.id === 'k1-turm2').gen.wachen, 'Turm-Rennen ohne Wachen (die werden erst beim Läufer erklärt)');
     t(bedroht.zeit === 45 && /45 Sekunden/.test(bedroht.intro), '„Wer ist bedroht?“: 45 Sekunden');
   }
   // 3. Reihenfolge und Texte
@@ -70,21 +71,35 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(/niemals/.test(K1.stationen[pos('k1-bauer1')].intro), 'Der Bauer: „Zurück geht der Bauer niemals.“');
     t(/schwarzer Bauer verwandelt sich genauso/.test(K1.stationen[pos('k1-bauer3')].intro), 'Bauer wird Dame: schwarzer Bauer verwandelt sich genauso');
   }
-  // 4. Briefe austragen: erst sechs mit Rand, dann ohne
+  // 4. Fische finden (Runde 2: Brezel ruft die Adresse, alle mit Rand, 8 Fische, Zeit nur als Rekord)
   {
+    const st = K1.stationen.find(s => s.id === 'k1-brett2');
+    t(st.titel === 'Fische finden' && st.runden === 8 && st.coords && st.rekord && !st.zeit, 'Fische finden: 8 Fische, mit Rand, Zeit nur als Rekord');
     await oeffne('k1-brett2', 300);
     { const los = knopf(/^Los!$/); if (los) los.click(); await sleep(100); }
-    const randAn = () => doc.querySelectorAll('#board .co').length > 0;
-    t(randAn() && /Brief für [a-h][1-8]: Straße [a-h], Hausnummer [1-8]/.test(sag()), 'Briefe austragen: Straßenschilder am Rand, Auftrag als Adresse: ' + sag());
-    let ohneRand = null;
-    for (let k = 0; k < 12; k++) {
-      const m = sag().match(/([a-h][1-8])\b/); tap(idx(m[1])); await sleep(30);
-      if (k === 5) ohneRand = !randAn() && /ohne Straßenschilder/.test(sag());
-    }
+    t(doc.querySelectorAll('#board .co').length > 0 && /Brezel ruft: „Da liegt noch ein Fisch! Straße [a-h], Hausnummer [1-8]/.test(sag()), 'Auftrag als Adresse: ' + sag());
+    for (let k = 0; k < 8; k++) { const m = sag().match(/Tippe auf ([a-h][1-8])/); tap(idx(m[1])); await sleep(750); }
     await sleep(300);
-    t(ohneRand, 'Ab dem siebten Brief ohne Rand');
-    t(doc.querySelector('.overlay') && /Sekunden/.test(doc.querySelector('.overlay').textContent), 'Alle zwölf Briefe zugestellt');
+    const ov = doc.querySelector('.overlay');
+    t(ov && /Alles richtig/.test(ov.textContent) && /Sekunden/.test(ov.textContent) && CA.starsOf('k1-brett2') === 3, 'Alle acht Fische gefunden, 3 Sterne ohne Zeitdruck: ' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 90)));
     doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  }
+  // 4b. Felder finden: erst Straße, dann Hausnummer; danach direkt, bei Fehlern leuchtet die Spur
+  {
+    await oeffne('k1-brett1', 700);
+    const ziel = () => idx(sag().match(/Gesucht: ([a-h][1-8])|Tippe auf ([a-h][1-8])/).slice(1).find(Boolean));
+    let q = ziel();
+    t(/Tippe zuerst irgendwo in die Straße/.test(sag()), 'Felder finden: erst die Straße: ' + sag().slice(0, 80));
+    tap(((q & 7) + 1) % 8); await sleep(30);
+    t(/Gesucht ist die Straße/.test(sag()), 'Falsche Straße wird erklärt');
+    tap(q & 7 | ((q >> 3) === 0 ? 8 : 0)); await sleep(30);
+    t(/Jetzt die Hausnummer/.test(sag()) && doc.querySelectorAll('#board .m-zone').length === 8, 'Richtige Straße leuchtet, jetzt die Hausnummer');
+    tap(q); await sleep(50);
+    for (let k = 1; k < 4; k++) { q = ziel(); tap(q); await sleep(20); tap(q); await sleep(50); }
+    q = ziel();
+    t(/^Tippe auf [a-h][1-8]\.$/.test(sag()), 'Ab der fünften Aufgabe direkt: ' + sag());
+    tap(q ^ 7 ^ 56); await sleep(1000);
+    t(doc.querySelectorAll('#board .m-zone').length === 15, 'Fehler: Straße und Reihe leuchten als Spur (15 Felder)');
   }
   // 5. Sicherer König: Schlagen einer Wache bekommt eine eigene Meldung
   {
@@ -129,6 +144,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(figuren().length === 0, 'Grundstellung: alles weggefegt, auch die Bauern');
     const pruefKnopf = () => doc.querySelector('.tray [data-pruefen]');
     t(doc.querySelectorAll('.tray [data-t]').length === 6 && pruefKnopf() && pruefKnopf().disabled, 'Sechs Figurenarten unten, „Fertig – prüfen“ erst gesperrt');
+    t([...doc.querySelectorAll('.tray [data-t]')].slice(0, 5).map(x => x.dataset.t).join('') !== 'RNBQK', 'Auswahl unten gemischt: ' + [...doc.querySelectorAll('.tray [data-t]')].map(x => x.dataset.t).join(''));
     // absichtlich Springer und Läufer vertauscht
     const plan = { ...HOME, N: ['c1', 'f1'], B: ['b1', 'g1'] };
     for (const [typ, felder] of Object.entries(plan)) { doc.querySelector(`.tray [data-t="${typ}"]`).click(); for (const f of felder) { tap(idx(f)); await sleep(5); } }
@@ -162,7 +178,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await oeffne('k1-zaehlen', 300);
     const F = figuren(), fig = F[0], typ = fig.p.toLowerCase();
     const ziele = w.soloMoves(typ, fig.sq, new w.Set(), new w.Set());
-    t(doc.querySelector('.tray [data-a="fertig"]') && /Tippe alle an/.test(sag()), 'Wie viele Felder: Felder antippen, Knopf „Fertig“');
+    t(doc.querySelector('.tray [data-a="fertig"]') && /passt auf viele Felder auf/.test(sag()) && /kontrolliert/.test(sag()) && doc.querySelector('.topbar .title').textContent.includes('Worauf passt die Figur auf?'), 'Worauf passt die Figur auf? Felder antippen, „kontrolliert“ erklärt');
     for (const z of ziele) { tap(z); await sleep(3); }
     doc.querySelector('.tray [data-a="fertig"]').click(); await sleep(50);
     t(new RegExp(`Richtig, alle ${ziele.length} Felder`).test(sag()), 'Alle Felder angetippt: ' + sag());
@@ -175,11 +191,46 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   {
     await oeffne('k1-buchstaben', 200);
     const karte = () => (doc.querySelector('.tray .merk') || {}).textContent || '';
-    t(/K wie König/.test(karte()), 'Merkhilfe beginnt: ' + karte());
-    await sleep(1800 * 2);
-    t(/T wie Turm/.test(karte()), 'Merkhilfe: ' + karte());
-    await sleep(1800 * 3 + 2000);
+    await sleep(3700);
+    t(/K wie König/.test(karte()) && /K wie König/.test(sag()), 'Merkhilfe beginnt nach der Erklärung: ' + karte());
+    await sleep(3200 * 2);
+    t(/T wie Turm/.test(karte()), 'Merkhilfe langsamer (3,2 s je Karte): ' + karte());
+    await sleep(3200 * 3 + 4500);
     t(!doc.querySelector('.tray .merk') && /Welche|Buchstabe|Tippe|Schachspieler/.test(sag()), 'Danach beginnen die Fragen: ' + sag().slice(0, 60));
+  }
+  // 11. Springer-Ziele: Springer steht am Ende sichtbar auf dem Ziel; danach „Parke die Pferde“
+  {
+    await oeffne('k1-springer2', 300);
+    const N = () => figuren().filter(f => f.p === 'N');
+    let aufZiel = true;
+    for (let k = 0; k < 5; k++) {
+      const von = N()[0].sq, zielEl = doc.querySelector('#board [data-kind="target"]'), z = idx(zielEl.dataset.sq);
+      const weg = CA.shortestPath ? CA.shortestPath('n', von, z) : null;
+      // kürzesten Weg selbst suchen
+      const prev = new Map([[von, -1]]), Q = [von]; while (Q.length) { const q = Q.shift(); if (q === z) break; for (const n of w.soloMoves('n', q, new w.Set(), new w.Set())) if (!prev.has(n)) { prev.set(n, q); Q.push(n); } }
+      const pfad = []; for (let c = z; c !== -1; c = prev.get(c)) pfad.unshift(c);
+      for (let i = 1; i < pfad.length; i++) { tap(pfad[i - 1]); tap(pfad[i]); await sleep(30); }
+      await sleep(100);
+      if (!N().some(f => f.sq === z)) aufZiel = false;
+      await sleep(900);
+    }
+    t(aufZiel, 'Springer-Ziele: Der Springer steht nach dem letzten Sprung sichtbar auf dem Ziel');
+    await sleep(800);
+    t(N().length === 8 && N().every(f => (f.sq >> 3) === 0) && /Parke die Pferde/.test(sag()), 'Parke die Pferde: acht Springer auf Reihe 1');
+    let n = 0;
+    while (n < 200 && N().some(f => (f.sq >> 3) !== 7)) {
+      const P2 = N(), belegt = new Set(P2.map(f => f.sq)); let best = null;
+      for (const f of P2.filter(x => (x.sq >> 3) !== 7)) {
+        const prev = new Map([[f.sq, -1]]), Q = [f.sq];
+        while (Q.length) { const q = Q.shift(); if ((q >> 3) === 7 && !belegt.has(q)) { let c = q, d = 0; while (prev.get(c) !== f.sq) { c = prev.get(c); d++; } if (!best || d < best.d) best = { von: f.sq, nach: c, d }; break; } for (const z of w.soloMoves('n', q, new w.Set(), new w.Set())) if (!prev.has(z) && !belegt.has(z)) { prev.set(z, q); Q.push(z); } }
+      }
+      if (!best) break;
+      tap(best.von); tap(best.nach); await sleep(15); n++;
+    }
+    await sleep(1500);
+    const ov = doc.querySelector('.overlay');
+    t(ov && /Pferde geparkt mit \d+ Sprüngen \(es geht mit 32\)/.test(ov.textContent), 'Alle Pferde geparkt: ' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 140)));
+    doc.querySelectorAll('.overlay').forEach(o => o.remove());
   }
   // 10. Stellung aufbauen: kein König im Schach
   {

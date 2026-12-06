@@ -437,9 +437,10 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   // --- Fable W1: zwei Fehlversuche in derselben Aufgabe kosten nur diese Aufgabe
   await oeffne('k1-brett1'); await sleep(1500);
   for (let r = 0; r < 8; r++) {
-    const m = doc.querySelector('.say').textContent.match(/Tippe auf ([a-h][1-8])/); if (!m) { console.log('   Sprechblase:', doc.querySelector('.say').textContent, '| Fenster:', [...doc.querySelectorAll('.overlay')].map(o => o.textContent).join(' / ')); break; }
+    const m = doc.querySelector('.say').textContent.match(/(?:Gesucht: |Tippe auf )([a-h][1-8])/); // seit 6.12.: die ersten 4 Aufgaben erst Straße, dann Hausnummer if (!m) { console.log('   Sprechblase:', doc.querySelector('.say').textContent, '| Fenster:', [...doc.querySelectorAll('.overlay')].map(o => o.textContent).join(' / ')); break; }
     const ziel = idx(m[1]);
-    if (r === 0) { tap(ziel === 0 ? 1 : 0); await sleep(50); tap(ziel === 63 ? 62 : 63); await sleep(50); }
+    if (r === 0) { const f = ((ziel & 7) + 1) % 8; tap(f); await sleep(50); tap(f + 8); await sleep(50); }
+    if (r < 4) { tap(ziel); await sleep(40); } // erst die Straße
     tap(ziel); await sleep(80);
   }
   await sleep(600);

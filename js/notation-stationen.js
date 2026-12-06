@@ -47,6 +47,7 @@
   }
   CA.notation = { inWorten, zufallsStellung };
 
+  const cap = x => x[0].toUpperCase() + x.slice(1);
   // ---------- Figurenbuchstaben ----------
   // Merkhilfe „T wie Turm“ (Lehrkraft 6.12.): erst alle fünf Buchstaben nacheinander, nach jeder Antwort die passende Karte
   const MERK = { k: ['K', 'König'], q: ['D', 'Dame'], r: ['T', 'Turm'], b: ['L', 'Läufer'], n: ['S', 'Springer'] };
@@ -85,11 +86,14 @@
     ctx.buttons({});
     if (!st.merkhilfe) { show(); return; }
     (async () => {
+      // langsamer (Lehrkraft 6.12.: „wenn das eingesprochen wird, zu schnell“): jede Karte 3,2 s, der Satz steht auch oben
       ctx.say(st.intro);
+      if (!await ctx.wait(3500)) return;
       for (const t of ['k', 'q', 'r', 'b', 'n', 'p']) {
         b.set({ pieces: [{ id: 1, p: t.toUpperCase(), sq: S('d4') }], items: {}, marks: {} });
         ctx.tray(merkKarte(t));
-        if (!await ctx.wait(t === 'p' ? 2600 : 1700)) return;
+        ctx.say(t === 'p' ? 'Der Bauer hat keinen Buchstaben. Man schreibt nur das Feld, zum Beispiel e4.' : `${MERK[t][0]} wie ${MERK[t][1]}.`);
+        if (!await ctx.wait(t === 'p' ? 4500 : 3200)) return;
       }
       ctx.tray(null); show();
     })();
@@ -193,11 +197,13 @@
         if (!ok) errors++;
         const m = {}; ziele.forEach(z => m[z] = gewaehlt.has(z) ? 'good' : 'hint'); zuviel.forEach(z => m[z] = 'bad');
         zeichne(m);
-        ctx.say(ok ? `Richtig, alle ${ziele.length} Felder!` : `Es sind ${ziele.length} Felder.${vergessen.length ? ` Gelb: ${vergessen.length} vergessen.` : ''}${zuviel.length ? ` Rot: ${zuviel.length} zu viel.` : ''}`, ok ? 'good' : 'bad');
+        ctx.say(ok ? `Richtig, alle ${ziele.length} Felder!${pieces.length > 1 ? '' : ` ${cap(DER[t])} kontrolliert ${ziele.length} Felder.`}` : `Es sind ${ziele.length} Felder.${vergessen.length ? ` Gelb: ${vergessen.length} vergessen.` : ''}${zuviel.length ? ` Rot: ${zuviel.length} zu viel.` : ''}`, ok ? 'good' : 'bad');
         k++; ctx.later(() => { if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, ok ? 1800 : 3400);
       }
       zeichne(); knopfZeile();
-      ctx.say((k === 0 ? `${st.intro} Los geht es mit: ${NAME[t]} auf ${sqName(q)}.` : `${NAME[t]} auf ${sqName(q)}: Tippe alle Felder an, auf die ${DER[t]} ziehen kann.`) + (pieces.length > 1 && k === Math.ceil(st.runden / 2) ? ' Die eigene weiße Figur versperrt den Weg, die schwarze darfst du schlagen.' : ''));
+      // Lehrkraft 6.12.: ohne Hindernisse „aufpassen/kontrollieren“; mit eigener und schwarzer Figur bleibt es bei „ziehen“
+      const mitFiguren = pieces.length > 1;
+      ctx.say((k === 0 ? `${st.intro} Los geht es mit: ${NAME[t]} auf ${sqName(q)}.` : mitFiguren ? `${NAME[t]} auf ${sqName(q)}: Auf welche Felder kann ${DER[t]} ziehen? Tippe sie alle an.` : `${NAME[t]} auf ${sqName(q)}: Auf welche Felder passt ${DER[t]} auf?`) + (mitFiguren && k === Math.ceil(st.runden / 2) ? ' Jetzt stehen noch andere Figuren da: Die eigene weiße Figur versperrt den Weg, dorthin kann sie nicht ziehen, aber sie beschützt sie. Die schwarze darf sie schlagen.' : ''));
     }
     ctx.buttons({});
     show();
