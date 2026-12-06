@@ -237,3 +237,11 @@ html, body, button, .btn { touch-action: manipulation; }
 }
 /* Felder, die eine schwarze Wache angreift (schaltbar) */
 .sq.m-wache { box-shadow: inset 0 0 0 100px rgba(214, 69, 65, .26); }
+
+/* Merkhilfe „T wie Turm“ (Figuren-Buchstaben, 6.12.2026) */
+.merk { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 14px; background: #fff8e6; border: 2px solid var(--gold); font-size: 20px; animation: merkpop .45s ease-out; }
+.merk b { font-size: 34px; line-height: 1; color: var(--ink, #222); }
+.merk .merk-wort { font-size: 22px; }
+.merk-bild { width: 54px; height: 54px; background: center/contain no-repeat; flex: none; }
+@keyframes merkpop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .merk { animation: none; } }

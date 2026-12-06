@@ -20,8 +20,8 @@ window.KAPITEL2 = {
       intro: 'Eine Figur wird angegriffen, wenn eine gegnerische Figur sie schlagen könnte. Tippe auf die weiße Figur, die angegriffen wird.' },
     { id: 'k2-beschuetzt', titel: 'Wer wird beschützt?', gruppe: 'Angreifen und Beschützen', typ: 'defended', runden: 8, frage: 'Welche deiner Figuren ist beschützt?',
       intro: 'Eine Figur ist beschützt, wenn eine eigene Figur zurückschlagen könnte. Tippe auf die weiße Figur, die beschützt ist.' },
-    { id: 'k2-bedroht', bonus: true, titel: 'Wer ist bedroht?', gruppe: 'Angreifen und Beschützen', typ: 'bedroht', zeit: 60, stufe: 1, sterne: [5, 10, 15],
-      intro: 'Schnell! Tippe jede Figur an, die gerade geschlagen werden könnte, egal ob weiß oder schwarz und egal ob sie beschützt ist. Hast du alle, kommt sofort ein neues Brett. Falsch tippen zieht einen Punkt ab. Du hast 60 Sekunden.' },
+    { id: 'k2-bedroht', bonus: true, titel: 'Wer ist bedroht?', gruppe: 'Angreifen und Beschützen', typ: 'bedroht', zeit: 45, stufe: 1, sterne: [4, 8, 11], // Lehrkraft 6.12.: alle Zeitspiele 45 s
+      intro: 'Schnell! Tippe jede Figur an, die gerade geschlagen werden könnte, egal ob weiß oder schwarz und egal ob sie beschützt ist. Hast du alle, kommt sofort ein neues Brett. Falsch tippen zieht einen Punkt ab. Du hast 45 Sekunden.' },
     { id: 'k2-aepfel', bonus: true, titel: 'Pferdeäpfel mit Schlagen', gruppe: 'Angreifen und Beschützen', typ: 'apples2', stufe: 1,
       intro: 'Das Spiel aus Kapitel 1 geht weiter, jetzt mit zwei Springern auf jeder Seite. Und jetzt darf geschlagen werden! Auf Pferdeäpfel darf weiterhin keiner springen. Wer nicht mehr springen kann oder keinen Springer mehr hat, verliert.',
       auftrag: 'Du bist Weiß. Tippe einen Springer an und spring los!' },

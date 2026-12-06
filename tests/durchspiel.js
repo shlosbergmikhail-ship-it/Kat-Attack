@@ -412,7 +412,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   // --- Rückmeldung 3.12.: Grundstellung erst ganz zeigen, Labyrinth mit „Bereit“, Pferdeäpfel mit Schlagen
   { await oeffne('k1-aufstellung'); await sleep(400);
     t(doc.querySelectorAll('#board [data-p]').length === 32 && /Grundstellung/.test(doc.querySelector('.say').textContent), 'Grundstellung: erst alle 32 Figuren zu sehen');
-    await sleep(6800); t(doc.querySelectorAll('#board [data-p]').length === 8 && doc.querySelector('.tray [data-t]'), 'Grundstellung: dann weggefegt, nur die Bauern bleiben, Auswahl erscheint');
+    await sleep(6800); t(doc.querySelectorAll('#board [data-p]').length === 0 && doc.querySelectorAll('.tray [data-t]').length === 6, 'Grundstellung: dann alles weggefegt, auch die Bauern (Lehrkraft 6.12.), Auswahl mit sechs Figurenarten erscheint');
     await oeffne('k1-dame2'); await sleep(400);
     t(!!doc.querySelector('.tray [data-a=bereit]'), 'Dunkles Labyrinth: Knopf „Bereit“ statt Zeitdruck');
     doc.querySelector('.tray [data-a=bereit]').click(); await sleep(200); t(/im Dunkeln/.test(doc.querySelector('.say').textContent), 'Dunkles Labyrinth: nach „Bereit“ wird es dunkel');
