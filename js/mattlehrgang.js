@@ -72,7 +72,9 @@
     Q2: (rnd) => zufall('Q', rnd, (s, p) => { const k = kasten(s.b).size; return amRand(s.b) && k >= 4 && k <= 7 && dist(p.wk, p.bk) >= 4; }),
     // König hat nur noch zwei Felder, der weiße König ist weit weg
     Q3: (rnd) => zufall('Q', rnd, (s, p) => kasten(s.b).size === 2 && dist(p.wk, p.bk) >= 4 && rand2(p.bk) === 0),
-    Q: (rnd) => zufall('Q', rnd, (s, p) => rand2(p.bk) >= 2 && kasten(s.b).size >= 16 && dist(p.wk, p.bk) >= 3),
+    // Damenmatt allein und Prüfung des Mattturms: König in der Mitte, großer Kasten und vergleichbar schwer,
+    // bei bestem Spiel beider Seiten matt in 7 oder 8 Zügen (laut Endspiel-Tabelle, also nachweislich gewonnen)
+    Q: (rnd) => zufall('Q', rnd, (s, p) => rand2(p.bk) >= 2 && kasten(s.b).size >= 16 && dist(p.wk, p.bk) >= 3 && [13, 15].includes(T.wert(s).halbzuege)),
     R1: (rnd) => zufall('R', rnd, (s, p) => rand2(p.bk) >= 2 && kasten(s.b).size >= 20 && dist(p.wk, p.bk) >= 3),
     // Der Turm sperrt den König auf einer Seite ein, aber er steht noch nicht am Rand; der weiße König steht auf der anderen Seite
     R2: (rnd) => zufall('R', rnd, (s, p) => {

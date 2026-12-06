@@ -77,9 +77,10 @@ window.KOMPETENZ = {
   'k5-flucht': { f: 'Fluchtfelder', kann: 'Du findest alle Fluchtfelder des Königs.' },
   'k5-erkennen': { f: 'Matt erkennen', kann: 'Du unterscheidest Matt, Patt und Schach.' },
   'k5-pattfalle': { f: 'Patt vermeiden', kann: 'Du setzt matt, ohne aus Versehen patt zu setzen.' },
-  'k5-damenkasten': { f: 'Damenmatt einkasten', kann: 'Du drängst den König mit der Dame an den Rand.' },
-  'k5-turmkasten': { f: 'Turmmatt: die Wand', kann: 'Du kastest den König mit dem Turm ein.' },
-  'k5-turmmatt': { f: 'Turmmatt am Rand', kann: 'Du setzt den König am Rand mit König und Turm matt.' },
+  'k5-damen-1': { f: 'Damenmatt 1', kann: 'Du drängst den König mit der Dame an den Rand (Springerabstand).' },
+  'k5-damen-2': { f: 'Damenmatt 2', kann: 'Du lässt dem König zwei Felder und vermeidest Patt.' },
+  'k5-damen-3': { f: 'Damenmatt 3', kann: 'Du holst deinen König heran und setzt mit der Dame matt.' },
+  'k5-damenmatt': { f: 'Damenmatt', kann: 'Du setzt mit König und Dame matt, auch ohne Hilfe.' },
   'k5-umwandlung': { f: 'Umwandlung', kann: 'Du wählst bei der Umwandlung die richtige Figur, auch einmal Turm oder Springer.' },
   'k5-seekadett': { f: 'Partie nachspielen', kann: 'Du spielst eine aufgeschriebene Partie Zug für Zug nach.' },
   'k5-oper': { f: 'Partie nachspielen', kann: 'Du spielst sogar eine lange Meisterpartie nach.' },
@@ -138,10 +139,7 @@ window.KOMPETENZ = {
   // Kapitel 10
   'k10-regeln': { f: 'Eröffnung', kann: 'Du kennst die drei goldenen Regeln der Eröffnung.' },
   'k10-schaefer': { f: 'Eröffnung', kann: 'Du wehrst das Schäfermatt ab und erkennst es.' },
-  'k10-damen-1': { f: 'Damenmatt 1', kann: 'Du drängst den König mit der Dame an den Rand (Springerabstand).' },
-  'k10-damen-2': { f: 'Damenmatt 2', kann: 'Du lässt dem König zwei Felder und vermeidest Patt.' },
-  'k10-damen-3': { f: 'Damenmatt 3', kann: 'Du holst deinen König heran und setzt mit der Dame matt.' },
-  'k10-damenmatt': { f: 'Damenmatt', kann: 'Du setzt mit König und Dame matt, auch ohne Hilfe.' },
+  'k10-damenmatt': { f: 'Damenmatt', kann: 'Du setzt mit König und Dame matt, ganz ohne Hilfe, auch lange nach dem Mattturm.' },
   'k10-turm-1': { f: 'Turmmatt 1', kann: 'Du kastest den König mit dem Turm ein.' },
   'k10-turm-2': { f: 'Turmmatt 2', kann: 'Du nutzt Opposition und Wartezug.' },
   'k10-turm-3': { f: 'Turmmatt 3', kann: 'Du setzt den König am Rand mit König und Turm matt.' },
@@ -150,7 +148,7 @@ window.KOMPETENZ = {
   'k10-partie': { f: 'Ganze Partie', kann: 'Du spielst eine ganze Partie und gewinnst gegen den Baron.' },
   'k10-boss': { f: 'Turnier', kann: 'Du hast das Große Katzenturnier gewonnen.' },
   'k10-diplom': { f: 'Bauerndiplom', kann: 'Du hast die Probe zum Bauerndiplom gemacht.' },
-  'k5-boss': { f: 'Matt in 1', kann: 'Du setzt in leichten und schweren Stellungen matt.' }
+  'k5-boss': { f: 'Mattturm-Prüfung', kann: 'Du findest das Matt in einem Zug und setzt mit König und Dame matt, ganz allein.' }
 };
 
 window.ABZEICHEN = [
@@ -162,8 +160,8 @@ window.ABZEICHEN = [
   { id: 'tausch', icon: '⚖️', name: 'Tauschprofi', text: 'Du weißt, was eine Figur wert ist und ob ein Tausch sich lohnt.', stationen: ['k2-werte', 'k2-tausch'] },
   { id: 'arena', icon: '🏟️', name: 'Arenakämpfer', text: 'Du gewinnst die Mini-Partien der Arena.', stationen: ['k3-bauern3', 'k3-dame2', 'k3-dame5', 'k3-tuerme', 'k3-armee', 'k3-mini'] },
   { id: 'schach', icon: '⚔️', name: 'Schachgeber', text: 'Du gibst sicheres Schach.', stationen: ['k4-geben0', 'k4-geben1', 'k4-geben2'] },
-  { id: 'matt', icon: '👑', name: 'Mattmeister', text: 'Du kennst die wichtigsten Mattbilder.', stationen: ['k5-grundreihe', 'k5-treppe', 'k5-kuss', 'k5-motive'] },
-  { id: 'einkasten', icon: '📦', name: 'Einkastprofi', text: 'Du kastest den König mit Dame und Turm ein.', stationen: ['k5-damenkasten', 'k5-turmkasten', 'k5-turmmatt'] },
+  { id: 'matt', icon: '👑', name: 'Mattmeister', text: 'Du kennst die wichtigsten Mattbilder.', stationen: ['k5-grundreihe', 'k5-treppe', 'k5-kuss'] },
+  { id: 'einkasten', icon: '📦', name: 'Damenmatt-Profi', text: 'Du setzt mit König und Dame matt, auch ohne Hilfe.', stationen: ['k5-damen-1', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt'] },
   { id: 'schreiber', icon: '✍️', name: 'Schachschreiber', text: 'Du liest und schreibst Schachzüge wie ein Turnierspieler.', stationen: ['k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'] },
   { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k5-umwandlung'] },
   { id: 'haendler', icon: '🐟', name: 'Fischhändler', text: 'Du kennst die Werte der Figuren und tauschst klug.', stationen: ['k6-preise', 'k6-rechnen2', 'k6-tausch', 'k6-einkauf'] },
@@ -171,7 +169,7 @@ window.ABZEICHEN = [
   { id: 'linien', icon: '🔭', name: 'Linienseher', text: 'Du siehst Spieß, Fesselung und Abzug.', stationen: ['k8-spiess', 'k8-fessel', 'k8-abzug'] },
   { id: 'matt2', icon: '✌️', name: 'Matt in 2', text: 'Du setzt in zwei Zügen matt.', stationen: ['k8-matt2'] },
   { id: 'retter', icon: '🛟', name: 'Retter', text: 'Du rettest schwierige Partien und kennst alle Remis-Regeln.', stationen: ['k9-remis', 'k9-regeln', 'k9-dauerschach'] },
-  { id: 'endspiel', icon: '👑', name: 'Mattmeister', text: 'Du setzt mit Dame und mit Turm sicher matt.', stationen: ['k10-damenmatt', 'k10-turmmatt'] },
+  { id: 'endspiel', icon: '🏁', name: 'Turmmatt-Profi', text: 'Du setzt mit König und Turm sicher matt.', stationen: ['k10-turm-1', 'k10-turm-2', 'k10-turm-3', 'k10-turmmatt'] },
   { id: 'diplom', icon: '🎓', name: 'Bereit fürs Diplom', text: 'Du hast das Probe-Bauerndiplom bestanden.', stationen: ['k10-diplom'] },
   { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1', 'k5-pfad1-2', 'k5-pfad1-3', 'k5-pfad2-1', 'k5-pfad2-2', 'k5-pfad2-3', 'k5-pfad3-1', 'k5-pfad3-2', 'k5-pfad3-3'] }
 ];

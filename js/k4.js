@@ -98,7 +98,8 @@
     function next() {
       k++;
       if (k < cfg.count) { load(); return; }
-      if (exam) CA.examEnd(ctx, st, { results, nachtraining: cfg.nachtraining, bossText: cfg.bossText });
+      if (exam && cfg.onExamEnd) cfg.onExamEnd(results); // Prüfung in Teilen (Mattturm): der Aufrufer wertet aus
+      else if (exam) CA.examEnd(ctx, st, { results, nachtraining: cfg.nachtraining, bossText: cfg.bossText });
     }
     async function fail(text, heart, arrow) {
       if (exam) return examMiss(text, arrow);

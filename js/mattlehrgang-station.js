@@ -176,4 +176,52 @@
       (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
     neueAufgabe();
   };
+
+  // ---------- Prüfung des Mattturms, Teil 2: Damenmatt ohne Hilfe ----------
+  // Startstellung aus ML.start('Q'): nachweislich gewonnen, matt in 7 oder 8 Zügen bei bestem Spiel. Kein Kasten, kein Tipp,
+  // kein Zurücknehmen, keine Kommentare zu den Zügen. Umwege sind erlaubt. Nicht bestanden: Patt, die Dame geht verloren,
+  // oder 50 eigene Züge ohne Matt. Liefert { ok, zuege } oder { ok: false, grund, nachtraining }.
+  CA.damenmattPruefung = (ctx, st) => new Promise(res => {
+    const pos = position(ctx), b = ctx.board;
+    let zuege = 0, busy = true, sel = -1;
+    pos.load(toFEN(ML.start('Q', 0)));
+    ctx.buttons({}); ctx.tray(null); ctx.hearts(null); b.clearArrows();
+    const zaehler = () => ctx.counter(`Zug ${zuege}/50`);
+    zaehler(); pos.draw();
+    ctx.say('Teil 2: Setz mit König und Dame matt. Kein Kasten, kein Tipp, kein Zurücknehmen. Du hast 50 Züge.');
+    const ende = async (r, text) => {
+      ctx.say(text, r.ok ? 'good' : 'bad');
+      if (!await ctx.wait(r.ok ? 1800 : 3200)) return;
+      res(r);
+    };
+    ctx.select(q => !busy && pos.s.turn === 'w' && pos.s.b[q] && pos.s.b[q] === pos.s.b[q].toUpperCase(),
+      (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    b.on('select', q => { sel = q; });
+    b.on('move', async (from, to) => {
+      if (busy || pos.s.turn !== 'w') return;
+      const m = legalMoves(pos.s).find(x => x.from === from && x.to === to);
+      if (!m) { ctx.shake(); ctx.say(pos.s.b[from] === 'K' && pseudoMoves(pos.s).some(x => x.from === from && x.to === to) ? 'Die Könige treffen sich nie!' : CA.k4.whyIllegal(pos.s, from, to), 'bad'); sel = -1; pos.draw(); return; }
+      busy = true; sel = -1; b.clearArrows();
+      pos.apply(m); zuege++; zaehler();
+      const w = T.wert(pos.s);
+      if (w.art === 'matt') { pos.draw({ [pos.s.b.indexOf('k')]: 'bad' }); ende({ ok: true, zuege }, `Matt in ${zuege} Zügen!`); return; }
+      if (w.art === 'patt') { pos.draw({ [pos.s.b.indexOf('k')]: 'bad' }); ende({ ok: false, grund: 'Patt, das ist nur unentschieden', nachtraining: ['k5-damen-2', 'k5-damenmatt'] }, 'Patt! Der König steht nicht im Schach und kann nicht ziehen. Das ist nur unentschieden.'); return; }
+      pos.draw();
+      if (w.art === 'remis' && w.schlaegt) {
+        if (!await ctx.wait(700)) return;
+        const fang = legalMoves(pos.s).find(x => x.cap);
+        b.arrow(fang.from, fang.to, 'bad', 1200); if (!await ctx.wait(800)) return;
+        pos.apply(fang); pos.draw();
+        ende({ ok: false, grund: 'Die Dame ist verloren gegangen', nachtraining: ['k5-damen-1', 'k5-damenmatt'] }, 'Der schwarze König schlägt deine Dame. Jetzt kann niemand mehr gewinnen.');
+        return;
+      }
+      if (zuege >= 50) { ende({ ok: false, grund: '50 Züge ohne Matt', nachtraining: ['k5-damen-1', 'k5-damen-3'] }, 'Schon 50 Züge ohne Matt: Dann ist die Partie unentschieden (50-Züge-Regel).'); return; }
+      if (!await ctx.wait(600)) return;
+      const a0 = ML.antwort(pos.s), a = legalMoves(pos.s).find(x => x.from === a0.from && x.to === a0.to);
+      b.arrow(a.from, a.to, 'bad', 600);
+      if (!await ctx.wait(450)) return;
+      pos.apply(a); pos.draw(); busy = false;
+    });
+    busy = false;
+  });
 })();

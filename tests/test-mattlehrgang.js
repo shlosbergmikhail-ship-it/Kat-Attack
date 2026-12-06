@@ -90,4 +90,36 @@ for (const ph of PH) {
   for (let i = 0; i < 40; i++) { const s = M.start('Q1', i, rnd); for (const q of M.springerFelder(s)) { const m = C.legalMoves(s).find(x => x.to === q && s.b[x.from] === 'Q'); if (M.kasten(C.makeMove(s, m).b).size > M.kasten(s.b).size) continue; const r = M.beurteile('Q1', s, m); springerAlle++; if (r.art === 'gut' || r.art === 'ziel') springerOk++; } }
   t(springerAlle > 0 && springerOk === springerAlle, `Springerabstand gilt immer als guter Zug, wenn er den Kasten nicht vergrößert: ${springerOk}/${springerAlle}`);
 }
+// 7. Prüfung des Mattturms, Teil 2: Startstellungen nachweislich gewonnen und vergleichbar schwer (Entscheidung 6.12.2026)
+{
+  let gueltig = 0, sieg = 0, gleich = 0, mitte = 0, kasten = 0, kein = 0, unabh = 0; const verschieden = new Set();
+  for (let i = 0; i < 1000; i++) {
+    const s = M.start('Q', 0, rnd), w = T.wert(s);
+    if (!C.positionProblems(s).length && !C.inCheck(s, 'b')) gueltig++;
+    if (w.art === 'sieg') sieg++;
+    if (w.halbzuege === 13 || w.halbzuege === 15) gleich++;
+    const bk = s.b.indexOf('k'), f = bk & 7, r = bk >> 3; if (f >= 2 && f <= 5 && r >= 2 && r <= 5) mitte++;
+    if (M.kasten(s.b).size >= 16) kasten++;
+    if (C.legalMoves(s).length) kein++;
+    // unabhängige Gegenprobe mit chess.js: Weiß spielt den Tabellenzug, Schwarz zufällig, Matt spätestens nach 8 Zügen
+    let x = s, z = 0;
+    while (z < 9 && C.legalMoves(x).length) { const best = T.weisseZuege(x)[0]; x = C.makeMove(x, C.legalMoves(x).find(m => m.from === best.from && m.to === best.to)); z++; if (!C.legalMoves(x).length) break; const ms = C.legalMoves(x); x = C.makeMove(x, ms[Math.floor(rnd() * ms.length)]); }
+    if (!C.legalMoves(x).length && C.inCheck(x) && z <= 8) unabh++;
+    verschieden.add(C.toFEN(s));
+  }
+  t(gueltig === 1000 && sieg === 1000 && kein === 1000, `Prüfungsstellungen: 1000/1000 regelgerecht, Schwarz nicht im Schach, laut Tabelle gewonnen`);
+  t(gleich === 1000 && mitte === 1000 && kasten === 1000, `Prüfungsstellungen vergleichbar: matt in 7 oder 8 Zügen bei bestem Spiel (${gleich}), König in der Mitte (${mitte}), Kasten mindestens 16 Felder (${kasten})`);
+  t(unabh === 1000, `Gegenprobe mit chess.js: Tabellenzüge setzen in allen 1000 Stellungen spätestens im 8. Zug matt (${unabh})`);
+  t(verschieden.size > 900, `Prüfungsstellungen abwechslungsreich: ${verschieden.size} verschiedene von 1000`);
+}
+// 8. Wer den Tipps folgt (ohne Tabellenwissen), setzt aus jeder Prüfungsstellung innerhalb von 50 Zügen matt
+{
+  let matt = 0, laengste = 0;
+  for (let i = 0; i < 30; i++) {
+    let s = M.start('Q', 0, rnd), z = 0, gesehen = new Set();
+    while (z < 50) { const h = M.tipp('Q', s, gesehen); s = T.ziehe(s, h); z++; gesehen.add(M.brettKey(s)); if (T.wert(s).art === 'matt') break; s = T.ziehe(s, M.antwort(s, rnd)); }
+    if (T.wert(s).art === 'matt') { matt++; laengste = Math.max(laengste, z); }
+  }
+  t(matt === 30, `Tipps im Damenmatt: ${matt}/30 Prüfungsstellungen matt, längste ${laengste} Züge (Grenze 50)`);
+}
 console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);

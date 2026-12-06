@@ -132,7 +132,8 @@
     zuglesen: () => ({ runden: 3 }), zugschreiben: () => ({ runden: 3 }),
     bedroht: st => ({ zeit: 30, sterne: (st.sterne || [5, 10, 15]).map(x => Math.ceil(x / 2)) }),
     taktik: st => (st.boss ? null : { anzahl: 3 }), gabelfeld: () => ({ runden: 3 }), linienfeld: () => ({ runden: 3 }), remisquiz: st => (st.boss ? null : { runden: 4 }), dauerschach: () => ({ anzahl: 1 }), alleschach: () => ({ runden: 2 }), zugwahl: st => ({ runden: shuffle(st.runden).slice(0, 2) }), quadrat: () => ({ runden: 3 }), diplom: () => ({ kurz: true }),
-    preise: () => ({ runden: 4 }), material: () => ({ runden: 3 }), einkauf: st => ({ runden: st.runden.slice(0, 2) })
+    preise: () => ({ runden: 4 }), material: () => ({ runden: 3 }), einkauf: st => ({ runden: st.runden.slice(0, 2) }),
+    mattlehrgang: st => ({ runden: 1, hilfen: [st.phase.length === 1 ? 'ohne' : 'kasten'] }) // Wiederholung: eine Stellung, ohne Vorführung
   };
   function kurz(st) {
     if (st.boss || st.bonus) return null;
@@ -470,7 +471,7 @@
   }
 
   // Stationen, deren Erklärung sonst sofort vom ersten Auftrag überschrieben würde, oder die viel Neues erklären
-  const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !(st.typ === 'apples') && !st.blitz && !st.zeit && (['special', 'taktik', 'gabelfeld', 'linienfeld', 'remisquiz', 'dauerschach', 'alleschach', 'zugwahl', 'quadrat', 'partie', 'diplom', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen'].includes(st.typ)
+  const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !(st.typ === 'apples') && !st.blitz && !st.zeit && (['special', 'taktik', 'gabelfeld', 'linienfeld', 'remisquiz', 'dauerschach', 'alleschach', 'zugwahl', 'quadrat', 'partie', 'diplom', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen', 'mattturm'].includes(st.typ)
     || st.typ === 'quiz' || (st.intro && st.intro.split(' ').length > 24)); // Stationen mit eigenem Fenster ausgenommen
 
   // ---------- Hilfen für Sammelspiele ----------
