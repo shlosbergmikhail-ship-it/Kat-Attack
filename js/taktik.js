@@ -246,6 +246,44 @@
     return { m: L.m, gewinn: Math.round(tief), motive: motive(s, L.m) };
   }
 
+  // ---------- Strenge Prüfung für die festen Vorräte (Befunde H-12 bis H-16, D-15; Paket F8, Dezember 2026) ----------
+  // pruefeAufgabe rechnet die Eindeutigkeit nur zwei Halbzüge tief und fragt nicht, ob der Gewinn durch das Motiv entsteht.
+  // Daraus entstanden Aufgaben, die etwas anderes üben (Ablenkung mit Umwandlung, „nimm, was hängt“) oder deren Gewinn
+  // tiefer gerechnet verschwindet. Diese Prüfung verlangt zusätzlich:
+  //  1. Der Lösungszug schlägt nichts (sonst übt die Aufgabe „nimm, was hängt“).
+  //  2. Die angreifende Figur kann nicht geschlagen werden.
+  //  3. Der Gewinn hält sechs Halbzüge tief gerechnet (mindestens min Bauerneinheiten, kein Matt).
+  //  4. Kein anderer Zug gewinnt vier Halbzüge tief auch nur einen Bauern (dann stimmt „Das gewinnt nichts“ immer).
+  //  5. Der Gewinn wird geholt, indem Weiß ein Ziel des Motivs schlägt (Ziele der gezogenen Figur, die Figur dahinter auf
+  //     der Linie, neue Ziele einer aufgedeckten Langschrittfigur).
+  //  6. Wahlweise: mit oder ohne Schach (opts.schach = true/false; ohne Angabe egal).
+  // Liefert die Stufe der Aufgabe (Figurenzahl, Schach ja/nein, Zahl der möglichen Schachgebote) oder einen Grund.
+  function motivZiele(s, m) {
+    const n = makeMove(s, m), b = n.b, out = new Set(ziele(b, m.to));
+    if ('rbq'.includes(b[m.to].toLowerCase())) for (const t of [...out]) { const h = dahinter(b, m.to, t); if (h >= 0 && !isW(b[h])) out.add(h); }
+    for (let x = 0; x < 64; x++) {
+      if (x === m.to || !b[x] || !isW(b[x]) || !'rbq'.includes(b[x].toLowerCase())) continue;
+      const vor = new Set(ziele(s.b, x)); for (const t of ziele(b, x)) if (!vor.has(t)) out.add(t);
+    }
+    return out;
+  }
+  function strengePruefung(s, m, min = 2, opts = {}) {
+    const n = makeMove(s, m);
+    if (s.b[m.to] || m.ep) return { grund: 'Lösung schlägt' };
+    if (opts.schach === true && !inCheck(n)) return { grund: 'ohne Schach' };
+    if (opts.schach === false && inCheck(n)) return { grund: 'mit Schach' };
+    const antw = legalMoves(n);
+    if (antw.some(r => r.to === m.to)) return { grund: 'Angreifer schlagbar' };
+    const g6 = gewinn(s, m, 6); if (g6 < min || g6 >= 50) return { grund: 'hält Tiefe 6 nicht' };
+    for (const x of legalMoves(s)) if (x !== m && !(x.from === m.from && x.to === m.to) && gewinn(s, x, 4) >= 1) return { grund: 'anderer Zug gewinnt' };
+    const Z = motivZiele(s, m), r = besterZug(n, 3); if (!r) return { grund: 'keine Antwort' };
+    const n2 = makeMove(n, r), w = besterZug(n2, 2);
+    const zielNach = new Set([...Z].map(q => (q === r.from ? r.to : q)));
+    if (!w || !n2.b[w.to] || !zielNach.has(w.to)) return { grund: 'Gewinn nicht durch Motiv-Ziel' };
+    const schachgebote = legalMoves(s).filter(x => inCheck(makeMove(s, x))).length;
+    return { ok: true, gewinn: Math.round(g6), stufe: { figuren: s.b.filter(Boolean).length, schach: inCheck(n), schachgebote } };
+  }
+
   // ---------- Generatoren ----------
   const frei = (b, rnd, pred = () => true) => { for (let i = 0; i < 200; i++) { const q = Math.floor(rnd() * 64); if (!b[q] && pred(q)) return q; } return -1; };
   const nachbar = (a, b2) => Math.abs((a & 7) - (b2 & 7)) <= 1 && Math.abs((a >> 3) - (b2 >> 3)) <= 1;
@@ -456,7 +494,7 @@
   }
 
 
-  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, gewinnNachGabel, genGabelfeld, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2, dauerschach, dauerschachZuege, genDauerschach, ewig, genLinienfeld, linieWirkt };
+  const API = { WERT, material, ruhe, suche, gewinn, besterZug, angriffe, ziele, motive, pruefeAufgabe, gewinnNachGabel, genGabelfeld, genGabel, genLinie, genAbzug, mattIn2, mattZuege, genMatt2, dauerschach, dauerschachZuege, genDauerschach, ewig, genLinienfeld, linieWirkt, strengePruefung, motivZiele };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Taktik = API;
 })(typeof window !== 'undefined' ? window : globalThis);
