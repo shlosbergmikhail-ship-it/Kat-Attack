@@ -109,26 +109,27 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   await sleep(1200);
   const ovd = doc.querySelector('.overlay');
   t(ovd && /Immer der kürzeste Weg/.test(ovd.textContent) && CA.starsOf('k4-duell') === 3, 'Königsduell mit bestem Spiel: 3 Sterne (' + CA.starsOf('k4-duell') + ')');
-  // --- Damenmatt: Einkasten – den Tipps folgen bis zum Matt
-  const E = w.Einkasten, Cw = w;
+  // --- Damenmatt, Phase 1 (A1): Vorführung durchklicken, dann den Tipps folgen bis zum Rand
+  const ML = w.Mattlehrgang, Cw = w;
   const i5k = CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-damenkasten');
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
-  CA.openStation(4, i5k); await sleep(300);
-  const zone = () => doc.querySelectorAll('.sq.m-zone').length;
-  t(zone() > 5, 'Einkasten zeigt den goldenen Kasten (' + zone() + ' Felder)');
-  const lies = () => { const b = Array(64).fill(''); doc.querySelectorAll('[data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
-  for (let runde = 0; runde < 2; runde++) {
-    for (let z = 0; z < 50; z++) {
-      const st0 = Cw.parseFEN(Cw.toFEN({ b: lies(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
-      const m = E.whiteHint(st0); move(m.from, m.to); await sleep(750);
-      const s1 = { ...st0, b: lies(), turn: 'b' };
-      if (/Matt in/.test(doc.querySelector('.say').textContent)) break;
-    }
-    await sleep(1800);
+  CA.openStation(4, i5k); await sleep(400);
+  let vorf = 0;
+  for (let n = 0; n < 40; n++) {
+    const tb = doc.querySelector('.tray:not([hidden]) button');
+    if (tb && /Weiter|Zurück|Jetzt du/.test(tb.textContent)) { const jetzt = /Jetzt du/.test(tb.textContent); vorf++; tb.click(); await sleep(jetzt ? 400 : 1300); if (jetzt) break; } else await sleep(300);
   }
-  await sleep(1200);
+  t(vorf >= 9, 'Damenmatt 1: kommentierte Vorführung mit ' + vorf + ' Schritten');
+  const zone = () => doc.querySelectorAll('.sq.m-zone').length;
+  t(zone() > 5 && doc.querySelectorAll('.sq.m-goal').length > 0, 'Damenmatt 1: goldener Kasten (' + zone() + ' Felder) und Felder im Springerabstand');
+  const lies = () => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
+  for (let z = 0; z < 60 && !doc.querySelector('.overlay'); z++) {
+    const st0 = { b: lies(), turn: 'w', castle: '', ep: -1, half: 0, full: 1, variant: null, prev: null };
+    const h = ML.tipp('Q1', st0); if (h) move(h.from, h.to); await sleep(1500);
+  }
+  await sleep(800);
   const ovk = doc.querySelector('.overlay');
-  t(ovk && CA.starsOf('k5-damenkasten') > 0, 'Damenmatt mit Tipps geschafft (' + CA.starsOf('k5-damenkasten') + ' Sterne)');
+  t(ovk && CA.starsOf('k5-damenkasten') === 3, 'Damenmatt 1 mit Tipps in drei Stellungen geschafft (' + CA.starsOf('k5-damenkasten') + ' Sterne)');
   // --- Maus in der Falle: richtige Lösung spielen
   const i2f = CA.KAPITEL[1].stationen.findIndex(x => x.id === 'k2-falle');
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
