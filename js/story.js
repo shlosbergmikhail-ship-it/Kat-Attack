@@ -91,7 +91,7 @@ window.STORY = {
     ],
     vorPruefung: [
       { bild: 'k5-baron-1', sprecher: 'baron', motiv: 'Der Baron wartet oben auf der Turmspitze, Wind im Fell', text: 'Ganz oben treffen wir uns wieder! Diesmal setze ICH dich matt.' },
-      { bild: 'k5-baron-2', sprecher: 'baron', motiv: 'Der Baron hält sechs Rätselkarten hoch', text: 'Sechs Rätsel. Wer sie löst, bekommt den Stempel vom Mattturm. Das schaffst du nie!' }
+      { bild: 'k5-baron-2', sprecher: 'baron', motiv: 'Der Baron hält vier Rätselkarten hoch, neben ihm ein Brett mit König und Dame gegen König', text: 'Vier Rätsel und ein Endspiel. Wer alles schafft, bekommt den Stempel vom Mattturm. Das schaffst du nie!' }
     ],
     ende: [
       { bild: 'k5-ende-1', sprecher: 'baron', motiv: 'Der Baron reicht der neuen Katze die Pfote', text: 'Matt ... ich bin matt. Weißt du was? Du bist richtig gut. Wir sehen uns beim Turnier!' },

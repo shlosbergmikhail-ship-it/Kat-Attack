@@ -4,7 +4,7 @@
   "description": "Cat-Attack – kostenloses Schach-Lernprogramm für die Schachklassen 5 und 6",
   "private": true,
   "scripts": {
-    "test": "node --test tests/chess.test.js && node tests/test-regeln.js && node tests/test-minispiele.js && node tests/test-mattbilder.js && node tests/test-k5-didaktik.js && node tests/test-koenigsduell.js && node tests/test-fritz-fertig.js && node tests/test-notation.js && node tests/test-fischmarkt.js && node tests/test-fable-funde.js && node tests/test-taktik.js && node tests/test-dauerschach.js && node tests/test-k8-linienfeld.js && node tests/test-k7-gabelfeld.js && node tests/test-k10.js",
+    "test": "node --test tests/chess.test.js && node tests/test-regeln.js && node tests/test-minispiele.js && node tests/test-mattbilder.js && node tests/test-k5-didaktik.js && node tests/test-koenigsduell.js && node tests/test-fritz-fertig.js && node tests/test-notation.js && node tests/test-fischmarkt.js && node tests/test-fable-funde.js && node tests/test-taktik.js && node tests/test-dauerschach.js && node tests/test-k8-linienfeld.js && node tests/test-k7-gabelfeld.js && node tests/test-k10.js && node tests/test-mattlehrgang.js",
     "test:computer": "node tests/test-computer.js",
     "gen:k2": "node tools/gen-k2.js > js/k2-pools.js",
     "test:browser": "node tests/rauchtest.js && node tests/durchspiel.js"
