@@ -33,9 +33,9 @@ window.KAPITEL2 = {
       intro: 'Die schwarze Figur schläft. Greif sie an, aber stell dich so hin, dass sie dich nicht schlagen kann. Auch unterwegs nie auf ein Feld, das sie angreift!' },
     { id: 'k2-kontrolle', titel: 'Das Feld erobern', gruppe: 'Angreifen und Beschützen', typ: 'aim', modus: 'feld', help: 2,
       runden: [['r', ['b']], ['b', ['r']], ['q', ['n']]], // seit 1.12.2026 Pflicht, drei kurze Aufgaben
-      intro: 'Erobere die Zielscheibe: Greif sie an, ohne dass eine Wache dich schlagen kann. Nicht draufziehen!' },
+      intro: 'Jetzt greifst du keine Figur an, sondern ein Feld: die Zielscheibe. Wer ein Feld angreift, dem gehört es. Greif sie an, ohne dass eine Wache dich schlagen kann. Nicht draufziehen!' }, // Johannes 7.12.: Unterschied zu „Angreifen ohne Gefahr“
     { id: 'k2-werte', titel: 'Was ist mehr wert?', gruppe: 'Was ist sicher?', typ: 'values', // seit 7.12. als Memory (Lehrkraft)
-      intro: 'Jede Figur hat einen Wert. Je mehr sie kann, desto mehr ist sie wert. Deck zwei Karten auf: Sie passen, wenn sie gleich viel wert sind, zum Beispiel der Turm und die Zahl 5.' },
+      intro: 'Jede Figur hat einen Wert. Je mehr sie kann, desto mehr ist sie wert: Bauer 1, Springer 3, Läufer 3, Turm 5, Dame 9. Ein Turm ist also so viel wert wie fünf Bauern. Deck zwei Karten auf: Sie passen, wenn sie gleich viel wert sind, zum Beispiel der Turm und die Zahl 5.' }, // Johannes 7.12.: Werte vorher erklären
     { id: 'k2-sicher', titel: 'In Sicherheit!', gruppe: 'Was ist sicher?', typ: 'safe', anzahl: 6,
       intro: 'Der rote Pfeil zeigt: Deine Figur wird angegriffen! Zieh sie weg oder beschütze sie mit einer anderen Figur. Die Könige schauen nur zu.' },
     { id: 'k2-tausch', titel: 'Lohnt sich der Tausch?', gruppe: 'Was ist sicher?', typ: 'trade', runden: 9,

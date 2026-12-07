@@ -350,8 +350,17 @@
       pos.apply(A.m); pos.draw({ [A.m.from]: 'hint', [A.m.to]: 'hint' });
       ctx.say('Wie schreibt man diesen Zug?');
       const opts = shuffle([A.text, ...falsche(A.s, A.m, A.text)]);
-      ctx.tray(opts.map((o, j) => `<button class="btn" data-j="${j}" style="width:auto;height:auto;min-width:96px">${o}</button>`).join(''))
-        .querySelectorAll('[data-j]').forEach(x => x.addEventListener('click', () => {
+      // Johannes 7.12.: Knopf „Nochmal zeigen“ spielt den Zug noch einmal vor
+      const e = ctx.tray(opts.map((o, j) => `<button class="btn" data-j="${j}" style="width:auto;height:auto;min-width:96px">${o}</button>`).join('') +
+        '<div style="width:100%;text-align:center;margin-top:6px"><button class="btn" data-nochmal="1" style="width:auto;height:auto">↺ Nochmal zeigen</button></div>');
+      let zeigt = false;
+      e.querySelector('[data-nochmal]').addEventListener('click', async () => {
+        if (zeigt) return; zeigt = true;
+        pos.load(toFEN(A.s)); pos.draw(); if (!await ctx.wait(500)) return;
+        b.arrow(A.m.from, A.m.to, 'good', 1200); if (!await ctx.wait(1100)) return;
+        pos.apply(A.m); pos.draw({ [A.m.from]: 'hint', [A.m.to]: 'hint' }); zeigt = false;
+      });
+      e.querySelectorAll('[data-j]').forEach(x => x.addEventListener('click', () => {
           ctx.tray(null); const ok = opts[+x.dataset.j] === A.text; if (!ok) errors++;
           ctx.say((ok ? 'Richtig! ' : `Nicht ganz. Richtig ist ${A.text}. `) + `${A.text} heißt: ${inWorten(A.text)}.`, ok ? 'good' : 'bad');
           k++; ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, ok ? 2200 : 3600);

@@ -261,25 +261,28 @@
       return `Du bekommst ${DEN[c]} (${WERT[c]}), gibst aber ${DEIN[a]} (${WERT[a]}) her. Das lohnt sich nicht!`;
     }
     async function zeigeAblauf(P, text) {
-      V.load(P.fen); ctx.board.clearArrows(); V.draw({ [P.m.from]: 'hint' }); ctx.board.arrow(P.m.from, P.m.to, 'good', 2400);
+      const a = P.m.piece.toLowerCase(), c = P.m.cap.toLowerCase();
+      V.load(P.fen); ctx.board.clearArrows(); ctx.board.set({ labels: {} }); V.draw({ [P.m.from]: 'hint' }); ctx.board.arrow(P.m.from, P.m.to, 'good', 2400);
       ctx.say(text); if (!await ctx.wait(2600)) return false;
-      V.move(P.m.from, P.m.to); V.draw();
+      V.move(P.m.from, P.m.to); V.draw({ [P.m.to]: 'good' }); ctx.board.set({ labels: { [P.m.to]: '+' + WERT[c] } });
       if (P.back != null) {
         ctx.say('Schwarz schlägt zurück …'); if (!await ctx.wait(900)) return false;
         ctx.board.arrow(P.back, P.m.to, 'bad', 1500); if (!await ctx.wait(1500)) return false;
-        V.move(P.back, P.m.to); V.draw({ [P.m.to]: 'bad' });
+        V.move(P.back, P.m.to); V.draw({ [P.m.to]: 'bad' }); ctx.board.set({ labels: { [P.m.to]: '+' + WERT[c] + ' −' + WERT[a] } });
       }
       ctx.say(satz(P), P.res === 'verlust' ? 'bad' : 'good');
       return ctx.wait(4600);
     }
     async function vorfuehrung() {
-      ctx.counter('Beispiel'); ctx.say(st.intro); if (!await ctx.wait(3000)) return false;
-      if (!await zeigeAblauf(gen('gewinn'), 'Schau zu! Weiß schlägt hier.')) return false;
+      // Johannes 7.12.: vorher stand zu lange ein leeres Brett da – die erste Beispielstellung steht gleich
+      const B1 = gen('gewinn');
+      ctx.counter('Beispiel'); V.load(B1.fen); V.draw(); ctx.say(st.intro); if (!await ctx.wait(3000)) return false;
+      if (!await zeigeAblauf(B1, 'Schau zu! Weiß schlägt hier.')) return false;
       if (!await zeigeAblauf(gen('verlust'), 'Noch ein Beispiel. Pass auf, was danach passiert.')) return false;
       return true;
     }
     function load() {
-      P = gen(wanted[k]); V.load(P.fen); ctx.board.clearArrows(); V.draw({ [P.m.from]: 'hint' });
+      P = gen(wanted[k]); V.load(P.fen); ctx.board.clearArrows(); ctx.board.set({ labels: {} }); V.draw({ [P.m.from]: 'hint' });
       ctx.board.arrow(P.m.from, P.m.to, 'good');
       ctx.counter(`${k + 1}/${st.runden}`);
       ctx.say(k === 0 ? 'Jetzt du! Lohnt sich dieser Schlag?' : 'Lohnt sich dieser Schlag?');
@@ -287,12 +290,22 @@
       const e = ctx.tray(knopf('gewinn', 'Lohnt sich') + knopf('gleich', 'Gleich gut') + knopf('verlust', 'Lohnt sich nicht'));
       e.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => answer(x.dataset.v)));
     }
-    function answer(v) {
+    // Johannes 7.12.: nach jeder Antwort wird gezeigt, was passiert, mit Zahlen (+ was du bekommst, − was du hergibst)
+    async function answer(v) {
       ctx.tray(null);
-      if (P.back != null) { V.move(P.m.from, P.m.to); V.draw(); ctx.board.arrow(P.back, P.m.to, 'bad', 2600); }
-      if (v === P.res) ctx.say('Richtig! ' + satz(P), 'good'); else { errors++; ctx.say('Nicht ganz. ' + satz(P), 'bad'); }
+      const ok = v === P.res, a = P.m.piece.toLowerCase(), c = P.m.cap.toLowerCase(); if (!ok) errors++;
+      ctx.say(ok ? 'Richtig! Schau, was passiert …' : 'Nicht ganz. Schau, was passiert …', ok ? 'good' : 'bad');
+      ctx.board.arrow(P.m.from, P.m.to, 'good', 900); if (!await ctx.wait(800)) return;
+      V.move(P.m.from, P.m.to); V.draw({ [P.m.to]: 'good' }); ctx.board.set({ labels: { [P.m.to]: '+' + WERT[c] } });
+      if (!await ctx.wait(1100)) return;
+      if (P.back != null) {
+        ctx.board.arrow(P.back, P.m.to, 'bad', 1000); if (!await ctx.wait(900)) return;
+        V.move(P.back, P.m.to); V.draw({ [P.m.to]: 'bad' }); ctx.board.set({ labels: { [P.m.to]: '+' + WERT[c] + ' −' + WERT[a] } });
+        if (!await ctx.wait(700)) return;
+      }
+      ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + satz(P), ok ? 'good' : 'bad');
       k++;
-      ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, v === P.res ? 3000 : 4200);
+      ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, ok ? 3200 : 4200);
     }
     ctx.buttons({});
     vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
@@ -307,11 +320,11 @@
     const name = c => (c.p ? NAME[c.p] : c.n ? `die Zahl ${c.n}` : `${c.bauern} Bauern`);
     const karten = shuffle(PAARE.flat().map((c, i) => ({ ...c, id: i })));
     const offen = new Set(), fertig = new Set(); let zuege = 0, sperre = false;
-    const bild = img => `<span style="display:inline-block;width:30px;height:30px;background:url('${img}') center/contain no-repeat"></span>`;
+    const bild = img => `<span style="display:inline-block;width:20px;height:22px;background:url('${img}') center/contain no-repeat"></span>`;
     function gesicht(c) {
       if (c.p) return `<span style="display:block;width:100%;height:100%;background:url('${PIECE_IMG[c.p.toUpperCase()]}') center/70% no-repeat"></span>`;
       if (c.n) return `<span style="font:700 40px/1 system-ui,sans-serif;color:var(--ink,#222)">${c.n}</span>`;
-      return `<span style="display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px;max-width:100px">${bild(PIECE_IMG.P).repeat(c.bauern)}</span>`;
+      return `<span style="display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:70px;overflow:hidden">${bild(PIECE_IMG.P).repeat(c.bauern)}</span>`; // Johannes 7.12.: 5 Bauern ragten aus der Karte
     }
     function zeichne() {
       const e = ctx.tray(`<div style="width:100%;text-align:center;color:var(--muted);margin:0 0 8px">Bauer 1 · Springer 3 · Läufer 3 · Turm 5 · Dame 9</div>
@@ -557,7 +570,11 @@
       guards.set(bk, 'k');
       const P = { piece, modus, start, target, walls, guards, wk, bk };
       const W = aimWorld(P);
-      if (W.danger.has(start) || W.goals.has(start) || W.danger.has(wk)) continue;
+      if (W.danger.has(start) || W.goals.has(start)) continue;
+      // Johannes 7.12.: Der weiße König stand im Schach durch einen Springer. Die Wachen dürfen den König nie angreifen
+      // (der König blockiert für die Gefahrenfelder, darum hier eigens ohne ihn rechnen).
+      const gq = [...guards.keys()];
+      if ([...guards].some(([q, t]) => soloMoves(t, q, new Set([...walls, ...gq.filter(x => x !== q)]), new Set()).includes(wk))) continue;
       const path = aimPath(P, W, start);
       // kein Schach unterwegs und am Ziel: die weiße Figur greift den schwarzen König nie an
       const ohneBk = new Set([...W.blk].filter(x => x !== bk)), schachVon = q => soloMoves(piece, q, ohneBk, new Set()).includes(bk);

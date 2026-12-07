@@ -123,7 +123,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(/Beispiel/.test(doc.querySelector('.counter').textContent), 'Lohnt sich der Tausch?: beginnt mit Beispielen');
     for (let i = 0; i < 60 && !knopf(/^Lohnt sich$/); i++) await sleep(500);
     t(!!knopf(/^Lohnt sich$/) && !!knopf(/^Gleich gut$/) && !!knopf(/^Lohnt sich nicht$/), 'Knöpfe „Lohnt sich“, „Gleich gut“, „Lohnt sich nicht“');
-    knopf(/^Gleich gut$/).click(); await sleep(100);
+    knopf(/^Gleich gut$/).click(); await sleep(4000); // seit Johannes 7.12.: erst wird der Schlag vorgespielt
     t(/lohnt sich|gleich gut/i.test(sag()) && /Du (bekommst|schlägst)/.test(sag()), 'Nach der Antwort ein Satz, was passiert: ' + sag().slice(0, 80));
   }
   // Memory
@@ -222,6 +222,31 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     } else t(false, 'Felder finden: erste Frage nicht gefunden (' + sag() + ')');
   }
 
+  // Johannes 7.12.: In „Das Feld erobern“ stand der weiße König im Schach (Springer). Prüfung mit echten Schachregeln,
+  // Kisten als Hindernisse
+  {
+    let schach = 0, n = 0;
+    for (const st0 of [K2.stationen.find(s => s.id === 'k2-kontrolle'), K2.stationen.find(s => s.id === 'k2-angreifen')]) for (const [pc, foes] of st0.runden) for (let i = 0; i < 60; i++) {
+      const P = CA.k2.aimGenerate(pc, foes, st0.modus, 3, 2, 3) || CA.k2.aimGenerate(pc, foes, st0.modus, 0, 1, 4); if (!P) continue; n++;
+      const b = Array(64).fill(''); P.walls.forEach(q => b[q] = 'P'); P.guards.forEach((t2, q) => b[q] = t2); b[P.wk] = 'K'; b[P.start] = pc.toUpperCase();
+      if (C.attacked(b, P.wk, 'b')) schach++;
+    }
+    t(n > 500 && schach === 0, `Angreifen und Feld erobern: ${n} Bretter, weißer König nie angegriffen (${schach})`);
+  }
+  {
+    await oeffne('k2-zugschreiben', 300); await sleep(2800);
+    t(!!knopf(/Nochmal zeigen/), 'Züge aufschreiben: Knopf „Nochmal zeigen“');
+    knopf(/Nochmal zeigen/).click(); await sleep(1800);
+    t(!!knopf(/Nochmal zeigen/) && doc.querySelectorAll('#board .m-hint').length === 2, 'Nochmal zeigen spielt den Zug noch einmal vor, die Auswahl bleibt');
+    t(/Bauer 1, Springer 3/.test(K2.stationen.find(s => s.id === 'k2-werte').intro) && /sondern ein Feld/.test(K2.stationen.find(s => s.id === 'k2-kontrolle').intro), 'Memory erklärt die Werte vorher; „Das Feld erobern“ sagt, was anders ist');
+  }
+  {
+    await oeffne('k2-tausch', 300);
+    t(doc.querySelectorAll('#board [data-p]').length > 4, 'Tausch: Die Beispielstellung steht sofort (kein leeres Brett)');
+    for (let i = 0; i < 60 && !knopf(/^Lohnt sich$/); i++) await sleep(500);
+    knopf(/^Lohnt sich$/).click(); await sleep(1100);
+    t(/^\+\d/.test((doc.querySelector('#board .sq-label') || {}).textContent || ''), 'Tausch: Nach der Antwort wird der Schlag gezeigt, mit Zahl: ' + ((doc.querySelector('#board .sq-label') || {}).textContent || '–'));
+  }
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`);
   process.exit(fehl ? 1 : 0);
