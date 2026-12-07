@@ -15,6 +15,7 @@
     wall: { cls: 'it-wall', label: 'Kiste' },
     puddle: { cls: 'it-puddle', label: 'Pfütze' },
     apple: { cls: 'it-apple', label: 'Pferdeapfel' },
+    appleG: { cls: 'it-apple', label: 'grüner Pferdeapfel' }, // Kapitel 2: Äpfel der schwarzen Springer (Lehrkraft 7.12.)
     target: { cls: 'it-target', label: 'Ziel' }
   };
   const SVG = {
@@ -24,6 +25,7 @@
     wall: '<svg viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="3" fill="var(--wall)" stroke="var(--item-line)" stroke-width="1.5"/><path d="M5 5L35 35M35 5L5 35" stroke="var(--item-line)" stroke-width="1.5"/></svg>',
     puddle: '<svg viewBox="0 0 40 40"><path d="M7 22c0-7 7-9 13-8s14-1 14 7-8 10-14 9-13 0-13-8z" fill="var(--puddle)" stroke="var(--item-line)" stroke-width="1.2"/><path d="M14 20q4-3 9 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></svg>',
     apple: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="10" fill="var(--apple)" stroke="var(--item-line)" stroke-width="1.5"/><path d="M20 12q2-5 6-6" fill="none" stroke="var(--item-line)" stroke-width="1.5"/><path d="M21 12q5-4 9-1q-4 4-9 1z" fill="#3c9a4a" stroke="var(--item-line)" stroke-width="1"/></svg>',
+    appleG: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="10" fill="#7cc242" stroke="var(--item-line)" stroke-width="1.5"/><path d="M20 12q2-5 6-6" fill="none" stroke="var(--item-line)" stroke-width="1.5"/><path d="M21 12q5-4 9-1q-4 4-9 1z" fill="#2f6b34" stroke="var(--item-line)" stroke-width="1"/></svg>',
     target: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="var(--target)" stroke-width="4"/><circle cx="20" cy="20" r="7" fill="none" stroke="var(--target)" stroke-width="4"/><circle cx="20" cy="20" r="2" fill="var(--target)"/></svg>'
   };
 

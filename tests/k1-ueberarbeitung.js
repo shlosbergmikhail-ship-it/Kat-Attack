@@ -86,7 +86,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   // 4b. Felder finden: erst Straße, dann Hausnummer; danach direkt, bei Fehlern leuchtet die Spur
   {
-    await oeffne('k1-brett1', 700);
+    await oeffne('k1-brett1', 13900); // seit 7.12.: erst die Vorführung mit c4
     const ziel = () => idx(sag().match(/Gesucht: ([a-h][1-8])|Tippe auf ([a-h][1-8])/).slice(1).find(Boolean));
     let q = ziel();
     t(/Tippe zuerst irgendwo in die Straße/.test(sag()), 'Felder finden: erst die Straße: ' + sag().slice(0, 80));
@@ -94,8 +94,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(/Gesucht ist die Straße/.test(sag()), 'Falsche Straße wird erklärt');
     tap(q & 7 | ((q >> 3) === 0 ? 8 : 0)); await sleep(30);
     t(/Jetzt die Hausnummer/.test(sag()) && doc.querySelectorAll('#board .m-zone').length === 8, 'Richtige Straße leuchtet, jetzt die Hausnummer');
-    tap(q); await sleep(50);
-    for (let k = 1; k < 4; k++) { q = ziel(); tap(q); await sleep(20); tap(q); await sleep(50); }
+    tap(q); await sleep(1100); // das gefundene Haus leuchtet kurz grün
+    for (let k = 1; k < 4; k++) { q = ziel(); tap(q); await sleep(20); tap(q); await sleep(1100); }
     q = ziel();
     t(/^Tippe auf [a-h][1-8]\.$/.test(sag()), 'Ab der fünften Aufgabe direkt: ' + sag());
     tap(q ^ 7 ^ 56); await sleep(1000);

@@ -750,7 +750,16 @@
       else ctx.say(st.post ? `Brief für ${name}: ${adresse(q)}.` : `Tippe auf ${name}.`);
       b.set({ coords: mitRand(), marks: {}, items: {} });
     };
+    // Vorführung (Lehrkraft 7.12.: „zuerst soll auch hier demonstriert werden“): ein Feld wird vorgemacht
+    async function vorfuehrung() {
+      const q = S('c4'); ctx.select(() => false);
+      ctx.say(st.intro); if (!await ctx.wait(6500)) return false;
+      ctx.say('Schau zu! Gesucht ist c4. Zuerst die Straße c …'); b.set({ marks: markiere(linie(q), 'zone') }); if (!await ctx.wait(2600)) return false;
+      ctx.say('… dann in der Straße c die Hausnummer 4.'); b.set({ marks: { ...markiere(linie(q), 'zone'), [q]: 'good' }, labels: { [q]: 'c4' } }); if (!await ctx.wait(2800)) return false;
+      b.set({ marks: {}, labels: {} }); ctx.say('Jetzt du!', 'good'); return ctx.wait(900);
+    }
     async function begin() {
+      if (st.vorfuehrung && !await vorfuehrung()) return;
       if (st.zeit || st.rekord) {
         await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>${st.rekord && (progress.rekorde || {})[st.id] ? `<p>Dein Rekord: <b>${progress.rekorde[st.id]} Sekunden</b></p>` : ''}`, ['Los!']);
         if (!ctx.alive()) return;
@@ -759,7 +768,13 @@
       ask();
     }
     function treffer(sq) {
-      b.flash(sq, 'good', st.fische || st.post ? 700 : 400);
+      // Lehrkraft 7.12.: Das gefundene Haus leuchtet grün und zeigt seinen Namen (ohne Zeitspiel etwas länger)
+      const ruhig = !st.zeit && !st.rekord;
+      if (ruhig) {
+        b.set({ marks: { ...(strasse ? markiere(linie(sq), 'zone') : {}), [sq]: 'good' }, labels: { [sq]: sqName(sq) } });
+        ctx.say(`Richtig, ${sqName(sq)}!`, 'good');
+        if (k + 1 < all.length) { k++; ctx.counter(`${zeichen}${k}/${st.runden}`); pause = true; ctx.later(() => { pause = false; b.set({ labels: {} }); ask(); }, 1000); return; }
+      } else b.flash(sq, 'good', st.fische || st.post ? 700 : 400);
       if (st.fische) { b.set({ items: { [sq]: 'fish' } }); ctx.later(() => { if (!fertig) b.set({ items: {} }); }, 650); }
       k++; ctx.counter(`${zeichen}${k}/${st.runden}`);
       if (k < all.length) { if (st.fische) ctx.say('Fisch gefunden!', 'good'); ctx.later(ask, st.fische ? 650 : 0); return; }
@@ -775,8 +790,9 @@
       }
       ctx.finish(...quizResult(fehlerIn.size, st.runden, true));
     }
+    let pause = false;
     b.on('tap', sq => {
-      if (fertig || k >= all.length) return;
+      if (fertig || pause || k >= all.length) return;
       const ziel = all[k];
       if (zweiSchritte() && !strasse) {
         if ((sq & 7) === (ziel & 7)) { strasse = true; b.set({ marks: markiere(linie(ziel), 'zone') }); ctx.say(`Richtig, das ist die Straße ${sqName(ziel)[0]}! Jetzt die Hausnummer ${sqName(ziel)[1]}.`, 'good'); }
@@ -794,7 +810,7 @@
       ctx.later(() => { if (!fertig && k < all.length && all[k] === ziel) { b.set({ marks: markiere([...linie(ziel), ...reihe(ziel)], 'zone') }); ctx.later(() => { if (!fertig && all[k] === ziel) b.set({ marks: {} }); }, 1600); } }, 900);
     });
     ctx.buttons({ restart: ctx.restartStation });
-    if (!st.zeit && !st.rekord) ctx.say(st.intro + ' Los geht es!');
+    if (!st.zeit && !st.rekord && !st.vorfuehrung) ctx.say(st.intro + ' Los geht es!');
     ctx.later(begin, st.zeit || st.rekord ? 0 : 500); // die Erklärung stand schon im Einführungsfenster
   };
 

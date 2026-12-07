@@ -54,11 +54,12 @@ let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
   const B = require('../js/bedroht.js'); let falsch = 0, n = 0;
   for (let i = 0; i < 400; i++) {
     const P = B.generate(rnd, i % 2 + 1); if (!P) { falsch++; continue; } n++;
+    // seit 7.12.2026: nur weiße Figuren zählen, beide Könige stehen ruhig daneben
     const soll = new Set();
-    for (const farbe of ['w', 'b']) for (const m of C.pseudoMoves({ b: P.b, turn: farbe, castle: '', ep: -1, half: 0, full: 1, noEp: true })) if (P.b[m.to]) soll.add(m.to);
-    if (soll.size !== P.bedroht.length || P.bedroht.some(q => !soll.has(q))) falsch++;
+    for (const m of C.pseudoMoves({ b: P.b, turn: 'b', castle: '', ep: -1, half: 0, full: 1, noEp: true })) if (P.b[m.to] && P.b[m.to] !== 'K') soll.add(m.to);
+    if (soll.size !== P.bedroht.length || P.bedroht.some(q => !soll.has(q)) || !require('../js/koenige.js').ruhig(P.b)) falsch++;
   }
-  t(falsch === 0, `Wer ist bedroht?: ${n} Stellungen, ${falsch} mit falscher Lösung`);
+  t(falsch === 0, `Wer ist bedroht?: ${n} Stellungen (nur Weiß, mit Königen), ${falsch} mit falscher Lösung`);
 }
 
 // Rückmeldung 3.12.: keine unmöglichen Stellungen (zwei gleichfarbige Läufer, zwei Damen) in Zufallsaufgaben

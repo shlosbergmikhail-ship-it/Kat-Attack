@@ -1,10 +1,11 @@
 // ===== Wer ist bedroht? (nach Fritz & Fertig) =====
-// Auf Zeit: Tippe alle Figuren an, die geschlagen werden könnten – egal ob weiß oder schwarz, egal ob beschützt.
-// Sind alle gefunden, kommt sofort die nächste Stellung. Ohne Könige wie in Kapitel 2.
+// Auf Zeit: Tippe alle Figuren an, die geschlagen werden könnten, egal ob beschützt. Sind alle gefunden, kommt sofort die
+// nächste Stellung. Seit 7.12.2026 (Lehrkraft): nur aus Sicht von Weiß (nur weiße Figuren zählen) und mit beiden Königen.
 // Generator läuft im Browser und in Node; die Station hängt sich im Browser an CatAttack.
 (function (root) {
   'use strict';
   const C = (typeof module !== 'undefined' && module.exports) ? require('./chess.js') : root;
+  const KG = (typeof module !== 'undefined' && module.exports) ? require('./koenige.js') : root.Koenige;
   const { attacked, pseudoMoves } = C;
   const isW = p => p && p === p.toUpperCase();
   const st8 = (b, turn) => ({ b, turn, castle: '', ep: -1, half: 0, full: 1, noEp: true });
@@ -12,7 +13,7 @@
   // Alle bedrohten Figuren: Felder, auf denen eine Figur steht, die eine gegnerische Figur schlagen kann
   function bedrohte(b) {
     const out = [];
-    for (let q = 0; q < 64; q++) if (b[q] && attacked(b, q, isW(b[q]) ? 'b' : 'w')) out.push(q);
+    for (let q = 0; q < 64; q++) if (b[q] && isW(b[q]) && b[q] !== 'K' && attacked(b, q, 'b')) out.push(q);
     return out;
   }
   // Wer greift q an? (für den Pfeil nach einem richtigen Tipp)
@@ -21,22 +22,18 @@
     const m = pseudoMoves(st8(b, farbe)).find(x => x.to === q);
     return m ? m.from : -1;
   }
-  // Stellung mit 7–10 Figuren beider Farben, davon 2–5 bedroht (stufe 2: mehr Figuren, mehr Bedrohte)
+  // Stellung mit beiden Königen und 6–8 weiteren Figuren, davon 1–3 weiße bedroht (stufe 2: mehr Figuren, 2–4 bedroht)
   function generate(rnd = Math.random, stufe = 1) {
     const pool = 'RBNQPPP';
     for (let t = 0; t < 4000; t++) {
-      const b = Array(64).fill(''), frei = () => { let q; do q = Math.floor(rnd() * 64); while (b[q]); return q; };
-      const n = stufe === 1 ? 7 + Math.floor(rnd() * 2) : 9 + Math.floor(rnd() * 2);
-      for (let i = 0; i < n; i++) {
-        let p = pool[Math.floor(rnd() * pool.length)]; if (i % 2) p = p.toLowerCase();
-        const q = frei(); if (p.toLowerCase() === 'p' && ((q >> 3) === 0 || (q >> 3) === 7)) { i--; continue; }
-        b[q] = p;
-      }
-      if (!C.plausibel(b)) continue;
+      const n = stufe === 1 ? 6 + Math.floor(rnd() * 3) : 8 + Math.floor(rnd() * 3);
+      const w = [], sw = [];
+      for (let i = 0; i < n; i++) { const p = pool[Math.floor(rnd() * pool.length)]; if (i % 2) sw.push(p.toLowerCase()); else w.push(p); }
+      const b = KG.stellung(w.join(''), sw.join(''), rnd);
+      if (!b || !C.plausibel(b)) continue;
       const x = bedrohte(b);
-      const [min, max] = stufe === 1 ? [2, 4] : [3, 6];
+      const [min, max] = stufe === 1 ? [1, 3] : [2, 4];
       if (x.length < min || x.length > max) continue;
-      if (!x.some(q => isW(b[q])) || !x.some(q => !isW(b[q]))) continue; // beide Farben sollen vorkommen
       return { b, bedroht: x };
     }
     return null;
@@ -83,6 +80,8 @@
     b.on('tap', q => {
       if (vorbei || !P.b[q]) return;
       if (gefunden.has(q)) return;
+      if (!isW(P.b[q])) { ctx.say('Hier zählen nur deine weißen Figuren.', 'bad'); return; }
+      if (P.b[q] === 'K') { ctx.say('Der König steht sicher. Such die anderen weißen Figuren ab.', 'bad'); return; }
       if (P.bedroht.includes(q)) {
         gefunden.add(q); treffer++; draw();
         const von = Bedroht.angreifer(P.b, q); if (von >= 0) b.arrow(von, q, 'bad', 700);

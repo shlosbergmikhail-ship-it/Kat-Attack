@@ -162,9 +162,10 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   const ovk = doc.querySelector('.overlay');
   t(ovk && CA.starsOf('k5-damen-1') === 3, 'Damenmatt 1 mit Tipps in zwei Stellungen geschafft (' + CA.starsOf('k5-damen-1') + ' Sterne)');
   // --- Maus in der Falle: richtige Lösung spielen
-  const i2f = CA.KAPITEL[1].stationen.findIndex(x => x.id === 'k2-falle');
+  // Station seit 7.12.2026 gestrichen (Lehrkraft); die Stationsart bleibt und wird hier mit einer Teststation geprüft
+  const FALLE = { id: 'k2-falle', titel: 'Maus in der Falle', typ: 'falle', anzahl: 5, help: 1, opts: { ziele: ['n', 'b'] }, intro: 'Greif die schwarze Figur so an, dass sie nirgends mehr sicher hinkann.' };
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
-  CA.openStation(1, i2f); await sleep(300);
+  CA.openStation(1, 0, { st: FALLE }); await sleep(300);
   let gefangenGesagt = 0;
   for (let a = 0; a < 5; a++) {
     const b0 = lies(); const x = b0.findIndex(p => p && p === p.toLowerCase());
@@ -188,7 +189,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   // --- Testbericht: drei Versuche pro Aufgabe (Maus in der Falle), danach wieder voll
   const pfoten = () => { const e = doc.querySelector('.hearts'); return (e.childNodes[0] && e.childNodes[0].nodeType === 3 ? e.childNodes[0].textContent : '').length / 2; };
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
-  CA.openStation(1, CA.KAPITEL[1].stationen.findIndex(x => x.id === 'k2-falle')); await sleep(300);
+  CA.openStation(1, 0, { st: FALLE }); await sleep(300);
   t(pfoten() === 3, 'Neue Aufgabe: 3 Versuche (' + pfoten() + ')');
   let b0 = lies(), x0 = b0.findIndex(p => p && p === p.toLowerCase());
   const loes = w.Falle.fangzuege(b0, x0).map(m => m.from + '-' + m.to);
@@ -252,9 +253,12 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   await sleep(300);
   t(CA.starsOf('k1-aufbau') === 3, 'Stellung nach Text aufgebaut, 4 Runden: 3 Sterne (' + CA.starsOf('k1-aufbau') + ')');
   await oeffne('k2-zuglesen');
+  // seit 7.12.2026: erst das Partieformular, dann Züge aus echten Eröffnungen (markierter Zug im Formular)
+  t(/Partieformular/.test((doc.querySelector('.overlay') || {}).textContent || ''), 'Züge lesen: zuerst wird ein Partieformular gezeigt');
+  [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!').click(); await sleep(300);
   for (let r = 0; r < 6; r++) {
     const s0 = w.parseFEN(w.toFEN({ b: brett(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
-    const m = N.parse(s0, doc.querySelector('.notiz').textContent); move(m.from, m.to); await sleep(1700);
+    const m = N.parse(s0, doc.querySelector('.tray table b').textContent); move(m.from, m.to); await sleep(1700);
   }
   await sleep(300);
   t(CA.starsOf('k2-zuglesen') === 3, 'Züge lesen: 6 von 6 richtig gespielt, 3 Sterne (' + CA.starsOf('k2-zuglesen') + ')');
@@ -435,13 +439,13 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     move(von, z1); await sleep(700);
     t(idx(doc.querySelector('#board [data-p="R"]').dataset.sq) === z1, 'Fable K2: nach „Zeig es mir“ + „Neu“ lässt sich der Turm ziehen'); }
   // --- Fable W1: zwei Fehlversuche in derselben Aufgabe kosten nur diese Aufgabe
-  await oeffne('k1-brett1'); await sleep(1500);
+  await oeffne('k1-brett1'); await sleep(14500); // seit 7.12.: erst die Vorführung mit c4
   for (let r = 0; r < 8; r++) {
     const m = doc.querySelector('.say').textContent.match(/(?:Gesucht: |Tippe auf )([a-h][1-8])/); // seit 6.12.: die ersten 4 Aufgaben erst Straße, dann Hausnummer if (!m) { console.log('   Sprechblase:', doc.querySelector('.say').textContent, '| Fenster:', [...doc.querySelectorAll('.overlay')].map(o => o.textContent).join(' / ')); break; }
     const ziel = idx(m[1]);
     if (r === 0) { const f = ((ziel & 7) + 1) % 8; tap(f); await sleep(50); tap(f + 8); await sleep(50); }
     if (r < 4) { tap(ziel); await sleep(40); } // erst die Straße
-    tap(ziel); await sleep(80);
+    tap(ziel); await sleep(1150); // seit 7.12.: das gefundene Haus leuchtet kurz grün
   }
   await sleep(600);
   { const ov = doc.querySelector('.overlay'); t(ov && /7 von 8 beim ersten Versuch richtig/.test(ov.textContent) && CA.starsOf('k1-brett1') === 2, 'Fable W1: 2 Fehlversuche in einer Aufgabe → 7 von 8, 2 Sterne (' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 80)) + ')'); }
