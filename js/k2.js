@@ -3,14 +3,18 @@
 (function () {
   'use strict';
   const CA = window.CatAttack, TYPES = CA.TYPES, { NAME, DER, pick, shuffle } = CA;
-  const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+  const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+  // Seit 7.12.2026 (Lehrkraft): In allen Stellungen stehen beide Könige (js/koenige.js). Sie greifen nicht ein,
+  // werden nie geschlagen; der weiße König zieht nur in „Auch der König schlägt“ mit.
+  const KG = window.Koenige;
+  const weisseZuege = (b, mitKoenig) => KG.zuege(b, 'w').filter(m => mitKoenig || m.piece !== 'K');
   const val = p => VAL[p.toLowerCase()];
   const DEIN_NOM = { q: 'deine Dame', r: 'dein Turm', b: 'dein Läufer', n: 'dein Springer', p: 'dein Bauer', k: 'dein König' };
   const DEIN = { q: 'deine Dame', r: 'deinen Turm', b: 'deinen Läufer', n: 'deinen Springer', p: 'deinen Bauern', k: 'deinen König' };
   const ER = p => (p.toLowerCase() === 'q' ? 'Sie' : 'Er');
   const mk = (b, turn) => ({ b, turn, castle: '', ep: -1, half: 0, full: 1, variant: 'army', noEp: true, prev: null });
   const isW = p => p && p === p.toUpperCase();
-  const blacks = b => b.filter(p => p && !isW(p)).length;
+  const blacks = b => b.filter(p => p && p !== 'k' && !isW(p)).length;
 
   // Ist die weiße Figur nach dem schwarzen Schlag auf `to` beschützt?
   function defendedAfter(b, from, to) {
@@ -19,7 +23,7 @@
   }
   // Schläge, die sich für Schwarz lohnen (wertvollstes Opfer zuerst)
   function blackGains(b) {
-    return legalMoves(mk(b, 'b')).filter(m => m.cap && (!defendedAfter(b, m.from, m.to) || val(m.cap) > val(m.piece)))
+    return legalMoves(mk(b, 'b')).filter(m => m.cap && !KG.istKoenig(m.cap) && (!defendedAfter(b, m.from, m.to) || val(m.cap) > val(m.piece)))
       .sort((x, y) => val(y.cap) - val(x.cap) || val(x.piece) - val(y.piece));
   }
   function applyMove(b, from, to) {
@@ -29,7 +33,7 @@
     n[to] = p; n[from] = ''; return n;
   }
   // Löser wie in tools/gen-k2.js, mit Rechenbudget (für den grünen Tipp-Pfeil)
-  function solve(b, maxDepth, budget = 60000) {
+  function solve(b, maxDepth, budget = 60000, mitKoenig = false) {
     const memo = new Map(); let nodes = 0;
     function dfs(b, d) {
       if (!blacks(b)) return [];
@@ -37,7 +41,7 @@
       const k = b.join(',') + d;
       if (memo.has(k)) return memo.get(k);
       let best = null;
-      const ms = legalMoves(mk(b, 'w')).filter(m => !m.promo || m.promo === 'q').sort((x, y) => (y.cap ? 1 : 0) - (x.cap ? 1 : 0));
+      const ms = weisseZuege(b, mitKoenig).filter(m => (!m.promo || m.promo === 'q') && !KG.schach(applyMove(b, m.from, m.to), 'b')).sort((x, y) => (y.cap ? 1 : 0) - (x.cap ? 1 : 0));
       for (const m of ms) {
         const n = applyMove(b, m.from, m.to);
         if (blackGains(n).length) continue;
@@ -63,6 +67,7 @@
   }
   function whyText(b0, g) {
     const victim = g.cap, attacker = g.piece;
+    if (attacker === 'k') return `Autsch! Der schwarze König schlägt ${DEIN[victim.toLowerCase()]}. ${ER(victim)} war nicht beschützt. Auch ein König wehrt sich, wenn du ihm zu nahe kommst!`;
     if (!defendedAfter(b0, g.from, g.to)) return `Autsch! Schwarz schlägt ${DEIN[victim.toLowerCase()]}. ${ER(victim)} war nicht beschützt.`;
     return `Autsch! ${cap(DER[attacker.toLowerCase()])} (${val(attacker)}) schlägt ${DEIN[victim.toLowerCase()]} (${val(victim)}). Das lohnt sich für Schwarz.`;
   }
@@ -74,24 +79,33 @@
     const b = ctx.board;
     function dots(sel) {
       const marks = {};
-      if (sel >= 0 && (state.showDots || state.danger)) for (const m of legalMoves(mk(V.b, 'w'))) if (m.from === sel) {
+      if (sel >= 0 && (state.showDots || state.danger)) for (const m of weisseZuege(V.b, state.mitKoenig)) if (m.from === sel) {
         if (state.danger && blackGains(applyMove(V.b, m.from, m.to)).length) marks[m.to] = 'danger';
         else if (state.showDots || state.danger) marks[m.to] = m.cap ? 'cap' : 'dot';
       }
       Object.assign(marks, state.extraMarks || {});
       V.draw(marks); b.select(sel);
     }
-    const whites = () => V.b.map((p, q) => (isW(p) ? q : -1)).filter(q => q >= 0);
-    ctx.select(sq => !state.busy && isW(V.b[sq]), (from, to) => legalMoves(mk(V.b, 'w')).some(m => m.from === from && m.to === to),
+    const darf = p => isW(p) && (p !== 'K' || state.mitKoenig);
+    const whites = () => V.b.map((p, q) => (darf(p) ? q : -1)).filter(q => q >= 0);
+    ctx.select(sq => !state.busy && darf(V.b[sq]), (from, to) => weisseZuege(V.b, state.mitKoenig).some(m => m.from === from && m.to === to),
       () => (!state.busy && whites().length === 1 ? whites()[0] : -1));
     b.on('select', sq => dots(sq));
-    b.on('tap', () => {});
+    b.on('tap', q => { if (!state.busy && V.b[q] === 'K' && !state.mitKoenig) ctx.say('Dein König schaut hier nur zu. Spiel mit den anderen Figuren.'); });
     b.on('move', (from, to) => {
       if (state.busy) return;
-      if (!isW(V.b[from])) return;
-      if (!legalMoves(mk(V.b, 'w')).some(m => m.from === from && m.to === to)) {
-        if (isW(V.b[to])) { dots(to); return; }
+      if (!darf(V.b[from])) return;
+      if (!weisseZuege(V.b, state.mitKoenig).some(m => m.from === from && m.to === to)) {
+        if (darf(V.b[to])) { dots(to); return; }
+        if (V.b[to] === 'K') { dots(-1); ctx.say('Dein König schaut hier nur zu. Spiel mit den anderen Figuren.'); return; }
         const p = V.b[from].toLowerCase();
+        // Regelgerecht, aber der eigene König käme ins Schach (Fesselung, König auf angegriffenem Feld)
+        if (pseudoMoves(mk(V.b, 'w')).some(m => m.from === from && m.to === to) && !KG.istKoenig(V.b[to])) {
+          ctx.shake(); dots(from);
+          ctx.say(p === 'k' ? (V.b[to] ? 'Das geht nicht: Diese Figur ist beschützt. Würde dein König sie schlagen, stünde er im Angriff. Das darf ein König nie.' : 'Das geht nicht: Dieses Feld wird angegriffen. Dorthin darf dein König nie ziehen.')
+            : 'Das geht nicht: Dann würde dein König angegriffen. Mehr dazu lernst du in Kapitel 4.', 'bad');
+          return;
+        }
         if (state.help >= 3) b.arrow(from, to, 'bad', 2000); else { state.showDots = true; ctx.shake(); }
         ctx.say(`So zieht ${DER[p]} nicht.`, 'bad'); dots(from); return;
       }
@@ -108,6 +122,13 @@
         }, 550);
         return;
       }
+      // Versehentliches Schach (Lehrkraft 7.12.): kurz erklären, der Zug zählt
+      if (KG.schach(V.b, 'b')) {
+        const say = ctx.say; let letzter = null; ctx.say = (t, k) => { letzter = [t, k]; };
+        try { onSafe(from, to, before); } finally { ctx.say = say; }
+        ctx.say(KG.SCHACH_TEXT + (letzter ? ' ' + letzter[0] : ''), letzter ? letzter[1] : undefined);
+        return;
+      }
       onSafe(from, to, before);
     });
     return { dots };
@@ -115,30 +136,41 @@
 
   // ---------- Erkennen: Wer wird angegriffen? Wer wird beschützt? Lohnt sich der Tausch? ----------
   const WERT = { p: 1, n: 3, b: 3, r: 5, q: 9 };
-  // Zufällige Stellung ohne Könige: weiße und schwarze Figuren, Bauern nicht auf Reihe 1/8
+  // Zufällige Stellung mit beiden Königen (natürliche Felder, nicht im Geschehen), Bauern nicht auf Reihe 1/8
   function randomPos(white, black) {
-    const b = Array(64).fill('');
-    const free = pawn => { for (;;) { const q = Math.floor(Math.random() * 64); if (!b[q] && (!pawn || ((q >> 3) > 0 && (q >> 3) < 7))) return q; } };
-    for (const p of white) b[free(p === 'P')] = p;
-    for (const p of black) b[free(p === 'p')] = p;
-    return b;
+    for (;;) { const b = KG.stellung(white, black); if (b) return b; }
   }
-  const attackersOn = (b, q, side) => legalMoves(mk(b, side)).filter(m => m.to === q && m.cap).map(m => m.from);
+  const attackersOn = (b, q, side) => KG.zuege(b, side).filter(m => m.to === q && m.cap).map(m => m.from);
   function defendersOf(b, q) { // weiße Figuren, die zurückschlagen könnten, wenn Schwarz auf q schlägt
     const n = b.slice(); n[q] = 'p';
-    return legalMoves(mk(n, 'w')).filter(m => m.to === q).map(m => m.from);
+    return KG.zuege(n, 'w').filter(m => m.to === q).map(m => m.from);
   }
-  const whiteSquares = b => b.map((p, q) => (isW(p) ? q : -1)).filter(q => q >= 0);
+  const whiteSquares = b => b.map((p, q) => (isW(p) && p !== 'K' ? q : -1)).filter(q => q >= 0);
   const pickSet = n => shuffle(['Q', 'R', 'R', 'B', 'B', 'N', 'N', 'P', 'P']).slice(0, n).join('');
   const pickBlack = n => shuffle(['r', 'b', 'b', 'n', 'n', 'p', 'p', 'q']).slice(0, n).join('');
 
-  function tapQuiz(ctx, st, gen, judge) {
+  // Vorführung (Lehrkraft 7.12.: „Auch hier erst demonstrieren“): Schritte mit Text, Pfeilen, Markierungen, Blinken
+  async function vorfuehren(ctx, V, fen, schritte) {
+    V.load(fen); ctx.board.clearArrows(); V.draw();
+    for (const x of schritte) {
+      ctx.board.clearArrows(); V.draw(x.marks || {});
+      (x.arrows || []).forEach(([a, c, kind]) => ctx.board.arrow(a, c, kind, (x.wait || 3000) + 400));
+      ctx.say(x.say);
+      if (x.flash) for (let i = 0; i < 3; i++) { ctx.board.flash(x.flash[0], x.flash[1], 350); if (!await ctx.wait(450)) return false; }
+      if (!await ctx.wait(x.wait || 3000)) return false;
+    }
+    ctx.board.clearArrows(); return true;
+  }
+  const IHN = p => (p.toLowerCase() === 'q' ? 'sie' : 'ihn');
+  function tapQuiz(ctx, st, gen, judge, demo) {
     const V = view(ctx);
     let k = 0, errors = 0, P, busy = false;
     ctx.select(() => false);
-    function load() { P = gen(); V.load(P.fen); busy = false; ctx.board.clearArrows(); V.draw(); ctx.counter(`${k + 1}/${st.runden}`); ctx.say(k === 0 ? st.intro : st.frage); }
+    let gezeigt = !demo;
+    function load() { P = gen(); V.load(P.fen); busy = false; ctx.board.clearArrows(); V.draw(); ctx.counter(`${k + 1}/${st.runden}`); ctx.say(k === 0 && !demo ? st.intro : st.frage); }
     ctx.board.on('tap', q => {
-      if (busy) return;
+      if (busy || !gezeigt) return;
+      if (V.b[q] === 'K') { ctx.say('Der König ist es nicht: Er steht in Sicherheit und schaut zu.', 'bad'); return; }
       if (!isW(V.b[q])) { ctx.say('Tippe auf eine weiße Figur.', 'bad'); return; }
       busy = true;
       const r = judge(P, q, V.b);
@@ -149,7 +181,11 @@
       ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, r.ok ? 1700 : 3000);
     });
     ctx.buttons({});
-    load();
+    if (demo) {
+      busy = true; ctx.counter('Beispiel');
+      const D = gen(), V0 = parseFEN(D.fen).b;
+      vorfuehren(ctx, V, D.fen, demo(D, V0)).then(ok => { if (ok && ctx.alive()) { gezeigt = true; load(); } });
+    } else load();
   }
 
   TYPES.attacked = (ctx, st) => tapQuiz(ctx, st, () => {
@@ -163,6 +199,13 @@
     const arrows = att.map(a => [a, P.target, 'bad']);
     if (q === P.target) return { ok: true, text: `Richtig! ${cap(DER[b[att[0]].toLowerCase()])} greift ${DEIN[b[q].toLowerCase()]} an.`, arrows, marks: { [q]: 'good' } };
     return { ok: false, text: `Diese Figur ist sicher. Angegriffen wird ${DEIN_NOM[b[P.target].toLowerCase()]}: Der rote Pfeil zeigt, von wem.`, arrows, marks: { [P.target]: 'threat' } };
+  }, (P, b) => {
+    const a = attackersOn(b, P.target, 'b')[0], wer = b[a].toLowerCase(), ziel = b[P.target].toLowerCase();
+    return [
+      { say: `${st.intro} Schau zu, hier ist ein Beispiel.`, wait: 3800 },
+      { say: `${cap(DER[wer])} greift ${DEIN[ziel]} an: Wäre Schwarz am Zug, könnte ${ER(wer).toLowerCase()} ${IHN(ziel)} schlagen.`, arrows: [[a, P.target, 'bad']], marks: { [P.target]: 'threat' }, flash: [P.target, 'bad'], wait: 4200 },
+      { say: `Alarm! ${cap(DEIN_NOM[ziel])} ist in Gefahr. Jetzt du: Finde die angegriffene Figur.`, arrows: [[a, P.target, 'bad']], marks: { [P.target]: 'threat' }, wait: 2600 }
+    ];
   });
 
   TYPES.defended = (ctx, st) => tapQuiz(ctx, st, () => {
@@ -176,87 +219,131 @@
     const arrows = def.map(a => [a, P.target, 'good']);
     if (q === P.target) return { ok: true, text: `Richtig! ${cap(DER[b[def[0]].toLowerCase()])} beschützt ${DEIN[b[q].toLowerCase()]}. Würde Schwarz ${b[q].toLowerCase() === 'q' ? 'sie' : 'ihn'} schlagen, schlägt Weiß zurück.`, arrows, marks: { [q]: 'good' } };
     return { ok: false, text: `Diese Figur ist nicht beschützt. Beschützt ist ${DEIN_NOM[b[P.target].toLowerCase()]}: Der grüne Pfeil zeigt, von wem.`, arrows, marks: { [P.target]: 'hint' } };
+  }, (P, b) => {
+    const d = defendersOf(b, P.target)[0], wer = b[d].toLowerCase(), ziel = b[P.target].toLowerCase();
+    return [
+      { say: `${st.intro} Schau zu, hier ist ein Beispiel.`, wait: 3800 },
+      { say: `${cap(DER[wer])} beschützt ${DEIN[ziel]}: Würde Schwarz ${IHN(ziel)} schlagen, könnte Weiß sofort zurückschlagen.`, arrows: [[d, P.target, 'good']], marks: { [P.target]: 'good' }, flash: [P.target, 'good'], wait: 4400 },
+      { say: 'Es ist ein schönes Gefühl, wenn jemand auf dich aufpasst. Jetzt du: Finde die beschützte Figur.', arrows: [[d, P.target, 'good']], marks: { [P.target]: 'good' }, wait: 3000 }
+    ];
   });
 
-  // Lohnt sich der Tausch? Ein weißer Schlag wird gezeigt: Gewinn, gleich oder Verlust?
+  // Lohnt sich der Tausch? Ein weißer Schlag wird gezeigt. Seit 7.12.2026 (Lehrkraft): Knöpfe „Lohnt sich“, „Gleich gut“,
+  // „Lohnt sich nicht“; nach jeder Aufgabe ein Satz, was passiert ist; vorher zwei Beispiele zum Zuschauen.
   TYPES.trade = (ctx, st) => {
     const V = view(ctx);
     const wanted = shuffle(Array.from({ length: st.runden }, (_, i) => ['gewinn', 'gleich', 'verlust'][i % 3]));
     let k = 0, errors = 0, P;
     ctx.select(() => false);
+    const DEN = { p: 'den Bauern', n: 'den Springer', b: 'den Läufer', r: 'den Turm', q: 'die Dame' };
     function gen(kind) {
       for (let t = 0; t < 20000; t++) {
         const b = randomPos(pickSet(2), pickBlack(3));
-        const caps = legalMoves(mk(b, 'w')).filter(m => m.cap);
+        const caps = weisseZuege(b).filter(m => m.cap);
         for (const m of shuffle(caps)) {
           const after = applyMove(b, m.from, m.to);
+          if (KG.schach(after, 'b')) continue;
           const back = attackersOn(after, m.to, 'b');
           // Kann Weiß nach dem Rückschlag noch einmal schlagen, stimmt „Schlag und Rückschlag“ nicht mehr (Fable K4): verwerfen
-          if (back.some(r => attackersOn(applyMove(after, r, m.to), m.to, 'w').length)) continue;
+          if (back.some(r => attackersOn(applyMove(after, r, m.to), m.to, 'w').length || KG.schach(applyMove(after, r, m.to), 'w'))) continue;
           const net = back.length ? WERT[m.cap.toLowerCase()] - WERT[m.piece.toLowerCase()] : WERT[m.cap.toLowerCase()];
           const res = !back.length || net > 0 ? 'gewinn' : net === 0 ? 'gleich' : 'verlust';
           if (res === kind) return { fen: toFEN(mk(b, 'w')), m, back: back[0], res, net };
         }
       }
     }
+    // Was ist passiert? Ein Satz in Kinderworten
+    function satz(P) {
+      const a = P.m.piece.toLowerCase(), c = P.m.cap.toLowerCase();
+      if (P.back == null) return `Du schlägst ${DEN[c]}, und Schwarz kann nicht zurückschlagen. Du gewinnst ${DEN[c]}: Klar lohnt sich das!`;
+      if (P.res === 'gewinn') return `Du bekommst ${DEN[c]} (${WERT[c]}) und gibst ${DEIN[a]} (${WERT[a]}) her. Du bekommst mehr, als du hergibst: Das lohnt sich!`;
+      if (P.res === 'gleich') return `Du bekommst ${DEN[c]} (${WERT[c]}) und gibst ${DEIN[a]} (${WERT[a]}) her. Beide gleich viel wert: gleich gut.`;
+      return `Du bekommst ${DEN[c]} (${WERT[c]}), gibst aber ${DEIN[a]} (${WERT[a]}) her. Das lohnt sich nicht!`;
+    }
+    async function zeigeAblauf(P, text) {
+      V.load(P.fen); ctx.board.clearArrows(); V.draw({ [P.m.from]: 'hint' }); ctx.board.arrow(P.m.from, P.m.to, 'good', 2400);
+      ctx.say(text); if (!await ctx.wait(2600)) return false;
+      V.move(P.m.from, P.m.to); V.draw();
+      if (P.back != null) {
+        ctx.say('Schwarz schlägt zurück …'); if (!await ctx.wait(900)) return false;
+        ctx.board.arrow(P.back, P.m.to, 'bad', 1500); if (!await ctx.wait(1500)) return false;
+        V.move(P.back, P.m.to); V.draw({ [P.m.to]: 'bad' });
+      }
+      ctx.say(satz(P), P.res === 'verlust' ? 'bad' : 'good');
+      return ctx.wait(4600);
+    }
+    async function vorfuehrung() {
+      ctx.counter('Beispiel'); ctx.say(st.intro); if (!await ctx.wait(3000)) return false;
+      if (!await zeigeAblauf(gen('gewinn'), 'Schau zu! Weiß schlägt hier.')) return false;
+      if (!await zeigeAblauf(gen('verlust'), 'Noch ein Beispiel. Pass auf, was danach passiert.')) return false;
+      return true;
+    }
     function load() {
       P = gen(wanted[k]); V.load(P.fen); ctx.board.clearArrows(); V.draw({ [P.m.from]: 'hint' });
       ctx.board.arrow(P.m.from, P.m.to, 'good');
       ctx.counter(`${k + 1}/${st.runden}`);
-      ctx.say(k === 0 ? st.intro : 'Lohnt sich dieser Schlag?');
-      const e = ctx.tray('<button class="btn" data-v="gewinn" style="width:auto;height:auto">Gewinn</button><button class="btn" data-v="gleich" style="width:auto;height:auto">Gleich</button><button class="btn" data-v="verlust" style="width:auto;height:auto">Verlust</button>');
+      ctx.say(k === 0 ? 'Jetzt du! Lohnt sich dieser Schlag?' : 'Lohnt sich dieser Schlag?');
+      const knopf = (v, t) => `<button class="btn" data-v="${v}" style="width:auto;height:auto">${t}</button>`;
+      const e = ctx.tray(knopf('gewinn', 'Lohnt sich') + knopf('gleich', 'Gleich gut') + knopf('verlust', 'Lohnt sich nicht'));
       e.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => answer(x.dataset.v)));
     }
     function answer(v) {
       ctx.tray(null);
-      const a = P.m.piece.toLowerCase(), c = P.m.cap.toLowerCase();
-      const DEN = { p: 'den Bauern', n: 'den Springer', b: 'den Läufer', r: 'den Turm', q: 'die Dame' };
-      let why = `${cap(DER[a])} (${WERT[a]}) schlägt ${DEN[c]} (${WERT[c]}).`;
-      if (P.back == null) why += ' Schwarz kann nicht zurückschlagen: Gewinn!';
-      else why += ` Schwarz schlägt zurück. ${WERT[c]} gegen ${WERT[a]}: ${P.res === 'gewinn' ? 'trotzdem Gewinn' : P.res === 'gleich' ? 'ein gleicher Tausch' : 'Verlust'}.`;
       if (P.back != null) { V.move(P.m.from, P.m.to); V.draw(); ctx.board.arrow(P.back, P.m.to, 'bad', 2600); }
-      if (v === P.res) ctx.say('Richtig! ' + why, 'good'); else { errors++; ctx.say('Nicht ganz. ' + why, 'bad'); }
+      if (v === P.res) ctx.say('Richtig! ' + satz(P), 'good'); else { errors++; ctx.say('Nicht ganz. ' + satz(P), 'bad'); }
       k++;
-      ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, v === P.res ? 2600 : 3800);
+      ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, v === P.res ? 3000 : 4200);
     }
     ctx.buttons({});
-    load();
+    vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
   };
 
-  // ---------- Was ist mehr wert? ----------
+  // ---------- Was ist mehr wert? Seit 7.12.2026 als Memory (Lehrkraft: „Man deckt den Turm auf und sucht drei Bauern
+  // oder die Zahl 5“). Zwei Karten passen, wenn sie gleich viel wert sind: Figur, Zahl oder eine Reihe Bauern.
   TYPES.values = (ctx, st) => {
     ctx.showBoard(false);
-    const kinds = ['p', 'n', 'b', 'r', 'q'];
-    const rounds = [];
-    while (rounds.length < st.runden) {
-      const a = pick(kinds), c = pick(kinds);
-      if (a === c) continue;
-      if ((val(a) === val(c)) && rounds.filter(r => val(r[0]) === val(r[1])).length >= 1) continue;
-      rounds.push([a, c]);
+    const PAARE = [[{ p: 'p' }, { n: 1 }], [{ p: 'n' }, { n: 3 }], [{ p: 'b' }, { bauern: 3 }], [{ p: 'r' }, { n: 5 }], [{ p: 'q' }, { n: 9 }], [{ p: 'r' }, { bauern: 5 }]];
+    const wert = c => (c.p ? val(c.p) : c.n || c.bauern);
+    const name = c => (c.p ? NAME[c.p] : c.n ? `die Zahl ${c.n}` : `${c.bauern} Bauern`);
+    const karten = shuffle(PAARE.flat().map((c, i) => ({ ...c, id: i })));
+    const offen = new Set(), fertig = new Set(); let zuege = 0, sperre = false;
+    const bild = img => `<span style="display:inline-block;width:30px;height:30px;background:url('${img}') center/contain no-repeat"></span>`;
+    function gesicht(c) {
+      if (c.p) return `<span style="display:block;width:100%;height:100%;background:url('${PIECE_IMG[c.p.toUpperCase()]}') center/70% no-repeat"></span>`;
+      if (c.n) return `<span style="font:700 40px/1 system-ui,sans-serif;color:var(--ink,#222)">${c.n}</span>`;
+      return `<span style="display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px;max-width:100px">${bild(PIECE_IMG.P).repeat(c.bauern)}</span>`;
     }
-    let k = 0, errors = 0;
-    const table = '<div style="width:100%;text-align:center;color:var(--muted);margin-top:10px">Bauer 1 · Springer 3 · Läufer 3 · Turm 5 · Dame 9</div>';
-    function show() {
-      const [a, c] = rounds[k];
-      ctx.counter(`${k + 1}/${rounds.length}`);
-      const e = ctx.tray(`<button data-v="a" style="width:110px;height:110px;background-image:url('${PIECE_IMG[a.toUpperCase()]}')" aria-label="${NAME[a]}"></button>
-        <button data-v="c" style="width:110px;height:110px;background-image:url('${PIECE_IMG[c.toUpperCase()]}')" aria-label="${NAME[c]}"></button>
-        <div style="width:100%;display:flex;justify-content:center;margin-top:8px"><button class="btn" data-v="=" style="width:auto;height:auto">Gleich viel</button></div>${k < 3 ? table : ''}`);
-      ctx.say(k === 0 ? st.intro + ' Welche Figur ist mehr wert?' : 'Welche Figur ist mehr wert?');
-      e.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => answer(x.dataset.v)));
+    function zeichne() {
+      const e = ctx.tray(`<div style="width:100%;text-align:center;color:var(--muted);margin:0 0 8px">Bauer 1 · Springer 3 · Läufer 3 · Turm 5 · Dame 9</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:460px;margin:0 auto">${karten.map(c => {
+          const auf = offen.has(c.id) || fertig.has(c.id);
+          return `<button data-k="${c.id}" aria-label="${auf ? name(c) : 'verdeckte Karte'}" style="height:92px;border-radius:12px;border:2px solid ${fertig.has(c.id) ? 'var(--good,#2e8b57)' : '#c9b48a'};background:${auf ? '#fffaf0' : '#e8d3a5'};display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer">${auf ? gesicht(c) : '🐾'}</button>`;
+        }).join('')}</div>`);
+      e.querySelectorAll('[data-k]').forEach(x => x.addEventListener('click', () => tippe(+x.dataset.k)));
     }
-    function answer(v) {
-      const [a, c] = rounds[k];
-      const right = val(a) > val(c) ? 'a' : val(a) < val(c) ? 'c' : '=';
-      const info = `${NAME[a]} ${val(a)}, ${NAME[c]} ${val(c)}.`;
-      if (v === right) { ctx.say('Richtig! ' + info, 'good'); }
-      else { errors++; ctx.say('Nicht ganz: ' + info, 'bad'); }
-      ctx.tray(null);
-      k++;
-      ctx.later(() => { if (k < rounds.length) show(); else ctx.finish(...CA.quizResult(errors, rounds.length)); }, v === right ? 1100 : 2200);
+    function tippe(id) {
+      if (sperre || offen.has(id) || fertig.has(id)) return;
+      offen.add(id); zeichne();
+      if (offen.size < 2) { const c = karten.find(x => x.id === id); ctx.say(`${name(c)}: ${wert(c)}. Finde eine Karte, die genauso viel wert ist.`); return; }
+      zuege++; ctx.counter(`${fertig.size / 2} / ${PAARE.length} Paare`);
+      const [a, c] = [...offen].map(x => karten.find(y => y.id === x));
+      if (wert(a) === wert(c)) {
+        offen.forEach(x => fertig.add(x)); offen.clear(); zeichne(); ctx.counter(`${fertig.size / 2} / ${PAARE.length} Paare`);
+        ctx.say(`Passt! ${name(a)} und ${name(c)}: beide ${wert(a)} wert.`, 'good');
+        if (fertig.size === karten.length) {
+          const stars = zuege <= 10 ? 3 : zuege <= 15 ? 2 : 1;
+          ctx.later(() => ctx.finish(stars, `Alle Paare gefunden, mit ${zuege} Versuchen.`), 1400);
+        }
+        return;
+      }
+      sperre = true;
+      ctx.say(`${name(a)} ist ${wert(a)} wert, ${name(c)} ${wert(c)}. Das passt nicht.`, 'bad');
+      ctx.later(() => { offen.clear(); sperre = false; zeichne(); }, 1700);
     }
     ctx.buttons({});
-    show();
+    ctx.counter(`0 / ${PAARE.length} Paare`);
+    zeichne();
+    ctx.say(st.intro);
   };
 
   // ---------- Vorsicht! / Armee gegen Armee ----------
@@ -267,14 +354,14 @@
     let k = 0, hearts = CA.VERSUCHE, lost = 0, failed = false, tipUsed = 0, P, lastK = -1;
     const pfeilIn = new Set();
     let schritt = 0, aufWeg = true; // Solange das Kind dem geprüften Lösungsweg folgt, kommt der Tipp ohne Rechnen von dort
-    const state = { busy: false, showDots: st.help === 1, danger: false, help: st.help };
+    const state = { busy: false, showDots: st.help === 1, danger: false, help: st.help, mitKoenig: !!st.mitKoenig };
     function load(text) {
       if (k !== lastK) { lastK = k; hearts = CA.VERSUCHE; ctx.hearts(hearts); } // neue Aufgabe: Versuche wieder voll
       schritt = 0; aufWeg = true;
       P = list[k]; V.load(P.fen); state.busy = false; state.showDots = st.help === 1; state.danger = false; state.extraMarks = {};
       ctx.counter(`${k + 1}/${list.length}`);
       H.dots(-1);
-      ctx.say(text || (k === 0 ? st.intro : `Schlag alle ${blacks(V.b)} schwarzen Figuren.`));
+      ctx.say(text || (k === 0 && !st.vorfuehrung ? st.intro : `Schlag alle ${blacks(V.b)} schwarzen Figuren. Den König lässt du stehen.`));
     }
     const H = whiteMoveHandler(ctx, V, state, (from, to) => {
       if (aufWeg && P.loesung[schritt] && P.loesung[schritt].slice(0, 4) === sqn(from) + sqn(to)) schritt++; else aufWeg = false;
@@ -309,17 +396,40 @@
       tip: () => {
         if (state.busy) return;
         tipUsed++;
-        if (!state.danger) { state.danger = true; ctx.say('Tippe auf eine Figur: Rote Punkte sind gefährlich, dort wird sie geschlagen.'); H.dots(ctx.board.selected); return; }
+        if (!state.danger) { state.danger = true; ctx.say((st.tipp ? st.tipp + ' ' : '') + 'Tippe auf eine Figur: Rote Punkte sind gefährlich, dort wird sie geschlagen.'); H.dots(ctx.board.selected); return; }
         // Auf dem Lösungsweg: nächsten Zug von dort (sofort). Sonst kurz suchen, mit kleinem Budget (Fable K3: Einfrieren).
         let zug = null;
         if (aufWeg && P.loesung[schritt]) { const mv = P.loesung[schritt]; zug = [sqi(mv.slice(0, 2)), sqi(mv.slice(2, 4))]; }
-        else { const sol = solve(V.b, blacks(V.b) + 2, 6000); if (sol) zug = sol[0]; }
+        else { const sol = solve(V.b, blacks(V.b) + 2, 6000, state.mitKoenig); if (sol) zug = sol[0]; }
         if (zug) { pfeilIn.add(k); ctx.board.arrow(zug[0], zug[1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
         else ctx.say('Von hier finde ich keinen sicheren Weg. Tippe auf „Neu“ und dann noch einmal auf „Tipp“: Dann zeige ich dir den Weg von Anfang an.', 'bad');
       },
       restart: () => { if (!state.busy) load('Neu aufgebaut.'); }
     });
-    load();
+    // Vorführung (Lehrkraft 7.12.: „demonstrieren und kommentieren, wie man denkt und was man macht“):
+    // eine andere Aufgabe aus demselben Vorrat wird Zug für Zug vorgespielt und erklärt.
+    async function vorfuehrung() {
+      const pool = poolGet(st.aufgaben[0]), A = pick(pool.filter(a => !benutzt.has(a.fen)).length ? pool.filter(a => !benutzt.has(a.fen)) : pool);
+      state.busy = true; ctx.counter('Beispiel'); V.load(A.fen); ctx.board.clearArrows(); V.draw();
+      ctx.say(st.intro + ' Schau zu, wie ich denke.'); if (!await ctx.wait(4200)) return false;
+      const DEN = { p: 'den Bauern', n: 'den Springer', b: 'den Läufer', r: 'den Turm', q: 'die Dame' };
+      for (const mv of A.loesung) {
+        const f = sqi(mv.slice(0, 2)), t = sqi(mv.slice(2, 4)), p = V.b[f].toLowerCase(), c = V.b[t] ? V.b[t].toLowerCase() : '';
+        let text;
+        if (c) {
+          const nach = applyMove(V.b, f, t), zurueck = attackersOn(nach, t, 'b').length;
+          text = zurueck ? `${c === 'q' ? 'Die schwarze Dame' : 'Der schwarze ' + NAME[c]} ist zwar beschützt, aber ${DEIN_NOM[p]} auch: Zurückschlagen lohnt sich für Schwarz nicht. Ich schlage!` : `${cap(DEN[c])} beschützt niemand. Ich schlage ${c === 'q' ? 'sie' : 'ihn'}!`;
+        } else {
+          const falle = weisseZuege(V.b).filter(m => m.cap && blackGains(applyMove(V.b, m.from, m.to)).length);
+          text = falle.length ? `Sofort schlagen wäre gefährlich, dann schlägt Schwarz zurück. Ich ziehe erst nach ${sqn(t)}. Dort kann mich niemand schlagen.` : `Ich ziehe nach ${sqn(t)}. Dort bin ich sicher, und von dort komme ich an die nächste Figur.`;
+        }
+        ctx.say(text); ctx.board.arrow(f, t, 'good', 2600); if (!await ctx.wait(3000)) return false;
+        V.move(f, t); V.draw(); if (!await ctx.wait(700)) return false;
+      }
+      ctx.say('Alle geschlagen, und ich habe keine Figur verloren. Jetzt du!', 'good');
+      return ctx.wait(2400);
+    }
+    if (st.vorfuehrung) vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); }); else load();
   };
 
   // ---------- In Sicherheit! ----------
@@ -366,6 +476,9 @@
   };
 
   // ---------- Kann ich das? (Kapitel 2) ----------
+  // Lehrkraft 7.12.: „ohne eine eigene zu verlieren“ war schief (Turm gegen Springer ist ein Gewinn). Es zählt die Bilanz;
+  // die Vorräte haben genau einen Schlag, der Material gewinnt (tools/gen-k2.js).
+  const SCHLAG_AUFTRAG = 'Gewinne Material: Schlag eine Figur so, dass du mehr bekommst, als du hergibst.';
   TYPES.boss2 = (ctx, st) => {
     // Prüfung (seit 1.12.2026): Der erste Zug zählt, keine Herzen, 5 von 6 richtig zum Bestehen.
     const V = view(ctx);
@@ -382,7 +495,7 @@
       ctx.counter(`${k + 1}/${list.length}`);
       if (P.art === 'sicher') { const t = sqi(P.droht.slice(2, 4)); state.extraMarks = { [t]: 'threat' }; H.dots(-1); ctx.board.arrow(sqi(P.droht.slice(0, 2)), t, 'bad'); }
       else H.dots(-1);
-      ctx.say(text || (P.art === 'sicher' ? 'Rette deine angegriffene Figur!' : 'Schlag eine Figur, ohne eine eigene zu verlieren.'));
+      ctx.say(text || (P.art === 'sicher' ? 'Rette deine angegriffene Figur!' : SCHLAG_AUFTRAG));
     }
     function next() { k++; if (k < list.length) load(); else CA.examEnd(ctx, st, { results, bossText: 'Kapitel 2 geschafft!', nachtraining: { schlag: ['k2-vorsicht1', 'k2-tausch'], sicher: ['k2-sicher', 'k2-beschuetzt'] } }); }
     async function miss(text) {
@@ -396,14 +509,14 @@
       next();
     }
     const H = whiteMoveHandler(ctx, V, state, (from, to, before) => {
-      if (P.art === 'schlag' && !before[to]) { miss('Das war kein Schlag. Gesucht war ein sicherer Schlag.'); return; }
+      if (P.art === 'schlag' && !before[to]) { miss('Das war kein Schlag. Gesucht war ein Schlag, bei dem du Material gewinnst.'); return; }
       state.busy = true; ctx.say('Richtig!', 'good');
       results.push({ ok: true }); ctx.score(results, list.length);
       ctx.later(next, 900);
     }, () => miss(null));
     ctx.buttons({});
     load();
-    ctx.say(st.intro + ' ' + (P.art === 'sicher' ? 'Rette deine angegriffene Figur!' : 'Schlag eine Figur, ohne eine eigene zu verlieren.'));
+    ctx.say(st.intro + ' ' + (P.art === 'sicher' ? 'Rette deine angegriffene Figur!' : SCHLAG_AUFTRAG));
   };
 
   // ---------- Angreifen ohne Gefahr (Suchin: „Angriff auf eine gegnerische Figur“, „Kontrollfeld erobern“) ----------
@@ -412,7 +525,7 @@
   // Auf ein angegriffenes Feld darf die Figur nie ziehen, auch nicht unterwegs.
   const union = (...xs) => { const o = new Set(); xs.forEach(x => x.forEach(q => o.add(q))); return o; };
   function aimWorld(P) {
-    const gq = new Set(P.guards.keys()), walls = new Set(P.walls);
+    const gq = new Set(P.guards.keys()), walls = new Set(P.wk >= 0 ? [...P.walls, P.wk] : P.walls);
     const danger = new Set();
     P.guards.forEach((t, q) => { const others = new Set([...gq].filter(x => x !== q)); for (const x of soloMoves(t, q, union(walls, others), new Set())) danger.add(x); });
     const blk = union(walls, gq); if (P.modus === 'feld') blk.add(P.target);
@@ -429,15 +542,26 @@
     return null;
   }
   function aimGenerate(piece, foes, modus, nWalls, minM, maxM) {
+    // Seit 7.12.2026 mit beiden Königen: Sie stehen auf natürlichen Feldern, abseits vom Geschehen. Der schwarze König
+    // passt wie eine Wache auf seine Nachbarfelder auf; der weiße König steht im Weg wie eine eigene Figur.
+    const WKF = ['g1', 'e1', 'c1', 'h1', 'b1'].map(sqi), BKF = ['g8', 'e8', 'c8', 'h8', 'b8'].map(sqi);
+    const nahe = (a, c) => Math.abs((a & 7) - (c & 7)) <= 1 && Math.abs((a >> 3) - (c >> 3)) <= 1;
     for (let tries = 0; tries < 20000; tries++) {
       const used = new Set(), take = () => { let q; do q = Math.floor(Math.random() * 64); while (used.has(q)); used.add(q); return q; };
       const start = take(), target = take(), guards = new Map(), walls = [];
       if (modus === 'figur') guards.set(target, foes[0]); else for (const t of foes) guards.set(take(), t);
       for (let i = 0; i < nWalls; i++) walls.push(take());
-      const P = { piece, modus, start, target, walls, guards };
+      const frei = q => ![...used].some(u => nahe(u, q));
+      const wk = pick(WKF.filter(frei)), bk = pick(BKF.filter(frei));
+      if (wk == null || bk == null || nahe(wk, bk)) continue;
+      guards.set(bk, 'k');
+      const P = { piece, modus, start, target, walls, guards, wk, bk };
       const W = aimWorld(P);
-      if (W.danger.has(start) || W.goals.has(start)) continue;
+      if (W.danger.has(start) || W.goals.has(start) || W.danger.has(wk)) continue;
       const path = aimPath(P, W, start);
+      // kein Schach unterwegs und am Ziel: die weiße Figur greift den schwarzen König nie an
+      const ohneBk = new Set([...W.blk].filter(x => x !== bk)), schachVon = q => soloMoves(piece, q, ohneBk, new Set()).includes(bk);
+      if (path && (path.some(schachVon) || [...W.goals].some(schachVon))) continue;
       if (path && path.length - 1 >= minM && path.length - 1 <= maxM) return { ...P, moves: path.length - 1 };
     }
     return null;
@@ -449,6 +573,7 @@
     function draw(extraMarks) {
       const items = {}; P.walls.forEach(w => items[w] = 'wall'); if (!figur) items[P.target] = 'target';
       const pieces = [{ id: 1, p: P.piece.toUpperCase(), sq: pos }]; P.guards.forEach((t, q) => pieces.push({ id: 100 + q, p: t, sq: q }));
+      if (P.wk >= 0) pieces.push({ id: 99, p: 'K', sq: P.wk });
       const marks = { ...(extraMarks || {}) };
       if (showDots) for (const t of soloMoves(P.piece, pos, W.blk, new Set())) marks[t] = W.danger.has(t) ? 'danger' : marks[t] || 'dot';
       b.set({ pieces, items, marks }); b.select(pos);
@@ -456,10 +581,32 @@
     function load() {
       const [pc, foes] = st.runden[k];
       P = aimGenerate(pc, foes, st.modus, k < 2 ? 2 : 3, k < 2 ? 1 : 2, k < 2 ? 2 : 3) || aimGenerate(pc, foes, st.modus, 0, 1, 4);
+      while (!P) P = aimGenerate(pc, foes, st.modus, 0, 1, 5);
       W = aimWorld(P); pos = P.start; moves = 0; busy = false; showDots = st.help === 1;
       ctx.counter(`${k + 1}/${st.runden.length}`); draw();
       const wen = figur ? AKK[P.guards.get(P.target)].replace('den', 'den schwarzen').replace('die', 'die schwarze') : 'die Zielscheibe';
-      ctx.say(k === 0 ? st.intro : `Greif ${wen} an, ohne dass du geschlagen werden kannst.`);
+      ctx.say(k === 0 && !st.vorfuehrung ? st.intro : `Greif ${wen} an, ohne dass du geschlagen werden kannst.`);
+    }
+    // Vorführung (Lehrkraft 7.12.): Die Figur kann sich nah anschleichen oder von weitem angreifen; grüne Felder zeigen alle
+    // sicheren Angriffsfelder, rote Punkte die Gefahr. Dann wird ein Weg vorgespielt.
+    async function vorfuehrung() {
+      const [pc, foes] = st.runden[0];
+      const D = aimGenerate(pc, foes, st.modus, 0, 1, 3) || aimGenerate(pc, foes, st.modus, 0, 1, 4);
+      const WD = aimWorld(D); busy = true; ctx.counter('Beispiel');
+      const zeig = (stand, marks) => { const pieces = [{ id: 1, p: pc.toUpperCase(), sq: stand }]; D.guards.forEach((t, q) => pieces.push({ id: 100 + q, p: t, sq: q })); pieces.push({ id: 99, p: 'K', sq: D.wk }); const items = {}; if (!figur) items[D.target] = 'target'; b.set({ pieces, items, marks: marks || {} }); };
+      zeig(D.start); ctx.say(st.intro + ' Schau zu!'); if (!await ctx.wait(4000)) return false;
+      const gruen = {}; WD.goals.forEach(q => gruen[q] = 'hint');
+      zeig(D.start, gruen);
+      ctx.say(`Von allen grünen Feldern aus greift ${DER[pc]} ${figur ? 'die schwarze Figur' : 'die Zielscheibe'} an. Manche liegen nah dran, manche weit weg: Auch von weitem ist es ein Angriff.`);
+      if (!await ctx.wait(5200)) return false;
+      const rot = { ...gruen }; WD.danger.forEach(q => { if (!WD.blk.has(q)) rot[q] = 'danger'; });
+      zeig(D.start, rot); ctx.say('Rote Punkte sind gefährlich: Dort könnte Schwarz dich schlagen. Da ziehe ich nie hin, auch nicht unterwegs.');
+      if (!await ctx.wait(4600)) return false;
+      const weg = aimPath(D, WD, D.start); let stand = D.start;
+      for (let i = 1; i < weg.length; i++) { b.arrow(stand, weg[i], 'good', 1100); if (!await ctx.wait(1100)) return false; stand = weg[i]; zeig(stand, gruen); if (!await ctx.wait(400)) return false; }
+      b.arrow(stand, D.target, 'bad', 2200); b.flash(D.target, 'bad', 900);
+      ctx.say(figur ? 'Angriff! Und sie kann mich nicht schlagen. Jetzt du!' : 'Das Feld gehört mir, und keine Wache kann mich schlagen. Jetzt du!', 'good');
+      return ctx.wait(2600);
     }
     ctx.select(q => q === pos && !busy, null, () => (busy ? -1 : pos));
     b.on('tap', () => {});
@@ -494,7 +641,7 @@
       },
       restart: () => { if (!busy) { pos = P.start; moves = 0; draw(); } }
     });
-    load();
+    if (st.vorfuehrung) vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); }); else load();
   };
 
   CA.k2 = { blackGains, solve, defendedAfter, view, aimGenerate, aimWorld, aimPath };

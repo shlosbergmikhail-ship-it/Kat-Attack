@@ -242,6 +242,37 @@
     }
     return null;
   }
+  // Lehrkraft 7.12.: „bitte normale Schachstellungen … warum sollte jemand Lxg2 spielen?“ Mit st.partien kommen Stellung und
+  // Zug aus echten Eröffnungen (geprüft in tests/test-notation.js); gezeigt werden die bisherigen Züge wie auf einem Partieformular.
+  const EROEFFNUNGEN = [
+    ['Italienische Partie', 'e4 e5 Sf3 Sc6 Lc4 Lc5 c3 Sf6 d4 exd4 cxd4 Lb4+ Ld2 Lxd2+ Sbxd2 d5 exd5 Sxd5 Db3 Sce7 0-0 0-0 Tfe1 c6'],
+    ['Schottische Partie', 'e4 e5 Sf3 Sc6 d4 exd4 Sxd4 Lc5 Le3 Df6 c3 Sge7 Lc4 0-0 0-0 Lb6 Sc2 d6'],
+    ['Spanische Partie', 'e4 e5 Sf3 Sc6 Lb5 a6 Lxc6 dxc6 0-0 f6 d4 exd4 Sxd4 c5 Sb3 Dxd1 Txd1 Lg4 f3 Le6'],
+    ['Damengambit', 'd4 d5 c4 e6 Sc3 Sf6 Lg5 Le7 e3 0-0 Sf3 Sbd7 Tc1 c6 Ld3 dxc4 Lxc4 Sd5 Lxe7 Dxe7 0-0 Sxc3 Txc3 e5'],
+    ['Sizilianische Verteidigung', 'e4 c5 Sf3 d6 d4 cxd4 Sxd4 Sf6 Sc3 a6 Le2 e5 Sb3 Le7 0-0 0-0 Le3 Le6 f4 Dc7'],
+    ['Französische Verteidigung', 'e4 e6 d4 d5 exd5 exd5 Ld3 Sc6 c3 Ld6 Sf3 Lg4 0-0 Sge7 Te1 Dd7 Sbd2 0-0'],
+    ['Caro-Kann', 'e4 c6 d4 d5 Sc3 dxe4 Sxe4 Lf5 Sg3 Lg6 h4 h6 Sf3 Sd7 h5 Lh7 Ld3 Lxd3 Dxd3 e6'],
+    ['Vierspringerspiel', 'e4 e5 Sf3 Sc6 Sc3 Sf6 Lb5 Lb4 0-0 0-0 d3 d6 Lg5 Lxc3 bxc3 De7 Te1 Sd8'],
+    ['Londoner System', 'd4 d5 Lf4 Sf6 e3 e6 Sf3 Ld6 Lg3 0-0 Ld3 c5 c3 Sc6 Sbd2 b6 Se5 Lb7'],
+    ['Skandinavische Verteidigung', 'e4 d5 exd5 Dxd5 Sc3 Da5 d4 Sf6 Sf3 Lf5 Lc4 e6 Ld2 c6 De2 Lb4 0-0-0 Sbd7'],
+    ['Philidor-Verteidigung', 'e4 e5 Sf3 d6 d4 exd4 Sxd4 Sf6 Sc3 Le7 Lc4 0-0 0-0 c6 Lb3 Sbd7 Lf4 Sc5'],
+    ['Englische Eröffnung', 'c4 e5 Sc3 Sf6 Sf3 Sc6 g3 d5 cxd5 Sxd5 Lg2 Sb6 0-0 Le7 d3 0-0 Le3 Le6']
+  ].map(([name, z]) => ({ name, zuege: z.split(' ') }));
+  function partieAufgabe(art) {
+    for (let t = 0; t < 80; t++) {
+      const E = pick(EROEFFNUNGEN), P = N.partie(E.zuege);
+      const kand = P.zuege.map((z, i) => ({ ...z, i })).filter(z => z.i >= 2 && z.vorher.turn === 'w' && passtArt(z.vorher, z.m, art));
+      if (kand.length) { const z = pick(kand); return { s: z.vorher, m: z.m, text: N.san(z.vorher, z.m), eroeffnung: E.name, bisher: E.zuege.slice(0, z.i) }; }
+    }
+    return aufgabe(art, 5);
+  }
+  // Partieformular: Zugnummer, Weiß, Schwarz. ziel = der Zug, der jetzt gespielt wird (hervorgehoben); letzte = so viele Zeilen
+  function formular(bisher, ziel, letzte = 3, kopf = '') {
+    const zeilen = []; for (let i = 0; i < bisher.length; i += 2) zeilen.push([i / 2 + 1, bisher[i], bisher[i + 1] || '']);
+    if (ziel) { if (bisher.length % 2 === 0) zeilen.push([bisher.length / 2 + 1, `<b style="background:#ffe9a8;padding:0 4px;border-radius:4px">${ziel}</b>`, '']); }
+    const gezeigt = zeilen.slice(-letzte), td = 'style="padding:2px 10px;border-bottom:1px solid #d9cba8"';
+    return `<div style="margin:0 auto;font:15px/1.5 system-ui,sans-serif;background:#fffdf5;border:2px solid #c9b48a;border-radius:10px;padding:6px 10px;max-width:320px">${kopf}<table style="border-collapse:collapse;width:100%"><tr><th ${td}>Nr.</th><th ${td}>Weiß</th><th ${td}>Schwarz</th></tr>${zeilen.length > gezeigt.length ? `<tr><td ${td}>…</td><td ${td}></td><td ${td}></td></tr>` : ''}${gezeigt.map(([n, w, sw]) => `<tr><td ${td}>${n}.</td><td ${td}>${w}</td><td ${td}>${sw}</td></tr>`).join('')}</table></div>`;
+  }
   TYPES.zuglesen = (ctx, st) => {
     const pos = CA.k4.position(ctx), b = ctx.board;
     let k = 0, errors = 0, A, busy = false, versuche;
@@ -249,11 +280,12 @@
     const arten = Array.from({ length: st.runden }, (_, i) => st.arten[i % st.arten.length]);
     ctx.select(q => !busy && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
     b.on('select', q => pos.draw({}, q));
+    const notiz = () => (A.bisher ? formular(A.bisher, A.text) : `<div class="notiz">${A.text}</div>`);
     function load() {
-      A = aufgabe(arten[k], st.groesse || 5); pos.load(toFEN(A.s)); pos.draw(); busy = false; versuche = CA.VERSUCHE; ctx.hearts(versuche);
+      A = st.partien ? partieAufgabe(arten[k]) : aufgabe(arten[k], st.groesse || 5); pos.load(toFEN(A.s)); pos.draw(); busy = false; versuche = CA.VERSUCHE; ctx.hearts(versuche);
       ctx.counter(`${k + 1}/${st.runden}`);
-      ctx.say((k === 0 ? st.intro + ' ' : '') + `Spiel diesen Zug: ${A.text}`);
-      ctx.tray(`<div class="notiz">${A.text}</div>`);
+      ctx.say((k === 0 && !st.formular ? st.intro + ' ' : '') + (A.eroeffnung ? `${A.eroeffnung}. Weiß ist am Zug. Spiel den markierten Zug: ${A.text}` : `Spiel diesen Zug: ${A.text}`));
+      ctx.tray(notiz());
     }
     function weiter(ok) {
       busy = true; k++;
@@ -273,13 +305,19 @@
       if (ms.length > 1) { // Umwandlung: Figur wählen
         busy = true;
         ctx.tray(['q', 'r', 'b', 'n'].map(p => `<button class="btn" data-p="${p}" style="width:auto;height:auto;min-width:64px">${N.BUCHSTABE[p]} = ${NAME[p]}</button>`).join(''))
-          .querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { ctx.tray(`<div class="notiz">${A.text}</div>`); busy = false; ausfuehren(ms.find(m => m.promo === x.dataset.p)); }));
+          .querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { ctx.tray(notiz()); busy = false; ausfuehren(ms.find(m => m.promo === x.dataset.p)); }));
         return;
       }
       ausfuehren(ms[0]);
     });
     ctx.buttons({ tip: () => { if (busy) return; ctx.say(`${A.text} heißt: ${inWorten(A.text)}.`); } });
-    load();
+    // Lehrkraft 7.12.: „hier auf jeden Fall ein Formular aus dem Turnier zeigen“
+    if (st.formular) {
+      const beispiel = EROEFFNUNGEN[0].zuege.slice(0, 10);
+      const kopf = '<div style="text-align:center;font-weight:700;margin-bottom:2px">Partieformular</div><div style="font-size:13px;color:#6b5a3a;margin-bottom:4px">Turnier im Katzendorf · Weiß: Mira · Schwarz: Krümel</div>';
+      ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>${formular(beispiel, '', 5, kopf)}<p style="margin-top:8px">Zug 3 heißt: Weiß spielt Lc4 (Läufer zieht nach c4), Schwarz antwortet Lc5. Jetzt spielst du Züge aus echten Partien nach.</p>`, ['Los!'])
+        .then(i => { if (i >= 0 && ctx.alive()) load(); });
+    } else load();
   };
 
   // ---------- Zug schreiben ----------
@@ -303,8 +341,8 @@
     const arten = Array.from({ length: st.runden }, (_, i) => st.arten[i % st.arten.length]);
     ctx.select(() => false);
     async function load() {
-      A = aufgabe(arten[k], st.groesse || 5); pos.load(toFEN(A.s)); pos.draw();
-      ctx.counter(`${k + 1}/${st.runden}`); ctx.tray(null);
+      A = st.partien ? partieAufgabe(arten[k]) : aufgabe(arten[k], st.groesse || 5); pos.load(toFEN(A.s)); pos.draw();
+      ctx.counter(`${k + 1}/${st.runden}`); ctx.tray(A.bisher ? formular(A.bisher, '?') : null);
       ctx.say((k === 0 ? st.intro + ' ' : '') + 'Schau genau hin, welcher Zug gespielt wird …');
       if (!await ctx.wait(1300)) return;
       b.arrow(A.m.from, A.m.to, 'good', 1200);
