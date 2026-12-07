@@ -153,6 +153,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const b = brett(); const wk = b.indexOf('K');
     // verbotenes Feld suchen: neben dem König, angegriffen von Schwarz
     const nb = K.nachbarn(wk).filter(q => !b[q] && C.attacked(b, q, 'b'));
+    t(doc.querySelector('.hearts').hidden, 'Auch der König schlägt: keine Tatzen (Entscheidung Lehrkraft 7.12.)');
     if (nb.length) { zug(wk, nb[0]); await sleep(80); t(/angegriffen\. Dorthin darf dein König nie/.test(sag()), 'König auf angegriffenes Feld: „Dorthin darf dein König nie ziehen“'); }
     else t(true, 'König-Station geöffnet (kein angegriffenes Nachbarfeld in dieser Stellung)');
     let sterne = null;
@@ -164,7 +165,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await sleep(1300);
     }
     await sleep(800); sterne = CA.starsOf('k2-koenig');
-    t(sterne === 3, 'Auch der König schlägt: 3 Aufgaben nach Lösung gespielt, ' + sterne + ' Sterne');
+    t(sterne === (nb.length ? 2 : 3), 'Auch der König schlägt: 3 Aufgaben nach Lösung gespielt, ' + sterne + ' Sterne (ein verbotener Versuch kostet den dritten Stern)');
   }
   // Schach aus Versehen: kurzer Hinweis, der Zug zählt
   {

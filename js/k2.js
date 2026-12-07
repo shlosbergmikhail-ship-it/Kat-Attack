@@ -101,7 +101,7 @@
         const p = V.b[from].toLowerCase();
         // Regelgerecht, aber der eigene König käme ins Schach (Fesselung, König auf angegriffenem Feld)
         if (pseudoMoves(mk(V.b, 'w')).some(m => m.from === from && m.to === to) && !KG.istKoenig(V.b[to])) {
-          ctx.shake(); dots(from);
+          ctx.shake(); dots(from); state.verboten = (state.verboten || 0) + 1;
           ctx.say(p === 'k' ? (V.b[to] ? 'Das geht nicht: Diese Figur ist beschützt. Würde dein König sie schlagen, stünde er im Angriff. Das darf ein König nie.' : 'Das geht nicht: Dieses Feld wird angegriffen. Dorthin darf dein König nie ziehen.')
             : 'Das geht nicht: Dann würde dein König angegriffen. Mehr dazu lernst du in Kapitel 4.', 'bad');
           return;
@@ -369,7 +369,9 @@
     let schritt = 0, aufWeg = true; // Solange das Kind dem geprüften Lösungsweg folgt, kommt der Tipp ohne Rechnen von dort
     const state = { busy: false, showDots: st.help === 1, danger: false, help: st.help, mitKoenig: !!st.mitKoenig };
     function load(text) {
-      if (k !== lastK) { lastK = k; hearts = CA.VERSUCHE; ctx.hearts(hearts); } // neue Aufgabe: Versuche wieder voll
+      if (k !== lastK) { lastK = k; hearts = CA.VERSUCHE; ctx.hearts(st.mitKoenig ? null : hearts); } // neue Aufgabe: Versuche wieder voll
+      // „Auch der König schlägt“: Verlieren kann man nichts, darum keine Tatzen (Lehrkraft 7.12. auf Frage von Johannes);
+      // verbotene Königszüge werden erklärt und zählen für die Sterne
       schritt = 0; aufWeg = true;
       P = list[k]; V.load(P.fen); state.busy = false; state.showDots = st.help === 1; state.danger = false; state.extraMarks = {};
       ctx.counter(`${k + 1}/${list.length}`);
@@ -383,6 +385,11 @@
         k++; state.busy = true; ctx.say('Alle geschlagen!', 'good');
         if (k < list.length) ctx.later(() => load(), 1000);
         else {
+          if (st.mitKoenig) {
+            const v = state.verboten || 0, stars = CA.pfeilDeckel(Math.max(1, (v === 0 ? 3 : v <= 2 ? 2 : 1) - (tipUsed > 2 ? 1 : 0)), pfeilIn);
+            ctx.later(() => ctx.finish(stars, v ? `${v} ${v === 1 ? 'verbotener Königszug' : 'verbotene Königszüge'} versucht.` : 'Kein einziger verbotener Königszug!'), 600);
+            return;
+          }
           const stars = CA.pfeilDeckel(failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tipUsed > 2 ? 1 : 0)), pfeilIn);
           ctx.later(() => ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Figur' : 'Figuren'} verloren.` : 'Keine einzige Figur verloren!'), 600);
         }
