@@ -108,8 +108,7 @@ window.KAPITEL1 = {
         { help: 2, start: 'f5', fish: ['f8', 'a3'] },
         { help: 2, start: 'c4', fish: ['c8', 'h3'], walls: ['e6'] }
       ] },
-    { id: 'k1-wer', titel: 'Wer fängt den Fisch?', gruppe: 'Alle Figuren', typ: 'whofish', runden: 8,
-      intro: 'Jetzt hast du drei Figuren. Nur eine kann den Fisch mit einem Zug fangen. Welche?' },
+    // „Wer fängt den Fisch?“ gestrichen (Lehrkraft 8.12.: sinnlos, da es quasi schon ums Schlagen geht – das übt Kapitel 2)
     { id: 'k1-brett1', titel: 'Felder finden', gruppe: 'Brett', typ: 'quiz', runden: 8, coords: true, zweiSchritte: 4, vorfuehrung: true, // Lehrkraft 7.12.: erst vorführen
       intro: 'Jedes Feld hat eine Adresse, wie ein Haus: erst die Straße, dann die Hausnummer. Die Straßen sind die Buchstaben a bis h, die ersten acht Buchstaben des Alphabets. Die Hausnummern sind die Zahlen 1 bis 8. c4 heißt also: Straße c, Hausnummer 4. Eine Straße von unten nach oben heißt im Schach Linie, zum Beispiel die e-Linie. Die Felder mit derselben Zahl liegen nebeneinander und heißen Reihe. Weiß steht am Anfang auf den Reihen 1 und 2. Übrigens: Das Feld a1 ist immer dunkel und liegt für Weiß links unten.' },
     { id: 'k1-brett2', bonus: true, titel: 'Fische finden', gruppe: 'Brett', typ: 'quiz', runden: 8, coords: true, fische: true, rekord: true,

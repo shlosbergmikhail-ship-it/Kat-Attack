@@ -63,7 +63,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 3. Reihenfolge und Texte
   {
     const ids = K1.stationen.map(s => s.id), pos = id => ids.indexOf(id);
-    t(pos('k1-brett1') > pos('k1-wer') && pos('k1-brett1') < pos('k1-aufstellung') && pos('k1-brett2') === pos('k1-brett1') + 1, 'Brett nach allen Figuren, vor der Grundstellung');
+    t(pos('k1-wer') < 0 && pos('k1-brett1') > pos('k1-bauer3') && pos('k1-brett1') < pos('k1-aufstellung') && pos('k1-brett2') === pos('k1-brett1') + 1, 'Brett nach allen Figuren, vor der Grundstellung; „Wer fängt den Fisch?“ gestrichen (8.12.)');
     const vorher = K1.stationen.slice(0, pos('k1-brett1'));
     t(vorher.every(s => !/\b[a-h][1-8]\b/.test(s.intro || '')), 'Vor dem Brett nennt kein Einführungstext einen Feldnamen');
     const b1 = K1.stationen[pos('k1-brett1')].intro;
