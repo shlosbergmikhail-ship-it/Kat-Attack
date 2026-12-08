@@ -50,7 +50,7 @@ window.KOMPETENZ = {
   'k3-springer': { f: 'Figurenwahl', kann: 'Du überlegst bei jedem Zug, ob Springer oder Bauer ziehen soll.' },
   'k3-koenige': { f: 'Aktiver König', kann: 'Dein König kämpft mit, ohne auf ein angegriffenes Feld zu ziehen.' },
   'k3-fangen': { f: 'Figuren fangen', kann: 'Du fängst eine Figur, indem du ihr die Felder wegnimmst.' },
-  'k3-baron': { f: 'Mini-Partie', kann: 'Du denkst in der Partie an die Züge deines Gegners.' },
+  'k3-baron': { f: 'Könige und Bauern', kann: 'Du gewinnst mit König und Bauern gegen den Baron und denkst dabei an seine Züge.' },
   // Kapitel 4
   'k4-ziel': { f: 'Ziel angreifen', kann: 'Du greifst ein Ziel an, ohne draufzuziehen.' },
   'k4-koenig': { f: 'Sicherer König', kann: 'Du bringst den König über sichere Felder ans Ziel.' },

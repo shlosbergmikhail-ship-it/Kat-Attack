@@ -33,7 +33,7 @@
     // Prüfung (seit 1.12.2026): Der Baron wird nicht von selbst schwächer. Nach zwei Niederlagen bietet Mira ein
     // Nachtraining an; erst nach jedem abgeschlossenen Training spielt er etwas leichter.
     const hilfe = st.boss ? ((CA.progress().nachtraining || {})[st.id] || 0) : 0;
-    const NACH = ['k2-sicher', 'k2-tausch', 'k3-damejagd'];
+    const NACH = ['k2-koenig', 'k3-koenige']; // seit 8.12.: Prüfung mit Königen und Bauern
     const opts = {
         state: { variant: 'army', noEp: true, castle: '', weiter: !!st.weiter }, level: 1, randomShare: Math.min(0.55, (runden[0].zufall ?? st.zufall ?? 0) + 0.15 * hilfe), maxPly: st.maxZuege || 150,
         onEnd: async r => {
@@ -63,7 +63,7 @@
           ctx.say(text, 'bad');
           if (!await ctx.wait(1200)) return;
           if (st.boss && losses >= 2) {
-            const k = await ctx.overlay(`<h3>Noch mal?</h3><p>${text}</p><p>Mira: „Lass uns kurz üben, was dir gegen den Baron hilft: Was ist sicher, lohnt sich der Tausch, und wie stoppt man Bauern? Danach spielt der Baron nicht mehr ganz so stark.“</p>`, ['Mit Mira üben', 'Noch mal', 'Übersicht']);
+            const k = await ctx.overlay(`<h3>Noch mal?</h3><p>${text}</p><p>Mira: „Lass uns kurz üben, was dir gegen den Baron hilft: Wie dein König sicher schlägt und wie König und Bauern zusammen kämpfen. Danach spielt der Baron nicht mehr ganz so stark.“</p>`, ['Mit Mira üben', 'Noch mal', 'Übersicht']);
             if (k === 0) CA.startTraining(NACH, 'Nachtraining', { ci: CA.KAPITEL.indexOf(ch), i: ch.stationen.indexOf(st) });
             else if (k === 1) { ctx.say('Neues Spiel. Du bist Weiß.'); g.restart(); tipStage = 0; } else if (k === 2) CA.showHome();
             return;

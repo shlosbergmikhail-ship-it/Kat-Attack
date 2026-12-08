@@ -80,6 +80,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     knopf(/Los geht es/).click(); await sleep(200);
     t(brett()[idx('e1')] === 'K' && brett()[idx('e8')] === 'k', 'Stellung mit beiden Königen');
   }
+  // Prüfung (8.12., Vorschlag 1): Könige und alle Bauern gegen den Baron
+  {
+    await oeffne('k3-baron');
+    t(/Unentschieden zählt nicht als Sieg/.test(doc.querySelector('.overlay').textContent), 'Barons Herausforderung: eigene Regeln (Könige und Bauern)');
+    knopf(/Los geht es/).click(); await sleep(200);
+    const b = brett();
+    t(b[idx('e1')] === 'K' && b[idx('e8')] === 'k' && b.filter(p => p === 'P').length === 8 && b.filter(p => p === 'p').length === 8, 'Prüfung: König und acht Bauern auf jeder Seite');
+  }
   // Springer fangen
   {
     await oeffne('k3-fangen'); knopf(/Los geht es/).click(); await sleep(200);

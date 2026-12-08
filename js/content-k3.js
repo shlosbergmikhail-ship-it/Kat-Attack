@@ -46,10 +46,13 @@ window.KAPITEL3 = {
       tipp: 'Nimm dem Springer die Felder weg, auf die er springen kann, und lass keine Figur ungeschützt in seiner Nähe.' },
 
     // Alte Stationen (Kleine Bauernschlacht, Schnelle Dame, Bauernjagd, Kleine Armee, Mini-Schach, fünf Bonus-Partien) am 8.12.
-    // ersetzt (Entscheidung der Lehrkraft). Die Prüfung bleibt, weil die Geschichte sie braucht; sie gilt jetzt auch mit „weiter“.
-    { id: 'k3-baron', titel: 'Barons Herausforderung', gruppe: 'Prüfung', typ: 'minigame', boss: true, weiter: true, zufall: 0.1, maxZuege: 200,
-      fen: '1nb2r2/2ppppp1/8/8/8/8/2PPPPP1/1NB2R2 w - - 0 1',
-      intro: 'Turm, Springer, Läufer und 5 Bauern gegen die Truppe des Barons. Gewinne, und Kapitel 3 ist geschafft!',
-      tipp: 'Schau vor jedem Zug: Was greift Schwarz gerade an?' }
+    // ersetzt (Entscheidung der Lehrkraft). Prüfung seit 8.12. (Lehrkraft, Vorschlag 1): Könige und alle Bauern gegen den
+    // Baron – der Höhepunkt der Arena und die Brücke zum Königshof in Kapitel 4. Simulation (14 Partien, Baron 20 % Zufall):
+    // gutes Kind 7 Siege, mittleres 4; mit Kindern zu prüfen.
+    { id: 'k3-baron', titel: 'Barons Herausforderung', gruppe: 'Prüfung', typ: 'minigame', boss: true, weiter: true, zufall: 0.2, maxZuege: 240,
+      fen: '4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1',
+      regeln: 'Könige und alle Bauern, wie bei „Könige und Bauern“. Der König darf nie auf ein angegriffenes Feld ziehen und nie eine beschützte Figur schlagen. Ein Bauer auf der letzten Reihe wird zur Dame. Gewonnen hat, wer alle gegnerischen Bauern und Figuren schlägt. Unentschieden zählt nicht als Sieg.',
+      intro: 'Der Baron und du: König und acht Bauern auf jeder Seite. Gewinne, und Kapitel 3 ist geschafft!',
+      tipp: 'Bring deinen König nach vorn, aber nie auf ein angegriffenes Feld. Lass deine Bauern zusammen laufen und hol dir eine Dame.' }
   ]
 };
