@@ -1,61 +1,53 @@
-// ===== Kapitel 3: Mini-Partien ohne König (Rohbau, Fassung 30.11.) =====
-// Regel: Gewonnen hat, wer alle gegnerischen Figuren schlägt oder einen Bauern auf die letzte Reihe bringt.
-// Wer nicht mehr ziehen kann, verliert. Kein König, kein Schach, kein en passant, keine Rochade.
-// Kleine Partien zuerst (Lernziel: in gegnerischen Zügen denken), große Partien als Bonus.
-// zufall: Anteil der Zufallszüge des Computers (mehr = schwächer); nach drei Niederlagen wird er automatisch leichter.
-// Stärke per Simulation eingestellt (tools/sim3.js), mit Kindern noch zu prüfen.
+// ===== Kapitel 3: Die Katzenarena (neu nach dem Entwurf der Lehrkraft, 8.12.2026: „Katzenarena überarbeitet“) =====
+// Regel (Entscheidung 8.12.): Ein Bauer auf der letzten Reihe wird zur Dame, das Spiel geht weiter (weiter: true).
+// Gewonnen hat, wer alle gegnerischen Figuren schlägt; Könige zählen nicht mit. Wer nicht mehr ziehen kann, verliert.
+// Mit Königen (Station „Könige und Bauern“) gelten die Königsregeln aus Kapitel 2: nie auf ein angegriffenes Feld,
+// nie eine beschützte Figur schlagen. Kein Matt als Ziel.
+// runden: mehrere Stellungen nacheinander; zufall = Anteil der Zufallszüge des Computers (mehr = schwächer), erste
+// Schätzung, mit Kindern zu prüfen. Nach drei Niederlagen wird er automatisch leichter.
 window.KAPITEL3 = {
-  id: 'k3', titel: 'Kapitel 3', name: 'Die Katzenarena', untertitel: 'Mini-Partien ohne König',
-  regeln: 'Es gibt keinen König. Du gewinnst, wenn du alle schwarzen Figuren schlägst oder ein Bauer von dir die letzte Reihe erreicht. Wer nicht mehr ziehen kann, verliert. Und wie im echten Turnier: Wer eine Figur berührt, muss sie auch ziehen (berührt, geführt).',
+  id: 'k3', titel: 'Kapitel 3', name: 'Die Katzenarena', untertitel: 'Mini-Partien',
+  regeln: 'Erst kämpfen wir ohne König. Erreicht ein Bauer die letzte Reihe, wird er zur Dame, und das Spiel geht weiter. Gewonnen hat, wer alle gegnerischen Figuren schlägt. Wer nicht mehr ziehen kann, verliert. Und wie im echten Turnier: Wer eine Figur berührt, muss sie auch ziehen (berührt, geführt).',
   stationen: [
-    { id: 'k3-bauern3', titel: 'Kleine Bauernschlacht', gruppe: 'Erste Kämpfe', typ: 'minigame', zufall: 0.35, maxZuege: 80,
-      fen: '8/3ppp2/8/8/8/8/3PPP2/8 w - - 0 1',
-      intro: 'Drei Bauern gegen drei Bauern. Ihr zieht abwechselnd. Wer zuerst die letzte Reihe erreicht oder alle fängt, gewinnt!',
-      tipp: 'Ein Bauer beschützt den Bauern, der schräg vor ihm steht. Lauf nicht allein los.' },
-    { id: 'k3-dame2', titel: 'Die schnelle Dame', gruppe: 'Erste Kämpfe', typ: 'minigame', zufall: 0.4, maxZuege: 80,
-      fen: '8/2p2p2/8/8/8/8/8/3Q4 w - - 0 1',
-      intro: 'Deine Dame gegen 2 Bauern. Schlag sie, bevor einer die letzte Reihe erreicht!',
-      tipp: 'Stell die Dame nie schräg vor einen Bauern, sonst schlägt er sie.' },
-    { id: 'k3-dame5', titel: 'Die Bauernjagd', gruppe: 'Erste Kämpfe', typ: 'minigame', zufall: 0.65, maxZuege: 120,
-      fen: '8/p1p1p1p1/8/7p/8/8/8/3Q4 w - - 0 1',
-      intro: 'Jetzt gegen 5 Bauern. Behalte alle im Blick!',
-      tipp: 'Schlag zuerst die Bauern, die am weitesten vorn sind.' },
-    { id: 'k3-tuerme', titel: 'Das Turm-Team', gruppe: 'Erste Kämpfe', typ: 'minigame', zufall: 0.6, maxZuege: 120,
-      fen: '8/1p2p1p1/8/8/8/8/8/R6R w - - 0 1',
-      intro: 'Zwei Türme gegen 3 Bauern. Die Türme schützen sich gegenseitig, wenn sie auf einer Reihe stehen.',
+    { id: 'k3-bauernschlacht', titel: 'Bauernschlacht', gruppe: 'Bauern gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
+      runden: [
+        { fen: '8/2p1p1p1/8/8/8/8/2PPPP2/8 w - - 0 1', zufall: 0.35 },
+        { fen: '8/p3p1p1/1p1p4/8/8/7P/P1PPPP2/8 w - - 0 1', zufall: 0.3, intro: 'Etwas schwerer, dieselbe Aufgabe: Hol dir eine Dame und schlag alle Bauern.' },
+        { fen: '8/ppppp1pp/8/8/8/8/PPPPPPPP/8 w - - 0 1', zufall: 0.3, intro: 'Jetzt fast alle Bauern. Dieselbe Aufgabe!' }
+      ],
+      intro: 'Bauern gegen Bauern. Bring einen Bauern auf die letzte Reihe, dort wird er zur Dame. Dann schlag mit ihr alle schwarzen Bauern!',
+      tipp: 'Lass deine Bauern zusammen laufen: Ein Bauer beschützt den Bauern, der schräg vor ihm steht.' },
+    { id: 'k3-damejagd', titel: 'Die Dame räumt auf', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 140,
+      runden: [
+        { fen: '8/pp1pp1pp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.65 },
+        { fen: '8/pppppppp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.7, intro: 'Jetzt gegen alle acht Bauern!' }
+      ],
+      intro: 'Deine Dame gegen die Bauern. Schlag alle, bevor einer unten ankommt und zur Dame wird!',
+      tipp: 'Stell die Dame nie schräg vor einen Bauern, sonst schlägt er sie. Schlag zuerst die Bauern, die am weitesten vorn sind.' },
+    { id: 'k3-tuerme', titel: 'Das Turm-Team', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
+      runden: [{ fen: '8/pppppppp/8/8/8/8/8/R6R w - - 0 1', zufall: 0.65 }],
+      intro: 'Zwei Türme gegen acht Bauern. Die Türme schützen sich gegenseitig, wenn sie auf einer Reihe stehen.',
       tipp: 'Stell einen Turm hinter die Bauern. Von dort schlägt er sie, ohne geschlagen zu werden.' },
-
-    { id: 'k3-armee', titel: 'Die kleine Armee', gruppe: 'Mit mehreren Figuren', typ: 'minigame', zufall: 0.1, maxZuege: 120,
-      fen: '2b5/3ppp2/8/8/8/8/3PPP2/2B3N1 w - - 0 1',
-      intro: 'Läufer, Springer und 3 Bauern. Überleg bei jedem Zug: Welche Figur ziehe ich?',
+    { id: 'k3-springer', titel: 'Springer und Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
+      runden: [
+        { fen: '8/p1p1pppp/8/8/8/1PP1P2P/N4PP1/8 w - - 0 1', zufall: 0.3 },
+        { fen: '8/p1p1pp1p/3p3p/8/6P1/2P1P2P/N2P2P1/8 w - - 0 1', zufall: 0.3, intro: 'Noch einmal Springer und Bauern, jetzt gegen sieben Bauern.' }
+      ],
+      intro: 'Dein Springer hilft deinen Bauern. Hol dir eine Dame und schlag alle schwarzen Bauern!',
       tipp: 'Bevor du ziehst: Kann Schwarz eine Figur von dir schlagen, die nicht beschützt ist?' },
-    { id: 'k3-mini', titel: 'Mini-Schach', gruppe: 'Mit mehreren Figuren', typ: 'minigame', zufall: 0.2, maxZuege: 140,
-      fen: '2b3n1/2pppp2/8/8/8/8/2PPPP2/2B3N1 w - - 0 1',
-      intro: 'Beide Seiten haben Läufer, Springer und 4 Bauern. Eine richtige kleine Partie!',
-      tipp: 'Bring erst Springer und Läufer ins Spiel und lass deine Bauern zusammen.' },
+    { id: 'k3-koenige', titel: 'Könige und Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 180,
+      runden: [{ fen: '4k3/ppp2ppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1', zufall: 0.3 }],
+      regeln: 'Jetzt sind die Könige dabei! Der König darf nie auf ein Feld ziehen, das angegriffen wird, und nie eine beschützte Figur schlagen. Matt gibt es hier noch nicht: Gewonnen hat, wer alle gegnerischen Bauern schlägt. Ein Bauer auf der letzten Reihe wird zur Dame.',
+      intro: 'Könige und Bauern. Auch dein König kann mitkämpfen und Bauern schnappen!',
+      tipp: 'Dein König ist hier eine starke Figur: Schick ihn nach vorn zu den Bauern, aber nie auf ein angegriffenes Feld.' },
+    { id: 'k3-fangen', titel: 'Springer fangen', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', maxZuege: 80,
+      runden: [{ fen: '2n5/8/8/8/8/8/8/R3Q2R w - - 0 1', zufall: 0 }],
+      intro: 'Zwei Türme und die Dame gegen einen schwarzen Springer. Fang ihn! Aber pass auf: Er schlägt jede Figur, die nicht beschützt ist.',
+      tipp: 'Nimm dem Springer die Felder weg, auf die er springen kann, und lass keine Figur ungeschützt in seiner Nähe.' },
 
-    { id: 'k3-bauern8', bonus: true, titel: 'Bauernkloppen', gruppe: 'Bonus', typ: 'minigame', zufall: 0.35, maxZuege: 120,
-      fen: '8/pppppppp/8/8/8/8/PPPPPPPP/8 w - - 0 1',
-      intro: 'Alle 8 Bauern gegen alle 8 Bauern!',
-      tipp: 'Bauern in einer schrägen Kette sind schwer zu fangen.' },
-    { id: 'k3-dame8', bonus: true, titel: 'Dame gegen 8 Bauern', gruppe: 'Bonus', typ: 'minigame', zufall: 0.7, maxZuege: 120,
-      fen: '8/pppppppp/8/8/8/8/8/3Q4 w - - 0 1',
-      intro: 'Die große Bauernjagd: deine Dame gegen alle 8 Bauern.',
-      tipp: 'Halte die Dame weit weg und schlag die Bauern, die allein stehen oder am weitesten vorn sind.' },
-    { id: 'k3-turm', bonus: true, titel: 'Mit Turm', gruppe: 'Bonus', typ: 'minigame', zufall: 0.05, maxZuege: 140,
-      fen: 'rnb5/pppppppp/8/8/8/8/PPPPPPPP/RNB5 w - - 0 1',
-      intro: 'Turm, Springer, Läufer und 8 Bauern auf jeder Seite.',
-      tipp: 'Bevor du ziehst: Kann Schwarz eine Figur von dir schlagen, die nicht beschützt ist?' },
-    { id: 'k3-dame', bonus: true, titel: 'Mit Dame', gruppe: 'Bonus', typ: 'minigame', zufall: 0.05, maxZuege: 150,
-      fen: '3q1bnr/pppppppp/8/8/8/8/PPPPPPPP/3Q1BNR w - - 0 1',
-      intro: 'Dame, Läufer, Springer, Turm und 8 Bauern auf jeder Seite. Pass gut auf deine Dame auf!',
-      tipp: 'Bring erst Springer und Läufer ins Spiel, die Dame kommt später.' },
-    { id: 'k3-gross', bonus: true, titel: 'Die große Partie', gruppe: 'Bonus', typ: 'minigame', zufall: 0, maxZuege: 180,
-      fen: 'rnbq1bnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQ1BNR w - - 0 1',
-      intro: 'Alle Figuren außer dem König. Die große Herausforderung!',
-      tipp: 'Schau vor jedem Zug: Was greift Schwarz gerade an?' },
-
-    { id: 'k3-baron', titel: 'Barons Herausforderung', gruppe: 'Prüfung', typ: 'minigame', boss: true, zufall: 0.1, maxZuege: 150,
+    // Alte Stationen (Kleine Bauernschlacht, Schnelle Dame, Bauernjagd, Kleine Armee, Mini-Schach, fünf Bonus-Partien) am 8.12.
+    // ersetzt (Entscheidung der Lehrkraft). Die Prüfung bleibt, weil die Geschichte sie braucht; sie gilt jetzt auch mit „weiter“.
+    { id: 'k3-baron', titel: 'Barons Herausforderung', gruppe: 'Prüfung', typ: 'minigame', boss: true, weiter: true, zufall: 0.1, maxZuege: 200,
       fen: '1nb2r2/2ppppp1/8/8/8/8/2PPPPP1/1NB2R2 w - - 0 1',
       intro: 'Turm, Springer, Läufer und 5 Bauern gegen die Truppe des Barons. Gewinne, und Kapitel 3 ist geschafft!',
       tipp: 'Schau vor jedem Zug: Was greift Schwarz gerade an?' }
