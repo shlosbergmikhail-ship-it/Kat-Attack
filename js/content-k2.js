@@ -9,7 +9,7 @@ window.KAPITEL2 = {
       auftrag: 'Schlag alle schwarzen Figuren.',
       intro: 'Die schwarzen Figuren schlafen. Schlag sie alle! Du schlägst, indem du auf ihr Feld ziehst.',
       runden: [
-        { help: 1, figur: 'r', start: 'a1', mice: ['a6', 'e6'], schwarz: ['n', 'b'] },
+        { help: 1, figur: 'r', start: 'a1', mice: ['a6', 'e6'], schwarz: ['n', 'b'], vorfuehrung: 'turmSchlaegt' }, // Lehrkraft 8.12.: erst vorführen
         { help: 1, figur: 'b', start: 'c1', mice: ['g5', 'e7'], schwarz: ['p', 'n'] },
         { help: 1, figur: 'n', start: 'b1', mice: ['c3', 'd5', 'b6'], schwarz: ['p', 'b', 'r'] },
         { help: 2, figur: 'q', gen: { mice: 3, walls: 0, min: 3, max: 4 } },
@@ -17,12 +17,44 @@ window.KAPITEL2 = {
         // Runde 6 (König) gestrichen, Lehrkraft 7.12.: Der König lief zu einer beschützten Dame. Dafür die eigene Station
         // „Auch der König schlägt“ mit echten Regeln.
       ] },
-    { id: 'k2-koenig', titel: 'Auch der König schlägt', gruppe: 'Schlagen', typ: 'guard', help: 1, mitKoenig: true, aufgaben: ['koenig', 'koenig', 'koenig'],
-      intro: 'Auch der König kann schlagen! Aber er darf nur Figuren schlagen, die nicht beschützt sind. Und er darf nie auf ein Feld ziehen, das angegriffen wird. Schlag mit deinem König alle schwarzen Figuren außer dem König.' },
-    { id: 'k2-angegriffen', titel: 'Wer wird angegriffen?', gruppe: 'Angreifen und Beschützen', typ: 'attacked', runden: 8, frage: 'Welche deiner Figuren wird angegriffen?',
-      intro: 'Eine Figur wird angegriffen, wenn eine gegnerische Figur sie schlagen könnte. Tippe auf die weiße Figur, die angegriffen wird.' },
-    { id: 'k2-beschuetzt', titel: 'Wer wird beschützt?', gruppe: 'Angreifen und Beschützen', typ: 'defended', runden: 8, frage: 'Welche deiner Figuren ist beschützt?',
-      intro: 'Eine Figur ist beschützt, wenn eine eigene Figur zurückschlagen könnte. Tippe auf die weiße Figur, die beschützt ist.' },
+    // Lehrkraft 8.12. (Entwurf „Kapitel 2 schachdidaktik“): Vorführung in drei Bildern, dann ihre drei Stellungen
+    { id: 'k2-koenig', titel: 'Auch der König schlägt', gruppe: 'Schlagen', typ: 'koenigschlag',
+      aufgaben: ['6k1/5ppp/8/8/8/8/5PPP/4bK2 w - - 0 1', '8/5ppp/3k4/8/2pK4/8/5PPP/8 w - - 0 1', '8/2k5/8/2Pn4/2K5/8/8/8 w - - 0 1'],
+      intro: 'Auch der König kann schlagen! Aber er darf nur Figuren schlagen, die nicht beschützt sind. Und er darf nie auf ein Feld ziehen, das angegriffen wird.' },
+    // Lehrkraft 8.12.: ruhige, echte Stellungen; das Kind findet alle angegriffenen Figuren (auch Bauern).
+    // beispiel und eigene: Stellungen der Lehrkraft; stellungen: ruhige Stellungen aus zwölf Eröffnungen (tools/gen-k2-stellungen.js)
+    { id: 'k2-angegriffen', titel: 'Wer wird angegriffen?', gruppe: 'Angreifen und Beschützen', typ: 'attacked', runden: 8,
+      intro: 'Eine Figur wird angegriffen, wenn eine gegnerische Figur sie schlagen könnte. Tippe alle deine weißen Figuren an, die angegriffen werden.',
+      beispiel: '2kr4/ppp2npp/8/3N4/8/2Q5/PP3PPP/4R1K1 w - - 0 1',
+      eigene: ['r4rk1/p4pp1/Bp5p/2p1P3/6n1/8/PPP2PPP/1K1R2R1 w - - 0 1', '6b1/1p1k4/r5P1/8/8/p2PP3/N2K2B1/8 w - - 0 1', '3r1rk1/pbp2ppp/1p5q/8/3Q4/2N5/PPP2PPP/R2KR3 w - - 0 1'],
+      stellungen: [
+      'r1bqk2r/ppp2ppp/2n2n2/3p4/2BPP3/5N2/PP1N1PPP/R2QK2R w - - 0 1',
+      'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w - - 0 1',
+      'r1b2rk1/ppppnppp/1bn2q2/8/2BNP3/2P1B3/PP3PPP/RN1Q1RK1 w - - 0 1',
+      'r1b2rk1/ppppnppp/2n2q2/2b5/2BNP3/2P1B3/PP3PPP/RN1QK2R w - - 0 1',
+      'r3kbnr/1pp3pp/p4p2/2p5/4P1b1/1N6/PPP2PPP/RNBR2K1 w - - 0 1',
+      'r1bqkbnr/1pp3pp/p4p2/2p5/3NP3/8/PPP2PPP/RNBQ1RK1 w - - 0 1',
+      'r1bq1rk1/pp1nbppp/2p1p3/3n2B1/2BP4/2N1PN2/PP3PPP/2RQK2R w - - 0 1',
+      'r1bq1rk1/pp1nbppp/2p1pn2/3p2B1/2PP4/2N1PN2/PP3PPP/2RQKB1R w - - 0 1',
+      'rn1q1rk1/1p2bppp/p2pbn2/4p3/4P3/1NN1B3/PPP1BPPP/R2Q1RK1 w - - 0 1',
+      'rnbq1rk1/1p2bppp/p2p1n2/4p3/4P3/1NN5/PPP1BPPP/R1BQ1RK1 w - - 0 1',
+      'r3k2r/pppqnppp/2nb4/3p4/3P2b1/2PB1N2/PP3PPP/RNBQR1K1 w - - 0 1',
+      'r2qk2r/ppp1nppp/2nb4/3p4/3P2b1/2PB1N2/PP3PPP/RNBQ1RK1 w - - 0 1',
+      'r2qkbnr/pp1npppb/2p4p/7P/3P4/5NN1/PPP2PP1/R1BQKB1R w - - 0 1',
+      'r2qkbnr/pp1nppp1/2p3bp/8/3P3P/5NN1/PPP2PP1/R1BQKB1R w - - 0 1',
+      'r1b2rk1/ppp1qppp/2np1n2/1B2p1B1/4P3/2PP1N2/P1P2PPP/R2Q1RK1 w - - 0 1',
+      'r1bq1rk1/ppp2ppp/2np1n2/1B2p3/1b2P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1',
+      'r1bq1rk1/p4ppp/1pnbpn2/2pp4/3P4/2PBPNB1/PP1N1PPP/R2QK2R w - - 0 1',
+      'r1bq1rk1/pp3ppp/2nbpn2/2pp4/3P4/2PBPNB1/PP3PPP/RN1QK2R w - - 0 1',
+      'rn2k2r/pp3ppp/2p1pn2/q4b2/1bBP4/2N2N2/PPPBQPPP/R3K2R w - - 0 1',
+      'rn2kb1r/pp3ppp/2p1pn2/q4b2/2BP4/2N2N2/PPPB1PPP/R2QK2R w - - 0 1',
+      'r1bq1rk1/pp1nbppp/2pp1n2/8/3NP3/1BN5/PPP2PPP/R1BQ1RK1 w - - 0 1',
+      'rnbq1rk1/pp2bppp/2pp1n2/8/2BNP3/2N5/PPP2PPP/R1BQ1RK1 w - - 0 1',
+      'r1bq1rk1/ppp1bppp/1nn5/4p3/8/2NP1NP1/PP2PPBP/R1BQ1RK1 w - - 0 1',
+      'r1bqk2r/ppp1bppp/1nn5/4p3/8/2N2NP1/PP1PPPBP/R1BQ1RK1 w - - 0 1'
+      ] },
+    { id: 'k2-beschuetzt', titel: 'Wer wird beschützt?', gruppe: 'Angreifen und Beschützen', typ: 'defended', runden: 8, frage: 'Klicke auf die Figur, die beschützt wird.', // Lehrkraft 8.12.: einfacher, wenige Figuren
+      intro: 'Eine Figur ist beschützt, wenn eine eigene Figur zurückschlagen könnte. Klicke auf die weiße Figur, die beschützt wird.' },
     { id: 'k2-bedroht', bonus: true, titel: 'Wer ist bedroht?', gruppe: 'Angreifen und Beschützen', typ: 'bedroht', zeit: 45, stufe: 1, sterne: [4, 8, 11], // Lehrkraft 6.12.: alle Zeitspiele 45 s
       intro: 'Schnell! Tippe jede deiner weißen Figuren an, die gerade geschlagen werden könnte, egal ob sie beschützt ist. Hast du alle, kommt sofort ein neues Brett. Falsch tippen zieht einen Punkt ab. Du hast 45 Sekunden.' }, // Lehrkraft 7.12.: nur aus Sicht von Weiß
     { id: 'k2-aepfel', bonus: true, titel: 'Pferdeäpfel mit Schlagen', gruppe: 'Angreifen und Beschützen', typ: 'apples2', stufe: 1,

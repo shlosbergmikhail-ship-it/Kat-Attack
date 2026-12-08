@@ -100,22 +100,46 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const sch = K2.stationen.find(s => s.id === 'k2-schlagen');
     t(sch.runden.length === 5 && sch.runden.every(r => r.figur !== 'k'), 'Figuren schlagen: König-Runde gestrichen');
   }
-  // Angegriffen: erst Beispiel, dann Stellungen mit Königen
+  // Angegriffen (Runde 2, 8.12.): Beispiel aus einer Partie, dann ruhige echte Stellungen, alle angegriffenen finden
   {
     await oeffne('k2-angegriffen', 400);
     t(/Beispiel/.test(doc.querySelector('.counter').textContent) && /Schau zu/.test(sag()), 'Wer wird angegriffen?: beginnt mit einem Beispiel zum Zuschauen');
-    await sleep(4200);
-    t(/greift .* an: Wäre Schwarz am Zug/.test(sag()), 'Vorführung erklärt den Angriff: ' + sag().slice(0, 70));
-    await sleep(7500);
+    await sleep(4700);
+    t(/Turm greift deinen Springer an/.test(sag()), 'Vorführung mit der Stellung der Lehrkraft (Turm d8, Springer d5): ' + sag().slice(0, 60));
+    await sleep(9200);
     const b = brett();
-    t(/^1\/8/.test(doc.querySelector('.counter').textContent) && b.includes('K') && b.includes('k') && K.ruhig(b), 'Danach Aufgabe 1/8, beide Könige stehen ruhig auf dem Brett');
-    tap(b.indexOf('K')); await sleep(50);
-    t(/König ist es nicht/.test(sag()), 'König antippen: „Der König ist es nicht“');
+    t(/^1\/8/.test(doc.querySelector('.counter').textContent) && b.filter(Boolean).length >= 20 && b.includes('K') && b.includes('k'), 'Danach Aufgabe 1/8: eine echte Stellung der Lehrkraft mit beiden Königen (' + b.filter(Boolean).length + ' Steine)');
+    // alle angegriffenen finden (regelgerecht berechnet)
+    const ziel = bb => { const z = new Set(K.zuege(bb, 'b').filter(m => m.cap).map(m => m.to)); return bb.map((p, q) => (p && p !== 'K' && p === p.toUpperCase() && z.has(q) ? q : -1)).filter(q => q >= 0); };
+    for (let r = 0; r < 8; r++) {
+      const bb = brett(), z = ziel(bb);
+      if (r === 0) { tap(bb.indexOf('K')); await sleep(30); t(/König steht sicher/.test(sag()), 'König antippen: „Der König steht sicher“'); t(z.length === 3, 'Erste Stellung (Lehrkraft): drei Bauern werden angegriffen'); }
+      for (const q of z) { tap(q); await sleep(40); }
+      await sleep(2100);
+    }
+    await sleep(500);
+    t(CA.starsOf('k2-angegriffen') === 3, 'Alle 8 Stellungen mit allen angegriffenen Figuren gelöst: ' + CA.starsOf('k2-angegriffen') + ' Sterne');
+    const st0 = K2.stationen.find(s => s.id === 'k2-angegriffen');
+    const alle = [st0.beispiel, ...st0.eigene, ...st0.stellungen]; let schlecht = 0;
+    for (const f of alle) { const bb = C.parseFEN(f).b, z = ziel(bb); if (z.length < 1 || z.length > 3 || K.schach(bb, 'w') || bb.indexOf('K') < 0 || bb.indexOf('k') < 0) schlecht++; }
+    t(alle.length >= 28 && schlecht === 0, `${alle.length} Stellungen: alle mit beiden Königen, ohne Schach, 1–3 angegriffene weiße Figuren (${schlecht} schlecht)`);
+  }
+  // Figuren schlagen (Runde 2, 8.12.): Der Turm schlägt in der Vorführung wirklich den Springer
+  {
+    await oeffne('k2-schlagen', 300);
+    t(/Der Turm schlägt so, wie er zieht/.test(sag()), 'Figuren schlagen: Vorführung „Der Turm schlägt so, wie er zieht“');
+    await sleep(5000);
+    t(/Der Springer ist geschlagen/.test(sag()) && brett()[idx('a6')] === 'R' && !brett().includes('n'), 'Der Turm steht auf a6, der Springer ist vom Brett');
+    await sleep(8200);
+    t(brett()[idx('a1')] === 'R' && brett()[idx('a6')] === 'n' && K2.stationen.find(s => s.id === 'k2-schlagen').runden.length === 5, 'Danach Runde 1 selbst (Turm a1, Springer a6), weiter 5 Runden');
   }
   // Beschützt: Satz der Lehrkraft in der Vorführung
   {
     await oeffne('k2-beschuetzt', 400); await sleep(10600);
     t(/schönes Gefühl, wenn jemand auf dich aufpasst/.test(sag()), 'Wer wird beschützt?: Vorführung mit „Es ist ein schönes Gefühl, wenn jemand auf dich aufpasst“');
+    await sleep(3600);
+    const bb = brett();
+    t(/^1\/8/.test(doc.querySelector('.counter').textContent) && bb.filter(p => p && p !== 'K' && p === p.toUpperCase()).length === 2 && bb.filter(p => p && p !== 'k' && p === p.toLowerCase()).length === 1 && /Klicke auf die Figur, die beschützt wird/.test(sag()), 'Wer wird beschützt?: einfacher, Runde 1 mit zwei weißen und einer schwarzen Figur, „Klicke auf die Figur, die beschützt wird“');
   }
   // Tausch: Knöpfe und Satz nach jeder Aufgabe
   {
@@ -147,25 +171,27 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(1800);
     t(CA.starsOf('k2-werte') >= 1 && /Alle Paare gefunden/.test(doc.querySelector('.overlay') ? doc.querySelector('.overlay').textContent : ''), 'Memory: alle Paare gefunden (' + CA.starsOf('k2-werte') + ' Sterne)');
   }
-  // Auch der König schlägt
+  // Auch der König schlägt (Runde 2, 8.12.): Vorführung in drei Bildern, dann die drei Stellungen der Lehrkraft
   {
     await oeffne('k2-koenig', 300);
-    const b = brett(); const wk = b.indexOf('K');
-    // verbotenes Feld suchen: neben dem König, angegriffen von Schwarz
-    const nb = K.nachbarn(wk).filter(q => !b[q] && C.attacked(b, q, 'b'));
-    t(doc.querySelector('.hearts').hidden, 'Auch der König schlägt: keine Tatzen (Entscheidung Lehrkraft 7.12.)');
-    if (nb.length) { zug(wk, nb[0]); await sleep(80); t(/angegriffen\. Dorthin darf dein König nie/.test(sag()), 'König auf angegriffenes Feld: „Dorthin darf dein König nie ziehen“'); }
-    else t(true, 'König-Station geöffnet (kein angegriffenes Nachbarfeld in dieser Stellung)');
-    let sterne = null;
-    for (let a = 0; a < 3; a++) {
-      const fen = C.toFEN({ b: brett(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }).split(' ')[0] + ' w - - 0 1';
-      const A = w.K2POOLS.koenig.find(x => x.fen === fen);
-      if (!A) break;
-      for (const mv of A.loesung) { zug(idx(mv.slice(0, 2)), idx(mv.slice(2, 4))); await sleep(120); }
-      await sleep(1300);
-    }
-    await sleep(800); sterne = CA.starsOf('k2-koenig');
-    t(sterne === (nb.length ? 2 : 3), 'Auch der König schlägt: 3 Aufgaben nach Lösung gespielt, ' + sterne + ' Sterne (ein verbotener Versuch kostet den dritten Stern)');
+    t(doc.querySelector('.hearts').hidden && /Von wegen eine schwache Figur/.test(sag()) && doc.querySelectorAll('#board [data-p="k"]').length === 1, 'Auch der König schlägt: Vorführung „Von wegen eine schwache Figur“, schwarzer König steht weit weg, keine Tatzen');
+    for (let i = 0; i < 240 && !/Aber Vorsicht/.test(sag()); i++) await sleep(250);
+    t(/An die Dame kommt der König nicht heran/.test(sag()) && /Kapitel 4/.test(sag()), 'Drittes Bild: An die Dame kommt der König nicht heran (Kapitel 4)');
+    for (let i = 0; i < 60 && !/^1\/3/.test(doc.querySelector('.counter').textContent); i++) await sleep(250);
+    t(brett()[idx('f1')] === 'K' && brett()[idx('e1')] === 'b', 'Aufgabe 1: Stellung der Lehrkraft (König f1, Läufer e1)');
+    zug(idx('f1'), idx('g1')); await sleep(60);
+    t(/kein Schlag/.test(sag()), 'Ein Zug ohne Schlag: „Das war kein Schlag“');
+    await sleep(1800);
+    zug(idx('f1'), idx('e1')); await sleep(60);
+    t(/schnappt sich den Läufer/.test(sag()), 'Kxe1: „Der König schnappt sich den Läufer“');
+    await sleep(1800);
+    zug(idx('d4'), idx('c5')); await sleep(60); // c5 greift der Bauer? nein – prüfen, ob verboten oder nur kein Schlag
+    await sleep(1800);
+    zug(idx('d4'), idx('c4')); await sleep(1800);
+    const bb = brett(); zug(idx('c4'), idx('d5')); await sleep(60);
+    t(/schnappt sich den Springer/.test(sag()), 'Aufgabe 3: Kxd5 schnappt sich den Springer');
+    await sleep(2200);
+    t(CA.starsOf('k2-koenig') === 2, 'Auch der König schlägt: geschafft, zwei Fehlversuche kosten einen Stern (' + CA.starsOf('k2-koenig') + ' Sterne)');
   }
   // Schach aus Versehen: kurzer Hinweis, der Zug zählt
   {
