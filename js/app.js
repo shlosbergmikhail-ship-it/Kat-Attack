@@ -715,6 +715,25 @@
       ctx.say('Auch vor einer schwarzen Figur bleibt der Bauer stecken: Geradeaus kann er nicht schlagen.');
       b.arrow(S('e4'), S('e5'), 'bad', 2600); if (!await ctx.wait(3400)) return;
       ctx.say('Jetzt du!', 'good'); await ctx.wait(700);
+    },
+    // Kapitel 2, Figuren schlagen (Lehrkraft 8.12.: „Hier will ich, dass der Turm tatsächlich den Springer schlägt.
+    // Also eine vollwertige Demonstration.“) – dieselbe Stellung wie Runde 1
+    async turmSchlaegt(ctx) {
+      const b = ctx.board;
+      b.on('move', () => {}); b.on('tap', () => {}); b.on('select', () => {}); ctx.select(() => false); b.select(-1);
+      const zeige = (pcs, marks = {}) => b.set({ pieces: pcs.map(([p, q], j) => ({ id: 710 + j, p, sq: S(q) })), items: {}, marks });
+      zeige([['R', 'a1'], ['n', 'a6'], ['b', 'e6']]);
+      ctx.say('Schau zu! Der Turm schlägt so, wie er zieht: Er zieht einfach auf das Feld der schwarzen Figur.');
+      if (!await ctx.wait(3400)) return;
+      b.arrow(S('a1'), S('a6'), 'good', 1500); if (!await ctx.wait(1400)) return;
+      zeige([['R', 'a6'], ['b', 'e6']], { [S('a6')]: 'good' });
+      ctx.say('Zack! Der Springer ist geschlagen und muss vom Brett.', 'good');
+      if (!await ctx.wait(2800)) return;
+      b.arrow(S('a6'), S('e6'), 'good', 1500); if (!await ctx.wait(1400)) return;
+      zeige([['R', 'e6']], { [S('e6')]: 'good' });
+      ctx.say('Und jetzt der Läufer. Beide geschlagen!', 'good');
+      if (!await ctx.wait(2600)) return;
+      ctx.say('Jetzt du!', 'good'); await ctx.wait(700);
     }
   };
 

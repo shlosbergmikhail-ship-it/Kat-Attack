@@ -167,7 +167,7 @@
     let k = 0, errors = 0, P, busy = false;
     ctx.select(() => false);
     let gezeigt = !demo;
-    function load() { P = gen(); V.load(P.fen); busy = false; ctx.board.clearArrows(); V.draw(); ctx.counter(`${k + 1}/${st.runden}`); ctx.say(k === 0 && !demo ? st.intro : st.frage); }
+    function load() { P = gen(k); V.load(P.fen); busy = false; ctx.board.clearArrows(); V.draw(); ctx.counter(`${k + 1}/${st.runden}`); ctx.say(k === 0 && !demo ? st.intro : st.frage); }
     ctx.board.on('tap', q => {
       if (busy || !gezeigt) return;
       if (V.b[q] === 'K') { ctx.say('Der König ist es nicht: Er steht in Sicherheit und schaut zu.', 'bad'); return; }
@@ -188,7 +188,46 @@
     } else load();
   }
 
-  TYPES.attacked = (ctx, st) => tapQuiz(ctx, st, () => {
+  // Lehrkraft 8.12.: „Ist zu komplex. Wir brauchen ruhige Positionen“ – echte, partieähnliche Stellungen (ihre eigenen und
+  // ruhige Stellungen aus zwölf Eröffnungen, tools/gen-k2-stellungen.js). Oft werden mehrere weiße Figuren angegriffen,
+  // auch Bauern: Das Kind findet alle („Alle finden“, Entscheidung 8.12.).
+  function alleAngegriffen(ctx, st) {
+    const V = view(ctx), b = ctx.board;
+    const liste = [...st.eigene, ...shuffle(st.stellungen.slice())].slice(0, st.runden);
+    let k = 0, errors = 0, ziele = [], gefunden = new Set(), busy = true;
+    ctx.select(() => false);
+    const ziel = bb => bb.map((p, q) => (p && p !== 'K' && isW(p) && attackersOn(bb, q, 'b').length ? q : -1)).filter(q => q >= 0);
+    const pfeile = q => attackersOn(V.b, q, 'b').map(a => [a, q, 'bad']);
+    function zeichne() { const marks = {}; gefunden.forEach(q => marks[q] = 'good'); b.clearArrows(); V.draw(marks); gefunden.forEach(q => pfeile(q).forEach(([a, c, kd]) => b.arrow(a, c, kd))); }
+    function load() {
+      V.load(liste[k]); ziele = ziel(V.b); gefunden = new Set(); busy = false; zeichne();
+      ctx.counter(`${k + 1}/${liste.length}`);
+      ctx.say(k === 0 ? 'Jetzt du! Tippe alle deine Figuren an, die angegriffen werden.' : `Welche deiner Figuren werden angegriffen? Es ${ziele.length === 1 ? 'ist eine' : 'sind ' + ziele.length}.`);
+    }
+    b.on('tap', q => {
+      if (busy || !V.b[q]) return;
+      if (!isW(V.b[q])) { ctx.say('Das ist eine schwarze Figur. Gesucht sind deine weißen.', 'bad'); return; }
+      if (V.b[q] === 'K') { ctx.say('Der König steht sicher. Such bei den anderen Figuren.', 'bad'); return; }
+      if (gefunden.has(q)) return;
+      const p = V.b[q].toLowerCase();
+      if (!ziele.includes(q)) { errors++; b.flash(q, 'bad', 600); ctx.say(`${cap(DEIN_NOM[p])} wird nicht angegriffen. Keine schwarze Figur könnte ${IHN(p)} schlagen.`, 'bad'); return; }
+      gefunden.add(q); zeichne();
+      const a = attackersOn(V.b, q, 'b')[0], rest = ziele.length - gefunden.size;
+      ctx.say(`Richtig! ${cap(DER[V.b[a].toLowerCase()])} greift ${DEIN[p]} an.` + (rest ? ` Noch ${rest === 1 ? 'eine' : rest}.` : ' Alle gefunden!'), 'good');
+      if (!rest) { busy = true; k++; ctx.later(() => { if (k < liste.length) load(); else ctx.finish(...CA.quizResult(errors, liste.length)); }, 1900); }
+    });
+    ctx.buttons({ tip: () => { if (busy) return; const q = ziele.find(x => !gefunden.has(x)); if (q != null) { b.flash(q, 'bad', 900); ctx.say('Schau dir diese Figur genau an: Wer könnte sie schlagen?'); } } });
+    // Vorführung mit der Stellung der Lehrkraft (Springer d5, Turm d8)
+    const D = st.beispiel; V.load(D); const dz = ziel(V.b)[0], da = attackersOn(V.b, dz, 'b')[0];
+    ctx.counter('Beispiel');
+    vorfuehren(ctx, V, D, [
+      { say: `${st.intro} Schau zu, hier ist ein Beispiel aus einer Partie.`, wait: 4200 },
+      { say: `${cap(DER[V.b[da].toLowerCase()])} greift ${DEIN[V.b[dz].toLowerCase()]} an: Wäre Schwarz am Zug, könnte ${ER(V.b[da].toLowerCase()).toLowerCase()} ${IHN(V.b[dz].toLowerCase())} schlagen.`, arrows: [[da, dz, 'bad']], marks: { [dz]: 'threat' }, flash: [dz, 'bad'], wait: 4600 },
+      { say: 'Alarm! In echten Partien werden oft mehrere Figuren gleichzeitig angegriffen, auch Bauern. Finde immer alle.', arrows: [[da, dz, 'bad']], marks: { [dz]: 'threat' }, wait: 3800 }
+    ]).then(ok => { if (ok && ctx.alive()) load(); });
+  }
+
+  TYPES.attacked = (ctx, st) => st.stellungen ? alleAngegriffen(ctx, st) : tapQuiz(ctx, st, () => {
     for (;;) {
       const b = randomPos(pickSet(3), pickBlack(2 + Math.floor(Math.random() * 2)));
       const hit = whiteSquares(b).filter(q => attackersOn(b, q, 'b').length);
@@ -208,9 +247,11 @@
     ];
   });
 
-  TYPES.defended = (ctx, st) => tapQuiz(ctx, st, () => {
+  // Lehrkraft 8.12.: „Diese machen wir auch einfacher“ – wenige Figuren: Runde 1–4 zwei weiße und eine schwarze,
+  // danach drei weiße und eine schwarze (dazu die Könige); genau eine weiße Figur ist beschützt
+  TYPES.defended = (ctx, st) => tapQuiz(ctx, st, (k = 0) => {
     for (;;) {
-      const b = randomPos(pickSet(3), pickBlack(2));
+      const b = randomPos(pickSet(k < 4 ? 2 : 3), pickBlack(1));
       const prot = whiteSquares(b).filter(q => defendersOf(b, q).length);
       if (prot.length === 1 && !whiteSquares(b).some(q => attackersOn(b, q, 'b').length)) return { fen: toFEN(mk(b, 'w')), target: prot[0] };
     }
@@ -493,6 +534,80 @@
       restart: () => { if (!state.busy) load(); }
     });
     load();
+  };
+
+  // ---------- Auch der König schlägt (Lehrkraft 8.12.2026, Entwurf „Kapitel 2 schachdidaktik“) ----------
+  // Erst eine Vorführung in drei Bildern (der schwarze König steht dabei weit weg auf a8), dann die drei Stellungen der
+  // Lehrkraft: Jede hat genau einen Schlag für den König. Verbotene Königszüge werden erklärt und kosten Sterne, Tatzen gibt es keine.
+  const KOENIG_VORFUEHRUNG = [
+    { fen: 'k7/8/8/3b4/3K4/8/8/8 w - - 0 1', text: 'Auch der König kann schlagen. Von wegen eine schwache Figur!', zuege: ['d4d5'], nach: 'Zack, der Läufer ist weg!' },
+    { fen: 'k7/3ppp2/8/1b6/1K6/8/8/8 w - - 0 1', text: 'Er kann sich auch anschleichen und unvorsichtige Figuren schnappen.', zuege: ['b4b5', 'b5b6', 'b6c7', 'c7d7', 'd7e7', 'e7f7'],
+      zwischen: { 1: 'Nach c6 darf er nicht: Dieses Feld greift der Bauer d7 an. Also schleicht er außen herum …' }, nach: 'Alle geschnappt!' },
+    { fen: 'k6q/3ppp2/8/1b6/1K6/8/8/8 w - - 0 1', text: 'Besonders stark ist der König am Ende der Partie, wenn kaum noch Figuren da sind. Dann verschlingt er alle Bauern …', zuege: ['b4b5', 'b5b6', 'b6c7', 'c7d7', 'd7e7', 'e7f7'], schnell: true,
+      halt: ['f7g7', 'Aber Vorsicht! An die Dame kommt der König nicht heran. Auf g7 würde die Dame ihn angreifen: Er stünde im Schach, und das ist verboten. Mehr dazu lernst du in Kapitel 4.'] }
+  ];
+  TYPES.koenigschlag = (ctx, st) => {
+    const V = view(ctx), b = ctx.board;
+    let k = 0, verboten = 0, busy = true, P;
+    ctx.hearts(null);
+    const NAME_AKK = { p: 'den Bauern', n: 'den Springer', b: 'den Läufer', r: 'den Turm', q: 'die Dame' };
+    async function vorfuehrung() {
+      ctx.select(() => false); ctx.counter('Beispiel');
+      for (const B of KOENIG_VORFUEHRUNG) {
+        V.load(B.fen); b.clearArrows(); V.draw(); ctx.say(B.text);
+        if (!await ctx.wait(3600)) return false;
+        for (let i = 0; i < B.zuege.length; i++) {
+          if (B.zwischen && B.zwischen[i]) { b.arrow(sqi('b5'), sqi('c6'), 'bad', 2600); ctx.say(B.zwischen[i]); if (!await ctx.wait(3800)) return false; }
+          const f = sqi(B.zuege[i].slice(0, 2)), t = sqi(B.zuege[i].slice(2)), cap0 = V.b[t];
+          b.arrow(f, t, 'good', B.schnell ? 600 : 800); if (!await ctx.wait(B.schnell ? 550 : 750)) return false;
+          V.move(f, t); V.draw(cap0 ? { [t]: 'good' } : {}); if (!await ctx.wait(B.schnell ? 350 : 450)) return false;
+        }
+        if (B.nach) { ctx.say(B.nach, 'good'); if (!await ctx.wait(1800)) return false; }
+        if (B.halt) {
+          const f = sqi(B.halt[0].slice(0, 2)), t = sqi(B.halt[0].slice(2));
+          b.arrow(f, t, 'bad', 5200); V.draw({ [t]: 'danger' }); b.flash(t, 'bad', 900); ctx.say(B.halt[1], 'bad');
+          if (!await ctx.wait(6500)) return false;
+        }
+      }
+      ctx.say('Jetzt du! Schnapp dir mit dem König eine Figur.', 'good');
+      return ctx.wait(1400);
+    }
+    function load() {
+      P = st.aufgaben[k]; V.load(P); b.clearArrows(); V.draw(); busy = false;
+      ctx.counter(`${k + 1}/${st.aufgaben.length}`);
+      ctx.say(k === 0 ? 'Welche Figur kann sich dein König schnappen? Zieh ihn dorthin.' : 'Welche Figur kann sich der König hier schnappen?');
+      const wk = V.b.indexOf('K');
+      ctx.select(q => !busy && q === wk, (from, to) => KG.zuege(V.b, 'w').some(m => m.from === from && m.to === to), () => (busy ? -1 : V.b.indexOf('K')));
+    }
+    b.on('select', () => {});
+    b.on('tap', q => { if (!busy && V.b[q] && V.b[q] !== 'K' && isW(V.b[q])) ctx.say('Hier zieht nur der König.'); });
+    b.on('move', (from, to) => {
+      if (busy || V.b[from] !== 'K') return;
+      const m = KG.zuege(V.b, 'w').find(x => x.from === from && x.to === to);
+      if (!m) {
+        if (pseudoMoves(mk(V.b, 'w')).some(x => x.from === from && x.to === to)) {
+          verboten++; ctx.shake(); b.flash(to, 'bad', 700);
+          ctx.say(V.b[to] ? 'Das geht nicht: Diese Figur ist beschützt. Würde dein König sie schlagen, stünde er im Angriff. Das darf ein König nie.' : 'Das geht nicht: Dieses Feld wird angegriffen. Dorthin darf dein König nie ziehen.', 'bad');
+        } else ctx.say('So zieht der König nicht: immer nur ein Feld weit.', 'bad');
+        b.select(-1); return;
+      }
+      busy = true; const cap0 = V.b[to];
+      V.move(from, to); V.draw(cap0 ? { [to]: 'good' } : {});
+      if (!cap0) {
+        ctx.say('Das war kein Schlag. Schau genau: Welche schwarze Figur kann der König sich schnappen?', 'bad'); verboten++;
+        ctx.later(() => { V.load(P); V.draw(); busy = false; }, 1700);
+        return;
+      }
+      ctx.say(`Richtig! Der König schnappt sich ${NAME_AKK[cap0.toLowerCase()]}.`, 'good');
+      k++;
+      ctx.later(() => {
+        if (k < st.aufgaben.length) return load();
+        const stars = verboten === 0 ? 3 : verboten <= 2 ? 2 : 1;
+        ctx.finish(stars, verboten ? `${verboten} ${verboten === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Alles auf Anhieb richtig!');
+      }, 1700);
+    });
+    ctx.buttons({ tip: () => { if (busy) return; const m = KG.zuege(V.b, 'w').find(x => x.cap); if (m) { b.arrow(m.from, m.to, 'good', 1800); ctx.say('Hier kann der König sicher schlagen.'); } } });
+    vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
   };
 
   // ---------- Kann ich das? (Kapitel 2) ----------
