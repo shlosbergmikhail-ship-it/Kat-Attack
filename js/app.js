@@ -384,6 +384,9 @@
     app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
     let canSelect = () => false, isTarget = () => false, autoFrom = () => -1;
     const board = Board($('#board'), { canSelect: (sq, pc) => canSelect(sq, pc), isTarget: (a, b) => isTarget(a, b), autoFrom: () => autoFrom() });
+    // Lehrkraft 8.12.: Feldnamen erst ab „Brett und Notation“ (Anfang Kapitel 6). Davor keine Randbeschriftung a–h, 1–8.
+    // Maßgeblich ist das Kapitel, in dem die Station steht (auch im Training); st.coords erzwingt sie.
+    { const heim = KAPITEL.findIndex(c => c.stationen.includes(st)); board.set({ coords: !!st.coords || (heim >= 0 ? heim : ci) >= 5 }); }
     const alive = () => current === token;
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
