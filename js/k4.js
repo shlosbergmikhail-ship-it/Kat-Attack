@@ -450,11 +450,15 @@
         pos.apply(m); b.arrow(m.from, m.to, 'good', 1500); pos.draw();
         if (!await ctx.wait(600)) return;
       }
+      // Seit 8.12.: Feldnamen erst in Kapitel 6 – Felder werden gezeigt statt genannt (pfeile, zeige; nach der Antwort pfeileAntwort, zeigeAntwort)
+      const zeichne = (pf, zg) => { (pf || []).forEach(([a2, c2, kd]) => b.arrow(S(a2), S(c2), kd)); if (zg) pos.draw(Object.fromEntries(zg.map(([q, kd]) => [S(q), kd]))); };
+      zeichne(R.pfeile, R.zeige);
       ctx.say(R.text);
       if (R.frage) {
         const e = ctx.tray('<button class="btn" data-v="1" style="width:auto;height:auto;min-width:110px">Ja</button><button class="btn" data-v="0" style="width:auto;height:auto;min-width:110px">Nein</button>');
         e.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => {
           ctx.tray(null); const ok = (x.dataset.v === '1') === R.antwort; if (!ok) fehler();
+          zeichne(R.pfeileAntwort, R.zeigeAntwort);
           ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + R.erklaerung, ok ? 'good' : 'bad');
           k++; ctx.later(next, ok ? 2600 : 3800);
         }));

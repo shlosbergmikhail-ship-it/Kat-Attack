@@ -63,9 +63,6 @@ window.KAPITEL2 = {
     { id: 'k2-angreifen', titel: 'Angreifen ohne Gefahr', gruppe: 'Angreifen und Beschützen', typ: 'aim', modus: 'figur', help: 2, vorfuehrung: true,
       runden: [['r', ['b']], ['b', ['r']], ['n', ['q']], ['r', ['n']], ['q', ['n']], ['b', ['n']]],
       intro: 'Die schwarze Figur schläft. Greif sie an, aber stell dich so hin, dass sie dich nicht schlagen kann. Auch unterwegs nie auf ein Feld, das sie angreift!' },
-    { id: 'k2-kontrolle', titel: 'Das Feld erobern', gruppe: 'Angreifen und Beschützen', typ: 'aim', modus: 'feld', help: 2,
-      runden: [['r', ['b']], ['b', ['r']], ['q', ['n']]], // seit 1.12.2026 Pflicht, drei kurze Aufgaben
-      intro: 'Jetzt greifst du keine Figur an, sondern ein Feld: die Zielscheibe. Wer ein Feld angreift, dem gehört es. Greif sie an, ohne dass eine Wache dich schlagen kann. Nicht draufziehen!' }, // Johannes 7.12.: Unterschied zu „Angreifen ohne Gefahr“
     { id: 'k2-werte', titel: 'Was ist mehr wert?', gruppe: 'Was ist sicher?', typ: 'values', // seit 7.12. als Memory (Lehrkraft)
       intro: 'Jede Figur hat einen Wert. Je mehr sie kann, desto mehr ist sie wert: Bauer 1, Springer 3, Läufer 3, Turm 5, Dame 9. Ein Turm ist also so viel wert wie fünf Bauern. Deck zwei Karten auf: Sie passen, wenn sie gleich viel wert sind, zum Beispiel der Turm und die Zahl 5.' }, // Johannes 7.12.: Werte vorher erklären
     { id: 'k2-sicher', titel: 'In Sicherheit!', gruppe: 'Was ist sicher?', typ: 'safe', anzahl: 6,
@@ -85,11 +82,6 @@ window.KAPITEL2 = {
     { id: 'k2-armee2', titel: 'Armee 2', gruppe: 'Armee gegen Armee', typ: 'guard', help: 2, aufgaben: ['armee.a2', 'armee.a2'],
       intro: 'Dame und Läufer gegen fünf Figuren. Pass auf, welche schwarzen Figuren sich gegenseitig beschützen.' },
     // „Armee 3“ gestrichen (Lehrkraft 7.12.: eindeutig zu schwer)
-    { id: 'k2-zuglesen', titel: 'Züge lesen', gruppe: 'Notation', typ: 'zuglesen', runden: 6, arten: ['zug', 'schlag'], partien: true, formular: true, // Lehrkraft 7.12.: Formular, echte Partien
-      intro: 'Im Turnier schreibt jeder Spieler alle Züge auf ein Partieformular. So schreibt man einen Zug: Buchstabe der Figur, dann das Zielfeld. Ein x heißt „schlägt“. Lf4 heißt also: Läufer zieht nach f4. Sxe5 heißt: Springer schlägt auf e5.' },
-    { id: 'k2-zugschreiben', titel: 'Züge aufschreiben', gruppe: 'Notation', typ: 'zugschreiben', runden: 6, arten: ['zug', 'schlag'], partien: true,
-      intro: 'Jetzt andersherum: Du siehst einen Zug. Wie schreibt man ihn auf? Bei Bauern, die schlagen, schreibt man die Linie vorne dran: exd5.' },
-
     { id: 'k2-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss2', boss: true,
       intro: 'Sechs Aufgaben ohne Tipps: Gewinne Material mit einem Schlag oder bring deine angegriffene Figur in Sicherheit. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]

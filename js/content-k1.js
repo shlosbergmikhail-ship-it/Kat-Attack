@@ -108,20 +108,10 @@ window.KAPITEL1 = {
         { help: 2, start: 'f5', fish: ['f8', 'a3'] },
         { help: 2, start: 'c4', fish: ['c8', 'h3'], walls: ['e6'] }
       ] },
+    // Brett, Feldnamen und Notation seit 8.12. am Anfang von Kapitel 6 (Gruppe „Brett und Notation“)
     // „Wer fängt den Fisch?“ gestrichen (Lehrkraft 8.12.: sinnlos, da es quasi schon ums Schlagen geht – das übt Kapitel 2)
-    { id: 'k1-brett1', titel: 'Felder finden', gruppe: 'Brett', typ: 'quiz', runden: 8, coords: true, zweiSchritte: 4, vorfuehrung: true, // Lehrkraft 7.12.: erst vorführen
-      intro: 'Jedes Feld hat eine Adresse, wie ein Haus: erst die Straße, dann die Hausnummer. Die Straßen sind die Buchstaben a bis h, die ersten acht Buchstaben des Alphabets. Die Hausnummern sind die Zahlen 1 bis 8. c4 heißt also: Straße c, Hausnummer 4. Eine Straße von unten nach oben heißt im Schach Linie, zum Beispiel die e-Linie. Die Felder mit derselben Zahl liegen nebeneinander und heißen Reihe. Weiß steht am Anfang auf den Reihen 1 und 2. Übrigens: Das Feld a1 ist immer dunkel und liegt für Weiß links unten.' },
-    { id: 'k1-brett2', bonus: true, titel: 'Fische finden', gruppe: 'Brett', typ: 'quiz', runden: 8, coords: true, fische: true, rekord: true,
-      intro: 'Ein paar Fische liegen noch im Dorf verstreut! Bäckerin Brezel ruft dir zu, wo: erst die Straße (der Buchstabe), dann die Hausnummer (die Zahl). Tippe auf das Feld, dann hast du den Fisch. Die Uhr läuft für deinen Rekord mit, aber Sterne gibt es für richtig gefundene Fische.' },
     { id: 'k1-aufstellung', titel: 'Die Grundstellung', gruppe: 'Aufstellung', typ: 'setup',
       intro: 'Stell alle weißen Figuren auf, auch die Bauern: Tippe unten auf eine Figur, dann auf ihr Feld. Eine Figur, die schon steht, kannst du antippen und woanders hinstellen. Wenn alle stehen, tippe auf „Fertig – prüfen“. Danach kommt Runde 2 auf Zeit.' },
-    { id: 'k1-zaehlen', titel: 'Worauf passt die Figur auf?', gruppe: 'Notation', typ: 'zaehlen', runden: 6,
-      antippen: true,
-      intro: 'Eine Figur steht auf einem Feld, aber sie passt auf viele Felder auf: Auf jedes davon könnte sie ziehen. Schachspieler sagen: Sie kontrolliert diese Felder. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Wenn du fertig bist, tippe auf „Fertig“.' },
-    { id: 'k1-buchstaben', titel: 'Figuren-Buchstaben', gruppe: 'Notation', typ: 'buchstaben', runden: 8, merkhilfe: true,
-      intro: 'Schachspieler schreiben ihre Züge auf. Jede Figur hat dafür einen Buchstaben: K König, D Dame, T Turm, L Läufer, S Springer. Bauern bekommen keinen Buchstaben.' },
-    { id: 'k1-aufbau', titel: 'Stellung aufbauen', gruppe: 'Notation', typ: 'aufbau', runden: 4, bauernAb: 2,
-      intro: 'So steht eine Stellung im Schachbuch: erst der Buchstabe der Figur, dann ihr Feld. Bau sie auf! Tippe unten auf eine Figur, dann auf das Feld. Schau genau, ob die Figur unter „Weiß“ oder unter „Schwarz“ steht.' },
     { id: 'k1-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss', boss: true,
       intro: 'Jede Figur einmal: Fang den Fisch mit einem einzigen Zug. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]

@@ -482,7 +482,7 @@
           text = zurueck ? `${c === 'q' ? 'Die schwarze Dame' : 'Der schwarze ' + NAME[c]} ist zwar beschützt, aber ${DEIN_NOM[p]} auch: Zurückschlagen lohnt sich für Schwarz nicht. Ich schlage!` : `${cap(DEN[c])} beschützt niemand. Ich schlage ${c === 'q' ? 'sie' : 'ihn'}!`;
         } else {
           const falle = weisseZuege(V.b).filter(m => m.cap && blackGains(applyMove(V.b, m.from, m.to)).length);
-          text = falle.length ? `Sofort schlagen wäre gefährlich, dann schlägt Schwarz zurück. Ich ziehe erst nach ${sqn(t)}. Dort kann mich niemand schlagen.` : `Ich ziehe nach ${sqn(t)}. Dort bin ich sicher, und von dort komme ich an die nächste Figur.`;
+          text = falle.length ? 'Sofort schlagen wäre gefährlich, dann schlägt Schwarz zurück. Ich ziehe erst auf das Feld beim grünen Pfeil. Dort kann mich niemand schlagen.' : `Ich ziehe auf das Feld beim grünen Pfeil. Dort bin ich sicher, und von dort komme ich an die nächste Figur.`;
         }
         ctx.say(text); ctx.board.arrow(f, t, 'good', 2600); if (!await ctx.wait(3000)) return false;
         V.move(f, t); V.draw(); if (!await ctx.wait(700)) return false;
@@ -542,9 +542,9 @@
   const KOENIG_VORFUEHRUNG = [
     { fen: 'k7/8/8/3b4/3K4/8/8/8 w - - 0 1', text: 'Auch der König kann schlagen. Von wegen eine schwache Figur!', zuege: ['d4d5'], nach: 'Zack, der Läufer ist weg!' },
     { fen: 'k7/3ppp2/8/1b6/1K6/8/8/8 w - - 0 1', text: 'Er kann sich auch anschleichen und unvorsichtige Figuren schnappen.', zuege: ['b4b5', 'b5b6', 'b6c7', 'c7d7', 'd7e7', 'e7f7'],
-      zwischen: { 1: 'Nach c6 darf er nicht: Dieses Feld greift der Bauer d7 an. Also schleicht er außen herum …' }, nach: 'Alle geschnappt!' },
+      zwischen: { 1: 'Auf das Feld beim roten Pfeil darf er nicht: Das greift ein schwarzer Bauer an. Also schleicht er außen herum …' }, nach: 'Alle geschnappt!' },
     { fen: 'k6q/3ppp2/8/1b6/1K6/8/8/8 w - - 0 1', text: 'Besonders stark ist der König am Ende der Partie, wenn kaum noch Figuren da sind. Dann verschlingt er alle Bauern …', zuege: ['b4b5', 'b5b6', 'b6c7', 'c7d7', 'd7e7', 'e7f7'], schnell: true,
-      halt: ['f7g7', 'Aber Vorsicht! An die Dame kommt der König nicht heran. Auf g7 würde die Dame ihn angreifen: Er stünde im Schach, und das ist verboten. Mehr dazu lernst du in Kapitel 4.'] }
+      halt: ['f7g7', 'Aber Vorsicht! An die Dame kommt der König nicht heran. Auf dem Feld beim roten Pfeil würde die Dame ihn angreifen: Er stünde im Schach, und das ist verboten. Mehr dazu lernst du in Kapitel 4.'] }
   ];
   TYPES.koenigschlag = (ctx, st) => {
     const V = view(ctx), b = ctx.board;

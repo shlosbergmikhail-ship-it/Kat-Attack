@@ -239,7 +239,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Kapitel 1: Felder finden mit Vorführung und grünem Haus
   {
     doc.querySelectorAll('.overlay').forEach(o => o.remove());
-    CA.openStation(0, CA.KAPITEL[0].stationen.findIndex(s => s.id === 'k1-brett1')); await sleep(8000);
+    { const o = CA.findStation('k1-brett1'); CA.openStation(o.ci, o.i); } await sleep(8000); // seit 8.12. in Kapitel 6
     t(/Gesucht ist c4/.test(sag()), 'Felder finden: Vorführung „Gesucht ist c4. Zuerst die Straße c“');
     await sleep(6500);
     const frage = sag().match(/Gesucht: ([a-h][1-8])/);
@@ -253,7 +253,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Kisten als Hindernisse
   {
     let schach = 0, n = 0;
-    for (const st0 of [K2.stationen.find(s => s.id === 'k2-kontrolle'), K2.stationen.find(s => s.id === 'k2-angreifen')]) for (const [pc, foes] of st0.runden) for (let i = 0; i < 60; i++) {
+    for (const st0 of [CA.KAPITEL.flatMap(c => c.stationen).find(s => s.id === 'k2-kontrolle'), K2.stationen.find(s => s.id === 'k2-angreifen')]) for (const [pc, foes] of st0.runden) for (let i = 0; i < 60; i++) {
       const P = CA.k2.aimGenerate(pc, foes, st0.modus, 3, 2, 3) || CA.k2.aimGenerate(pc, foes, st0.modus, 0, 1, 4); if (!P) continue; n++;
       const b = Array(64).fill(''); P.walls.forEach(q => b[q] = 'P'); P.guards.forEach((t2, q) => b[q] = t2); b[P.wk] = 'K'; b[P.start] = pc.toUpperCase();
       if (C.attacked(b, P.wk, 'b')) schach++;
@@ -265,7 +265,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(!!knopf(/Nochmal zeigen/), 'Züge aufschreiben: Knopf „Nochmal zeigen“');
     knopf(/Nochmal zeigen/).click(); await sleep(1800);
     t(!!knopf(/Nochmal zeigen/) && doc.querySelectorAll('#board .m-hint').length === 2, 'Nochmal zeigen spielt den Zug noch einmal vor, die Auswahl bleibt');
-    t(/Bauer 1, Springer 3/.test(K2.stationen.find(s => s.id === 'k2-werte').intro) && /sondern ein Feld/.test(K2.stationen.find(s => s.id === 'k2-kontrolle').intro), 'Memory erklärt die Werte vorher; „Das Feld erobern“ sagt, was anders ist');
+    t(/Bauer 1, Springer 3/.test(K2.stationen.find(s => s.id === 'k2-werte').intro) && /sondern ein Feld/.test(CA.KAPITEL.flatMap(c => c.stationen).find(s => s.id === 'k2-kontrolle').intro), 'Memory erklärt die Werte vorher; „Das Feld erobern“ sagt, was anders ist');
   }
   {
     await oeffne('k2-tausch', 300);

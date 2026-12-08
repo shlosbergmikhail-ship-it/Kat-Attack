@@ -25,7 +25,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (const type of ['pointerdown', 'pointerup']) { const e = new w.MouseEvent(type, { bubbles: true, clientX: col * 100 + 50, clientY: row * 100 + 50 }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); }
   }
   const sag = () => doc.querySelector('.say').textContent;
-  const oeffne = async (id, ms = 300) => { CA.openStation(0, K1.stationen.findIndex(s => s.id === id)); await sleep(ms); };
+  // seit 8.12.: Stationen können in anderen Kapiteln stehen (Brett und Notation in Kapitel 6)
+  const oeffne = async (id, ms = 300) => { const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(ms); };
+  const finde = id => CA.KAPITEL.flatMap(c => c.stationen).find(s => s.id === id);
   const figuren = () => [...doc.querySelectorAll('#board [data-p]')].map(d => ({ p: d.dataset.p, sq: idx(d.dataset.sq) }));
   const knopf = re => [...doc.querySelectorAll('.overlay button, .tray button')].find(x => re.test(x.textContent));
 
@@ -63,17 +65,33 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 3. Reihenfolge und Texte
   {
     const ids = K1.stationen.map(s => s.id), pos = id => ids.indexOf(id);
-    t(pos('k1-wer') < 0 && pos('k1-brett1') > pos('k1-bauer3') && pos('k1-brett1') < pos('k1-aufstellung') && pos('k1-brett2') === pos('k1-brett1') + 1, 'Brett nach allen Figuren, vor der Grundstellung; „Wer fängt den Fisch?“ gestrichen (8.12.)');
-    const vorher = K1.stationen.slice(0, pos('k1-brett1'));
-    t(vorher.every(s => !/\b[a-h][1-8]\b/.test(s.intro || '')), 'Vor dem Brett nennt kein Einführungstext einen Feldnamen');
-    const b1 = K1.stationen[pos('k1-brett1')].intro;
+    // seit 8.12.2026: Brett, Feldnamen und Notation am Anfang von Kapitel 6 (Gruppe „Brett und Notation“)
+    const K6 = CA.KAPITEL[5], ids6 = K6.stationen.map(s => s.id);
+    const block = ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k2-kontrolle', 'k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'];
+    t(pos('k1-wer') < 0 && ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k1-buchstaben', 'k1-aufbau'].every(x => pos(x) < 0) && JSON.stringify(ids6.slice(0, 10)) === JSON.stringify(block) && K6.stationen.slice(0, 10).every(s => s.gruppe === 'Brett und Notation'), 'Brett und Notation stehen am Anfang von Kapitel 6 (10 Stationen); Kapitel 1 geht von den Figuren direkt zur Grundstellung');
+    t(pos('k1-aufstellung') === pos('k1-bauer3') + 1, 'Nach „Bauer wird Dame“ kommt gleich die Grundstellung');
+    const vorK6 = CA.KAPITEL.slice(0, 5).flatMap(ch => ch.stationen);
+    t(vorK6.every(s => !/\b[a-h][1-8]\b/.test((s.intro || '') + JSON.stringify((Array.isArray(s.runden) ? s.runden : []).map(r => (r && (r.text || '') + (r.erklaerung || '')) || '')))), 'Kapitel 1–5: kein Einführungs- oder Aufgabentext nennt einen Feldnamen');
+    const b1 = K6.stationen[0].intro;
     t(/Straße/.test(b1) && /Hausnummer/.test(b1) && /a1 ist immer dunkel/.test(b1) && /links unten/.test(b1) && /Reihen 1 und 2/.test(b1), 'Felder finden: Adressen-Bild, a1 dunkel links unten, Weiß auf den Reihen 1 und 2');
     t(/niemals/.test(K1.stationen[pos('k1-bauer1')].intro), 'Der Bauer: „Zurück geht der Bauer niemals.“');
     t(/schwarzer Bauer verwandelt sich genauso/.test(K1.stationen[pos('k1-bauer3')].intro), 'Bauer wird Dame: schwarzer Bauer verwandelt sich genauso');
   }
+  // 3b. Randbeschriftung erst ab Kapitel 6 (Lehrkraft 8.12.)
+  {
+    await oeffne('k1-turm1', 300);
+    const ohne = doc.querySelectorAll('#board .co').length === 0;
+    await oeffne('k1-aufstellung', 300);
+    const ohne2 = doc.querySelectorAll('#board .co').length === 0;
+    await oeffne('k2-angegriffen', 300);
+    const ohne3 = doc.querySelectorAll('#board .co').length === 0;
+    await oeffne('k1-zaehlen', 300);
+    t(ohne && ohne2 && ohne3 && doc.querySelectorAll('#board .co').length === 16, 'Brettrand ohne a–h und 1–8 in Kapitel 1–5, mit Beschriftung ab „Brett und Notation“');
+    doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  }
   // 4. Fische finden (Runde 2: Brezel ruft die Adresse, alle mit Rand, 8 Fische, Zeit nur als Rekord)
   {
-    const st = K1.stationen.find(s => s.id === 'k1-brett2');
+    const st = finde('k1-brett2');
     t(st.titel === 'Fische finden' && st.runden === 8 && st.coords && st.rekord && !st.zeit, 'Fische finden: 8 Fische, mit Rand, Zeit nur als Rekord');
     await oeffne('k1-brett2', 300);
     { const los = knopf(/^Los!$/); if (los) los.click(); await sleep(100); }
@@ -245,11 +263,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     zieheMaus(idx('a1'), idx('h1')); await sleep(50);
     t(figuren().some(f => f.p === 'R' && f.sq === idx('h1')) && !figuren().some(f => f.sq === idx('a1')), 'Grundstellung: Figur lässt sich mit gedrückter Maus ziehen');
     // Buchstaben: in 6 Durchgängen nie zweimal hintereinander dieselbe Figur
-    const st = K1.stationen.find(s => s.id === 'k1-buchstaben'), ib = K1.stationen.indexOf(st);
+    const st = finde('k1-buchstaben'), ob = CA.findStation('k1-buchstaben');
     const LB = { K: 'k', D: 'q', T: 'r', L: 'b', S: 'n' };
     let doppelt = 0, fragen = 0;
     for (let v = 0; v < 6; v++) {
-      CA.openStation(0, ib, { st: { ...st, merkhilfe: false } }); await sleep(250);
+      CA.openStation(ob.ci, ob.i, { st: { ...st, merkhilfe: false } }); await sleep(250);
       let vorher = null;
       for (let k = 0; k < 8; k++) {
         const text = sag(); let typ;

@@ -5,6 +5,33 @@
 window.KAPITEL6 = {
   id: 'k6', titel: 'Kapitel 6', name: 'Der Fischmarkt', untertitel: 'Was ist eine Figur wert?',
   stationen: [
+    // ===== Brett und Notation (seit 8.12.2026, Lehrkraft: „so schnell wie möglich zur ersten Partie“) =====
+    // Feldnamen, Feldkontrolle und Notation kommen erst, wenn das Kind selbstständig spielt (nach Kapitel 5). Hierher verlegt aus
+    // Kapitel 1 (Felder finden, Fische finden, Worauf passt die Figur auf?, Figuren-Buchstaben, Stellung aufbauen),
+    // Kapitel 2 (Das Feld erobern, Züge lesen, Züge aufschreiben) und Kapitel 4 (+ und 0-0). Die ids bleiben gleich.
+    { id: 'k1-brett1', titel: 'Felder finden', gruppe: 'Brett und Notation', typ: 'quiz', runden: 8, coords: true, zweiSchritte: 4, vorfuehrung: true, // Lehrkraft 7.12.: erst vorführen
+      intro: 'Jedes Feld hat eine Adresse, wie ein Haus: erst die Straße, dann die Hausnummer. Die Straßen sind die Buchstaben a bis h, die ersten acht Buchstaben des Alphabets. Die Hausnummern sind die Zahlen 1 bis 8. c4 heißt also: Straße c, Hausnummer 4. Eine Straße von unten nach oben heißt im Schach Linie, zum Beispiel die e-Linie. Die Felder mit derselben Zahl liegen nebeneinander und heißen Reihe. Weiß steht am Anfang auf den Reihen 1 und 2. Übrigens: Das Feld a1 ist immer dunkel und liegt für Weiß links unten.' },
+    { id: 'k1-brett2', bonus: true, titel: 'Fische finden', gruppe: 'Brett und Notation', typ: 'quiz', runden: 8, coords: true, fische: true, rekord: true,
+      intro: 'Ein paar Fische liegen noch im Dorf verstreut! Bäckerin Brezel ruft dir zu, wo: erst die Straße (der Buchstabe), dann die Hausnummer (die Zahl). Tippe auf das Feld, dann hast du den Fisch. Die Uhr läuft für deinen Rekord mit, aber Sterne gibt es für richtig gefundene Fische.' },
+    { id: 'k1-zaehlen', titel: 'Worauf passt die Figur auf?', gruppe: 'Brett und Notation', typ: 'zaehlen', runden: 6,
+      antippen: true,
+      intro: 'Eine Figur steht auf einem Feld, aber sie passt auf viele Felder auf: Auf jedes davon könnte sie ziehen. Schachspieler sagen: Sie kontrolliert diese Felder. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Wenn du fertig bist, tippe auf „Fertig“.' },
+    { id: 'k2-kontrolle', titel: 'Das Feld erobern', gruppe: 'Brett und Notation', typ: 'aim', modus: 'feld', help: 2,
+      runden: [['r', ['b']], ['b', ['r']], ['q', ['n']]], // seit 1.12.2026 Pflicht, drei kurze Aufgaben
+      intro: 'Jetzt greifst du keine Figur an, sondern ein Feld: die Zielscheibe. Wer ein Feld angreift, dem gehört es. Greif sie an, ohne dass eine Wache dich schlagen kann. Nicht draufziehen!' }, // Johannes 7.12.: Unterschied zu „Angreifen ohne Gefahr“
+    { id: 'k1-buchstaben', titel: 'Figuren-Buchstaben', gruppe: 'Brett und Notation', typ: 'buchstaben', runden: 8, merkhilfe: true,
+      intro: 'Schachspieler schreiben ihre Züge auf. Jede Figur hat dafür einen Buchstaben: K König, D Dame, T Turm, L Läufer, S Springer. Bauern bekommen keinen Buchstaben.' },
+    { id: 'k1-aufbau', titel: 'Stellung aufbauen', gruppe: 'Brett und Notation', typ: 'aufbau', runden: 4, bauernAb: 2,
+      intro: 'So steht eine Stellung im Schachbuch: erst der Buchstabe der Figur, dann ihr Feld. Bau sie auf! Tippe unten auf eine Figur, dann auf das Feld. Schau genau, ob die Figur unter „Weiß“ oder unter „Schwarz“ steht.' },
+    { id: 'k2-zuglesen', titel: 'Züge lesen', gruppe: 'Brett und Notation', typ: 'zuglesen', runden: 6, arten: ['zug', 'schlag'], partien: true, formular: true, // Lehrkraft 7.12.: Formular, echte Partien
+      intro: 'Im Turnier schreibt jeder Spieler alle Züge auf ein Partieformular. So schreibt man einen Zug: Buchstabe der Figur, dann das Zielfeld. Ein x heißt „schlägt“. Lf4 heißt also: Läufer zieht nach f4. Sxe5 heißt: Springer schlägt auf e5.' },
+    { id: 'k2-zugschreiben', titel: 'Züge aufschreiben', gruppe: 'Brett und Notation', typ: 'zugschreiben', runden: 6, arten: ['zug', 'schlag'], partien: true,
+      intro: 'Jetzt andersherum: Du siehst einen Zug. Wie schreibt man ihn auf? Bei Bauern, die schlagen, schreibt man die Linie vorne dran: exd5.' },
+
+    { id: 'k4-notation', titel: 'Züge lesen: + und 0-0', gruppe: 'Brett und Notation', typ: 'zuglesen', runden: 8, arten: ['schach', 'rochade', 'ep', 'umwandlung'],
+      intro: 'Neue Zeichen: + heißt Schach, # heißt matt. 0-0 ist die kurze Rochade, 0-0-0 die lange. e.p. heißt en passant. Bei der Umwandlung steht die neue Figur hinten dran: e8=D.' },
+    { id: 'k4-notation2', titel: 'Züge aufschreiben: + und 0-0', gruppe: 'Brett und Notation', typ: 'zugschreiben', runden: 8, arten: ['schach', 'rochade', 'ep', 'umwandlung'],
+      intro: 'Du siehst einen Zug. Wie schreibt man ihn richtig auf, mit allen Zeichen?' },
     { id: 'k6-preise', titel: 'Was kostet was?', gruppe: 'Preise', typ: 'preise', runden: 6,
       intro: 'Auf dem Fischmarkt bezahlt man mit Fischen. Ein Bauer kostet 1 Fisch, Springer und Läufer je 3, ein Turm 5 und die Dame 9. Was kostet diese Figur?' },
     { id: 'k6-rechnen', titel: 'Wer hat mehr Fische?', gruppe: 'Rechnen', typ: 'material', art: 'wer', runden: 8,
