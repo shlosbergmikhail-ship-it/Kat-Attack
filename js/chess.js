@@ -185,6 +185,7 @@ function makeMove(s, m) {
     full: s.full + (c === 'b' ? 1 : 0),
     variant: s.variant,
     noEp: s.noEp,
+    weiter: s.weiter,
     lastPromo: m.promo ? c : null,
     prev: s
   };
@@ -225,7 +226,15 @@ function pawnWinner(s) {
 
 // Armee gegen Armee / Mini-Schach ohne König:
 // Gewonnen hat, wer alle gegnerischen Figuren schlägt oder einen Bauern auf die letzte Reihe bringt.
+// Katzenarena seit 8.12.2026 (Lehrkraft: „Dame kriegen und alle Bauern vernichten“), Kennzeichen s.weiter:
+// Ein Bauer auf der letzten Reihe wird zur Dame, das Spiel geht weiter. Gewonnen hat, wer alle gegnerischen Figuren
+// schlägt (Könige zählen nicht mit).
 function armyWinner(s) {
+  if (s.weiter) {
+    if (!s.b.some(p => p && p !== 'k' && colorOf(p) === 'b')) return 'w';
+    if (!s.b.some(p => p && p !== 'K' && colorOf(p) === 'w')) return 'b';
+    return null;
+  }
   if (s.lastPromo) return s.lastPromo; // Bauer hat die letzte Reihe erreicht (egal, welche Figur gewählt wurde)
   for (let f = 0; f < 8; f++) {
     if (s.b[56 + f] === 'P') return 'w';

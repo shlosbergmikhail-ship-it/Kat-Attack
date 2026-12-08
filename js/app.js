@@ -1200,11 +1200,14 @@
       apply(ms.find(m => !m.promo || m.promo === 'q')); ply++; extra = {}; b.clearArrows(); if (opts.onMove) opts.onMove(s, ply);
       draw(); b.select(-1);
       if (check()) return;
-      busy = true; ctx.say('Schwarz überlegt …');
+      busy = true; ctx.say(s.weiter && s.lastPromo === 'w' ? 'Dein Bauer ist zur Dame geworden! Jetzt schlag alle schwarzen Figuren.' : 'Schwarz überlegt …', s.weiter && s.lastPromo === 'w' ? 'good' : '');
       ctx.later(() => {
         const m = bestMove(s, opts.level || 1, rnd, opts.randomShare || 0);
         apply(m); ply++; if (opts.onMove) opts.onMove(s, ply); b.arrow(m.from, m.to, 'good', 900); draw(); busy = false;
-        if (!check()) ctx.say(mitKoenig() && inCheck(s) ? 'Schach! Rette deinen König.' : 'Du bist dran.', mitKoenig() && inCheck(s) ? 'bad' : '');
+        if (!check()) {
+          if (s.weiter && s.lastPromo === 'b') ctx.say('Achtung: Ein schwarzer Bauer ist zur Dame geworden!' + (mitKoenig() && inCheck(s) ? ' Schach! Rette deinen König.' : ''), 'bad');
+          else ctx.say(mitKoenig() && inCheck(s) ? 'Schach! Rette deinen König.' : 'Du bist dran.', mitKoenig() && inCheck(s) ? 'bad' : '');
+        }
       }, 650);
     });
     load();
