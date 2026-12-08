@@ -19,7 +19,6 @@ window.KOMPETENZ = {
   'k1-bauer1': { f: 'Bauer', kann: 'Du weißt, wie der Bauer zieht: vorwärts, am Anfang auch zwei Felder.' },
   'k1-bauer2': { f: 'Bauer schlägt schräg', kann: 'Du weißt: Der Bauer schlägt schräg nach vorn.' },
   'k1-bauer3': { f: 'Umwandlung', kann: 'Du weißt: Ein Bauer auf der letzten Reihe verwandelt sich.' },
-  'k1-wer': { f: 'Alle Figuren', kann: 'Du erkennst, welche Figur ein Feld mit einem Zug erreicht.' },
   'k1-aufstellung': { f: 'Grundstellung', kann: 'Du kannst die Grundstellung aufbauen.' },
   'k1-zaehlen': { f: 'Felder zählen', kann: 'Du zählst genau, auf wie viele Felder eine Figur ziehen kann.' },
   'k1-buchstaben': { f: 'Notation', kann: 'Du kennst die Buchstaben der Figuren: K, D, T, L, S.' },
