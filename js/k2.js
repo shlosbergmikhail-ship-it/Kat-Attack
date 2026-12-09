@@ -269,6 +269,25 @@
     ];
   });
 
+  const DEN = { p: 'den Bauern', n: 'den Springer', b: 'den Läufer', r: 'den Turm', q: 'die Dame' };
+  // Lehrkraft 9.12. („Lohnt sich das Schlagen“): feste, ganz einfache Stellungen. st.aufgaben = [{ fen, zug }], der Zug wird
+  // gezeigt; Schwarz schlägt mit der billigsten Figur zurück (der König zuletzt). st.beispiele = zwei Stellungen zum Vorführen.
+  function fest(A) {
+    const b = parseFEN(A.fen).b, f = sqi(A.zug.slice(0, 2)), t = sqi(A.zug.slice(2, 4));
+    const m = { from: f, to: t, piece: b[f], cap: b[t] }, after = applyMove(b, f, t);
+    const w = q => (after[q] === 'k' ? 100 : WERT[after[q]]);
+    const back = attackersOn(after, t, 'b').sort((x, y) => w(x) - w(y))[0];
+    const net = back != null ? WERT[m.cap.toLowerCase()] - WERT[m.piece.toLowerCase()] : WERT[m.cap.toLowerCase()];
+    return { fen: A.fen, m, back, res: back == null || net > 0 ? 'gewinn' : net === 0 ? 'gleich' : 'verlust', net };
+  }
+  // Was ist passiert? Ein Satz in Kinderworten
+  function satz(P) {
+    const a = P.m.piece.toLowerCase(), c = P.m.cap.toLowerCase();
+    if (P.back == null) return `Du schlägst ${DEN[c]}, und Schwarz kann nicht zurückschlagen. Du gewinnst ${DEN[c]}: Klar lohnt sich das!`;
+    if (P.res === 'gewinn') return `Du bekommst ${DEN[c]} (${WERT[c]}) und gibst ${DEIN[a]} (${WERT[a]}) her. Du bekommst mehr, als du hergibst: Das lohnt sich!`;
+    if (P.res === 'gleich') return `Du bekommst ${DEN[c]} (${WERT[c]}) und gibst ${DEIN[a]} (${WERT[a]}) her. Beide gleich viel wert: gleich gut.`;
+    return `Du bekommst ${DEN[c]} (${WERT[c]}), gibst aber ${DEIN[a]} (${WERT[a]}) her. Das lohnt sich nicht!`;
+  }
   // Lohnt sich der Tausch? Ein weißer Schlag wird gezeigt. Seit 7.12.2026 (Lehrkraft): Knöpfe „Lohnt sich“, „Gleich gut“,
   // „Lohnt sich nicht“; nach jeder Aufgabe ein Satz, was passiert ist; vorher zwei Beispiele zum Zuschauen.
   TYPES.trade = (ctx, st) => {
@@ -276,7 +295,6 @@
     const wanted = shuffle(Array.from({ length: st.runden }, (_, i) => ['gewinn', 'gleich', 'verlust'][i % 3]));
     let k = 0, errors = 0, P;
     ctx.select(() => false);
-    const DEN = { p: 'den Bauern', n: 'den Springer', b: 'den Läufer', r: 'den Turm', q: 'die Dame' };
     function gen(kind) {
       for (let t = 0; t < 20000; t++) {
         const b = randomPos(pickSet(2), pickBlack(3));
@@ -293,14 +311,7 @@
         }
       }
     }
-    // Was ist passiert? Ein Satz in Kinderworten
-    function satz(P) {
-      const a = P.m.piece.toLowerCase(), c = P.m.cap.toLowerCase();
-      if (P.back == null) return `Du schlägst ${DEN[c]}, und Schwarz kann nicht zurückschlagen. Du gewinnst ${DEN[c]}: Klar lohnt sich das!`;
-      if (P.res === 'gewinn') return `Du bekommst ${DEN[c]} (${WERT[c]}) und gibst ${DEIN[a]} (${WERT[a]}) her. Du bekommst mehr, als du hergibst: Das lohnt sich!`;
-      if (P.res === 'gleich') return `Du bekommst ${DEN[c]} (${WERT[c]}) und gibst ${DEIN[a]} (${WERT[a]}) her. Beide gleich viel wert: gleich gut.`;
-      return `Du bekommst ${DEN[c]} (${WERT[c]}), gibst aber ${DEIN[a]} (${WERT[a]}) her. Das lohnt sich nicht!`;
-    }
+    const anzahl = st.aufgaben ? st.aufgaben.length : st.runden;
     async function zeigeAblauf(P, text) {
       const a = P.m.piece.toLowerCase(), c = P.m.cap.toLowerCase();
       V.load(P.fen); ctx.board.clearArrows(); ctx.board.set({ labels: {} }); V.draw({ [P.m.from]: 'hint' }); ctx.board.arrow(P.m.from, P.m.to, 'good', 2400);
@@ -316,17 +327,18 @@
     }
     async function vorfuehrung() {
       // Johannes 7.12.: vorher stand zu lange ein leeres Brett da – die erste Beispielstellung steht gleich
-      const B1 = gen('gewinn');
+      const B1 = st.beispiele ? fest(st.beispiele[0]) : gen('gewinn'), B2 = st.beispiele ? fest(st.beispiele[1]) : gen('verlust');
       ctx.counter('Beispiel'); V.load(B1.fen); V.draw(); ctx.say(st.intro); if (!await ctx.wait(3000)) return false;
-      if (!await zeigeAblauf(B1, 'Schau zu! Weiß schlägt hier.')) return false;
-      if (!await zeigeAblauf(gen('verlust'), 'Noch ein Beispiel. Pass auf, was danach passiert.')) return false;
+      if (!await zeigeAblauf(B1, `Schau zu! ${cap(DER[B1.m.piece.toLowerCase()])} schlägt ${DEN[B1.m.cap.toLowerCase()]}.`)) return false;
+      if (!await zeigeAblauf(B2, `Noch ein Beispiel: ${DER[B2.m.piece.toLowerCase()]} schlägt ${DEN[B2.m.cap.toLowerCase()]}. Pass auf, was danach passiert.`)) return false;
       return true;
     }
     function load() {
-      P = gen(wanted[k]); V.load(P.fen); ctx.board.clearArrows(); ctx.board.set({ labels: {} }); V.draw({ [P.m.from]: 'hint' });
+      P = st.aufgaben ? fest(st.aufgaben[k]) : gen(wanted[k]); V.load(P.fen); ctx.board.clearArrows(); ctx.board.set({ labels: {} }); V.draw({ [P.m.from]: 'hint' });
       ctx.board.arrow(P.m.from, P.m.to, 'good');
-      ctx.counter(`${k + 1}/${st.runden}`);
-      ctx.say(k === 0 ? 'Jetzt du! Lohnt sich dieser Schlag?' : 'Lohnt sich dieser Schlag?');
+      ctx.counter(`${k + 1}/${anzahl}`);
+      const was = `${cap(DER[P.m.piece.toLowerCase()])} schlägt ${DEN[P.m.cap.toLowerCase()]}.`;
+      ctx.say(k === 0 ? `Jetzt du! ${was} Lohnt sich das?` : `Und jetzt? ${was} Lohnt sich das?`);
       const knopf = (v, t) => `<button class="btn" data-v="${v}" style="width:auto;height:auto">${t}</button>`;
       const e = ctx.tray(knopf('gewinn', 'Lohnt sich') + knopf('gleich', 'Gleich gut') + knopf('verlust', 'Lohnt sich nicht'));
       e.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => answer(x.dataset.v)));
@@ -346,10 +358,124 @@
       }
       ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + satz(P), ok ? 'good' : 'bad');
       k++;
-      ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, ok ? 3200 : 4200);
+      ctx.later(() => { if (k < anzahl) load(); else ctx.finish(...CA.quizResult(errors, anzahl)); }, ok ? 3200 : 4200);
     }
     ctx.buttons({});
     vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
+  };
+
+  // ---------- Figuren schlagen mit Zugfolge (Lehrkraft 9.12.2026) ----------
+  // „Was mich stört: dass Weiß immer am Zug ist. Weiß schlägt den Springer, dann zieht der schwarze Läufer so, dass er
+  // geschlagen werden kann, und man schlägt noch einmal. Das Kind muss nur suchen, wie es die Figur schlagen kann.“
+  // Runde: { figur, start, schwarz: [[typ, feld], …] }. Nach jedem Schlag macht Schwarz einen „dummen“ Zug: eine Figur zieht
+  // (ohne zu schlagen) auf ein Feld, das Weiß angreift. Ohne Könige wie in Kapitel 1.
+  TYPES.schlagfolge = (ctx, st) => {
+    const V = view(ctx), b = ctx.board;
+    let ri = 0, fehler = 0, busy = true;
+    ctx.hearts(null);
+    const fen = R => { const x = Array(64).fill(''); x[sqi(R.start)] = R.figur.toUpperCase(); R.schwarz.forEach(([t, q]) => { x[sqi(q)] = t; }); return toFEN(mk(x, 'w')); };
+    const schlaege = () => legalMoves(mk(V.b, 'w')).filter(m => m.cap);
+    // dummer Zug: nicht schlagen, danach von Weiß angreifbar; lieber eine Figur, die vorher nicht angreifbar war
+    function dummerZug(bb) {
+      const angegriffen = x => new Set(legalMoves(mk(x, 'w')).filter(m => m.cap).map(m => m.to));
+      const vorher = angegriffen(bb);
+      const kand = pseudoMoves(mk(bb, 'b')).filter(m => !m.cap && !m.promo).filter(m => angegriffen(applyMove(bb, m.from, m.to)).has(m.to));
+      const neu = kand.filter(m => !vorher.has(m.from));
+      return (neu.length ? pick(neu) : kand.length ? pick(kand) : pseudoMoves(mk(bb, 'b')).find(m => !m.cap)) || null;
+    }
+    const rest = () => V.b.filter(p => p && !isW(p)).length;
+    function load() {
+      const R = st.runden[ri]; V.load(fen(R)); b.clearArrows(); V.draw(); busy = false;
+      ctx.counter(`Runde ${ri + 1}/${st.runden.length}`);
+      ctx.say(ri === 0 ? 'Jetzt du! Schlag eine schwarze Figur.' : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`);
+      ctx.select(q => !busy && isW(V.b[q]), (f, t) => legalMoves(mk(V.b, 'w')).some(m => m.from === f && m.to === t), () => (busy ? -1 : V.b.findIndex(isW)));
+    }
+    const DEM = { r: 'dem Turm', b: 'dem Läufer', n: 'dem Springer', q: 'der Dame', p: 'dem Bauern', k: 'dem König' };
+    b.on('tap', () => {}); b.on('select', () => {});
+    b.on('move', (f, t) => {
+      if (busy || !isW(V.b[f])) return;
+      const ms = legalMoves(mk(V.b, 'w')), m = ms.find(x => x.from === f && x.to === t);
+      if (!m) { fehler++; ctx.say(`So zieht ${DER[V.b[f].toLowerCase()]} nicht.`, 'bad'); b.select(-1); return; }
+      if (!m.cap && schlaege().length) { fehler++; ctx.say('Das war kein Schlag. Such eine schwarze Figur, die du schlagen kannst!', 'bad'); b.select(-1); return; }
+      busy = true; V.move(f, t); V.draw(m.cap ? { [t]: 'good' } : {});
+      if (!rest()) {
+        ctx.say('Alle geschlagen!', 'good'); ri++;
+        ctx.later(() => {
+          if (ri < st.runden.length) return load();
+          const stars = fehler === 0 ? 3 : fehler <= 2 ? 2 : 1;
+          ctx.finish(stars, fehler ? `${fehler} ${fehler === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Alles auf Anhieb geschlagen!');
+        }, 1300);
+        return;
+      }
+      ctx.say(m.cap ? 'Zack! Jetzt ist Schwarz am Zug …' : 'Schwarz ist am Zug …', m.cap ? 'good' : '');
+      ctx.later(() => {
+        const z = dummerZug(V.b);
+        if (z) { b.arrow(z.from, z.to, 'bad', 1200); V.move(z.from, z.to); V.draw(); }
+        busy = false;
+        ctx.say(schlaege().length ? 'Schwarz hat gezogen. Welche Figur kannst du jetzt schlagen?' : 'Schwarz hat gezogen. Komm näher heran!');
+      }, 900);
+    });
+    // Vorführung (Lehrkraft 8.12.: der Turm schlägt wirklich; 9.12.: mit Zugfolge)
+    async function vorfuehrung() {
+      const R = st.runden[0]; V.load(fen(R)); b.clearArrows(); V.draw(); ctx.counter('Beispiel'); ctx.select(() => false);
+      ctx.say(st.intro + ' Schau zu!'); if (!await ctx.wait(3800)) return false;
+      const m1 = schlaege()[0]; b.arrow(m1.from, m1.to, 'good', 1400);
+      ctx.say(`${cap(DER[V.b[m1.from].toLowerCase()])} schlägt ${DEN[V.b[m1.to].toLowerCase()]}: Er zieht einfach auf ihr Feld.`); if (!await ctx.wait(2600)) return false;
+      V.move(m1.from, m1.to); V.draw({ [m1.to]: 'good' }); ctx.say('Zack! Die Figur ist geschlagen und muss vom Brett.', 'good'); if (!await ctx.wait(2400)) return false;
+      const z = dummerZug(V.b);
+      if (z) {
+        ctx.say('Jetzt ist Schwarz am Zug. Schau, was Schwarz macht …'); if (!await ctx.wait(1600)) return false;
+        b.arrow(z.from, z.to, 'bad', 1400); V.move(z.from, z.to); V.draw(); if (!await ctx.wait(1000)) return false;
+        ctx.say('Ungeschickt! Jetzt steht die schwarze Figur so, dass Weiß sie schlagen kann.'); if (!await ctx.wait(3000)) return false;
+        const m2 = schlaege()[0];
+        if (m2) { b.arrow(m2.from, m2.to, 'good', 1200); if (!await ctx.wait(1100)) return false; V.move(m2.from, m2.to); V.draw({ [m2.to]: 'good' }); ctx.say('Zack! Wieder geschlagen.', 'good'); if (!await ctx.wait(2000)) return false; }
+      }
+      ctx.say('Weiß zieht, dann Schwarz, dann wieder Weiß. Jetzt du!', 'good'); return ctx.wait(2200);
+    }
+    ctx.buttons({ tip: () => { if (busy) return; const m = schlaege()[0]; if (m) { b.arrow(m.from, m.to, 'good', 1600); ctx.say('Diese Figur kannst du schlagen.'); } } });
+    vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
+  };
+
+  // ---------- Prüfung Kapitel 2, neu (Lehrkraft 9.12.2026: „Neue einfache Prüfung“) ----------
+  // Sechs Aufgaben ohne Tipps: „Lohnt sich?“ (art 'tausch': { fen, zug }) und „Finde den Schlag“ (art 'schlag': { fen, gut,
+  // text }). Bestanden mit 5 von 6. Nach jeder Antwort ein kurzer Satz, was richtig gewesen wäre.
+  TYPES.pruefung2 = (ctx, st) => {
+    const V = view(ctx), b = ctx.board, A = st.aufgaben;
+    let k = 0, errors = 0, busy = true, P = null;
+    ctx.hearts(null);
+    const weiter = ok => { if (!ok) errors++; k++; busy = true; ctx.later(() => { if (k < A.length) load(); else ctx.finish(...CA.quizResult(errors, A.length)); }, ok ? 2200 : 3600); };
+    function load() {
+      const T = A[k]; V.load(T.fen); b.clearArrows(); b.set({ labels: {} }); ctx.counter(`${k + 1}/${A.length}`); busy = false;
+      if (T.art === 'tausch') {
+        P = fest(T); V.draw({ [P.m.from]: 'hint' }); b.arrow(P.m.from, P.m.to, 'good');
+        ctx.select(() => false);
+        ctx.say(`${k === 0 ? st.intro + ' ' : ''}${cap(DER[P.m.piece.toLowerCase()])} schlägt ${DEN[P.m.cap.toLowerCase()]}. Lohnt sich das?`);
+        const knopf = (v, t) => `<button class="btn" data-v="${v}" style="width:auto;height:auto">${t}</button>`;
+        ctx.tray(knopf('gewinn', 'Lohnt sich') + knopf('gleich', 'Gleich gut') + knopf('verlust', 'Lohnt sich nicht'))
+          .querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => {
+            if (busy) return; busy = true; ctx.tray(null);
+            const ok = x.dataset.v === P.res; ctx.say((ok ? 'Richtig! ' : 'Leider nicht. ') + satz(P), ok ? 'good' : 'bad'); weiter(ok);
+          }));
+      } else {
+        P = null; V.draw(); ctx.tray(null);
+        ctx.say(`${k === 0 ? st.intro + ' ' : ''}${T.text}`);
+        ctx.select(q => !busy && isW(V.b[q]) && V.b[q] !== 'K', (f, t) => KG.zuege(V.b, 'w').some(m => m.from === f && m.to === t));
+      }
+    }
+    b.on('tap', () => {});
+    b.on('select', () => {});
+    b.on('move', (f, t) => {
+      const T = A[k];
+      if (busy || !T || T.art !== 'schlag') return;
+      if (!KG.zuege(V.b, 'w').some(m => m.from === f && m.to === t)) { ctx.say(`So zieht ${DER[V.b[f].toLowerCase()]} nicht.`, 'bad'); b.select(-1); return; }
+      busy = true; const zug = sqn(f) + sqn(t), ok = T.gut.includes(zug), cap0 = V.b[t];
+      V.move(f, t); V.draw({ [t]: ok ? 'good' : 'bad' });
+      if (ok) ctx.say('Richtig! ' + (T.warum || ''), 'good');
+      else { const g = T.gut[0]; b.arrow(sqi(g.slice(0, 2)), sqi(g.slice(2, 4)), 'good', 3200); ctx.say((cap0 ? 'Leider nicht. ' : 'Das war kein Schlag. ') + (T.warum ? 'Besser: ' + T.warum : 'Der grüne Pfeil zeigt den besseren Schlag.'), 'bad'); }
+      weiter(ok);
+    });
+    ctx.buttons({});
+    load();
   };
 
   // ---------- Was ist mehr wert? Seit 7.12.2026 als Memory (Lehrkraft: „Man deckt den Turm auf und sucht drei Bauern
@@ -537,13 +663,13 @@
   };
 
   // ---------- Auch der König schlägt (Lehrkraft 8.12.2026, Entwurf „Kapitel 2 schachdidaktik“) ----------
-  // Erst eine Vorführung in drei Bildern (der schwarze König steht dabei weit weg auf a8), dann die drei Stellungen der
+  // Erst eine Vorführung in drei Bildern (der schwarze König steht dabei weit weg; ab Bild 2 macht er „dumme Züge“, Zugfolge), dann die drei Stellungen der
   // Lehrkraft: Jede hat genau einen Schlag für den König. Verbotene Königszüge werden erklärt und kosten Sterne, Tatzen gibt es keine.
   const KOENIG_VORFUEHRUNG = [
     { fen: 'k7/8/8/3b4/3K4/8/8/8 w - - 0 1', text: 'Auch der König kann schlagen. Von wegen eine schwache Figur!', zuege: ['d4d5'], nach: 'Zack, der Läufer ist weg!' },
-    { fen: 'k7/3ppp2/8/1b6/1K6/8/8/8 w - - 0 1', text: 'Er kann sich auch anschleichen und unvorsichtige Figuren schnappen.', zuege: ['b4b5', 'b5b6', 'b6c7', 'c7d7', 'd7e7', 'e7f7'],
+    { fen: '8/3ppp2/8/1b6/1K6/8/8/7k w - - 0 1', schwarz: ['h1g1', 'g1h1'], text: 'Er kann sich auch anschleichen und unvorsichtige Figuren schnappen.', zuege: ['b4b5', 'b5b6', 'b6c7', 'c7d7', 'd7e7', 'e7f7'],
       zwischen: { 1: 'Auf das Feld beim roten Pfeil darf er nicht: Das greift ein schwarzer Bauer an. Also schleicht er außen herum …' }, nach: 'Alle geschnappt!' },
-    { fen: 'k6q/3ppp2/8/1b6/1K6/8/8/8 w - - 0 1', text: 'Besonders stark ist der König am Ende der Partie, wenn kaum noch Figuren da sind. Dann verschlingt er alle Bauern …', zuege: ['b4b5', 'b5b6', 'b6c7', 'c7d7', 'd7e7', 'e7f7'], schnell: true,
+    { fen: '7q/3ppp2/8/1b6/1K6/8/8/7k w - - 0 1', schwarz: ['h1g1', 'g1h1'], text: 'Besonders stark ist der König am Ende der Partie, wenn kaum noch Figuren da sind. Dann verschlingt er alle Bauern …', zuege: ['b4b5', 'b5b6', 'b6c7', 'c7d7', 'd7e7', 'e7f7'], schnell: true,
       halt: ['f7g7', 'Aber Vorsicht! An die Dame kommt der König nicht heran. Auf dem Feld beim roten Pfeil würde die Dame ihn angreifen: Er stünde im Schach, und das ist verboten. Mehr dazu lernst du in Kapitel 4.'] }
   ];
   TYPES.koenigschlag = (ctx, st) => {
@@ -561,6 +687,11 @@
           const f = sqi(B.zuege[i].slice(0, 2)), t = sqi(B.zuege[i].slice(2)), cap0 = V.b[t];
           b.arrow(f, t, 'good', B.schnell ? 600 : 800); if (!await ctx.wait(B.schnell ? 550 : 750)) return false;
           V.move(f, t); V.draw(cap0 ? { [t]: 'good' } : {}); if (!await ctx.wait(B.schnell ? 350 : 450)) return false;
+          // Lehrkraft 9.12.: Zugfolge – der schwarze König macht „dumme Züge“, während der weiße sich anschleicht
+          if (B.schwarz && i < B.zuege.length - 1) {
+            const z = B.schwarz[i % B.schwarz.length], zf = sqi(z.slice(0, 2)), zt = sqi(z.slice(2));
+            b.arrow(zf, zt, 'bad', 500); V.move(zf, zt); V.draw(); if (!await ctx.wait(B.schnell ? 350 : 500)) return false;
+          }
         }
         if (B.nach) { ctx.say(B.nach, 'good'); if (!await ctx.wait(1800)) return false; }
         if (B.halt) {

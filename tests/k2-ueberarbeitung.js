@@ -80,6 +80,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     beforeParse(w) { w.scrollTo = () => {}; w.addEventListener('error', e => errors.push(e.error && e.error.stack || e.message)); w.addEventListener('unhandledrejection', e => errors.push(String(e.reason && e.reason.stack || e.reason))); } });
   const w = dom.window; await new Promise(r => w.addEventListener('load', r)); await sleep(200);
   const CA = w.CatAttack, doc = w.document, K2 = CA.KAPITEL[1];
+  // seit 9.12.: viele K2-Stationen stehen im Parkplatz (CA.PARKPLATZ), Notation in Kapitel 6
+  const finde = id => [...CA.KAPITEL, CA.PARKPLATZ].flatMap(c => c.stationen).find(s => s.id === id);
   new w.MutationObserver(() => { const e = doc.querySelector('.overlay .einfuehrung'); if (e) { const b = [...e.closest('.overlay').querySelectorAll('button')].find(x => x.textContent === 'Los!'); if (b) b.click(); } }).observe(doc.body, { childList: true, subtree: true });
   const P = CA.progress(); P.seen = {}; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => P.seen[ch.id + '-' + x] = 1));
   const idx = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
@@ -97,7 +99,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   {
     const ids = K2.stationen.map(s => s.id);
     t(!ids.includes('k2-falle') && !ids.includes('k2-armee3') && ids.indexOf('k2-koenig') === ids.indexOf('k2-schlagen') + 1, 'Falle und Armee 3 gestrichen; „Auch der König schlägt“ steht direkt nach „Figuren schlagen“');
-    const sch = K2.stationen.find(s => s.id === 'k2-schlagen');
+    const sch = finde('k2-schlagen');
     t(sch.runden.length === 5 && sch.runden.every(r => r.figur !== 'k'), 'Figuren schlagen: König-Runde gestrichen');
   }
   // Angegriffen (Runde 2, 8.12.): Beispiel aus einer Partie, dann ruhige echte Stellungen, alle angegriffenen finden
@@ -119,20 +121,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     await sleep(500);
     t(CA.starsOf('k2-angegriffen') === 3, 'Alle 8 Stellungen mit allen angegriffenen Figuren gelöst: ' + CA.starsOf('k2-angegriffen') + ' Sterne');
-    const st0 = K2.stationen.find(s => s.id === 'k2-angegriffen');
+    const st0 = finde('k2-angegriffen');
     const alle = [st0.beispiel, ...st0.eigene, ...st0.stellungen]; let schlecht = 0;
     for (const f of alle) { const bb = C.parseFEN(f).b, z = ziel(bb); if (z.length < 1 || z.length > 3 || K.schach(bb, 'w') || bb.indexOf('K') < 0 || bb.indexOf('k') < 0) schlecht++; }
     t(alle.length >= 28 && schlecht === 0, `${alle.length} Stellungen: alle mit beiden Königen, ohne Schach, 1–3 angegriffene weiße Figuren (${schlecht} schlecht)`);
   }
-  // Figuren schlagen (Runde 2, 8.12.): Der Turm schlägt in der Vorführung wirklich den Springer
-  {
-    await oeffne('k2-schlagen', 300);
-    t(/Der Turm schlägt so, wie er zieht/.test(sag()), 'Figuren schlagen: Vorführung „Der Turm schlägt so, wie er zieht“');
-    await sleep(5000);
-    t(/Der Springer ist geschlagen/.test(sag()) && brett()[idx('a6')] === 'R' && !brett().includes('n'), 'Der Turm steht auf a6, der Springer ist vom Brett');
-    await sleep(8200);
-    t(brett()[idx('a1')] === 'R' && brett()[idx('a6')] === 'n' && K2.stationen.find(s => s.id === 'k2-schlagen').runden.length === 5, 'Danach Runde 1 selbst (Turm a1, Springer a6), weiter 5 Runden');
-  }
+  // Figuren schlagen: seit 9.12. mit Zugfolge, geprüft in tests/k2-neu.js
   // Beschützt: Satz der Lehrkraft in der Vorführung
   {
     await oeffne('k2-beschuetzt', 400); await sleep(10600);
@@ -209,7 +203,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(/Beispiel/.test(doc.querySelector('.counter').textContent) && /wie ich denke/.test(sag()), 'Vorsicht 1: Vorführung „Schau zu, wie ich denke“');
     await sleep(4700);
     t(/(schlage|ziehe)/.test(sag()), 'Vorführung kommentiert den Zug: ' + sag().slice(0, 80));
-    const v2 = K2.stationen.find(s => s.id === 'k2-vorsicht2');
+    const v2 = finde('k2-vorsicht2');
     t(/Verteidiger/.test(v2.tipp) && /Verteidiger/.test(v2.intro), 'Vorsicht 2: Tipp „Geh zuerst auf die Verteidiger los!“');
   }
   // Angreifen: Vorführung mit grünen Feldern, Könige auf dem Brett
@@ -219,12 +213,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(4300);
     t(/grünen Feldern/.test(sag()) && doc.querySelectorAll('#board [data-p="K"]').length === 1 && doc.querySelectorAll('#board [data-p="k"]').length === 1, 'Vorführung zeigt alle sicheren Angriffsfelder, beide Könige stehen auf dem Brett');
   }
-  // Prüfung: neue Formulierung
-  {
-    await oeffne('k2-boss', 300);
-    t(/Gewinne Material/.test(K2.stationen.find(s => s.id === 'k2-boss').intro) && !/ohne eine eigene zu verlieren/.test(doc.body.textContent), 'Prüfung: „Gewinne Material“ statt „ohne eine eigene zu verlieren“');
-    const b = brett(); t(b.includes('K') && b.includes('k'), 'Prüfung: Stellungen mit beiden Königen');
-  }
+  // Prüfung: seit 9.12. neu, geprüft in tests/k2-neu.js
+
   // Züge lesen: Formular und echte Eröffnungen
   {
     await oeffne('k2-zuglesen', 300);
@@ -253,7 +243,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Kisten als Hindernisse
   {
     let schach = 0, n = 0;
-    for (const st0 of [CA.KAPITEL.flatMap(c => c.stationen).find(s => s.id === 'k2-kontrolle'), K2.stationen.find(s => s.id === 'k2-angreifen')]) for (const [pc, foes] of st0.runden) for (let i = 0; i < 60; i++) {
+    for (const st0 of [finde('k2-kontrolle'), finde('k2-angreifen')]) for (const [pc, foes] of st0.runden) for (let i = 0; i < 60; i++) {
       const P = CA.k2.aimGenerate(pc, foes, st0.modus, 3, 2, 3) || CA.k2.aimGenerate(pc, foes, st0.modus, 0, 1, 4); if (!P) continue; n++;
       const b = Array(64).fill(''); P.walls.forEach(q => b[q] = 'P'); P.guards.forEach((t2, q) => b[q] = t2); b[P.wk] = 'K'; b[P.start] = pc.toUpperCase();
       if (C.attacked(b, P.wk, 'b')) schach++;
@@ -265,7 +255,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(!!knopf(/Nochmal zeigen/), 'Züge aufschreiben: Knopf „Nochmal zeigen“');
     knopf(/Nochmal zeigen/).click(); await sleep(1800);
     t(!!knopf(/Nochmal zeigen/) && doc.querySelectorAll('#board .m-hint').length === 2, 'Nochmal zeigen spielt den Zug noch einmal vor, die Auswahl bleibt');
-    t(/Bauer 1, Springer 3/.test(K2.stationen.find(s => s.id === 'k2-werte').intro) && /sondern ein Feld/.test(CA.KAPITEL.flatMap(c => c.stationen).find(s => s.id === 'k2-kontrolle').intro), 'Memory erklärt die Werte vorher; „Das Feld erobern“ sagt, was anders ist');
+    t(/Bauer 1, Springer 3/.test(finde('k2-werte').intro) && /sondern ein Feld/.test(finde('k2-kontrolle').intro), 'Memory erklärt die Werte vorher; „Das Feld erobern“ sagt, was anders ist');
   }
   {
     await oeffne('k2-tausch', 300);

@@ -27,7 +27,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const sag = () => doc.querySelector('.say').textContent;
   // seit 8.12.: Stationen können in anderen Kapiteln stehen (Brett und Notation in Kapitel 6)
   const oeffne = async (id, ms = 300) => { const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(ms); };
-  const finde = id => CA.KAPITEL.flatMap(c => c.stationen).find(s => s.id === id);
+  const finde = id => [...CA.KAPITEL, ...(CA.PARKPLATZ ? [CA.PARKPLATZ] : [])].flatMap(c => c.stationen).find(s => s.id === id);
   const figuren = () => [...doc.querySelectorAll('#board [data-p]')].map(d => ({ p: d.dataset.p, sq: idx(d.dataset.sq) }));
   const knopf = re => [...doc.querySelectorAll('.overlay button, .tray button')].find(x => re.test(x.textContent));
 
@@ -57,7 +57,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   // 2. Zeitspiele 45 s
   {
-    const rennen = K1.stationen.filter(s => s.typ === 'race'), bedroht = CA.KAPITEL[1].stationen.find(s => s.id === 'k2-bedroht');
+    const rennen = K1.stationen.filter(s => s.typ === 'race'), bedroht = finde('k2-bedroht');
     t(rennen.length === 3 && rennen.every(s => s.zeit === 45 && /45 Sekunden/.test(s.intro)), 'Turm-, Läufer- und Königs-Rennen: 45 Sekunden');
     t(!K1.stationen.find(s => s.id === 'k1-turm2').gen.wachen, 'Turm-Rennen ohne Wachen (die werden erst beim Läufer erklärt)');
     t(bedroht.zeit === 45 && /45 Sekunden/.test(bedroht.intro), '„Wer ist bedroht?“: 45 Sekunden');
@@ -174,7 +174,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     pruefKnopf().click(); await sleep(3600);
     const ov = doc.querySelector('.overlay');
     t(ov && /Erdbeben/.test(ov.textContent), 'Runde 2: Erdbeben wird angekündigt');
-    knopf(/^Los!$/).click(); await sleep(1800);
+    knopf(/^Los!$/).click(); await sleep(400);
+    // seit 9.12.: erst „Gemerkt!“, dann das Erdbeben
+    t(/Hast du sie dir gemerkt/.test(sag()) && figuren().filter(f => f.p === f.p.toUpperCase()).every(f => (f.sq >> 3) <= 1), 'Vor dem Erdbeben: Grundstellung steht, Frage „Hast du sie dir gemerkt?“');
+    knopf(/^Gemerkt!$/).click(); await sleep(1800);
     const F = figuren().filter(f => f.p === f.p.toUpperCase());
     t(F.length === 16 && F.every(f => (f.sq >> 3) >= 2 && (f.sq >> 3) <= 5), 'Nach dem Erdbeben: alle 16 weißen Figuren durcheinander auf den Reihen 3 bis 6');
     // aufräumen: jede Figur auf ein freies Zielfeld ihrer Art
