@@ -25,7 +25,7 @@ window.KOMPETENZ = {
   'k1-aufbau': { f: 'Stellung aufbauen', kann: 'Du baust eine Stellung auf, die in Buchstaben aufgeschrieben ist.' },
   'k1-boss': { f: 'Alle Figuren', kann: 'Du kennst die Züge aller sechs Figuren.' },
   // Kapitel 2
-  'k2-schlagen': { f: 'Schlagen', kann: 'Du schlägst mit jeder Figur.' },
+  'k2-schlagen': { f: 'Schlagen', kann: 'Du findest die Figur, die du schlagen kannst, auch wenn Schwarz zwischendurch zieht.' },
   'k2-koenig': { f: 'König schlägt', kann: 'Du schlägst mit dem König nur ungeschützte Figuren und ziehst nie auf ein angegriffenes Feld.' },
   'k2-angegriffen': { f: 'Angriffe sehen', kann: 'Du siehst, welche deiner Figuren angegriffen wird.' },
   'k2-beschuetzt': { f: 'Beschützt?', kann: 'Du siehst, welche Figur beschützt ist.' },
@@ -42,7 +42,7 @@ window.KOMPETENZ = {
   'k2-zugschreiben': { f: 'Notation', kann: 'Du schreibst Züge richtig auf, auch Schlagzüge.' },
   'k2-aepfel': { f: 'Springer', kann: 'Du spielst mit zwei Springern und schlägst, wenn es geht.' },
   'k2-bedroht': { f: 'Angriffe sehen', kann: 'Du siehst schnell, welche Figuren auf dem Brett bedroht sind.' },
-  'k2-boss': { f: 'Sicher schlagen', kann: 'Du weißt, was sicher ist und was nicht.' },
+  'k2-boss': { f: 'Lohnend schlagen', kann: 'Du erkennst, ob sich ein Schlag lohnt, und schlägst mit der richtigen Figur.' },
   // Kapitel 3
   'k3-bauernschlacht': { f: 'Bauernkampf', kann: 'Du holst dir mit deinen Bauern eine Dame und lässt sie dabei zusammen laufen.' },
   'k3-damejagd': { f: 'Bauern stoppen', kann: 'Du stoppst mit der Dame viele Bauern, bevor sie unten ankommen.' },
@@ -153,8 +153,8 @@ window.ABZEICHEN = [
   { id: 'feldkenner', icon: '🗺️', name: 'Feldkenner', text: 'Du kennst alle Feldnamen.', stationen: ['k1-brett1'] },
   { id: 'figuren', icon: '♟️', name: 'Figurenkenner', text: 'Du kennst die Züge aller Figuren.', stationen: ['k1-turm1', 'k1-laeufer1', 'k1-dame1', 'k1-koenig1', 'k1-springer1', 'k1-bauer1', 'k1-bauer2'] },
   { id: 'springer', icon: '🐴', name: 'Springerspezialist', text: 'Du springst mit dem Springer überall hin.', stationen: ['k1-springer1', 'k1-springer2'] },
-  { id: 'faenger', icon: '🪤', name: 'Kluger Fänger', text: 'Du schlägst, ohne etwas zu verlieren.', stationen: ['k2-schlagen', 'k2-koenig', 'k2-vorsicht1', 'k2-vorsicht2'] },
-  { id: 'verteidigung', icon: '🛡️', name: 'Meister der Verteidigung', text: 'Du beschützt deine Figuren und deinen König.', stationen: ['k2-beschuetzt', 'k2-sicher', 'k4-flieht', 'k4-schlagen', 'k4-dazwischen'] },
+  { id: 'faenger', icon: '🪤', name: 'Kluger Fänger', text: 'Du schlägst mit jeder Figur, auch mit dem König.', stationen: ['k2-schlagen', 'k2-koenig'] }, // Vorsicht 1/2 im Parkplatz (9.12.)
+  { id: 'verteidigung', icon: '🛡️', name: 'Meister der Verteidigung', text: 'Du beschützt deine Figuren und deinen König.', stationen: ['k4-flieht', 'k4-schlagen', 'k4-dazwischen'] }, // Beschützt/In Sicherheit im Parkplatz (9.12.)
   { id: 'tausch', icon: '⚖️', name: 'Tauschprofi', text: 'Du weißt, was eine Figur wert ist und ob ein Tausch sich lohnt.', stationen: ['k2-werte', 'k2-tausch'] },
   { id: 'arena', icon: '🏟️', name: 'Arenakämpfer', text: 'Du gewinnst die Mini-Partien der Arena.', stationen: ['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-fangen'] },
   { id: 'schach', icon: '⚔️', name: 'Schachgeber', text: 'Du gibst sicheres Schach.', stationen: ['k4-geben0', 'k4-geben1', 'k4-geben2'] },

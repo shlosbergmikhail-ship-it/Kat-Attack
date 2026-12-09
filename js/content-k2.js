@@ -2,28 +2,87 @@
 // Erst schlafen die schwarzen Figuren (Lichess-Art), dann passen sie auf und schlagen zurück (ChessMatec-Art).
 // Regel für Schwarz: Schwarz schlägt nur, wenn es sich lohnt – deine Figur ist nicht beschützt
 // oder sie ist mehr wert als die schwarze Figur, die schlägt.
+// Kapitel 2 neu geordnet (Lehrkraft 9.12.2026, „Lohn sich das Schlagen“): Figuren schlagen, Auch der König schlägt,
+// Pferdeäpfel, Was ist mehr wert?, Lohnt sich der Tausch? (ganz einfache Stellungen), neue Prüfung. Die übrigen Stationen
+// stehen vorerst im Parkplatz (window.PARKPLATZ, nur im Testmodus sichtbar), bis ihr Platz feststeht.
 window.KAPITEL2 = {
   id: 'k2', titel: 'Kapitel 2', name: 'Der Mäusehafen', untertitel: 'Schlagen und Beschützen',
   stationen: [
-    { id: 'k2-schlagen', titel: 'Figuren schlagen', gruppe: 'Schlagen', typ: 'collect', figur: 'r', schwarzeFiguren: true,
-      auftrag: 'Schlag alle schwarzen Figuren.',
-      intro: 'Die schwarzen Figuren schlafen. Schlag sie alle! Du schlägst, indem du auf ihr Feld ziehst.',
+    // Lehrkraft 9.12.: Zugfolge – Weiß schlägt, dann zieht Schwarz eine Figur „dumm“ so, dass Weiß sie schlagen kann, usw.
+    // Runde 4 (Dame) mit mehr Figuren, die nach und nach in Reichweite ziehen.
+    { id: 'k2-schlagen', titel: 'Figuren schlagen', gruppe: 'Schlagen', typ: 'schlagfolge',
+      intro: 'Jetzt wird geschlagen! Du schlägst, indem du auf das Feld der schwarzen Figur ziehst. Erst ziehst du, dann zieht Schwarz.',
       runden: [
-        { help: 1, figur: 'r', start: 'a1', mice: ['a6', 'e6'], schwarz: ['n', 'b'], vorfuehrung: 'turmSchlaegt' }, // Lehrkraft 8.12.: erst vorführen
-        { help: 1, figur: 'b', start: 'c1', mice: ['g5', 'e7'], schwarz: ['p', 'n'] },
-        { help: 1, figur: 'n', start: 'b1', mice: ['c3', 'd5', 'b6'], schwarz: ['p', 'b', 'r'] },
-        { help: 2, figur: 'q', gen: { mice: 3, walls: 0, min: 3, max: 4 } },
-        { help: 2, figur: 'p', start: 'd2', mice: ['e3', 'd5', 'c6'], schwarz: ['n', 'b', 'r'] }
-        // Runde 6 (König) gestrichen, Lehrkraft 7.12.: Der König lief zu einer beschützten Dame. Dafür die eigene Station
-        // „Auch der König schlägt“ mit echten Regeln.
+        { figur: 'r', start: 'a1', schwarz: [['n', 'a6'], ['b', 'e6']] },
+        { figur: 'b', start: 'c1', schwarz: [['p', 'g5'], ['n', 'e7']] },
+        { figur: 'n', start: 'b1', schwarz: [['p', 'c3'], ['b', 'd5'], ['r', 'b6']] },
+        { figur: 'q', start: 'd1', schwarz: [['n', 'd5'], ['b', 'g6'], ['r', 'a6'], ['p', 'h6']] },
+        { figur: 'p', start: 'd2', schwarz: [['n', 'e3'], ['b', 'd5'], ['r', 'c6']] }
       ] },
-    // Lehrkraft 8.12. (Entwurf „Kapitel 2 schachdidaktik“): Vorführung in drei Bildern, dann ihre drei Stellungen
     { id: 'k2-koenig', titel: 'Auch der König schlägt', gruppe: 'Schlagen', typ: 'koenigschlag',
       aufgaben: ['6k1/5ppp/8/8/8/8/5PPP/4bK2 w - - 0 1', '8/5ppp/3k4/8/2pK4/8/5PPP/8 w - - 0 1', '8/2k5/8/2Pn4/2K5/8/8/8 w - - 0 1'],
       intro: 'Auch der König kann schlagen! Aber er darf nur Figuren schlagen, die nicht beschützt sind. Und er darf nie auf ein Feld ziehen, das angegriffen wird.' },
-    // Lehrkraft 8.12.: ruhige, echte Stellungen; das Kind findet alle angegriffenen Figuren (auch Bauern).
-    // beispiel und eigene: Stellungen der Lehrkraft; stellungen: ruhige Stellungen aus zwölf Eröffnungen (tools/gen-k2-stellungen.js)
-    { id: 'k2-angegriffen', titel: 'Wer wird angegriffen?', gruppe: 'Angreifen und Beschützen', typ: 'attacked', runden: 8,
+    { id: 'k2-aepfel', titel: 'Pferdeäpfel mit Schlagen', gruppe: 'Schlagen', typ: 'apples2', stufe: 1,
+      intro: 'Das Spiel aus Kapitel 1 geht weiter, jetzt mit zwei Springern auf jeder Seite. Und jetzt darf geschlagen werden! Die weißen Pferde lassen rote Äpfel fallen, die schwarzen grüne. Auf Pferdeäpfel darf keiner springen. Wer nicht mehr springen kann oder keinen Springer mehr hat, verliert.',
+      auftrag: 'Du bist Weiß. Tippe einen Springer an und spring los!' },
+    { id: 'k2-werte', titel: 'Was ist mehr wert?', gruppe: 'Was lohnt sich?', typ: 'values', // seit 7.12. als Memory (Lehrkraft)
+      intro: 'Jede Figur hat einen Wert. Je mehr sie kann, desto mehr ist sie wert: Bauer 1, Springer 3, Läufer 3, Turm 5, Dame 9. Ein Turm ist also so viel wert wie fünf Bauern. Deck zwei Karten auf: Sie passen, wenn sie gleich viel wert sind, zum Beispiel der Turm und die Zahl 5.' }, // Johannes 7.12.: Werte vorher erklären
+    // Lehrkraft 9.12. („Lohn sich das Schlagen“): ganz einfache Stellungen, immer dieselbe Lage mit anderen Figuren.
+    // 18 Stellungen der Lehrkraft (Lichess-Bilder) + 2 nach ihrer Liste ergänzt (Läufer nimmt Springer, Springer nimmt Dame).
+    // Die ersten beiden dienen als Vorführung. Schwarz schlägt mit der billigsten Figur zurück.
+    { id: 'k2-tausch', titel: 'Lohnt sich der Tausch?', gruppe: 'Was lohnt sich?', typ: 'trade',
+      intro: 'Weiß schlägt, und Schwarz schlägt vielleicht zurück. Was bleibt übrig? Der Schlag lohnt sich, ist gleich gut oder lohnt sich nicht.',
+      beispiele: [{ fen: '4q1k1/ppp2p1p/6p1/1N6/1Q2b3/7P/PPP2PP1/6K1 w - - 0 1', zug: 'b4e4' }, { fen: '5nk1/ppp2p1p/5np1/3p4/4q3/Q2P3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' }],
+      aufgaben: [
+        { fen: '4r1k1/ppp2p1p/6p1/1N6/1R2n3/7P/PPP2PP1/6K1 w - - 0 1', zug: 'b4e4' },
+        { fen: '4r1k1/ppp2p1p/6p1/8/4n3/2N4P/PPP2PP1/5RK1 w - - 0 1', zug: 'c3e4' },
+        { fen: '4r1k1/ppp2p1p/6p1/8/4n3/3B3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
+        { fen: '4r1k1/ppp2pqp/6p1/8/4n3/3Q3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
+        { fen: '4r1k1/ppp2pnp/6p1/8/4q3/3Q3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
+        { fen: '4q1k1/ppp2pnp/6p1/8/4r3/3Q3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
+        { fen: '4r1k1/ppp2pnp/6p1/8/4b3/3Q3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
+        { fen: '3r2k1/ppp2p1p/5np1/8/4b3/3B3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
+        { fen: '4r1k1/ppp2p1p/5np1/8/4p3/3B3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
+        { fen: '4r1k1/ppp2p1p/5np1/8/4p3/2N4P/PPP2PP1/5RK1 w - - 0 1', zug: 'c3e4' },
+        { fen: '4r1k1/ppp2p1p/6p1/8/4q3/2N4P/PPP2PP1/5RK1 w - - 0 1', zug: 'c3e4' },
+        { fen: '6k1/ppp2pqp/5np1/8/Q3r3/7P/PPP2PP1/2B2RK1 w - - 0 1', zug: 'a4e4' },
+        { fen: '8/5ppp/8/3k4/3r4/5N2/5PPP/6K1 w - - 0 1', zug: 'f3d4' },
+        { fen: '8/5ppp/8/3k4/3r4/4B3/5PPP/6K1 w - - 0 1', zug: 'e3d4' },
+        { fen: '8/5ppp/8/3k4/3r4/8/5PPP/3RK3 w - - 0 1', zug: 'd1d4' },
+        { fen: '3r4/5ppp/8/4k3/3p4/8/5PPP/3RK3 w - - 0 1', zug: 'd1d4' },
+        { fen: '3r4/5ppp/8/4k3/3q4/8/5PPP/2RRK3 w - - 0 1', zug: 'd1d4' },
+        { fen: '3r4/5ppp/8/4k3/3b4/8/5PPP/2RRK3 w - - 0 1', zug: 'd1d4' }
+      ] },
+    // Neue Prüfung (Lehrkraft 9.12.: „Neue einfache Prüfung“): drei „Lohnt sich?“, drei „Finde den Schlag“. 5 von 6.
+    { id: 'k2-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'pruefung2', boss: true,
+      intro: 'Sechs Aufgaben ohne Tipps. Mit 5 richtigen hast du bestanden.',
+      aufgaben: [
+        { art: 'tausch', fen: '4r1k1/ppp2p1p/6p1/8/4b3/8/PPP2PP1/4R1K1 w - - 0 1', zug: 'e1e4' },
+        { art: 'schlag', fen: '4r1k1/ppp2p1p/6p1/8/4r3/2NQ3P/PPP2PP1/5RK1 w - - 0 1', gut: ['c3e4'], text: 'Schlag den schwarzen Turm so, dass es sich lohnt.', warum: 'Mit dem Springer: Du gibst 3 und bekommst 5.' },
+        { art: 'tausch', fen: '6k1/ppp4p/6p1/5p2/4r3/2N4P/PPP2PP1/6K1 w - - 0 1', zug: 'c3e4' },
+        { art: 'schlag', fen: '4r1k1/ppp2p1p/6p1/8/3Rq3/3Q3P/PPP2PP1/6K1 w - - 0 1', gut: ['d4e4'], text: 'Schlag die schwarze Dame mit der Figur, bei der du am meisten gewinnst.', warum: 'Mit dem Turm: Du gibst nur 5 für die Dame (9).' },
+        { art: 'tausch', fen: '4r1k1/ppp2p1p/6p1/8/4b3/3B3P/PPP2PP1/6K1 w - - 0 1', zug: 'd3e4' },
+        { art: 'schlag', fen: '4r1k1/ppp2p1p/6p1/1b6/4n3/3Q3P/PPP2PP1/6K1 w - - 0 1', gut: ['d3b5'], text: 'Welche schwarze Figur kannst du schlagen, ohne etwas herzugeben?', warum: 'Den Läufer: Ihn beschützt niemand.' }
+      ] }
+  ]
+};
+
+// ===== Parkplatz: ausgeklammerte Stationen (Lehrkraft 9.12.2026: „ich weiß noch nicht sicher, wohin“) =====
+// Für Kinder unsichtbar, im Testmodus unten auf der Karte. Notizen der Lehrkraft dazu: Vorsicht 1 heißt künftig
+// „Die rasenden Figuren“ (7.12.); bei „Angreifen ohne Gefahr“: „auch der König kann angreifen“ (7.12.).
+window.PARKPLATZ = {
+  id: 'park', titel: 'Parkplatz', name: 'Parkplatz: ausgeklammerte Stationen', untertitel: 'Nur im Testmodus sichtbar. Ihr Platz im Lernpfad steht noch nicht fest.',
+  stationen: [
+    { id: 'k1-koenig4', herkunft: 'bisher Kapitel 1', titel: 'Sicherer König', gruppe: 'König', typ: 'collect', figur: 'k',
+      intro: 'Der König darf nie auf ein Feld, das eine schwarze Figur angreift. Rote Punkte zeigen solche Felder.',
+      auftrag: 'Sammle alle Fische, ohne auf ein angegriffenes Feld zu treten.',
+      runden: [
+        { help: 1, gen: { fish: 2, walls: 1, wachen: ['r'], min: 3, max: 5 } },
+        { help: 1, gen: { fish: 2, walls: 2, wachen: ['b'], min: 3, max: 5 } },
+        { help: 2, gen: { fish: 3, walls: 2, wachen: ['r', 'b'], min: 4, max: 6 } },
+        { help: 2, gen: { fish: 2, walls: 2, wachen: ['q'], min: 3, max: 6 } }
+      ] },
+    { id: 'k2-angegriffen', herkunft: 'bisher Kapitel 2', titel: 'Wer wird angegriffen?', gruppe: 'Angreifen und Beschützen', typ: 'attacked', runden: 8,
       intro: 'Eine Figur wird angegriffen, wenn eine gegnerische Figur sie schlagen könnte. Tippe alle deine weißen Figuren an, die angegriffen werden.',
       beispiel: '2kr4/ppp2npp/8/3N4/8/2Q5/PP3PPP/4R1K1 w - - 0 1',
       eigene: ['r4rk1/p4pp1/Bp5p/2p1P3/6n1/8/PPP2PPP/1K1R2R1 w - - 0 1', '6b1/1p1k4/r5P1/8/8/p2PP3/N2K2B1/8 w - - 0 1', '3r1rk1/pbp2ppp/1p5q/8/3Q4/2N5/PPP2PPP/R2KR3 w - - 0 1'],
@@ -53,36 +112,25 @@ window.KAPITEL2 = {
       'r1bq1rk1/ppp1bppp/1nn5/4p3/8/2NP1NP1/PP2PPBP/R1BQ1RK1 w - - 0 1',
       'r1bqk2r/ppp1bppp/1nn5/4p3/8/2N2NP1/PP1PPPBP/R1BQ1RK1 w - - 0 1'
       ] },
-    { id: 'k2-beschuetzt', titel: 'Wer wird beschützt?', gruppe: 'Angreifen und Beschützen', typ: 'defended', runden: 8, frage: 'Klicke auf die Figur, die beschützt wird.', // Lehrkraft 8.12.: einfacher, wenige Figuren
+    { id: 'k2-beschuetzt', herkunft: 'bisher Kapitel 2', titel: 'Wer wird beschützt?', gruppe: 'Angreifen und Beschützen', typ: 'defended', runden: 8, frage: 'Klicke auf die Figur, die beschützt wird.', // Lehrkraft 8.12.: einfacher, wenige Figuren
       intro: 'Eine Figur ist beschützt, wenn eine eigene Figur zurückschlagen könnte. Klicke auf die weiße Figur, die beschützt wird.' },
-    { id: 'k2-bedroht', bonus: true, titel: 'Wer ist bedroht?', gruppe: 'Angreifen und Beschützen', typ: 'bedroht', zeit: 45, stufe: 1, sterne: [4, 8, 11], // Lehrkraft 6.12.: alle Zeitspiele 45 s
+    { id: 'k2-bedroht', herkunft: 'bisher Kapitel 2', bonus: true, titel: 'Wer ist bedroht?', gruppe: 'Angreifen und Beschützen', typ: 'bedroht', zeit: 45, stufe: 1, sterne: [4, 8, 11], // Lehrkraft 6.12.: alle Zeitspiele 45 s
       intro: 'Schnell! Tippe jede deiner weißen Figuren an, die gerade geschlagen werden könnte, egal ob sie beschützt ist. Hast du alle, kommt sofort ein neues Brett. Falsch tippen zieht einen Punkt ab. Du hast 45 Sekunden.' }, // Lehrkraft 7.12.: nur aus Sicht von Weiß
-    { id: 'k2-aepfel', bonus: true, titel: 'Pferdeäpfel mit Schlagen', gruppe: 'Angreifen und Beschützen', typ: 'apples2', stufe: 1,
-      intro: 'Das Spiel aus Kapitel 1 geht weiter, jetzt mit zwei Springern auf jeder Seite. Und jetzt darf geschlagen werden! Die weißen Pferde lassen rote Äpfel fallen, die schwarzen grüne. Auf Pferdeäpfel darf keiner springen. Wer nicht mehr springen kann oder keinen Springer mehr hat, verliert.',
-      auftrag: 'Du bist Weiß. Tippe einen Springer an und spring los!' },
-    { id: 'k2-angreifen', titel: 'Angreifen ohne Gefahr', gruppe: 'Angreifen und Beschützen', typ: 'aim', modus: 'figur', help: 2, vorfuehrung: true,
+    { id: 'k2-angreifen', herkunft: 'bisher Kapitel 2', titel: 'Angreifen ohne Gefahr', gruppe: 'Angreifen und Beschützen', typ: 'aim', modus: 'figur', help: 2, vorfuehrung: true,
       runden: [['r', ['b']], ['b', ['r']], ['n', ['q']], ['r', ['n']], ['q', ['n']], ['b', ['n']]],
       intro: 'Die schwarze Figur schläft. Greif sie an, aber stell dich so hin, dass sie dich nicht schlagen kann. Auch unterwegs nie auf ein Feld, das sie angreift!' },
-    { id: 'k2-werte', titel: 'Was ist mehr wert?', gruppe: 'Was ist sicher?', typ: 'values', // seit 7.12. als Memory (Lehrkraft)
-      intro: 'Jede Figur hat einen Wert. Je mehr sie kann, desto mehr ist sie wert: Bauer 1, Springer 3, Läufer 3, Turm 5, Dame 9. Ein Turm ist also so viel wert wie fünf Bauern. Deck zwei Karten auf: Sie passen, wenn sie gleich viel wert sind, zum Beispiel der Turm und die Zahl 5.' }, // Johannes 7.12.: Werte vorher erklären
-    { id: 'k2-sicher', titel: 'In Sicherheit!', gruppe: 'Was ist sicher?', typ: 'safe', anzahl: 6,
+    { id: 'k2-sicher', herkunft: 'bisher Kapitel 2', titel: 'In Sicherheit!', gruppe: 'Was ist sicher?', typ: 'safe', anzahl: 6,
       intro: 'Der rote Pfeil zeigt: Deine Figur wird angegriffen! Zieh sie weg oder beschütze sie mit einer anderen Figur. Die Könige schauen nur zu.' },
-    { id: 'k2-tausch', titel: 'Lohnt sich der Tausch?', gruppe: 'Was ist sicher?', typ: 'trade', runden: 9,
-      intro: 'Der grüne Pfeil zeigt einen Schlag von Weiß. Schlägt Schwarz zurück? Und was bleibt übrig? Der Schlag lohnt sich, ist gleich gut oder lohnt sich nicht.' },
-    // „Maus in der Falle“ gestrichen (Lehrkraft 7.12.: schwer und verfrüht)
-    { id: 'k2-vorsicht1', titel: 'Vorsicht! Turm und Läufer', gruppe: 'Vorsicht', typ: 'guard', help: 1, vorfuehrung: true,
+    { id: 'k2-vorsicht1', herkunft: 'bisher Kapitel 2', titel: 'Die rasenden Figuren', gruppe: 'Vorsicht', typ: 'guard', help: 1, vorfuehrung: true,
       aufgaben: ['vorsicht.r', 'vorsicht.b', 'vorsicht.r', 'vorsicht.b'],
       intro: 'Jetzt sind die schwarzen Figuren wach! Schwarz schlägt deine Figur, wenn sie nicht beschützt ist. Oder wenn sie mehr wert ist als die schwarze Figur, die schlägt: Einen Turm (5) für einen Bauern (1) tauscht Schwarz gern. Die Könige schauen nur zu.' },
-    { id: 'k2-vorsicht2', titel: 'Vorsicht! Dame und Springer', gruppe: 'Vorsicht', typ: 'guard', help: 2,
+    { id: 'k2-vorsicht2', herkunft: 'bisher Kapitel 2', titel: 'Vorsicht! Dame und Springer', gruppe: 'Vorsicht', typ: 'guard', help: 2,
       tipp: 'Geh zuerst auf die Verteidiger los: Schlag die Figur, die die anderen beschützt!', // Lehrkraft 7.12.
       aufgaben: ['vorsicht.q', 'vorsicht.n', 'vorsicht.q', 'vorsicht.n'],
       intro: 'Schlag alle schwarzen Figuren, ohne deine zu verlieren. Tipp: Geh zuerst auf die Verteidiger los! Manchmal musst du erst einen Umweg ziehen.' },
-    { id: 'k2-armee1', titel: 'Armee 1', gruppe: 'Armee gegen Armee', typ: 'guard', help: 2, aufgaben: ['armee.a1', 'armee.a1'],
+    { id: 'k2-armee1', herkunft: 'bisher Kapitel 2', titel: 'Armee 1', gruppe: 'Armee gegen Armee', typ: 'guard', help: 2, aufgaben: ['armee.a1', 'armee.a1'],
       intro: 'Zwei Türme gegen eine ganze Armee. Schlag alles, ohne eine Figur zu verlieren.' },
-    { id: 'k2-armee2', titel: 'Armee 2', gruppe: 'Armee gegen Armee', typ: 'guard', help: 2, aufgaben: ['armee.a2', 'armee.a2'],
+    { id: 'k2-armee2', herkunft: 'bisher Kapitel 2', titel: 'Armee 2', gruppe: 'Armee gegen Armee', typ: 'guard', help: 2, aufgaben: ['armee.a2', 'armee.a2'],
       intro: 'Dame und Läufer gegen fünf Figuren. Pass auf, welche schwarzen Figuren sich gegenseitig beschützen.' },
-    // „Armee 3“ gestrichen (Lehrkraft 7.12.: eindeutig zu schwer)
-    { id: 'k2-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss2', boss: true,
-      intro: 'Sechs Aufgaben ohne Tipps: Gewinne Material mit einem Schlag oder bring deine angegriffene Figur in Sicherheit. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]
 };

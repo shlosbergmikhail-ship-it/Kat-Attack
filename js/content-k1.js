@@ -34,7 +34,7 @@ window.KAPITEL1 = {
         { help: 1, start: 'c1', fish: ['e3', 'b6', 'd8'] },
         { help: 1, start: 'f1', fish: ['a6', 'c8'], walls: ['d3'] },
         { help: 2, gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } },
-        { help: 2, gen: { fish: 3, walls: 4, wachen: ['r', 'b'], sameColor: true, min: 4, max: 6 } }
+        { help: 2, gen: { fish: 3, walls: 4, wachen: ['r', 'b'], sameColor: true, wacheGleicheFarbe: true, min: 4, max: 6 } } // Lehrkraft 8.12.: Wach-Läufer auf derselben Farbe
       ] },
     { id: 'k1-laeufer2', bonus: true, titel: 'Läufer-Rennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
@@ -61,15 +61,7 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 3, min: 4, max: 6 } },
         { help: 2, gen: { fish: 3, walls: 5, wachen: ['r', 'b'], min: 5, max: 7 } }
       ] },
-    { id: 'k1-koenig4', titel: 'Sicherer König', gruppe: 'König', typ: 'collect', figur: 'k',
-      intro: 'Der König darf nie auf ein Feld, das eine schwarze Figur angreift. Rote Punkte zeigen solche Felder.',
-      auftrag: 'Sammle alle Fische, ohne auf ein angegriffenes Feld zu treten.',
-      runden: [
-        { help: 1, gen: { fish: 2, walls: 1, wachen: ['r'], min: 3, max: 5 } },
-        { help: 1, gen: { fish: 2, walls: 2, wachen: ['b'], min: 3, max: 5 } },
-        { help: 2, gen: { fish: 3, walls: 2, wachen: ['r', 'b'], min: 4, max: 6 } },
-        { help: 2, gen: { fish: 2, walls: 2, wachen: ['q'], min: 3, max: 6 } }
-      ] },
+    // „Sicherer König“ seit 9.12. im Parkplatz (Lehrkraft: Wachen überflüssig; das Thema kommt in K2 „Auch der König schlägt“)
     { id: 'k1-koenig2', bonus: true, titel: 'Königs-Rennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 45, sterne: [1, 2, 3],
       intro: 'Immer nur ein Feld! Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 2, walls: 3, wachen: ['r'], min: 3, max: 5 } },
@@ -100,7 +92,7 @@ window.KAPITEL1 = {
     // wie beim Rasenmäher mit jedem Zug, eine nach der anderen.,
     { id: 'k1-bauer2', titel: 'Bauer fängt schräg', gruppe: 'Bauer', typ: 'mower', figur: 'p', maeuse: [1, 2, 3, 3, 4], help: 1,
       intro: 'Mäuse fängt der Bauer nur schräg nach vorn. Mit jedem Zug musst du eine Maus fangen, eine nach der anderen!' },
-    { id: 'k1-bauer3', titel: 'Bauer wird Dame', gruppe: 'Bauer', typ: 'collect', figur: 'p',
+    { id: 'k1-bauer3', titel: 'Bauer wird Dame', gruppe: 'Bauer', typ: 'collect', figur: 'p', umwandlungWahl: true, zielreihe: true, // Lehrkraft 9.12.: Auswahl mit Tipp, letzte Reihe hervorgehoben
       intro: 'Kommt der Bauer auf die letzte Reihe, verwandelt er sich: in eine Dame, einen Turm, einen Läufer oder einen Springer, ganz wie du willst. Er darf aber kein Bauer bleiben und kein König werden. Meistens nimmt man die Dame, weil sie die stärkste und mächtigste Figur ist. Ein schwarzer Bauer verwandelt sich genauso, wenn er auf der anderen Seite ankommt, also ganz unten. Hier wird er immer zur Dame.',
       runden: [
         { help: 1, start: 'g6', fish: ['g8'] },

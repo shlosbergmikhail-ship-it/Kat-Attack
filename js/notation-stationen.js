@@ -260,6 +260,16 @@
     const gezeigt = zeilen.slice(-letzte), td = 'style="padding:2px 10px;border-bottom:1px solid #d9cba8"';
     return `<div style="margin:0 auto;font:15px/1.5 system-ui,sans-serif;background:#fffdf5;border:2px solid #c9b48a;border-radius:10px;padding:6px 10px;max-width:320px">${kopf}<table style="border-collapse:collapse;width:100%"><tr><th ${td}>Nr.</th><th ${td}>Weiß</th><th ${td}>Schwarz</th></tr>${zeilen.length > gezeigt.length ? `<tr><td ${td}>…</td><td ${td}></td><td ${td}></td></tr>` : ''}${gezeigt.map(([n, w, sw]) => `<tr><td ${td}>${n}.</td><td ${td}>${w}</td><td ${td}>${sw}</td></tr>`).join('')}</table></div>`;
   }
+  // Lehrkraft 7.12.: „den gespielten Zug noch mal in groß erscheinen lassen“ – kurz groß über dem Brett
+  function grossZeigen(text) {
+    const brett = document.querySelector('#board'); if (!brett) return;
+    const d = document.createElement('div');
+    d.textContent = text; d.className = 'zug-gross';
+    d.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);font:800 64px/1 system-ui,sans-serif;color:#1d5e3a;background:rgba(255,253,245,.92);border:3px solid #c9b48a;border-radius:18px;padding:10px 26px;pointer-events:none;z-index:20;transition:opacity .5s';
+    if (getComputedStyle(brett).position === 'static') brett.style.position = 'relative';
+    brett.appendChild(d);
+    setTimeout(() => { d.style.opacity = '0'; }, 1400); setTimeout(() => d.remove(), 2000);
+  }
   TYPES.zuglesen = (ctx, st) => {
     const pos = CA.k4.position(ctx), b = ctx.board;
     let k = 0, errors = 0, A, busy = false, versuche;
@@ -280,7 +290,7 @@
     }
     function ausfuehren(m) {
       const t = N.san(pos.s, m);
-      if (t === A.text) { pos.apply(m); pos.draw(); ctx.say(`Richtig: ${A.text} heißt ${inWorten(A.text)}.`, 'good'); weiter(true); return; }
+      if (t === A.text) { pos.apply(m); pos.draw(); grossZeigen(A.text); ctx.say(`Richtig: ${A.text} heißt ${inWorten(A.text)}.`, 'good'); weiter(true); return; }
       versuche--; ctx.hearts(versuche); errors++; fehlerIn.add(k); ctx.shake();
       if (versuche > 0) { ctx.say(`Das wäre ${t}. Gesucht ist ${A.text}: ${inWorten(A.text)}.`, 'bad'); pos.draw(); return; }
       b.arrow(A.m.from, A.m.to, 'good', 2400); ctx.say(`So geht ${A.text}: ${inWorten(A.text)}.`, 'bad'); weiter(false);

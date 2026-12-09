@@ -11,6 +11,11 @@
   const DER = { k: 'der König', q: 'die Dame', r: 'der Turm', b: 'der Läufer', n: 'der Springer', p: 'der Bauer' };
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL10].filter(Boolean);
+  // Parkplatz (Lehrkraft 9.12.2026): ausgeklammerte Stationen, deren Platz noch nicht feststeht. Für Kinder unsichtbar
+  // (keine Karte, keine Sterne, keine Abzeichen); im Testmodus als eigener Abschnitt unten auf der Karte, damit man sie
+  // weiter prüfen kann. Er hängt als „Kapitel“ hinter dem letzten Kapitel (Index KAPITEL.length) nur für openStation/findStation.
+  const PARK = window.PARKPLATZ || null;
+  const KAPITEL_ALLE = PARK ? [...KAPITEL, PARK] : KAPITEL;
   // Seit 3.12.2026 (Fable S11): Ohne Zusatz spielt man frei wie die Kinder (?kind bleibt als alte Adresse gültig).
   // Testmodus nur für Lehrkräfte: ?test plus Lehrer-Code (einmal eingeben, das Gerät merkt es sich; oder ?test=CODE).
   // Dann ist alles offen, und es gibt Abkürzungen: Station als geschafft markieren, alles freispielen, Wiederholungen fällig machen.
@@ -103,7 +108,7 @@
     progress.log[id] = L; store.save(progress);
   }
   function findStation(id) {
-    for (let ci = 0; ci < KAPITEL.length; ci++) { const i = KAPITEL[ci].stationen.findIndex(x => x.id === id); if (i >= 0) return { ci, i, st: KAPITEL[ci].stationen[i] }; }
+    for (let ci = 0; ci < KAPITEL_ALLE.length; ci++) { const i = KAPITEL_ALLE[ci].stationen.findIndex(x => x.id === id); if (i >= 0) return { ci, i, st: KAPITEL_ALLE[ci].stationen[i] }; }
     return null;
   }
   // Kurzfassung einer Station für das Training (null = eignet sich nicht, z. B. Partien, Zeitrennen, Prüfungen)
@@ -295,6 +300,10 @@
       });
       html += `</div><div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
     });
+    if (TEST && PARK) {
+      html += `<section class="chapter parkplatz"><h2>🅿️ ${PARK.name}</h2><div class="ch-sub">${PARK.untertitel}</div><div class="stations">` +
+        PARK.stationen.map((st, i) => `<button class="st-btn" data-ch="${KAPITEL.length}" data-i="${i}"><span class="num">P${i + 1}</span><span>${st.titel}<br><small style="color:var(--muted)">${st.herkunft || ''}</small></span>${starHtml(starsOf(st.id))}</button>`).join('') + '</div></section>';
+    }
     // Abzeichen: jedes steht für eine Fähigkeit (alle zugehörigen Stationen mit mindestens 2 Sternen)
     if (ABZ.length) {
       const has = a => a.stationen.every(id => starsOf(id) >= (a.min || 2));
@@ -369,7 +378,7 @@
   // ---------- Stationsrahmen ----------
   let current = null; // { token }
   function openStation(ci, i, opts = {}) {
-    const ch = KAPITEL[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
+    const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const token = {}; current = token;
     const app = $('#app'); app.classList.add('station-view');
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : `${i + 1}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
@@ -386,7 +395,7 @@
     const board = Board($('#board'), { canSelect: (sq, pc) => canSelect(sq, pc), isTarget: (a, b) => isTarget(a, b), autoFrom: () => autoFrom() });
     // Lehrkraft 8.12.: Feldnamen erst ab „Brett und Notation“ (Anfang Kapitel 6). Davor keine Randbeschriftung a–h, 1–8.
     // Maßgeblich ist das Kapitel, in dem die Station steht (auch im Training); st.coords erzwingt sie.
-    { const heim = KAPITEL.findIndex(c => c.stationen.includes(st)); board.set({ coords: !!st.coords || (heim >= 0 ? heim : ci) >= 5 }); }
+    { const heim = KAPITEL.findIndex(c => c.stationen.includes(st)); board.set({ coords: !!st.coords || (heim >= 0 ? heim : ci < KAPITEL.length ? ci : 0) >= 5 }); } // Parkplatz: ohne Randbeschriftung wie in K1–K5
     const alive = () => current === token;
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
@@ -437,13 +446,13 @@
           // Im Training zählen die Sterne nur fürs Lernprotokoll, nicht für die Station
           logResult(st.id, stars, true);
           const R = trainingRun, last = !R || R.k + 1 >= R.items.length;
-          const k = await ctx.overlay(`<h3>${stars >= 2 ? 'Gut!' : stars ? 'Geschafft!' : 'Weiter üben!'}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${kannHtml(KAPITEL[ci].stationen[i], stars)}`, [last ? 'Fertig' : 'Weiter']);
+          const k = await ctx.overlay(`<h3>${stars >= 2 ? 'Gut!' : stars ? 'Geschafft!' : 'Weiter üben!'}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${kannHtml(KAPITEL_ALLE[ci].stationen[i], stars)}`, [last ? 'Fertig' : 'Weiter']);
           if (k >= 0) trainingNext(stars);
           return;
         }
         if (stars > 0) setStars(st.id, stars);
         logResult(st.id, stars, false);
-        const nextCh = st.boss && ci + 1 < KAPITEL.length ? ci + 1 : -1;
+        const nextCh = st.boss && ci + 1 < KAPITEL.length ? ci + 1 : -1; // nie in den Parkplatz weiter
         const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
         const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
@@ -535,7 +544,8 @@
       const start = take(s => type !== 'p' || ((s >> 3) >= 1 && (s >> 3) <= 5));
       const same = s => !g.sameColor || col(s) === col(start);
       const walls = [], guards = [], fish = [], mice = [];
-      for (const t of (g.wachen || [])) guards.push([take(), t]);
+      // Lehrkraft 8.12.: Ein Wach-Läufer steht auf derselben Farbe wie die eigene Figur (sonst wirkt er nie)
+      for (const t of (g.wachen || [])) guards.push([take(s => !(g.wacheGleicheFarbe && t === 'b') || col(s) === col(start)), t]);
       for (let k = 0; k < (g.fish || 0); k++) fish.push(take(same));
       for (let k = 0; k < (g.mice || 0); k++) mice.push(take(same));
       // Kisten nur auf Felder, die die Figur vom Start oder von einem Tier aus erreichen könnte (dort stehen sie im Weg)
@@ -589,6 +599,8 @@
         // erreichbar, aber bewacht: roter Punkt
         if (st.guards.size) { const bad = guarded(st.walls, st.mice, st.guards); for (const t of soloMoves(st.type, st.pos, blockers(st.walls, st.guards), st.mice)) if (bad.has(t)) marks[t] = 'danger'; }
       }
+      // Lehrkraft 9.12.: Die letzte Reihe leicht hervorheben – dahin will jeder Bauer
+      if (opts.zielreihe && st.type === 'p') for (let q = 56; q < 64; q++) if (!marks[q]) marks[q] = 'zone';
       b.set({ pieces, items, marks, water: [] });
       b.select(st.pos);
     }
@@ -630,7 +642,25 @@
       let msg = '';
       if (st.fish.delete(to)) msg = 'Fisch!';
       if (st.mice.delete(to)) msg = opts.capMsg || 'Maus gefangen!';
-      if (st.type === 'p' && (to >> 3) === 7) { st.type = 'q'; msg = 'Dein Bauer ist jetzt eine Dame!'; }
+      if (st.type === 'p' && (to >> 3) === 7) {
+        // Lehrkraft 9.12.: Die Auswahl erscheint trotzdem, dazu der Tipp „Nimm die Dame, sie ist die stärkste Figur“
+        if (opts.umwandlungWahl) {
+          draw(); finished = true;
+          ctx.say('Dein Bauer ist angekommen! Worin verwandelt er sich? Tipp: Nimm die Dame, sie ist die stärkste Figur.');
+          const NAMEN = { q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer' };
+          ctx.tray(Object.keys(NAMEN).map(t => `<button class="btn" data-u="${t}" style="width:auto;height:auto">${NAMEN[t]}</button>`).join(''))
+            .querySelectorAll('[data-u]').forEach(x => x.addEventListener('click', () => {
+              ctx.tray(null); st.type = x.dataset.u; finished = false;
+              const nachricht = st.type === 'q' ? 'Gute Wahl: eine Dame!' : `Ein ${NAMEN[st.type]}. Geht auch, aber die Dame kann mehr.`;
+              weiterNachZug(nachricht);
+            }));
+          return;
+        }
+        st.type = 'q'; msg = 'Dein Bauer ist jetzt eine Dame!';
+      }
+      weiterNachZug(msg);
+    }
+    function weiterNachZug(msg) {
       if (opts.onMove) opts.onMove(moves);
       draw();
       if (!left()) {
@@ -862,7 +892,7 @@
         results.push(res.stars); k++;
         if (k < rounds.length) round();
         else { const avg = results.reduce((a, c) => a + c, 0) / results.length; ctx.finish(Math.max(1, Math.round(avg)), `${rounds.length} Runden geschafft.`); }
-      }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; } });
+      }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; }, umwandlungWahl: !!st.umwandlungWahl, zielreihe: !!st.zielreihe });
       knoepfe(R.guards && R.guards.length);
     }
     let zeichnen = null;
@@ -1342,7 +1372,12 @@
       const P = progress.rekorde || {}, rek = P[st.id];
       const k = await ctx.overlay(`<h3>Runde 2: Erdbeben!</h3><p>Gleich wackelt das Brett, und alle weißen Figuren purzeln durcheinander. Stell sie so schnell du kannst wieder richtig auf: Tippe eine Figur an, dann ihr Feld. Steht dort schon eine, tauschen die beiden die Plätze. Wenn alles stimmt, tippe auf „Fertig – prüfen“.</p>${rek ? `<p>Dein Rekord: <b>${rek} Sekunden</b></p>` : ''}`, ['Los!']);
       if (k < 0 || !ctx.alive()) return;
-      placed = weiss(); ctx.tray(null); draw(); ctx.say('Achtung … ERDBEBEN!', 'bad');
+      // Lehrkraft 9.12.: erst einprägen – die Figuren verschwinden erst, wenn das Kind auf „Gemerkt!“ drückt
+      placed = weiss(); draw();
+      ctx.say('Schau dir die Aufstellung noch einmal genau an. Hast du sie dir gemerkt?');
+      await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Gemerkt!</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
+      if (!ctx.alive()) return;
+      ctx.tray(null); ctx.say('Achtung … ERDBEBEN!', 'bad');
       for (let i = 0; i < 3; i++) { ctx.shake(); if (!await ctx.wait(450)) return; }
       const frei = shuffle([...Array(32).keys()].map(i => i + 16)); // Reihen 3 bis 6
       placed = placed.map((p, j) => ({ ...p, sq: frei[j] }));
@@ -1461,7 +1496,7 @@
     let k = 0, T, busy = false;
     const results = [];
     ctx.score(results, order.length);
-    const NACH = { r: ['k1-turm1'], b: ['k1-laeufer1'], q: ['k1-dame1'], k: ['k1-koenig1', 'k1-koenig4'], n: ['k1-springer1', 'k1-springer2'], p: ['k1-bauer2'] };
+    const NACH = { r: ['k1-turm1'], b: ['k1-laeufer1'], q: ['k1-dame1'], k: ['k1-koenig1'], n: ['k1-springer1', 'k1-springer2'], p: ['k1-bauer2'] };
     const gen = bossAufgabe;
     function draw() {
       const items = {}; T.walls.forEach(s => items[s] = 'wall'); T.mice.forEach(s => items[s] = 'mouse'); (T.fische || []).forEach(s => items[s] = 'fish');
@@ -1496,6 +1531,6 @@
   };
 
   // Für Tests und spätere Kapitel
-  window.CatAttack = { kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL };
+  window.CatAttack = { kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   showHome();
 })();
