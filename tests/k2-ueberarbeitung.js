@@ -98,9 +98,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   {
     const ids = K2.stationen.map(s => s.id);
-    t(!ids.includes('k2-falle') && !ids.includes('k2-armee3') && ids.filter(id => !CA.KAPITEL[1].stationen.find(s => s.id === id).bonus).indexOf('k2-koenig') === ids.filter(id => !CA.KAPITEL[1].stationen.find(s => s.id === id).bonus).indexOf('k2-schlagen') + 2, 'Falle und Armee 3 gestrichen; nach „Figuren schlagen“ kommt „Der Bauer schlägt schräg“, dann „Auch der König schlägt“ (11.12.)');
-    const sch = finde('k2-schlagen');
-    t(sch.runden.length === 5 && sch.runden.every(r => r.figur !== 'k'), 'Figuren schlagen: König-Runde gestrichen');
+    t(!ids.includes('k2-falle') && !ids.includes('k2-armee3') && ids.indexOf('k2-koenig') === ids.indexOf('k1-dame3') + 1, 'Falle und Armee 3 gestrichen; „Auch der König schlägt“ kommt nach der fleißigen Dame (11.12. abends)');
+    t(K2.stationen.filter(s => s.typ === 'schlagfolge').every(s => s.figur !== 'k'), 'Figuren schlagen: keine König-Runde');
   }
   // Angegriffen (Runde 2, 8.12.): Beispiel aus einer Partie, dann ruhige echte Stellungen, alle angegriffenen finden
   {

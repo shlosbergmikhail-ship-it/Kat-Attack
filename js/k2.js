@@ -369,6 +369,49 @@
   // geschlagen werden kann, und man schlägt noch einmal. Das Kind muss nur suchen, wie es die Figur schlagen kann.“
   // Runde: { figur, start, schwarz: [[typ, feld], …] }. Nach jedem Schlag macht Schwarz einen „dummen“ Zug: eine Figur zieht
   // (ohne zu schlagen) auf ein Feld, das Weiß angreift. Ohne Könige wie in Kapitel 1.
+  // ---------- Schlagen je Figur (Lehrkraft 11.12. abends) ----------
+  // Beim Einführen des Schlagens soll jeder Schlag genau EIN Zug sein: Weiß schlägt, dann „opfert“ sich sofort eine
+  // schwarze Figur (sie zieht auf ein Feld, auf dem Weiß sie schlagen kann), und es gibt immer genau einen Schlag.
+  // Schwarz schlägt nie. Die Stellungen werden erzeugt und vorher ganz durchgerechnet.
+  const wSchlaege = bb => legalMoves(mk(bb, 'w')).filter(m => m.cap);
+  const schwarzRest = bb => bb.filter(p => p && !isW(p)).length;
+  // Opferzüge: Schwarz zieht (ohne zu schlagen) so, dass genau diese Figur von Weiß geschlagen werden kann
+  function opferZuege(bb) {
+    return pseudoMoves(mk(bb, 'b')).filter(m => !m.cap && !m.promo).filter(m => {
+      const n = applyMove(bb, m.from, m.to), z = wSchlaege(n);
+      return z.length && z.every(x => x.to === m.to);
+    });
+  }
+  // Weiß am Zug: genau ein Schlag, und danach geht es mit einem Opfer immer weiter, bis alles geschlagen ist.
+  // Schwarz soll dabei nie die weiße Figur schlagen können (sonst wundern sich die Kinder, warum Schwarz es nicht tut).
+  function opferKette(bb, tiefe = 6) {
+    const z = wSchlaege(bb);
+    if (z.length !== 1) return false;
+    const n = applyMove(bb, z[0].from, z[0].to);
+    if (!schwarzRest(n)) return true;
+    if (!tiefe || pseudoMoves(mk(n, 'b')).some(y => y.cap)) return false;
+    return opferZuege(n).some(m => opferKette(applyMove(n, m.from, m.to), tiefe - 1));
+  }
+  // Stellung erzeugen: weiße Figur, `n` schwarze Figuren, genau eine sofort schlagbar
+  function genOpferRunde(figur, n, rnd = Math.random) {
+    const typen = figur === 'p' ? ['n', 'b', 'r', 'p'] : ['n', 'b', 'r', 'p', 'p'];
+    for (let v = 0; v < 4000; v++) {
+      const bb = Array(64).fill('');
+      const w = figur === 'p' ? 8 + Math.floor(rnd() * 8) : Math.floor(rnd() * 64); // Bauer auf seiner Grundreihe: keine Umwandlung
+      bb[w] = figur.toUpperCase();
+      let ok = true;
+      for (let i = 0; i < n && ok; i++) {
+        let q = -1;
+        for (let t = 0; t < 40; t++) { const x = Math.floor(rnd() * 64); if (!bb[x] && (x >> 3) > 0 && (x >> 3) < 7) { q = x; break; } }
+        if (q < 0) ok = false; else bb[q] = typen[Math.floor(rnd() * typen.length)];
+      }
+      if (!ok || pseudoMoves(mk(bb, 'b')).some(y => y.cap)) continue;
+      if (opferKette(bb)) return { figur, start: sqn(w), schwarz: bb.map((p, q) => p && !isW(p) ? [p, sqn(q)] : null).filter(Boolean) };
+    }
+    return null;
+  }
+  CA.genOpferRunde = genOpferRunde; CA.opferKette = (fen) => opferKette(parseFEN(fen).b);
+
   TYPES.schlagfolge = (ctx, st) => {
     const V = view(ctx), b = ctx.board;
     let ri = 0, fehler = 0, busy = true;
@@ -376,7 +419,13 @@
     const fen = R => { const x = Array(64).fill(''); x[sqi(R.start)] = R.figur.toUpperCase(); R.schwarz.forEach(([t, q]) => { x[sqi(q)] = t; }); return toFEN(mk(x, 'w')); };
     const schlaege = () => legalMoves(mk(V.b, 'w')).filter(m => m.cap);
     // dummer Zug: nicht schlagen, danach von Weiß angreifbar; lieber eine Figur, die vorher nicht angreifbar war
+    // Runden: feste (st.runden als Liste) oder erzeugt (st.figur + st.schwarz = Anzahl schwarzer Figuren je Runde)
+    const RUNDEN = Array.isArray(st.runden) ? st.runden : st.schwarz.map(n => genOpferRunde(st.figur, n) || genOpferRunde(st.figur, 2));
+    st = Object.assign({}, st, { runden: RUNDEN });
     function dummerZug(bb) {
+      // erst: ein Opfer, mit dem die Kette sicher bis zum Ende aufgeht
+      const opfer = opferZuege(bb).filter(m => opferKette(applyMove(bb, m.from, m.to)));
+      if (opfer.length) return pick(opfer);
       const angegriffen = x => new Set(legalMoves(mk(x, 'w')).filter(m => m.cap).map(m => m.to));
       const vorher = angegriffen(bb);
       const kand = pseudoMoves(mk(bb, 'b')).filter(m => !m.cap && !m.promo).filter(m => angegriffen(applyMove(bb, m.from, m.to)).has(m.to));
@@ -387,7 +436,7 @@
     function load() {
       const R = st.runden[ri]; V.load(fen(R)); b.clearArrows(); V.draw(); busy = false;
       ctx.counter(`Runde ${ri + 1}/${st.runden.length}`);
-      ctx.say(R.text || (ri === 0 ? 'Jetzt du! Schlag eine schwarze Figur.' : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`));
+      ctx.say(R.text || (ri === 0 ? (st.vorfuehrung === false ? st.intro + ' Schlag eine schwarze Figur!' : 'Jetzt du! Schlag eine schwarze Figur.') : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`));
       ctx.select(q => !busy && isW(V.b[q]), (f, t) => legalMoves(mk(V.b, 'w')).some(m => m.from === f && m.to === t), () => (busy ? -1 : V.b.findIndex(isW)));
     }
     const DEM = { r: 'dem Turm', b: 'dem Läufer', n: 'dem Springer', q: 'der Dame', p: 'dem Bauern', k: 'dem König' };
@@ -433,7 +482,8 @@
       ctx.say('Weiß zieht, dann Schwarz, dann wieder Weiß. Jetzt du!', 'good'); return ctx.wait(2200);
     }
     ctx.buttons({ tip: () => { if (busy) return; const m = schlaege()[0]; if (m) { b.arrow(m.from, m.to, 'good', 1600); ctx.say('Diese Figur kannst du schlagen.'); } } });
-    vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
+    if (st.vorfuehrung === false) load();
+    else vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
   };
 
   // ---------- Prüfung Kapitel 2, neu (Lehrkraft 9.12.2026: „Neue einfache Prüfung“) ----------

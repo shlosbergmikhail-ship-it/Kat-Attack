@@ -10,31 +10,34 @@ window.KAPITEL2 = {
   stationen: [
     // Lehrkraft 9.12.: Zugfolge – Weiß schlägt, dann zieht Schwarz eine Figur „dumm“ so, dass Weiß sie schlagen kann, usw.
     // Runde 4 (Dame) mit mehr Figuren, die nach und nach in Reichweite ziehen.
-    { id: 'k2-schlagen', titel: 'Figuren schlagen', gruppe: 'Schlagen', typ: 'schlagfolge',
-      intro: 'Jetzt wird geschlagen! Du schlägst, indem du auf das Feld der schwarzen Figur ziehst. Erst ziehst du, dann zieht Schwarz.',
-      runden: [
-        { figur: 'r', start: 'a1', schwarz: [['n', 'a6'], ['b', 'e6']] },
-        { figur: 'b', start: 'c1', schwarz: [['p', 'g5'], ['n', 'e7']] },
-        { figur: 'n', start: 'b1', schwarz: [['p', 'c3'], ['b', 'd5'], ['r', 'b6']] },
-        { figur: 'q', start: 'd1', schwarz: [['n', 'd5'], ['b', 'g6'], ['r', 'a6'], ['p', 'h6']] },
-        { figur: 'p', start: 'd2', schwarz: [['n', 'e3'], ['b', 'd5'], ['r', 'c6']], text: 'Jetzt der Bauer. Aufgepasst: Er zieht geradeaus, aber er schlägt schräg nach vorn!' }
-      ] },
-    // Lehrkraft 11.12.: „Bauer fängt schräg“ aus Kapitel 1 hierher (Schlagen gehört nach Kapitel 2); statt Mäusen schwarze Bauern
-    { id: 'k1-bauer2', titel: 'Der Bauer schlägt schräg', gruppe: 'Schlagen', typ: 'mower', figur: 'p', bauern: true, maeuse: [1, 2, 3, 3, 4], help: 1,
-      intro: 'Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld. Schlag mit jedem Zug einen schwarzen Bauern, einen nach dem anderen!' },
-    // Lehrkraft 11.12.: der fleißige Turm und die fleißige Dame aus Kapitel 1 hierher, als Bonus am Seitenweg; aus Mäusen werden Bauern
-    { id: 'k1-turm3', bonus: true, titel: 'Der fleißige Turm', gruppe: 'Schlagen', typ: 'mower', figur: 'r', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
+    // Lehrkraft 11.12. (abends): dasselbe Prinzip wie in Kapitel 1 – je Figur erst „… schlägt“, dann „Der fleißige …“.
+    // Beim Einführen opfert sich nach jedem Schlag sofort eine schwarze Figur: Jeder Schlag ist genau ein Zug.
+    { id: 'k2-schlagen', titel: 'Der Turm schlägt', gruppe: 'Turm', typ: 'schlagfolge', figur: 'r', schwarz: [2, 3, 3],
+      intro: 'Jetzt wird geschlagen! Du schlägst, indem du auf das Feld der schwarzen Figur ziehst. Die Figur muss vom Brett. Erst ziehst du, dann zieht Schwarz.' },
+    { id: 'k1-turm3', titel: 'Der fleißige Turm', gruppe: 'Turm', typ: 'mower', figur: 'r', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
       intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
-    { id: 'k1-laeufer3', bonus: true, titel: 'Der fleißige Läufer', gruppe: 'Schlagen', typ: 'mower', figur: 'b', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2, // Lehrkraft 11.12.: auch der Läufer nach Kapitel 2
+    { id: 'k2-schlagen-laeufer', titel: 'Der Läufer schlägt', gruppe: 'Läufer', typ: 'schlagfolge', figur: 'b', schwarz: [2, 3, 3], vorfuehrung: false,
+      intro: 'Der Läufer schlägt schräg, so wie er zieht. Nach jedem Schlag zieht Schwarz und stellt sich ungeschickt hin.' },
+    { id: 'k1-laeufer3', titel: 'Der fleißige Läufer', gruppe: 'Läufer', typ: 'mower', figur: 'b', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
       intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
-    { id: 'k1-dame3', bonus: true, titel: 'Die fleißige Dame', gruppe: 'Schlagen', typ: 'mower', figur: 'q', bauern: true, maeuse: [4, 5, 5, 6, 6], help: 3,
+    { id: 'k2-schlagen-dame', titel: 'Die Dame schlägt', gruppe: 'Dame', typ: 'schlagfolge', figur: 'q', schwarz: [3, 3, 4], vorfuehrung: false,
+      intro: 'Die Dame schlägt gerade und schräg, so wie sie zieht. Nach jedem Schlag zieht Schwarz und stellt sich ungeschickt hin.' },
+    { id: 'k1-dame3', titel: 'Die fleißige Dame', gruppe: 'Dame', typ: 'mower', figur: 'q', bauern: true, maeuse: [4, 5, 5, 6, 6], help: 3,
       intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
-    { id: 'k2-koenig', titel: 'Auch der König schlägt', gruppe: 'Schlagen', typ: 'koenigschlag',
+    { id: 'k2-koenig', titel: 'Auch der König schlägt', gruppe: 'König', typ: 'koenigschlag',
       aufgaben: ['6k1/5ppp/8/8/8/8/5PPP/4bK2 w - - 0 1', '8/5ppp/3k4/8/2pK4/8/5PPP/8 w - - 0 1', '8/2k5/8/2Pn4/2K5/8/8/8 w - - 0 1'],
       intro: 'Auch der König kann schlagen! Aber er darf nur Figuren schlagen, die nicht beschützt sind. Und er darf nie auf ein Feld ziehen, das angegriffen wird.' },
-    { id: 'k2-aepfel', titel: 'Pferdeäpfel mit Schlagen', gruppe: 'Schlagen', typ: 'apples2', stufe: 1,
+    { id: 'k2-schlagen-springer', titel: 'Der Springer schlägt', gruppe: 'Springer', typ: 'schlagfolge', figur: 'n', schwarz: [2, 3, 3], vorfuehrung: false,
+      intro: 'Der Springer schlägt mit seinem Sprung: Er landet auf der schwarzen Figur. Was dazwischen steht, ist egal.' },
+    { id: 'k2-springer-fleiss', titel: 'Der fleißige Springer', gruppe: 'Springer', typ: 'mower', figur: 'n', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
+      intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
+    { id: 'k2-aepfel', titel: 'Pferdeäpfel mit Schlagen', gruppe: 'Springer', typ: 'apples2', stufe: 1,
       intro: 'Das Spiel aus Kapitel 1 geht weiter, jetzt mit zwei Springern auf jeder Seite. Und jetzt darf geschlagen werden! Die weißen Pferde lassen rote Äpfel fallen, die schwarzen grüne. Auf Pferdeäpfel darf keiner springen. Wer nicht mehr springen kann oder keinen Springer mehr hat, verliert.',
       auftrag: 'Du bist Weiß. Tippe einen Springer an und spring los!' },
+    { id: 'k2-schlagen-bauer', titel: 'Der Bauer schlägt', gruppe: 'Bauer', typ: 'schlagfolge', figur: 'p', schwarz: [1, 2, 2], vorfuehrung: false,
+      intro: 'Achtung: Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld weit.' },
+    { id: 'k1-bauer2', titel: 'Der fleißige Bauer', gruppe: 'Bauer', typ: 'mower', figur: 'p', bauern: true, maeuse: [1, 2, 3, 3, 4], help: 1,
+      intro: 'Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld. Schlag mit jedem Zug einen schwarzen Bauern, einen nach dem anderen!' },
     { id: 'k2-werte', titel: 'Was ist mehr wert?', gruppe: 'Was lohnt sich?', typ: 'values', // seit 7.12. als Memory (Lehrkraft)
       intro: 'Jede Figur hat einen Wert. Je mehr sie kann, desto mehr ist sie wert: Bauer 1, Springer 3, Läufer 3, Turm 5, Dame 9. Ein Turm ist also so viel wert wie fünf Bauern. Deck zwei Karten auf: Sie passen, wenn sie gleich viel wert sind, zum Beispiel der Turm und die Zahl 5.' }, // Johannes 7.12.: Werte vorher erklären
     // Lehrkraft 9.12. („Lohn sich das Schlagen“): ganz einfache Stellungen, immer dieselbe Lage mit anderen Figuren.
