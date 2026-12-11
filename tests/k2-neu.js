@@ -32,7 +32,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 1. Reihenfolge und Parkplatz
   {
-    t(JSON.stringify(K2.stationen.map(s => s.id)) === JSON.stringify(['k2-schlagen', 'k2-koenig', 'k2-aepfel', 'k2-werte', 'k2-tausch', 'k2-boss']), 'Kapitel 2: Figuren schlagen, Auch der König schlägt, Pferdeäpfel, Was ist mehr wert?, Lohnt sich der Tausch?, Prüfung');
+    t(JSON.stringify(K2.stationen.filter(s => !s.bonus).map(s => s.id)) === JSON.stringify(['k2-schlagen', 'k1-bauer2', 'k2-koenig', 'k2-aepfel', 'k2-werte', 'k2-tausch', 'k2-boss']), 'Kapitel 2 (Hauptweg): Figuren schlagen, Bauer schlägt schräg (seit 11.12.), Auch der König schlägt, Pferdeäpfel, Was ist mehr wert?, Lohnt sich der Tausch?, Prüfung');
     const geparkt = PARK.stationen.map(s => s.id);
     t(['k2-angegriffen', 'k2-beschuetzt', 'k2-bedroht', 'k2-angreifen', 'k2-sicher', 'k2-vorsicht1', 'k2-vorsicht2', 'k2-armee1', 'k2-armee2', 'k1-koenig4'].every(id => geparkt.includes(id)) && !K1.stationen.some(s => s.id === 'k1-koenig4'), 'Parkplatz: neun K2-Stationen und „Sicherer König“ aus K1');
     t(PARK.stationen.find(s => s.id === 'k2-vorsicht1').titel === 'Die rasenden Figuren', 'Vorsicht 1 heißt jetzt „Die rasenden Figuren“ (Notiz 7.12.)');
@@ -132,13 +132,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const src = require('fs').readFileSync(path.join(root, 'js/app.js'), 'utf8');
     t(/data-gemerkt/.test(src) && /Hast du sie dir gemerkt\?/.test(src), 'Grundstellung, Erdbeben: erst „Gemerkt!“ drücken, dann purzeln die Figuren');
   }
-  // 8. Wach-Läufer auf derselben Farbe
-  {
-    const g = K1.stationen.find(s => s.id === 'k1-laeufer1').runden[4].gen; let gleich = 0, n = 0;
-    const col = s => ((s & 7) + (s >> 3)) % 2;
-    for (let i = 0; i < 60; i++) { const R = CA.genCollect('b', g); if (!R || !R.guards.length) continue; n++; const wb = R.guards.find(x => x[1] === 'b'); if (!wb || col(wb[0]) === col(R.start)) gleich++; }
-    t(n >= 50 && gleich === n, `Der Läufer: Wach-Läufer steht auf derselben Farbe wie dein Läufer (${gleich}/${n})`);
-  }
+  // 8. (Wach-Läufer: seit 11.12. gibt es in Kapitel 1 keine Wachen mehr, siehe tests/k1-umbau.js)
   // 9. Züge lesen: gespielter Zug groß
   {
     const src = require('fs').readFileSync(path.join(root, 'js/notation-stationen.js'), 'utf8');

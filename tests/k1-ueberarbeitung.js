@@ -136,7 +136,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 6. Der Bauer: Runde 4 mit schwarzer Figur, davor die Vorführung mit zwei weißen Bauern
   {
     const r4 = K1.stationen.find(s => s.id === 'k1-bauer1').runden[3];
-    t(!r4.walls && r4.wachen && r4.wachen[0][1] === 'n' && r4.vorfuehrung === 'zweiBauern', 'Der Bauer, Runde 4: schwarzer Springer statt Kiste, Vorführung davor');
+    t(!r4.walls && !r4.wachen && r4.stopper && r4.stopper[0][1] === 'n' && r4.vorfuehrung === 'zweiBauern', 'Der Bauer, Runde 4: schwarzer Springer steht nur im Weg (keine Wache, 11.12.), Vorführung davor');
     await oeffne('k1-bauer1', 100);
     const ziehe = async (a, b) => { tap(idx(a)); tap(idx(b)); await sleep(60); };
     for (let i = 0; i < 100 && !/Runde 1\/4/.test(doc.querySelector('.counter').textContent); i++) await sleep(150); // Vorführung der Gangart

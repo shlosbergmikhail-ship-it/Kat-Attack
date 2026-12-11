@@ -369,7 +369,8 @@ function bestMove(s, level = 2, rnd = Math.random, randomShare = 0) {
   const best = scored[0].sc;
   // Gewinnzüge immer nehmen; sonst je nach Stufe etwas Zufall
   if (best > MATE - 100) return scored[0].m;
-  const margin = level === 1 ? 250 : level === 2 ? 60 : 15;
+  // Stufe 1.5 (seit 11.12., Baron-Prüfung): zwischen 1 und 2 – lässt freie Figuren seltener stehen (Johannes: „wirft meine Bauern nie“)
+  const margin = level === 1 ? 250 : level === 1.5 ? 130 : level === 2 ? 60 : 15;
   let pool = scored.filter(x => x.sc >= best - margin);
   if (level === 1 && rnd() < 0.3) pool = scored.slice(0, Math.max(3, Math.ceil(scored.length / 2)));
   return pool[Math.floor(rnd() * pool.length)].m;

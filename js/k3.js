@@ -35,7 +35,7 @@
     const hilfe = st.boss ? ((CA.progress().nachtraining || {})[st.id] || 0) : 0;
     const NACH = ['k2-koenig', 'k3-koenige']; // seit 8.12.: Prüfung mit Königen und Bauern
     const opts = {
-        state: { variant: 'army', noEp: true, castle: '', weiter: !!st.weiter }, level: 1, randomShare: Math.min(0.55, (runden[0].zufall ?? st.zufall ?? 0) + 0.15 * hilfe), maxPly: st.maxZuege || 150,
+        state: { variant: 'army', noEp: true, castle: '', weiter: !!st.weiter }, level: st.stufe || 1, randomShare: Math.min(0.8, (runden[0].zufall ?? st.zufall ?? 0) + 0.15 * hilfe), maxPly: st.maxZuege || 150,
         onEnd: async r => {
           games++;
           if (r.result !== 'w') {
