@@ -23,6 +23,17 @@ window.KOMPETENZ = {
   'k1-zaehlen': { f: 'Felder zählen', kann: 'Du zählst genau, auf wie viele Felder eine Figur ziehen kann.' },
   'k1-buchstaben': { f: 'Notation', kann: 'Du kennst die Buchstaben der Figuren: K, D, T, L, S.' },
   'k1-aufbau': { f: 'Stellung aufbauen', kann: 'Du baust eine Stellung auf, die in Buchstaben aufgeschrieben ist.' },
+  // Labyrinthe und Zeitspiele (Pflicht seit 11.12.): je eine Fähigkeit für alle, damit Mira höchstens eine davon übt
+  'k1-turm-lab': { f: 'Im Kopf planen', kann: 'Du merkst dir einen Weg und ziehst den Turm im Dunkeln richtig.' },
+  'k1-laeufer-lab': { f: 'Im Kopf planen', kann: 'Du merkst dir einen Weg und ziehst den Läufer im Dunkeln richtig.' },
+  'k1-dame2': { f: 'Im Kopf planen', kann: 'Du merkst dir einen Weg und ziehst die Dame im Dunkeln richtig.' },
+  'k1-koenig3': { f: 'Im Kopf planen', kann: 'Du merkst dir einen Weg und ziehst den König im Dunkeln richtig.' },
+  'k1-springer-lab': { f: 'Im Kopf planen', kann: 'Du merkst dir einen Weg und springst im Dunkeln richtig.' },
+  'k1-turm2': { f: 'Schnell ziehen', kann: 'Du ziehst den Turm schnell und sicher.' },
+  'k1-laeufer2': { f: 'Schnell ziehen', kann: 'Du ziehst den Läufer schnell und sicher.' },
+  'k1-dame-rennen': { f: 'Schnell ziehen', kann: 'Du ziehst die Dame schnell und sicher.' },
+  'k1-koenig2': { f: 'Schnell ziehen', kann: 'Du ziehst den König schnell und sicher.' },
+  'k1-springer-rennen': { f: 'Schnell ziehen', kann: 'Du springst schnell und sicher.' },
   'k1-boss': { f: 'Alle Figuren', kann: 'Du kennst die Züge aller sechs Figuren.' },
   // Kapitel 2
   'k2-schlagen': { f: 'Schlagen', kann: 'Du findest die Figur, die du schlagen kannst, auch wenn Schwarz zwischendurch zieht.' },

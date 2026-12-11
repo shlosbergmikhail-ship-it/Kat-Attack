@@ -43,9 +43,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const ids = K1.stationen.map(s => s.id);
     t(!['k1-turm3', 'k1-laeufer3', 'k1-dame3', 'k1-bauer2'].some(id => ids.includes(id)), 'Fleißiger Turm, Läufer, fleißige Dame und „Bauer fängt schräg“ sind nicht mehr in Kapitel 1');
     const bonus = K1.stationen.filter(s => s.bonus).map(s => s.id).sort();
-    t(JSON.stringify(bonus) === JSON.stringify(['k1-dame2', 'k1-koenig2', 'k1-koenig3', 'k1-laeufer2', 'k1-springer3', 'k1-turm2']), 'Bonus in K1: Turm-, Läufer-, Königs-Rennen, beide Labyrinthe, Pferdeäpfel');
+    t(JSON.stringify(bonus) === JSON.stringify(['k1-springer3']), 'Bonus in K1: nur noch Pferdeäpfel (Labyrinthe und Zeitspiele sind seit 11.12. Pflicht)');
     const haupt = K1.stationen.filter(s => !s.bonus).map(s => s.id);
-    t(JSON.stringify(haupt) === JSON.stringify(['k1-turm1', 'k1-laeufer1', 'k1-dame1', 'k1-koenig1', 'k1-springer1', 'k1-springer2', 'k1-bauer1', 'k1-bauer3', 'k1-aufstellung', 'k1-boss']), 'Hauptweg K1: ' + haupt.length + ' Stationen');
+    t(JSON.stringify(haupt) === JSON.stringify(['k1-turm1', 'k1-turm-lab', 'k1-turm2', 'k1-laeufer1', 'k1-laeufer-lab', 'k1-laeufer2', 'k1-dame1', 'k1-dame2', 'k1-dame-rennen', 'k1-koenig1', 'k1-koenig3', 'k1-koenig2', 'k1-springer1', 'k1-springer2', 'k1-springer-lab', 'k1-springer-rennen', 'k1-bauer1', 'k1-bauer3', 'k1-aufstellung', 'k1-boss']), 'Hauptweg K1 (11.12.): je Figur Fische → Labyrinth → Zeitspiel, Bauer ohne; ' + haupt.length + ' Stationen');
+    const typen = K1.stationen.filter(s => !s.bonus && s.figur && s.figur !== 'p').map(s => s.figur + ':' + s.typ).join(' ');
+    t(['r', 'b', 'q', 'k', 'n'].every(f => typen.includes(f + ':collect') && typen.includes(f + ':maze') && typen.includes(f + ':race')), 'Jede Figur außer dem Bauern hat Fische, Labyrinth und Zeitspiel');
     const ids2 = K2.stationen.map(s => s.id);
     t(JSON.stringify(ids2.slice(0, 6)) === JSON.stringify(['k2-schlagen', 'k1-bauer2', 'k1-turm3', 'k1-laeufer3', 'k1-dame3', 'k2-koenig']), 'Kapitel 2: Figuren schlagen, Bauer schlägt schräg, (Bonus: fleißiger Turm, Läufer, Dame), Auch der König schlägt');
     t(['k1-turm3', 'k1-laeufer3', 'k1-dame3'].every(id => K2.stationen.find(s => s.id === id).bonus) && !K2.stationen.find(s => s.id === 'k1-bauer2').bonus, 'In K2: fleißiger Turm und Dame sind Bonus, der Bauer gehört zum Hauptweg');
@@ -55,10 +57,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     CA.showHome(); await sleep(100);
     const kap1 = doc.querySelectorAll('section.chapter')[0];
     const seite = [...kap1.querySelectorAll('.seitenweg .st-btn')].map(b => b.textContent);
-    t(seite.length === 6 && kap1.querySelectorAll('.seitenweg .st-btn:not(.bonus)').length === 0, 'Karte K1: 6 Bonus-Stationen stehen am Seitenweg');
+    t(seite.length === 1 && kap1.querySelectorAll('.seitenweg .st-btn:not(.bonus)').length === 0, 'Karte K1: nur Pferdeäpfel am Seitenweg');
     t(kap1.querySelectorAll('.weg > .stations > .st-btn.bonus').length === 0, 'Im Hauptweg stehen keine Bonus-Stationen');
     const kap2 = doc.querySelectorAll('section.chapter')[1];
     t([...kap2.querySelectorAll('.seitenweg .st-btn')].length === 3, 'Karte K2: fleißiger Turm, Läufer und Dame am Seitenweg');
+  }
+  // 3b. Neue Labyrinthe und Zeitspiele lassen sich öffnen
+  for (const [id, f] of [['k1-turm-lab', 'R'], ['k1-laeufer-lab', 'B'], ['k1-springer-lab', 'N'], ['k1-dame-rennen', 'Q'], ['k1-springer-rennen', 'N']]) {
+    await oeffne(id, 300);
+    const S0 = stuecke();
+    t(S0.length >= 1 && S0[0].p === f, id + ': startet mit ' + f + (/rennen/.test(id) ? '' : ' und einem Ziel ' + (doc.querySelectorAll('#board .item-layer *').length ? '✓' : '?')));
   }
   // 4. Fleißiger Turm mit schwarzen Bauern
   {
