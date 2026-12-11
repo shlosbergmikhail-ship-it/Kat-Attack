@@ -58,7 +58,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 2. Zeitspiele 45 s
   {
     const rennen = K1.stationen.filter(s => s.typ === 'race'), bedroht = finde('k2-bedroht');
-    t(rennen.length === 3 && rennen.every(s => s.zeit === 45 && /45 Sekunden/.test(s.intro)), 'Turm-, Läufer- und Königs-Rennen: 45 Sekunden');
+    t(rennen.length === 5 && rennen.every(s => s.zeit === 45 && /45 Sekunden/.test(s.intro)), 'Rennen für Turm, Läufer, Dame, König, Springer (seit 11.12.): je 45 Sekunden');
     t(!K1.stationen.find(s => s.id === 'k1-turm2').gen.wachen, 'Turm-Rennen ohne Wachen (die werden erst beim Läufer erklärt)');
     t(bedroht.zeit === 45 && /45 Sekunden/.test(bedroht.intro), '„Wer ist bedroht?“: 45 Sekunden');
   }
