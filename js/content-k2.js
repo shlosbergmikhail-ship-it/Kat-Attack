@@ -17,8 +17,16 @@ window.KAPITEL2 = {
         { figur: 'b', start: 'c1', schwarz: [['p', 'g5'], ['n', 'e7']] },
         { figur: 'n', start: 'b1', schwarz: [['p', 'c3'], ['b', 'd5'], ['r', 'b6']] },
         { figur: 'q', start: 'd1', schwarz: [['n', 'd5'], ['b', 'g6'], ['r', 'a6'], ['p', 'h6']] },
-        { figur: 'p', start: 'd2', schwarz: [['n', 'e3'], ['b', 'd5'], ['r', 'c6']] }
+        { figur: 'p', start: 'd2', schwarz: [['n', 'e3'], ['b', 'd5'], ['r', 'c6']], text: 'Jetzt der Bauer. Aufgepasst: Er zieht geradeaus, aber er schlägt schräg nach vorn!' }
       ] },
+    // Lehrkraft 11.12.: „Bauer fängt schräg“ aus Kapitel 1 hierher (Schlagen gehört nach Kapitel 2); statt Mäusen schwarze Bauern
+    { id: 'k1-bauer2', titel: 'Der Bauer schlägt schräg', gruppe: 'Schlagen', typ: 'mower', figur: 'p', bauern: true, maeuse: [1, 2, 3, 3, 4], help: 1,
+      intro: 'Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld. Schlag mit jedem Zug einen schwarzen Bauern, einen nach dem anderen!' },
+    // Lehrkraft 11.12.: der fleißige Turm und die fleißige Dame aus Kapitel 1 hierher, als Bonus am Seitenweg; aus Mäusen werden Bauern
+    { id: 'k1-turm3', bonus: true, titel: 'Der fleißige Turm', gruppe: 'Schlagen', typ: 'mower', figur: 'r', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
+      intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
+    { id: 'k1-dame3', bonus: true, titel: 'Die fleißige Dame', gruppe: 'Schlagen', typ: 'mower', figur: 'q', bauern: true, maeuse: [4, 5, 5, 6, 6], help: 3,
+      intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
     { id: 'k2-koenig', titel: 'Auch der König schlägt', gruppe: 'Schlagen', typ: 'koenigschlag',
       aufgaben: ['6k1/5ppp/8/8/8/8/5PPP/4bK2 w - - 0 1', '8/5ppp/3k4/8/2pK4/8/5PPP/8 w - - 0 1', '8/2k5/8/2Pn4/2K5/8/8/8 w - - 0 1'],
       intro: 'Auch der König kann schlagen! Aber er darf nur Figuren schlagen, die nicht beschützt sind. Und er darf nie auf ein Feld ziehen, das angegriffen wird.' },

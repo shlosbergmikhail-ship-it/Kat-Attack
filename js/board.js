@@ -35,7 +35,7 @@
     let state = { pieces: [], items: {}, water: new Set(), marks: {}, coords: true, flipped: false, labels: {}, lens: null };
     let selected = -1;
     el.classList.add('board');
-    el.innerHTML = '<div class="sq-layer"></div><div class="item-layer"></div><svg class="arrow-layer" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="piece-layer"></div>';
+    el.innerHTML = '<div class="sq-layer"></div><div class="item-layer"></div><svg class="arrow-layer" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="piece-layer"></div><div class="drag-hover" hidden></div>';
     const sqLayer = el.querySelector('.sq-layer'), itemLayer = el.querySelector('.item-layer'),
       pieceLayer = el.querySelector('.piece-layer'), arrowLayer = el.querySelector('.arrow-layer');
     const sqEls = [];
@@ -129,11 +129,20 @@
         drag.moved = true; drag.el.classList.add('dragging');
         if (selected !== drag.from) { selected = drag.from; emit('select', selected); render(); drag.el = pieceLayer.querySelector(`[data-id="${pieceAt(drag.from).id}"]`); drag.el.classList.add('dragging'); }
       }
-      if (drag.moved) drag.el.style.transform = `translate(${dx}px,${dy}px)`;
+      if (drag.moved) { drag.el.style.transform = `translate(${dx}px,${dy}px)`; zeigeZiel(e); }
     });
+    // Johannes 9.12. (iPad): beim Ziehen leuchtet das Feld, auf dem die Figur beim Loslassen landet
+    function zeigeZiel(e) {
+      const h = el.querySelector('.drag-hover'); if (!h) return;
+      const r = el.getBoundingClientRect();
+      const col = Math.floor((e.clientX - r.left) / r.width * 8), row = Math.floor((e.clientY - r.top) / r.height * 8);
+      if (!e || col < 0 || col > 7 || row < 0 || row > 7) { h.hidden = true; return; }
+      h.hidden = false; h.style.left = col * 12.5 + '%'; h.style.top = row * 12.5 + '%';
+    }
+    const zielAus = () => { const h = el.querySelector('.drag-hover'); if (h) h.hidden = true; };
     const endDrag = e => {
       if (e.pointerId !== active) return;
-      active = null;
+      active = null; zielAus();
       const sq = sqFromEvent(e);
       if (drag && drag.moved) {
         drag.el.classList.remove('dragging'); drag.el.style.transform = '';
@@ -161,7 +170,7 @@
       emit('tap', sq);
     };
     el.addEventListener('pointerup', endDrag);
-    const cancel = e => { if (e.pointerId !== active) return; active = null; if (drag) { drag.el.classList.remove('dragging'); drag.el.style.transform = ''; drag = null; render(); } };
+    const cancel = e => { if (e.pointerId !== active) return; active = null; zielAus(); if (drag) { drag.el.classList.remove('dragging'); drag.el.style.transform = ''; drag = null; render(); } };
     el.addEventListener('pointercancel', cancel);
     el.addEventListener('lostpointercapture', e => { if (drag && e.pointerId === active) cancel(e); });
 

@@ -290,15 +290,21 @@
       const chapterOpen = kapitelOffen(ci);
       html += `<section class="chapter"><h2>${ch.titel} · ${ch.name}</h2><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
-      let group = null, nextMarked = false;
+      // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
+      let nextMarked = false; const gruppen = [];
       ch.stationen.forEach((st, i) => {
-        if (st.gruppe !== group) { if (group !== null) html += '</div>'; group = st.gruppe; html += `<div class="group">${group}</div><div class="stations">`; }
+        if (!gruppen.length || gruppen[gruppen.length - 1].name !== st.gruppe) gruppen.push({ name: st.gruppe, haupt: [], seite: [] });
         const open = chapterOpen && unlocked(ch, i), n = starsOf(st.id);
         const isNext = open && !n && !st.bonus && !nextMarked; if (isNext) nextMarked = true;
-        html += `<button class="st-btn${n ? ' done' : ''}${open ? '' : ' locked'}${isNext ? ' next' : ''}${st.boss ? ' boss' : ''}" data-ch="${ci}" data-i="${i}" ${open ? '' : 'aria-disabled="true"'}>
-          <span class="num">${open ? i + 1 : '🔒'}</span><span>${st.titel}${st.bonus ? '<br><small style="color:var(--muted)">Bonus</small>' : ''}</span>${starHtml(n)}</button>`;
+        gruppen[gruppen.length - 1][st.bonus ? 'seite' : 'haupt'].push(`<button class="st-btn${n ? ' done' : ''}${open ? '' : ' locked'}${isNext ? ' next' : ''}${st.boss ? ' boss' : ''}${st.bonus ? ' bonus' : ''}" data-ch="${ci}" data-i="${i}" ${open ? '' : 'aria-disabled="true"'}>
+          <span class="num">${open ? i + 1 : '🔒'}</span><span>${st.titel}${st.bonus ? '<br><small style="color:var(--muted)">Bonus</small>' : ''}</span>${starHtml(n)}</button>`);
       });
-      html += `</div><div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
+      gruppen.forEach(g => {
+        html += `<div class="group">${g.name}</div><div class="weg"><div class="stations">${g.haupt.join('')}</div>`;
+        if (g.seite.length) html += `<div class="seitenweg"><span class="sw-label">Seitenweg · freiwillig</span><div class="stations">${g.seite.join('')}</div></div>`;
+        html += '</div>';
+      });
+      html += `<div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
     });
     if (TEST && PARK) {
       html += `<section class="chapter parkplatz"><h2>🅿️ ${PARK.name}</h2><div class="ch-sub">${PARK.untertitel}</div><div class="stations">` +
@@ -572,7 +578,8 @@
     return null;
   }
   function fixedRound(type, r) {
-    const R = { start: S(r.start), fish: (r.fish || []).map(S), mice: (r.mice || []).map(S), walls: (r.walls || []).map(S), guards: (r.wachen || []).map(([q, t]) => [S(q), t]) };
+    // stopper: schwarze Figur, die nur im Weg steht (wie eine Kiste, ohne zu bewachen) – Kapitel 1 kennt noch kein Angreifen
+    const R = { start: S(r.start), fish: (r.fish || []).map(S), mice: (r.mice || []).map(S), walls: (r.walls || []).concat((r.stopper || []).map(x => x[0])).map(S), guards: (r.wachen || []).map(([q, t]) => [S(q), t]), stopper: (r.stopper || []).map(([q, t]) => [S(q), t]) };
     const p = plan(type, R.start, R.fish, R.mice, new Set(R.walls), new Map(R.guards));
     R.opt = p ? p.moves : 99;
     return R;
@@ -582,14 +589,15 @@
   let wachenFelder = false;
   function playBoard(ctx, type, R, help, onDone, opts = {}) {
     const b = ctx.board;
-    const st = { type, pos: R.start, fish: new Set(R.fish), mice: new Set(R.mice), walls: new Set(R.walls), guards: new Map(R.guards || []) };
+    const st = { type, pos: R.start, fish: new Set(R.fish), mice: new Set(R.mice), walls: new Set(R.walls), guards: new Map(R.guards || []), stopper: new Map(R.stopper || []) };
     let moves = 0, errors = 0, tipLevel = 0, showDots = help === 1, usedTip = false, finished = false;
     const w = () => ({ walls: st.walls, mice: st.mice, guards: st.guards });
     function draw() {
       const items = {};
-      st.walls.forEach(s => items[s] = 'wall');
+      st.walls.forEach(s => { if (!st.stopper.has(s)) items[s] = 'wall'; });
       st.fish.forEach(s => items[s] = 'fish');
       const pieces = [{ id: 1, p: st.type.toUpperCase(), sq: st.pos }];
+      st.stopper.forEach((t, q) => pieces.push({ id: 300 + q, p: t, sq: q }));
       st.guards.forEach((t, q) => pieces.push({ id: 200 + q, p: t, sq: q }));
       st.mice.forEach(s => { if (R.miceP) pieces.push({ id: 100 + s, p: R.miceP[s], sq: s }); else items[s] = 'mouse'; });
       const marks = {};
@@ -936,18 +944,24 @@
     const type = st.figur, b = ctx.board;
     let k = 0, hearts = VERSUCHE, lost = 0, failed = false, P = null, pos, mice, busy = false;
     const pfeilIn = new Set();
+    // Kapitel 2 (Lehrkraft 11.12.): statt Mäusen stehen schwarze Bauern da, die man schlägt
+    const B = !!st.bauern, W = B ? { alle: 'Schlag alle Bauern, mit jedem Zug einen.', umsonst: 'Kein Zug umsonst: Du musst mit jedem Zug einen Bauern schlagen.', sack: 'Sackgasse! Von hier aus schlägst du keinen Bauern mehr.', tipp: 'Mit diesem Bauern geht es weiter.', fertig: 'Alle geschlagen!', keine: 'Das ist kein Bauer.' }
+      : { alle: 'Fang alle Mäuse, mit jedem Zug eine.', umsonst: 'Kein Zug umsonst: Du musst mit jedem Zug eine Maus fangen.', sack: 'Sackgasse! Von hier aus fängst du keine Maus mehr.', tipp: 'Mit dieser Maus geht es weiter.', fertig: 'Alle gefangen!' };
+    // schwarze Bauern nie auf der ersten oder letzten Reihe
+    const gut = Q => Q && (!B || Q.mice.every(q => (q >> 3) > 0 && (q >> 3) < 7));
+    function erzeuge(...a) { for (let i = 0; i < (B ? 300 : 1); i++) { const Q = mowerGenerate(...a); if (gut(Q)) return Q; } return null; }
     function load() {
       hearts = VERSUCHE; ctx.hearts(hearts);
-      P = mowerGenerate(type, st.maeuse[k], rnd, k < 2 ? 3 : 2, k >= 2 && type !== 'p' ? 1 : 0) || mowerGenerate(type, st.maeuse[k], rnd, 6, 0) || mowerGenerate(type, 3, rnd, 50, 0);
+      P = erzeuge(type, st.maeuse[k], rnd, k < 2 ? 3 : 2, k >= 2 && type !== 'p' ? 1 : 0) || erzeuge(type, st.maeuse[k], rnd, 6, 0) || erzeuge(type, 3, rnd, 50, 0) || mowerGenerate(type, 3, rnd, 50, 0);
       ctx.counter(`${k + 1}/${st.maeuse.length}`);
       reset();
-      ctx.say(k === 0 ? st.intro : 'Fang alle Mäuse, mit jedem Zug eine.');
+      ctx.say(k === 0 ? st.intro : W.alle);
     }
     let showDots = st.help === 1;
     function draw() {
-      const items = {}; mice.forEach(s => items[s] = 'mouse');
+      const items = {}; if (!B) mice.forEach(s => items[s] = 'mouse');
       const marks = {}; if (showDots) for (const t of mowerMoves(type, pos, mice)) marks[t] = 'cap';
-      b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items, marks });
+      b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }].concat(B ? mice.map(s => ({ id: 100 + s, p: 'p', sq: s })) : []), items, marks });
       b.select(pos);
     }
     function reset() { pos = P.start; mice = P.mice.slice(); busy = false; showDots = st.help === 1; draw(); }
@@ -974,19 +988,19 @@
         if (st.help >= 3) { b.arrow(from, to, 'bad', 2000); } else { showDots = true; ctx.shake(); }
         ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); draw(); return;
       }
-      if (!mice.includes(to)) { ctx.shake(); b.flash(to, 'bad'); ctx.say('Kein Zug umsonst: Du musst mit jedem Zug eine Maus fangen.', 'bad'); b.select(pos); return; }
+      if (!mice.includes(to)) { ctx.shake(); b.flash(to, 'bad'); ctx.say(W.umsonst, 'bad'); b.select(pos); return; }
       pos = to; mice = mice.filter(x => x !== to); b.clearArrows(); draw();
       if (!mice.length) {
         k++;
-        if (k < st.maeuse.length) { ctx.say('Alle gefangen!', 'good'); busy = true; ctx.later(load, 900); }
+        if (k < st.maeuse.length) { ctx.say(W.fertig, 'good'); busy = true; ctx.later(load, 900); }
         else { const stars = pfeilDeckel(failed ? 1 : lost === 0 ? 3 : lost <= 2 ? 2 : 1, pfeilIn); ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'); }
         return;
       }
-      if (!mowerMoves(type, pos, mice).length) loseHeart('Sackgasse! Von hier aus fängst du keine Maus mehr.');
+      if (!mowerMoves(type, pos, mice).length) loseHeart(W.sack);
       else ctx.say(`Noch ${mice.length}.`);
     });
     ctx.buttons({
-      tip: () => { if (busy) return; const sol = mowerSolve(type, pos, mice, 1); if (sol.path) { pfeilIn.add(k); b.arrow(pos, sol.path[0], 'good', 2500); ctx.say('Mit dieser Maus geht es weiter.'); } else ctx.say('Von hier geht es nicht mehr. Tippe auf „Neu“.', 'bad'); },
+      tip: () => { if (busy) return; const sol = mowerSolve(type, pos, mice, 1); if (sol.path) { pfeilIn.add(k); b.arrow(pos, sol.path[0], 'good', 2500); ctx.say(W.tipp); } else ctx.say('Von hier geht es nicht mehr. Tippe auf „Neu“.', 'bad'); },
       restart: () => { if (!busy) reset(); }
     });
     load();
@@ -1238,7 +1252,8 @@
         const m = bestMove(s, opts.level || 1, rnd, opts.randomShare || 0);
         apply(m); ply++; if (opts.onMove) opts.onMove(s, ply); b.arrow(m.from, m.to, 'good', 900); draw(); busy = false;
         if (!check()) {
-          if (s.weiter && s.lastPromo === 'b') ctx.say('Achtung: Ein schwarzer Bauer ist zur Dame geworden!' + (mitKoenig() && inCheck(s) ? ' Schach! Rette deinen König.' : ''), 'bad');
+          // Johannes 9.12.: der Text nannte immer die Dame, auch wenn Schwarz einen Springer nahm
+          if (s.weiter && s.lastPromo === 'b') ctx.say(`Achtung: Ein schwarzer Bauer ist ${{ q: 'zur Dame', r: 'zum Turm', b: 'zum Läufer', n: 'zum Springer' }[(m.promo || 'q').toLowerCase()]} geworden!` + (mitKoenig() && inCheck(s) ? ' Schach! Rette deinen König.' : ''), 'bad');
           else ctx.say(mitKoenig() && inCheck(s) ? 'Schach! Rette deinen König.' : 'Du bist dran.', mitKoenig() && inCheck(s) ? 'bad' : '');
         }
       }, 650);
@@ -1467,10 +1482,13 @@
   function bossAufgabe(type) {
     const auf = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8;
     if (type === 'p') {
-      // eine Maus schräg vorn (richtig), eine gerade davor, eine schräg hinten
-      const f = 1 + Math.floor(rnd() * 6), r = 1 + Math.floor(rnd() * 4), start = r * 8 + f, seite = rnd() < .5 ? -1 : 1;
-      const diag = start + 8 + seite, mice = shuffle([diag, start + 8, start - 8 - seite]);
-      return { type, start, goal: diag, goalKind: 'mouse', walls: [], mice, fische: [], text: 'Fang eine Maus mit einem Zug.' };
+      // Lehrkraft 11.12.: In Kapitel 1 nur Ziehen, kein Schlagen – der Bauer geht geradeaus (vom Anfangsfeld auch zwei Felder).
+      // Ein Fisch ist erreichbar, die anderen stehen schräg vorn, hinter dem Bauern oder zu weit weg.
+      const f = Math.floor(rnd() * 8), r = rnd() < .5 ? 1 : 2 + Math.floor(rnd() * 4), start = r * 8 + f;
+      const geht = soloMoves('p', start, new Set(), new Set()), goal = r === 1 && rnd() < .6 ? start + 16 : start + 8;
+      const kand = [[0, -1], [0, 3], [0, 2], [-1, 1], [1, 1], [-1, 0], [1, 0]].filter(([df, dr]) => auf(f + df, r + dr)).map(([df, dr]) => start + dr * 8 + df);
+      const koeder = shuffle(kand.filter(q => !geht.includes(q)));
+      return { type, start, goal, goalKind: 'fish', walls: [], mice: [], fische: shuffle([goal, koeder[0], koeder[1]]), text: 'Fang einen Fisch mit dem Bauern in einem Zug. Nur einer ist erreichbar!' };
     }
     for (let tries = 0; tries < 2000; tries++) {
       const start = Math.floor(rnd() * 64);
@@ -1496,7 +1514,7 @@
     let k = 0, T, busy = false;
     const results = [];
     ctx.score(results, order.length);
-    const NACH = { r: ['k1-turm1'], b: ['k1-laeufer1'], q: ['k1-dame1'], k: ['k1-koenig1'], n: ['k1-springer1', 'k1-springer2'], p: ['k1-bauer2'] };
+    const NACH = { r: ['k1-turm1'], b: ['k1-laeufer1'], q: ['k1-dame1'], k: ['k1-koenig1'], n: ['k1-springer1', 'k1-springer2'], p: ['k1-bauer1'] };
     const gen = bossAufgabe;
     function draw() {
       const items = {}; T.walls.forEach(s => items[s] = 'wall'); T.mice.forEach(s => items[s] = 'mouse'); (T.fische || []).forEach(s => items[s] = 'fish');

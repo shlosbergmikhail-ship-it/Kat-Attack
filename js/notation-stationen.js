@@ -58,10 +58,11 @@
     const b = ctx.board; let k = 0, errors = 0, R;
     const typen = ['k', 'q', 'r', 'b', 'n', 'p'];
     // mit der Erklärung beginnen (Fable W2) und nie zweimal hintereinander dieselbe Figur (Johannes 6.12.)
-    const basis = Array.from({ length: st.runden }, (_, i) => ({ art: i % 2 ? 'zeigen' : 'nennen', t: typen[i % 6] }));
-    let runden = basis;
+    // Johannes 9.12.: keine Frage doppelt – jede Kombination aus Art und Figur höchstens einmal
+    const alle = ['nennen', 'zeigen'].flatMap(art => typen.map(t => ({ art, t })));
+    let runden = alle.slice(0, st.runden);
     for (let v = 0; v < 500; v++) {
-      runden = shuffle(basis);
+      runden = shuffle(alle).slice(0, Math.min(st.runden, alle.length));
       const n0 = runden.findIndex(r => r.art === 'nennen'); if (n0 > 0) [runden[0], runden[n0]] = [runden[n0], runden[0]];
       if (runden.every((r, x) => x === 0 || r.t !== runden[x - 1].t)) break;
     }
@@ -70,7 +71,7 @@
       R = runden[k]; ctx.counter(`${k + 1}/${st.runden}`);
       if (R.art === 'nennen') {
         b.set({ pieces: [{ id: 1, p: R.t.toUpperCase(), sq: S('d4') }], items: {}, marks: {} });
-        ctx.say(k === 0 ? st.intro : `Welcher Buchstabe steht für ${({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer', p: 'den Bauern' })[R.t]}?`);
+        ctx.say(k === 0 && !st.merkhilfe ? st.intro : `Welcher Buchstabe steht für ${({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer', p: 'den Bauern' })[R.t]}?`);
         ctx.tray(['K', 'D', 'T', 'L', 'S', 'kein'].map(x => knopf(x === 'kein' ? 'kein Buchstabe' : x, x)).join(''))
           .querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => antwort(x.dataset.a === (N.BUCHSTABE[R.t] || 'kein'))));
       } else {

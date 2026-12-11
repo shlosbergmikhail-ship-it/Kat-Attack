@@ -7,11 +7,11 @@ window.KOMPETENZ = {
   // Kapitel 1
   'k1-turm1': { f: 'Turm', kann: 'Du weißt, wie der Turm zieht: gerade, so weit er will.' },
   'k1-brett1': { f: 'Feldnamen', kann: 'Du findest jedes Feld auf dem Brett: erst der Buchstabe, dann die Zahl.' },
-  'k1-turm3': { f: 'Turm', kann: 'Du planst mit dem Turm mehrere Züge im Voraus.' },
+  'k1-turm3': { f: 'Turm', kann: 'Du schlägst mit dem Turm mehrere Bauern nacheinander und planst voraus.' },
   'k1-laeufer1': { f: 'Läufer', kann: 'Du weißt, wie der Läufer zieht: schräg, immer auf seiner Farbe.' },
   'k1-laeufer3': { f: 'Läufer', kann: 'Du planst mit dem Läufer mehrere Züge im Voraus.' },
   'k1-dame1': { f: 'Dame', kann: 'Du weißt, wie die Dame zieht: gerade und schräg.' },
-  'k1-dame3': { f: 'Dame', kann: 'Du planst mit der Dame mehrere Züge im Voraus.' },
+  'k1-dame3': { f: 'Dame', kann: 'Du schlägst mit der Dame mehrere Bauern nacheinander und planst voraus.' },
   'k1-koenig1': { f: 'König', kann: 'Du weißt, wie der König zieht: ein Feld in jede Richtung.' },
   'k1-koenig4': { f: 'Sicherer König', kann: 'Du ziehst den König nie auf ein Feld, das angegriffen wird.' },
   'k1-springer1': { f: 'Springer', kann: 'Du weißt, wie der Springer springt: wie ein L, über alles drüber.' },
@@ -151,9 +151,9 @@ window.KOMPETENZ = {
 
 window.ABZEICHEN = [
   { id: 'feldkenner', icon: '🗺️', name: 'Feldkenner', text: 'Du kennst alle Feldnamen.', stationen: ['k1-brett1'] },
-  { id: 'figuren', icon: '♟️', name: 'Figurenkenner', text: 'Du kennst die Züge aller Figuren.', stationen: ['k1-turm1', 'k1-laeufer1', 'k1-dame1', 'k1-koenig1', 'k1-springer1', 'k1-bauer1', 'k1-bauer2'] },
+  { id: 'figuren', icon: '♟️', name: 'Figurenkenner', text: 'Du kennst die Züge aller Figuren.', stationen: ['k1-turm1', 'k1-laeufer1', 'k1-dame1', 'k1-koenig1', 'k1-springer1', 'k1-bauer1', 'k1-bauer3'] },
   { id: 'springer', icon: '🐴', name: 'Springerspezialist', text: 'Du springst mit dem Springer überall hin.', stationen: ['k1-springer1', 'k1-springer2'] },
-  { id: 'faenger', icon: '🪤', name: 'Kluger Fänger', text: 'Du schlägst mit jeder Figur, auch mit dem König.', stationen: ['k2-schlagen', 'k2-koenig'] }, // Vorsicht 1/2 im Parkplatz (9.12.)
+  { id: 'faenger', icon: '🪤', name: 'Kluger Fänger', text: 'Du schlägst mit jeder Figur, auch mit dem König.', stationen: ['k2-schlagen', 'k1-bauer2', 'k2-koenig'] }, // Vorsicht 1/2 im Parkplatz (9.12.)
   { id: 'verteidigung', icon: '🛡️', name: 'Meister der Verteidigung', text: 'Du beschützt deine Figuren und deinen König.', stationen: ['k4-flieht', 'k4-schlagen', 'k4-dazwischen'] }, // Beschützt/In Sicherheit im Parkplatz (9.12.)
   { id: 'tausch', icon: '⚖️', name: 'Tauschprofi', text: 'Du weißt, was eine Figur wert ist und ob ein Tausch sich lohnt.', stationen: ['k2-werte', 'k2-tausch'] },
   { id: 'arena', icon: '🏟️', name: 'Arenakämpfer', text: 'Du gewinnst die Mini-Partien der Arena.', stationen: ['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-fangen'] },

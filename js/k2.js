@@ -387,7 +387,7 @@
     function load() {
       const R = st.runden[ri]; V.load(fen(R)); b.clearArrows(); V.draw(); busy = false;
       ctx.counter(`Runde ${ri + 1}/${st.runden.length}`);
-      ctx.say(ri === 0 ? 'Jetzt du! Schlag eine schwarze Figur.' : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`);
+      ctx.say(R.text || (ri === 0 ? 'Jetzt du! Schlag eine schwarze Figur.' : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`));
       ctx.select(q => !busy && isW(V.b[q]), (f, t) => legalMoves(mk(V.b, 'w')).some(m => m.from === f && m.to === t), () => (busy ? -1 : V.b.findIndex(isW)));
     }
     const DEM = { r: 'dem Turm', b: 'dem Läufer', n: 'dem Springer', q: 'der Dame', p: 'dem Bauern', k: 'dem König' };
