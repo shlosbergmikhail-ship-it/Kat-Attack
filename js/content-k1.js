@@ -22,7 +22,7 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 3, min: 3, max: 5 } },
         { help: 2, gen: { fish: 3, walls: 4, min: 4, max: 6 } } // Wachen erst später, „angreifen“ ist hier noch nicht erklärt (Fable S11)
       ] },
-    // Lehrkraft 11.12. (Nachmittag): bei jeder Figur außer dem Bauern dasselbe Muster – Fische, dann Labyrinth, dann Zeitspiel (alles Pflicht)
+    // Lehrkraft 11.12. (Nachmittag): bei Turm, Läufer, Dame, König dasselbe Muster – Fische, dann Labyrinth, dann Zeitspiel (alles Pflicht)
     { id: 'k1-turm-lab', titel: 'Turm-Labyrinth', gruppe: 'Der erste Fisch', typ: 'maze', figur: 'r', anzahl: 3, walls: 12, min: 3, max: 4, stufen: [[6, 2, 3], [9, 2, 3], [12, 3, 4]], bereit: true,
       intro: 'Merk dir die Kisten und den Weg zum Ziel. Wenn du bereit bist, tippe auf „Bereit“: Dann wird es dunkel, und du musst den Weg aus dem Kopf finden. Es fängt leicht an!' },
     { id: 'k1-turm2', titel: 'Turm-Rennen', gruppe: 'Der erste Fisch', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
@@ -80,12 +80,8 @@ window.KAPITEL1 = {
       ] },
     { id: 'k1-springer2', titel: 'Springer-Ziele', gruppe: 'Springer', typ: 'target', figur: 'n', ziele: 5, help: 2, parken: true,
       intro: 'Spring auf das Zielfeld. Schaffst du es mit wenigen Sprüngen? Zum Schluss parkst du acht Pferde.' },
-    { id: 'k1-springer-lab', titel: 'Springer-Labyrinth', gruppe: 'Springer', typ: 'maze', figur: 'n', anzahl: 3, walls: 18, min: 3, max: 5, stufen: [[10, 3, 4], [14, 3, 4], [18, 3, 5]], bereit: true,
-      intro: 'Merk dir die Kisten und den Weg zum Ziel. Wenn du bereit bist, tippe auf „Bereit“: Dann wird es dunkel, und du musst den Weg aus dem Kopf finden.' },
-    { id: 'k1-springer-rennen', titel: 'Springer-Rennen', gruppe: 'Springer', typ: 'race', figur: 'n', zeit: 45, sterne: [1, 2, 3],
-      intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
-      gen: { fish: 2, walls: 3, min: 3, max: 5 } },
-    { id: 'k1-springer3', bonus: true, titel: 'Pferdeäpfel', gruppe: 'Springer', typ: 'apples', stufe: 1,
+    // Lehrkraft 11.12. (Nachmittag): beim Springer kein Labyrinth und kein Rennen, dafür Pferdeäpfel als Pflicht
+    { id: 'k1-springer3', titel: 'Pferdeäpfel', gruppe: 'Springer', typ: 'apples', stufe: 1,
       intro: 'Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel. Auf Pferdeäpfel darf keiner springen, und hier wird auch noch nicht geschlagen: Auf das Feld des anderen Springers darf keiner. Wer nicht mehr springen kann, verliert. (In Kapitel 2 kommt die Fortsetzung, mit zwei Springern und mit Schlagen!)' },
     { id: 'k1-bauer1', titel: 'Der Bauer', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: true,
       intro: 'Der Bauer geht nur vorwärts, ein Feld. Beim allerersten Zug darf er auch zwei Felder. Zurück geht der Bauer niemals.',
