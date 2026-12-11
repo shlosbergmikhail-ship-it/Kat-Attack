@@ -9,7 +9,7 @@ window.KOMPETENZ = {
   'k1-brett1': { f: 'Feldnamen', kann: 'Du findest jedes Feld auf dem Brett: erst der Buchstabe, dann die Zahl.' },
   'k1-turm3': { f: 'Turm', kann: 'Du schlägst mit dem Turm mehrere Bauern nacheinander und planst voraus.' },
   'k1-laeufer1': { f: 'Läufer', kann: 'Du weißt, wie der Läufer zieht: schräg, immer auf seiner Farbe.' },
-  'k1-laeufer3': { f: 'Läufer', kann: 'Du planst mit dem Läufer mehrere Züge im Voraus.' },
+  'k1-laeufer3': { f: 'Läufer', kann: 'Du schlägst mit dem Läufer mehrere Bauern nacheinander und planst voraus.' },
   'k1-dame1': { f: 'Dame', kann: 'Du weißt, wie die Dame zieht: gerade und schräg.' },
   'k1-dame3': { f: 'Dame', kann: 'Du schlägst mit der Dame mehrere Bauern nacheinander und planst voraus.' },
   'k1-koenig1': { f: 'König', kann: 'Du weißt, wie der König zieht: ein Feld in jede Richtung.' },
