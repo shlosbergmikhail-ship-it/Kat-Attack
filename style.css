@@ -253,3 +253,8 @@ html, body, button, .btn { touch-action: manipulation; }
 .merk-bild { width: 54px; height: 54px; background: center/contain no-repeat; flex: none; }
 @keyframes merkpop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .merk { animation: none; } }
+
+/* Goldener Stempel (Lehrkraft 11.12.): alle Sterne eines Kapitels */
+.stamp.gold { background: linear-gradient(135deg, #fff6c8, #f2c94c); border-color: #c9a227; box-shadow: 0 0 0 2px #f2c94c inset; }
+.chapter.gold { border-color: #c9a227; box-shadow: 0 0 0 3px #f2c94c55; }
+.gold-text { color: #8a6d00; font-weight: 700; }

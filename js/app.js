@@ -76,11 +76,26 @@
   // Ein Kapitel ist offen, wenn das vorige geschafft ist oder hier schon Sterne liegen (dann bleibt Gelöstes spielbar).
   const kapitelOffen = ci => ci === 0 || ALLE_FREI || kapitelGeschafft(KAPITEL[ci - 1]) || KAPITEL[ci].stationen.some(x => starsOf(x.id) > 0);
   // Freischaltung: Die letzte Pflichtstation davor muss geschafft sein. Bonus-Stationen (Zeitrennen, Blitz, Labyrinth) sperren nichts.
+  // Überspringen für Starke (Lehrkraft 11.12.): In Kapiteln mit `ueberspringen` gilt: Wer in der ersten Station einer Figur
+  // (erste Station der Gruppe) 3 Sterne holt, für den werden die Übungen dieser Figur freiwillig (Labyrinth, Rennen,
+  // fleißige Station, Pferdeäpfel). Regelstationen wie „Bauer wird Dame“ bleiben Pflicht, die Prüfung sowieso.
+  const UEBUNG = new Set(['maze', 'race', 'mower', 'target', 'apples', 'apples2']);
+  function gruppenStart(ch, i) { let f = i; while (f > 0 && ch.stationen[f - 1].gruppe === ch.stationen[i].gruppe) f--; return f; }
+  function uebersprungen(ch, i) {
+    const st = ch.stationen[i];
+    if (!ch.ueberspringen || st.bonus || !UEBUNG.has(st.typ)) return false;
+    const f = gruppenStart(ch, i);
+    return f < i && !UEBUNG.has(ch.stationen[f].typ) && starsOf(ch.stationen[f].id) === 3;
+  }
+  const freiwillig = (ch, i) => !!ch.stationen[i].bonus || uebersprungen(ch, i);
   function unlocked(ch, i) {
     if (ALLE_FREI || i === 0 || starsOf(ch.stationen[i].id) > 0) return true;
-    for (let j = i - 1; j >= 0; j--) if (!ch.stationen[j].bonus) return starsOf(ch.stationen[j].id) > 0;
+    for (let j = i - 1; j >= 0; j--) if (!freiwillig(ch, j)) return starsOf(ch.stationen[j].id) > 0;
     return true;
   }
+  // Goldener Stempel (Lehrkraft 11.12.): alle Stationen des Kapitels mit 3 Sternen
+  const sterneKapitel = ch => ch.stationen.reduce((n, x) => n + starsOf(x.id), 0);
+  const kapitelGold = ch => !!ch && ch.stationen.every(x => starsOf(x.id) === 3);
   // Erkennungsaufgaben: bestanden erst ab drei Vierteln richtig (z. B. 6 von 8); Sterne zeigen die Güte
   // Lösungspfeil (Fable W6): in einer Aufgabe gebraucht → höchstens 2 Sterne, in mehreren → höchstens 1
   const pfeilDeckel = (stars, pfeilIn) => pfeilIn.size > 1 ? Math.min(stars, 1) : pfeilIn.size === 1 ? Math.min(stars, 2) : stars;
@@ -258,7 +273,7 @@
     const has = a => a.stationen.every(id => starsOf(id) >= (a.min || 2));
     let html = `<div class="druck"><div class="no-print tools"><button class="btn primary" id="print">Drucken</button><button class="btn" id="zurueck">Zurück</button></div>
       <h1>Das kann ich schon!</h1><p>Name: ______________________ &nbsp;&nbsp; Klasse: ______ &nbsp;&nbsp; Stand: ${datum}</p>
-      <h2>Turnierpass</h2><div class="stamps">${ORTE.map((name, ci) => { const ch = KAPITEL[ci], boss = ch && ch.stationen.find(x => x.boss), ok = boss && starsOf(boss.id) > 0; return `<div class="stamp${ok ? ' on' : ''}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></div>`; }).join('')}</div>`;
+      <h2>Turnierpass</h2><div class="stamps">${ORTE.map((name, ci) => { const ch = KAPITEL[ci], boss = ch && ch.stationen.find(x => x.boss), ok = boss && starsOf(boss.id) > 0, gold = ok && kapitelGold(ch); return `<div class="stamp${ok ? ' on' : ''}${gold ? ' gold' : ''}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></div>`; }).join('')}</div>`;
     KAPITEL.forEach(ch => {
       const L = kannListe(ch), n = L.filter(x => x.ok).length;
       html += `<h2>${ch.titel} · ${ch.name} <small>(${n} von ${L.length})</small></h2><ul class="kannliste">${L.map(x => `<li>${x.ok ? '☑' : '☐'} ${x.kann}</li>`).join('')}</ul>`;
@@ -277,7 +292,7 @@
     const app = $('#app'); app.classList.remove('station-view');
     let html = '<div class="home"><h1>Cat-Attack</h1><p class="sub">Rohbau · Schach lernen mit Katzen</p>';
     // Turnierpass: ein Stempel für jede bestandene Kapitelprüfung
-    const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0; return `<button class="stamp${ok ? ' on' : ''}" data-stamp="${ci}" title="${name}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></button>`; }).join('');
+    const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0, gold = ok && kapitelGold(ch); return `<button class="stamp${ok ? ' on' : ''}${gold ? ' gold' : ''}" data-stamp="${ci}" title="${name}${gold ? ' – goldener Stempel: alle Sterne!' : ''}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></button>`; }).join('');
     if (ORTE.length) html += `<section class="pass"><h2>Turnierpass</h2><div class="stamps">${stempel}</div><p class="ch-sub">Mit allen ${ORTE.length} Stempeln darfst du beim Großen Katzenturnier mitspielen.</p><p class="konto" title="Jeder Stern bringt einen Fisch. Ausgeben kannst du sie an den Spielautomaten auf dem Fischmarkt.">🐟 Fischkonto: <b>${fischKonto()}</b></p></section>`;
     const plan = trainingsplan();
     if (plan.some(x => x.grund !== 'Aktuelles Lernziel')) {
@@ -288,16 +303,18 @@
     KAPITEL.forEach((ch, ci) => {
       const done = ch.stationen.filter(s => starsOf(s.id) > 0).length;
       const chapterOpen = kapitelOffen(ci);
-      html += `<section class="chapter"><h2>${ch.titel} · ${ch.name}</h2><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen</div>
+      const gold = kapitelGold(ch);
+      html += `<section class="chapter${gold ? ' gold' : ''}"><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? ' · Goldener Stempel!' : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
       let nextMarked = false; const gruppen = [];
       ch.stationen.forEach((st, i) => {
         if (!gruppen.length || gruppen[gruppen.length - 1].name !== st.gruppe) gruppen.push({ name: st.gruppe, haupt: [], seite: [] });
         const open = chapterOpen && unlocked(ch, i), n = starsOf(st.id);
-        const isNext = open && !n && !st.bonus && !nextMarked; if (isNext) nextMarked = true;
-        gruppen[gruppen.length - 1][st.bonus ? 'seite' : 'haupt'].push(`<button class="st-btn${n ? ' done' : ''}${open ? '' : ' locked'}${isNext ? ' next' : ''}${st.boss ? ' boss' : ''}${st.bonus ? ' bonus' : ''}" data-ch="${ci}" data-i="${i}" ${open ? '' : 'aria-disabled="true"'}>
-          <span class="num">${open ? i + 1 : '🔒'}</span><span>${st.titel}${st.bonus ? '<br><small style="color:var(--muted)">Bonus</small>' : ''}</span>${starHtml(n)}</button>`);
+        const frei = uebersprungen(ch, i);
+        const isNext = open && !n && !st.bonus && !frei && !nextMarked; if (isNext) nextMarked = true;
+        gruppen[gruppen.length - 1][st.bonus ? 'seite' : 'haupt'].push(`<button class="st-btn${n ? ' done' : ''}${open ? '' : ' locked'}${isNext ? ' next' : ''}${st.boss ? ' boss' : ''}${st.bonus || frei ? ' bonus' : ''}" data-ch="${ci}" data-i="${i}" ${open ? '' : 'aria-disabled="true"'}>
+          <span class="num">${open ? i + 1 : '🔒'}</span><span>${st.titel}${st.bonus ? '<br><small style="color:var(--muted)">Bonus</small>' : frei && !n ? '<br><small style="color:var(--muted)">freiwillig</small>' : ''}</span>${starHtml(n)}</button>`);
       });
       gruppen.forEach(g => {
         html += `<div class="group">${g.name}</div><div class="weg"><div class="stations">${g.haupt.join('')}</div>`;
@@ -464,7 +481,12 @@
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
         const stempel = st.boss && stars > 0 ? '<p class="kann">🐾 Ein Stempel für deinen Turnierpass!</p>' : '';
-        const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${stempel}`, btns);
+        // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
+        const frei = ch.stationen.map((x, j) => j).filter(j => j > i && uebersprungen(ch, j) && gruppenStart(ch, j) === i && !starsOf(ch.stationen[j].id));
+        const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! Du darfst gleich weiter zur nächsten Figur. ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'))} kannst du auch später spielen – für den goldenen Stempel brauchst du alle Sterne.</p>` : '';
+        const goldNeu = stars === 3 && kapitelGold(ch) && !progress['gold-' + ch.id] && (progress['gold-' + ch.id] = 1, store.save(progress), true);
+        const goldHtml = goldNeu ? '<p class="kann gold-text">🏆 Alle Sterne in diesem Kapitel! Dein Stempel im Turnierpass ist jetzt golden.</p>' : '';
+        const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${stempel}${sprung}${goldHtml}`, btns);
         const choice = btns[k];
         if (choice === 'Mit Mira üben') { startTraining(nach, 'Nachtraining', { ci, i }); return; }
         // Befund C-18: Erst die Ergebniskarte mit den Sternen, dann die Abschlussszene. Danach geht es zur Übersicht;
@@ -472,7 +494,10 @@
         const endeSzene = st.boss && stars > 0 && !seen(ch.id + '-ende') && choice !== 'Nochmal';
         if (endeSzene) { await showScene(ch.id, 'ende', alive); markSeen(ch.id + '-ende'); if (!alive()) return; }
         if (choice === 'Weiter' && endeSzene) { showHome(); return; }
-        if (choice === 'Weiter') { if (i + 1 < ch.stationen.length) openStation(ci, i + 1); else openStation(nextCh, 0); }
+        if (choice === 'Weiter') {
+          let j = i + 1; while (j < ch.stationen.length && uebersprungen(ch, j) && !starsOf(ch.stationen[j].id)) j++;
+          if (j < ch.stationen.length) openStation(ci, j); else if (nextCh >= 0) openStation(nextCh, 0); else showHome();
+        }
         else if (choice === 'Nochmal') openStation(ci, i);
         else if (choice === 'Übersicht') showHome();
       }
@@ -914,7 +939,9 @@
   TYPES.race = async (ctx, st) => {
     const type = st.figur;
     ctx.board.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: S('d4') }], items: {}, marks: {} });
-    const k0 = await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>`, ['Los!']);
+    // Eigener Rekord (Lehrkraft 11.12.): nur auf diesem Gerät gespeichert
+    const rek = (progress.rekorde || {})[st.id] || 0;
+    const k0 = await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>${rek ? `<p class="kann">🏅 Dein Rekord: ${rek} ${rek === 1 ? 'Brett' : 'Bretter'}. Schaffst du ${rek + 1}?</p>` : ''}`, ['Los!']);
     if (k0 < 0 || !ctx.alive()) return;
     let count = 0, game = null, over = false;
     const end = Date.now() + st.zeit * 1000;
@@ -926,7 +953,10 @@
       if (left === 0 && !over) {
         over = true; clearInterval(tick); ctx.select(() => false);
         const [a, b2, c] = st.sterne; const stars = count >= c ? 3 : count >= b2 ? 2 : count >= a ? 1 : 0;
-        ctx.finish(stars, `Du hast ${count} ${count === 1 ? 'Brett' : 'Bretter'} leer gesammelt.` + (stars ? '' : ` Für einen Stern brauchst du ${a}.`));
+        const neu = count > rek;
+        if (neu) { progress.rekorde = Object.assign({}, progress.rekorde, { [st.id]: count }); store.save(progress); }
+        const rText = neu && rek ? ` Neuer Rekord! Vorher waren es ${rek}.` : neu ? ' Das ist dein erster Rekord!' : rek ? ` Dein Rekord bleibt ${rek}.` : '';
+        ctx.finish(stars, `Du hast ${count} ${count === 1 ? 'Brett' : 'Bretter'} leer gesammelt.` + rText + (stars ? '' : ` Für einen Stern brauchst du ${a}.`), neu ? { html: '<p class="kann">🏅 Neuer Rekord!</p>' } : {});
       }
     }, 200);
     function next() {

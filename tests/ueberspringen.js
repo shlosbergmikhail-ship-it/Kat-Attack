@@ -1,0 +1,59 @@
+// Aufruf: npm run test:browser (läuft mit jsdom)
+// Lehrkraft 11.12.2026: Überspringen für Starke (3 Sterne in der ersten Station einer Figur → Übungen freiwillig),
+// goldener Stempel bei allen Sternen eines Kapitels, eigener Rekord bei den Zeitspielen.
+const path = require('path');
+const fs = require('fs');
+const { JSDOM } = require('jsdom');
+const root = path.join(__dirname, '..');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  let ok = 0, fehl = 0;
+  const t = (c, m) => { if (c) { ok++; console.log('OK  ', m); } else { fehl++; console.log('FEHL', m); } };
+  const errors = [];
+  const dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html'),
+    beforeParse(w) { w.scrollTo = () => {}; w.addEventListener('error', e => errors.push(e.error && e.error.stack || e.message)); } });
+  const w = dom.window; await new Promise(r => w.addEventListener('load', r)); await sleep(200);
+  const CA = w.CatAttack, doc = w.document, K1 = CA.KAPITEL[0], K2 = CA.KAPITEL[1];
+  const P = CA.progress(); P.seen = {}; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => P.seen[ch.id + '-' + x] = 1));
+  const knopf = (ci, id) => { const i = CA.KAPITEL[ci].stationen.findIndex(s => s.id === id); return doc.querySelector(`.st-btn[data-ch="${ci}"][data-i="${i}"]`); };
+  const offen = (ci, id) => !knopf(ci, id).classList.contains('locked');
+  const karte = () => { CA.showHome(); };
+
+  // 1. Ohne 3 Sterne: alles der Reihe nach
+  P.stars = {}; P.stars['k1-turm1'] = 2; karte();
+  t(offen(0, 'k1-turm-lab') && !offen(0, 'k1-turm2') && !offen(0, 'k1-laeufer1'), 'Turm mit 2 Sternen: Labyrinth offen, Rennen und Läufer noch zu');
+  // 2. 3 Sterne: nächste Figur sofort offen, Übungen freiwillig
+  P.stars['k1-turm1'] = 3; karte();
+  t(offen(0, 'k1-laeufer1') && offen(0, 'k1-turm-lab') && offen(0, 'k1-turm2'), 'Turm mit 3 Sternen: Läufer sofort offen');
+  t(knopf(0, 'k1-turm-lab').classList.contains('bonus') && /freiwillig/.test(knopf(0, 'k1-turm2').textContent), 'Turm-Labyrinth und Turm-Rennen stehen als „freiwillig“ da');
+  t(knopf(0, 'k1-laeufer1').classList.contains('next'), 'Der nächste Schritt ist „Der Läufer“');
+  // 3. Regelstation bleibt Pflicht
+  ['k1-laeufer1', 'k1-dame1', 'k1-koenig1', 'k1-springer1'].forEach(id => { P.stars[id] = 3; });
+  P.stars['k1-springer2'] = 2; P.stars['k1-bauer1'] = 3; karte();
+  t(knopf(0, 'k1-springer3').classList.contains('bonus') && offen(0, 'k1-bauer1'), 'Springer mit 3 Sternen: Springer-Ziele und Pferdeäpfel freiwillig, der Bauer ist offen');
+  t(offen(0, 'k1-bauer3') && !offen(0, 'k1-aufstellung'), '„Bauer wird Dame“ bleibt Pflicht, auch mit 3 Sternen beim Bauern');
+  // 4. Kapitel 2
+  P.stars['k2-schlagen'] = 3; karte();
+  t(offen(1, 'k2-schlagen-laeufer') && knopf(1, 'k1-turm3').classList.contains('bonus'), 'K2: 3 Sterne bei „Der Turm schlägt“ → „Der Läufer schlägt“ offen, fleißiger Turm freiwillig');
+  P.stars['k2-schlagen'] = 1; karte();
+  t(!offen(1, 'k2-schlagen-laeufer'), 'K2: mit 1 Stern geht es über den fleißigen Turm');
+  // 5. „Weiter“ springt über freie Übungen, Text nennt sie
+  const src = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+  t(/Drei Sterne! Du darfst gleich weiter zur nächsten Figur/.test(src) && /while \(j < ch\.stationen\.length && uebersprungen\(ch, j\)/.test(src), 'Ergebnis: Hinweis „Drei Sterne! …“, „Weiter“ geht zur nächsten Pflichtstation');
+  // 6. Goldener Stempel
+  P.stars = {}; K1.stationen.forEach(s => { P.stars[s.id] = 3; }); karte();
+  const kap1 = doc.querySelectorAll('section.chapter')[0], st1 = doc.querySelector('.stamp[data-stamp="0"]');
+  t(kap1.classList.contains('gold') && /57 von 57 Sternen/.test(kap1.textContent) && /Goldener Stempel/.test(kap1.textContent), 'Alle Sterne in K1: Kapitel golden, „57 von 57 Sternen“');
+  t(st1 && st1.classList.contains('gold') && st1.classList.contains('on'), 'Turnierpass: Stempel von Kapitel 1 ist golden');
+  P.stars['k1-turm2'] = 2; karte();
+  t(!doc.querySelectorAll('section.chapter')[0].classList.contains('gold') && !doc.querySelector('.stamp[data-stamp="0"]').classList.contains('gold'), 'Ein Stern fehlt: nicht golden');
+  // 7. Rekord im Zeitspiel
+  P.rekorde = { 'k1-turm2': 5 };
+  const o = CA.findStation('k1-turm2'); CA.openStation(o.ci, o.i); await sleep(300);
+  const ov = [...doc.querySelectorAll('.overlay')].map(x => x.textContent).join(' ');
+  t(/Dein Rekord: 5 Bretter\. Schaffst du 6\?/.test(ov), 'Rennen: „Dein Rekord: 5 Bretter. Schaffst du 6?“');
+  t(/Neuer Rekord! Vorher waren es/.test(src) && /progress\.rekorde/.test(src), 'Neuer Rekord wird gespeichert und gemeldet');
+  t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
+  console.log(`\n${ok} OK, ${fehl} FEHL`);
+  process.exit(fehl ? 1 : 0);
+})();
