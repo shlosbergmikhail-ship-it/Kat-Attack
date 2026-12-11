@@ -25,6 +25,8 @@ window.KAPITEL2 = {
     // Lehrkraft 11.12.: der fleißige Turm und die fleißige Dame aus Kapitel 1 hierher, als Bonus am Seitenweg; aus Mäusen werden Bauern
     { id: 'k1-turm3', bonus: true, titel: 'Der fleißige Turm', gruppe: 'Schlagen', typ: 'mower', figur: 'r', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
       intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
+    { id: 'k1-laeufer3', bonus: true, titel: 'Der fleißige Läufer', gruppe: 'Schlagen', typ: 'mower', figur: 'b', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2, // Lehrkraft 11.12.: auch der Läufer nach Kapitel 2
+      intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
     { id: 'k1-dame3', bonus: true, titel: 'Die fleißige Dame', gruppe: 'Schlagen', typ: 'mower', figur: 'q', bauern: true, maeuse: [4, 5, 5, 6, 6], help: 3,
       intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
     { id: 'k2-koenig', titel: 'Auch der König schlägt', gruppe: 'Schlagen', typ: 'koenigschlag',

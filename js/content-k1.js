@@ -37,8 +37,6 @@ window.KAPITEL1 = {
     { id: 'k1-laeufer2', bonus: true, titel: 'Läufer-Rennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } }, // Bonus, ohne Wachen (Lehrkraft 11.12.)
-    { id: 'k1-laeufer3', bonus: true, titel: 'Der fleißige Läufer', gruppe: 'Läufer', typ: 'mower', figur: 'b', maeuse: [3, 4, 4, 5, 5], help: 2,
-      intro: 'Kein Zug umsonst: Mit jedem Zug musst du eine Maus fangen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Maus da!' },
     { id: 'k1-dame1', titel: 'Die Dame', gruppe: 'Dame', typ: 'collect', figur: 'q', demo: true,
       intro: 'Die Dame kennst du eigentlich schon: Sie zieht wie der Turm und wie der Läufer zusammen, also gerade und schräg, so weit sie will. Deshalb ist sie die stärkste Figur.',
       runden: [

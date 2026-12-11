@@ -41,24 +41,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 2. Reihenfolge und Bonus
   {
     const ids = K1.stationen.map(s => s.id);
-    t(!['k1-turm3', 'k1-dame3', 'k1-bauer2'].some(id => ids.includes(id)), 'Fleißiger Turm, fleißige Dame und „Bauer fängt schräg“ sind nicht mehr in Kapitel 1');
+    t(!['k1-turm3', 'k1-laeufer3', 'k1-dame3', 'k1-bauer2'].some(id => ids.includes(id)), 'Fleißiger Turm, Läufer, fleißige Dame und „Bauer fängt schräg“ sind nicht mehr in Kapitel 1');
     const bonus = K1.stationen.filter(s => s.bonus).map(s => s.id).sort();
-    t(JSON.stringify(bonus) === JSON.stringify(['k1-dame2', 'k1-koenig2', 'k1-koenig3', 'k1-laeufer2', 'k1-laeufer3', 'k1-springer3', 'k1-turm2']), 'Bonus in K1: Turm-, Läufer-, Königs-Rennen, fleißiger Läufer, beide Labyrinthe, Pferdeäpfel');
+    t(JSON.stringify(bonus) === JSON.stringify(['k1-dame2', 'k1-koenig2', 'k1-koenig3', 'k1-laeufer2', 'k1-springer3', 'k1-turm2']), 'Bonus in K1: Turm-, Läufer-, Königs-Rennen, beide Labyrinthe, Pferdeäpfel');
     const haupt = K1.stationen.filter(s => !s.bonus).map(s => s.id);
     t(JSON.stringify(haupt) === JSON.stringify(['k1-turm1', 'k1-laeufer1', 'k1-dame1', 'k1-koenig1', 'k1-springer1', 'k1-springer2', 'k1-bauer1', 'k1-bauer3', 'k1-aufstellung', 'k1-boss']), 'Hauptweg K1: ' + haupt.length + ' Stationen');
     const ids2 = K2.stationen.map(s => s.id);
-    t(JSON.stringify(ids2.slice(0, 5)) === JSON.stringify(['k2-schlagen', 'k1-bauer2', 'k1-turm3', 'k1-dame3', 'k2-koenig']), 'Kapitel 2: Figuren schlagen, Bauer schlägt schräg, (Bonus: fleißiger Turm, fleißige Dame), Auch der König schlägt');
-    t(['k1-turm3', 'k1-dame3'].every(id => K2.stationen.find(s => s.id === id).bonus) && !K2.stationen.find(s => s.id === 'k1-bauer2').bonus, 'In K2: fleißiger Turm und Dame sind Bonus, der Bauer gehört zum Hauptweg');
+    t(JSON.stringify(ids2.slice(0, 6)) === JSON.stringify(['k2-schlagen', 'k1-bauer2', 'k1-turm3', 'k1-laeufer3', 'k1-dame3', 'k2-koenig']), 'Kapitel 2: Figuren schlagen, Bauer schlägt schräg, (Bonus: fleißiger Turm, Läufer, Dame), Auch der König schlägt');
+    t(['k1-turm3', 'k1-laeufer3', 'k1-dame3'].every(id => K2.stationen.find(s => s.id === id).bonus) && !K2.stationen.find(s => s.id === 'k1-bauer2').bonus, 'In K2: fleißiger Turm und Dame sind Bonus, der Bauer gehört zum Hauptweg');
   }
   // 3. Karte: Seitenweg
   {
     CA.showHome(); await sleep(100);
     const kap1 = doc.querySelectorAll('section.chapter')[0];
     const seite = [...kap1.querySelectorAll('.seitenweg .st-btn')].map(b => b.textContent);
-    t(seite.length === 7 && kap1.querySelectorAll('.seitenweg .st-btn:not(.bonus)').length === 0, 'Karte K1: 7 Bonus-Stationen stehen am Seitenweg');
+    t(seite.length === 6 && kap1.querySelectorAll('.seitenweg .st-btn:not(.bonus)').length === 0, 'Karte K1: 6 Bonus-Stationen stehen am Seitenweg');
     t(kap1.querySelectorAll('.weg > .stations > .st-btn.bonus').length === 0, 'Im Hauptweg stehen keine Bonus-Stationen');
     const kap2 = doc.querySelectorAll('section.chapter')[1];
-    t([...kap2.querySelectorAll('.seitenweg .st-btn')].length === 2, 'Karte K2: fleißiger Turm und fleißige Dame am Seitenweg');
+    t([...kap2.querySelectorAll('.seitenweg .st-btn')].length === 3, 'Karte K2: fleißiger Turm, Läufer und Dame am Seitenweg');
   }
   // 4. Fleißiger Turm mit schwarzen Bauern
   {
@@ -69,6 +69,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const T = S0.find(x => x.p === 'R');
     const leer = [0, 1, 2, 3, 4, 5, 6, 7].map(i => (T.sq & 56) + i).concat([0, 1, 2, 3, 4, 5, 6, 7].map(i => i * 8 + (T.sq & 7))).find(q => q !== T.sq && !S0.some(x => x.sq === q) && Math.abs((q & 7) - (T.sq & 7)) + Math.abs((q >> 3) - (T.sq >> 3)) === 1);
     if (leer != null) { tap(T.sq); tap(leer); await sleep(50); t(/einen Bauern schlagen/.test(sag()), 'Zug ohne Schlag: „' + sag() + '“'); }
+  }
+  // 4b. Fleißiger Läufer (K2) mit Bauern, auf erreichbaren Feldern
+  {
+    let gut = 0;
+    for (let v = 0; v < 5; v++) { await oeffne('k1-laeufer3', 250); const S0 = stuecke(), L = S0.find(x => x.p === 'B'), B = S0.filter(x => x.p === 'p'); const col = q => ((q & 7) + (q >> 3)) % 2; if (L && B.length >= 3 && B.every(x => col(x.sq) === col(L.sq) && (x.sq >> 3) > 0 && (x.sq >> 3) < 7)) gut++; }
+    t(gut === 5, `Fleißiger Läufer in K2: schwarze Bauern auf der Farbe des Läufers, nie auf Reihe 1 oder 8 (${gut}/5)`);
   }
   // 5. Bauer schlägt schräg (K2) mit Bauern
   {
