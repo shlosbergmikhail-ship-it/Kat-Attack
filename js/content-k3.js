@@ -49,7 +49,7 @@ window.KAPITEL3 = {
     // ersetzt (Entscheidung der Lehrkraft). Prüfung seit 8.12. (Lehrkraft, Vorschlag 1): Könige und alle Bauern gegen den
     // Baron – der Höhepunkt der Arena und die Brücke zum Königshof in Kapitel 4. Simulation (14 Partien, Baron 20 % Zufall):
     // gutes Kind 7 Siege, mittleres 4; mit Kindern zu prüfen.
-    { id: 'k3-baron', titel: 'Barons Herausforderung', gruppe: 'Prüfung', typ: 'minigame', boss: true, weiter: true, zufall: 0.2, maxZuege: 240,
+    { id: 'k3-baron', titel: 'Barons Herausforderung', gruppe: 'Prüfung', typ: 'minigame', boss: true, weiter: true, stufe: 1.5, zufall: 0.45, maxZuege: 240, // Lehrkraft 11.12.: „bissle stärker“ – schlägt öfter, Kind gewinnt in der Simulation rund 30 statt 43 %
       fen: '4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1',
       regeln: 'Könige und alle Bauern, wie bei „Könige und Bauern“. Der König darf nie auf ein angegriffenes Feld ziehen und nie eine beschützte Figur schlagen. Ein Bauer auf der letzten Reihe wird zur Dame. Gewonnen hat, wer alle gegnerischen Bauern und Figuren schlägt. Unentschieden zählt nicht als Sieg.',
       intro: 'Der Baron und du: König und acht Bauern auf jeder Seite. Gewinne, und Kapitel 3 ist geschafft!',

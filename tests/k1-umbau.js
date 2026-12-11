@@ -103,6 +103,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const ns = fs.readFileSync(path.join(root, 'js/notation-stationen.js'), 'utf8');
     t(/jede Kombination aus Art und Figur höchstens einmal/.test(ns), 'Figuren-Buchstaben: keine Frage doppelt');
   }
+  // 9. Baron etwas stärker (Lehrkraft 11.12.)
+  {
+    const B = CA.KAPITEL[2].stationen.find(s => s.id === 'k3-baron');
+    t(B.stufe === 1.5 && B.zufall === 0.45, 'Baron-Prüfung: Stufe 1.5, Zufall 0.45 (etwas stärker, schlägt öfter)');
+  }
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`);
   process.exit(fehl ? 1 : 0);
