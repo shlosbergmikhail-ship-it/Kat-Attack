@@ -75,7 +75,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const b1 = K6.stationen[0].intro;
     t(/Straße/.test(b1) && /Hausnummer/.test(b1) && /a1 ist immer dunkel/.test(b1) && /links unten/.test(b1) && /Reihen 1 und 2/.test(b1), 'Felder finden: Adressen-Bild, a1 dunkel links unten, Weiß auf den Reihen 1 und 2');
     t(/niemals/.test(K1.stationen[pos('k1-bauer1')].intro), 'Der Bauer: „Zurück geht der Bauer niemals.“');
-    t(/schwarzer Bauer verwandelt sich genauso/.test(K1.stationen[pos('k1-bauer3')].intro), 'Bauer wird Dame: schwarzer Bauer verwandelt sich genauso');
+    t(/schwarzer Bauer verwandelt sich ganz unten/.test(K1.stationen[pos('k1-bauer3')].intro), 'Bauer wird Dame: auch der schwarze Bauer verwandelt sich (ganz unten)');
   }
   // 3b. Randbeschriftung erst ab Kapitel 6 (Lehrkraft 8.12.)
   {
