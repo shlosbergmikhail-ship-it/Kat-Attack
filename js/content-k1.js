@@ -11,7 +11,7 @@
 // und auf einem Feld, das eine Wache angreift, darf man nicht stehen bleiben (Suchin: „Überliste die Wachen“).
 // Als Wachen kommen nur Figuren vor, die das Kind schon kennt.
 window.KAPITEL1 = {
-  id: 'k1', titel: 'Kapitel 1', name: 'Das Katzendorf', untertitel: 'Brett und Figuren',
+  id: 'k1', ueberspringen: true, titel: 'Kapitel 1', name: 'Das Katzendorf', untertitel: 'Brett und Figuren',
   stationen: [
     { id: 'k1-turm1', titel: 'Der Turm', gruppe: 'Der erste Fisch', typ: 'collect', figur: 'r', demo: true,
       intro: 'Der Turm zieht gerade: vor, zurück und zur Seite, so weit er will.',

@@ -6,7 +6,7 @@
 // Pferdeäpfel, Was ist mehr wert?, Lohnt sich der Tausch? (ganz einfache Stellungen), neue Prüfung. Die übrigen Stationen
 // stehen vorerst im Parkplatz (window.PARKPLATZ, nur im Testmodus sichtbar), bis ihr Platz feststeht.
 window.KAPITEL2 = {
-  id: 'k2', titel: 'Kapitel 2', name: 'Der Mäusehafen', untertitel: 'Schlagen und Beschützen',
+  id: 'k2', ueberspringen: true, titel: 'Kapitel 2', name: 'Der Mäusehafen', untertitel: 'Schlagen und Beschützen',
   stationen: [
     // Lehrkraft 9.12.: Zugfolge – Weiß schlägt, dann zieht Schwarz eine Figur „dumm“ so, dass Weiß sie schlagen kann, usw.
     // Runde 4 (Dame) mit mehr Figuren, die nach und nach in Reichweite ziehen.
