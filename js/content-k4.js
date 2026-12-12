@@ -1,7 +1,7 @@
 // ===== Kapitel 4: Schach (Rohbau) =====
 // Ziel angreifen → König nie auf angegriffene Felder → Schach erkennen → jedes Schach → sicheres Schach → drei Abwehrwege einzeln, dann gemischt → Blitz.
 // Lehrkraft 12.12.: gekürzt auf ein Thema (Schach). Königsduell, „Nutze den Fehler!“, „Schach mit zwei Figuren“, „Finde alle Wege“ im Parkplatz;
-// Rochade und en passant am Ende von Kapitel 5 (nach dem Matt). Blitz-Runden sind Übungen: freiwillig für Starke (3 Sterne in der ersten Station der Gruppe).
+// Rochade und en passant am Anfang von Kapitel 6 (Kapitel 5 bleibt ganz beim Matt). Blitz-Runden sind Übungen: freiwillig für Starke (3 Sterne in der ersten Station der Gruppe).
 // Entscheidungen: Unsicheres Schach kostet keinen Versuch (nur Hinweis). En passant gibt es erst ab hier.
 window.KAPITEL4 = {
   id: 'k4', ueberspringen: true, titel: 'Kapitel 4', name: 'Der Königshof', untertitel: 'Schach',

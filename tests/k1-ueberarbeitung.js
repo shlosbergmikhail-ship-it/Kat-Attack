@@ -68,7 +68,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // seit 8.12.2026: Brett, Feldnamen und Notation am Anfang von Kapitel 6 (Gruppe „Brett und Notation“)
     const K6 = CA.KAPITEL[5], ids6 = K6.stationen.map(s => s.id);
     const block = ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k2-kontrolle', 'k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'];
-    t(pos('k1-wer') < 0 && ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k1-buchstaben', 'k1-aufbau'].every(x => pos(x) < 0) && JSON.stringify(ids6.slice(0, 10)) === JSON.stringify(block) && K6.stationen.slice(0, 10).every(s => s.gruppe === 'Brett und Notation'), 'Brett und Notation stehen am Anfang von Kapitel 6 (10 Stationen); Kapitel 1 geht von den Figuren direkt zur Grundstellung');
+    t(pos('k1-wer') < 0 && ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k1-buchstaben', 'k1-aufbau'].every(x => pos(x) < 0) && JSON.stringify(ids6.slice(2, 12)) === JSON.stringify(block) && K6.stationen.slice(2, 12).every(s => s.gruppe === 'Brett und Notation') && ids6[0] === 'k4-rochade' && ids6[1] === 'k4-ep', 'Brett und Notation stehen am Anfang von Kapitel 6 (10 Stationen); Kapitel 1 geht von den Figuren direkt zur Grundstellung');
     t(pos('k1-aufstellung') === pos('k1-bauer3') + 1, 'Nach „Bauer wird Dame“ kommt gleich die Grundstellung');
     const vorK6 = CA.KAPITEL.slice(0, 5).flatMap(ch => ch.stationen);
     t(vorK6.every(s => !/\b[a-h][1-8]\b/.test((s.intro || '') + JSON.stringify((Array.isArray(s.runden) ? s.runden : []).map(r => (r && (r.text || '') + (r.erklaerung || '')) || '')))), 'Kapitel 1–5: kein Einführungs- oder Aufgabentext nennt einen Feldnamen');
