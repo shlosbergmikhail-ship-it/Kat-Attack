@@ -36,7 +36,7 @@ window.KAPITEL10 = {
       intro: 'Jetzt gilt es: eine ganze Partie gegen den Baron, von der Grundstellung an. Denk an die goldenen Regeln, schau vor jedem Zug, was der Baron angreift, und nutze deine Tricks: Gabel, Spieß, Fesselung! Liegst du 10 Fische vorn, gibt der Baron auf.',
       auftrag: 'Du bist Weiß. Viel Glück!' },
     { id: 'k10-boss', titel: 'Das Finale', gruppe: 'Turnier', typ: 'taktik', boss: true, pools: ['gabel.n', 'gabel.q', 'spiess.b', 'fesselung.b', 'abzug', 'matt1', 'matt2'], anzahl: 6,
-      nachtraining: { gabel: ['k7-mix'], spiess: ['k8-spiess'], fesselung: ['k8-fessel'], abzug: ['k8-abzug'], matt1: ['k5-motive'], matt2: ['k8-matt2'] }, bossText: 'Du hast das Große Katzenturnier gewonnen!',
+      nachtraining: { gabel: ['k7-mix'], spiess: ['k8-spiess'], fesselung: ['k8-fessel'], abzug: ['k8-abzug'], matt1: ['k5-pfad1-1'], matt2: ['k8-matt2'] }, bossText: 'Du hast das Große Katzenturnier gewonnen!',
       intro: 'Das Finale gegen den Baron! Sechs Aufgaben aus allem, was du gelernt hast. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 5 richtigen gewinnst du das Turnier.' },
     { id: 'k10-diplom', bonus: true, titel: 'Probe-Bauerndiplom', gruppe: 'Bauerndiplom', typ: 'diplom',
       intro: 'Die Generalprobe für das echte Bauerndiplom des Schachbundes: acht Aufgaben wie in der Prüfung. Felder zählen, Königszüge, en passant, Rochade, Auswege aus dem Schach, Umwandlung, Matt in 2 und Matt in 1. Jede Aufgabe hat nur einen Versuch. Nimm dir Zeit!' }

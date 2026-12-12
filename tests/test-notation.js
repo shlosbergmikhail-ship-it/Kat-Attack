@@ -2,14 +2,15 @@
 // Aufruf: node tests/test-notation.js
 const C = require('../js/chess.js'), N = require('../js/notation.js');
 global.window = global.window || {};
-require('../js/content-k4.js'); require('../js/content-k5.js'); require('../js/content-k6.js');
+require('../js/content-k2.js'); require('../js/content-k4.js'); require('../js/content-k5.js'); require('../js/content-k6.js');
+const finde = id => [window.KAPITEL5, window.KAPITEL6, window.PARKPLATZ].flatMap(c => c.stationen).find(x => x.id === id); // Partien und Unterverwandlung seit 12.12. im Parkplatz
 let ok = 0, fehl = 0;
 const t = (cond, text) => { if (cond) { ok++; console.log('OK   ', text); } else { fehl++; console.log('FEHL ', text); } };
 const matt = s => C.inCheck(s) && !C.legalMoves(s).length, patt = s => !C.inCheck(s) && !C.legalMoves(s).length;
 
 // Partien: jeder Zug passt, Ende ist matt, und selbst geschriebene Notation stimmt Zeichen für Zeichen
 for (const id of ['k5-seekadett', 'k5-oper']) {
-  const st = window.KAPITEL5.stationen.find(x => x.id === id);
+  const st = finde(id);
   let P = null; try { P = N.partie(st.partie); } catch (e) { console.log('   ', e.message); }
   t(P && matt(P.ende), `${st.titel}: alle ${st.partie.length} Halbzüge legal, Schluss ist matt`);
   t(P && P.zuege.every(z => N.san(z.vorher, z.m) === z.zug), `${st.titel}: Notation wird genau so geschrieben wie im Formular`);
@@ -33,7 +34,7 @@ t(N.parse(s4, 'd8=D') && N.parse(s4, 'd8=D').promo === 'q', 'd8=D liest die Dame
 
 // Stellung als Text und zurück (alle Stellungen der Opernpartie)
 let rund = 0, gesamt = 0;
-const P = N.partie(window.KAPITEL5.stationen.find(x => x.id === 'k5-oper').partie);
+const P = N.partie(finde('k5-oper').partie);
 for (const z of P.zuege) {
   gesamt++;
   const T = N.stellungText(z.vorher), b = Array(64).fill('');
@@ -59,7 +60,7 @@ for (const id of ['k4-rochade', 'k4-ep']) {
   }
   t(gut === st.runden.length, `${st.titel}: ${gut} von ${st.runden.length} Runden stimmen`);
 }
-const um = window.KAPITEL5.stationen.find(x => x.id === 'k5-umwandlung');
+const um = finde('k5-umwandlung');
 let umOk = 0;
 for (const R of um.runden) {
   const s = C.parseFEN(R.fen), ms = C.legalMoves(s), z = ms.find(m => C.sqName(m.from) + C.sqName(m.to) + (m.promo || '') === R.ziel);

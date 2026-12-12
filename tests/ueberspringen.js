@@ -51,6 +51,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     P.stars['k4-erkennen'] = 2; karte();
     t(!offen(3, 'k4-flieht'), 'K4: sonst gehört der Blitz dazu');
   }
+  // 4c. Kapitel 5 (12.12.): Matt in 1 ist Übung nach den Mattbildern
+  {
+    CA.KAPITEL.slice(0, 4).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 1; }));
+    ['k5-flucht', 'k5-matt-schach', 'k5-treppe', 'k5-kuss'].forEach(id => { P.stars[id] = 1; }); P.stars['k5-grundreihe'] = 3; karte();
+    t(offen(4, 'k5-erkennen') && knopf(4, 'k5-pfad1-1').classList.contains('bonus'), 'K5: 3 Sterne beim Grundreihenmatt → „Matt in 1 aus dem Schachpfad“ freiwillig');
+  }
   // 5. „Weiter“ springt über freie Übungen, Text nennt sie
   const src = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
   t(/Drei Sterne! Du darfst gleich weiter zur nächsten Figur/.test(src) && /while \(j < ch\.stationen\.length && uebersprungen\(ch, j\)/.test(src), 'Ergebnis: Hinweis „Drei Sterne! …“, „Weiter“ geht zur nächsten Pflichtstation');

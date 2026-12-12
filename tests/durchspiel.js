@@ -216,13 +216,15 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(/Wohin kann der schwarze König fliehen/.test(sagt()) && w.inCheck(sF) && zF.length > 0 && zF.every(m => m.from === kF && !sF.b[m.to]), 'Fluchtfelder, erste Aufgabe: Schach, nur Königszüge auf leere Felder (' + zF.length + ' Fluchtfelder)');
   for (const m of zF) { tap(m.to); await sleep(60); }
   t(/alle Fluchtfelder gefunden/.test(sagt()), 'Fluchtfelder: alle angetippt → richtig');
+  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-matt-schach')); await sleep(300);
+  t(/MATT/.test(sagt()) && !!trayKnopf('Weiter'), 'Matt oder nur Schach? Vorführung beginnt mit dem Matt');
+  if (trayKnopf('Weiter')) { trayKnopf('Weiter').click(); await sleep(150); }
+  t(/NUR SCHACH/.test(sagt()) && !!trayKnopf('Jetzt du!'), 'Vorführung 2: nur Schach (Fluchtfeld), kein Patt');
+  if (trayKnopf('Jetzt du!')) { trayKnopf('Jetzt du!').click(); await sleep(300); }
+  t([...doc.querySelectorAll('.tray [data-a]')].map(x => x.textContent).join('/') === 'Matt/Nur Schach', 'Matt oder nur Schach? zwei Antworten');
   CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-erkennen')); await sleep(300);
-  // Didaktik-Pilot: Matt, nur Schach und Patt werden erst gezeigt; die erste Frage ist nie ein Patt
-  t(/MATT/.test(sagt()) && !!trayKnopf('Weiter'), 'Matt, Patt oder nur Schach: Vorführung beginnt mit dem Matt');
-  if (trayKnopf('Weiter')) { trayKnopf('Weiter').click(); await sleep(150); }
-  t(/NUR SCHACH/.test(sagt()), 'Vorführung 2: nur Schach (Fluchtfeld)');
-  if (trayKnopf('Weiter')) { trayKnopf('Weiter').click(); await sleep(150); }
-  t(/PATT/.test(sagt()) && !!trayKnopf('Jetzt du!'), 'Vorführung 3: Patt wird gezeigt und erklärt, bevor gefragt wird');
+  // Seit 12.12.: Matt und nur Schach kennt das Kind schon („Matt oder nur Schach?“); die Vorführung zeigt nur noch das Patt
+  t(/PATT/.test(sagt()) && !!trayKnopf('Jetzt du!'), 'Matt, Patt oder nur Schach: Vorführung zeigt nur das Neue, das Patt');
   if (trayKnopf('Jetzt du!')) { trayKnopf('Jetzt du!').click(); await sleep(300); }
   t([...doc.querySelectorAll('.tray [data-a]')].map(x => x.textContent).join('/') === 'Matt/Patt/Nur Schach', 'Matt, Patt oder nur Schach: drei Antworten');
   const sE = stellung('b');
@@ -235,7 +237,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(/Setz den schwarzen König matt/.test(doc.querySelector('.say').textContent), 'Nach „Jetzt du!“ beginnen die Aufgaben');
   // --- Notation: Partie nachspielen (Seekadettenmatt), Stellung aufbauen, Züge lesen, Unterverwandlung
   const N = w.Notation, brett = () => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
-  const oeffne = async id => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); for (let c = 0; c < CA.KAPITEL.length; c++) { const i = CA.KAPITEL[c].stationen.findIndex(x => x.id === id); if (i >= 0) { CA.openStation(c, i); await sleep(300); return CA.KAPITEL[c].stationen[i]; } } };
+  const oeffne = async id => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); const o = CA.findStation(id); if (!o) return null; CA.openStation(o.ci, o.i); await sleep(300); return [...CA.KAPITEL, CA.PARKPLATZ][o.ci].stationen[o.i]; }; // findet auch Stationen im Parkplatz
   const sk = await oeffne('k5-seekadett'); await sleep(2700);
   t(doc.querySelector('.formular') && /Weiß zieht e4/.test(doc.querySelector('.say').textContent), 'Nachspielen: Partieformular und erster Auftrag');
   for (const z of N.partie(sk.partie).zuege) { move(z.m.from, z.m.to); await sleep(650); }
