@@ -10,7 +10,10 @@
   const NAME = { k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' };
   const DER = { k: 'der König', q: 'die Dame', r: 'der Turm', b: 'der Läufer', n: 'der Springer', p: 'der Bauer' };
   const cap = s => s[0].toUpperCase() + s.slice(1);
-  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL10].filter(Boolean);
+  // Lehrkraft 12.12.: Treppenmatt und Damenmatt sind eigene Kapitel nach dem Mattturm. Die Kapitelnummer im Titel
+  // ergibt sich aus der Reihenfolge (die internen Kennungen k6 … k10 bleiben, damit gespeicherte Sterne gültig bleiben).
+  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL10].filter(Boolean);
+  KAPITEL.forEach((ch, i) => { ch.titel = 'Kapitel ' + (i + 1); });
   // Parkplatz (Lehrkraft 9.12.2026): ausgeklammerte Stationen, deren Platz noch nicht feststeht. Für Kinder unsichtbar
   // (keine Karte, keine Sterne, keine Abzeichen); im Testmodus als eigener Abschnitt unten auf der Karte, damit man sie
   // weiter prüfen kann. Er hängt als „Kapitel“ hinter dem letzten Kapitel (Index KAPITEL.length) nur für openStation/findStation.

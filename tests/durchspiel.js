@@ -65,34 +65,28 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     t(einErreichbar && drei, 'K1-Prüfung: je Aufgabe drei Tiere, genau eines mit einem Zug erreichbar (2400 Aufgaben)');
     t(bestandenRaten < 100, `K1-Prüfung: Wer nur rät, besteht selten (${bestandenRaten} von 2000 Prüfungen, Grenze 100)`); }
 
-  // --- K5-Prüfung des Mattturms (Neugewichtung 6.12.2026): zwei Teile, nur der nicht bestandene Teil wird wiederholt.
-  // Versuch 1: Teil 1 mit 3 von 4 bestanden (die Pattfalle wird absichtlich verpatzt), Teil 2 verloren (Dame hängt).
-  // Versuch 2: nur noch Teil 2, den Tipps folgend matt → bestanden mit 2 Sternen und Stempel.
-  // Der Test liest jede Stellung vom Brett und sucht den Mattzug selbst.
+  // --- K5-Prüfung des Mattturms (Lehrkraft 12.12.: nur noch einfache Matt-in-1-Aufgaben, fünf Stück, bestanden mit 4)
+  // Versuch: vier richtig, eine absichtlich falsch → bestanden mit 2 Sternen und Stempel.
+  // Danach die Prüfung des Damenschlosses (Damenmatt ohne Hilfe): erst Dame verloren (nicht bestanden), dann den Tipps folgend matt.
   const stellung = turn => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return w.parseFEN(w.toFEN({ b, turn, castle: '', ep: -1, half: 0, full: 1 })); };
   const knopfIm = (re) => { const o = doc.querySelector('.overlay'); return o && [...o.querySelectorAll('button')].find(x => re.test(x.textContent)); };
-  const ci5 = 4, i5 = CA.KAPITEL[4].stationen.findIndex(s => s.id === 'k5-boss');
-  CA.openStation(ci5, i5); await sleep(400);
-  let voraus5 = 0, figurenMax5 = 0, gefunden5 = 0, pattGespielt = false;
-  for (let k = 0; k < 4; k++) {
+  { const o = CA.findStation('k5-boss'); doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.openStation(o.ci, o.i); await sleep(400); }
+  let voraus5 = 0, figurenMax5 = 0, gefunden5 = 0;
+  for (let k = 0; k < 5; k++) {
     const s5 = stellung('w'), zuege5 = w.legalMoves(s5), nach = m => w.makeMove(s5, m), matt5 = m => { const n = nach(m); return w.inCheck(n) && !w.legalMoves(n).length; };
     const L5 = zuege5.find(matt5); if (L5) { gefunden5++; voraus5 += w.Mattbilder.voraussetzungen(s5, L5).length; }
     figurenMax5 = Math.max(figurenMax5, s5.b.filter(Boolean).length);
-    const P5 = k === 3 ? zuege5.find(m => { const n = nach(m); return !w.inCheck(n) && !w.legalMoves(n).length; }) : null;
-    if (k === 3 && P5) pattGespielt = true;
-    const m5 = P5 || L5;
-    move(m5.from, m5.to); await sleep(k === 3 ? 600 : 1500);
-    if (k === 3) { t(/Patt!/.test(doc.querySelector('.say').textContent), 'Teil 1: Pattzug in der Pattfalle wird als Patt erklärt'); await sleep(4400); }
+    const falsch = k === 4 ? zuege5.find(m => !matt5(m)) : null;
+    const m5 = falsch || L5;
+    move(m5.from, m5.to); await sleep(k === 4 ? 4500 : 1500);
   }
-  t(gefunden5 === 4 && voraus5 === 0 && figurenMax5 <= 16 && pattGespielt, `Teil 1: vier übersichtliche Matt-in-1-Aufgaben, die letzte mit Pattfalle (Matt gefunden ${gefunden5}, Voraussetzungen ${voraus5}, größte Stellung ${figurenMax5} Figuren)`);
-  await sleep(600);
-  let o5 = doc.querySelector('.overlay');
-  t(o5 && /Teil 1 bestanden/.test(o5.textContent) && /3 von 4/.test(o5.textContent), 'Teil 1 mit 3 von 4 bestanden: ' + (o5 && o5.textContent.replace(/\s+/g, ' ').slice(0, 90)));
-  knopfIm(/Teil 2/).click(); await sleep(300);
+  t(gefunden5 === 5 && voraus5 === 0 && figurenMax5 <= 9, `K5-Prüfung: fünf einfache Matt-in-1-Aufgaben (Matt gefunden ${gefunden5}, Voraussetzungen ${voraus5}, höchstens ${figurenMax5} Figuren)`);
+  await sleep(1200);
+  let ov5 = doc.querySelector('.overlay');
+  t(ov5 && /4 von 5/.test(ov5.textContent) && /Stempel/.test(ov5.textContent) && CA.starsOf('k5-boss') === 2, 'K5 bestanden mit 4 von 5: ' + (ov5 && ov5.textContent.replace(/\s+/g, ' ').slice(0, 90)));
+  { const o = CA.findStation('kd-boss'); doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.openStation(o.ci, o.i); await sleep(300); const los = knopfIm(/Los!/); if (los) { los.click(); await sleep(300); } }
   let s2 = stellung('w'); const w2 = w.Endspiel.wert(s2);
-  t(w2.art === 'sieg' && [13, 15].includes(w2.halbzuege) && doc.querySelectorAll('.sq.m-zone').length === 0 && doc.querySelector('[data-a="tip"]').hidden, `Teil 2: gewonnene Stellung (matt in ${(w2.halbzuege + 1) / 2} bei bestem Spiel), kein Kasten, kein Tipp`);
-  // Dame neben den schwarzen König stellen, wo ihn niemand schützt
-  // (geht nicht in jeder Stellung sofort: dann erst ein ruhiger Gewinnzug und neu suchen)
+  t(w2.art === 'sieg' && [13, 15].includes(w2.halbzuege) && doc.querySelectorAll('.sq.m-zone').length === 0 && doc.querySelector('[data-a="tip"]').hidden, `Damenschloss-Prüfung: gewonnene Stellung (matt in ${(w2.halbzuege + 1) / 2}), kein Kasten, kein Tipp`);
   let gehaengt = false;
   for (let z = 0; z < 20 && !gehaengt; z++) {
     s2 = stellung('w');
@@ -101,23 +95,19 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     const ruhig = w.legalMoves(s2).find(m => w.Endspiel.wert(w.makeMove(s2, m)).art === 'sieg' && w.Endspiel.wert(w.makeMove(s2, m)).halbzuege > 2);
     move(ruhig.from, ruhig.to); await sleep(1400);
   }
-  o5 = doc.querySelector('.overlay');
-  const merk = (CA.progress().pruefungsteile || {})['k5-boss'] || {};
-  t(o5 && /Dame ist verloren/.test(o5.textContent) && /nur Teil 2/.test(o5.textContent) && CA.starsOf('k5-boss') === 0 && merk.teil1 && !merk.teil2, 'Dame verloren: Teil 2 nicht bestanden, Teil 1 bleibt gespeichert: ' + (o5 && o5.textContent.replace(/\s+/g, ' ').slice(0, 160)));
+  ov5 = doc.querySelector('.overlay');
+  t(ov5 && /Dame ist verloren/.test(ov5.textContent) && CA.starsOf('kd-boss') === 0, 'Dame verloren: Prüfung nicht bestanden');
   t(knopfIm(/Mit Mira üben/), 'Nachtraining wird angeboten');
   knopfIm(/Nochmal/).click(); await sleep(500);
-  o5 = doc.querySelector('.overlay');
-  t(o5 && /Nur noch Teil 2/.test(o5.textContent), 'Zweiter Versuch: Teil 1 wird nicht noch einmal geprüft');
-  knopfIm(/Los!/).click(); await sleep(300);
+  { const los = knopfIm(/Los!/); if (los) { los.click(); await sleep(300); } }
   for (let z = 0; z < 50 && !doc.querySelector('.overlay'); z++) {
     const st0 = stellung('w'); const h = w.Mattlehrgang.tipp('Q', st0); if (h) move(h.from, h.to); await sleep(1300);
   }
   await sleep(2400);
-  const ov5 = doc.querySelector('.overlay');
-  t(ov5 && /Teil 1: schon bestanden/.test(ov5.textContent) && /Matt in \d+ Zügen/.test(ov5.textContent) && /Stempel/.test(ov5.textContent), 'K5 bestanden: ' + (ov5 && ov5.textContent.replace(/\s+/g, ' ').slice(0, 160)));
-  t(CA.starsOf('k5-boss') === 2 && !((CA.progress().pruefungsteile || {})['k5-boss'] || {}).teil1, 'Prüfung 3/4 und Damenmatt gibt 2 Sterne, gespeicherte Teile sind danach gelöscht (' + CA.starsOf('k5-boss') + ')');
+  ov5 = doc.querySelector('.overlay');
+  t(ov5 && /Matt in \d+ Zügen/.test(ov5.textContent) && /Stempel/.test(ov5.textContent) && CA.starsOf('kd-boss') >= 2, 'Damenschloss bestanden: ' + (ov5 && ov5.textContent.replace(/\s+/g, ' ').slice(0, 90)));
   CA.showHome(); await sleep(100);
-  t(doc.querySelectorAll('.stamp.on').length === 1, 'Turnierpass zeigt einen Stempel');
+  t(doc.querySelectorAll('.stamp.on').length === 2, 'Turnierpass zeigt zwei Stempel');
   // --- Königsduell: erst ein verbotener Zug neben den schwarzen König, dann bestes Spiel → 3 Sterne
   const KD = w.Koenigsduell, { ci: ci4, i: i4 } = CA.findStation('k4-duell'); // seit 12.12. im Parkplatz
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
@@ -142,9 +132,9 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(ovd && /Immer der kürzeste Weg/.test(ovd.textContent) && CA.starsOf('k4-duell') === 3, 'Königsduell mit bestem Spiel: 3 Sterne (' + CA.starsOf('k4-duell') + ')');
   // --- Damenmatt, Phase 1 (A1): Vorführung durchklicken, dann den Tipps folgen bis zum Rand
   const ML = w.Mattlehrgang, Cw = w;
-  const i5k = CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-damen-1');
+  const o5k = CA.findStation('k5-damen-1');
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
-  CA.openStation(4, i5k); await sleep(400);
+  CA.openStation(o5k.ci, o5k.i); await sleep(400);
   let vorf = 0;
   for (let n = 0; n < 40; n++) {
     const tb = doc.querySelector('.tray:not([hidden]) button');
@@ -204,7 +194,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
   const sagt = () => doc.querySelector('.say').textContent;
   const trayKnopf = txt => [...doc.querySelectorAll('.tray button')].find(x => x.textContent === txt);
-  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-flucht')); await sleep(300);
+  { const o = CA.findStation('k5-flucht'); CA.openStation(o.ci, o.i); }; await sleep(300);
   const kq = doc.querySelector('[data-p="k"]').dataset.sq;
   t(doc.querySelector(`.sq[data-sq="${kq}"]`).classList.contains('m-threat'), 'Fluchtfelder: der schwarze König steht im Schach');
   // Didaktik-Pilot: erst die Vorführung (Turmschach, Lupe), dann die Aufgaben; Fluchtfelder sind immer leere Felder
@@ -216,20 +206,20 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(/Wohin kann der schwarze König fliehen/.test(sagt()) && w.inCheck(sF) && zF.length > 0 && zF.every(m => m.from === kF && !sF.b[m.to]), 'Fluchtfelder, erste Aufgabe: Schach, nur Königszüge auf leere Felder (' + zF.length + ' Fluchtfelder)');
   for (const m of zF) { tap(m.to); await sleep(60); }
   t(/alle Fluchtfelder gefunden/.test(sagt()), 'Fluchtfelder: alle angetippt → richtig');
-  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-matt-schach')); await sleep(300);
+  { const o = CA.findStation('k5-matt-schach'); CA.openStation(o.ci, o.i); }; await sleep(300);
   t(/MATT/.test(sagt()) && !!trayKnopf('Weiter'), 'Matt oder nur Schach? Vorführung beginnt mit dem Matt');
   if (trayKnopf('Weiter')) { trayKnopf('Weiter').click(); await sleep(150); }
   t(/NUR SCHACH/.test(sagt()) && !!trayKnopf('Jetzt du!'), 'Vorführung 2: nur Schach (Fluchtfeld), kein Patt');
   if (trayKnopf('Jetzt du!')) { trayKnopf('Jetzt du!').click(); await sleep(300); }
   t([...doc.querySelectorAll('.tray [data-a]')].map(x => x.textContent).join('/') === 'Matt/Nur Schach', 'Matt oder nur Schach? zwei Antworten');
-  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-erkennen')); await sleep(300);
+  { const o = CA.findStation('k5-erkennen'); CA.openStation(o.ci, o.i); }; await sleep(300);
   // Seit 12.12.: Matt und nur Schach kennt das Kind schon („Matt oder nur Schach?“); die Vorführung zeigt nur noch das Patt
   t(/PATT/.test(sagt()) && !!trayKnopf('Jetzt du!'), 'Matt, Patt oder nur Schach: Vorführung zeigt nur das Neue, das Patt');
   if (trayKnopf('Jetzt du!')) { trayKnopf('Jetzt du!').click(); await sleep(300); }
   t([...doc.querySelectorAll('.tray [data-a]')].map(x => x.textContent).join('/') === 'Matt/Patt/Nur Schach/Nichts davon', 'Matt, Patt oder nur Schach: vier Antworten (seit 12.12. mit „Nichts davon“)');
   const sE = stellung('b');
   t(w.inCheck(sE) && !w.legalMoves(sE).length, 'Erste Frage ist ein Matt (Patt kommt nie zuerst)');
-  CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-grundreihe')); await sleep(300);
+  { const o = CA.findStation('k5-grundreihe'); CA.openStation(o.ci, o.i); }; await sleep(300);
   const vorher = doc.querySelector('.say').textContent; await sleep(4200);
   const knopf = [...doc.querySelectorAll('.tray button')].find(x => x.textContent === 'Jetzt du!');
   t(/Grundreihenmatt/.test(vorher) && /^Matt!/.test(doc.querySelector('.say').textContent) && knopf, 'Vorführung des Grundreihenmatts vor den Aufgaben');
@@ -455,7 +445,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   // --- Befunde D-04, C-04: Kapitel öffnen über die Prüfung, nicht über die letzte Station
   { const P = CA.progress(), alt = { ...P.stars };
     for (const k of Object.keys(P.stars)) delete P.stars[k];
-    const k10 = CA.KAPITEL[9], k1 = CA.KAPITEL[0];
+    const k10 = CA.KAPITEL[CA.KAPITEL.length - 1], k1 = CA.KAPITEL[0];
     const vorher = CA.kapitelOffen(1);
     P.stars['k1-boss'] = 1; const nachPruefung = CA.kapitelOffen(1);
     delete P.stars['k1-boss']; P.stars['k2-schlagen'] = 2; const mitSternen = CA.kapitelOffen(1);

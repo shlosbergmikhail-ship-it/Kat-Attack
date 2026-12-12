@@ -257,7 +257,7 @@
       fen: '8/8/8/4k3/8/8/8/1K1Q4 w - - 0 1',
       start: 'Schau zu. Der goldene Kasten zeigt alle Felder, die der schwarze König noch erreichen kann. Er soll immer kleiner werden.',
       schritte: [
-        { z: 'd1d7', t: 'Die Dame zieht nach d7. Von dort ist sie genau einen Springersprung vom König entfernt. Das heißt Springerabstand.' },
+        { z: 'd1d7', t: 'Die Dame zieht nach d7, genau einen Springersprung vom König entfernt: Springerabstand. Ihre zwei Linien (rot gestreift) rahmen den Käfig ein.' },
         { z: 'e5e4', t: 'Der König weicht aus. Sieh dir den Kasten an: Er ist schon kleiner.' },
         { z: 'd7d6', t: 'Wieder Springerabstand. Die Dame folgt dem König wie ein Schatten.' },
         { z: 'e4e3', t: 'Der König muss weiter zurück.' },
@@ -265,7 +265,7 @@
         { z: 'e3e2', t: 'Gleich ist der König am Rand.' },
         { z: 'd5d4', t: 'Springerabstand. Der König hat kaum noch Platz.' },
         { z: 'e2f1', t: 'Jetzt steht er am Rand.' },
-        { z: 'd4d2', t: 'Die Dame zieht auf die zweite Reihe. Jetzt kommt der König nicht mehr vom Rand weg.' }
+        { z: 'd4d2', t: 'Der König steht am Rand, also sofort einsperren! Dame auf die zweite Reihe: Jetzt kommt er nicht mehr weg. Das ist die halbe Miete.' }
       ],
       ende: 'Phase 1 geschafft: Mit dem Springerabstand hat die Dame den König an den Rand gedrängt.'
     }] },
@@ -273,7 +273,7 @@
       fen: '8/8/8/8/8/8/3Q4/1K4k1 w - - 0 1',
       start: 'Der König steht am Rand. Jetzt macht die Dame den Kasten noch kleiner, aber vorsichtig.',
       schritte: [
-        { z: 'd2e2', t: 'Die Dame zieht nach e2. Jetzt hat der König nur noch zwei Felder: g1 und h1.' },
+        { z: 'd2e2', t: 'Die Dame zieht nach e2. Jetzt hat der König nur noch zwei Felder: g1 und h1 (grün).' },
         { t: 'Stopp! Hat der König nur noch zwei Felder, macht die Dame den Kasten nicht noch kleiner.' },
         { z: 'g1h1', t: 'Der König pendelt zwischen g1 und h1.' },
         { patt: 'e2f2', t: 'Achtung, Falle! Zieht die Dame nach f2, kann der König nicht mehr ziehen. Er steht aber nicht im Schach. Das ist Patt, und Patt ist unentschieden.' },

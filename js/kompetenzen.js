@@ -2,7 +2,7 @@
 // KOMPETENZ: je Station die Fähigkeit (f, für Miras Trainingsplatz; höchstens eine Übung je Fähigkeit) und ein
 // Kann-Satz, der nach dem Bestehen erscheint („Du kannst …“). So erfährt das Kind, WAS es gelernt hat, nicht nur DASS.
 // ABZEICHEN: stehen für eine Fähigkeit; verdient, wenn alle genannten Stationen mindestens 2 Sterne haben.
-// TURNIER_ORTE: die zehn Orte von Klasse 5. Jede bestandene Kapitelprüfung gibt einen Stempel im Turnierpass.
+// TURNIER_ORTE: ein Ort je Kapitel (seit 12.12.: zwölf). Jede bestandene Kapitelprüfung gibt einen Stempel im Turnierpass.
 window.KOMPETENZ = {
   // Kapitel 1
   'k1-turm1': { f: 'Turm', kann: 'Du weißt, wie der Turm zieht: gerade, so weit er will.' },
@@ -155,7 +155,14 @@ window.KOMPETENZ = {
   'k10-partie': { f: 'Ganze Partie', kann: 'Du spielst eine ganze Partie und gewinnst gegen den Baron.' },
   'k10-boss': { f: 'Turnier', kann: 'Du hast das Große Katzenturnier gewonnen.' },
   'k10-diplom': { f: 'Bauerndiplom', kann: 'Du hast die Probe zum Bauerndiplom gemacht.' },
-  'k5-boss': { f: 'Mattturm-Prüfung', kann: 'Du findest das Matt in einem Zug und setzt mit König und Dame matt, ganz allein.' }
+  'k5-boss': { f: 'Mattturm-Prüfung', kann: 'Du findest das Matt in einem Zug.' },
+  'k5-einfach': { f: 'Eine Figur setzt matt', kann: 'Du setzt mit einer Figur matt, wenn nur wenige Figuren auf dem Brett stehen.' },
+  'kt-treppe': { f: 'Riegel und Schubs', kann: 'Du baust mit Riegel-Turm und Schubs-Turm eine Treppe zum Rand.' },
+  'kt-gefahr': { f: 'Turm in Gefahr', kann: 'Kommt der König einem Turm zu nahe, ziehst du ihn ans andere Ende.' },
+  'kt-ganz': { f: 'Die ganze Treppe', kann: 'Du setzt mit zwei Türmen von Anfang an matt.' },
+  'kt-allein': { f: 'Treppenmatt allein', kann: 'Du setzt mit zwei Türmen matt, auch ohne Hilfe.' },
+  'kt-boss': { f: 'Treppen-Prüfung', kann: 'Du hast das Treppenmatt von Anfang an ohne Hilfe geschafft.' },
+  'kd-boss': { f: 'Damenmatt-Prüfung', kann: 'Du setzt mit König und Dame matt, ganz allein.' }
 };
 
 window.ABZEICHEN = [
@@ -168,6 +175,7 @@ window.ABZEICHEN = [
   { id: 'arena', icon: '🏟️', name: 'Arenakämpfer', text: 'Du gewinnst die Mini-Partien der Arena.', stationen: ['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-fangen'] },
   { id: 'schach', icon: '⚔️', name: 'Schachgeber', text: 'Du gibst sicheres Schach.', stationen: ['k4-geben0', 'k4-geben1'] },
   { id: 'matt', icon: '👑', name: 'Mattmeister', text: 'Du kennst die wichtigsten Mattbilder.', stationen: ['k5-grundreihe', 'k5-treppe', 'k5-kuss'] },
+  { id: 'treppe', icon: '🪜', name: 'Treppenbauer', text: 'Du setzt mit zwei Türmen matt, Stufe für Stufe.', stationen: ['kt-treppe', 'kt-gefahr', 'kt-ganz', 'kt-allein'] },
   { id: 'einkasten', icon: '📦', name: 'Damenmatt-Profi', text: 'Du setzt mit König und Dame matt, auch ohne Hilfe.', stationen: ['k5-damen-1', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt'] },
   { id: 'schreiber', icon: '✍️', name: 'Schachschreiber', text: 'Du liest und schreibst Schachzüge wie ein Turnierspieler.', stationen: ['k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'] },
   { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k1-bauer3'] },
@@ -178,8 +186,8 @@ window.ABZEICHEN = [
   { id: 'retter', icon: '🛟', name: 'Retter', text: 'Du rettest schwierige Partien und kennst alle Remis-Regeln.', stationen: ['k9-remis', 'k9-regeln', 'k9-dauerschach'] },
   { id: 'endspiel', icon: '🏁', name: 'Turmmatt-Profi', text: 'Du setzt mit König und Turm sicher matt.', stationen: ['k10-turm-1', 'k10-turm-2', 'k10-turm-3', 'k10-turmmatt'] },
   { id: 'diplom', icon: '🎓', name: 'Bereit fürs Diplom', text: 'Du hast das Probe-Bauerndiplom bestanden.', stationen: ['k10-diplom'] },
-  { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1', 'k5-mehr'] }
+  { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1'] }
 ];
 
-// Orte 6–10 stehen noch nicht fest (Kapitel 6–10 in Planung)
-window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', 'Nebelwald', 'Großes Turnier'];
+// Ein Ort je Kapitel, in der Reihenfolge der Kapitel (seit 12.12. mit Katzentreppe und Damenschloss)
+window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Katzentreppe', 'Damenschloss', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', 'Nebelwald', 'Großes Turnier'];

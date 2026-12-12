@@ -91,13 +91,13 @@ window.STORY = {
     ],
     vorPruefung: [
       { bild: 'k5-baron-1', sprecher: 'baron', motiv: 'Der Baron wartet oben auf der Turmspitze, Wind im Fell', text: 'Ganz oben treffen wir uns wieder! Diesmal setze ICH dich matt.' },
-      { bild: 'k5-baron-2', sprecher: 'baron', motiv: 'Der Baron hält vier Rätselkarten hoch, neben ihm ein Brett mit König und Dame gegen König', text: 'Vier Rätsel und ein Endspiel. Wer alles schafft, bekommt den Stempel vom Mattturm. Die Rätsel habe ich mir selbst ausgedacht!' }
+      { bild: 'k5-baron-2', sprecher: 'baron', motiv: 'Der Baron hält fünf Rätselkarten hoch', text: 'Fünf Matt-Rätsel. Wer sie löst, bekommt den Stempel vom Mattturm. Die Rätsel habe ich mir selbst ausgedacht!' }
     ],
     ende: [
       { bild: 'k5-ende-1', sprecher: 'baron', motiv: 'Der Baron reicht der neuen Katze die Pfote', text: 'Matt ... ich bin matt. Weißt du was? Du bist richtig gut. Wir sehen uns beim Turnier!' },
       { bild: 'k5-dank', sprecher: 'wolke', motiv: 'Turmwächterin Wolke entzündet oben auf dem Turm ihre Laterne, das Licht leuchtet weit übers Land; sie reicht den fünften Stempel', text: 'Mein Turmlicht leuchtet wieder! Danke. Hier ist der fünfte Stempel.' },
-      { bild: 'k5-ende-2', sprecher: 'mira', motiv: 'Mira hängt der neuen Katze eine Medaille um', text: 'Und von mir die Mattmedaille! Jetzt kannst du eine ganze Partie gewinnen.' },
-      { bild: 'k5-ende-3', sprecher: 'mira', motiv: 'Blick vom Turm auf einen bunten Fischmarkt in der Ferne', text: 'Dein Turnierpass ist schon halb voll. Bald geht die Reise weiter, zum großen Fischmarkt!' }
+      { bild: 'k5-ende-2', sprecher: 'mira', motiv: 'Mira hängt der neuen Katze eine Medaille um', text: 'Und von mir die Mattmedaille! Jetzt weißt du, wie ein Matt aussieht. Als Nächstes baust du es Schritt für Schritt.' },
+      { bild: 'k5-ende-3', sprecher: 'mira', motiv: 'Blick vom Turm auf eine lange Treppe in der Ferne', text: 'Siehst du die Treppe dort drüben? Da geht die Reise weiter: zur Katzentreppe!' }
     ]
   },
   k6: {
@@ -112,7 +112,7 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k6-ende-1', sprecher: 'baron', motiv: 'Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste', text: 'Pah! Wenn jeder die Preise kennt, verdient man ja nichts mehr. Ich gehe!' },
-      { bild: 'k6-dank', sprecher: 'makrele', motiv: 'Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, drückt den sechsten Stempel in den Turnierpass', text: 'Jetzt gibt es wieder ehrliche Preise auf dem Markt! Danke dir. Hier ist dein sechster Stempel.' },
+      { bild: 'k6-dank', sprecher: 'makrele', motiv: 'Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, drückt den achten Stempel in den Turnierpass', text: 'Jetzt gibt es wieder ehrliche Preise auf dem Markt! Danke dir. Hier ist dein sechster Stempel.' },
       { bild: 'k6-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein bunt gestreiftes Zirkuszelt', text: 'Mehr als die Hälfte deines Turnierpasses ist voll. Wer die Werte kennt, tauscht klug. Weiter geht die Reise!' }
     ]
   },
@@ -128,7 +128,7 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k7-ende-1', sprecher: 'baron', motiv: 'Der Baron versucht selbst zu jonglieren, die Bälle fallen ihm auf den Kopf', text: 'Autsch! So schwer kann das doch nicht sein …' },
-      { bild: 'k7-dank', sprecher: 'pirouette', motiv: 'Pirouette jongliert strahlend mit zwei Bällen und drückt dabei den siebten Stempel in den Turnierpass', text: 'Zwei auf einmal, ich kann es wieder! Danke dir. Hier ist dein siebter Stempel.' },
+      { bild: 'k7-dank', sprecher: 'pirouette', motiv: 'Pirouette jongliert strahlend mit zwei Bällen und drückt dabei den neunten Stempel in den Turnierpass', text: 'Zwei auf einmal, ich kann es wieder! Danke dir. Hier ist dein siebter Stempel.' },
       { bild: 'k7-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze gehen bei Nacht los, in der Ferne eine Sternwarte mit Kuppel auf einem Hügel', text: 'Noch drei Stempel. Als Nächstes schauen wir uns Linien genauer an, dort oben bei der Sternwarte.' }
     ]
   },
@@ -144,7 +144,7 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k8-ende-1', sprecher: 'baron', motiv: 'Der Baron stolpert im Dunkeln über einen Teleskopfuß', text: 'Hätte ich mal genauer hingeschaut …' },
-      { bild: 'k8-dank', sprecher: 'komet', motiv: 'Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht den achten Stempel', text: 'Jetzt sehe ich wieder bis zum letzten Stern! Danke dir. Hier ist dein achter Stempel.' },
+      { bild: 'k8-dank', sprecher: 'komet', motiv: 'Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht den zehnten Stempel', text: 'Jetzt sehe ich wieder bis zum letzten Stern! Danke dir. Hier ist dein achter Stempel.' },
       { bild: 'k8-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze wandern im Morgengrauen in einen nebligen Wald hinein', text: 'Noch zwei Stempel. Im Nebelwald lernst du, wie man eine schwierige Partie rettet.' }
     ]
   },
@@ -160,7 +160,7 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k9-ende-1', sprecher: 'baron', motiv: 'Der Baron sitzt im Nebel und sucht vergeblich den Weg', text: 'Dann ist das eben remis … Wo geht es hier raus?' },
-      { bild: 'k9-dank', sprecher: 'moos', motiv: 'Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht den neunten Stempel', text: 'Du findest immer einen Ausweg. Danke dir! Hier ist dein neunter Stempel.' },
+      { bild: 'k9-dank', sprecher: 'moos', motiv: 'Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht den elften Stempel', text: 'Du findest immer einen Ausweg. Danke dir! Hier ist dein neunter Stempel.' },
       { bild: 'k9-ende-2', sprecher: 'mira', motiv: 'Der Nebel lichtet sich, in der Ferne ein großes Turnierzelt mit Fahnen und vielen Katzen', text: 'Ein Stempel fehlt noch. Dort hinten beginnt bald das Große Katzenturnier!' }
     ]
   },
@@ -176,7 +176,7 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k10-ende-1', sprecher: 'baron', motiv: 'Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich', text: 'Du hast gewonnen. Ehrlich und verdient. Ich habe viel von dir gelernt, und ich glaube, ich muss noch viel üben.' },
-      { bild: 'k10-dank', sprecher: 'mira', motiv: 'Mira überreicht der neuen Katze den großen Pokal und drückt den zehnten Stempel in den vollen Turnierpass; alle Katzen jubeln, Konfetti', text: 'Der zehnte Stempel, und der Pokal! Du bist Siegerin oder Sieger des Großen Katzenturniers. Jetzt bist du bereit für das echte Bauerndiplom!' },
+      { bild: 'k10-dank', sprecher: 'mira', motiv: 'Mira überreicht der neuen Katze den großen Pokal und drückt den zwölften Stempel in den vollen Turnierpass; alle Katzen jubeln, Konfetti', text: 'Der zwölfte Stempel, und der Pokal! Du bist Siegerin oder Sieger des Großen Katzenturniers. Jetzt bist du bereit für das echte Bauerndiplom!' },
       { bild: 'k10-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein hoher Turm mit Fahne', text: 'Und nächstes Jahr? Dann wartet das Turmdiplom. Aber jetzt wird erst einmal gefeiert!' }
     ]
   }

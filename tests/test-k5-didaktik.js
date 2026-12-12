@@ -9,7 +9,7 @@ const { rng } = require('./hilfen.js');
 let ok = 0, fehl = 0;
 const t = (cond, text) => { if (cond) { ok++; console.log('OK   ', text); } else { fehl++; console.log('FEHL ', text); } };
 const win = {};
-for (const f of ['content-k5.js', 'k5-daten.js']) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), { window: win });
+for (const f of ['content-k5.js', 'content-k5t.js', 'content-k5d.js', 'k5-daten.js']) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), { window: win });
 const K5 = win.KAPITEL5, D = win.K5DATEN;
 const uci = m => C.sqName(m.from) + C.sqName(m.to) + (m.promo || '');
 const matts = s => C.legalMoves(s).filter(m => { const n = C.makeMove(s, m); return C.inCheck(n, 'b') && !C.legalMoves(n).length; });
@@ -29,28 +29,25 @@ t(V('6k1/5ppp/8/8/8/6P1/5PK1/R7 w - - 0 1', 'a1a8') === '', 'einfaches Grundreih
 t(V('4k3/7R/8/8/8/3K4/8/R7 w - - 0 1', 'a1a8') === '', 'Treppenmatt mit zwei Türmen hat keine Voraussetzungen');
 
 // ---------- 2. Reihenfolge der Stationen ----------
+// Lehrkraft 12.12. (zweite Runde): Kapitel 5 nur noch „Was ist Matt?“ und einfache Matt-in-1-Aufgaben; Treppenmatt und
+// Damenmatt sind eigene Kapitel (Katzentreppe, Damenschloss); Patt erst im Damenschloss; Erstickt und „für Starke“ im Parkplatz.
 const ids = K5.stationen.map(s => s.id), pos = id => ids.indexOf(id);
-// Lehrkraft 12.12.: Matt harmonisch einführen. Neu „Matt oder nur Schach?“; Schachpfad-Teile in „Matt in 1 aus dem Schachpfad“ und
-// „Matt in 1 für Starke“ zusammengelegt; Welches Mattbild?, Springer und Läufer, Unterverwandlung, Partien nachspielen im Parkplatz.
-t(ids.join() === ['k5-flucht', 'k5-matt-schach', 'k5-grundreihe', 'k5-treppe', 'k5-kuss', 'k5-pfad1-1', 'k5-erstickt', 'k5-mehr', 'k5-erkennen', 'k5-pattfalle', 'k5-damen-1', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt', 'k5-boss'].join(), 'Kapitel 5: 15 Stationen in der neuen Reihenfolge');
-t(pos('k5-matt-schach') < pos('k5-grundreihe') && K5.stationen[pos('k5-matt-schach')].arten.join() === 'matt,schach', 'Erst Matt erkennen (noch ohne Patt), dann Matt setzen');
-t(!K5.stationen.some(s => s.typ === 'mattlehrgang' && s.phase[0] === 'R'), 'kein Turmmatt in Kapitel 5 (steht ganz in Kapitel 10)');
-t(new Set(ids).size === ids.length, 'keine Kennung doppelt');
+const ALLE5 = [...win.KAPITEL5.stationen, ...win.KAPITEL_TREPPE.stationen, ...win.KAPITEL_DAME.stationen], stat = id => ALLE5.find(x => x.id === id);
+const KT = win.KAPITEL_TREPPE, KD = win.KAPITEL_DAME, idsT = KT.stationen.map(s => s.id), idsD = KD.stationen.map(s => s.id);
+t(ids.join() === ['k5-flucht', 'k5-matt-schach', 'k5-einfach', 'k5-grundreihe', 'k5-pfad1-1', 'k5-boss'].join(), 'Kapitel 5: Was ist Matt? und Matt in 1 (6 Stationen)');
+t(pos('k5-matt-schach') < pos('k5-einfach') && K5.stationen[pos('k5-matt-schach')].arten.join() === 'matt,schach', 'Erst Matt erkennen (ohne Patt), dann Matt setzen');
+t(pos('k5-einfach') < pos('k5-grundreihe') && K5.stationen[pos('k5-einfach')].einfach.every(([f, bl]) => 'QR'.includes(f) && bl <= 1), 'Zuerst „Eine Figur setzt matt“ mit Dame oder Turm und höchstens einem Bauern');
+t(!K5.stationen.some(s => /Patt/.test(s.intro || '') || s.typ === 'pattfalle' || (s.arten || []).includes('patt')), 'In Kapitel 5 kein Patt mehr');
+t(new Set([...ids, ...idsT, ...idsD]).size === ids.length + idsT.length + idsD.length, 'keine Kennung doppelt');
 t(pos('k5-flucht') === 0 && K5.stationen[0].demo === true, 'Einstieg: Fluchtfelder, mit Vorführung');
-for (const m of ['k5-grundreihe', 'k5-treppe', 'k5-kuss']) t(pos(m) < pos('k5-erkennen') && pos(m) < pos('k5-pattfalle'), `${m} kommt vor dem Patt`);
-t(pos('k5-erkennen') < pos('k5-pattfalle'), 'Patt erst erkennen, dann die Pattfalle');
-t(K5.stationen[pos('k5-erkennen')].demo === true && K5.stationen[pos('k5-erkennen')].einstieg[0] !== 'patt', 'Patt-Station: Vorführung, und Patt ist nie die erste Frage');
-for (const m of ['k5-grundreihe', 'k5-treppe', 'k5-kuss']) t(K5.stationen[pos(m)].demo === true && !K5.stationen[pos(m)].bonus, `${m}: Pflicht und mit Vorführung`);
-t(ids[ids.length - 1] === 'k5-boss', 'die Prüfung steht am Ende');
-const pflicht = K5.stationen.filter(s => !s.bonus).map(s => s.id);
-const SOLL = ['k5-flucht', 'k5-matt-schach', 'k5-grundreihe', 'k5-treppe', 'k5-kuss', 'k5-pfad1-1', 'k5-erkennen', 'k5-pattfalle', 'k5-damen-1', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt', 'k5-boss'];
-t(pflicht.join() === SOLL.join(), 'Pflichtweg wie entschieden, 12 Stationen und Prüfung (12.12.): ' + pflicht.join(' → '));
-for (const b of ['k5-erstickt', 'k5-mehr']) t(K5.stationen[pos(b)].bonus === true, `${b} ist Bonus`);
-t(pos('k5-pattfalle') < pos('k5-damen-1') && pos('k5-damenmatt') < pos('k5-boss'), 'Damenmatt nach „Vorsicht, Patt!“ und vor der Prüfung');
-t(['k5-damen-1', 'k5-damen-2', 'k5-damen-3'].every(id => { const st = K5.stationen[pos(id)]; return st.typ === 'mattlehrgang' && !st.ohneVorfuehrung && st.hilfen.length === 2; }), 'Damenmatt 1 bis 3: mit Vorführung, je zwei Runden');
-t(K5.stationen[pos('k5-damenmatt')].hilfen.join() === 'kasten,ohne', 'Damenmatt allein: erst mit Kasten, dann ohne Hilfe');
-t(K5.stationen[pos('k5-boss')].typ === 'mattturm', 'Prüfung des Mattturms in zwei Teilen');
-t(!/#/.test(K5.stationen[pos('k5-grundreihe')].intro), 'kein Notationszeichen im Pflichtweg (Notation kommt seit 8.12. erst in Kapitel 6)');
+t(ids[ids.length - 1] === 'k5-boss' && K5.stationen[pos('k5-boss')].typ === 'mate' && K5.stationen[pos('k5-boss')].boss, 'Prüfung des Mattturms: nur Matt in 1');
+t(idsT.join() === ['k5-treppe', 'kt-treppe', 'kt-gefahr', 'kt-ganz', 'kt-allein', 'kt-boss'].join(), 'Katzentreppe: letzter Schritt, Riegel und Schubs, Turm in Gefahr, ganze Treppe, allein, Prüfung');
+t(KT.stationen.find(s => s.id === 'kt-treppe').vorfuehrung && KT.stationen.find(s => s.id === 'kt-boss').art === 'voll', 'Treppe: Vorführung von Anfang an, Prüfung von Anfang an');
+t(idsD.join() === ['k5-kuss', 'k5-damen-1', 'k5-erkennen', 'k5-pattfalle', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt', 'kd-boss'].join(), 'Damenschloss: Todeskuss, Phase 1, Patt, Phase 2, Phase 3, allein, Prüfung');
+t(['k5-damen-1', 'k5-damen-2', 'k5-damen-3'].every(id => { const st = KD.stationen.find(x => x.id === id); return st.typ === 'mattlehrgang' && !st.ohneVorfuehrung && st.hilfen.length === 2; }), 'Damenmatt 1 bis 3: mit Vorführung, je zwei Runden');
+t(KD.stationen.find(x => x.id === 'k5-damenmatt').hilfen.join() === 'kasten,ohne', 'Damenmatt allein: erst mit Kasten, dann ohne Hilfe');
+t(KD.stationen.find(x => x.id === 'kd-boss').typ === 'damenpruefung', 'Prüfung des Damenschlosses: Damenmatt ohne Hilfe');
+t(!/#/.test(K5.stationen[pos('k5-grundreihe')].intro), 'kein Notationszeichen im Pflichtweg');
 
 // ---------- 3. Lehrbuch-Stellungen: gültig, eindeutig, richtiges Mattbild, keine Voraussetzungen, natürliche Struktur ----------
 const rnd = rng(20261204);
@@ -84,7 +81,7 @@ for (const motiv of ['grundreihe', 'treppe', 'kuss', 'erstickt']) for (const stu
   if (motiv === 'treppe') t(stufe === 3 ? dame > 0 : dame === 0, `Treppenmatt Stufe ${stufe}: ${stufe === 3 ? 'jetzt auch mit Dame' : 'nur Türme, wie in der Vorführung'} (${dame} mit Dame)`);
 }
 // Die Vorführung ist Stufe 1; die Stationen beginnen mit Stufe 1 (nachmachen) und steigern sich
-for (const m of ['k5-grundreihe', 'k5-treppe', 'k5-kuss']) { const st = K5.stationen[pos(m)], stufen = st.stufen || [1, 2, 3]; t(stufen[0] === 1 && stufen[stufen.length - 1] === 3 && st.anzahl >= stufen.length, `${m}: erste Aufgabe wie die Vorführung, letzte variiert`); }
+for (const m of ['k5-grundreihe', 'k5-treppe', 'k5-kuss']) { const st = stat(m), stufen = st.stufen || [1, 2, 3]; t(stufen[0] === 1 && stufen[stufen.length - 1] === 3 && st.anzahl >= stufen.length, `${m}: erste Aufgabe wie die Vorführung, letzte variiert`); }
 
 // ---------- 4. Fluchtfelder ----------
 for (const stufe of [1, 2, 3]) {
@@ -107,7 +104,7 @@ for (const stufe of [1, 2, 3]) {
 
 // ---------- 5. Pflichtweg „Schachpfad 1“: feste Auswahl ----------
 const vorrat = [...D.pfad.flatMap(p => p.aufgaben), ...D.bonus];
-const listen = [K5.stationen[pos('k5-pfad1-1')].liste.slice(0, 5), K5.stationen[pos('k5-pfad1-1')].liste.slice(5), K5.stationen[pos('k5-mehr')].extra];
+const listen = [K5.stationen[pos('k5-pfad1-1')].liste.slice(0, 5), K5.stationen[pos('k5-pfad1-1')].liste.slice(5), ['4qrk1/5ppp/8/8/8/6P1/1Q4K1/B7', '1N3rk1/5p2/1Q3Bp1/8/8/8/6K1/7R', 'k1b5/p2R4/1pN5/8/8/1K6/8/8', '6k1/5p1p/1r4N1/8/8/1P2P2q/1Q3P1P/6K1', '5rk1/5N1p/6p1/8/8/8/6K1/B7']]; // k5-mehr steht seit 12.12. im Parkplatz
 const alleBretter = listen.flat();
 t(listen.every(l => l.length === 5) && new Set(alleBretter).size === 15, 'Pflichtweg: dreimal fünf verschiedene Aufgaben');
 let gefunden = 0, sauber = 0, eindeutig = 0; const figuren = [];
@@ -142,7 +139,7 @@ t(altPruefung === 17, `Vergleich: im alten Prüfungsvorrat (86 Aufgaben) braucht
 const quell = f => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
 t(!/Fluchtfeld\. Tippe sie an|\$\{need\.size\} \$\{need\.size === 1/.test(quell('k5.js')), 'Fluchtfelder: kein „1 Fluchtfeld. Tippe sie an!“ mehr');
 t(!/steht für \$\{DER\[/.test(quell('notation-stationen.js')), 'Notation: kein „steht für der Springer“ mehr');
-t(M.MOTIVE.kuss.name === 'Todeskuss' && /Kussmatt/.test(K5.stationen[pos('k5-kuss')].intro), 'Todeskuss heißt so, der alte Name Kussmatt bleibt in der Erklärung erkennbar');
+t(M.MOTIVE.kuss.name === 'Todeskuss' && /Kussmatt/.test(stat('k5-kuss').intro), 'Todeskuss heißt so, der alte Name Kussmatt bleibt in der Erklärung erkennbar');
 
 console.log(`\n${ok} OK, ${fehl} FEHL`);
 process.exit(fehl ? 1 : 0);

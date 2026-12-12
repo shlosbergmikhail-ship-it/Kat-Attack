@@ -14,10 +14,10 @@
   });
   const name = ML.name;
   const AUFTRAG = {
-    Q1: 'Kaste den König mit der Dame ein, bis er am Rand steht. Am schnellsten geht es mit dem Springerabstand.',
+    Q1: 'Kaste den König mit der Dame ein, bis er am Rand steht. Am schnellsten geht es mit dem Springerabstand. Steht der König am Rand, sperr ihn sofort dort ein: Das ist die halbe Miete!',
     Q2: 'Mach den Käfig kleiner, bis der König nur noch zwei Felder hat. Dann Stopp! Der König muss immer noch ziehen können, sonst wäre es Patt.',
-    Q3: 'Die Dame hält den König fest. Hol deinen König heran und setz matt.',
-    Q: 'Setz mit König und Dame matt: einkasten, an den Rand drängen, König holen, matt.',
+    Q3: 'Die Dame hält den König fest. Hol deinen König heran und setz matt, am besten mit dem Todeskuss.',
+    Q: 'Setz mit König und Dame matt: einkasten, am Rand sofort einsperren, zwei Felder lassen, König holen, Todeskuss.',
     R1: 'Bau mit dem Turm eine Wand und mach den Kasten Schritt für Schritt kleiner. Pass auf deinen Turm auf.',
     R2: 'Hol deinen König dazu: Opposition, dann Schach mit dem Turm. Passt es nicht, mach einen Wartezug.',
     R3: 'Der König steht am Rand. Setz ihn matt, notfalls mit einem Wartezug.',
@@ -38,6 +38,15 @@
       if (hilfe === 'voll' && pos.s.turn === 'w') {
         if ((phase === 'Q1' || phase === 'Q') && ML.kasten(pos.s.b).size > 2) for (const q of ML.springerFelder(pos.s)) m[q] = ((m[q] || '') + ' goal').trim();
         if (phase === 'R2') for (const q of ML.oppositionsFelder(pos.s)) m[q] = ((m[q] || '') + ' goal').trim();
+      }
+      // Lehrkraft 12.12.: Steht die Dame im Springerabstand, rahmen ihre zwei Linien den Käfig ein (mit Hilfe; im
+      // Damenmatt allein nur, solange der Tipp eingeschaltet ist). Hat der König nur noch zwei Felder, leuchten sie grün.
+      if (fig === 'Q' && hilfe !== 'ohne') {
+        const b0 = pos.s.b, qd = b0.indexOf('Q'), bk = b0.indexOf('k'), ks = ML.kasten(b0);
+        if (qd >= 0 && bk >= 0 && ML.springer(qd, bk) && ks.size > 2) {
+          for (let x = 0; x < 8; x++) for (const q of [(qd >> 3) * 8 + x, x * 8 + (qd & 7)]) if (!b0[q] && !ks.has(q)) m[q] = ((m[q] || '') + ' linie').trim();
+        }
+        if ((phase === 'Q2' || phase === 'Q3' || phase === 'Q') && ks.size === 2) for (const q of ks) m[q] = ((m[q] || '').replace('zone', '') + ' gruen').trim();
       }
       for (const q in extra) m[q] = ((m[q] || '') + ' ' + extra[q]).trim();
       return m;
@@ -123,7 +132,12 @@
       const vorher = toFEN(pos.s), r = ML.beurteile(phase, pos.s, m);
       busy = true; sel = -1; zeigeZurueck(false); b.clearArrows();
       pos.apply(m); zuege++;
-      if (r.art === 'matt') { draw({ [pos.s.b.indexOf('k')]: 'bad' }); fertigRunde(`Matt in ${zuege} Zügen! ` + (fig === 'Q' ? 'König und Dame haben zusammengearbeitet.' : 'König und Turm haben zusammengearbeitet.')); return; }
+      if (r.art === 'matt') {
+        draw({ [pos.s.b.indexOf('k')]: 'bad' });
+        const qq = pos.s.b.indexOf('Q'), kk = pos.s.b.indexOf('k'), kuss = fig === 'Q' && Math.max(Math.abs((qq & 7) - (kk & 7)), Math.abs((qq >> 3) - (kk >> 3))) === 1;
+        fertigRunde(`Matt in ${zuege} Zügen! ` + (kuss ? 'Todeskuss! Die Dame steht direkt vor dem König, und dein König beschützt sie.' : fig === 'Q' ? 'König und Dame haben zusammengearbeitet.' : 'König und Turm haben zusammengearbeitet.'));
+        return;
+      }
       if (r.art === 'patt' || r.art === 'haengt') {
         fehler++;
         if (r.art === 'patt') draw({ [pos.s.b.indexOf('k')]: 'bad' });
@@ -135,7 +149,15 @@
       }
       verlauf.push(vorher); gesehen.add(ML.brettKey(pos.s));
       if (r.art === 'ziel') { draw(); fertigRunde(r.text); return; }
-      draw(); ctx.say(r.text, r.art === 'gut' ? 'good' : '');
+      // Lehrkraft 12.12.: Stand der König am Rand und hätte die Dame ihn sofort einsperren können, sagt Mira das
+      let text = r.text, art = r.art;
+      if (fig === 'Q' && (phase === 'Q1' || phase === 'Q') && !ML.amRand(pos.s.b)) {
+        const v = parseFEN(vorher), bk = v.b.indexOf('k'), rand = (bk & 7) === 0 || (bk & 7) === 7 || (bk >> 3) === 0 || (bk >> 3) === 7;
+        if (rand && legalMoves(v).some(x => v.b[x.from] === 'Q' && (() => { const n = makeMove(v, x); return legalMoves(n).length && !legalMoves(n).some(y => n.b[y.to] === 'Q') && ML.amRand(n.b); })())) {
+          text = 'Der König stand am Rand! Dort hättest du ihn sofort mit der Dame einsperren können. Das ist die halbe Miete.'; art = 'umweg';
+        }
+      }
+      draw(); ctx.say(text, art === 'gut' ? 'good' : '');
       if (zuege >= 50) { // 50-Züge-Regel
         if (!await kurz(1200)) return;
         ctx.say('Schon 50 Züge ohne Matt: Dann ist die Partie unentschieden (50-Züge-Regel). Wir fangen noch einmal an.', 'bad');
@@ -146,7 +168,7 @@
       b.arrow(a.from, a.to, 'bad', 700);
       if (!await kurz(500)) return;
       pos.apply(a); draw(); busy = false;
-      if (r.art === 'umweg' && hilfe !== 'ohne') zeigeZurueck(true);
+      if (art === 'umweg' && hilfe !== 'ohne') zeigeZurueck(true);
     });
     function knoepfe() {
       ctx.buttons({
@@ -188,7 +210,7 @@
     ctx.buttons({}); ctx.tray(null); ctx.hearts(null); b.clearArrows();
     const zaehler = () => ctx.counter(`Zug ${zuege}/50`);
     zaehler(); pos.draw();
-    ctx.say('Teil 2: Setz mit König und Dame matt. Kein Kasten, kein Tipp, kein Zurücknehmen. Du hast 50 Züge.');
+    ctx.say((st.typ === 'mattturm' ? 'Teil 2: ' : '') + 'Setz mit König und Dame matt. Kein Kasten, kein Tipp, kein Zurücknehmen. Du hast 50 Züge.');
     const ende = async (r, text) => {
       ctx.say(text, r.ok ? 'good' : 'bad');
       if (!await ctx.wait(r.ok ? 1800 : 3200)) return;
