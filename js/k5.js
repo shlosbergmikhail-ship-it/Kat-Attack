@@ -133,14 +133,16 @@
       }
       ctx.board.set({ lens: null }); return true;
     }
-    const ERKL = { matt: 'Matt: Der König steht im Schach und kann nicht entkommen.', patt: 'Patt: Der König steht NICHT im Schach, aber Schwarz kann keinen Zug machen. Das ist unentschieden!', schach: 'Nur Schach: Der König steht im Schach, kann sich aber noch retten.', keins: 'Keins von beiden: Schwarz kann noch ziehen.' };
-    const LABEL = { matt: 'Matt', patt: 'Patt', schach: 'Nur Schach', keins: 'Keins von beiden' };
+    const ERKL = { matt: 'Matt: Der König steht im Schach und kann nicht entkommen.', patt: 'Patt: Der König steht NICHT im Schach, aber Schwarz kann keinen Zug machen. Das ist unentschieden!', schach: 'Nur Schach: Der König steht im Schach, kann sich aber noch retten.', keins: 'Nichts davon: Der König steht nicht im Schach, und Schwarz kann ganz normal weiterziehen.' };
+    const LABEL = { matt: 'Matt', patt: 'Patt', schach: 'Nur Schach', keins: 'Nichts davon' };
     ctx.select(() => false);
     function show() {
       P = E.pattQuiz(arten[k]) || E.pattQuiz(arten[k]) || { fen: arten[k] === 'patt' ? 'k7/2Q5/1K6/8/8/8/8/8 b - - 0 1' : 'k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', art: arten[k] === 'patt' ? 'patt' : 'matt' };
       pos.load(P.fen); ctx.board.set({ lens: null }); pos.draw();
       ctx.counter(`${k + 1}/${st.runden}`);
-      ctx.say(k === 0 && !st.demo ? st.intro : `Schwarz ist am Zug. ${ARTEN.map(a => LABEL[a]).join(', ').replace(/, ([^,]*)$/, ' oder $1')}?`);
+      // Miras Matt-Check (Lehrkraft 12.12.): die ersten Runden steht die Denkstrategie dabei, dann verschwindet sie
+      const check = st.mattCheck && k < st.mattCheck ? ' Miras Matt-Check: Steht der König im Schach? 🏃 Kann er fliehen? ⚔️ Kann jemand den Angreifer schlagen? 🛡️ Kann eine Figur dazwischen? Hilft nichts davon, ist es Matt.' : '';
+      ctx.say((k === 0 && !st.demo ? st.intro : `Schwarz ist am Zug. ${ARTEN.map(a => LABEL[a]).join(', ').replace(/, ([^,]*)$/, ' oder $1')}?`) + check);
       const e = ctx.tray(ARTEN.map(a => `<button class="btn" data-a="${a}" style="width:auto;height:auto;min-width:96px">${LABEL[a]}</button>`).join(''));
       e.querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => answer(x.dataset.a)));
     }

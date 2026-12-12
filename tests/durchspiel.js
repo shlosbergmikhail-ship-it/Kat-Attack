@@ -226,7 +226,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   // Seit 12.12.: Matt und nur Schach kennt das Kind schon („Matt oder nur Schach?“); die Vorführung zeigt nur noch das Patt
   t(/PATT/.test(sagt()) && !!trayKnopf('Jetzt du!'), 'Matt, Patt oder nur Schach: Vorführung zeigt nur das Neue, das Patt');
   if (trayKnopf('Jetzt du!')) { trayKnopf('Jetzt du!').click(); await sleep(300); }
-  t([...doc.querySelectorAll('.tray [data-a]')].map(x => x.textContent).join('/') === 'Matt/Patt/Nur Schach', 'Matt, Patt oder nur Schach: drei Antworten');
+  t([...doc.querySelectorAll('.tray [data-a]')].map(x => x.textContent).join('/') === 'Matt/Patt/Nur Schach/Nichts davon', 'Matt, Patt oder nur Schach: vier Antworten (seit 12.12. mit „Nichts davon“)');
   const sE = stellung('b');
   t(w.inCheck(sE) && !w.legalMoves(sE).length, 'Erste Frage ist ein Matt (Patt kommt nie zuerst)');
   CA.openStation(4, CA.KAPITEL[4].stationen.findIndex(x => x.id === 'k5-grundreihe')); await sleep(300);
