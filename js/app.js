@@ -83,9 +83,10 @@
   function gruppenStart(ch, i) { let f = i; while (f > 0 && ch.stationen[f - 1].gruppe === ch.stationen[i].gruppe) f--; return f; }
   function uebersprungen(ch, i) {
     const st = ch.stationen[i];
-    if (!ch.ueberspringen || st.bonus || !UEBUNG.has(st.typ)) return false;
+    const uebung = x => UEBUNG.has(x.typ) || !!x.uebung; // `uebung: true`: z. B. Blitz-Runden in Kapitel 4
+    if (!ch.ueberspringen || st.bonus || !uebung(st)) return false;
     const f = gruppenStart(ch, i);
-    return f < i && !UEBUNG.has(ch.stationen[f].typ) && starsOf(ch.stationen[f].id) === 3;
+    return f < i && !uebung(ch.stationen[f]) && starsOf(ch.stationen[f].id) === 3;
   }
   const freiwillig = (ch, i) => !!ch.stationen[i].bonus || uebersprungen(ch, i);
   function unlocked(ch, i) {

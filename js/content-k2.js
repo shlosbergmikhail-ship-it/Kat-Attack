@@ -145,5 +145,19 @@ window.PARKPLATZ = {
       intro: 'Zwei Türme gegen eine ganze Armee. Schlag alles, ohne eine Figur zu verlieren.' },
     { id: 'k2-armee2', herkunft: 'bisher Kapitel 2', titel: 'Armee 2', gruppe: 'Armee gegen Armee', typ: 'guard', help: 2, aufgaben: ['armee.a2', 'armee.a2'],
       intro: 'Dame und Läufer gegen fünf Figuren. Pass auf, welche schwarzen Figuren sich gegenseitig beschützen.' },
+    // Lehrkraft 12.12.: aus Kapitel 4 (Königsduell ist Endspiel-Technik; „Schach mit zwei Figuren“ und „Finde alle Wege“ sind schwer und für die Regeln nicht nötig)
+    { id: 'k4-duell', herkunft: 'bisher Kapitel 4', titel: 'Königsduell', gruppe: 'Die Könige treffen sich nie', typ: 'kingduel', runden: 4, help: 1,
+      stufen: [[3, 4, 1], [3, 5, 1], [4, 6, 2], [5, 7, 2]],
+      intro: 'Königsduell! Bring deinen König auf die letzte Reihe (golden markiert). Der schwarze König stellt sich dir in den Weg. Und denk dran: Die Könige treffen sich nie. Lauf an ihm vorbei!' },
+
+    { id: 'k4-duell2', herkunft: 'bisher Kapitel 4', titel: 'Nutze den Fehler!', gruppe: 'Die Könige treffen sich nie', typ: 'kingduel', runden: 3, fehler: 3,
+      stufen: [[4, 6, 1], [5, 7, 2], [5, 7, 2]],
+      intro: 'Diesmal macht der schwarze König ab und zu einen Fehler. Merkst du es? Dann nutz ihn sofort aus und lauf an ihm vorbei!' },
+
+    { id: 'k4-geben2', herkunft: 'bisher Kapitel 4', titel: 'Schach mit zwei Figuren', gruppe: 'Schach', typ: 'givecheck', aufgaben: ['RB', 'QN', 'RN', 'BN', 'RB', 'QN'],
+      intro: 'Jetzt hast du zwei Figuren. Welche kann sicher Schach geben?' },
+
+    { id: 'k4-raus2', herkunft: 'bisher Kapitel 4', titel: 'Finde alle Wege', gruppe: 'Aus dem Schach', typ: 'escape', alle: true, aufgaben: [['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
+      intro: 'Finde ALLE Züge, die deinen König retten.' },
   ]
 };

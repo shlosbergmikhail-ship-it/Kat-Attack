@@ -119,7 +119,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   CA.showHome(); await sleep(100);
   t(doc.querySelectorAll('.stamp.on').length === 1, 'Turnierpass zeigt einen Stempel');
   // --- Königsduell: erst ein verbotener Zug neben den schwarzen König, dann bestes Spiel → 3 Sterne
-  const KD = w.Koenigsduell, ci4 = 3, i4 = CA.KAPITEL[3].stationen.findIndex(x => x.id === 'k4-duell');
+  const KD = w.Koenigsduell, { ci: ci4, i: i4 } = CA.findStation('k4-duell'); // seit 12.12. im Parkplatz
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
   CA.openStation(ci4, i4); await sleep(300);
   const kings = () => { const o = {}; doc.querySelectorAll('[data-p]').forEach(d => { o[d.dataset.p] = idx(d.dataset.sq); }); return o; };

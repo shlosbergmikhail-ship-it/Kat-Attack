@@ -45,7 +45,7 @@ t(N.stellungText(C.parseFEN('4k3/8/8/8/8/8/5PPP/5RK1 w - - 0 1')).weiss === 'Kg1
 
 // Sonderregel-Stationen: Zielzug ist legal; Fragen stimmen mit den Regeln überein
 for (const id of ['k4-rochade', 'k4-ep']) {
-  const st = window.KAPITEL4.stationen.find(x => x.id === id);
+  const st = window.KAPITEL5.stationen.find(x => x.id === id); // seit 12.12. am Ende von Kapitel 5
   let gut = 0;
   for (const R of st.runden) {
     let s = C.parseFEN(R.fen);
