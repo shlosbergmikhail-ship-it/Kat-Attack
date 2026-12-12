@@ -335,6 +335,8 @@
     let list;
     const stufen = st.stufen || [1, 2, 3]; // Stufe je Aufgabe: erst wie in der Vorführung, dann variieren
     if (st.einfach) list = st.einfach.map(([f, bl]) => () => einfachAufgabe(f, bl));
+    // feste Buchaufgaben mit Lösung (Lehrkraft 12.12. abends: „Matt mit dem Turm“ usw. als freiwillige Vertiefung)
+    else if (st.fest) list = st.fest.map(([fen, loesung]) => () => ({ fen: fen.includes(' ') ? fen : fen + ' w - - 0 1', loesung, matts: [loesung], motiv: 'fest' }));
     else if (st.motiv) list = Array.from({ length: st.anzahl }, (_, i) => () => motivAufgabe(st.motiv, stufen[Math.min(i, stufen.length - 1)]));
     else if (st.mix) { const order = shuffle(Array.from({ length: st.anzahl }, (_, i) => st.mix[i % st.mix.length])); list = order.map((m, i) => () => motivAufgabe(m, 2 + (i % 2))); }
     else if (st.liste) list = st.liste.map(x => vorrat().find(a => brett(a.fen) === x)).filter(Boolean).map(a => () => a); // feste, geprüfte Auswahl (Pflichtweg)
@@ -351,7 +353,7 @@
       const pool = st.stark ? [...D.pfad[1].aufgaben, ...D.pfad[2].aufgaben, ...D.bonus, ...D.pfad[0].aufgaben, ...extra] : [...D.bonus, ...D.pfad[0].aufgaben];
       list = shuffle(pool.filter(a => !schon.has(brett(a.fen)))).slice(0, st.zufall).map(a => () => a);
     }
-    const profi = P => (P.lehrbuch || st.boss || st.liste ? [] : MB.voraussetzungen(P.fen, P.loesung));
+    const profi = P => (P.lehrbuch || st.boss || st.liste || st.fest ? [] : MB.voraussetzungen(P.fen, P.loesung));
     const nameOf = m => MB.MOTIVE[m].name;
     series(ctx, st, {
       count: list.length, boss: !!st.boss, bossText: 'Kapitel geschafft!', firstText: mitVorfuehrung ? 'Jetzt du! Setz den schwarzen König matt.' : null,

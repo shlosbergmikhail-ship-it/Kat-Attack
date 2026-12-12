@@ -48,6 +48,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (let i = 0; i < 30 && !knopf(/^Jetzt du!$/); i++) await sleep(200);
   t(/Matt!/.test(sag()), 'Vorführung endet mit „Matt!“');
 
+  // 2b. Freiwillig: je Figur matt setzen (Buchaufgaben); den Lösungen folgen → 3 Sterne
+  for (const id of ['k5-matt-turm', 'k5-matt-bauer']) {
+    await oeffne(id, 300);
+    const st = CA.findStation(id).st;
+    for (const [, l] of st.fest) { tap(idx(l.slice(0, 2))); tap(idx(l.slice(2, 4))); await sleep(1500); }
+    await sleep(1200);
+    t(st.bonus && CA.starsOf(id) === 3, `${st.titel}: freiwillig, alle ${st.fest.length} Aufgaben gelöst, 3 Sterne (${CA.starsOf(id)})`);
+  }
+
   // 3. Katzentreppe: Vorführung mit Riegel und Schubs, dann selbst nach Miras Tipp spielen
   await oeffne('kt-treppe', 300);
   t(/Vorführung/.test(zaehler()), 'Riegel und Schubs: Vorführung beginnt');

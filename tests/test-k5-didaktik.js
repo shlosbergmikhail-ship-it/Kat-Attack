@@ -34,7 +34,19 @@ t(V('4k3/7R/8/8/8/3K4/8/R7 w - - 0 1', 'a1a8') === '', 'Treppenmatt mit zwei Tü
 const ids = K5.stationen.map(s => s.id), pos = id => ids.indexOf(id);
 const ALLE5 = [...win.KAPITEL5.stationen, ...win.KAPITEL_TREPPE.stationen, ...win.KAPITEL_DAME.stationen], stat = id => ALLE5.find(x => x.id === id);
 const KT = win.KAPITEL_TREPPE, KD = win.KAPITEL_DAME, idsT = KT.stationen.map(s => s.id), idsD = KD.stationen.map(s => s.id);
-t(ids.join() === ['k5-flucht', 'k5-matt-schach', 'k5-einfach', 'k5-grundreihe', 'k5-pfad1-1', 'k5-boss'].join(), 'Kapitel 5: Was ist Matt? und Matt in 1 (6 Stationen)');
+t(K5.stationen.filter(s => !s.bonus).map(s => s.id).join() === ['k5-flucht', 'k5-matt-schach', 'k5-einfach', 'k5-grundreihe', 'k5-pfad1-1', 'k5-boss'].join(), 'Kapitel 5: Was ist Matt? und Matt in 1 (6 Pflichtstationen)');
+// Lehrkraft 12.12. (abends): je Figur 4–5 Buchaufgaben, nur diese Figur setzt matt, freiwillig
+{
+  const FIG = { 'k5-matt-turm': 'R', 'k5-matt-laeufer': 'B', 'k5-matt-dame': 'Q', 'k5-matt-springer': 'N', 'k5-matt-bauer': 'P' };
+  for (const [id, fig] of Object.entries(FIG)) {
+    const st = K5.stationen.find(x => x.id === id);
+    const gut = st && st.bonus && st.fest.length >= 4 && st.fest.length <= 5 && st.fest.every(([fen, l]) => {
+      const s = C.parseFEN(fen + ' w - - 0 1'), ms = matts(s);
+      return !C.positionProblems(s).length && !C.inCheck(s, 'b') && ms.length === 1 && uci(ms[0]) === l && s.b[ms[0].from] === fig;
+    });
+    t(gut, `${id}: freiwillig, ${st ? st.fest.length : 0} Aufgaben, je genau ein Matt und nur mit ${fig}`);
+  }
+}
 t(pos('k5-matt-schach') < pos('k5-einfach') && K5.stationen[pos('k5-matt-schach')].arten.join() === 'matt,schach', 'Erst Matt erkennen (ohne Patt), dann Matt setzen');
 t(pos('k5-einfach') < pos('k5-grundreihe') && K5.stationen[pos('k5-einfach')].einfach.every(([f, bl]) => 'QR'.includes(f) && bl <= 1), 'Zuerst „Eine Figur setzt matt“ mit Dame oder Turm und höchstens einem Bauern');
 t(!K5.stationen.some(s => /Patt/.test(s.intro || '') || s.typ === 'pattfalle' || (s.arten || []).includes('patt')), 'In Kapitel 5 kein Patt mehr');
