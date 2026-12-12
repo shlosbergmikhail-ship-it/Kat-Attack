@@ -748,11 +748,11 @@
     series(ctx, st, {
       count: 6, boss: true, illegalHeart: true, bossText: 'Kapitel 4 geschafft!', firstText: null,
       make: k => kinds[k] === 'check' ? { ...makeCheck(['R', 'Q', 'N', 'RB', 'QN'])(), art: 'check' } : { ...onlyKind(kinds[k]), art: kinds[k] },
-      task: P => (P.art === 'check' ? 'Gib dem schwarzen König ein sicheres Schach!' : 'Rette deinen König!'),
-      judge: (P, m, before, after) => P.art === 'check' ? judgeCheck(P, m, before, after) : { ok: true, text: KIND[escapeKind(before, m)] },
+      task: P => (P.art === 'check' ? 'Gib dem schwarzen König Schach!' : 'Rette deinen König!'),
+      judge: (P, m, before, after) => P.art === 'check' ? (inCheck(after, 'b') ? { ok: true, blitzKing: true, text: 'Schach!' } : { ok: false, heart: true, text: 'Das ist kein Schach. Greif den schwarzen König an!' }) : { ok: true, text: KIND[escapeKind(before, m)] },
       solution: P => (P.art === 'check' ? P.checks[0] : P.solutions[0].move), tip1: () => ({ text: '' }),
       art: P => P.art,
-      nachtraining: { check: ['k4-geben1'], weg: ['k4-flieht'], dazwischen: ['k4-dazwischen'], schlagen: ['k4-schlagen'] }
+      nachtraining: { check: ['k4-geben0'], weg: ['k4-flieht'], dazwischen: ['k4-dazwischen'], schlagen: ['k4-schlagen'] }
     });
     ctx.say(st.intro);
   };

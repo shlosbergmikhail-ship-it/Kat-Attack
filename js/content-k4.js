@@ -18,9 +18,9 @@ window.KAPITEL4 = {
     // Lehrkraft 12.12.: erst Schach geben, dann „Schach oder nicht?“ als Sicherung (mit sichtbarem Zug)
     { id: 'k4-erkennen', titel: 'Schach oder nicht?', gruppe: 'Schach', typ: 'checkquiz', runden: 8,
       intro: 'Jetzt prüfst du: Eine weiße Figur zieht. Greift sie den König an? Dann steht er im Schach. Schau genau hin!', mitZug: true },
-    { id: 'k4-geben1', titel: 'Sicheres Schach', gruppe: 'Schach', typ: 'givecheck', vorfuehrung: true, aufgaben: ['R', 'B', 'Q', 'N', 'R', 'Q'],
+    { id: 'k4-geben1', bonus: true, titel: 'Sicheres Schach', gruppe: 'Schach', typ: 'givecheck', vorfuehrung: true, aufgaben: ['R', 'B', 'Q', 'N', 'R', 'Q'],
       intro: 'Jetzt ein sicheres Schach: so, dass Schwarz deine Figur nicht schlagen kann.' },
-    { id: 'k4-blitz1', uebung: true, titel: 'Blitz: Schach geben', gruppe: 'Schach', typ: 'givecheck', blitz: 60, sterne: [4, 7, 10], aufgaben: ['R', 'B', 'Q', 'N', 'RB', 'QN', 'RN'],
+    { id: 'k4-blitz1', uebung: true, bonus: true, titel: 'Blitz: Schach geben', gruppe: 'Schach', typ: 'givecheck', blitz: 60, sterne: [4, 7, 10], aufgaben: ['R', 'B', 'Q', 'N', 'RB', 'QN', 'RN'],
       intro: 'Wie oft schaffst du ein sicheres Schach in 60 Sekunden? Du hast 9 Leben wie eine Katze: Jeder Fehler kostet eins.' },
     { id: 'k4-flieht', titel: 'Der König flieht', gruppe: 'Aus dem Schach', typ: 'escape', weg: 'weg', aufgaben: [['R', 'R'], ['B', 'QB'], ['RN', 'R'], ['Q', 'RB']],
       intro: 'Dein König steht im Schach! Erster Rettungsweg 🏃: Lauf weg! Rette dein Fell! Wie eine Katze, wenn der Hund bellt. Zieh den König auf ein sicheres Feld.' },
@@ -30,9 +30,9 @@ window.KAPITEL4 = {
       intro: 'Dritter Rettungsweg 🛡️: Stell eine eigene Figur zwischen den Angreifer und deinen König. Gegen einen Springer geht das nicht: Er springt über alles drüber.' },
     { id: 'k4-raus1', titel: 'Alle drei Wege gemischt', gruppe: 'Aus dem Schach', typ: 'escape', aufgaben: [['R', 'R'], ['RN', 'R'], ['B', 'QB'], ['R', 'RN'], ['RB', 'RN'], ['Q', 'RB']],
       intro: 'Jetzt gemischt: 🏃 wegziehen, ⚔️ Angreifer schlagen oder 🛡️ dazwischenstellen. Welcher Weg geht hier?' },
-    { id: 'k4-blitz2', uebung: true, titel: 'Blitz: Raus aus dem Schach', gruppe: 'Aus dem Schach', typ: 'escape', blitz: 60, sterne: [5, 8, 12], aufgaben: [['R', 'R'], ['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
+    { id: 'k4-blitz2', uebung: true, bonus: true, titel: 'Blitz: Raus aus dem Schach', gruppe: 'Aus dem Schach', typ: 'escape', blitz: 60, sterne: [5, 8, 12], aufgaben: [['R', 'R'], ['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
       intro: 'Wie oft rettest du deinen König in 60 Sekunden? Du hast 9 Leben wie eine Katze: Jeder Fehler kostet eins.' },
     { id: 'k4-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss4', boss: true,
-      intro: 'Sechs Aufgaben ohne Tipps: dreimal sicheres Schach geben, dreimal den König retten. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
+      intro: 'Sechs Aufgaben ohne Tipps: dreimal Schach geben, dreimal den König retten. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]
 };
