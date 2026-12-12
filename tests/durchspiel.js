@@ -83,7 +83,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(gefunden5 === 5 && voraus5 === 0 && figurenMax5 <= 9, `K5-Prüfung: fünf einfache Matt-in-1-Aufgaben (Matt gefunden ${gefunden5}, Voraussetzungen ${voraus5}, höchstens ${figurenMax5} Figuren)`);
   await sleep(1200);
   let ov5 = doc.querySelector('.overlay');
-  t(ov5 && /4 von 5/.test(ov5.textContent) && /Stempel/.test(ov5.textContent) && CA.starsOf('k5-boss') === 2, 'K5 bestanden mit 4 von 5: ' + (ov5 && ov5.textContent.replace(/\s+/g, ' ').slice(0, 90)));
+  t(ov5 && /4 von 5/.test(ov5.textContent) && !/Stempel/.test(ov5.textContent) && CA.starsOf('k5-boss') === 2, 'K5 bestanden mit 4 von 5: ' + (ov5 && ov5.textContent.replace(/\s+/g, ' ').slice(0, 90)));
   { const o = CA.findStation('kd-boss'); doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.openStation(o.ci, o.i); await sleep(300); const los = knopfIm(/Los!/); if (los) { los.click(); await sleep(300); } }
   let s2 = stellung('w'); const w2 = w.Endspiel.wert(s2);
   t(w2.art === 'sieg' && [13, 15].includes(w2.halbzuege) && doc.querySelectorAll('.sq.m-zone').length === 0 && doc.querySelector('[data-a="tip"]').hidden, `Damenschloss-Prüfung: gewonnene Stellung (matt in ${(w2.halbzuege + 1) / 2}), kein Kasten, kein Tipp`);
@@ -105,9 +105,11 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   }
   await sleep(2400);
   ov5 = doc.querySelector('.overlay');
-  t(ov5 && /Matt in \d+ Zügen/.test(ov5.textContent) && /Stempel/.test(ov5.textContent) && CA.starsOf('kd-boss') >= 2, 'Damenschloss bestanden: ' + (ov5 && ov5.textContent.replace(/\s+/g, ' ').slice(0, 90)));
-  CA.showHome(); await sleep(100);
-  t(doc.querySelectorAll('.stamp.on').length === 2, 'Turnierpass zeigt zwei Stempel');
+  t(ov5 && /Matt in \d+ Zügen/.test(ov5.textContent) && !/Stempel/.test(ov5.textContent) && CA.starsOf('kd-boss') >= 2, 'Damenschloss bestanden: ' + (ov5 && ov5.textContent.replace(/\s+/g, ' ').slice(0, 90)));
+  // Seit 12.12. Orden statt Stempel: Das Damenschloss hat keinen Orden, das Regal zählt nur Orte mit Orden
+  CA.showRegal(); await sleep(100);
+  { const bestanden = CA.ORDEN.filter(o => { const ch = CA.KAPITEL.find(c => c.id === o.kap); return ch && CA.kapitelGeschafft(ch); }).length;
+    t(doc.querySelectorAll('.orden.on').length === bestanden && new RegExp(bestanden + ' von 9 Orden').test(doc.querySelector('.home').textContent), `Regal zeigt ${bestanden} von 9 Orden`); }
   // --- Königsduell: erst ein verbotener Zug neben den schwarzen König, dann bestes Spiel → 3 Sterne
   const KD = w.Koenigsduell, { ci: ci4, i: i4 } = CA.findStation('k4-duell'); // seit 12.12. im Parkplatz
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
@@ -167,10 +169,11 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t(gefangenGesagt === 5 && CA.starsOf('k2-falle') === 3, `Maus in der Falle: 5 von 5 gefangen, ${CA.starsOf('k2-falle')} Sterne`);
   // --- Druckseite
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
-  CA.showHome(); await sleep(100); doc.querySelectorAll('.overlay').forEach(o => o.remove());
-  doc.querySelector('[data-stamp="0"]').click(); await sleep(50);
-  t(/Das lernst du hier/.test(doc.querySelector('.overlay').textContent), 'Stempel antippen zeigt die Fähigkeiten des Kapitels');
+  CA.showRegal(); await sleep(100); doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  doc.querySelector('[data-orden="0"]').click(); await sleep(50);
+  t(/Das lernst du hier/.test(doc.querySelector('.overlay').textContent), 'Orden antippen zeigt die Fähigkeiten des Kapitels');
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  CA.showHome(); await sleep(100); doc.querySelectorAll('.overlay').forEach(o => o.remove());
   doc.querySelector('[data-badge="0"]').click(); await sleep(50);
   t(/So bekommst du es/.test(doc.querySelector('.overlay').textContent), 'Abzeichen antippen zeigt die Voraussetzungen');
   doc.querySelectorAll('.overlay').forEach(o => o.remove());

@@ -20,6 +20,14 @@ window.SPRECHER = {
   wolke: { name: 'Turmwächterin Wolke', kurz: 'W', farbe: '#6f7f99', bild: 'kopf-wolke', figur: 'graue, weise Katze mit Laterne und langem Umhang (Mattturm)' }
 };
 window.STORY = {
+  // Prolog (Drehbuch PRO, Lehrkraft 12.12.): Begrüßung beim allerersten Start, nach der Kätzchenwahl. {hallo} wird zu „Hallo, <Spitzname>! “ bzw. „Hallo! “.
+  prolog: {
+    start: [
+      { bild: 'pro-1', sprecher: 'mira', motiv: 'Dorfplatz im Katzendorf, am Brunnen hängt das Turnierplakat; Mira begrüßt die neue Katze', text: '{hallo}Du willst Schach lernen? Für das Große Katzenturnier brauchst du neun Orden. Ich helfe dir.' },
+      { bild: 'pro-2', sprecher: 'baron', motiv: 'Der Baron steht am Turnierplakat und stellt sich überheblich vor', text: 'Ein neuer Herausforderer? Hervorragend! Ich brauche noch jemanden für den zweiten Platz.' },
+      { bild: 'pro-3', sprecher: 'mira', motiv: 'Mira lächelt und zeigt Richtung Bäckerei', text: 'Das sagt er zu allen. Dein erstes Abenteuer wartet gleich hier im Katzendorf.' }
+    ]
+  },
   k1: {
     start: [
       { bild: 'k1-start-1', sprecher: 'mira', motiv: 'Ankunft im Katzendorf: kleine Häuser, überall Katzen an Schachbrettern; Mira (alte Katze, Brille, Schal) begrüßt die neue Katze', text: 'Willkommen im Katzendorf! Ich bin Meisterin Mira. Früher habe ich das Große Katzenturnier dreimal gewonnen, heute bringe ich jungen Katzen Schach bei.' },

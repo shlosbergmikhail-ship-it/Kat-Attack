@@ -26,9 +26,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const report = (label) => { if (errors.length) { console.log('FEHL', label); errors.splice(0).forEach(e => console.log('   ', String(e).split('\n').slice(0, 4).join('\n    '))); return false; } return true; };
   let ok = 0, fail = 0;
   const check = (cond, label) => { if (cond && report(label)) ok++; else { fail++; if (!cond) console.log('FEHL', label); report(label); } };
-  check(doc.querySelectorAll('.chapter').length === CA.KAPITEL.length && CA.KAPITEL.length >= 6, 'Startseite: alle ' + CA.KAPITEL.length + ' Kapitel');
-  check(doc.querySelectorAll('.stamp').length === CA.KAPITEL.length && CA.KAPITEL.length === 13, 'Startseite: Turnierpass mit einem Feld je Kapitel (13)');
-  check(doc.querySelectorAll('.badge').length > 5, 'Startseite: Abzeichen');
+  // Seit 12.12.: Erster Start mit der Kätzchenwahl, die Übersicht ist die Landkarte (ohne Turnierpass)
+  check(doc.querySelectorAll('.kz-btn').length === 4 && !!doc.querySelector('#kz-name'), 'Erster Start: Kätzchenwahl mit vier Kätzchen und Spitzname');
+  CA.showHome(); await sleep(100);
+  check(doc.querySelectorAll('.chapter').length === CA.KAPITEL.length && CA.KAPITEL.length === 13, 'Landkarte: alle ' + CA.KAPITEL.length + ' Kapitel');
+  check(doc.querySelectorAll('.stamp').length === 0 && !/Turnierpass|Fischkonto/.test(doc.querySelector('.home').textContent), 'Landkarte: kein Turnierpass, kein Fischkonto mehr');
+  check(doc.querySelectorAll('.badge').length > 5, 'Landkarte: Abzeichen');
   // Szenen als gesehen markieren, damit sie die Stationen nicht verdecken
   const P = CA.progress(); P.seen = {}; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(t => P.seen[ch.id + '-' + t] = 1));
   for (let ci = 0; ci < CA.KAPITEL.length; ci++) {
