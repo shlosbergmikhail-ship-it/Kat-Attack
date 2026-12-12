@@ -5,6 +5,32 @@
 window.KAPITEL6 = {
   id: 'k6', titel: 'Kapitel 6', name: 'Der Fischmarkt', untertitel: 'Was ist eine Figur wert?',
   stationen: [
+    // Lehrkraft 12.12.: Rochade und en passant aus Kapitel 4 hierher, an den Anfang von Kapitel 6 (Kapitel 5 bleibt ganz beim Matt)
+    { id: 'k4-rochade', titel: 'Die Rochade', gruppe: 'Sonderregeln', typ: 'special',
+      intro: 'Bei der Rochade ziehen König und Turm zusammen: Der König geht zwei Felder zum Turm, der Turm springt über ihn drüber. Das geht nur, wenn König und Turm noch nie gezogen haben.',
+      runden: [
+        { fen: 'r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 1', ziel: 'e1g1', text: 'Mach die kurze Rochade: Tippe auf den König und dann zwei Felder nach rechts.' },
+        { fen: 'r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 1', ziel: 'e1c1', text: 'Jetzt die lange Rochade: König zwei Felder nach links.' },
+        { fen: 'r3k2r/ppp2ppp/2n2n2/8/1b6/2N2N2/PPP2PPP/R3K2R w KQkq - 0 1', frage: true, antwort: true, text: 'Darf Weiß jetzt kurz rochieren?', erklaerung: 'Ja: Zwischen König und Turm ist frei, und kein Feld auf dem Weg wird angegriffen.' },
+        { fen: 'r3k2r/ppp2ppp/2n2n2/8/1b6/8/PPP2PPP/R3K2R w KQkq - 0 1', frage: true, antwort: false, pfeile: [['b4', 'e1', 'bad']], text: 'Der schwarze Läufer gibt Schach (roter Pfeil). Darf Weiß kurz rochieren?', erklaerung: 'Nein: Wer im Schach steht, darf nicht rochieren.' },
+        { fen: 'r3k2r/ppp2ppp/2n5/2b5/8/8/PPPP2PP/R3K2R w KQkq - 0 1', frage: true, antwort: false, text: 'Darf Weiß kurz rochieren?', pfeileAntwort: [['c5', 'g1', 'bad']], erklaerung: 'Nein: Der schwarze Läufer greift das Feld an, auf das der König ziehen müsste (roter Pfeil). Der König darf nicht über oder auf ein angegriffenes Feld ziehen.' },
+        { fen: 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K1NR w KQkq - 0 1', frage: true, antwort: false, text: 'Darf Weiß kurz rochieren?', zeigeAntwort: [['g1', 'threat']], erklaerung: 'Nein: Der Springer steht im Weg.' },
+        { fen: 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w kq - 0 1', frage: true, antwort: false, text: 'Der weiße König war vorhin schon einmal ein Feld zur Seite gezogen und ist zurückgegangen. Darf Weiß jetzt kurz rochieren?', erklaerung: 'Nein: Hat der König schon einmal gezogen, ist die Rochade für die ganze Partie vorbei, auch wenn er zurückkommt.' },
+        { fen: 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w Qkq - 0 1', frage: true, antwort: false, zeige: [['h1', 'hint']], text: 'Der markierte Turm war schon einmal ein Feld nach vorn gezogen und ist zurückgegangen. Darf Weiß kurz rochieren?', erklaerung: 'Nein: Mit diesem Turm geht die Rochade nicht mehr. Mit dem anderen Turm (lang) ginge es noch.' },
+        { fen: 'r3k3/p1p2ppp/1r6/8/8/8/P1P2PPP/R3K2R w KQ - 0 1', frage: true, antwort: true, pfeile: [['b6', 'b1', 'bad']], text: 'Der schwarze Turm greift das Feld neben deinem Turm an (roter Pfeil). Darf Weiß lang rochieren?', erklaerung: 'Ja! Nur der König darf nicht über ein angegriffenes Feld ziehen, und sein Weg führt nicht über dieses Feld. Der Turm darf darüber ziehen, auch wenn es angegriffen ist.' },
+        { fen: 'r3k3/p1p2ppp/1r6/8/8/8/P1P2PPP/R3K2R w KQ - 0 1', ziel: 'e1c1', text: 'Dann mach jetzt die lange Rochade!' }
+      ] },
+
+    { id: 'k4-ep', titel: 'En passant', gruppe: 'Sonderregeln', typ: 'special',
+      intro: 'Zieht ein Bauer zwei Felder und landet direkt neben deinem Bauern, darfst du ihn sofort schräg schlagen, als wäre er nur ein Feld gegangen. Das heißt „en passant“ (im Vorbeigehen).',
+      runden: [
+        { fen: '4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1', vorzug: 'd7d5', ziel: 'e5d6', text: 'Schwarz zieht seinen Bauern zwei Felder vor (Pfeil). Schlag ihn en passant!' },
+        { fen: '4k3/5p2/8/4P3/8/8/8/4K3 b - - 0 1', vorzug: 'f7f5', ziel: 'e5f6', text: 'Schwarz zieht zwei Felder. Schlag en passant!' },
+        { fen: '4k3/1p6/8/P7/8/8/8/4K3 b - - 0 1', vorzug: 'b7b5', ziel: 'a5b6', text: 'Und hier?' },
+        { fen: '4k3/8/3p4/4P3/8/8/8/4K3 b - - 0 1', vorzug: 'd6d5', frage: true, antwort: false, text: 'Schwarz zieht seinen Bauern nur ein Feld vor. Darfst du en passant schlagen?', erklaerung: 'Nein: En passant geht nur, wenn der Bauer zwei Felder gezogen ist.' },
+        { fen: '4k3/2p5/8/3P4/8/8/8/4K3 b - - 0 1', vorzug: 'c7c5', ziel: 'd5c6', text: 'Noch einmal!' },
+        { fen: '4k3/8/8/3pP3/8/8/8/4K3 w - - 0 1', frage: true, antwort: false, zeige: [['d5', 'hint']], text: 'Der markierte schwarze Bauer ist schon vor einem Zug zwei Felder vorgezogen. Weiß hat danach den König gezogen, Schwarz auch. Darf Weiß jetzt noch en passant schlagen?', erklaerung: 'Nein: En passant geht nur sofort, im Zug direkt danach. Wer wartet, verpasst die Chance.' }
+      ] },
     // ===== Brett und Notation (seit 8.12.2026, Lehrkraft: „so schnell wie möglich zur ersten Partie“) =====
     // Feldnamen, Feldkontrolle und Notation kommen erst, wenn das Kind selbstständig spielt (nach Kapitel 5). Hierher verlegt aus
     // Kapitel 1 (Felder finden, Fische finden, Worauf passt die Figur auf?, Figuren-Buchstaben, Stellung aufbauen),

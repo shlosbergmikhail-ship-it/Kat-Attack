@@ -2,7 +2,7 @@
 // Aufruf: node tests/test-notation.js
 const C = require('../js/chess.js'), N = require('../js/notation.js');
 global.window = global.window || {};
-require('../js/content-k4.js'); require('../js/content-k5.js');
+require('../js/content-k4.js'); require('../js/content-k5.js'); require('../js/content-k6.js');
 let ok = 0, fehl = 0;
 const t = (cond, text) => { if (cond) { ok++; console.log('OK   ', text); } else { fehl++; console.log('FEHL ', text); } };
 const matt = s => C.inCheck(s) && !C.legalMoves(s).length, patt = s => !C.inCheck(s) && !C.legalMoves(s).length;
@@ -45,7 +45,7 @@ t(N.stellungText(C.parseFEN('4k3/8/8/8/8/8/5PPP/5RK1 w - - 0 1')).weiss === 'Kg1
 
 // Sonderregel-Stationen: Zielzug ist legal; Fragen stimmen mit den Regeln überein
 for (const id of ['k4-rochade', 'k4-ep']) {
-  const st = window.KAPITEL4.stationen.find(x => x.id === id);
+  const st = window.KAPITEL6.stationen.find(x => x.id === id); // seit 12.12. am Anfang von Kapitel 6
   let gut = 0;
   for (const R of st.runden) {
     let s = C.parseFEN(R.fen);

@@ -614,7 +614,7 @@
       judge: (P, m, before, after) => P.art === 'check' ? judgeCheck(P, m, before, after) : { ok: true, text: KIND[escapeKind(before, m)] },
       solution: P => (P.art === 'check' ? P.checks[0] : P.solutions[0].move), tip1: () => ({ text: '' }),
       art: P => P.art,
-      nachtraining: { check: ['k4-geben1', 'k4-geben2'], weg: ['k4-flieht'], dazwischen: ['k4-dazwischen'], schlagen: ['k4-schlagen'] }
+      nachtraining: { check: ['k4-geben1'], weg: ['k4-flieht'], dazwischen: ['k4-dazwischen'], schlagen: ['k4-schlagen'] }
     });
     ctx.say(st.intro);
   };
