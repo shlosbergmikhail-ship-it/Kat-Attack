@@ -46,10 +46,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const ids6 = CA.KAPITEL.find(c => c.id === 'k6').stationen.map(s => s.id);
     t(!ids5.includes('k4-rochade') && ids6[0] === 'k4-rochade' && ids6[1] === 'k4-ep', 'Rochade und en passant am Anfang von Kapitel 6 (Kapitel 5 bleibt beim Matt)');
     P.stars = {}; CA.KAPITEL.slice(0, 3).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 1; }));
-    ['k4-ziel', 'k4-koenig', 'k4-fischduell', 'k4-erkennen', 'k4-geben1'].forEach(id => { P.stars[id] = 1; }); P.stars['k4-geben0'] = 3; karte();
-    t(offen(3, 'k4-flieht') && knopf(3, 'k4-blitz1').classList.contains('bonus'), 'K4: 3 Sterne bei „Gib Schach!“ → Blitz freiwillig, „Der König flieht“ offen');
-    P.stars['k4-geben0'] = 2; karte();
-    t(!offen(3, 'k4-flieht'), 'K4: sonst gehört der Blitz dazu');
+    // seit PR #50 (Lehrkraft 12.12. abends): Sicheres Schach und beide Blitz-Runden sind immer freiwillig, auch ohne 3 Sterne
+    ['k4-ziel', 'k4-koenig', 'k4-fischduell', 'k4-erkennen'].forEach(id => { P.stars[id] = 1; }); P.stars['k4-geben0'] = 1; karte();
+    t(offen(3, 'k4-flieht') && ['k4-geben1', 'k4-blitz1'].every(id => knopf(3, id).classList.contains('bonus')), 'K4: Sicheres Schach und Blitz sind freiwillig, „Der König flieht“ ist ohne sie offen');
+    t(['k3-fangen', 'k4-geben1', 'k4-blitz1', 'k4-blitz2'].every(id => CA.findStation(id).st.bonus === true), 'Freiwillig bis zur ersten Partie: Springer fangen, Sicheres Schach, beide Blitz-Runden (PR #50)');
   }
   // 4c. Kapitel 5 (12.12.): Matt in 1 ist Übung nach den Mattbildern
   {

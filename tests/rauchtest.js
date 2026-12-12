@@ -50,7 +50,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   CA.examEnd(fake, {}, { results: [1, 1, 1, 1, 1, 1].map(x => ({ ok: !!x })), bossText: 'X' });
   check(calls[0][0] === 2 && calls[1][0] === 0 && calls[1][2].nachtraining[0] === 'k1-turm1' && calls[2][0] === 3, 'Prüfungsende: 5/6 = 2 Sterne, 4/6 = nicht bestanden mit Nachtraining, 6/6 = 3 Sterne');
   // Trainingsplan aus einem Protokoll
-  CA.logResult('k1-turm1', 3, false); CA.logResult('k1-laeufer1', 1, false); CA.logResult('k2-sicher', 2, false); CA.logResult('k4-geben1', 2, false);
+  CA.logResult('k1-turm1', 3, false); CA.logResult('k1-laeufer1', 1, false); CA.logResult('k4-flieht', 2, false); CA.logResult('k4-geben0', 2, false); // freiwillige Stationen (bonus) und der Parkplatz kommen nicht in den Trainingsplan
   const plan = CA.trainingsplan();
   check(plan.length >= 3 && plan.some(x => x.grund === 'Zuletzt schwierig' && x.st.id === 'k1-laeufer1'), 'Trainingsplan: ' + plan.map(x => x.st.id + ' (' + x.grund + ')').join(', '));
   CA.showHome(); await sleep(100);
