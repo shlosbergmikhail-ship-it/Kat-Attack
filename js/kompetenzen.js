@@ -199,3 +199,25 @@ window.ABZEICHEN = [
 
 // Ein Ort je Kapitel, in der Reihenfolge der Kapitel (seit 12.12. mit Katzentreppe und Damenschloss)
 window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Schachcafé', 'Katzentreppe', 'Damenschloss', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', 'Nebelwald', 'Großes Turnier'];
+
+// Orden (UX-Konzept 1, Lehrkraft 12.12.: Orden statt Stempel). Neun Orden für die Orte aus dem Konzept; Schachcafé,
+// Katzentreppe und Damenschloss haben vorerst keinen. Ein Orden gehört dem Kind, sobald die Kapitelprüfung bestanden ist.
+// Titel: [Kater, Katze]. Symbol vorerst als Schriftzeichen, bis es die Ordensbilder gibt.
+window.ORDEN = [
+  { kap: 'k1', ort: 'Katzendorf', titel: ['Figurenkenner', 'Figurenkennerin'], symbol: '♞', kann: 'Ich kenne alle Figuren und weiß, wie sie ziehen.' },
+  { kap: 'k2', ort: 'Mäusehafen', titel: ['Brettwächter', 'Brettwächterin'], symbol: '🛡️', kann: 'Ich sehe, welche Figuren angegriffen und welche geschützt sind.' },
+  { kap: 'k3', ort: 'Katzenarena', titel: ['Duellant', 'Duellantin'], symbol: '⚔️', kann: 'Ich spiele kleine Partien und achte darauf, was mein Gegner vorhat.' },
+  { kap: 'k4', ort: 'Königshof', titel: ['Königswächter', 'Königswächterin'], symbol: '👑', kann: 'Ich gebe Schach und rette meinen König aus dem Schach.' },
+  { kap: 'k5', ort: 'Mattturm', titel: ['Mattjäger', 'Mattjägerin'], symbol: '#', kann: 'Ich erkenne Matt und Patt und setze in einem Zug matt.' },
+  { kap: 'k6', ort: 'Fischmarkt', titel: ['Tauschmeister', 'Tauschmeisterin'], symbol: '⚖️', kann: 'Ich weiß, was die Figuren wert sind, und tausche klug.' },
+  { kap: 'k7', ort: 'Zirkuswiese', titel: ['Gabelmeister', 'Gabelmeisterin'], symbol: '⚡', kann: 'Ich greife zwei Figuren auf einmal an.' },
+  { kap: 'k8', ort: 'Sternwarte', titel: ['Taktiker', 'Taktikerin'], symbol: '👁️', kann: 'Ich finde Spieß und Fesselung.' },
+  { kap: 'k9', ort: 'Nebelwald', titel: ['Rettungskünstler', 'Rettungskünstlerin'], symbol: '∞', kann: 'Ich rette schwierige Stellungen ins Remis.' }
+];
+// Vier feste Kätzchen (UX-Konzept 1). Vorerst nur Farbe und Name, die Bilder kommen mit der Grafik.
+window.KAETZCHEN = [
+  { id: 'rot', art: 'Kater', name: 'rotbraun', farbe: '#c66a35' },
+  { id: 'grau', art: 'Kater', name: 'grau', farbe: '#8b8f98' },
+  { id: 'sw', art: 'Katze', name: 'schwarz-weiß', farbe: 'linear-gradient(90deg, #2e2a2a 50%, #f6f1ea 50%)' },
+  { id: 'creme', art: 'Katze', name: 'creme', farbe: '#e9d0a6' }
+];

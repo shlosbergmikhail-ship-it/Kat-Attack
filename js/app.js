@@ -44,6 +44,13 @@
     const out = { ...d, stars };
     for (const f of ['log', 'seen', 'nachtraining']) if (f in out && !istObjekt(out[f])) delete out[f];
     if ('ausgegeben' in out && !(Number(out.ausgegeben) >= 0)) delete out.ausgegeben;
+    // Kätzchen (seit 12.12.): Variante aus der festen Liste, Spitzname höchstens 12 Zeichen
+    if ('kaetzchen' in out) {
+      const k = out.kaetzchen, ids = (window.KAETZCHEN || []).map(v => v.id);
+      if (istObjekt(k) && ids.includes(k.variante)) out.kaetzchen = { variante: k.variante, name: typeof k.name === 'string' ? k.name.trim().slice(0, 12) : '' };
+      else delete out.kaetzchen;
+    }
+    if ('ordenGesehen' in out && !Array.isArray(out.ordenGesehen)) delete out.ordenGesehen;
     return out;
   }
   const store = {
@@ -235,6 +242,31 @@
   function stopSpeak() { if (canSpeak) try { speechSynthesis.cancel(); } catch (e) { } }
   const speakBtn = () => (canSpeak ? '<button class="speak" aria-label="Vorlesen">🔊</button>' : '');
 
+  // ---------- Kätzchen, Namensschild und Orden (UX-Konzept 1, Lehrkraft 12.12.) ----------
+  const ORDEN = window.ORDEN || [], KAETZCHEN = window.KAETZCHEN || [];
+  const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const katze = () => progress.kaetzchen || null;
+  const variante = () => KAETZCHEN.find(v => katze() && v.id === katze().variante) || KAETZCHEN[0] || { art: 'Kater', name: '', farbe: '#999' };
+  const ordenTitel = o => o.titel[variante().art === 'Katze' ? 1 : 0];
+  const kapIndex = id => KAPITEL.findIndex(ch => ch.id === id);
+  const ordenVon = ch => ORDEN.find(o => ch && o.kap === ch.id) || null;
+  const ordenHat = o => { const ci = kapIndex(o.kap); return ci >= 0 && kapitelGeschafft(KAPITEL[ci]); };
+  const ordenGold = o => { const ci = kapIndex(o.kap); return ci >= 0 && kapitelGold(KAPITEL[ci]); };
+  function ehrentitel() { const hat = ORDEN.filter(ordenHat); return hat.length ? ordenTitel(hat[hat.length - 1]) : ''; }
+  function namensschild() { const n = (katze() || {}).name || '', t = ehrentitel(); return n && t ? n + ' · ' + t : n || t; }
+  // Prolog: {hallo} wird zur persönlichen Begrüßung
+  const mitHallo = t => String(t).replace('{hallo}', katze() && katze().name ? 'Hallo, ' + escHtml(katze().name) + '! ' : 'Hallo! ');
+  // Weiterlernen: erste noch nicht geschaffte Pflichtstation am aktuellen Ort, sonst die Prüfung; Bonus nie von selbst
+  function naechsteStation() {
+    const ci = KAPITEL.findIndex((ch, c) => kapitelOffen(c) && !kapitelGeschafft(ch));
+    if (ci < 0) return null;
+    const ch = KAPITEL[ci];
+    let i = ch.stationen.findIndex((st, j) => !st.bonus && !uebersprungen(ch, j) && !starsOf(st.id) && unlocked(ch, j));
+    if (i < 0) i = ch.stationen.findIndex(st => st.boss);
+    if (i < 0) i = 0;
+    return { ci, i, ch, st: ch.stationen[i] };
+  }
+
   // ---------- Szenen der Geschichte (Bilder mit Sprechblase) ----------
   const seen = key => (progress.seen || {})[key];
   function markSeen(key) { progress.seen = progress.seen || {}; if (!progress.seen[key]) { progress.seen[key] = 1; store.save(progress); } }
@@ -249,7 +281,8 @@
       const stop = setInterval(() => { if (!alive()) close(); }, 300);
       // Befund C-14: Regieanweisung und Bildname nur im Testmodus; Kinder sehen bis zu den echten Bildern nur den Sprecher.
       function draw() {
-        const p = panels[k], sp = SPRECHER[p.sprecher] || { name: '', kurz: '?', farbe: '#777' };
+        const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
+        const p = { ...p0, text: mitHallo(p0.text) };
         o.innerHTML = `<div class="card scene-card">
           <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png" onerror="this.remove()">${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="background:${sp.farbe};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${sp.kurz}</span></span>`}</div>
           <div class="bubble"><span class="avatar" style="background:${sp.farbe}">${sp.kurz}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
@@ -277,7 +310,7 @@
     const has = a => a.stationen.every(id => starsOf(id) >= (a.min || 2));
     let html = `<div class="druck"><div class="no-print tools"><button class="btn primary" id="print">Drucken</button><button class="btn" id="zurueck">Zurück</button></div>
       <h1>Das kann ich schon!</h1><p>Name: ______________________ &nbsp;&nbsp; Klasse: ______ &nbsp;&nbsp; Stand: ${datum}</p>
-      <h2>Turnierpass</h2><div class="stamps">${ORTE.map((name, ci) => { const ch = KAPITEL[ci], boss = ch && ch.stationen.find(x => x.boss), ok = boss && starsOf(boss.id) > 0, gold = ok && kapitelGold(ch); return `<div class="stamp${ok ? ' on' : ''}${gold ? ' gold' : ''}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></div>`; }).join('')}</div>`;
+      <h2>Meine Orden <small>(${ORDEN.filter(ordenHat).length} von ${ORDEN.length})</small></h2><ul class="kannliste">${ORDEN.map(o => `<li>${ordenHat(o) ? '☑' : '☐'} ${o.ort}: ${ordenTitel(o)}${ordenGold(o) ? ' (golden)' : ''}</li>`).join('')}</ul>`;
     KAPITEL.forEach(ch => {
       const L = kannListe(ch), n = L.filter(x => x.ok).length;
       html += `<h2>${ch.titel} · ${ch.name} <small>(${n} von ${L.length})</small></h2><ul class="kannliste">${L.map(x => `<li>${x.ok ? '☑' : '☐'} ${x.kann}</li>`).join('')}</ul>`;
@@ -289,15 +322,99 @@
     $('#zurueck').addEventListener('click', showHome);
     window.scrollTo(0, 0);
   }
-  // ---------- Startseite ----------
+  // ---------- Katzenzimmer (UX-Konzept 1, Lehrkraft 12.12.) ----------
+  // Erster Start: Kätzchen wählen, Spitzname (freiwillig), Prolog. Danach öffnet die App immer im Zimmer:
+  // Landkarte (die Übersicht mit allen Stationen), Schrank (vorerst Kätzchen und Spitzname), Regal (Orden), „Weiterlernen“.
+  function seiteLeeren() { current = null; stopSpeak(); trainingRun = null; const app = $('#app'); app.classList.remove('station-view'); return app; }
+  const fellHtml = (v, cls = '') => `<span class="kz-fell${cls ? ' ' + cls : ''}" style="background:${v.farbe}" aria-hidden="true"></span>`;
+  function showWahl(erst = !katze()) {
+    const app = seiteLeeren();
+    const k = katze() || { variante: (KAETZCHEN[0] || {}).id, name: '' };
+    let wahl = k.variante;
+    app.innerHTML = `<div class="home wahl">${erst ? '' : '<button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>'}
+      <h1>${erst ? 'Wähle dein Kätzchen' : 'Schrank'}</h1>
+      <p class="sub">${erst ? 'Mit diesem Kätzchen reist du durchs Katzenland.' : 'Hier änderst du dein Kätzchen und deinen Spitznamen. Kleidung kommt später dazu.'}</p>
+      <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.art}</b><small>${v.name}</small></button>`).join('')}</div>
+      <label class="kz-label" for="kz-name">Spitzname <small>(freiwillig, höchstens 12 Zeichen)</small></label>
+      <input id="kz-name" class="kz-name" maxlength="12" autocomplete="off" placeholder="z. B. Flitzer" value="${escHtml(k.name || '')}">
+      <div class="row"><button class="btn primary big" id="kz-los">${erst ? 'Los geht’s!' : 'Fertig'}</button></div></div>`;
+    app.querySelectorAll('.kz-btn').forEach(b => b.addEventListener('click', () => {
+      wahl = b.dataset.v; app.querySelectorAll('.kz-btn').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    }));
+    const zb = $('#z-zimmer'); if (zb) zb.addEventListener('click', showZimmer);
+    $('#kz-los').addEventListener('click', async () => {
+      progress.kaetzchen = { variante: wahl, name: $('#kz-name').value.trim().slice(0, 12) };
+      store.save(progress);
+      if (erst && !seen('prolog-start')) { await showScene('prolog', 'start'); markSeen('prolog-start'); }
+      showZimmer();
+    });
+    $('#kz-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#kz-los').click(); });
+    window.scrollTo(0, 0);
+  }
+  function showZimmer() {
+    if (!katze()) { showWahl(true); return; }
+    const app = seiteLeeren();
+    const n = naechsteStation(), hat = ORDEN.filter(ordenHat);
+    const neuOrden = hat.some(o => !(progress.ordenGesehen || []).includes(o.kap));
+    const neuOrt = !!n && n.ci > (progress.karteGesehen || 0);
+    const schild = namensschild();
+    const ziel = n ? `${n.ch.name} · ${n.st.titel}` : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
+    app.innerHTML = `<div class="home zimmer">
+      <div class="zimmer-kopf"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>
+      <div class="raum">
+        <button class="objekt" id="z-schrank"><span class="obj-icon" aria-hidden="true">👚</span><b>Schrank</b><small>Aussehen</small></button>
+        <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="obj-icon" aria-hidden="true">🗺️</span><b>Landkarte</b><small>${n ? 'Nächster Ort: ' + n.ch.name : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <button class="objekt${neuOrden ? ' neu' : ''}" id="z-regal"><span class="obj-icon" aria-hidden="true">🏅</span><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <div class="mein-kaetzchen">${fellHtml(variante(), 'gross')}${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}</div>
+      </div>
+      <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
+    </div>`;
+    $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
+    $('#z-karte').addEventListener('click', showHome);
+    $('#z-schrank').addEventListener('click', () => showWahl(false));
+    $('#z-regal').addEventListener('click', showRegal);
+    $('#z-lehrkraft').addEventListener('click', () => { showHome(); const a = $('#lehrkraft-bereich'); if (a && a.scrollIntoView) a.scrollIntoView(); });
+    // Begrüßung: Mira bietet das Training an, wenn Übungen fällig sind und heute noch nicht trainiert wurde
+    const plan = trainingsplan();
+    if (!begruesst && plan.some(x => x.grund !== 'Aktuelles Lernziel') && !(progress.trainiert > new Date().setHours(0, 0, 0, 0))) {
+      begruesst = true;
+      const name = katze().name ? ', ' + escHtml(katze().name) : '';
+      popup(`<h3>Schön, dass du wieder da bist${name}!</h3><p>Mira: „Trainieren wir kurz, bevor dein Abenteuer weitergeht?“</p><ul class="tlist">${plan.map(x => `<li><span>${KOMP[x.st.id].f}</span><small>${x.grund}</small></li>`).join('')}</ul>`, ['Training starten', 'Später'])
+        .then(k => { if (k === 0) startTraining(plan.map(x => x.st.id), 'Miras Trainingsplatz', null, true); });
+    }
+    begruesst = true;
+    window.scrollTo(0, 0);
+  }
+  function showRegal() {
+    const app = seiteLeeren();
+    const hat = ORDEN.filter(ordenHat);
+    progress.ordenGesehen = hat.map(o => o.kap); store.save(progress);
+    app.innerHTML = `<div class="home regal"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>
+      <h1>Regal</h1><p class="sub">${hat.length} von ${ORDEN.length} Orden</p>
+      <div class="orden-kasten">${ORDEN.map((o, j) => { const on = ordenHat(o), gold = ordenGold(o); return `<button class="orden${on ? ' on' : ''}${gold ? ' gold' : ''}" data-orden="${j}"><span class="orden-symbol" aria-hidden="true">${on ? o.symbol : ''}</span><b>${o.ort}</b><small>${on ? ordenTitel(o) : 'noch leer'}</small></button>`; }).join('')}</div>
+      <button class="orden pokal" id="pokal"><span class="orden-symbol" aria-hidden="true"></span><b>Pokal</b><small>Showdown gegen den Baron</small></button>
+      <div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div></div>`;
+    $('#z-zimmer').addEventListener('click', showZimmer);
+    $('#druck').addEventListener('click', showDruck);
+    $('#pokal').addEventListener('click', () => popup('<h3>Pokal</h3><p>Den Pokal gibt es nur für einen Sieg im Showdown gegen den Baron, ganz am Ende beim Großen Katzenturnier.</p>', ['OK']));
+    app.querySelectorAll('[data-orden]').forEach(x => x.addEventListener('click', () => {
+      const o = ORDEN[+x.dataset.orden], ch = KAPITEL[kapIndex(o.kap)], on = ordenHat(o);
+      const liste = ch ? `<p class="ch-sub">Das lernst du hier:</p><ul class="tlist">${kannListe(ch).map(k => `<li><span>${k.ok ? '✅' : '⬜'} ${k.kann}</span></li>`).join('')}</ul>` : '';
+      popup(on ? `<div class="orden-gross" aria-hidden="true">${o.symbol}</div><h3>${ordenTitel(o)}</h3><p>${o.kann}</p>${ordenGold(o) ? '<p class="kann gold-text">🏆 Goldener Orden: alle Sterne im Kapitel!</p>' : ''}${liste}`
+        : `<h3>${o.ort}</h3><p>Noch leer. Diesen Orden gibt es nach der Prüfung im Kapitel „${ch ? ch.name : o.ort}“.</p>${liste}`, ['OK']);
+    }));
+    window.scrollTo(0, 0);
+  }
+  // ---------- Landkarte (bis 12.12. die Startseite) ----------
   let begruesst = false;
   function showHome() {
     current = null; stopSpeak(); trainingRun = null;
     const app = $('#app'); app.classList.remove('station-view');
-    let html = '<div class="home"><h1>Cat-Attack</h1><p class="sub">Rohbau · Schach lernen mit Katzen</p>';
-    // Turnierpass: ein Stempel für jede bestandene Kapitelprüfung
-    const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0, gold = ok && kapitelGold(ch); return `<button class="stamp${ok ? ' on' : ''}${gold ? ' gold' : ''}" data-stamp="${ci}" title="${name}${gold ? ' – goldener Stempel: alle Sterne!' : ''}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></button>`; }).join('');
-    if (ORTE.length) html += `<section class="pass"><h2>Turnierpass</h2><div class="stamps">${stempel}</div><p class="ch-sub">Mit allen ${ORTE.length} Stempeln darfst du beim Großen Katzenturnier mitspielen.</p><p class="konto" title="Jeder Stern bringt einen Fisch. Ausgeben kannst du sie an den Spielautomaten auf dem Fischmarkt.">🐟 Fischkonto: <b>${fischKonto()}</b></p></section>`;
+    // Lehrkraft 12.12.: Die Übersicht ist jetzt die Landkarte; man kommt aus dem Zimmer hierher. Turnierpass und Fischkonto
+    // entfallen (Orden statt Stempel, UX-Konzept 1); die Orden stehen im Regal.
+    const jetzt = naechsteStation();
+    progress.karteGesehen = Math.max(progress.karteGesehen || 0, jetzt ? jetzt.ci : KAPITEL.length); store.save(progress);
+    let html = '<div class="home"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button><h1>Landkarte</h1><p class="sub">Die Reise zum Großen Katzenturnier</p>';
     // Lehrkraft 12.12.: Nach der ersten Partie im Schachcafé ist das freie Spiel gegen Krümel freigeschaltet
     if (starsOf('kc-partie') > 0) html += `<section class="frei"><button class="btn primary" id="freispiel">♟️ Freie Partie gegen Krümel</button></section>`;
     const plan = trainingsplan();
@@ -309,8 +426,11 @@
     KAPITEL.forEach((ch, ci) => {
       const done = ch.stationen.filter(s => starsOf(s.id) > 0).length;
       const chapterOpen = kapitelOffen(ci);
-      const gold = kapitelGold(ch);
-      html += `<section class="chapter${gold ? ' gold' : ''}"><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? ' · Goldener Stempel!' : ''}</div>
+      const gold = kapitelGold(ch), od = ordenVon(ch), vorOrden = ci > 0 && ordenVon(KAPITEL[ci - 1]);
+      const zustand = kapitelGeschafft(ch) ? `<span class="ort-zustand geschafft">✓ geschafft${od ? ' · ' + od.symbol + ' Orden' : ''}</span>`
+        : jetzt && jetzt.ci === ci ? '<span class="ort-zustand jetzt">Hier geht’s weiter</span>'
+        : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${vorOrden ? 'Erst den Orden davor holen' : 'Erst das Kapitel davor schaffen'}</span>`;
+      html += `<section class="chapter${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2>${zustand}<div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Alle Sterne!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
       let nextMarked = false; const gruppen = [];
@@ -339,6 +459,7 @@
       html += `<section class="badges"><h2>Abzeichen</h2><div class="badge-row">${ABZ.map((a, j) => `<button class="badge${has(a) ? ' on' : ''}" data-badge="${j}" title="${a.text}"><span>${a.icon}</span><small>${a.name}</small></button>`).join('')}</div></section>`;
     }
     html += `<div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div>`;
+    html += '<div id="lehrkraft-bereich"></div>';
     if (TEST_GEWUENSCHT && !TEST) html += `<section class="testmodus"><h2>🔒 Testmodus</h2><p class="ch-sub">Der Testmodus ist für Lehrkräfte. Bitte den Lehrer-Code eingeben (nur einmal je Gerät).</p>
       <p><input id="lehrer-code" type="password" autocomplete="off" style="font-size:18px;padding:8px;border-radius:8px;border:1px solid var(--line)"> <button class="btn" id="lehrer-ok">Freischalten</button></p><p class="ch-sub" id="lehrer-msg"></p></section>`;
     if (TEST) html += `<section class="testmodus"><h2>🧪 Testmodus</h2><p class="ch-sub">Abkürzungen zum Ausprobieren. In jeder Station gibt es oben den Knopf ✓ „geschafft“.</p>
@@ -354,12 +475,8 @@
       await showScene(ch.id, 'start');
       if (kapitelGeschafft(ch)) { await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); }
     }));
-    // Stempel: Was habe ich in diesem Kapitel gelernt? Abzeichen: Wie bekomme ich es?
-    app.querySelectorAll('[data-stamp]').forEach(x => x.addEventListener('click', () => {
-      const ci = +x.dataset.stamp, ch = KAPITEL[ci];
-      if (!ch) { popup(`<h3>${ORTE[ci]}</h3><p>Dieser Ort kommt noch. Hier wartet bald ein neues Abenteuer.</p>`, ['OK']); return; }
-      popup(`<h3>${ch.titel} · ${ch.name}</h3><p class="ch-sub">Das lernst du hier:</p><ul class="tlist">${kannListe(ch).map(k => `<li><span>${k.ok ? '✅' : '⬜'} ${k.kann}</span></li>`).join('')}</ul>`, ['OK']);
-    }));
+    $('#z-zimmer').addEventListener('click', showZimmer);
+    // Abzeichen: Wie bekomme ich es?
     app.querySelectorAll('[data-badge]').forEach(x => x.addEventListener('click', () => {
       const a = ABZ[+x.dataset.badge];
       const liste = a.stationen.map(id => { const f = findStation(id); return f ? `<li><span>${starsOf(id) >= (a.min || 2) ? '✅' : '⬜'} ${f.st.titel} <small>(${KAPITEL[f.ci].titel})</small></span>${starHtml(starsOf(id))}</li>` : ''; }).join('');
@@ -399,7 +516,7 @@
     begruesst = true;
     const r = $('#reset');
     r.addEventListener('click', () => {
-      if (r.dataset.sure) { progress = { stars: {} }; store.save(progress); showHome(); return; }
+      if (r.dataset.sure) { progress = { stars: {} }; store.save(progress); begruesst = false; showZimmer(); return; }
       r.dataset.sure = '1'; r.textContent = 'Wirklich alles löschen? Nochmal tippen.';
       setTimeout(() => { if (r.isConnected) { delete r.dataset.sure; r.textContent = 'Fortschritt löschen'; } }, 4000);
     });
@@ -483,6 +600,7 @@
           if (k >= 0) trainingNext(stars);
           return;
         }
+        const ordenNeu = st.boss && stars > 0 && !starsOf(st.id) && ordenVon(ch); // erste bestandene Prüfung eines Ortes mit Orden
         if (stars > 0) setStars(st.id, stars);
         logResult(st.id, stars, false);
         const nextCh = st.boss && ci + 1 < KAPITEL.length ? ci + 1 : -1; // nie in den Parkplatz weiter
@@ -490,20 +608,25 @@
         const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
-        const stempel = st.boss && stars > 0 ? '<p class="kann">🐾 Ein Stempel für deinen Turnierpass!</p>' : '';
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
         const frei = ch.stationen.map((x, j) => j).filter(j => j > i && uebersprungen(ch, j) && gruppenStart(ch, j) === i && !starsOf(ch.stationen[j].id));
-        const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! Du darfst gleich weiter zur nächsten Figur. ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'))} kannst du auch später spielen – für den goldenen Stempel brauchst du alle Sterne.</p>` : '';
+        const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! Du darfst gleich weiter zur nächsten Figur. ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'))} kannst du auch später spielen – für den goldenen Orden brauchst du alle Sterne.</p>` : '';
         const goldNeu = stars === 3 && kapitelGold(ch) && !progress['gold-' + ch.id] && (progress['gold-' + ch.id] = 1, store.save(progress), true);
-        const goldHtml = goldNeu ? '<p class="kann gold-text">🏆 Alle Sterne in diesem Kapitel! Dein Stempel im Turnierpass ist jetzt golden.</p>' : '';
-        const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${stempel}${sprung}${goldHtml}`, btns);
+        const goldHtml = goldNeu ? `<p class="kann gold-text">🏆 Alle Sterne in diesem Kapitel!${ordenVon(ch) ? ' Dein Orden im Regal ist jetzt golden.' : ''}</p>` : '';
+        const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
         const choice = btns[k];
         if (choice === 'Mit Mira üben') { startTraining(nach, 'Nachtraining', { ci, i }); return; }
         // Befund C-18: Erst die Ergebniskarte mit den Sternen, dann die Abschlussszene. Danach geht es zur Übersicht;
         // die Ankunft im nächsten Ort kommt, wenn das Kind dort die erste Station öffnet (nicht gleich hinterher).
         const endeSzene = st.boss && stars > 0 && !seen(ch.id + '-ende') && choice !== 'Nochmal';
         if (endeSzene) { await showScene(ch.id, 'ende', alive); markSeen(ch.id + '-ende'); if (!alive()) return; }
-        if (choice === 'Weiter' && endeSzene) { showHome(); return; }
+        if (ordenNeu) {
+          const o = ordenNeu;
+          await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${o.symbol}</div><p class="ch-sub">Orden vom ${o.ort}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.</p>`, ['Weiter']);
+          if (!alive()) return;
+        }
+        // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
+        if (choice === 'Weiter' && (endeSzene || ordenNeu)) { showZimmer(); return; }
         if (choice === 'Weiter') {
           let j = i + 1; while (j < ch.stationen.length && uebersprungen(ch, j) && !starsOf(ch.stationen[j].id)) j++;
           if (j < ch.stationen.length) openStation(ci, j); else if (nextCh >= 0) openStation(nextCh, 0); else showHome();
@@ -1610,6 +1733,6 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
-  showHome();
+  window.CatAttack = { showZimmer, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  showZimmer();
 })();

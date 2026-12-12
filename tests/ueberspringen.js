@@ -62,11 +62,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(/Drei Sterne! Du darfst gleich weiter zur nächsten Figur/.test(src) && /while \(j < ch\.stationen\.length && uebersprungen\(ch, j\)/.test(src), 'Ergebnis: Hinweis „Drei Sterne! …“, „Weiter“ geht zur nächsten Pflichtstation');
   // 6. Goldener Stempel
   P.stars = {}; K1.stationen.forEach(s => { P.stars[s.id] = 3; }); karte();
-  const kap1 = doc.querySelectorAll('section.chapter')[0], st1 = doc.querySelector('.stamp[data-stamp="0"]');
-  t(kap1.classList.contains('gold') && /57 von 57 Sternen/.test(kap1.textContent) && /Goldener Stempel/.test(kap1.textContent), 'Alle Sterne in K1: Kapitel golden, „57 von 57 Sternen“');
-  t(st1 && st1.classList.contains('gold') && st1.classList.contains('on'), 'Turnierpass: Stempel von Kapitel 1 ist golden');
+  const kap1 = doc.querySelectorAll('section.chapter')[0];
+  t(kap1.classList.contains('gold') && /57 von 57 Sternen/.test(kap1.textContent) && /Goldener Orden/.test(kap1.textContent), 'Alle Sterne in K1: Kapitel golden, „57 von 57 Sternen“, „Goldener Orden“');
+  CA.showRegal(); { const o1 = doc.querySelector('.orden[data-orden="0"]'); t(o1 && o1.classList.contains('gold') && o1.classList.contains('on'), 'Regal: Orden vom Katzendorf ist golden'); }
   P.stars['k1-turm2'] = 2; karte();
-  t(!doc.querySelectorAll('section.chapter')[0].classList.contains('gold') && !doc.querySelector('.stamp[data-stamp="0"]').classList.contains('gold'), 'Ein Stern fehlt: nicht golden');
+  t(!doc.querySelectorAll('section.chapter')[0].classList.contains('gold'), 'Ein Stern fehlt: Kapitel nicht golden');
+  CA.showRegal(); t(!doc.querySelector('.orden[data-orden="0"]').classList.contains('gold'), 'Ein Stern fehlt: Orden nicht golden'); karte();
   // 7. Rekord im Zeitspiel
   P.rekorde = { 'k1-turm2': 5 };
   const o = CA.findStation('k1-turm2'); CA.openStation(o.ci, o.i); await sleep(300);

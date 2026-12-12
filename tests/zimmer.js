@@ -1,0 +1,116 @@
+// Katzenzimmer (Lehrkraft 12.12., UX-Konzept 1): Kätzchen wählen, Spitzname, Prolog mit Begrüßung, Zimmer mit
+// Weiterlernen, Landkarte, Schrank und Regal; Orden statt Stempel, Ordensvergabe nach der ersten bestandenen Prüfung.
+const path = require('path');
+const { JSDOM } = require('jsdom');
+const root = path.join(__dirname, '..');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  const errors = [];
+  const dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html'),
+    beforeParse(w) { w.addEventListener('error', e => errors.push(e.message)); w.HTMLCanvasElement.prototype.getContext = () => null; w.scrollTo = () => {}; } });
+  const w = dom.window;
+  await new Promise(r => w.addEventListener('load', r)); await sleep(300);
+  const CA = w.CatAttack, doc = w.document;
+  let ok = 0, fail = 0;
+  const t = (c, m) => { if (c) { ok++; console.log('OK  ', m); } else { fail++; console.log('FEHL', m); } };
+  const knopf = re => [...doc.querySelectorAll('button')].find(b => re.test(b.textContent.trim()));
+  const text = () => doc.body.textContent.replace(/\s+/g, ' ');
+
+  // 1. Erster Start: Kätzchenwahl
+  t(doc.querySelectorAll('.kz-btn').length === 4 && /Wähle dein Kätzchen/.test(text()), 'Erster Start: „Wähle dein Kätzchen“ mit vier Kätzchen');
+  t(doc.querySelector('.kz-btn[aria-checked="true"]') && doc.querySelector('#kz-name').getAttribute('placeholder') === 'z. B. Flitzer' && doc.querySelector('#kz-name').maxLength === 12, 'Ein Kätzchen ist vorausgewählt, Spitzname freiwillig (höchstens 12 Zeichen)');
+  doc.querySelector('.kz-btn[data-v="sw"]').click();
+  t(doc.querySelector('.kz-btn[data-v="sw"]').getAttribute('aria-checked') === 'true', 'Kätzchen wählen: Katze schwarz-weiß');
+  doc.querySelector('#kz-name').value = '<b>Flitzer</b>';
+  doc.querySelector('#kz-los').click(); await sleep(100);
+  // 2. Prolog mit persönlicher Begrüßung
+  const sc = doc.querySelector('.overlay.scene');
+  t(sc && /Hallo, <b>Flitze/.test(sc.querySelector('.bubble').textContent) && !sc.querySelector('.bubble b b'), 'Prolog: Mira begrüßt mit dem Spitznamen (als Text, kein HTML): ' + (sc && sc.querySelector('.bubble p').textContent.slice(0, 40)));
+  t(CA.progress().kaetzchen.variante === 'sw' && CA.progress().kaetzchen.name === '<b>Flitzer</', 'Kätzchen und Spitzname gespeichert (auf 12 Zeichen gekürzt)');
+  doc.querySelector('.overlay [data-a=next]').click(); await sleep(30);
+  t(/zweiten Platz/.test(doc.querySelector('.overlay.scene').textContent), 'Prolog Blase 2: der Baron');
+  doc.querySelector('.overlay [data-a=next]').click(); await sleep(30);
+  doc.querySelector('.overlay [data-a=next]').click(); await sleep(100);
+  // 3. Zimmer
+  t(!doc.querySelector('.overlay') && !!doc.querySelector('.zimmer'), 'Nach dem Prolog: das Zimmer');
+  t(['#z-schrank', '#z-karte', '#z-regal', '#z-weiter'].every(s => doc.querySelector(s)) && /Nächster Ort: (Das )?Katzendorf/.test(text()) && /0 von 9 Orden/.test(text()), 'Zimmer: Schrank, Landkarte („Nächster Ort: Katzendorf“), Regal („0 von 9 Orden“), Weiterlernen');
+  t(doc.querySelector('.namensschild') && doc.querySelector('.namensschild').textContent === '<b>Flitzer</', 'Namensschild: nur der Spitzname, solange es keinen Orden gibt');
+  t(/Katzendorf · Der Turm/.test(doc.querySelector('#z-weiter').textContent), 'Weiterlernen zeigt das Ziel: Katzendorf · Der Turm');
+  // 4. Weiterlernen: Ankunftsszene, dann die erste Station
+  doc.querySelector('#z-weiter').click(); await sleep(150);
+  t(doc.querySelector('.overlay.scene') && /Katzendorf/.test(doc.querySelector('.overlay.scene').textContent), 'Weiterlernen: zuerst die Ankunft im Katzendorf');
+  doc.querySelector('.overlay [data-a=skip]').click(); await sleep(300);
+  doc.querySelectorAll('.overlay').forEach(o => o.remove());
+  t(/Der Turm/.test(doc.querySelector('.topbar .title').textContent), 'Danach die Station „Der Turm“');
+  // Fortschritt simulieren: alle Pflichtstationen in K1 vor der Prüfung geschafft
+  const K1 = CA.KAPITEL[0], P = CA.progress();
+  K1.stationen.forEach(s => { if (!s.boss && !s.bonus) P.stars[s.id] = 2; });
+  CA.showZimmer(); await sleep(50);
+  t(/Kann ich das\?/.test(doc.querySelector('#z-weiter').textContent) || /Prüfung/.test(doc.querySelector('#z-weiter').textContent), 'Alles vor der Prüfung geschafft: Weiterlernen öffnet die Prüfung (' + doc.querySelector('#z-weiter small').textContent + ')');
+  const n = CA.naechsteStation(); t(n && n.st.boss, 'naechsteStation: die Prüfung von Kapitel 1');
+  // Landkarte ohne Testmodus: aktueller Ort und gesperrte Orte
+  CA.showHome(); await sleep(50);
+  { const kap = doc.querySelectorAll('section.chapter');
+    t(/Hier geht’s weiter/.test(kap[0].textContent) && kap[0].classList.contains('aktuell') && /Erst den Orden davor holen/.test(kap[1].textContent), 'Landkarte: „Hier geht’s weiter“ am Katzendorf, Mäusehafen gesperrt „Erst den Orden davor holen“');
+    t(/Erst das Kapitel davor schaffen/.test(kap[6].textContent), 'Nach einem Ort ohne Orden (Schachcafé): „Erst das Kapitel davor schaffen“'); }
+  // Gespeicherter Stand: kaputte Kätzchen-Angaben werden verworfen
+  t(!('kaetzchen' in CA.pruefeStand({ stars: {}, kaetzchen: { variante: 'lila', name: 'X' } })), 'Unbekannte Kätzchen-Variante im Speicher wird verworfen');
+  t(CA.pruefeStand({ stars: {}, kaetzchen: { variante: 'grau', name: 'Ein sehr langer Name' } }).kaetzchen.name === 'Ein sehr lan', 'Zu langer Spitzname im Speicher wird gekürzt');
+  w.close();
+
+  // Zweiter Durchgang mit Testmodus (✓-Knopf in der Station), damit die Ordensvergabe echt durchläuft
+  const dom2 = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html') + '?test=turnier2027',
+    beforeParse(w2) { w2.addEventListener('error', e => errors.push(e.message)); w2.HTMLCanvasElement.prototype.getContext = () => null; w2.scrollTo = () => {}; } });
+  const w2 = dom2.window; await new Promise(r => w2.addEventListener('load', r)); await sleep(300);
+  const C2 = w2.CatAttack, d2 = w2.document, P2 = C2.progress();
+  const k2 = re => [...d2.querySelectorAll('button')].find(b => re.test(b.textContent.trim()));
+  P2.kaetzchen = { variante: 'rot', name: 'Kralle' }; P2.seen = { 'prolog-start': 1, 'k1-start': 1, 'k1-vorPruefung': 1 };
+  C2.KAPITEL[0].stationen.forEach(s => { if (!s.boss && !s.bonus) P2.stars[s.id] = 2; });
+  C2.showZimmer(); await sleep(50); d2.querySelectorAll('.overlay').forEach(o => o.remove());
+  d2.querySelector('#z-weiter').click(); await sleep(300); d2.querySelectorAll('.overlay').forEach(o => o.remove());
+  d2.querySelector('[data-a="testok"]').click(); await sleep(100);
+  t(d2.querySelector('.overlay') && !/Stempel|Turnierpass/.test(d2.querySelector('.overlay').textContent), 'Ergebniskarte der Prüfung: kein Stempel mehr');
+  k2(/^Weiter$/).click(); await sleep(100);
+  t(!!d2.querySelector('.overlay.scene'), 'Danach die Abschlussszene');
+  d2.querySelector('.overlay [data-a=skip]').click(); await sleep(100);
+  const ov = d2.querySelector('.overlay');
+  t(ov && /Du bist jetzt Figurenkenner!/.test(ov.textContent) && /Ich kenne alle Figuren/.test(ov.textContent) && /Regal/.test(ov.textContent), 'Ordensvergabe: „Du bist jetzt Figurenkenner!“ mit Ich-kann-Satz (Kater)');
+  k2(/^Weiter$/).click(); await sleep(100);
+  t(!!d2.querySelector('.zimmer'), 'Nach der Ordensvergabe: zurück ins Zimmer');
+  t(/1 von 9 Orden/.test(d2.querySelector('#z-regal').textContent) && d2.querySelector('#z-regal').classList.contains('neu'), 'Zimmer: Regal „1 von 9 Orden“, einmal hervorgehoben');
+  t(/Nächster Ort: (Der )?Mäusehafen/.test(d2.querySelector('#z-karte').textContent) && d2.querySelector('#z-karte').classList.contains('neu'), 'Zimmer: Landkarte „Nächster Ort: Mäusehafen“, einmal hervorgehoben');
+  t(d2.querySelector('.namensschild').textContent === 'Kralle · Figurenkenner', 'Namensschild: Spitzname und Ehrentitel');
+  // Regal
+  d2.querySelector('#z-regal').click(); await sleep(50);
+  t(d2.querySelectorAll('.orden').length === 10 && d2.querySelectorAll('.orden.on').length === 1 && /Figurenkenner/.test(d2.querySelector('.orden.on').textContent), 'Regal: neun Orden und der Pokal, einer verdient');
+  d2.querySelector('[data-orden="0"]').click(); await sleep(30);
+  t(/Figurenkenner/.test(d2.querySelector('.overlay').textContent) && /Das lernst du hier/.test(d2.querySelector('.overlay').textContent), 'Orden antippen: Titel, Ich-kann-Satz, Fähigkeiten');
+  d2.querySelectorAll('.overlay').forEach(o => o.remove());
+  d2.querySelector('#z-zimmer').click(); await sleep(50);
+  t(!d2.querySelector('#z-regal').classList.contains('neu'), 'Nach dem Besuch ist das Regal nicht mehr hervorgehoben');
+  // Landkarte
+  d2.querySelector('#z-karte').click(); await sleep(50);
+  const kap = d2.querySelectorAll('section.chapter');
+  t(/✓ geschafft · ♞ Orden/.test(kap[0].textContent) && /Hier geht’s weiter/.test(kap[1].textContent) && kap[1].classList.contains('aktuell'), 'Landkarte: Katzendorf geschafft (mit Orden), am Mäusehafen „Hier geht’s weiter“');
+  d2.querySelector('#z-zimmer').click(); await sleep(50);
+  t(!d2.querySelector('#z-karte').classList.contains('neu'), 'Nach dem Besuch ist die Landkarte nicht mehr hervorgehoben');
+  // Schrank: Kätzchen und Spitzname ändern
+  d2.querySelector('#z-schrank').click(); await sleep(50);
+  t(/Schrank/.test(d2.querySelector('h1').textContent) && d2.querySelector('#kz-name').value === 'Kralle', 'Schrank: Kätzchen und Spitzname ändern');
+  d2.querySelector('.kz-btn[data-v="creme"]').click(); d2.querySelector('#kz-name').value = 'Mieze'; d2.querySelector('#kz-los').click(); await sleep(50);
+  t(!d2.querySelector('.overlay.scene') && d2.querySelector('.namensschild').textContent === 'Mieze · Figurenkennerin', 'Nach dem Schrank kein Prolog; Titel passt zur Katze: „Mieze · Figurenkennerin“');
+  // Ordensvergabe nur einmal: Prüfung noch einmal bestehen
+  const i0 = C2.KAPITEL[0].stationen.findIndex(s => s.boss);
+  C2.openStation(0, i0); await sleep(300); d2.querySelectorAll('.overlay').forEach(o => o.remove());
+  d2.querySelector('[data-a="testok"]').click(); await sleep(100);
+  k2(/^Weiter$/).click(); await sleep(150);
+  t(!d2.querySelector('.overlay') || !/Du bist jetzt/.test(d2.querySelector('.overlay').textContent), 'Wiederholte Prüfung: keine zweite Ordensvergabe');
+  d2.querySelectorAll('.overlay').forEach(o => o.remove());
+  // Fortschritt löschen führt zur Kätzchenwahl
+  C2.showHome(); await sleep(50); const r = d2.querySelector('#reset'); r.click(); r.click(); await sleep(50);
+  t(d2.querySelectorAll('.kz-btn').length === 4, 'Fortschritt löschen: wieder die Kätzchenwahl');
+  t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
+  console.log(`\n${ok} OK, ${fail} FEHL`);
+  process.exit(fail ? 1 : 0);
+})();
