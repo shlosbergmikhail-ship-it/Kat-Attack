@@ -42,9 +42,9 @@ t(K5.stationen.filter(s => !s.bonus).map(s => s.id).join() === ['k5-flucht', 'k5
     const st = K5.stationen.find(x => x.id === id);
     const gut = st && st.bonus && st.fest.length >= 4 && st.fest.length <= 5 && st.fest.every(([fen, l]) => {
       const s = C.parseFEN(fen + ' w - - 0 1'), ms = matts(s);
-      return !C.positionProblems(s).length && !C.inCheck(s, 'b') && ms.length === 1 && uci(ms[0]) === l && s.b[ms[0].from] === fig;
+      return !C.positionProblems(s).length && !C.inCheck(s, 'b') && ms.length === 1 && uci(ms[0]) === l && s.b[ms[0].from] === fig && s.b.filter(Boolean).length <= 6; // nur leichte Stellungen
     });
-    t(gut, `${id}: freiwillig, ${st ? st.fest.length : 0} Aufgaben, je genau ein Matt und nur mit ${fig}`);
+    t(gut, `${id}: freiwillig, ${st ? st.fest.length : 0} leichte Aufgaben (höchstens 6 Figuren), je genau ein Matt und nur mit ${fig}`);
   }
 }
 t(pos('k5-matt-schach') < pos('k5-einfach') && K5.stationen[pos('k5-matt-schach')].arten.join() === 'matt,schach', 'Erst Matt erkennen (ohne Patt), dann Matt setzen');

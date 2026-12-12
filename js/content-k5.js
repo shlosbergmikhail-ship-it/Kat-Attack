@@ -15,15 +15,17 @@ window.KAPITEL5 = {
     // Lehrkraft 12.12.: erst ganz einfache Matt-in-1-Aufgaben – eine Figur zieht und setzt matt (Effektwissen)
     { id: 'k5-einfach', titel: 'Eine Figur setzt matt', gruppe: '1. Stock: Matt setzen', typ: 'mate', demo: true, einfach: [['Q', 0], ['Q', 0], ['R', 0], ['R', 0], ['Q', 1], ['R', 1]],
       intro: 'Jetzt setzt du selbst matt! Es stehen nur wenige Figuren auf dem Brett. Eine Figur zieht und setzt matt. Schau vorher: Wohin kann der König noch? Und denk daran: Die Könige stehen nie nebeneinander.' },
-    // Lehrkraft 12.12. (abends): je Figur 4–5 sehr einfache Buchaufgaben, in denen genau diese Figur matt setzt – freiwillige
-    // Vertiefung am Seitenweg. Quellen: A. Reschetnikow / A. Jerofejew, „Schachmatnyj trenazhjor. Mat w 1 chod“ (Kapitel
-    // „Prostye maty“, Aufgaben mit Weiß am Zug) und A. Geller (Kapitel „Ladja“, Nr. 218/219/223). Jede Stellung ist geprüft:
-    // regelgerecht, genau eine Lösung, und nur die genannte Figur setzt matt (tests/test-k5-didaktik.js).
+    // Lehrkraft 12.12. (abends): je Figur 4–5 sehr leichte Aufgaben, in denen genau diese Figur matt setzt – freiwillige
+    // Vertiefung am Seitenweg („die Kinder sollen einfach mal checken, was Matt ist, und es anwenden“). Höchstens 6 Figuren.
+    // Quellen: A. Reschetnikow / A. Jerofejew, „Schachmatnyj trenazhjor. Mat w 1 chod“ (Kapitel „Prostye maty“, Weiß am Zug)
+    // und A. Geller (Kapitel „Ladja“, Nr. 218/219/223). Die Bauern-Aufgaben und zwei Läufer-Aufgaben aus dem Buch hatten zu
+    // viele Figuren und sind durch selbst gesuchte, ganz leichte Stellungen ersetzt (alle Stellungen mit 4–5 Figuren durchsucht).
+    // Jede Stellung ist geprüft: regelgerecht, genau eine Lösung, nur die genannte Figur setzt matt (tests/test-k5-didaktik.js).
     { id: 'k5-matt-turm', titel: 'Matt mit dem Turm', gruppe: '1. Stock: Matt setzen', typ: 'mate', bonus: true,
-      fest: [['k7/pp6/8/8/8/8/8/1K5R', 'h1h8'], ['6k1/5ppp/8/8/5K2/8/8/2R5', 'c1c8'], ['3k4/8/3K4/6R1/8/8/8/8', 'g5g8'], ['6r1/6pk/6p1/8/8/8/6K1/3R4', 'd1h1'], ['4k3/7R/3KN3/8/8/8/8/8', 'h7e7']],
+      fest: [['3k4/8/3K4/6R1/8/8/8/8', 'g5g8'], ['4k3/7R/3KN3/8/8/8/8/8', 'h7e7'], ['k7/pp6/8/8/8/8/8/1K5R', 'h1h8'], ['6k1/5ppp/8/8/5K2/8/8/2R5', 'c1c8'], ['6r1/6pk/6p1/8/8/8/6K1/3R4', 'd1h1']],
       intro: 'Freiwillig: In jeder Aufgabe setzt der Turm matt. Finde den Zug!' },
     { id: 'k5-matt-laeufer', titel: 'Matt mit dem Läufer', gruppe: '1. Stock: Matt setzen', typ: 'mate', bonus: true,
-      fest: [['7k/5K1p/6p1/2n5/8/6B1/8/8', 'g3e5'], ['3k4/5K2/8/8/4q3/7B/8/4B3', 'e1a5'], ['5k2/3P3K/4n1P1/3p4/5B2/8/8/8', 'f4d6'], ['8/8/B7/8/7p/2q2Pbk/8/6K1', 'a6f1']],
+      fest: [['k1K5/p7/8/8/8/3B4/8/8', 'd3e4'], ['3k4/3P4/4K3/8/8/8/8/4B3', 'e1a5'], ['3k4/5K2/8/8/4q3/7B/8/4B3', 'e1a5'], ['7k/5K1p/6p1/2n5/8/6B1/8/8', 'g3e5']],
       intro: 'Freiwillig: In jeder Aufgabe setzt der Läufer matt. Er zieht schräg, so weit er will.' },
     { id: 'k5-matt-dame', titel: 'Matt mit der Dame', gruppe: '1. Stock: Matt setzen', typ: 'mate', bonus: true,
       fest: [['8/8/8/3Q4/5K2/7k/8/8', 'd5h1'], ['7b/8/8/8/2K5/k7/8/3Q4', 'd1b3'], ['6K1/1Q6/6k1/8/6P1/8/8/8', 'b7g7'], ['1Q6/8/k7/2K5/2n5/8/8/8', 'b8a8'], ['k7/b1K5/5n2/8/2Q5/8/8/8', 'c4c6']],
@@ -32,7 +34,7 @@ window.KAPITEL5 = {
       fest: [['k7/8/K7/3N4/5B2/8/8/8', 'd5b6'], ['8/8/8/3N4/8/8/2R2K2/3k4', 'd5e3'], ['3k4/2N1b3/2KN4/8/8/8/8/8', 'c7e6'], ['7k/4N1pp/3N4/8/8/8/6K1/8', 'd6f7']],
       intro: 'Freiwillig: In jeder Aufgabe setzt der Springer matt. Denk an seinen Sprung: zwei geradeaus, einen zur Seite.' },
     { id: 'k5-matt-bauer', titel: 'Matt mit dem Bauern', gruppe: '1. Stock: Matt setzen', typ: 'mate', bonus: true,
-      fest: [['8/8/5ppp/6k1/1N4P1/5PKP/8/2q5', 'h3h4'], ['8/3K4/4Nb2/4kb2/8/3P1P2/6B1/8', 'f3f4'], ['8/b3p3/2pn1n2/4k1K1/8/1BP3N1/3P1P2/8', 'f2f4'], ['8/7R/2pkp3/3pn1K1/2PP1P2/8/8/2r5', 'f4e5']],
+      fest: [['7k/5K1p/6P1/8/8/8/8/8', 'g6g7'], ['7k/5Kp1/5PP1/8/8/8/8/8', 'f6g7'], ['k7/1pK5/PP6/8/8/8/8/8', 'a6b7'], ['4k3/4Pp2/4K1P1/8/8/8/8/8', 'g6f7']],
       intro: 'Freiwillig: In jeder Aufgabe setzt ein Bauer matt. Er schlägt schräg nach vorn, ein Feld.' },
     { id: 'k5-grundreihe', titel: 'Grundreihenmatt', gruppe: '1. Stock: Matt setzen', typ: 'mate', motiv: 'grundreihe', anzahl: 3, demo: true,
       intro: 'Grundreihenmatt: Der König hat sich hinter seinen eigenen Bauern versteckt. Doch jetzt versperren sie ihm den Fluchtweg. Gibt ein Turm oder die Dame auf der letzten Reihe Schach, ist er matt, aber nur, wenn nichts dazwischen kann und niemand deine Figur schlagen kann.' },
