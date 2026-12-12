@@ -1,4 +1,4 @@
-// ===== Kapitel 1: Brett und Figuren (Rohbau) =====
+// ===== Kapitel 1: Die Figuren ziehen (Rohbau) =====
 // Seit 6.12.2026 (Lehrkraft): erst alle Figuren, dann die Feldnamen (mit Adressen-Bild: Buchstabe = Straße, Zahl = Hausnummer),
 // dann Grundstellung und Notation. Bis zum Brett nennt kein Text einen Feldnamen. Zeitspiele 45 Sekunden.
 // Pro Figur: 1× Lernen (Fische sammeln, mit Vorführung) und 2× Festigen.
@@ -11,9 +11,9 @@
 // und auf einem Feld, das eine Wache angreift, darf man nicht stehen bleiben (Suchin: „Überliste die Wachen“).
 // Als Wachen kommen nur Figuren vor, die das Kind schon kennt.
 window.KAPITEL1 = {
-  id: 'k1', ueberspringen: true, titel: 'Kapitel 1', name: 'Das Katzendorf', untertitel: 'Brett und Figuren',
+  id: 'k1', ueberspringen: true, titel: 'Kapitel 1', name: 'Das Katzendorf', untertitel: 'Die Figuren ziehen',
   stationen: [
-    { id: 'k1-turm1', titel: 'Der Turm', gruppe: 'Der erste Fisch', typ: 'collect', figur: 'r', demo: true,
+    { id: 'k1-turm1', titel: 'Der Turm', gruppe: 'Turm', typ: 'collect', figur: 'r', demo: true,
       intro: 'Der Turm zieht gerade: vor, zurück und zur Seite, so weit er will.',
       runden: [
         { help: 1, start: 'b2', fish: ['b6'] },
@@ -23,9 +23,9 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 4, min: 4, max: 6 } } // Wachen erst später, „angreifen“ ist hier noch nicht erklärt (Fable S11)
       ] },
     // Lehrkraft 11.12. (Nachmittag): bei Turm, Läufer, Dame, König dasselbe Muster – Fische, dann Labyrinth, dann Zeitspiel (alles Pflicht)
-    { id: 'k1-turm-lab', titel: 'Turm-Labyrinth', gruppe: 'Der erste Fisch', typ: 'maze', figur: 'r', anzahl: 3, walls: 12, min: 3, max: 4, stufen: [[6, 2, 3], [9, 2, 3], [12, 3, 4]], bereit: true,
+    { id: 'k1-turm-lab', titel: 'Turm-Labyrinth', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, walls: 12, min: 3, max: 4, stufen: [[6, 2, 3], [9, 2, 3], [12, 3, 4]], bereit: true,
       intro: 'Merk dir die Kisten und den Weg zum Ziel. Wenn du bereit bist, tippe auf „Bereit“: Dann wird es dunkel, und du musst den Weg aus dem Kopf finden. Es fängt leicht an!' },
-    { id: 'k1-turm2', titel: 'Turm-Rennen', gruppe: 'Der erste Fisch', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
+    { id: 'k1-turm2', titel: 'Turm-Rennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
     { id: 'k1-laeufer1', titel: 'Der Läufer', gruppe: 'Läufer', typ: 'collect', figur: 'b', demo: true,
@@ -38,7 +38,7 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 4, sameColor: true, min: 4, max: 6 } } // Lehrkraft 11.12.: Hindernisse ja, Wachen nein (zu früh)
       ] },
     { id: 'k1-laeufer-lab', titel: 'Läufer-Labyrinth', gruppe: 'Läufer', typ: 'maze', figur: 'b', anzahl: 3, walls: 12, min: 3, max: 4, stufen: [[6, 2, 3], [9, 2, 3], [12, 3, 4]], bereit: true,
-      intro: 'Merk dir die Kisten und den Weg zum Ziel. Wenn du bereit bist, tippe auf „Bereit“: Dann wird es dunkel, und du musst den Weg aus dem Kopf finden.' },
+      intro: 'Wieder ein Labyrinth, jetzt mit dem Läufer. Merk dir den Weg und tippe auf „Bereit“.' },
     { id: 'k1-laeufer2', titel: 'Läufer-Rennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
@@ -51,7 +51,7 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 4, walls: 5, min: 4, max: 6 } } // ohne Wachen (Lehrkraft 11.12.)
       ] },
     { id: 'k1-dame2', titel: 'Dunkles Labyrinth', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 4, walls: 12, min: 2, max: 3, stufen: [[6, 2, 2], [9, 2, 2], [12, 2, 3], [12, 3, 3]], bereit: true,
-      intro: 'Merk dir die Kisten und den Weg zum Ziel. Wenn du bereit bist, tippe auf „Bereit“: Dann wird es dunkel, und du musst den Weg aus dem Kopf finden.' },
+      intro: 'Wieder ein Labyrinth, jetzt mit der Dame. Merk dir den Weg und tippe auf „Bereit“.' },
     { id: 'k1-dame-rennen', titel: 'Damen-Rennen', gruppe: 'Dame', typ: 'race', figur: 'q', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 4, min: 3, max: 5 } },
@@ -65,7 +65,7 @@ window.KAPITEL1 = {
       ] },
     // „Sicherer König“ seit 9.12. im Parkplatz (Lehrkraft: Wachen überflüssig; das Thema kommt in K2 „Auch der König schlägt“)
     { id: 'k1-koenig3', titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, walls: 10, min: 3, max: 5, bereit: true,
-      intro: 'Merk dir die Kisten und den Weg zum Ziel. Wenn du bereit bist, tippe auf „Bereit“: Dann wird es dunkel, und du musst den Weg aus dem Kopf finden.' },
+      intro: 'Wieder ein Labyrinth, jetzt mit dem König. Merk dir den Weg und tippe auf „Bereit“.' },
     { id: 'k1-koenig2', titel: 'Königs-Rennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 45, sterne: [1, 2, 3],
       intro: 'Immer nur ein Feld! Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 2, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
@@ -94,7 +94,7 @@ window.KAPITEL1 = {
     // Seit dem Testbericht keine Mischung mehr: Fische sammelt man in beliebiger Reihenfolge, Mäuse fängt man
     // wie beim Rasenmäher mit jedem Zug, eine nach der anderen.,
     { id: 'k1-bauer3', titel: 'Bauer wird Dame', gruppe: 'Bauer', typ: 'collect', figur: 'p', umwandlungWahl: true, zielreihe: true, // Lehrkraft 9.12.: Auswahl mit Tipp, letzte Reihe hervorgehoben
-      intro: 'Kommt der Bauer auf die letzte Reihe, verwandelt er sich: in eine Dame, einen Turm, einen Läufer oder einen Springer, ganz wie du willst. Er darf aber kein Bauer bleiben und kein König werden. Meistens nimmt man die Dame, weil sie die stärkste und mächtigste Figur ist. Ein schwarzer Bauer verwandelt sich genauso, wenn er auf der anderen Seite ankommt, also ganz unten. Hier wird er immer zur Dame.',
+      intro: 'Kommt der Bauer auf die letzte Reihe, verwandelt er sich: in eine Dame, einen Turm, einen Läufer oder einen Springer. Du darfst aussuchen. Meistens nimmt man die Dame, denn sie ist die stärkste Figur. Ein schwarzer Bauer verwandelt sich ganz unten.', // gekürzt 12.12. (vorher 69 Wörter, „immer zur Dame“ stimmte seit der Auswahl nicht mehr)
       runden: [
         { help: 1, start: 'g6', fish: ['g8'] },
         { help: 1, start: 'b6', fish: ['b8', 'f4'] },

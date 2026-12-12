@@ -1,6 +1,6 @@
 # Grafikliste: Geschichte (Kapitel 1–10)
 
-Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 3.12.2026.
+Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 12.12.2026.
 
 Für Scenario: kein Text im Bild, gleicher Stil, Szenen im Format 4:3, Kopfbilder quadratisch. Dateiname = Bildname + `.png` im Ordner `bilder/`. Die Sprechblase mit dem Text legt das Programm darüber.
 
@@ -41,11 +41,11 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 |---|---|---|---|
 | k2-start-1 | Kapitelanfang | Meisterin Mira | Hafen mit Booten, Fischer-Katzen, freche Mäuse huschen über Kisten |
 | k2-start-2 | Kapitelanfang | Meisterin Mira | Mira erklärt an einem Brett auf einer Kiste |
-| k2-start-3 | Kapitelanfang | Kapitän Flosse | Kapitän Flosse am Steg, auf seinem Boot wimmeln freche Mäuse um die Fischkisten; der Baron lacht in einem Ruderboot im Hintergrund |
+| k2-start-3 | Kapitelanfang | Kapitän Flosse | Kapitän Flosse am Steg, auf seinem Boot machen sich die Matrosen des Barons (freche Kater in Ringelshirts) an den Fischkisten zu schaffen; der Baron lacht in einem Ruderboot im Hintergrund |
 | k2-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron steht als Kapitän auf einem Boot |
 | k2-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron zeigt auf seine Mannschaft |
 | k2-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron sitzt nass auf dem Steg |
-| k2-dank | nach der Prüfung | Kapitän Flosse | Kapitän Flosse salutiert auf seinem mäusefreien Boot und hält den zweiten Stempel hoch |
+| k2-dank | nach der Prüfung | Kapitän Flosse | Kapitän Flosse salutiert auf seinem Boot, die Matrosen des Barons sind fort, er hält den zweiten Stempel hoch |
 | k2-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze gehen Richtung einer großen Arena |
 
 ## K3: Die Katzenarena
@@ -82,7 +82,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k5-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt einen umgekippten König auf dem Brett |
 | k5-start-3 | Kapitelanfang | Turmwächterin Wolke | Turmwächterin Wolke mit erloschener Laterne am Fuß der Wendeltreppe, auf jeder Stufe liegt ein kleines Schachbrett |
 | k5-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron wartet oben auf der Turmspitze, Wind im Fell |
-| k5-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält sechs Rätselkarten hoch |
+| k5-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält vier Rätselkarten hoch, neben ihm ein Brett mit König und Dame gegen König |
 | k5-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron reicht der neuen Katze die Pfote |
 | k5-dank | nach der Prüfung | Turmwächterin Wolke | Turmwächterin Wolke entzündet oben auf dem Turm ihre Laterne, das Licht leuchtet weit übers Land; sie reicht den fünften Stempel |
 | k5-ende-2 | nach der Prüfung | Meisterin Mira | Mira hängt der neuen Katze eine Medaille um |

@@ -1,4 +1,4 @@
-// ===== Kapitel 2: Schlagen und Beschützen (Rohbau) =====
+// ===== Kapitel 2: Schlagen und Tauschen (Rohbau) =====
 // Erst schlafen die schwarzen Figuren (Lichess-Art), dann passen sie auf und schlagen zurück (ChessMatec-Art).
 // Regel für Schwarz: Schwarz schlägt nur, wenn es sich lohnt – deine Figur ist nicht beschützt
 // oder sie ist mehr wert als die schwarze Figur, die schlägt.
@@ -6,7 +6,7 @@
 // Pferdeäpfel, Was ist mehr wert?, Lohnt sich der Tausch? (ganz einfache Stellungen), neue Prüfung. Die übrigen Stationen
 // stehen vorerst im Parkplatz (window.PARKPLATZ, nur im Testmodus sichtbar), bis ihr Platz feststeht.
 window.KAPITEL2 = {
-  id: 'k2', ueberspringen: true, titel: 'Kapitel 2', name: 'Der Mäusehafen', untertitel: 'Schlagen und Beschützen',
+  id: 'k2', ueberspringen: true, titel: 'Kapitel 2', name: 'Der Mäusehafen', untertitel: 'Schlagen und Tauschen',
   stationen: [
     // Lehrkraft 9.12.: Zugfolge – Weiß schlägt, dann zieht Schwarz eine Figur „dumm“ so, dass Weiß sie schlagen kann, usw.
     // Runde 4 (Dame) mit mehr Figuren, die nach und nach in Reichweite ziehen.

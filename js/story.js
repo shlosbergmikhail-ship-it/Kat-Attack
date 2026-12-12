@@ -39,16 +39,16 @@ window.STORY = {
     start: [
       { bild: 'k2-start-1', sprecher: 'mira', motiv: 'Hafen mit Booten, Fischer-Katzen, freche Mäuse huschen über Kisten', text: 'Das ist der Mäusehafen. Die Fischer-Katzen fangen hier Fische und manchmal auch freche Mäuse.' },
       { bild: 'k2-start-2', sprecher: 'mira', motiv: 'Mira erklärt an einem Brett auf einer Kiste', text: 'Im Schach heißt fangen: schlagen. Du ziehst auf das Feld einer fremden Figur und nimmst sie vom Brett.' },
-      { bild: 'k2-start-3', sprecher: 'flosse', motiv: 'Kapitän Flosse am Steg, auf seinem Boot wimmeln freche Mäuse um die Fischkisten; der Baron lacht in einem Ruderboot im Hintergrund', text: 'Ahoi! Der Baron hat heimlich Mäuse auf meine Boote gelassen, und die fressen meinen Fang! Fang sie! Aber pass auf: Wer gierig schlägt, wird selbst geschlagen.' }
+      { bild: 'k2-start-3', sprecher: 'flosse', motiv: 'Kapitän Flosse am Steg, auf seinem Boot machen sich die Matrosen des Barons (freche Kater in Ringelshirts) an den Fischkisten zu schaffen; der Baron lacht in einem Ruderboot im Hintergrund', text: 'Ahoi! Der Baron hat seine Matrosen auf meine Boote geschickt, und die fressen meinen Fang! Schlag sie vom Deck! Aber pass auf: Wer gierig schlägt, wird selbst geschlagen.' }
     ],
     vorPruefung: [
       { bild: 'k2-baron-1', sprecher: 'baron', motiv: 'Der Baron steht als Kapitän auf einem Boot', text: 'Da bist du ja wieder! Meine Matrosen warten schon auf dich.' },
-      { bild: 'k2-baron-2', sprecher: 'baron', motiv: 'Der Baron zeigt auf seine Mannschaft', text: 'Mal sehen, ob du weißt, was sicher ist und was nicht!' }
+      { bild: 'k2-baron-2', sprecher: 'baron', motiv: 'Der Baron zeigt auf seine Mannschaft', text: 'Mal sehen, ob du weißt, wann sich Schlagen lohnt!' }
     ],
     ende: [
       { bild: 'k2-ende-1', sprecher: 'baron', motiv: 'Der Baron sitzt nass auf dem Steg', text: 'Hmpf. Meine Matrosen waren heute müde.' },
-      { bild: 'k2-dank', sprecher: 'flosse', motiv: 'Kapitän Flosse salutiert auf seinem mäusefreien Boot und hält den zweiten Stempel hoch', text: 'Keine einzige Maus mehr an Bord! Du bist ein echter Hafenheld. Hier, der zweite Stempel!' },
-      { bild: 'k2-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze gehen Richtung einer großen Arena', text: 'Du schlägst klug und beschützt deine Figuren. Jetzt bist du bereit für die Katzenarena.' }
+      { bild: 'k2-dank', sprecher: 'flosse', motiv: 'Kapitän Flosse salutiert auf seinem Boot, die Matrosen des Barons sind fort, er hält den zweiten Stempel hoch', text: 'Kein einziger Matrose des Barons mehr an Bord! Du bist ein echter Hafenheld. Hier, der zweite Stempel!' },
+      { bild: 'k2-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze gehen Richtung einer großen Arena', text: 'Du schlägst mit jeder Figur und weißt, wann es sich lohnt. Jetzt bist du bereit für die Katzenarena.' }
     ]
   },
   k3: {
