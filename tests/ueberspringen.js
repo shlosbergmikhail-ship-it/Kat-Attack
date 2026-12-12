@@ -40,15 +40,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 4b. Kapitel 4 (12.12.): gekürzt; Blitz-Runden sind Übungen
   {
     const K4 = CA.KAPITEL[3], K5 = CA.KAPITEL[4];
-    t(JSON.stringify(K4.stationen.map(s => s.id)) === JSON.stringify(['k4-ziel', 'k4-koenig', 'k4-abstand', 'k4-erkennen', 'k4-geben0', 'k4-geben1', 'k4-blitz1', 'k4-flieht', 'k4-schlagen', 'k4-dazwischen', 'k4-raus1', 'k4-blitz2', 'k4-boss']), 'K4: 13 Stationen, nur noch Schach');
+    t(JSON.stringify(K4.stationen.map(s => s.id)) === JSON.stringify(['k4-ziel', 'k4-koenig', 'k4-fischduell', 'k4-geben0', 'k4-erkennen', 'k4-geben1', 'k4-blitz1', 'k4-flieht', 'k4-schlagen', 'k4-dazwischen', 'k4-raus1', 'k4-blitz2', 'k4-boss']), 'K4: 13 Stationen, nur noch Schach');
     t(['k4-duell', 'k4-duell2', 'k4-geben2', 'k4-raus2'].every(id => CA.PARKPLATZ.stationen.some(s => s.id === id)), 'K4: Königsduell, Nutze den Fehler, Schach mit zwei Figuren, Finde alle Wege im Parkplatz');
     const ids5 = K5.stationen.map(s => s.id);
     const ids6 = CA.KAPITEL[5].stationen.map(s => s.id);
     t(!ids5.includes('k4-rochade') && ids6[0] === 'k4-rochade' && ids6[1] === 'k4-ep', 'Rochade und en passant am Anfang von Kapitel 6 (Kapitel 5 bleibt beim Matt)');
     P.stars = {}; CA.KAPITEL.slice(0, 3).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 1; }));
-    ['k4-ziel', 'k4-koenig', 'k4-abstand', 'k4-geben0', 'k4-geben1'].forEach(id => { P.stars[id] = 1; }); P.stars['k4-erkennen'] = 3; karte();
-    t(offen(3, 'k4-flieht') && knopf(3, 'k4-blitz1').classList.contains('bonus'), 'K4: 3 Sterne bei „Schach oder nicht?“ → Blitz freiwillig, „Der König flieht“ offen');
-    P.stars['k4-erkennen'] = 2; karte();
+    ['k4-ziel', 'k4-koenig', 'k4-fischduell', 'k4-erkennen', 'k4-geben1'].forEach(id => { P.stars[id] = 1; }); P.stars['k4-geben0'] = 3; karte();
+    t(offen(3, 'k4-flieht') && knopf(3, 'k4-blitz1').classList.contains('bonus'), 'K4: 3 Sterne bei „Gib Schach!“ → Blitz freiwillig, „Der König flieht“ offen');
+    P.stars['k4-geben0'] = 2; karte();
     t(!offen(3, 'k4-flieht'), 'K4: sonst gehört der Blitz dazu');
   }
   // 4c. Kapitel 5 (12.12.): Matt in 1 ist Übung nach den Mattbildern

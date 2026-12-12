@@ -626,6 +626,16 @@ function escapeKind(s, m) {
   if (m.from === kq) return 'weg';
   return 'dazwischen';
 }
+function guteRettung(s, m) {
+  const n = makeMove(s, m);
+  // Matt im nächsten Zug für Schwarz?
+  for (const bm of legalMoves(n)) { const n2 = makeMove(n, bm); if (inCheck(n2, 'w') && !legalMoves(n2).length) return false; }
+  if (escapeKind(s, m) === 'dazwischen') {
+    const t = m.to, angreifer = attacked(n.b, t, 'b'), schutz = attacked(n.b, t, 'w');
+    if (angreifer && !schutz) return false;
+  }
+  return true;
+}
 function escapePuzzleGenerate(white = 'R', black = 'R', maxSolutions = 3, rnd = Math.random, kind = null) {
   for (let tries = 0; tries < 200000; tries++) {
     const b = new Array(64).fill('');
@@ -646,6 +656,9 @@ function escapePuzzleGenerate(white = 'R', black = 'R', maxSolutions = 3, rnd = 
     if (!ms.length || ms.length > maxSolutions || ms.some(m => m.promo)) continue;
     const sol = ms.map(m => ({ move: sqName(m.from) + sqName(m.to), kind: escapeKind(s, m) }));
     if (kind && !sol.some(x => x.kind === kind)) continue;
+    // Lehrkraft 12.12.: Wir lehren keine schlechten Züge. Nach jeder Rettung droht kein Matt im nächsten Zug,
+    // und eine Figur, die sich dazwischenstellt, kann nicht ungeschützt geschlagen werden.
+    if (!ms.every(m => guteRettung(s, m))) continue;
     return { fen: toFEN(s), solutions: sol };
   }
   return null;

@@ -55,13 +55,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Bauernschlacht: Regeln im Fenster, Runde 1/3, eine Runde mit einem starken Spieler gewinnen
   {
     await oeffne('k3-bauernschlacht');
-    t(/wird er zur Dame, und das Spiel geht weiter/.test(doc.querySelector('.overlay').textContent), 'Bauernschlacht: Regelfenster erklärt „wird zur Dame, Spiel geht weiter“');
+    t(/verwandelt er sich \(du darfst wählen, meistens nimmt man die Dame\), und das Spiel geht weiter/.test(doc.querySelector('.overlay').textContent), 'Bauernschlacht: Regelfenster erklärt „verwandelt sich (du darfst wählen), Spiel geht weiter“');
     knopf(/Los geht es/).click(); await sleep(200);
     t(/^Runde 1\/3/.test(doc.querySelector('.counter').textContent) && brett()[idx('c2')] === 'P' && brett()[idx('g7')] === 'p', 'Runde 1/3 mit der ersten Stellung der Lehrkraft');
     let fertig = false;
     for (let z = 0; z < 120 && !fertig; z++) {
       for (let i = 0; i < 40 && (/überlegt/.test(sag()) || doc.querySelector('.overlay')); i++) { if (doc.querySelector('.overlay')) { fertig = true; break; } await sleep(100); }
       if (fertig) break;
+      // Umwandlung: das Kind wählt (Lehrkraft 12.12.), der Test nimmt die Dame
+      { const d = doc.querySelector('.tray [data-u="q"]'); if (d) { d.click(); await sleep(800); continue; } }
       const s = Object.assign(C.parseFEN(C.toFEN({ b: brett(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 })), { variant: 'army', noEp: true, castle: '', weiter: true });
       const m = C.bestMove(s, 2);
       if (!m) break;

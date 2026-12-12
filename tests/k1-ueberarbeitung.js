@@ -77,16 +77,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(/niemals/.test(K1.stationen[pos('k1-bauer1')].intro), 'Der Bauer: „Zurück geht der Bauer niemals.“');
     t(/schwarzer Bauer verwandelt sich ganz unten/.test(K1.stationen[pos('k1-bauer3')].intro), 'Bauer wird Dame: auch der schwarze Bauer verwandelt sich (ganz unten)');
   }
-  // 3b. Randbeschriftung erst ab Kapitel 6 (Lehrkraft 8.12.)
+  // 3b. Randbeschriftung von Anfang an (Lehrkraft 12.12.; vorher erst ab Kapitel 6)
   {
-    await oeffne('k1-turm1', 300);
-    const ohne = doc.querySelectorAll('#board .co').length === 0;
-    await oeffne('k1-aufstellung', 300);
-    const ohne2 = doc.querySelectorAll('#board .co').length === 0;
-    await oeffne('k2-angegriffen', 300);
-    const ohne3 = doc.querySelectorAll('#board .co').length === 0;
-    await oeffne('k1-zaehlen', 300);
-    t(ohne && ohne2 && ohne3 && doc.querySelectorAll('#board .co').length === 16, 'Brettrand ohne a–h und 1–8 in Kapitel 1–5, mit Beschriftung ab „Brett und Notation“');
+    const zahl = [];
+    for (const id of ['k1-turm1', 'k1-aufstellung', 'k2-angegriffen', 'k1-zaehlen']) { await oeffne(id, 300); zahl.push(doc.querySelectorAll('#board .co').length); }
+    t(zahl.every(n => n === 16), 'Brettrand mit a–h und 1–8 in allen Kapiteln (' + zahl.join('/') + ')');
     doc.querySelectorAll('.overlay').forEach(o => o.remove());
   }
   // 4. Fische finden (Runde 2: Brezel ruft die Adresse, alle mit Rand, 8 Fische, Zeit nur als Rekord)

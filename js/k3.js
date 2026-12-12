@@ -29,13 +29,21 @@
       const k = await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p><p style="font-size:16px;color:var(--muted)">${regeln}</p>`, ['Los geht es!']);
       if (k < 0 || !ctx.alive()) return;
     }
-    let losses = 0;
+    let losses = 0, lob7 = false, tippKoenig = false;
     // Prüfung (seit 1.12.2026): Der Baron wird nicht von selbst schwächer. Nach zwei Niederlagen bietet Mira ein
     // Nachtraining an; erst nach jedem abgeschlossenen Training spielt er etwas leichter.
     const hilfe = st.boss ? ((CA.progress().nachtraining || {})[st.id] || 0) : 0;
     const NACH = ['k2-koenig', 'k3-koenige']; // seit 8.12.: Prüfung mit Königen und Bauern
     const opts = {
-        state: { variant: 'army', noEp: true, castle: '', weiter: !!st.weiter }, level: st.stufe || 1, randomShare: Math.min(0.8, (runden[0].zufall ?? st.zufall ?? 0) + 0.15 * hilfe), maxPly: st.maxZuege || 150,
+        state: { variant: 'army', noEp: true, castle: '', weiter: !!st.weiter }, level: st.stufe || 1,
+        // Lehrkraft 12.12.: Das Kind wählt die Umwandlung selbst; Schwarz wird nur zum Springer; Lob und Tipps während der Partie
+        umwandlungWahl: true, schwarzSpringer: true,
+        onMove: (s, ply, m) => {
+          if (ply <= 1) { lob7 = false; tippKoenig = false; }
+          if (m && s.b[m.to] === 'R' && (m.to >> 3) === 6 && st.lob7 && !lob7) { lob7 = true; return 'Wow, super Zug! Die Bauernreihe ist für einen Turm wie ein All-you-can-eat-Buffet.'; }
+          if (st.koenigTipp && !tippKoenig && ply >= 8 && ply % 2 === 0 && (s.b.indexOf('K') >> 3) === 0) { tippKoenig = true; return 'Tipp von Mira: Bring doch deinen König in die Mitte. Er kann deine Bauern unterstützen.'; }
+          return null;
+        }, randomShare: Math.min(0.8, (runden[0].zufall ?? st.zufall ?? 0) + 0.15 * hilfe), maxPly: st.maxZuege || 150,
         onEnd: async r => {
           games++;
           if (r.result !== 'w') {

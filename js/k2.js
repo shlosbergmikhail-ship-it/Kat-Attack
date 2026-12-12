@@ -715,12 +715,11 @@
   // ---------- Auch der König schlägt (Lehrkraft 8.12.2026, Entwurf „Kapitel 2 schachdidaktik“) ----------
   // Erst eine Vorführung in drei Bildern (der schwarze König steht dabei weit weg; ab Bild 2 macht er „dumme Züge“, Zugfolge), dann die drei Stellungen der
   // Lehrkraft: Jede hat genau einen Schlag für den König. Verbotene Königszüge werden erklärt und kosten Sterne, Tatzen gibt es keine.
+  // Lehrkraft 12.12.: einfachere Vorführung – ein Schnapp, dann ein Verbot mit sichtbarem Beschützer
   const KOENIG_VORFUEHRUNG = [
-    { fen: 'k7/8/8/3b4/3K4/8/8/8 w - - 0 1', text: 'Auch der König kann schlagen. Von wegen eine schwache Figur!', zuege: ['d4d5'], nach: 'Zack, der Läufer ist weg!' },
-    { fen: '8/3ppp2/8/1b6/1K6/8/8/7k w - - 0 1', schwarz: ['h1g1', 'g1h1'], text: 'Er kann sich auch anschleichen und unvorsichtige Figuren schnappen.', zuege: ['b4b5', 'b5b6', 'b6c7', 'c7d7', 'd7e7', 'e7f7'],
-      zwischen: { 1: 'Auf das Feld beim roten Pfeil darf er nicht: Das greift ein schwarzer Bauer an. Also schleicht er außen herum …' }, nach: 'Alle geschnappt!' },
-    { fen: '7q/3ppp2/8/1b6/1K6/8/8/7k w - - 0 1', schwarz: ['h1g1', 'g1h1'], text: 'Besonders stark ist der König am Ende der Partie, wenn kaum noch Figuren da sind. Dann verschlingt er alle Bauern …', zuege: ['b4b5', 'b5b6', 'b6c7', 'c7d7', 'd7e7', 'e7f7'], schnell: true,
-      halt: ['f7g7', 'Aber Vorsicht! An die Dame kommt der König nicht heran. Auf dem Feld beim roten Pfeil würde die Dame ihn angreifen: Er stünde im Schach, und das ist verboten. Mehr dazu lernst du in Kapitel 4.'] }
+    { fen: 'k7/8/8/3b4/3K4/8/8/8 w - - 0 1', text: 'Auch der König kann schlagen! Er zieht ein Feld weit auf die Figur, wie sonst auch.', zuege: ['d4d5'], nach: 'Zack, der Läufer ist weg!' },
+    { fen: 'k7/8/2p5/3pn3/3K4/8/8/8 w - - 0 1', text: 'Der König schnappt Figuren, die ganz allein stehen.', zuege: ['d4e5'], nach: 'Der Springer stand allein. Schnapp!',
+      halt: ['e5d5', 'Aber diesen Bauern darf er nicht schlagen: Der andere Bauer beschützt ihn (roter Pfeil). Dort würde der König angegriffen, und das ist verboten.', 'c6'] }
   ];
   TYPES.koenigschlag = (ctx, st) => {
     const V = view(ctx), b = ctx.board;
@@ -746,7 +745,7 @@
         if (B.nach) { ctx.say(B.nach, 'good'); if (!await ctx.wait(1800)) return false; }
         if (B.halt) {
           const f = sqi(B.halt[0].slice(0, 2)), t = sqi(B.halt[0].slice(2));
-          b.arrow(f, t, 'bad', 5200); V.draw({ [t]: 'danger' }); b.flash(t, 'bad', 900); ctx.say(B.halt[1], 'bad');
+          b.arrow(f, t, 'bad', 5200); if (B.halt[2]) b.arrow(sqi(B.halt[2]), t, 'bad', 5200); V.draw({ [t]: 'danger' }); b.flash(t, 'bad', 900); ctx.say(B.halt[1], 'bad');
           if (!await ctx.wait(6500)) return false;
         }
       }

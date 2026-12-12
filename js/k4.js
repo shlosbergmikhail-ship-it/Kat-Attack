@@ -168,7 +168,7 @@
       if (r.blitzKing) { const kq = pos.s.b.indexOf('k'); b.flash(kq, 'bad', 600); }
       if (r.ok && r.frage) { ask(r); return; }
       if (r.ok && r.again) { busy = true; ctx.say(r.text, 'good'); ctx.later(() => { pos.load(P.fen); busy = false; pos.draw(); ctx.say(cfg.task(P, k)); }, 1100); return; }
-      if (r.ok) { success(r.text); return; }
+      if (r.ok) { if (cfg.schachRuf && inCheck(pos.s, 'b')) CA.ruf && CA.ruf('Schach!'); success(r.text); return; }
       fail(r.text, r.heart, r.arrow);
     }
     // Nach dem richtigen Zug noch eine Frage (z. B. „Welches Mattbild war das?“). Falsche Antwort kostet kein Herz, zählt aber für die Sterne.
@@ -216,6 +216,7 @@
         }, 200);
         stopTick = () => clearInterval(tick);
       }
+      if (cfg.vorher && !st.kurz) { if (!await cfg.vorher()) return; }
       load(cfg.firstText || st.intro);
     }
     run();
@@ -244,7 +245,7 @@
       pos = to; moves++; b.clearArrows(); draw();
       if (attackSquares(P.piece, P.target, new Set(P.walls)).includes(pos)) {
         busy = true; extra += Math.max(0, moves - P.moves); k++;
-        b.arrow(pos, P.target, 'bad', 1500); b.flash(P.target, 'bad', 900);
+        b.arrow(pos, P.target, 'bad', 1500); b.flash(P.target, 'bad', 900); CA.ruf && CA.ruf('Angriff!');
         ctx.say(moves <= P.moves ? 'Angriff! Auf dem kürzesten Weg.' : 'Angriff!', 'good');
         if (k < st.figuren.length) ctx.later(load, 1300);
         else ctx.later(() => ctx.finish(Math.max(1, (extra === 0 ? 3 : extra <= 3 ? 2 : 1) - (tips > 3 ? 1 : 0)), extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} ${extra === 1 ? 'Zug' : 'Züge'} mehr als nötig.`), 1300);
@@ -267,14 +268,14 @@
     busy = true; ctx.counter('Beispiel');
     const A = 0, Z = 36; // Turm a1, Zielscheibe e5
     b.set({ pieces: [{ id: 1, p: 'R', sq: A }], items: { [Z]: 'target' }, marks: {} });
-    ctx.say('Schau zu! Angreifen heißt nicht draufziehen. Mira stellt den Turm so hin, dass er die Zielscheibe treffen könnte.');
+    ctx.say('Schau zu! Angreifen heißt nicht draufziehen. Mira nimmt die Zielscheibe aus der Ferne ins Visier.');
     ctx.later(() => {
       if (!ctx.alive()) return;
       b.set({ pieces: [{ id: 1, p: 'R', sq: 32 }], items: { [Z]: 'target' }, marks: {} }); // Turm nach a5
       ctx.later(() => {
         if (!ctx.alive()) return;
         b.arrow(32, Z, 'bad', 4000); b.flash(Z, 'bad', 900);
-        ctx.say('Siehst du? Der Turm kann die Zielscheibe jetzt treffen. Er greift sie an. Jetzt bist du dran!', 'good');
+        ctx.say('Siehst du? Der Turm kann die Zielscheibe jetzt treffen, sogar von ganz weit weg. Er greift sie an. Jetzt bist du dran!', 'good'); CA.ruf && CA.ruf('Angriff!');
         const t = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Jetzt du!</button>');
         t.querySelector('button').addEventListener('click', () => { ctx.tray(null); b.clearArrows(); load(); });
       }, 900);
@@ -372,12 +373,40 @@
       }
     }
     const answers = shuffle(Array.from({ length: st.runden }, (_, i) => i % 2 === 0));
-    function show() {
+    // Lehrkraft 12.12.: Mit st.mitZug sieht das Kind den Zug, der zur Stellung führt, und beurteilt ihn
+    function vorZug(s, want) {
+      const bk = s.b.indexOf('k'), cand = [];
+      const wer = want ? checkers(s) : s.b.map((p, q) => (p && p !== 'K' && p === p.toUpperCase() ? q : -1)).filter(q => q >= 0);
+      for (const q of wer) {
+        const p = s.b[q], t = p.toLowerCase();
+        const besetzt = new Set(s.b.map((x, i) => (x && i !== q ? i : -1)).filter(i => i >= 0));
+        const von = t === 'p' ? ((q >> 3) > 1 && !s.b[q - 8] ? [q - 8] : []) : soloMoves(t, q, besetzt, new Set());
+        for (const f of von) {
+          if (s.b[f]) continue;
+          const b0 = s.b.slice(); b0[f] = p; b0[q] = '';
+          const s0 = { ...s, b: b0 };
+          if (!inCheck(s0, 'b') && !inCheck(s0, 'w') && f !== bk) cand.push([f, q]);
+        }
+      }
+      return cand.length ? cand[Math.floor(Math.random() * cand.length)] : null;
+    }
+    async function show() {
       pos.load(gen(answers[k]));
       const s = pos.s; const pieces = []; s.b.forEach((p, q) => { if (p) pieces.push({ id: k * 100 + q, p, sq: q }); });
-      ctx.board.set({ pieces, marks: {}, items: {} }); ctx.board.clearArrows();
-      ctx.counter(`${k + 1}/${st.runden}`);
-      ctx.say(k === 0 ? st.intro : 'Steht der schwarze König im Schach?');
+      ctx.board.clearArrows(); ctx.counter(`${k + 1}/${st.runden}`);
+      const vz = st.mitZug ? vorZug(s, answers[k]) : null;
+      if (vz) {
+        const [f, q] = vz; const vor = pieces.map(x => (x.sq === q ? { ...x, sq: f } : x));
+        ctx.board.set({ pieces: vor, marks: {}, items: {} });
+        ctx.say(k === 0 ? st.intro : 'Schau: Weiß zieht …');
+        if (!await ctx.wait(k === 0 ? 2600 : 1000)) return;
+        ctx.board.set({ pieces, marks: {}, items: {} }); ctx.board.arrow(f, q, 'good', 1600);
+        if (!await ctx.wait(700)) return;
+        ctx.say('Steht der schwarze König jetzt im Schach?');
+      } else {
+        ctx.board.set({ pieces, marks: {}, items: {} });
+        ctx.say(k === 0 ? st.intro : 'Steht der schwarze König im Schach?');
+      }
       const e = ctx.tray('<button class="btn" data-v="1" style="width:auto;height:auto;min-width:110px">Ja</button><button class="btn" data-v="0" style="width:auto;height:auto;min-width:110px">Nein</button>');
       e.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => answer(x.dataset.v === '1')));
     }
@@ -413,13 +442,30 @@
       make: k => st.blitz ? makeCheck(st.aufgaben)() : { ...checkGen(st.aufgaben[k]) },
       task: () => (st.jedesSchach ? 'Gib dem schwarzen König Schach!' : 'Gib dem schwarzen König ein sicheres Schach!'),
       judge: st.jedesSchach ? (P, m, before, after) => (inCheck(after, 'b') ? { ok: true, blitzKing: true, text: P.checks.includes(uci(m)) ? 'Schach!' : 'Schach! (Aber Schwarz könnte deine Figur schlagen. Das üben wir gleich.)' } : { ok: false, heart: true, text: 'Das ist kein Schach. Greif den schwarzen König an!' }) : judgeCheck,
-      solution: P => P.checks[0], tip1: checkTip
+      solution: P => P.checks[0], tip1: checkTip, schachRuf: true,
+      // Lehrkraft 12.12.: Sicheres Schach vorführen – erst wehrt sich der König und schlägt den Turm, dann Schach aus der Ferne
+      vorher: st.vorfuehrung ? async () => {
+        const p = position(ctx), b = ctx.board, FEN = '4k3/R7/8/8/8/8/8/K7 w - - 0 1', zug = z => legalMoves(p.s).find(m => uci(m) === z);
+        ctx.counter('Beispiel'); p.load(FEN); p.draw(); ctx.say('Schau zu! Der Turm gibt Schach, aber direkt neben dem König …');
+        if (!await ctx.wait(2200)) return false;
+        let m = zug('a7e7'); b.arrow(m.from, m.to, 'good', 900); p.apply(m); p.draw(); CA.ruf && CA.ruf('Schach!'); ctx.say('Schach! Aber der Turm steht ganz allein neben dem König.');
+        if (!await ctx.wait(2200)) return false;
+        m = zug('e8e7'); b.arrow(m.from, m.to, 'bad', 1200); p.apply(m); p.draw({ [m.to]: 'bad' }); ctx.say('Der König wehrt sich und schlägt den Turm! Das war kein sicheres Schach.', 'bad');
+        if (!await ctx.wait(3400)) return false;
+        p.load(FEN); p.draw(); b.clearArrows(); ctx.say('Jetzt besser: Der Turm gibt Schach aus der Ferne.');
+        if (!await ctx.wait(1800)) return false;
+        m = zug('a7a8'); b.arrow(m.from, m.to, 'good', 900); p.apply(m); p.draw(); CA.ruf && CA.ruf('Schach!');
+        b.arrow(m.to, p.s.b.indexOf('k'), 'bad', 3000);
+        ctx.say('Schach! Und der König kann den Turm nicht erreichen. Das ist ein sicheres Schach.', 'good');
+        const t = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Jetzt du!</button>');
+        return new Promise(res => t.querySelector('button').addEventListener('click', () => { ctx.tray(null); b.clearArrows(); res(ctx.alive()); }));
+      } : null
     });
   };
 
   // ---------- Aus dem Schach ----------
-  const KIND = { weg: '🏃 Weggezogen!', dazwischen: '🛡️ Dazwischengestellt!', schlagen: '⚔️ Angreifer geschlagen!' }; // Rettungsweg-Symbole (Lehrkraft 12.12.), kommen in K5 im Matt-Check wieder
-  const WEG = { weg: '🏃 Zieh den König weg.', dazwischen: '🛡️ Stell eine Figur dazwischen.', schlagen: '⚔️ Schlag den Angreifer.' };
+  const KIND = { weg: '🏃 Weggelaufen! Fell gerettet.', dazwischen: '🛡️ Dazwischengestellt!', schlagen: '⚔️ Angreifer geschlagen!' }; // Rettungsweg-Symbole (Lehrkraft 12.12.), kommen in K5 im Matt-Check wieder
+  const WEG = { weg: '🏃 Lauf weg! Rette dein Fell.', dazwischen: '🛡️ Stell eine Figur dazwischen.', schlagen: '⚔️ Wehr dich! Schlag den Angreifer.' };
   function makeEscape(pair, maxSol = 3) { return retry(() => escapePuzzleGenerate(pair[0], pair[1], maxSol, Math.random), () => escapePuzzleGenerate('R', 'R', 4, Math.random)); }
   const escapeTip = (P, s) => {
     const kq = s.b.indexOf('K'), c = checkers(s);
@@ -608,6 +654,82 @@
         if (!showDots) { showDots = true; draw(); ctx.say('Rote Punkte: Dort stünde dein König direkt neben dem schwarzen. Da darf er nie hin.'); return; }
         const t = KD.whiteBest(P.goal, w, s);
         if (t != null) { b.arrow(w, t, 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
+      },
+      restart: () => { if (!busy) reset('Neu aufgestellt.'); }
+    });
+    load();
+  };
+
+  // Fischduell der Könige (Lehrkraft 12.12.): Beide Könige sammeln abwechselnd Fische und stehen nie nebeneinander.
+  // Wer am Ende mehr Fische hat, gewinnt. Die Stellungen (js/fischduell-pool.js) sind vorab gelöst: Weiß kann immer gewinnen.
+  TYPES.fischduell = (ctx, st) => {
+    const b = ctx.board, POOL = (window.FISCHDUELL || []).map(x => x.split(',').map(Number));
+    const dist = (a, c) => Math.max(Math.abs((a & 7) - (c & 7)), Math.abs((a >> 3) - (c >> 3)));
+    const schritte = q => { const o = []; for (let df = -1; df <= 1; df++) for (let dr = -1; dr <= 1; dr++) { const f = (q & 7) + df, r = (q >> 3) + dr; if ((df || dr) && f >= 0 && f < 8 && r >= 0 && r < 8) o.push(r * 8 + f); } return o; };
+    const runden = st.runden || 3, reihe = POOL.slice().sort(() => Math.random() - 0.5);
+    let k = 0, P, w, s, fische, du, er, ruhe = 0, busy = false, siege = 0, verloren = 0, fehler = 0, tips = 0, showDots = false;
+    function draw() {
+      const items = {}, marks = {}; fische.forEach(q => items[q] = 'fish');
+      if (showDots) for (const q of schritte(s)) if (q !== w) marks[q] = 'danger';
+      b.set({ pieces: [{ id: 1, p: 'K', sq: w }, { id: 2, p: 'k', sq: s }], items, marks });
+      b.select(busy ? -1 : w); ctx.counter(`${k + 1}/${runden} · 🐟 Du ${du} : ${er} Schwarz`);
+    }
+    function reset(text) { [w, s] = P; fische = P.slice(2); du = 0; er = 0; ruhe = 0; busy = false; draw(); ctx.say(text); }
+    function load() { P = reihe[k % reihe.length]; showDots = k === 0 && !st.ohneHilfe; reset(k === 0 ? st.intro : 'Neue Runde! Du fängst an.'); }
+    // Der Computer läuft zum nächsten Fisch, genau wie bei der Prüfung der Stellungen in tools/gen-fischduell.js
+    function schwarzZug() {
+      const ms = schritte(s).filter(q => dist(q, w) > 1); if (!ms.length) return s;
+      const wert = q => (fische.includes(q) ? -1 : Math.min(...fische.map(f => dist(q, f))));
+      const best = Math.min(...ms.map(wert));
+      return ms.find(q => wert(q) === best); // fest wie im Erzeuger geprüft: Wer gierig sammelt, gewinnt sicher
+    }
+    // Kommt keiner mehr an einen Fisch (die Könige versperren sich gegenseitig), endet das Duell nach 16 Zügen ohne Fisch mit dem Stand.
+    function ende() {
+      if (fische.length && ruhe < 16) return false;
+      busy = true; draw();
+      if (fische.length) ctx.say('Keiner kommt mehr an einen Fisch. Es zählt der Stand.');
+      if (du > er) {
+        siege++; k++; ctx.say((fische.length ? 'Keiner kommt mehr an einen Fisch. ' : '') + `Gewonnen, ${du} zu ${er}! Dein König war schneller.`, 'good');
+        if (k < runden) ctx.later(load, 1600);
+        else { const stars = Math.max(1, (verloren === 0 ? 3 : verloren <= 2 ? 2 : 1) - (tips > 2 ? 1 : 0)); ctx.later(() => ctx.finish(stars, verloren ? `Alle Runden gewonnen, ${verloren}-mal neu angefangen.` : 'Alle Runden gewonnen!'), 1200); }
+      } else {
+        verloren++; ctx.say((fische.length ? 'Keiner kommt mehr an einen Fisch. ' : '') + `${du} zu ${er}. ` + (du === er ? 'Unentschieden.' : 'Schwarz hat mehr Fische.') + ' Diese Runde kannst du gewinnen, versuch es noch einmal!', 'bad');
+        ctx.later(() => reset('Tipp: Hol zuerst die Fische, die näher bei dir sind als beim schwarzen König.'), 2200);
+      }
+      return true;
+    }
+    ctx.select(q => q === w && !busy, null, () => (busy ? -1 : w));
+    b.on('move', (from, to) => {
+      if (busy || from !== w) return;
+      if (!schritte(w).includes(to)) { ctx.shake(); ctx.say('Der König geht nur ein Feld weit.', 'bad'); b.select(w); return; }
+      if (dist(to, s) <= 1) {
+        fehler++; showDots = true; ctx.shake(); draw(); b.flash(to, 'bad', 900);
+        ctx.say('Halt! Die Könige stehen nie nebeneinander, auch nicht schräg. Dort würde dein König angegriffen.', 'bad');
+        if (fehler >= 2) ctx.pulse('tip');
+        return;
+      }
+      w = to; ctx.pulse('tip', false); b.clearArrows(); ruhe++;
+      if (fische.includes(w)) { fische = fische.filter(q => q !== w); du++; ruhe = 0; b.flash(w, 'good', 500); }
+      draw(); if (ende()) return;
+      busy = true; draw();
+      ctx.later(() => {
+        const ns = schwarzZug(); if (ns !== s) b.arrow(s, ns, 'bad', 700); s = ns;
+        ruhe++; if (fische.includes(s)) { fische = fische.filter(q => q !== s); er++; ruhe = 0; b.flash(s, 'bad', 500); }
+        busy = false; draw(); if (ende()) return;
+        ctx.say(er && fische.length && er > du ? 'Schwarz liegt vorn. Hol dir den nächsten Fisch!' : 'Du bist dran.');
+      }, 600);
+    });
+    ctx.buttons({
+      tip: () => {
+        if (busy) return;
+        tips++;
+        if (!showDots) { showDots = true; draw(); ctx.say('Rote Punkte: Dort stünde dein König neben dem schwarzen. Da darf er nie hin.'); return; }
+        // grüner Pfeil: zum Fisch, den du vor dem schwarzen König erreichst
+        const ms = schritte(w).filter(q => dist(q, s) > 1);
+        const gut = f => dist(w, f) < dist(s, f) + 1;
+        const ziel = fische.slice().sort((a, c) => (gut(c) - gut(a)) || dist(w, a) - dist(w, c))[0];
+        const t = ms.sort((a, c) => dist(a, ziel) - dist(c, ziel))[0];
+        if (t != null) { b.arrow(w, t, 'good', 2500); ctx.say('Der grüne Pfeil zeigt zu einem Fisch, den du vor Schwarz erreichst.'); }
       },
       restart: () => { if (!busy) reset('Neu aufgestellt.'); }
     });
