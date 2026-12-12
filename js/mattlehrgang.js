@@ -38,7 +38,7 @@
   // ziel(s): ist das Ziel der Phase nach dem weißen Zug erreicht? (s: Schwarz am Zug)
   const PHASEN = {
     'Q1': { fig: 'Q', name: 'Einkasten', ziel: s => amRand(s.b), zielText: 'Phase 1 geschafft: Der König steht am Rand und kommt nicht mehr weg.' },
-    'Q2': { fig: 'Q', name: 'An den Rand, ohne Patt', ziel: s => kasten(s.b).size === 2, zielText: 'Stopp! Jetzt hat der König nur noch zwei Felder. Noch enger, und es wäre Patt.' },
+    'Q2': { fig: 'Q', name: 'An den Rand, ohne Patt', ziel: s => kasten(s.b).size === 2, zielText: 'Stopp! Lass dem König jetzt seine zwei Felder. Deine Dame bleibt stehen, bis dein König zur Hilfe kommt.' },
     'Q3': { fig: 'Q', name: 'Der König hilft', ziel: () => false, zielText: '' },
     'R1': { fig: 'R', name: 'Einkasten', ziel: s => kasten(s.b).size <= 12, zielText: 'Phase 1 geschafft: Der Kasten ist schon ganz klein.' },
     'R2': { fig: 'R', name: 'Opposition und Wartezug', ziel: s => amRand(s.b), zielText: 'Phase 2 geschafft: Der König steht am Rand und kommt nicht mehr weg.' },

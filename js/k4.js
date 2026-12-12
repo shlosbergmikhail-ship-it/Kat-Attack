@@ -262,7 +262,23 @@
       },
       restart: () => { if (!busy) { pos = P.start; moves = 0; draw(); } }
     });
-    load();
+    // Kurze Vorführung (Lehrkraft 12.12., Rückmeldung ChatGPT): Mira zieht den Turm, die Angriffslinie erscheint, dann ist das Kind dran
+    if (!st.vorfuehrung || st.kurz) { load(); return; }
+    busy = true; ctx.counter('Beispiel');
+    const A = 0, Z = 36; // Turm a1, Zielscheibe e5
+    b.set({ pieces: [{ id: 1, p: 'R', sq: A }], items: { [Z]: 'target' }, marks: {} });
+    ctx.say('Schau zu! Angreifen heißt nicht draufziehen. Mira stellt den Turm so hin, dass er die Zielscheibe treffen könnte.');
+    ctx.later(() => {
+      if (!ctx.alive()) return;
+      b.set({ pieces: [{ id: 1, p: 'R', sq: 32 }], items: { [Z]: 'target' }, marks: {} }); // Turm nach a5
+      ctx.later(() => {
+        if (!ctx.alive()) return;
+        b.arrow(32, Z, 'bad', 4000); b.flash(Z, 'bad', 900);
+        ctx.say('Siehst du? Der Turm kann die Zielscheibe jetzt treffen. Er greift sie an. Jetzt bist du dran!', 'good');
+        const t = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Jetzt du!</button>');
+        t.querySelector('button').addEventListener('click', () => { ctx.tray(null); b.clearArrows(); load(); });
+      }, 900);
+    }, 2600);
   };
 
   // ---------- Der König in Sicherheit: nie auf ein angegriffenes Feld ----------
@@ -388,7 +404,7 @@
     if (!inCheck(after, 'b')) return { ok: false, heart: true, text: 'Das ist kein Schach. Greif den schwarzen König an!' };
     if (P.checks.includes(uci(m))) return { ok: true, blitzKing: true, text: 'Schach!' };
     const r = legalMoves(after).find(x => x.to === m.to);
-    return { ok: false, heart: false, blitzKing: true, text: 'Schach! Aber Schwarz kann deine Figur schlagen. Finde ein sicheres Schach.', arrow: r ? [r.from, r.to] : null };
+    return { ok: false, heart: false, blitzKing: true, text: 'Auch das ist Schach! Aber Schwarz kann deine Figur schlagen. Hier suchen wir ein Schach, bei dem deine Figur sicher bleibt.', arrow: r ? [r.from, r.to] : null };
   }
   const checkTip = (P, s) => ({ marks: { [s.b.indexOf('k')]: 'threat' }, text: 'Welche Figur kann den rot umrandeten König angreifen, ohne geschlagen zu werden?' });
   TYPES.givecheck = (ctx, st) => {
@@ -402,13 +418,13 @@
   };
 
   // ---------- Aus dem Schach ----------
-  const KIND = { weg: 'Weggezogen!', dazwischen: 'Dazwischengestellt!', schlagen: 'Angreifer geschlagen!' };
-  const WEG = { weg: 'Zieh den König weg.', dazwischen: 'Stell eine Figur dazwischen.', schlagen: 'Schlag den Angreifer.' };
+  const KIND = { weg: '🏃 Weggezogen!', dazwischen: '🛡️ Dazwischengestellt!', schlagen: '⚔️ Angreifer geschlagen!' }; // Rettungsweg-Symbole (Lehrkraft 12.12.), kommen in K5 im Matt-Check wieder
+  const WEG = { weg: '🏃 Zieh den König weg.', dazwischen: '🛡️ Stell eine Figur dazwischen.', schlagen: '⚔️ Schlag den Angreifer.' };
   function makeEscape(pair, maxSol = 3) { return retry(() => escapePuzzleGenerate(pair[0], pair[1], maxSol, Math.random), () => escapePuzzleGenerate('R', 'R', 4, Math.random)); }
   const escapeTip = (P, s) => {
     const kq = s.b.indexOf('K'), c = checkers(s);
     const marks = {}; c.forEach(q => marks[q] = 'threat');
-    return { marks, lens: 'w', arrow: c.length ? [c[0], kq] : null, text: 'Der rote Pfeil zeigt, wer angreift. Die Lupe zeigt die Felder um deinen König: grün ✓ ist frei, ✗ angegriffen. Kannst du wegziehen, dazwischengehen oder den Angreifer schlagen?' };
+    return { marks, lens: 'w', arrow: c.length ? [c[0], kq] : null, text: 'Der rote Pfeil zeigt, wer angreift. Die Lupe zeigt die Felder um deinen König: grün ✓ ist frei, ✗ angegriffen. Kannst du 🏃 wegziehen, 🛡️ dazwischengehen oder ⚔️ den Angreifer schlagen?' + (c.length && s.b[c[0]] === 'n' ? ' Achtung: Gegen einen Springer kann man nichts dazwischenstellen, er springt über alles.' : '') };
   };
   TYPES.escape = (ctx, st) => {
     let found = new Set();

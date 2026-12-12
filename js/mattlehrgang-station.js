@@ -15,7 +15,7 @@
   const name = ML.name;
   const AUFTRAG = {
     Q1: 'Kaste den König mit der Dame ein, bis er am Rand steht. Am schnellsten geht es mit dem Springerabstand.',
-    Q2: 'Mach den Kasten kleiner, bis der König nur noch zwei Felder hat. Dann Stopp, sonst wird es Patt!',
+    Q2: 'Mach den Käfig kleiner, bis der König nur noch zwei Felder hat. Dann Stopp! Der König muss immer noch ziehen können, sonst wäre es Patt.',
     Q3: 'Die Dame hält den König fest. Hol deinen König heran und setz matt.',
     Q: 'Setz mit König und Dame matt: einkasten, an den Rand drängen, König holen, matt.',
     R1: 'Bau mit dem Turm eine Wand und mach den Kasten Schritt für Schritt kleiner. Pass auf deinen Turm auf.',
