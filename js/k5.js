@@ -118,11 +118,13 @@
     const gemischt = n => shuffle(Array.from({ length: Math.max(0, n) }, (_, i) => ARTEN[i % ARTEN.length]));
     const arten = st.einstieg ? [...st.einstieg, ...gemischt(st.runden - st.einstieg.length)].slice(0, st.runden) : gemischt(st.runden);
     // Vorführung: Matt, nur Schach und Patt je an einer natürlichen Stellung, mit der Königs-Lupe erklärt
-    const SCHAU = [
+    const SCHAU_ALLE = [
       ['3R2k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1', 'Das ist MATT: Der König steht im Schach und hat keinen Ausweg. Er kann nicht weg, niemand kann den Turm schlagen, nichts kann dazwischen. Weiß hat gewonnen!'],
       ['3R2k1/5pp1/7p/8/8/8/5PPP/6K1 b - - 0 1', 'Das ist NUR SCHACH: Der König steht im Schach, aber er hat ein Fluchtfeld (grün ✓). Die Partie geht weiter.'],
       ['7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', 'Das ist PATT: Der König steht NICHT im Schach. Aber er hat kein freies Feld, und Schwarz hat keine andere Figur, die ziehen kann. Dann endet die Partie unentschieden. Ärgerlich für Weiß!']
     ];
+    // Lehrkraft 12.12.: Die Vorführung zeigt nur, was neu ist (st.schau), z. B. erst Matt und Schach, später nur das Patt
+    const SCHAU = SCHAU_ALLE.filter((x, i) => (st.schau || ARTEN).includes(['matt', 'schach', 'patt'][i]));
     async function vorfuehrung() {
       for (let i = 0; i < SCHAU.length; i++) {
         pos.load(SCHAU[i][0]); pos.draw(); ctx.board.set({ lens: CA.k4.kingLens(pos.s, 'b') });
@@ -315,7 +317,10 @@
     else if (st.boss) list = pruefungsAufgaben().map(a => () => a);
     else { // Bonus-Vorrat plus die Kernaufgaben aus Pfad 1, die nicht mehr im Pflichtweg stehen
       const schon = inListen();
-      list = shuffle([...D.bonus, ...D.pfad[0].aufgaben].filter(a => !schon.has(brett(a.fen)))).slice(0, st.zufall).map(a => () => a);
+      // „Matt in 1 für Starke“ (Lehrkraft 12.12.): eine Station statt sieben – alle Pfade, der Bonus-Vorrat und die früheren Teil-3-Aufgaben
+      const extra = (st.extra || []).map(x => vorrat().find(a => brett(a.fen) === x)).filter(Boolean);
+      const pool = st.stark ? [...D.pfad[1].aufgaben, ...D.pfad[2].aufgaben, ...D.bonus, ...D.pfad[0].aufgaben, ...extra] : [...D.bonus, ...D.pfad[0].aufgaben];
+      list = shuffle(pool.filter(a => !schon.has(brett(a.fen)))).slice(0, st.zufall).map(a => () => a);
     }
     const profi = P => (P.lehrbuch || st.boss || st.liste ? [] : MB.voraussetzungen(P.fen, P.loesung));
     const nameOf = m => MB.MOTIVE[m].name;
@@ -345,8 +350,8 @@
       lensRescue: 'b',
       tip1: (P, s) => { const L = CA.k4.kingLens(s, 'b'), v = profi(P); return { lens: 'b', text: CA.k4.lensText(L ? L.n : 0) + (v.length ? ' ' + HINWEIS[v[0]] : '') }; },
       // Nachtraining nach der Prüfung: Fluchtfelder, Matt erkennen und das Mattbild der verpassten Aufgabe
-      art: P => { const m = MB.classify(P.fen, P.loesung); return { grundreihe: 'k5-grundreihe', treppe: 'k5-treppe', kuss: 'k5-kuss', erstickt: 'k5-erstickt', leicht: 'k5-leicht' }[m] || 'k5-flucht'; },
-      nachtraining: { 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-kuss': ['k5-kuss'], 'k5-erstickt': ['k5-erstickt'], 'k5-leicht': ['k5-leicht'], 'k5-flucht': ['k5-flucht', 'k5-erkennen'] }
+      art: P => { const m = MB.classify(P.fen, P.loesung); return { grundreihe: 'k5-grundreihe', treppe: 'k5-treppe', kuss: 'k5-kuss', erstickt: 'k5-erstickt', leicht: 'k5-pfad1-1' }[m] || 'k5-flucht'; },
+      nachtraining: { 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-kuss': ['k5-kuss'], 'k5-erstickt': ['k5-erstickt'], 'k5-pfad1-1': ['k5-pfad1-1'], 'k5-flucht': ['k5-flucht', 'k5-matt-schach'] }
     });
   };
 

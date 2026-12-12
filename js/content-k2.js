@@ -159,5 +159,48 @@ window.PARKPLATZ = {
 
     { id: 'k4-raus2', herkunft: 'bisher Kapitel 4', titel: 'Finde alle Wege', gruppe: 'Aus dem Schach', typ: 'escape', alle: true, aufgaben: [['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
       intro: 'Finde ALLE Züge, die deinen König retten.' },
+    // Lehrkraft 12.12.: aus Kapitel 5 (Partien zeigen Notation, Unterverwandlung ist eine Sonderregel, Mattbilder-Zusatz verzichtbar)
+    { id: 'k5-motive', herkunft: 'bisher Kapitel 5', titel: 'Welches Mattbild?', gruppe: 'Mattbilder', typ: 'mate', mix: ['grundreihe', 'treppe', 'kuss'], anzahl: 5, nennen: true,
+      intro: 'Jetzt gemischt. Setz matt und sag dann, welches Mattbild das war.' },
+    { id: 'k5-leicht', herkunft: 'bisher Kapitel 5', titel: 'Springer und Läufer', gruppe: 'Mattbilder', typ: 'mate', motiv: 'leicht', anzahl: 5,
+      intro: 'Auch Springer und Läufer können matt setzen, wenn der König keinen Platz mehr hat.' },
+    { id: 'k5-umwandlung', herkunft: 'bisher Kapitel 5', titel: 'Nicht immer die Dame!', gruppe: 'Für Profis: Besondere Umwandlung', typ: 'special',
+      intro: 'Kommt ein Bauer auf die letzte Reihe, darfst du dir eine Figur aussuchen: Dame, Turm, Läufer oder Springer. Meistens ist die Dame am besten. Aber nicht immer: Manchmal setzt die Dame patt, dann ist der Turm besser. Und manchmal setzt nur der Springer matt! Zieh den Bauern nach vorn und wähl die Figur.',
+      falsch: 'Hier geht es um den Bauern. Zieh ihn auf die letzte Reihe!',
+      runden: [
+        { fen: '8/k1P5/2K5/8/8/8/8/8 w - - 0 1', falle: true, ziel: 'c7c8r', text: 'Mach aus dem Bauern eine starke Figur. Aber Vorsicht vor Patt!', gut: 'Richtig, ein Turm! Eine Dame wäre hier Patt gewesen. Mit dem Turm setzt du bald matt.' },
+        { fen: '8/5P1k/5K2/8/8/8/8/8 w - - 0 1', falle: true, ziel: 'f7f8r', text: 'Noch einmal: Welche Figur gewinnt, ohne Patt zu setzen?', gut: 'Genau! Mit der Dame wäre es Patt gewesen.' },
+        { fen: '4K3/3P4/3pkp2/7R/8/8/8/8 w - - 0 1', ziel: 'd7d8n', text: 'Hier setzt nur eine einzige Figur matt. Welche?', gut: 'Springer-Matt! Eine Dame auf d8 gibt kein Schach. Das nennt man Unterverwandlung.' },
+        { fen: '8/6Pp/5K1k/7p/8/8/8/8 w - - 0 1', ziel: 'g7g8n', text: 'Matt mit Umwandlung! Welche Figur?', gut: 'Springer-Matt! Er springt dem König direkt ins Gesicht.' },
+        { fen: '8/pP6/k1K5/p7/8/8/8/8 w - - 0 1', ziel: 'b7b8n', text: 'Und hier?', gut: 'Wieder der Springer! Du hast es raus.' },
+        { fen: '1K6/2P5/pk6/pp6/8/2R5/8/8 w - - 0 1', ziel: 'c7c8n', text: 'Die letzte: Welche Figur setzt matt?', gut: 'Springer-Matt! Du weißt jetzt: Bei der Umwandlung immer kurz nachdenken.' }
+      ] },
+    { id: 'k5-seekadett', herkunft: 'bisher Kapitel 5', titel: 'Die Falle mit der Dame', gruppe: 'Partien nachspielen', typ: 'nachspielen', letzterSelbst: true,
+      partie: ['e4', 'e5', 'Lc4', 'd6', 'Sf3', 'Lg4', 'Sc3', 'g6', 'Sxe5', 'Lxd1', 'Lxf7+', 'Ke7', 'Sd5#'],
+      intro: 'Mira erzählt: „Diesen uralten Trick zeige ich jedem, der Schach lernt. Lies mit und spiel ihn nach, du ziehst für beide Seiten!“',
+      kommentare: {
+        0: 'Weiß fängt an, Schwarz antwortet. Lies jeden Zug genau!',
+        5: 'Schwarz greift den Springer an und denkt: Der Springer kann nicht weg, sonst ist die Dame dahinter weg!',
+        8: 'Jetzt kommt der Trick: Weiß zieht den Springer trotzdem weg und lässt die Dame einfach stehen!',
+        9: 'Schwarz sieht nur die Dame … und schnappt zu!',
+        10: 'Großer Fehler! Jetzt schlagen die kleinen weißen Figuren zu.'
+      },
+      tippLetzter: 'Der Springer auf c3 kann noch einmal springen …',
+      schluss: 'Matt! Drei kleine Figuren gegen den König, und die schwarze Dame hilft gar nicht. Das heißt Seekadettenmatt. Merke: Wer gierig die Dame schlägt, kann matt werden!' },
+    { id: 'k5-oper', herkunft: 'bisher Kapitel 5', titel: 'Morphys Partie in der Oper', gruppe: 'Partien nachspielen', typ: 'nachspielen', letzterSelbst: true,
+      partie: ['e4', 'e5', 'Sf3', 'd6', 'd4', 'Lg4', 'dxe5', 'Lxf3', 'Dxf3', 'dxe5', 'Lc4', 'Sf6', 'Db3', 'De7', 'Sc3', 'c6', 'Lg5', 'b5', 'Sxb5', 'cxb5', 'Lxb5+', 'Sbd7', '0-0-0', 'Td8', 'Txd7', 'Txd7', 'Td1', 'De6', 'Lxd7+', 'Sxd7', 'Db8+', 'Sxb8', 'Td8#'],
+      intro: 'Mira erzählt: „Das ist eine der berühmtesten Partien der Welt. Paul Morphy hat sie 1858 in der Oper von Paris gespielt, mitten in einer Vorstellung!“ Spiel sie nach, du ziehst für beide Seiten.',
+      kommentare: {
+        0: 'Morphy spielt Weiß. Achte genau auf die Buchstaben!',
+        7: 'Schwarz tauscht seinen Läufer gegen den Springer. Weiß holt dafür die Dame ins Spiel.',
+        10: 'Morphy bringt eine Figur nach der anderen heraus. Schwarz trödelt.',
+        12: 'Die Dame greift f7 und b7 gleichzeitig an!',
+        18: 'Morphy opfert seinen Springer! Er will die Linien öffnen.',
+        22: 'Lange Rochade, 0-0-0: Der König ist sicher und der Turm steht sofort auf der offenen Linie.',
+        24: 'Noch ein Opfer! Morphy gibt einen Turm, damit der andere kommen kann.',
+        30: 'Und jetzt das Schönste: Morphy opfert sogar seine Dame!'
+      },
+      tippLetzter: 'Ein Turm kann noch ziehen … und die letzte Reihe ist offen.',
+      schluss: 'Matt! Mira hat Springer, Turm und Dame geopfert und trotzdem gewonnen, weil ihre Figuren schneller im Spiel waren. Diese Partie hat wirklich jemand so gespielt: Paul Morphy, 1858 in der Oper von Paris.' },
   ]
 };
