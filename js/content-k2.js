@@ -146,6 +146,10 @@ window.PARKPLATZ = {
     { id: 'k2-armee2', herkunft: 'bisher Kapitel 2', titel: 'Armee 2', gruppe: 'Armee gegen Armee', typ: 'guard', help: 2, aufgaben: ['armee.a2', 'armee.a2'],
       intro: 'Dame und Läufer gegen fünf Figuren. Pass auf, welche schwarzen Figuren sich gegenseitig beschützen.' },
     // Lehrkraft 12.12.: aus Kapitel 4 (Königsduell ist Endspiel-Technik; „Schach mit zwei Figuren“ und „Finde alle Wege“ sind schwer und für die Regeln nicht nötig)
+    { id: 'k5-erstickt', herkunft: 'bisher Kapitel 5 (12.12.: Springer-Matt später in einem eigenen Pfad)', titel: 'Ersticktes Matt', gruppe: '1. Stock: Matt setzen', typ: 'mate', motiv: 'erstickt', anzahl: 4, stufen: [1, 1, 2, 3],
+      intro: 'Ersticktes Matt: Der König ist von seinen eigenen Figuren eingesperrt. Nur der Springer kann ihn jetzt noch erreichen.' },
+    { id: 'k5-mehr', herkunft: 'bisher Kapitel 5 (12.12.: zu schwer, viele Figuren)', titel: 'Matt in 1 für Starke', gruppe: '1. Stock: Matt setzen', typ: 'mate', zufall: 10, stark: true, extra: ['4qrk1/5ppp/8/8/8/6P1/1Q4K1/B7', '1N3rk1/5p2/1Q3Bp1/8/8/8/6K1/7R', 'k1b5/p2R4/1pN5/8/8/1K6/8/8', '6k1/5p1p/1r4N1/8/8/1P2P2q/1Q3P1P/6K1', '5rk1/5N1p/6p1/8/8/8/6K1/B7'],
+      intro: 'Für Starke: zehn Aufgaben aus dem ganzen Schachpfad, jedes Mal andere, auch mit vielen Figuren. Steht „Profi-Aufgabe“ dabei, braucht sie einen Trick aus einem späteren Kapitel. Der Tipp-Knopf hilft.' },
     { id: 'k4-abstand', herkunft: 'bisher Kapitel 4 (ersetzt durch Fischduell der Könige, 12.12.)', titel: 'Könige auf Abstand', gruppe: 'Die Könige treffen sich nie', typ: 'collect', figur: 'k', keinWachenHinweis: true,
       intro: 'Zwischen zwei Königen bleibt immer ein Feld frei, sonst gibt’s Fauchkrach! Sie stehen nie direkt nebeneinander, auch nicht schräg, denn sonst würden sie sich gegenseitig angreifen. Sammle die Fische und halte immer ein Feld Abstand zum schwarzen König. Rote Punkte zeigen die verbotenen Felder.',
       auftrag: 'Sammle alle Fische. Nie direkt neben den schwarzen König!',

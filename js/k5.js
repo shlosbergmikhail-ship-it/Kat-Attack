@@ -260,6 +260,34 @@
     const Q = retry(() => matePuzzleGenerate('Q', 2, 1, Math.random, true), () => null); // Notnagel, praktisch nie gebraucht
     return { fen: Q.fen, loesung: Q.mates[0], matts: Q.mates, motiv: 'andere' };
   }
+  // Lehrkraft 12.12.: „Eine Figur setzt matt“ – wenige Figuren (König und Dame oder Turm gegen König, höchstens ein
+  // schwarzer Bauer), die gezogene Figur gibt selbst Schach (kein Abzugsschach, kein Doppelschach), höchstens zwei Lösungen.
+  // Effektwissen: Das Kind lernt, wie ein Matt aussieht, bevor Motive dazukommen.
+  function einfachAufgabe(fig = 'Q', blocker = 0) {
+    for (let t = 0; t < 400; t++) {
+      const Q = matePuzzleGenerate(fig, blocker, 2, Math.random, true); if (!Q) continue;
+      const s = parseFEN(Q.fen);
+      if (s.b.some(p => p === 'r')) continue; // nur Bauern als schwarze Steine
+      const ok = Q.mates.every(u => { const m = legalMoves(s).find(x => uci(x) === u); const n = makeMove(s, m); const ch = checkers(n); return ch.length === 1 && ch[0] === m.to && s.b[m.from] === fig; });
+      if (ok) return { fen: Q.fen, loesung: Q.mates[0], matts: Q.mates, motiv: 'einfach', einfach: true };
+    }
+    return { fen: fig === 'Q' ? 'k7/8/1K6/8/8/8/8/3Q4 w - - 0 1' : 'k7/8/1K6/8/8/8/8/3R4 w - - 0 1', loesung: fig === 'Q' ? 'd1d8' : 'd1d8', motiv: 'einfach', einfach: true };
+  }
+  CA.k5einfach = einfachAufgabe;
+  // Vorführung zu „Eine Figur setzt matt“: König und Dame gegen König
+  async function vorfuehrungEinfach(ctx) {
+    const pos = position(ctx), b = ctx.board;
+    ctx.select(() => false); ctx.counter('Beispiel');
+    pos.load('6k1/8/6K1/8/8/8/8/3Q4 w - - 0 1'); pos.draw();
+    ctx.say('Schau zu! Der schwarze König steht am Rand. Dein König steht vor ihm und versperrt ihm die Felder nach vorn.');
+    if (!await ctx.wait(3200)) return false;
+    const m = legalMoves(pos.s).find(x => uci(x) === 'd1d8');
+    b.arrow(m.from, m.to, 'good', 1400); if (!await ctx.wait(1200)) return false;
+    pos.apply(m); pos.draw({ [pos.s.b.indexOf('k')]: 'bad' });
+    ctx.say('Die Dame zieht auf die letzte Reihe: Schach! Der König kann nicht weg, nichts kann dazwischen, und die Dame ist zu weit weg zum Schlagen. Matt!', 'good');
+    if (!await ctx.wait(1200)) return false;
+    return knopf(ctx, 'Jetzt du!');
+  }
   // Alle festen Matt-in-1-Aufgaben (Schachpfad-Kern und Bonus) und die Bretter, die in Pflichtlisten stehen
   const vorrat = () => { const D = window.K5DATEN; return [...D.pfad.flatMap(p => p.aufgaben), ...D.bonus]; };
   const inListen = () => new Set(window.KAPITEL5.stationen.flatMap(x => x.liste || []));
@@ -272,11 +300,9 @@
   // Bestanden mit 3 von 4. Die mittleren Aufgaben (9 bis 16 Figuren) entfallen, weil ihr Stoff jetzt Bonus ist.
   function pruefungsAufgaben() {
     const V = MB.pruefungsVorrat(vorrat(), inListen());
-    const bilder = shuffle(['grundreihe', 'treppe', 'kuss']).slice(0, 2).map((m, i) => motivAufgabe(m, 2 + i));
-    const leicht = shuffle(V.leicht)[0];
-    const F = window.Einkasten.pattFalle();
-    const patt = F ? { fen: F.fen, loesung: uci(F.matts[0]), patt: true } : { fen: 'k7/8/K7/8/8/8/8/7R w - - 0 1', loesung: 'h1h8', patt: true };
-    return [...bilder, leicht, patt]; // vom Bekannten zum Neuen
+    // Lehrkraft 12.12.: nur einfache Aufgaben – eine Figur setzt matt, dazu das Grundreihenmatt und eine leichte Vorratsaufgabe
+    const leicht = shuffle(V.leicht.filter(a => figuren(a.fen) <= 7))[0] || shuffle(V.leicht)[0];
+    return [einfachAufgabe('Q'), einfachAufgabe('R'), motivAufgabe('grundreihe', 1), einfachAufgabe(Math.random() < 0.5 ? 'Q' : 'R', 1), leicht];
   }
   // Kurzer Hinweis für Bonus-Aufgaben, die ein noch nicht gelehrtes Motiv brauchen (erscheint mit dem Tipp-Knopf)
   const HINWEIS = {
@@ -303,12 +329,13 @@
     const ok = await knopf(ctx, 'Jetzt du!'); b.set({ lens: null }); return ok;
   }
   TYPES.mate = async (ctx, st) => {
-    const mitVorfuehrung = st.demo && st.motiv && !st.kurz;
-    if (mitVorfuehrung && !await vorfuehrung(ctx, st.motiv)) return;
+    const mitVorfuehrung = st.demo && (st.motiv || st.einfach) && !st.kurz;
+    if (mitVorfuehrung && !await (st.einfach ? vorfuehrungEinfach(ctx) : vorfuehrung(ctx, st.motiv))) return;
     const D = window.K5DATEN;
     let list;
     const stufen = st.stufen || [1, 2, 3]; // Stufe je Aufgabe: erst wie in der Vorführung, dann variieren
-    if (st.motiv) list = Array.from({ length: st.anzahl }, (_, i) => () => motivAufgabe(st.motiv, stufen[Math.min(i, stufen.length - 1)]));
+    if (st.einfach) list = st.einfach.map(([f, bl]) => () => einfachAufgabe(f, bl));
+    else if (st.motiv) list = Array.from({ length: st.anzahl }, (_, i) => () => motivAufgabe(st.motiv, stufen[Math.min(i, stufen.length - 1)]));
     else if (st.mix) { const order = shuffle(Array.from({ length: st.anzahl }, (_, i) => st.mix[i % st.mix.length])); list = order.map((m, i) => () => motivAufgabe(m, 2 + (i % 2))); }
     else if (st.liste) list = st.liste.map(x => vorrat().find(a => brett(a.fen) === x)).filter(Boolean).map(a => () => a); // feste, geprüfte Auswahl (Pflichtweg)
     else if (st.pfad != null) {
@@ -327,7 +354,7 @@
     const profi = P => (P.lehrbuch || st.boss || st.liste ? [] : MB.voraussetzungen(P.fen, P.loesung));
     const nameOf = m => MB.MOTIVE[m].name;
     series(ctx, st, {
-      count: list.length, boss: !!st.boss, bossText: 'Kapitel 5 geschafft!', firstText: mitVorfuehrung ? 'Jetzt du! Setz den schwarzen König matt.' : null,
+      count: list.length, boss: !!st.boss, bossText: 'Kapitel geschafft!', firstText: mitVorfuehrung ? 'Jetzt du! Setz den schwarzen König matt.' : null,
       make: k => list[k](),
       task: P => (profi(P).length ? 'Profi-Aufgabe: ' : '') + 'Setz den schwarzen König matt!',
       judge: (P, m, before, after) => {
@@ -352,8 +379,8 @@
       lensRescue: 'b',
       tip1: (P, s) => { const L = CA.k4.kingLens(s, 'b'), v = profi(P); return { lens: 'b', text: CA.k4.lensText(L ? L.n : 0) + (v.length ? ' ' + HINWEIS[v[0]] : '') }; },
       // Nachtraining nach der Prüfung: Fluchtfelder, Matt erkennen und das Mattbild der verpassten Aufgabe
-      art: P => { const m = MB.classify(P.fen, P.loesung); return { grundreihe: 'k5-grundreihe', treppe: 'k5-treppe', kuss: 'k5-kuss', erstickt: 'k5-erstickt', leicht: 'k5-pfad1-1' }[m] || 'k5-flucht'; },
-      nachtraining: { 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-kuss': ['k5-kuss'], 'k5-erstickt': ['k5-erstickt'], 'k5-pfad1-1': ['k5-pfad1-1'], 'k5-flucht': ['k5-flucht', 'k5-matt-schach'] }
+      art: P => { if (P.einfach) return 'k5-einfach'; const m = MB.classify(P.fen, P.loesung); return { grundreihe: 'k5-grundreihe', treppe: 'k5-treppe', kuss: 'k5-kuss', erstickt: 'k5-erstickt', leicht: 'k5-pfad1-1' }[m] || 'k5-flucht'; },
+      nachtraining: { 'k5-einfach': ['k5-einfach'], 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-kuss': ['k5-kuss'], 'k5-erstickt': ['k5-erstickt'], 'k5-pfad1-1': ['k5-pfad1-1'], 'k5-flucht': ['k5-flucht', 'k5-matt-schach'] }
     });
   };
 
@@ -384,6 +411,14 @@
       });
     });
   }
+  // Prüfung des Damenmatt-Kapitels (Lehrkraft 12.12.): König und Dame gegen König ohne Hilfe, 50 Züge
+  TYPES.damenpruefung = async (ctx, st) => {
+    const R2 = await CA.damenmattPruefung(ctx, st); if (!R2 || !ctx.alive()) return;
+    if (R2.ok) { ctx.finish(R2.zuege <= 20 ? 3 : 2, `Matt in ${R2.zuege} Zügen. Kapitel geschafft!`); return; }
+    const ids = [...new Set(R2.nachtraining)].slice(0, 3);
+    const namen = ids.map(id => { const f = CA.findStation(id); return f ? `„${f.st.titel}“` : ''; }).filter(Boolean).join(', ');
+    ctx.finish(0, `${R2.grund}.` + (namen ? ` Mira hat ein kurzes Training für dich: ${namen}.` : ''), { nachtraining: ids });
+  };
   TYPES.mattturm = async (ctx, st) => {
     const prog = CA.progress(); prog.pruefungsteile = prog.pruefungsteile || {};
     const merk = prog.pruefungsteile[st.id] = prog.pruefungsteile[st.id] || {};

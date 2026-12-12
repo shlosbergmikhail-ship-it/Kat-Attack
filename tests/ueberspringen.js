@@ -43,7 +43,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(JSON.stringify(K4.stationen.map(s => s.id)) === JSON.stringify(['k4-ziel', 'k4-koenig', 'k4-fischduell', 'k4-geben0', 'k4-erkennen', 'k4-geben1', 'k4-blitz1', 'k4-flieht', 'k4-schlagen', 'k4-dazwischen', 'k4-raus1', 'k4-blitz2', 'k4-boss']), 'K4: 13 Stationen, nur noch Schach');
     t(['k4-duell', 'k4-duell2', 'k4-geben2', 'k4-raus2'].every(id => CA.PARKPLATZ.stationen.some(s => s.id === id)), 'K4: Königsduell, Nutze den Fehler, Schach mit zwei Figuren, Finde alle Wege im Parkplatz');
     const ids5 = K5.stationen.map(s => s.id);
-    const ids6 = CA.KAPITEL[5].stationen.map(s => s.id);
+    const ids6 = CA.KAPITEL.find(c => c.id === 'k6').stationen.map(s => s.id);
     t(!ids5.includes('k4-rochade') && ids6[0] === 'k4-rochade' && ids6[1] === 'k4-ep', 'Rochade und en passant am Anfang von Kapitel 6 (Kapitel 5 bleibt beim Matt)');
     P.stars = {}; CA.KAPITEL.slice(0, 3).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 1; }));
     ['k4-ziel', 'k4-koenig', 'k4-fischduell', 'k4-erkennen', 'k4-geben1'].forEach(id => { P.stars[id] = 1; }); P.stars['k4-geben0'] = 3; karte();
@@ -54,8 +54,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 4c. Kapitel 5 (12.12.): Matt in 1 ist Übung nach den Mattbildern
   {
     CA.KAPITEL.slice(0, 4).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 1; }));
-    ['k5-flucht', 'k5-matt-schach', 'k5-treppe', 'k5-kuss'].forEach(id => { P.stars[id] = 1; }); P.stars['k5-grundreihe'] = 3; karte();
-    t(offen(4, 'k5-erkennen') && knopf(4, 'k5-pfad1-1').classList.contains('bonus'), 'K5: 3 Sterne beim Grundreihenmatt → „Matt in 1 aus dem Schachpfad“ freiwillig');
+    ['k5-flucht', 'k5-matt-schach', 'k5-grundreihe'].forEach(id => { P.stars[id] = 1; }); P.stars['k5-einfach'] = 3; karte();
+    t(offen(4, 'k5-boss') && knopf(4, 'k5-pfad1-1').classList.contains('bonus'), 'K5: 3 Sterne bei „Eine Figur setzt matt“ → „Matt in 1 aus dem Schachpfad“ freiwillig');
   }
   // 5. „Weiter“ springt über freie Übungen, Text nennt sie
   const src = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
