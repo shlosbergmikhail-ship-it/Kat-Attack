@@ -40,7 +40,7 @@ window.KAPITEL3 = {
       regeln: 'Jetzt sind die Könige dabei! Der König darf nie auf ein Feld ziehen, das angegriffen wird, und nie eine beschützte Figur schlagen. Matt gibt es hier noch nicht: Gewonnen hat, wer alle gegnerischen Bauern schlägt. Ein Bauer auf der letzten Reihe verwandelt sich.',
       intro: 'Könige und Bauern. Auch dein König kann mitkämpfen und Bauern schnappen!',
       tipp: 'Dein König ist hier eine starke Figur: Schick ihn nach vorn zu den Bauern, aber nie auf ein angegriffenes Feld.' },
-    { id: 'k3-fangen', titel: 'Springer fangen', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', maxZuege: 80,
+    { id: 'k3-fangen', bonus: true, titel: 'Springer fangen', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', maxZuege: 80,
       runden: [{ fen: '2n5/8/8/8/8/8/8/R3Q2R w - - 0 1', zufall: 0 }],
       intro: 'Zwei Türme und die Dame gegen einen schwarzen Springer. Fang ihn! Aber pass auf: Er schlägt jede Figur, die nicht beschützt ist.',
       tipp: 'Nimm dem Springer die Felder weg, auf die er springen kann, und lass keine Figur ungeschützt in seiner Nähe.' },
