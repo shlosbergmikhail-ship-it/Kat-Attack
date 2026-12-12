@@ -16,7 +16,7 @@ window.KAPITEL5 = {
     { id: 'k5-einfach', titel: 'Eine Figur setzt matt', gruppe: '1. Stock: Matt setzen', typ: 'mate', demo: true, einfach: [['Q', 0], ['Q', 0], ['R', 0], ['R', 0], ['Q', 1], ['R', 1]],
       intro: 'Jetzt setzt du selbst matt! Es stehen nur wenige Figuren auf dem Brett. Eine Figur zieht und setzt matt. Schau vorher: Wohin kann der König noch? Und denk daran: Die Könige stehen nie nebeneinander.' },
     { id: 'k5-grundreihe', titel: 'Grundreihenmatt', gruppe: '1. Stock: Matt setzen', typ: 'mate', motiv: 'grundreihe', anzahl: 3, demo: true,
-      intro: 'Grundreihenmatt: Der König hat sich hinter seinen eigenen Bauern versteckt. Doch jetzt versperren sie ihm den Fluchtweg. Kommt ein Turm oder die Dame auf die letzte Reihe, ist er matt.' },
+      intro: 'Grundreihenmatt: Der König hat sich hinter seinen eigenen Bauern versteckt. Doch jetzt versperren sie ihm den Fluchtweg. Gibt ein Turm oder die Dame auf der letzten Reihe Schach, ist er matt, aber nur, wenn nichts dazwischen kann und niemand deine Figur schlagen kann.' },
     { id: 'k5-pfad1-1', titel: 'Matt in 1 aus dem Schachpfad', gruppe: '1. Stock: Matt setzen', typ: 'mate', uebung: true,
       liste: ['4k3/8/4K3/8/8/8/R7/8', '4k3/7R/8/8/8/3K4/8/R7', '5k2/p7/5K2/8/8/8/Q7/8', '5qk1/Q7/6K1/8/8/8/8/8', 'kr6/7Q/1P6/8/2K5/8/8/8', '6k1/5ppp/8/8/8/6P1/5PK1/R7', 'kbK5/p7/pP6/8/8/8/8/8', 'R7/8/8/8/8/5K2/7p/6k1', '8/kppN4/8/8/8/1P6/1KP5/2R5', '4k3/7R/3KN3/8/8/8/8/q7'],
       intro: 'Echte Aufgaben aus dem Schachpfad. Schau zuerst: Welche Felder hat der schwarze König noch? Dann finde das Matt in einem Zug!' },

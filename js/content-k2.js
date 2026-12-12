@@ -38,44 +38,18 @@ window.KAPITEL2 = {
       intro: 'Achtung: Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld weit.' },
     { id: 'k1-bauer2', titel: 'Der fleißige Bauer', gruppe: 'Bauer', typ: 'mower', figur: 'p', bauern: true, maeuse: [1, 2, 3, 3, 4], help: 1,
       intro: 'Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld. Schlag mit jedem Zug einen schwarzen Bauern, einen nach dem anderen!' },
-    { id: 'k2-werte', titel: 'Was ist mehr wert?', gruppe: 'Was lohnt sich?', typ: 'values', // seit 7.12. als Memory (Lehrkraft)
-      intro: 'Jede Figur hat einen Wert. Je mehr sie kann, desto mehr ist sie wert: Bauer 1, Springer 3, Läufer 3, Turm 5, Dame 9. Ein Turm ist also so viel wert wie fünf Bauern. Deck zwei Karten auf: Sie passen, wenn sie gleich viel wert sind, zum Beispiel der Turm und die Zahl 5.' }, // Johannes 7.12.: Werte vorher erklären
-    // Lehrkraft 9.12. („Lohn sich das Schlagen“): ganz einfache Stellungen, immer dieselbe Lage mit anderen Figuren.
-    // 18 Stellungen der Lehrkraft (Lichess-Bilder) + 2 nach ihrer Liste ergänzt (Läufer nimmt Springer, Springer nimmt Dame).
-    // Die ersten beiden dienen als Vorführung. Schwarz schlägt mit der billigsten Figur zurück.
-    { id: 'k2-tausch', wertetafel: true, titel: 'Lohnt sich der Tausch?', gruppe: 'Was lohnt sich?', typ: 'trade',
-      intro: 'Weiß schlägt, und Schwarz schlägt vielleicht zurück. Was bleibt übrig? Der Schlag lohnt sich, ist gleich gut oder lohnt sich nicht.',
-      beispiele: [{ fen: '4q1k1/ppp2p1p/6p1/1N6/1Q2b3/7P/PPP2PP1/6K1 w - - 0 1', zug: 'b4e4' }, { fen: '5nk1/ppp2p1p/5np1/3p4/4q3/Q2P3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' }],
-      aufgaben: [
-        { fen: '4r1k1/ppp2p1p/6p1/1N6/1R2n3/7P/PPP2PP1/6K1 w - - 0 1', zug: 'b4e4' },
-        { fen: '4r1k1/ppp2p1p/6p1/8/4n3/2N4P/PPP2PP1/5RK1 w - - 0 1', zug: 'c3e4' },
-        { fen: '4r1k1/ppp2p1p/6p1/8/4n3/3B3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
-        { fen: '4r1k1/ppp2pqp/6p1/8/4n3/3Q3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
-        { fen: '4r1k1/ppp2pnp/6p1/8/4q3/3Q3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
-        { fen: '4q1k1/ppp2pnp/6p1/8/4r3/3Q3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
-        { fen: '4r1k1/ppp2pnp/6p1/8/4b3/3Q3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
-        { fen: '3r2k1/ppp2p1p/5np1/8/4b3/3B3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
-        { fen: '4r1k1/ppp2p1p/5np1/8/4p3/3B3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' },
-        { fen: '4r1k1/ppp2p1p/5np1/8/4p3/2N4P/PPP2PP1/5RK1 w - - 0 1', zug: 'c3e4' },
-        { fen: '4r1k1/ppp2p1p/6p1/8/4q3/2N4P/PPP2PP1/5RK1 w - - 0 1', zug: 'c3e4' },
-        { fen: '6k1/ppp2pqp/5np1/8/Q3r3/7P/PPP2PP1/2B2RK1 w - - 0 1', zug: 'a4e4' },
-        { fen: '8/5ppp/8/3k4/3r4/5N2/5PPP/6K1 w - - 0 1', zug: 'f3d4' },
-        { fen: '8/5ppp/8/3k4/3r4/4B3/5PPP/6K1 w - - 0 1', zug: 'e3d4' },
-        { fen: '8/5ppp/8/3k4/3r4/8/5PPP/3RK3 w - - 0 1', zug: 'd1d4' },
-        { fen: '3r4/5ppp/8/4k3/3p4/8/5PPP/3RK3 w - - 0 1', zug: 'd1d4' },
-        { fen: '3r4/5ppp/8/4k3/3q4/8/5PPP/2RRK3 w - - 0 1', zug: 'd1d4' },
-        { fen: '3r4/5ppp/8/4k3/3b4/8/5PPP/2RRK3 w - - 0 1', zug: 'd1d4' }
-      ] },
     // Neue Prüfung (Lehrkraft 9.12.: „Neue einfache Prüfung“): drei „Lohnt sich?“, drei „Finde den Schlag“. 5 von 6.
+    // Lehrkraft 12.12. (abends): Werte und Tausch sind zum Fischmarkt gewandert; die Prüfung fragt nur noch das Schlagen ab.
+    // Je Figur eine Stellung mit Königen: Genau ein Schlag ist möglich, die geschlagene Figur ist ungeschützt (tools: siehe Notiz).
     { id: 'k2-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'pruefung2', boss: true,
-      intro: 'Sechs Aufgaben ohne Tipps. Mit 5 richtigen hast du bestanden.',
+      intro: 'Sechs Aufgaben ohne Tipps: Mit jeder Figur einmal schlagen. Mit 5 richtigen hast du bestanden.',
       aufgaben: [
-        { art: 'tausch', fen: '4r1k1/ppp2p1p/6p1/8/4b3/8/PPP2PP1/4R1K1 w - - 0 1', zug: 'e1e4' },
-        { art: 'schlag', fen: '4r1k1/ppp2p1p/6p1/8/4r3/2NQ3P/PPP2PP1/5RK1 w - - 0 1', gut: ['c3e4'], text: 'Schlag den schwarzen Turm so, dass es sich lohnt.', warum: 'Mit dem Springer: Du gibst 3 und bekommst 5.' },
-        { art: 'tausch', fen: '6k1/ppp4p/6p1/5p2/4r3/2N4P/PPP2PP1/6K1 w - - 0 1', zug: 'c3e4' },
-        { art: 'schlag', fen: '4r1k1/ppp2p1p/6p1/8/3Rq3/3Q3P/PPP2PP1/6K1 w - - 0 1', gut: ['d4e4'], text: 'Schlag die schwarze Dame mit der Figur, bei der du am meisten gewinnst.', warum: 'Mit dem Turm: Du gibst nur 5 für die Dame (9).' },
-        { art: 'tausch', fen: '4r1k1/ppp2p1p/6p1/8/4b3/3B3P/PPP2PP1/6K1 w - - 0 1', zug: 'd3e4' },
-        { art: 'schlag', fen: '4r1k1/ppp2p1p/6p1/1b6/4n3/3Q3P/PPP2PP1/6K1 w - - 0 1', gut: ['d3b5'], text: 'Welche schwarze Figur kannst du schlagen, ohne etwas herzugeben?', warum: 'Den Läufer: Ihn beschützt niemand.' }
+        { art: 'schlag', fen: 'K7/7p/8/2r5/6b1/3k4/6R1/8 w - - 0 1', gut: ['g2g4'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem Turm schlägst du den Läufer.' },
+        { art: 'schlag', fen: '8/8/8/2r5/4K3/4B3/8/k3n3 w - - 0 1', gut: ['e3c5'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem Läufer schlägst du den Turm.' },
+        { art: 'schlag', fen: 'k7/2r5/8/8/6b1/K7/5N2/8 w - - 0 1', gut: ['f2g4'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem Springer schlägst du den Läufer.' },
+        { art: 'schlag', fen: 'r7/8/8/8/7K/8/5Q1p/1k6 w - - 0 1', gut: ['f2h2'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit der Dame schlägst du den Bauern.' },
+        { art: 'schlag', fen: '2k5/8/8/2K5/8/4n3/5P2/4n3 w - - 0 1', gut: ['f2e3'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem Bauern schlägst du den Springer.' },
+        { art: 'schlag', fen: '8/8/1p6/5k2/3r4/2K5/8/8 w - - 0 1', gut: ['c3d4'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem König schlägst du den Turm.' },
       ] }
   ]
 };

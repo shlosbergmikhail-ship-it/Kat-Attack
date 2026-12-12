@@ -32,7 +32,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 1. Reihenfolge und Parkplatz
   {
-    t(JSON.stringify(K2.stationen.map(s => s.id)) === JSON.stringify(['k2-schlagen', 'k1-turm3', 'k2-schlagen-laeufer', 'k1-laeufer3', 'k2-schlagen-dame', 'k1-dame3', 'k2-koenig', 'k2-schlagen-springer', 'k2-springer-fleiss', 'k2-aepfel', 'k2-schlagen-bauer', 'k1-bauer2', 'k2-werte', 'k2-tausch', 'k2-boss']) && !K2.stationen.some(s => s.bonus), 'Kapitel 2 (11.12. abends): je Figur „… schlägt“ und „Der fleißige …“, alles Pflicht; dann Werte, Tausch, Prüfung');
+    t(JSON.stringify(K2.stationen.map(s => s.id)) === JSON.stringify(['k2-schlagen', 'k1-turm3', 'k2-schlagen-laeufer', 'k1-laeufer3', 'k2-schlagen-dame', 'k1-dame3', 'k2-koenig', 'k2-schlagen-springer', 'k2-springer-fleiss', 'k2-aepfel', 'k2-schlagen-bauer', 'k1-bauer2', 'k2-boss']) && !K2.stationen.some(s => s.bonus) && ['k2-werte', 'k2-tausch'].every(id => CA.findStation(id).st && CA.KAPITEL[CA.findStation(id).ci].id === 'k6'), 'Kapitel 2 (11.12. abends): je Figur „… schlägt“ und „Der fleißige …“, alles Pflicht; dann Werte, Tausch, Prüfung');
     const geparkt = PARK.stationen.map(s => s.id);
     t(['k2-angegriffen', 'k2-beschuetzt', 'k2-bedroht', 'k2-angreifen', 'k2-sicher', 'k2-vorsicht1', 'k2-vorsicht2', 'k2-armee1', 'k2-armee2', 'k1-koenig4'].every(id => geparkt.includes(id)) && !K1.stationen.some(s => s.id === 'k1-koenig4'), 'Parkplatz: neun K2-Stationen und „Sicherer König“ aus K1');
     t(PARK.stationen.find(s => s.id === 'k2-vorsicht1').titel === 'Die rasenden Figuren', 'Vorsicht 1 heißt jetzt „Die rasenden Figuren“ (Notiz 7.12.)');
@@ -89,7 +89,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   // 4. Lohnt sich der Tausch? mit den Stellungen der Lehrkraft
   {
-    const st = K2.stationen.find(s => s.id === 'k2-tausch');
+    const st = CA.findStation('k2-tausch').st; // seit 12.12. abends im Fischmarkt
     const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9 };
     const erwartet = ['verlust', 'gleich', 'gleich', 'verlust', 'gleich', 'verlust', 'verlust', 'gleich', 'verlust', 'verlust', 'gewinn', 'verlust', 'gewinn', 'gewinn', 'gleich', 'verlust', 'gewinn', 'verlust'];
     const res = st.aufgaben.map(A => {
@@ -111,7 +111,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   {
     await oeffne('k2-boss', 300);
     const st = K2.stationen.find(s => s.id === 'k2-boss');
-    t(st.typ === 'pruefung2' && st.aufgaben.length === 6 && /^1\/6/.test(zaehler()), 'Neue Prüfung: 6 Aufgaben');
+    t(st.typ === 'pruefung2' && st.aufgaben.length === 6 && st.aufgaben.every(A => A.art === 'schlag') && /^1\/6/.test(zaehler()), 'Prüfung: 6 Schlag-Aufgaben (seit 12.12. abends ohne Tausch)');
+    // jede Aufgabe: Könige auf dem Brett, genau ein Schlag möglich, die geschlagene Figur ist ungeschützt
+    t(st.aufgaben.every(A => { const s = C.parseFEN(A.fen), caps = C.legalMoves(s).filter(m => m.cap); if (!s.b.includes('K') || !s.b.includes('k') || caps.length !== 1) return false; const m = caps[0], n = C.makeMove(s, m); return C.sqName(m.from) + C.sqName(m.to) === A.gut[0] && !C.legalMoves(n).some(x => x.to === m.to); }) && new Set(st.aufgaben.map(A => C.parseFEN(A.fen).b[C.sqIdx(A.gut[0].slice(0, 2))])).size === 6, 'Prüfung: je Figur eine Stellung mit Königen, genau ein Schlag, ungeschützte Figur');
     const antwort = { 'e1e4': 'Lohnt sich nicht', 'c3e4': 'Lohnt sich', 'd3e4': 'Gleich gut' };
     for (const A of st.aufgaben) {
       if (A.art === 'tausch') { knopf(new RegExp('^' + antwort[A.zug] + '$')).click(); }

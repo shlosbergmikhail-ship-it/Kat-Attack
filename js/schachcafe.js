@@ -1,0 +1,167 @@
+// ===== Das Schachcafé (Lehrkraft 12.12.2026, nach einem Vorschlag): die erste ganze Partie gegen Krümel =====
+// Krümel ist ein freundlicher, schwacher Partner. Das Kind spielt Weiß, ohne Zeitdruck, mit Zurücknehmen, Tipps
+// („Krümels Pfote“) und Punkten für erlaubte Züge. Bestanden ist, wer eine Partie zu Ende spielt – Sieg, Niederlage,
+// Patt, Remis oder gemeinsam beendet. Krümel spricht sparsam: jeder Kommentar höchstens einmal je Partie.
+// Rochade und en passant werden in der Partie erklärt, wenn sie zum ersten Mal möglich sind (Krümel nutzt en passant nicht).
+// Die Partie wird nach jedem Zug gespeichert und kann später fortgesetzt werden.
+// typ 'cafeplatz': Nimm Platz! (kurze Einführung am vollen Brett) · typ 'cafe': die Partie (st.zufall = Krümels Schwäche)
+(function () {
+  'use strict';
+  const CA = window.CatAttack, TYPES = CA.TYPES;
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const uci = m => sqName(m.from) + sqName(m.to) + (m.promo || '');
+  const knopf = (ctx, text) => new Promise(res => {
+    const e = ctx.tray(`<button class="btn primary" style="width:auto;height:auto;min-width:110px">${text}</button>`);
+    e.querySelector('button').addEventListener('click', () => { ctx.tray(null); res(ctx.alive()); });
+  });
+  const K = t => '🐱 Krümel: ' + t;
+
+  TYPES.cafeplatz = async (ctx, st) => {
+    const b = ctx.board, s = parseFEN(START);
+    const pieces = []; s.b.forEach((p, q) => { if (p) pieces.push({ id: q + 1, p, sq: q }); });
+    b.set({ pieces, marks: {}, items: {} }); ctx.select(() => false); ctx.hearts(null);
+    for (const t of ['Du spielst mit Weiß. Weiß beginnt. Danach ziehen wir immer abwechselnd.', 'Wer den anderen König mattsetzt, gewinnt.', 'Wenn du Hilfe brauchst, tippe auf meine Pfote (den Tipp-Knopf). Und wenn dir ein Zug nicht gefällt, darfst du ihn zurücknehmen.']) {
+      ctx.say(K(t)); if (!await knopf(ctx, 'Weiter')) return;
+    }
+    ctx.say(K('Na? Traust du dich gegen mich?'));
+    if (!await knopf(ctx, 'Los geht’s!')) return;
+    ctx.finish(3, 'Krümel wartet schon am Brett.');
+  };
+
+  TYPES.cafe = async (ctx, st) => {
+    const b = ctx.board, prog = CA.progress();
+    prog.cafe = prog.cafe || {}; prog.cafeHinweis = prog.cafeHinweis || {};
+    const speichern = () => CA.store.save(prog);
+    let s, ids, nid = 1, verlauf = [], zuege = [], busy = false, punkte = true, sel = -1, gesagt = {}, fertig = false;
+    let kommentar = '';
+    const einmal = (key, text, kind) => { if (gesagt[key]) return false; gesagt[key] = 1; kommentar = K(text); ctx.say(kommentar, kind); return true; };
+
+    function neu(liste = []) {
+      s = parseFEN(START); ids = s.b.map(p => (p ? nid++ : null)); verlauf = []; zuege = []; gesagt = {}; fertig = false;
+      for (const u of liste.slice(0, liste.length - (liste.length % 2))) { const m = legalMoves(s).find(x => uci(x) === u); if (!m) break; ziehe(m, true); } // nur ganze Zugpaare: Weiß ist am Zug
+      busy = false; zeichne(); knoepfe();
+    }
+    function ziehe(m, still) {
+      verlauf.push({ s, ids }); zuege.push(uci(m));
+      const i = ids.slice(); i[m.to] = i[m.from]; i[m.from] = null;
+      if (m.ep) i[m.to + (s.turn === 'w' ? -8 : 8)] = null;
+      if (m.castle) { const r = m.from + (m.to > m.from ? 3 : -4), z = m.from + (m.to > m.from ? 1 : -1); i[z] = i[r]; i[r] = null; }
+      ids = i; s = makeMove(s, m);
+      if (!still) { prog.cafe[st.id] = zuege.slice(); speichern(); }
+    }
+    function zeichne() {
+      const pieces = []; s.b.forEach((p, q) => { if (p) pieces.push({ id: ids[q], p, sq: q }); });
+      const marks = {};
+      if (sel >= 0 && punkte) for (const m of legalMoves(s)) if (m.from === sel) marks[m.to] = m.cap ? 'cap' : 'dot';
+      if (s.turn === 'w' && inCheck(s)) marks[s.b.indexOf('K')] = 'threat';
+      b.set({ pieces, marks, items: {} }); b.select(sel);
+      ctx.counter(`Zug ${Math.floor(zuege.length / 2) + 1}`);
+    }
+    function knoepfe() {
+      const darfBeenden = zuege.length >= 80;
+      const e = ctx.tray(`<button class="btn" data-k="zurueck" style="width:auto;height:auto">↶ Zurück</button>`
+        + `<button class="btn" data-k="punkte" style="width:auto;height:auto">${punkte ? 'Punkte aus' : 'Punkte an'}</button>`
+        + (darfBeenden ? `<button class="btn" data-k="ende" style="width:auto;height:auto">Gemeinsam beenden</button>` : ''));
+      e.querySelector('[data-k="zurueck"]').addEventListener('click', () => {
+        if (busy || verlauf.length < 2) return;
+        verlauf.pop(); zuege.pop(); const v = verlauf.pop(); zuege.pop(); s = v.s; ids = v.ids; sel = -1;
+        prog.cafe[st.id] = zuege.slice(); speichern(); b.clearArrows(); zeichne(); knoepfe(); ctx.say(K('Na gut, noch mal. Du bist dran.'));
+      });
+      e.querySelector('[data-k="punkte"]').addEventListener('click', () => { punkte = !punkte; zeichne(); knoepfe(); });
+      const be = e.querySelector('[data-k="ende"]'); if (be) be.addEventListener('click', () => { if (!busy) ende({ result: 'draw', reason: 'gemeinsam' }); });
+    }
+    function ende(r) {
+      if (fertig) return; fertig = true; busy = true; ctx.select(() => false); ctx.tray(null);
+      delete prog.cafe[st.id]; speichern();
+      const kq = s.b.indexOf('k'), wq = s.b.indexOf('K');
+      let text, sterne;
+      if (r.result === 'w') { b.flash(kq, 'bad', 1500); ctx.say(K('Moment mal … ich komme hier nicht mehr raus! Schachmatt! Du hast mich tatsächlich besiegt!'), 'good'); text = 'Schachmatt! Und das war deine allererste richtige Partie!'; sterne = 3; }
+      else if (r.result === 'b') { b.flash(wq, 'bad', 1500); ctx.say(K('Schachmatt! Diesmal habe ich gewonnen.')); text = 'Diesmal hat Krümel gewonnen. Aber du hast eine ganze Schachpartie gespielt. Darauf kannst du stolz sein!'; sterne = 2; }
+      else if (r.reason === 'stalemate') { ctx.say(K(s.turn === 'b' ? 'Mein König steht nicht im Schach. Aber ich kann überhaupt keinen Zug mehr machen! Das heißt Patt. Wir haben unentschieden gespielt.' : 'Du stehst nicht im Schach, kannst aber nicht mehr ziehen. Das heißt Patt: unentschieden!')); text = 'Patt: unentschieden. Wir beide sind wohl ein ziemlich gutes Gespann!'; sterne = 3; }
+      else if (r.reason === 'gemeinsam') { ctx.say(K('Puh, was für eine lange Partie! Machen wir für heute Schluss?')); text = 'Ihr habt die Partie gemeinsam beendet. Eine ganze Partie gespielt, super!'; sterne = 2; }
+      else { const warum = { material: 'Keiner hat mehr genug Figuren, um matt zu setzen.', repetition: 'Dieselbe Stellung kam dreimal vor.', fifty: '50 Züge lang wurde nichts geschlagen und kein Bauer gezogen.', lang: 'Die Partie war sehr lang.' }[r.reason] || ''; ctx.say(K('Unentschieden! ' + warum)); text = 'Unentschieden! ' + warum + ' Wir beide sind wohl ein ziemlich gutes Gespann.'; sterne = 3; }
+      ctx.later(() => ctx.finish(sterne, text), 1800);
+    }
+    function pruefen() {
+      const r = gameStatus(s);
+      if (!r.over && zuege.length >= 300) { ende({ result: 'draw', reason: 'lang' }); return true; }
+      if (r.over) { ende(r); return true; }
+      return false;
+    }
+    // Hinweise auf Sonderzüge, wenn sie zum ersten Mal möglich sind (einmal pro Kind)
+    async function sonderzug() {
+      const ms = legalMoves(s);
+      const roch = ms.find(m => m.castle), ep = ms.find(m => m.ep);
+      if (roch && !prog.cafeHinweis.rochade) {
+        prog.cafeHinweis.rochade = 1; speichern();
+        const k = await ctx.overlay('<h3>Ein besonderer Zug</h3><p>Dein König und dein Turm können jetzt einen besonderen Zug machen. Möchtest du ihn kennenlernen?</p>', ['Ja, zeig mal!', 'Später']);
+        if (k === 0) { b.arrow(roch.from, roch.to, 'good', 4000); ctx.say(K('Das ist die Rochade: Der König zieht zwei Felder zum Turm, und der Turm springt über ihn auf die andere Seite. Das geht nur, wenn beide noch nicht gezogen haben, nichts dazwischen steht und der König nicht im Schach steht. Zieh dazu einfach den König zwei Felder.')); return true; }
+      }
+      if (ep && !prog.cafeHinweis.ep) {
+        prog.cafeHinweis.ep = 1; speichern();
+        const k = await ctx.overlay('<h3>Noch ein besonderer Zug</h3><p>Mein Bauer ist gerade zwei Felder nach vorn gezogen, direkt neben deinen. Du darfst ihn jetzt im Vorbeigehen schlagen. Möchtest du sehen, wie?</p>', ['Ja, zeig mal!', 'Später']);
+        if (k === 0) { b.arrow(ep.from, ep.to, 'good', 4000); ctx.say(K('Das heißt en passant: Dein Bauer schlägt schräg auf das Feld, über das mein Bauer gezogen ist. Das geht nur sofort, im nächsten Zug.')); return true; }
+      }
+      return false;
+    }
+    async function weissGezogen(m, vorher) {
+      sel = -1; b.clearArrows(); zeichne(); knoepfe();
+      let gesprochen = false; kommentar = '';
+      if (zuege.length === 1) gesprochen = einmal('erster', 'Und schon spielen wir Schach!');
+      if (m.promo) gesprochen = einmal('umwandlung', `Geschafft! Dein Bauer ist ${{ q: 'eine Dame', r: 'ein Turm', b: 'ein Läufer', n: 'ein Springer' }[m.promo]} geworden.`, 'good') || gesprochen;
+      else if (vorher.b[m.to] || m.ep) gesprochen = einmal('schlag', 'Die hast du dir geschnappt!', 'good') || gesprochen;
+      if (inCheck(s) && !gesprochen) gesprochen = einmal('schach', 'Oh! Jetzt muss ich meinen König retten.');
+      if (pruefen()) return;
+      busy = true;
+      if (!gesprochen) ctx.say(K('Ich überlege …'));
+      if (!await ctx.wait(gesprochen ? 1400 : 700)) return;
+      // Krümel: schwach, aber nicht ganz zufällig; en passant nutzt er nicht
+      let km = bestMove(s, 1, Math.random, st.zufall ?? 0.35);
+      if (km && km.ep) km = legalMoves(s).filter(x => !x.ep).sort(() => Math.random() - 0.5)[0] || km;
+      if (km.promo && km.promo !== 'q') km = legalMoves(s).find(x => x.from === km.from && x.to === km.to && x.promo === 'q') || km;
+      ziehe(km); b.arrow(km.from, km.to, 'good', 900); busy = false; zeichne(); knoepfe();
+      if (pruefen()) return;
+      if (inCheck(s)) { if (!einmal('imSchach', 'Schach! Erinnerst du dich an die drei Möglichkeiten? 🏃 Wegziehen, ⚔️ schlagen, 🛡️ dazwischenstellen.', 'bad')) ctx.say('Schach! Rette deinen König.', 'bad'); }
+      else ctx.say(kommentar ? kommentar + ' Du bist dran.' : 'Du bist dran.');
+      await sonderzug();
+    }
+
+    ctx.select(q => !busy && !fertig && s.turn === 'w' && s.b[q] && s.b[q] === s.b[q].toUpperCase(), (from, to) => legalMoves(s).some(m => m.from === from && m.to === to));
+    b.on('select', q => { sel = q; zeichne(); });
+    b.on('move', (from, to) => {
+      if (busy || fertig || s.turn !== 'w') return;
+      const ms = legalMoves(s).filter(m => m.from === from && m.to === to);
+      if (!ms.length) {
+        const p = s.b[from];
+        if (p && p === p.toUpperCase()) { ctx.shake(); ctx.say(CA.k4.whyIllegal(s, from, to), 'bad'); sel = from; zeichne(); }
+        return;
+      }
+      if (ms.length > 1 && ms.some(m => m.promo)) {
+        busy = true; sel = -1; zeichne();
+        ctx.say(K('Dein Bauer ist ganz hinten angekommen! Was willst du aus ihm machen? Tipp: Meistens ist die Dame am besten.'));
+        const NAMEN = { q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer' };
+        const e = ctx.tray(['q', 'r', 'b', 'n'].map(t => `<button class="btn" data-u="${t}" style="width:auto;height:auto">${NAMEN[t]}</button>`).join(''));
+        e.querySelectorAll('[data-u]').forEach(x => x.addEventListener('click', () => { const m = ms.find(y => y.promo === x.dataset.u) || ms[0]; const v = s; ziehe(m); busy = false; weissGezogen(m, v); }));
+        return;
+      }
+      const v = s; ziehe(ms[0]); weissGezogen(ms[0], v);
+    });
+    ctx.buttons({
+      tip: () => {
+        if (busy || fertig) return;
+        const m = bestMove(s, 2, Math.random, 0); if (!m) return;
+        b.arrow(m.from, m.to, 'good', 2600); ctx.say(K('Meine Pfote zeigt dir einen guten Zug. Du musst ihn aber nicht spielen.'));
+      }
+    });
+
+    // Gespeicherte Partie fortsetzen?
+    const alt = prog.cafe[st.id];
+    if (alt && alt.length) {
+      const k = await ctx.overlay(`<h3>Eure Partie wartet</h3><p>Ihr wart beim ${Math.floor(alt.length / 2) + 1}. Zug. Weiterspielen oder neu anfangen?</p>`, ['Weiterspielen', 'Neue Partie']);
+      if (k < 0 || !ctx.alive()) return;
+      neu(k === 0 ? alt : []);
+      ctx.say(k === 0 ? K('Schön, dass du wieder da bist! Du bist dran.') : K('Neue Partie! Du spielst Weiß.'));
+      if (k === 0) await sonderzug();
+    } else { neu(); ctx.say(K('Du spielst Weiß und fängst an. Viel Spaß!')); }
+  };
+})();

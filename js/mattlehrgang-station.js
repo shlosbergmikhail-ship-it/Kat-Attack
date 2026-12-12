@@ -51,7 +51,15 @@
       for (const q in extra) m[q] = ((m[q] || '') + ' ' + extra[q]).trim();
       return m;
     }
-    const draw = extra => pos.draw(marks(extra), sel);
+    // Vorschlag 12.12. (abends): Beim Damenmatt bleiben die drei Phasen sichtbar: 📦 Käfig verkleinern · ✋ Anhalten · 👑 König holen und mattsetzen
+    function phasenText() {
+      if (fig !== 'Q' || hilfe === 'ohne' || !pos.s) return '';
+      const n = ML.kasten(pos.s.b).size, p = n > 2 ? 0 : 1, wk = pos.s.b.indexOf('K'), bk = pos.s.b.indexOf('k');
+      const nah = Math.max(Math.abs((wk & 7) - (bk & 7)), Math.abs((wk >> 3) - (bk >> 3))) <= 2;
+      const aktiv = p === 0 ? 0 : nah ? 2 : 1;
+      return ' · ' + ['📦 Käfig verkleinern', '✋ Anhalten, König holen', '👑 Mattsetzen'].map((x, i) => (i === aktiv ? x : x.split(' ')[0])).join(' → ');
+    }
+    const draw = extra => { pos.draw(marks(extra), sel); if (fig === 'Q' && k < runden && pos.s) ctx.counter(`${k + 1}/${runden}` + phasenText()); };
     const kurz = ms => ctx.wait(ms);
 
     // ---------- Vorführung ----------
