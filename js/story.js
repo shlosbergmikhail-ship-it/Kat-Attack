@@ -54,7 +54,7 @@ window.STORY = {
   k3: {
     start: [
       { bild: 'k3-start-1', sprecher: 'mira', motiv: 'Große runde Arena mit Zuschauer-Katzen und Fahnen', text: 'Das ist die Katzenarena. Hier finden die Vorrunden des Großen Katzenturniers statt.' },
-      { bild: 'k3-start-2', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett ohne Könige', text: 'Erst kämpfen wir ohne König. Ein Bauer auf der letzten Reihe wird zur Dame. Gewonnen hat, wer alle gegnerischen Figuren schlägt.' },
+      { bild: 'k3-start-2', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett ohne Könige', text: 'Erst kämpfen wir ohne König. Ein Bauer auf der letzten Reihe verwandelt sich, am liebsten in eine Dame. Gewonnen hat, wer alle gegnerischen Figuren schlägt.' },
       { bild: 'k3-start-3', sprecher: 'tatze', motiv: 'Trainerin Tatze mit Trillerpfeife vor fast leeren Zuschauerrängen, ein paar ängstliche Katzen lugen hinter einer Bank hervor', text: 'Der Baron hat allen erzählt, dass niemand gegen ihn gewinnen kann. Jetzt traut sich keiner mehr in die Arena! Spielst du mit? Hier zieht dein Gegner auch. Denk vor jedem Zug: Was hat er vor?' }
     ],
     vorPruefung: [

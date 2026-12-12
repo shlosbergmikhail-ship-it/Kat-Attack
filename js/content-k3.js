@@ -1,5 +1,5 @@
 // ===== Kapitel 3: Die Katzenarena (neu nach dem Entwurf der Lehrkraft, 8.12.2026: „Katzenarena überarbeitet“) =====
-// Regel (Entscheidung 8.12.): Ein Bauer auf der letzten Reihe wird zur Dame, das Spiel geht weiter (weiter: true).
+// Regel (Entscheidung 8.12.): Ein Bauer auf der letzten Reihe verwandelt sich, das Spiel geht weiter (weiter: true).
 // Gewonnen hat, wer alle gegnerischen Figuren schlägt; Könige zählen nicht mit. Wer nicht mehr ziehen kann, verliert.
 // Mit Königen (Station „Könige und Bauern“) gelten die Königsregeln aus Kapitel 2: nie auf ein angegriffenes Feld,
 // nie eine beschützte Figur schlagen. Kein Matt als Ziel.
@@ -7,7 +7,7 @@
 // Schätzung, mit Kindern zu prüfen. Nach drei Niederlagen wird er automatisch leichter.
 window.KAPITEL3 = {
   id: 'k3', titel: 'Kapitel 3', name: 'Die Katzenarena', untertitel: 'Mini-Partien',
-  regeln: 'Erst kämpfen wir ohne König. Erreicht ein Bauer die letzte Reihe, wird er zur Dame, und das Spiel geht weiter. Gewonnen hat, wer alle gegnerischen Figuren schlägt. Wer nicht mehr ziehen kann, verliert – das ist eine Regel der Katzenarena. Beim richtigen Schach lernst du später, was passiert, wenn niemand mehr ziehen kann. Und wie im echten Turnier: Wer eine Figur berührt, muss sie auch ziehen (berührt, geführt).',
+  regeln: 'Erst kämpfen wir ohne König. Erreicht ein Bauer die letzte Reihe, verwandelt er sich (du darfst wählen, meistens nimmt man die Dame), und das Spiel geht weiter. Gewonnen hat, wer alle gegnerischen Figuren schlägt. Wer nicht mehr ziehen kann, verliert – das ist eine Regel der Katzenarena. Beim richtigen Schach lernst du später, was passiert, wenn niemand mehr ziehen kann. Und wie im echten Turnier: Wer eine Figur berührt, muss sie auch ziehen (berührt, geführt).',
   stationen: [
     { id: 'k3-bauernschlacht', titel: 'Bauernschlacht', gruppe: 'Bauern gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [
@@ -15,16 +15,16 @@ window.KAPITEL3 = {
         { fen: '8/p3p1p1/1p1p4/8/8/7P/P1PPPP2/8 w - - 0 1', zufall: 0.3, intro: 'Etwas schwerer, dieselbe Aufgabe: Hol dir eine Dame und schlag alle Bauern.' },
         { fen: '8/ppppp1pp/8/8/8/8/PPPPPPPP/8 w - - 0 1', zufall: 0.3, intro: 'Jetzt fast alle Bauern. Dieselbe Aufgabe!' }
       ],
-      intro: 'Bauern gegen Bauern. Bring einen Bauern auf die letzte Reihe, dort wird er zur Dame. Dann schlag mit ihr alle schwarzen Bauern!',
+      intro: 'Bauern gegen Bauern. Bring einen Bauern auf die letzte Reihe, dort verwandelt er sich, am besten in eine Dame. Dann schlag mit ihr alle schwarzen Bauern!',
       tipp: 'Lass deine Bauern zusammen laufen: Ein Bauer beschützt den Bauern, der schräg vor ihm steht.' },
     { id: 'k3-damejagd', titel: 'Die Dame räumt auf', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 140,
       runden: [
         { fen: '8/pp1pp1pp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.65 },
         { fen: '8/pppppppp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.7, intro: 'Jetzt gegen alle acht Bauern!' }
       ],
-      intro: 'Deine Dame gegen die Bauern. Schlag alle, bevor einer unten ankommt und zur Dame wird!',
+      intro: 'Deine Dame gegen die Bauern. Schlag alle, bevor einer unten ankommt und sich verwandelt!',
       tipp: 'Stell die Dame nie schräg vor einen Bauern, sonst schlägt er sie. Schlag zuerst die Bauern, die am weitesten vorn sind.' },
-    { id: 'k3-tuerme', titel: 'Das Turm-Team', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
+    { id: 'k3-tuerme', lob7: true, titel: 'Das Turm-Team', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [{ fen: '8/pppppppp/8/8/8/8/8/R6R w - - 0 1', zufall: 0.65 }],
       intro: 'Zwei Türme gegen acht Bauern. Die Türme schützen sich gegenseitig, wenn sie auf einer Reihe stehen.',
       tipp: 'Stell einen Turm hinter die Bauern. Von dort schlägt er sie, ohne geschlagen zu werden.' },
@@ -35,9 +35,9 @@ window.KAPITEL3 = {
       ],
       intro: 'Dein Springer hilft deinen Bauern. Hol dir eine Dame und schlag alle schwarzen Bauern!',
       tipp: 'Bevor du ziehst: Kann Schwarz eine Figur von dir schlagen, die nicht beschützt ist?' },
-    { id: 'k3-koenige', titel: 'Könige und Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 180,
+    { id: 'k3-koenige', koenigTipp: true, titel: 'Könige und Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 180,
       runden: [{ fen: '4k3/ppp2ppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1', zufall: 0.3 }],
-      regeln: 'Jetzt sind die Könige dabei! Der König darf nie auf ein Feld ziehen, das angegriffen wird, und nie eine beschützte Figur schlagen. Matt gibt es hier noch nicht: Gewonnen hat, wer alle gegnerischen Bauern schlägt. Ein Bauer auf der letzten Reihe wird zur Dame.',
+      regeln: 'Jetzt sind die Könige dabei! Der König darf nie auf ein Feld ziehen, das angegriffen wird, und nie eine beschützte Figur schlagen. Matt gibt es hier noch nicht: Gewonnen hat, wer alle gegnerischen Bauern schlägt. Ein Bauer auf der letzten Reihe verwandelt sich.',
       intro: 'Könige und Bauern. Auch dein König kann mitkämpfen und Bauern schnappen!',
       tipp: 'Dein König ist hier eine starke Figur: Schick ihn nach vorn zu den Bauern, aber nie auf ein angegriffenes Feld.' },
     { id: 'k3-fangen', titel: 'Springer fangen', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', maxZuege: 80,
@@ -49,9 +49,9 @@ window.KAPITEL3 = {
     // ersetzt (Entscheidung der Lehrkraft). Prüfung seit 8.12. (Lehrkraft, Vorschlag 1): Könige und alle Bauern gegen den
     // Baron – der Höhepunkt der Arena und die Brücke zum Königshof in Kapitel 4. Simulation (14 Partien, Baron 20 % Zufall):
     // gutes Kind 7 Siege, mittleres 4; mit Kindern zu prüfen.
-    { id: 'k3-baron', titel: 'Barons Herausforderung', gruppe: 'Prüfung', typ: 'minigame', boss: true, weiter: true, stufe: 1.5, zufall: 0.45, maxZuege: 240, // Lehrkraft 11.12.: „bissle stärker“ – schlägt öfter, Kind gewinnt in der Simulation rund 30 statt 43 %
+    { id: 'k3-baron', koenigTipp: true, titel: 'Barons Herausforderung', gruppe: 'Prüfung', typ: 'minigame', boss: true, weiter: true, stufe: 1.5, zufall: 0.45, maxZuege: 240, // Lehrkraft 11.12.: „bissle stärker“ – schlägt öfter, Kind gewinnt in der Simulation rund 30 statt 43 %
       fen: '4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1',
-      regeln: 'Könige und alle Bauern, wie bei „Könige und Bauern“. Der König darf nie auf ein angegriffenes Feld ziehen und nie eine beschützte Figur schlagen. Ein Bauer auf der letzten Reihe wird zur Dame. Gewonnen hat, wer alle gegnerischen Bauern und Figuren schlägt. Unentschieden zählt nicht als Sieg.',
+      regeln: 'Könige und alle Bauern, wie bei „Könige und Bauern“. Der König darf nie auf ein angegriffenes Feld ziehen und nie eine beschützte Figur schlagen. Ein Bauer auf der letzten Reihe verwandelt sich. Gewonnen hat, wer alle gegnerischen Bauern und Figuren schlägt. Unentschieden zählt nicht als Sieg.',
       intro: 'Der Baron und du: König und acht Bauern auf jeder Seite. Gewinne, und Kapitel 3 ist geschafft!',
       tipp: 'Bring deinen König nach vorn, aber nie auf ein angegriffenes Feld. Lass deine Bauern zusammen laufen und hol dir eine Dame.' }
   ]

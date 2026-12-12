@@ -409,6 +409,8 @@
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="background:${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).farbe}" title="${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).name}">${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button><button class="btn" data-a="wachen" hidden>👁 Wachen-Felder</button></div>`;
+    // Lehrkraft 12.12.: Werte-Tafel neben dem Brett (z. B. „Lohnt sich der Tausch?“)
+    if (st.wertetafel) app.querySelector('.actions').insertAdjacentHTML('beforeend', `<div class="wertetafel"><b>Was ist wie viel wert?</b><span>${[['P', 1], ['N', 3], ['B', 3], ['R', 5], ['Q', 9]].map(([p, v]) => `<span class="wert"><img src="${window.PIECE_IMG[p]}" alt="">${v}</span>`).join('')}</span></div>`);
     app.querySelector('.back').addEventListener('click', showHome);
     const tok = app.querySelector('[data-a="testok"]'); if (tok) tok.addEventListener('click', () => ctx.finish(3, 'Im Testmodus als geschafft markiert.'));
     const sb = app.querySelector('.say-row .speak'); if (sb) sb.addEventListener('click', () => speak(app.querySelector('.say').textContent));
@@ -419,7 +421,7 @@
     const board = Board($('#board'), { canSelect: (sq, pc) => canSelect(sq, pc), isTarget: (a, b) => isTarget(a, b), autoFrom: () => autoFrom() });
     // Lehrkraft 8.12.: Feldnamen erst ab „Brett und Notation“ (Anfang Kapitel 6). Davor keine Randbeschriftung a–h, 1–8.
     // Maßgeblich ist das Kapitel, in dem die Station steht (auch im Training); st.coords erzwingt sie.
-    { const heim = KAPITEL.findIndex(c => c.stationen.includes(st)); board.set({ coords: !!st.coords || (heim >= 0 ? heim : ci < KAPITEL.length ? ci : 0) >= 5 }); } // Parkplatz: ohne Randbeschriftung wie in K1–K5
+    board.set({ coords: st.coords !== false }); // Lehrkraft 12.12.: Koordinaten von Anfang an sichtbar (Reihen 1/2 Weiß, 7/8 Schwarz, Buchstaben) // Parkplatz: ohne Randbeschriftung wie in K1–K5
     const alive = () => current === token;
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
@@ -1275,20 +1277,39 @@
         }
         return;
       }
-      apply(ms.find(m => !m.promo || m.promo === 'q')); ply++; extra = {}; b.clearArrows(); if (opts.onMove) opts.onMove(s, ply);
+      // Lehrkraft 12.12.: Bei opts.umwandlungWahl wählt das Kind die Figur selbst, Mira gibt einen kurzen Tipp
+      if (opts.umwandlungWahl && ms.length > 1 && ms.some(m => m.promo)) {
+        busy = true; b.select(-1);
+        ctx.say('Dein Bauer ist auf der letzten Reihe! In welche Figur verwandelt er sich? Tipp von Mira: Meistens ist die Dame am besten.');
+        const NAMEN = { q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer' };
+        const e = ctx.tray(['q', 'r', 'b', 'n'].map(t => `<button class="btn" data-u="${t}" style="width:auto;height:auto">${NAMEN[t]}</button>`).join(''));
+        e.querySelectorAll('[data-u]').forEach(x => x.addEventListener('click', () => { ctx.tray(null); nachWeiss(ms.find(m => m.promo === x.dataset.u) || ms[0], NAMEN[x.dataset.u]); }));
+        return;
+      }
+      nachWeiss(ms.find(m => !m.promo || m.promo === 'q'));
+    });
+    function nachWeiss(mw, gewaehlt) {
+      apply(mw); ply++; extra = {}; b.clearArrows();
+      const lob = opts.onMove ? opts.onMove(s, ply, mw) : null; // onMove darf einen Lob-Satz zurückgeben (z. B. Turm auf der 7. Reihe)
       draw(); b.select(-1);
       if (check()) return;
-      busy = true; ctx.say(s.weiter && s.lastPromo === 'w' ? 'Dein Bauer ist zur Dame geworden! Jetzt schlag alle schwarzen Figuren.' : 'Schwarz überlegt …', s.weiter && s.lastPromo === 'w' ? 'good' : '');
+      busy = true;
+      const umw = s.weiter && s.lastPromo === 'w';
+      ctx.say(typeof lob === 'string' ? lob : umw ? (gewaehlt && gewaehlt !== 'Dame' ? `Dein Bauer ist zum ${gewaehlt === 'Turm' ? 'Turm' : gewaehlt === 'Läufer' ? 'Läufer' : 'Springer'} geworden! Jetzt schlag alle schwarzen Figuren.` : 'Dein Bauer ist zur Dame geworden! Jetzt schlag alle schwarzen Figuren.') : 'Schwarz überlegt …', typeof lob === 'string' || umw ? 'good' : '');
       ctx.later(() => {
-        const m = bestMove(s, opts.level || 1, rnd, opts.randomShare || 0);
-        apply(m); ply++; if (opts.onMove) opts.onMove(s, ply); b.arrow(m.from, m.to, 'good', 900); draw(); busy = false;
+        let m = bestMove(s, opts.level || 1, rnd, opts.randomShare || 0);
+        // Lehrkraft 12.12.: In der Arena wird ein schwarzer Bauer zum Springer, nicht zur Dame – das Kind soll nach Möglichkeit gewinnen
+        let glueck = false;
+        if (opts.schwarzSpringer && m.promo && m.promo !== 'n') { const n = legalMoves(s).find(x => x.from === m.from && x.to === m.to && x.promo === 'n'); if (n) { m = n; glueck = true; } }
+        apply(m); ply++; const tipp = opts.onMove ? opts.onMove(s, ply, m) : null; b.arrow(m.from, m.to, 'good', 900); draw(); busy = false;
         if (!check()) {
+          if (glueck) ctx.say('Oh, du hast Glück! Der schwarze Bauer ist nur zum Springer geworden, nicht zur Dame.' + (mitKoenig() && inCheck(s) ? ' Schach! Rette deinen König.' : ' Du bist dran.'), 'good');
           // Johannes 9.12.: der Text nannte immer die Dame, auch wenn Schwarz einen Springer nahm
-          if (s.weiter && s.lastPromo === 'b') ctx.say(`Achtung: Ein schwarzer Bauer ist ${{ q: 'zur Dame', r: 'zum Turm', b: 'zum Läufer', n: 'zum Springer' }[(m.promo || 'q').toLowerCase()]} geworden!` + (mitKoenig() && inCheck(s) ? ' Schach! Rette deinen König.' : ''), 'bad');
-          else ctx.say(mitKoenig() && inCheck(s) ? 'Schach! Rette deinen König.' : 'Du bist dran.', mitKoenig() && inCheck(s) ? 'bad' : '');
+          else if (s.weiter && s.lastPromo === 'b') ctx.say(`Achtung: Ein schwarzer Bauer ist ${{ q: 'zur Dame', r: 'zum Turm', b: 'zum Läufer', n: 'zum Springer' }[(m.promo || 'q').toLowerCase()]} geworden!` + (mitKoenig() && inCheck(s) ? ' Schach! Rette deinen König.' : ''), 'bad');
+          else ctx.say((mitKoenig() && inCheck(s) ? 'Schach! Rette deinen König.' : 'Du bist dran.') + (typeof tipp === 'string' ? ' ' + tipp : ''), mitKoenig() && inCheck(s) ? 'bad' : '');
         }
       }, 650);
-    });
+    }
     load();
     return { restart: load, get s() { return s; }, get busy() { return busy; }, mark(m) { extra = m; draw(); } };
   }
@@ -1580,6 +1601,8 @@
   };
 
   // Für Tests und spätere Kapitel
-  window.CatAttack = { kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
+  function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
+  window.CatAttack = { ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   showHome();
 })();

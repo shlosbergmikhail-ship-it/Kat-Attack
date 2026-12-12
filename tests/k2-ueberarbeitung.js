@@ -167,9 +167,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Auch der König schlägt (Runde 2, 8.12.): Vorführung in drei Bildern, dann die drei Stellungen der Lehrkraft
   {
     await oeffne('k2-koenig', 300);
-    t(doc.querySelector('.hearts').hidden && /Von wegen eine schwache Figur/.test(sag()) && doc.querySelectorAll('#board [data-p="k"]').length === 1, 'Auch der König schlägt: Vorführung „Von wegen eine schwache Figur“, schwarzer König steht weit weg, keine Tatzen');
-    for (let i = 0; i < 240 && !/Aber Vorsicht/.test(sag()); i++) await sleep(250);
-    t(/An die Dame kommt der König nicht heran/.test(sag()) && /Kapitel 4/.test(sag()), 'Drittes Bild: An die Dame kommt der König nicht heran (Kapitel 4)');
+    // seit 12.12. zwei einfache Bilder (Lehrkraft: „einfachere Stellungen“)
+    t(doc.querySelector('.hearts').hidden && /Auch der König kann schlagen/.test(sag()) && doc.querySelectorAll('#board [data-p="k"]').length === 1, 'Auch der König schlägt: einfache Vorführung, schwarzer König steht weit weg, keine Tatzen');
+    for (let i = 0; i < 240 && !/diesen Bauern darf er nicht schlagen/.test(sag()); i++) await sleep(250);
+    t(/beschützt ihn/.test(sag()), 'Zweites Bild: Den beschützten Bauern darf der König nicht schlagen');
     for (let i = 0; i < 60 && !/^1\/3/.test(doc.querySelector('.counter').textContent); i++) await sleep(250);
     t(brett()[idx('f1')] === 'K' && brett()[idx('e1')] === 'b', 'Aufgabe 1: Stellung der Lehrkraft (König f1, Läufer e1)');
     zug(idx('f1'), idx('g1')); await sleep(60);

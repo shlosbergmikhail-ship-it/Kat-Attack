@@ -43,7 +43,7 @@ window.KAPITEL2 = {
     // Lehrkraft 9.12. („Lohn sich das Schlagen“): ganz einfache Stellungen, immer dieselbe Lage mit anderen Figuren.
     // 18 Stellungen der Lehrkraft (Lichess-Bilder) + 2 nach ihrer Liste ergänzt (Läufer nimmt Springer, Springer nimmt Dame).
     // Die ersten beiden dienen als Vorführung. Schwarz schlägt mit der billigsten Figur zurück.
-    { id: 'k2-tausch', titel: 'Lohnt sich der Tausch?', gruppe: 'Was lohnt sich?', typ: 'trade',
+    { id: 'k2-tausch', wertetafel: true, titel: 'Lohnt sich der Tausch?', gruppe: 'Was lohnt sich?', typ: 'trade',
       intro: 'Weiß schlägt, und Schwarz schlägt vielleicht zurück. Was bleibt übrig? Der Schlag lohnt sich, ist gleich gut oder lohnt sich nicht.',
       beispiele: [{ fen: '4q1k1/ppp2p1p/6p1/1N6/1Q2b3/7P/PPP2PP1/6K1 w - - 0 1', zug: 'b4e4' }, { fen: '5nk1/ppp2p1p/5np1/3p4/4q3/Q2P3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' }],
       aufgaben: [
@@ -146,6 +146,14 @@ window.PARKPLATZ = {
     { id: 'k2-armee2', herkunft: 'bisher Kapitel 2', titel: 'Armee 2', gruppe: 'Armee gegen Armee', typ: 'guard', help: 2, aufgaben: ['armee.a2', 'armee.a2'],
       intro: 'Dame und Läufer gegen fünf Figuren. Pass auf, welche schwarzen Figuren sich gegenseitig beschützen.' },
     // Lehrkraft 12.12.: aus Kapitel 4 (Königsduell ist Endspiel-Technik; „Schach mit zwei Figuren“ und „Finde alle Wege“ sind schwer und für die Regeln nicht nötig)
+    { id: 'k4-abstand', herkunft: 'bisher Kapitel 4 (ersetzt durch Fischduell der Könige, 12.12.)', titel: 'Könige auf Abstand', gruppe: 'Die Könige treffen sich nie', typ: 'collect', figur: 'k', keinWachenHinweis: true,
+      intro: 'Zwischen zwei Königen bleibt immer ein Feld frei, sonst gibt’s Fauchkrach! Sie stehen nie direkt nebeneinander, auch nicht schräg, denn sonst würden sie sich gegenseitig angreifen. Sammle die Fische und halte immer ein Feld Abstand zum schwarzen König. Rote Punkte zeigen die verbotenen Felder.',
+      auftrag: 'Sammle alle Fische. Nie direkt neben den schwarzen König!',
+      runden: [
+        { help: 1, gen: { fish: 2, wachen: ['k'], min: 3, max: 5 } },
+        { help: 1, gen: { fish: 3, wachen: ['k'], min: 4, max: 6 } },
+        { help: 2, gen: { fish: 3, walls: 1, wachen: ['k'], min: 4, max: 7 } }
+      ] },
     { id: 'k4-duell', herkunft: 'bisher Kapitel 4', titel: 'Königsduell', gruppe: 'Die Könige treffen sich nie', typ: 'kingduel', runden: 4, help: 1,
       stufen: [[3, 4, 1], [3, 5, 1], [4, 6, 2], [5, 7, 2]],
       intro: 'Königsduell! Bring deinen König auf die letzte Reihe (golden markiert). Der schwarze König stellt sich dir in den Weg. Und denk dran: Die Könige treffen sich nie. Lauf an ihm vorbei!' },
