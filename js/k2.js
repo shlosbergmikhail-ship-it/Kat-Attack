@@ -509,7 +509,8 @@
       } else {
         P = null; V.draw(); ctx.tray(null);
         ctx.say(`${k === 0 ? st.intro + ' ' : ''}${T.text}`);
-        ctx.select(q => !busy && isW(V.b[q]) && V.b[q] !== 'K', (f, t) => KG.zuege(V.b, 'w').some(m => m.from === f && m.to === t));
+        // Der König darf mitmachen, wenn er in der Aufgabe schlagen soll (Prüfung seit 12.12. abends: je Figur ein Schlag)
+        ctx.select(q => !busy && isW(V.b[q]) && (V.b[q] !== 'K' || (T.gut || []).some(g => sqi(g.slice(0, 2)) === q)), (f, t) => KG.zuege(V.b, 'w').some(m => m.from === f && m.to === t));
       }
     }
     b.on('tap', () => {});
@@ -812,7 +813,7 @@
       else H.dots(-1);
       ctx.say(text || (P.art === 'sicher' ? 'Rette deine angegriffene Figur!' : SCHLAG_AUFTRAG));
     }
-    function next() { k++; if (k < list.length) load(); else CA.examEnd(ctx, st, { results, bossText: 'Kapitel 2 geschafft!', nachtraining: { schlag: ['k2-vorsicht1', 'k2-tausch'], sicher: ['k2-sicher', 'k2-beschuetzt'] } }); }
+    function next() { k++; if (k < list.length) load(); else CA.examEnd(ctx, st, { results, bossText: 'Kapitel 2 geschafft!', nachtraining: { schlag: ['k2-schlagen', 'k2-schlagen-springer', 'k2-koenig'], sicher: ['k2-sicher', 'k2-beschuetzt'] } }); }
     async function miss(text) {
       state.busy = true; if (text) ctx.say(text, 'bad');
       results.push({ ok: false, art: P.art }); ctx.score(results, list.length);

@@ -12,11 +12,11 @@ window.KAPITEL_TREPPE = {
       intro: 'Mira zeigt dir das Treppenmatt von Anfang an. Zwei Türme arbeiten zusammen: Der Riegel-Turm sperrt die Reihe hinter dem König, der Schubs-Turm gibt Schach und schubst ihn eine Stufe weiter. Dann tauschen sie die Rollen. Dein König schaut nur zu.' },
     { id: 'kt-gefahr', titel: 'Turm in Gefahr!', gruppe: 'Die Treppe bauen', typ: 'treppenmatt', art: 'gefahr', runden: 4,
       intro: 'Der schwarze König ist schlau: Er läuft zu einem Turm und will ihn schlagen. Dann geht der Turm auf seiner Reihe ganz ans andere Ende. Dort ist er sicher und sperrt trotzdem weiter.' },
-    { id: 'kt-ganz', titel: 'Die ganze Treppe', gruppe: 'Die Treppe bauen', typ: 'treppenmatt', art: 'voll', runden: 3,
+    { id: 'kt-ganz', titel: 'Die ganze Treppe', gruppe: 'Die Treppe bauen', typ: 'treppenmatt', art: 'voll', runden: 2,
       intro: 'Jetzt von Anfang an: Der König steht in der Mitte. Bau erst den Riegel, dann schubs ihn Stufe für Stufe bis an den Rand. Die Namen an den Türmen helfen dir.' },
-    { id: 'kt-allein', titel: 'Treppenmatt allein', gruppe: 'Die Treppe bauen', typ: 'treppenmatt', art: 'voll', runden: 3, hilfe: 'ohne',
+    { id: 'kt-allein', titel: 'Treppenmatt allein', gruppe: 'Die Treppe bauen', typ: 'treppenmatt', art: 'voll', runden: 1, hilfe: 'ohne',
       intro: 'Jetzt ohne Namen und ohne markierte Stufe. Nur der Tipp-Knopf hilft noch. So kommt es auch in der Prüfung.' },
-    { id: 'kt-boss', titel: 'Prüfung der Katzentreppe', gruppe: 'Prüfung', typ: 'treppenmatt', art: 'voll', runden: 2, boss: true, maxZuege: 30,
-      intro: 'Zwei Treppenmatts von Anfang an, ohne Hilfe und ohne Tipp. Pass auf deine Türme auf, und setz in höchstens 30 Zügen matt.' }
+    { id: 'kt-boss', titel: 'Prüfung der Katzentreppe', gruppe: 'Prüfung', typ: 'treppenmatt', art: 'voll', runden: 1, boss: true, maxZuege: 30,
+      intro: 'Ein Treppenmatt von Anfang an, ohne Hilfe und ohne Tipp. Pass auf deine Türme auf, und setz in höchstens 30 Zügen matt.' }
   ]
 };

@@ -2,7 +2,7 @@
 // KOMPETENZ: je Station die Fähigkeit (f, für Miras Trainingsplatz; höchstens eine Übung je Fähigkeit) und ein
 // Kann-Satz, der nach dem Bestehen erscheint („Du kannst …“). So erfährt das Kind, WAS es gelernt hat, nicht nur DASS.
 // ABZEICHEN: stehen für eine Fähigkeit; verdient, wenn alle genannten Stationen mindestens 2 Sterne haben.
-// TURNIER_ORTE: ein Ort je Kapitel (seit 12.12.: zwölf). Jede bestandene Kapitelprüfung gibt einen Stempel im Turnierpass.
+// TURNIER_ORTE: ein Ort je Kapitel (seit 12.12.: dreizehn). Jede bestandene Kapitelprüfung gibt einen Stempel im Turnierpass.
 window.KOMPETENZ = {
   // Kapitel 1
   'k1-turm1': { f: 'Turm', kann: 'Du weißt, wie der Turm zieht: gerade, so weit er will.' },
@@ -162,7 +162,10 @@ window.KOMPETENZ = {
   'kt-ganz': { f: 'Die ganze Treppe', kann: 'Du setzt mit zwei Türmen von Anfang an matt.' },
   'kt-allein': { f: 'Treppenmatt allein', kann: 'Du setzt mit zwei Türmen matt, auch ohne Hilfe.' },
   'kt-boss': { f: 'Treppen-Prüfung', kann: 'Du hast das Treppenmatt von Anfang an ohne Hilfe geschafft.' },
-  'kd-boss': { f: 'Damenmatt-Prüfung', kann: 'Du setzt mit König und Dame matt, ganz allein.' }
+  'kd-boss': { f: 'Damenmatt-Prüfung', kann: 'Du setzt mit König und Dame matt, ganz allein.' },
+  'kc-platz': { f: 'Am Brett', kann: 'Du weißt, wie eine ganze Partie abläuft.' },
+  'kc-partie': { f: 'Erste ganze Partie', kann: 'Du hast deine erste ganze Schachpartie gespielt.' },
+  'kc-frei': { f: 'Revanche', kann: 'Du spielst ganze Partien gegen Krümel.' }
 };
 
 window.ABZEICHEN = [
@@ -190,4 +193,4 @@ window.ABZEICHEN = [
 ];
 
 // Ein Ort je Kapitel, in der Reihenfolge der Kapitel (seit 12.12. mit Katzentreppe und Damenschloss)
-window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Katzentreppe', 'Damenschloss', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', 'Nebelwald', 'Großes Turnier'];
+window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Schachcafé', 'Katzentreppe', 'Damenschloss', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', 'Nebelwald', 'Großes Turnier'];

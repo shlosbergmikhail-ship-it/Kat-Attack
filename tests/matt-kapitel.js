@@ -26,9 +26,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 1. Kapitelfolge
   const K = CA.KAPITEL;
-  t(K.length === 12 && K.map(c => c.titel).join('|') === Array.from({ length: 12 }, (_, i) => 'Kapitel ' + (i + 1)).join('|'), '12 Kapitel, fortlaufend nummeriert');
-  t(K[4].id === 'k5' && K[5].name === 'Die Katzentreppe' && K[6].name === 'Das Damenschloss' && K[7].id === 'k6' && K[11].id === 'k10', 'Reihenfolge: Mattturm, Katzentreppe, Damenschloss, dann Fischmarkt … Turnier');
-  t(doc.querySelectorAll('.chapter').length === 12, 'Startseite zeigt 12 Kapitel');
+  t(K.length === 13 && K.map(c => c.titel).join('|') === Array.from({ length: 13 }, (_, i) => 'Kapitel ' + (i + 1)).join('|'), '13 Kapitel, fortlaufend nummeriert');
+  t(K[4].id === 'k5' && K[5].name === 'Das Schachcafé' && K[6].name === 'Die Katzentreppe' && K[7].name === 'Das Damenschloss' && K[8].id === 'k6' && K[12].id === 'k10', 'Reihenfolge: Mattturm, Schachcafé, Katzentreppe, Damenschloss, dann Fischmarkt … Turnier');
+  t(doc.querySelectorAll('.chapter').length === 13, 'Startseite zeigt 13 Kapitel');
   t(['k5-erstickt', 'k5-mehr'].every(id => CA.PARKPLATZ.stationen.some(s => s.id === id)), 'Ersticktes Matt und „Matt in 1 für Starke“ im Parkplatz');
 
   // 2. Kapitel 5: Eine Figur setzt matt
@@ -101,7 +101,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await oeffne('k5-damen-2', 300);
   { let gruen = 0; for (let n = 0; n < 4; n++) { const tb = knopf(/^Weiter$/); if (tb) { tb.click(); await sleep(1300); } gruen = Math.max(gruen, doc.querySelectorAll('#board .sq.m-gruen').length); if (gruen) break; }
     t(gruen === 2, 'Damenmatt 2: die zwei übrigen Felder leuchten grün (' + gruen + ')'); }
-  t(/Todeskuss/.test(CA.findStation('k5-damen-3').st.intro) && CA.findStation('k5-kuss').ci === 6 && CA.findStation('k5-erkennen').ci === 6, 'Todeskuss und Patt stehen im Damenschloss, Phase 3 erinnert an den Todeskuss');
+  t(/Todeskuss/.test(CA.findStation('k5-damen-3').st.intro) && CA.findStation('k5-kuss').ci === 7 && CA.findStation('k5-erkennen').ci === 7, 'Todeskuss und Patt stehen im Damenschloss, Phase 3 erinnert an den Todeskuss');
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`);

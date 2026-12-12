@@ -1,0 +1,77 @@
+// Aufruf: npm run test:browser (läuft mit jsdom)
+// Das Schachcafé (Lehrkraft 12.12.2026 abends): erste ganze Partie gegen Krümel, Weiterspielen, Rochade-Hinweis, freies Spiel.
+const path = require('path');
+const { JSDOM } = require('jsdom');
+const root = path.join(__dirname, '..');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  let ok = 0, fehl = 0;
+  const t = (c, m) => { if (c) { ok++; console.log('OK  ', m); } else { fehl++; console.log('FEHL', m); } };
+  const errors = [];
+  const dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html'),
+    beforeParse(w) { w.scrollTo = () => {}; w.addEventListener('error', e => errors.push(e.error && e.error.stack || e.message)); } });
+  const w = dom.window; await new Promise(r => w.addEventListener('load', r)); await sleep(200);
+  const CA = w.CatAttack, doc = w.document;
+  const P = CA.progress(); P.seen = {}; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => P.seen[ch.id + '-' + x] = 1));
+  const sag = () => doc.querySelector('.say').textContent;
+  const knopf = re => [...doc.querySelectorAll('.overlay button, .tray button')].find(x => re.test(x.textContent));
+  const oeffne = async (id, ms = 300) => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(150); const los = knopf(/^Los!$/); if (los) los.click(); await sleep(ms); };
+  const idx = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
+  function tap(sq) {
+    const el = doc.querySelector('#board'); el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 800 });
+    const gedreht = el.classList.contains('gedreht'), col = gedreht ? 7 - (sq & 7) : sq & 7, row = gedreht ? sq >> 3 : 7 - (sq >> 3);
+    for (const type of ['pointerdown', 'pointerup']) { const e = new w.MouseEvent(type, { bubbles: true, clientX: col * 100 + 50, clientY: row * 100 + 50 }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); }
+  }
+
+  const K = CA.KAPITEL, ci = K.findIndex(c => c.id === 'k5c');
+  t(K.length === 13 && ci === 5 && K[ci].titel === 'Kapitel 6' && K[ci].name === 'Das Schachcafé', 'Schachcafé ist Kapitel 6, direkt nach dem Mattturm (13 Kapitel)');
+  t(K[ci].stationen.map(s => s.id).join() === 'kc-platz,kc-partie,kc-frei' && K[ci].stationen[1].boss && K[ci].stationen[2].bonus, 'Nimm Platz! → Krümel gegen dich (Prüfung) → Revanche (freiwillig)');
+  t(['k2-werte', 'k2-tausch'].every(id => K[CA.findStation(id).ci].id === 'k6') && CA.findStation('kt-boss').st.runden === 1 && CA.findStation('kt-allein').st.runden === 1 && CA.findStation('kt-ganz').st.runden === 2, 'Werte und Tausch im Fischmarkt; Treppenmatt mit weniger Durchgängen (2/1/1)');
+  t(/nichts dazwischen kann und niemand deine Figur schlagen kann/.test(CA.findStation('k5-grundreihe').st.intro), 'Grundreihenmatt: genauer Text');
+
+  // Nimm Platz!
+  await oeffne('kc-platz', 200);
+  t(doc.querySelectorAll('#board [data-p]').length === 32 && /Krümel: Du spielst mit Weiß/.test(sag()), 'Nimm Platz!: ganzes Brett, Krümel erklärt');
+  for (let i = 0; i < 4; i++) { const k = knopf(/^Weiter$|^Los geht/); if (k) { k.click(); await sleep(150); } }
+  await sleep(300);
+  t(CA.starsOf('kc-platz') === 3, 'Nimm Platz!: erledigt');
+
+  // Die Partie: das Kind zieht irgendwelche erlaubten Züge, bis die Partie endet oder „Gemeinsam beenden“ erscheint
+  await oeffne('kc-partie', 300);
+  t(/Du spielst Weiß/.test(sag()) && !!knopf(/Zurück/) && !!knopf(/Punkte aus/), 'Partie: Start mit Zurück und Punkte-Knopf');
+  const stellung = () => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
+  let erster = '', zurueckOk = false;
+  for (let z = 0; z < 120 && CA.starsOf('kc-partie') === 0; z++) {
+    const ov = doc.querySelector('.overlay'); if (ov) { const b = [...ov.querySelectorAll('button')].find(x => /Später/.test(x.textContent)); if (b) { b.click(); await sleep(200); continue; } }
+    const be = knopf(/Gemeinsam beenden/); if (be) { be.click(); await sleep(2500); break; }
+    const s = w.parseFEN(w.toFEN({ b: stellung(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 }));
+    const ms = w.legalMoves(s).filter(m => !m.promo || m.promo === 'q'); if (!ms.length) { await sleep(500); continue; }
+    const m = ms[Math.floor(Math.random() * ms.length)];
+    tap(m.from); tap(m.to); await sleep(950);
+    if (z === 0) erster = sag();
+    if (z === 2) { const vor = stellung().join(); knopf(/Zurück/).click(); await sleep(200); zurueckOk = stellung().join() !== vor; }
+    const u = knopf(/^Dame$/); if (u) { u.click(); await sleep(900); }
+  }
+  await sleep(2500);
+  t(/Und schon spielen wir Schach/.test(erster) || /Krümel/.test(erster), 'Krümel kommentiert den ersten Zug');
+  t(zurueckOk, 'Zug zurücknehmen funktioniert');
+  t(CA.starsOf('kc-partie') >= 2, 'Partie zu Ende gespielt: Kapitel bestanden (' + CA.starsOf('kc-partie') + ' Sterne), egal mit welchem Ergebnis');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove()); CA.showHome(); await sleep(200);
+  t(!!doc.getElementById('freispiel'), 'Startseite: Knopf „Freie Partie gegen Krümel“ ist freigeschaltet');
+
+  // Weiterspielen und Rochade-Hinweis
+  P.cafe = { 'kc-frei': ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6'] }; P.cafeHinweis = {};
+  doc.getElementById('freispiel').click(); await sleep(150); { const los = knopf(/^Los!$/); if (los) { los.click(); await sleep(200); } }
+  t(/Eure Partie wartet/.test((doc.querySelector('.overlay') || {}).textContent || ''), 'Gespeicherte Partie: „Weiterspielen oder neu anfangen?“');
+  knopf(/Weiterspielen/).click(); await sleep(400);
+  t(/besonderer Zug/.test((doc.querySelector('.overlay') || {}).textContent || ''), 'Rochade möglich: Krümel bietet an, den besonderen Zug zu zeigen');
+  knopf(/Ja, zeig mal/).click(); await sleep(300);
+  t(/Rochade/.test(sag()) && doc.querySelectorAll('#board [data-p]').length === 32, 'Rochade wird erklärt, die Partie steht weiter');
+  tap(idx('e1')); tap(idx('g1')); await sleep(1500);
+  const b2 = stellung();
+  t(b2[idx('g1')] === 'K' && b2[idx('f1')] === 'R', 'Rochade gespielt: König g1, Turm f1');
+
+  t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
+  console.log(`\n${ok} OK, ${fehl} FEHL`);
+  process.exit(fehl ? 1 : 0);
+})();

@@ -10,9 +10,9 @@
   const NAME = { k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' };
   const DER = { k: 'der König', q: 'die Dame', r: 'der Turm', b: 'der Läufer', n: 'der Springer', p: 'der Bauer' };
   const cap = s => s[0].toUpperCase() + s.slice(1);
-  // Lehrkraft 12.12.: Treppenmatt und Damenmatt sind eigene Kapitel nach dem Mattturm. Die Kapitelnummer im Titel
+  // Lehrkraft 12.12.: Nach dem Mattturm kommen das Schachcafé (erste ganze Partie), Treppenmatt und Damenmatt als eigene Kapitel. Die Kapitelnummer im Titel
   // ergibt sich aus der Reihenfolge (die internen Kennungen k6 … k10 bleiben, damit gespeicherte Sterne gültig bleiben).
-  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL10].filter(Boolean);
+  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL10].filter(Boolean);
   KAPITEL.forEach((ch, i) => { ch.titel = 'Kapitel ' + (i + 1); });
   // Parkplatz (Lehrkraft 9.12.2026): ausgeklammerte Stationen, deren Platz noch nicht feststeht. Für Kinder unsichtbar
   // (keine Karte, keine Sterne, keine Abzeichen); im Testmodus als eigener Abschnitt unten auf der Karte, damit man sie
@@ -298,6 +298,8 @@
     // Turnierpass: ein Stempel für jede bestandene Kapitelprüfung
     const stempel = ORTE.map((name, ci) => { const ch = KAPITEL[ci]; const boss = ch && ch.stationen.find(x => x.boss); const ok = boss && starsOf(boss.id) > 0, gold = ok && kapitelGold(ch); return `<button class="stamp${ok ? ' on' : ''}${gold ? ' gold' : ''}" data-stamp="${ci}" title="${name}${gold ? ' – goldener Stempel: alle Sterne!' : ''}"><b>${ok ? '🐾' : ci + 1}</b><small>${name}</small></button>`; }).join('');
     if (ORTE.length) html += `<section class="pass"><h2>Turnierpass</h2><div class="stamps">${stempel}</div><p class="ch-sub">Mit allen ${ORTE.length} Stempeln darfst du beim Großen Katzenturnier mitspielen.</p><p class="konto" title="Jeder Stern bringt einen Fisch. Ausgeben kannst du sie an den Spielautomaten auf dem Fischmarkt.">🐟 Fischkonto: <b>${fischKonto()}</b></p></section>`;
+    // Lehrkraft 12.12.: Nach der ersten Partie im Schachcafé ist das freie Spiel gegen Krümel freigeschaltet
+    if (starsOf('kc-partie') > 0) html += `<section class="frei"><button class="btn primary" id="freispiel">♟️ Freie Partie gegen Krümel</button></section>`;
     const plan = trainingsplan();
     if (plan.some(x => x.grund !== 'Aktuelles Lernziel')) {
       html += `<section class="training"><div class="say-row"><span class="avatar" style="background:${(SPRECHER.mira || {}).farbe}">M</span><div><b>Miras Trainingsplatz</b><br><span class="ch-sub">${plan.length} kurze ${plan.length === 1 ? 'Übung' : 'Übungen'} · etwa ${plan.length * 2} Minuten</span></div></div>
@@ -384,6 +386,8 @@
       });
       $('#t-szenen').addEventListener('click', async () => { for (const ch of KAPITEL) { await showScene(ch.id, 'start'); await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); } });
     }
+    const fb = $('#freispiel');
+    if (fb) fb.addEventListener('click', () => { const f = findStation('kc-frei'); if (f) openStation(f.ci, f.i); });
     const tb = $('#train');
     if (tb) tb.addEventListener('click', () => startTraining(plan.map(x => x.st.id), 'Miras Trainingsplatz', null, true));
     // Begrüßung beim ersten Öffnen: Mira bietet das Training an, wenn heute noch nicht trainiert wurde
