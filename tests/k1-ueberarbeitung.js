@@ -72,7 +72,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(pos('k1-aufstellung') === pos('k1-bauer3') + 1, 'Nach „Bauer wird Dame“ kommt gleich die Grundstellung');
     const vorK6 = CA.KAPITEL.slice(0, 5).flatMap(ch => ch.stationen);
     t(vorK6.every(s => !/\b[a-h][1-8]\b/.test((s.intro || '') + JSON.stringify((Array.isArray(s.runden) ? s.runden : []).map(r => (r && (r.text || '') + (r.erklaerung || '')) || '')))), 'Kapitel 1–5: kein Einführungs- oder Aufgabentext nennt einen Feldnamen');
-    const b1 = K6.stationen[0].intro;
+    const b1 = K6.stationen.find(s => s.id === 'k1-brett1').intro;
     t(/Straße/.test(b1) && /Hausnummer/.test(b1) && /a1 ist immer dunkel/.test(b1) && /links unten/.test(b1) && /Reihen 1 und 2/.test(b1), 'Felder finden: Adressen-Bild, a1 dunkel links unten, Weiß auf den Reihen 1 und 2');
     t(/niemals/.test(K1.stationen[pos('k1-bauer1')].intro), 'Der Bauer: „Zurück geht der Bauer niemals.“');
     t(/schwarzer Bauer verwandelt sich ganz unten/.test(K1.stationen[pos('k1-bauer3')].intro), 'Bauer wird Dame: auch der schwarze Bauer verwandelt sich (ganz unten)');
