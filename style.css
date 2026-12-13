@@ -327,7 +327,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 /* Das Zimmer ist die ruhige Basis zwischen den Stationen. */
 .zimmer-kopf { margin: 4px 0 14px; }
 .zimmer-kopf h1::before { content: '🐾 '; font-size: .75em; vertical-align: 3px; }
-.raum { position: relative; isolation: isolate; overflow: hidden; min-height: 480px; grid-template-rows: 1fr auto; gap: 14px; padding: 78px 14px 18px; border: 4px solid var(--ink); border-radius: 24px; background: linear-gradient(to bottom, #f8d8a5 0 63%, #c79162 63% 65%, #e8ba81 65% 100%); box-shadow: 0 7px 0 #26323b42; }
+.raum { position: relative; isolation: isolate; overflow: hidden; min-height: 480px; grid-template-rows: 165px 160px; align-content: space-between; gap: 14px; padding: 78px 14px 18px; border: 4px solid var(--ink); border-radius: 24px; background: linear-gradient(to bottom, #f8d8a5 0 63%, #c79162 63% 65%, #e8ba81 65% 100%); box-shadow: 0 7px 0 #26323b42; }
 .raum::before { content: ''; position: absolute; z-index: -1; width: 63%; height: 110px; left: 18%; bottom: -44px; background: #e9c46a; border: 3px solid #26323b; border-radius: 50%; }
 .zimmer-fenster { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 96px; height: 58px; border: 5px solid var(--ink); border-radius: 40px 40px 8px 8px; background: #86c9bd; text-align: center; color: #fff4e0; font-size: 28px; line-height: 48px; box-shadow: inset 0 -12px #63b2a1; }
 .objekt { z-index: 1; min-height: 136px; padding: 14px 5px; background: #fff4e0; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 #26323b; }
@@ -339,7 +339,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .obj-icon { font-size: clamp(30px, 7vw, 44px); }
 .objekt.neu { border-color: var(--ink); box-shadow: 0 5px 0 var(--ink), 0 0 0 5px #e9c46a; }
 .neu-mark { background: #e9c46a; border: 2px solid var(--ink); color: var(--ink); }
-.mein-kaetzchen { z-index: 1; padding: 10px 0 0; }
+.mein-kaetzchen { z-index: 1; justify-content: center; padding: 10px 0 0; }
 .kz-fell { position: relative; width: 64px; height: 58px; border: 3px solid var(--ink); border-radius: 45% 45% 42% 42%; background: var(--fell); }
 .kz-fell::before { content: ''; position: absolute; z-index: -1; left: 0; top: -25%; width: 100%; height: 48%; background: var(--ink); clip-path: polygon(0 100%, 2% 0, 29% 42%, 71% 42%, 98% 0, 100% 100%); }
 .kz-fell::after { content: ''; position: absolute; z-index: -1; left: 7%; top: -17%; width: 86%; height: 39%; background: var(--fell); clip-path: polygon(0 100%, 2% 0, 28% 42%, 72% 42%, 98% 0, 100% 100%); }
@@ -395,7 +395,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 @media (min-width: 900px) and (orientation: landscape) { .app.station-view > .say-row { margin: 14px 12px 10px 0; } }
 @media (max-width: 420px) {
   .home { padding: 12px; }
-  .raum { min-height: 430px; gap: 6px; padding: 74px 8px 14px; }
+  .raum { min-height: 440px; grid-template-rows: 145px 155px; gap: 6px; padding: 74px 8px 14px; }
   .objekt, .objekt.karte { min-height: 126px; }
   .objekt small { font-size: 12px; }
   .landkarte .chapter { margin-left: 18px; padding: 12px; }
