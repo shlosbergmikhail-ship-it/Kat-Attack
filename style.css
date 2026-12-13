@@ -229,7 +229,7 @@ html, body, button, .btn { touch-action: manipulation; }
 .tray button.fm-automat:disabled { opacity: .45; }
 
 /* ===== Querformat (iPad quer, Fable W8): Brett links, Sprechblase, Ablage und Knöpfe rechts ===== */
-@media (min-width: 900px) and (orientation: landscape) {
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
   .app.station-view { max-width: 1180px; display: grid; grid-template-columns: auto minmax(300px, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 18px; align-content: start; }
   .app.station-view > .topbar { grid-column: 1 / -1; }
   .app.station-view > .board-wrap { grid-column: 1; grid-row: 2 / span 3; align-items: flex-start; padding: 10px 0 10px 12px; }
@@ -392,7 +392,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .board { border: 5px solid var(--ink); border-radius: 10px; box-shadow: 0 5px 0 #26323b55; }
 .tray button { border: 2px solid var(--ink); background-color: #fffdf6; }
 .actions { padding-bottom: 16px; }
-@media (min-width: 900px) and (orientation: landscape) { .app.station-view > .say-row { margin: 14px 12px 10px 0; } }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { .app.station-view > .say-row { margin: 14px 12px 10px 0; } }
 @media (max-width: 420px) {
   .home { padding: 12px; }
   .raum { min-height: 440px; grid-template-rows: 145px 155px; gap: 6px; padding: 74px 8px 14px; }
@@ -402,4 +402,61 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
   .landkarte .chapter::before { left: -18px; }
   .reise-kopf { padding-left: 65px; }
   .reise-symbol { left: 12px; font-size: 34px; }
+}
+
+/* ===== Handyansicht (Prüfung 13.12.): nichts Wichtiges unter dem Bildschirmrand, keine Überdeckungen ===== */
+/* Kätzchen: nie stauchen; Ohren auch auf den Wahlknöpfen sichtbar */
+.kz-fell { flex-shrink: 0; }
+.kz-btn { isolation: isolate; } /* sonst verschwinden die Ohren hinter dem Knopf */
+/* Fenster etwas kleiner, damit „Neu!“ an Landkarte und Regal frei steht */
+.zimmer-fenster { top: 10px; width: 88px; height: 46px; line-height: 34px; font-size: 22px; box-shadow: inset 0 -9px #63b2a1; }
+/* Szenen: „Weiter“ rutscht beim Umbrechen nach oben, nicht „Überspringen“ */
+.scene-card .row { flex-wrap: wrap-reverse; }
+@media (max-width: 420px) {
+  /* Sprechblase in der Szene: Name neben dem Bild, Text über die ganze Breite */
+  .bubble { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "av name sp" "text text text"; align-items: center; column-gap: 10px; row-gap: 6px; }
+  .bubble > .avatar { grid-area: av; width: 38px; height: 38px; font-size: 16px; }
+  .bubble > div { display: contents; }
+  .bubble b { grid-area: name; }
+  .bubble p { grid-area: text; margin: 0; }
+  .bubble > .speak { grid-area: sp; width: 40px; height: 40px; font-size: 18px; }
+  /* Sprechfeld in den Stationen: mehr Platz für den Text */
+  .say-row { margin: 8px; padding: 8px 10px; }
+  .say-row .avatar { width: 38px; height: 38px; font-size: 16px; }
+  .say-row .speak { width: 40px; height: 40px; font-size: 18px; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .scene-pic { height: min(30vh, calc((min(100vw, 520px) - 60px) * .75)); }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  /* kleines Handy (z. B. iPhone SE 1. Gen.): Zimmer kompakter, damit „Weiterlernen“ sichtbar bleibt */
+  .home { padding-top: 8px; }
+  .zimmer-kopf { margin: 0 0 8px; }
+  .raum { min-height: 0; grid-template-rows: 128px auto; padding-top: 64px; padding-bottom: 12px; }
+  .mein-kaetzchen { padding-top: 30px; }
+  .objekt, .objekt.karte { min-height: 120px; padding: 8px 4px; }
+  .obj-icon { font-size: 28px; }
+  .kz-fell.gross { width: 92px; height: 86px; }
+  .kz-fell.gross .kz-augen i { width: 9px; height: 12px; }
+  .kz-fell.gross .kz-augen::after { top: 21px; left: calc(50% - 5px); width: 10px; height: 7px; }
+  .btn.weiterlernen { margin-top: 12px; min-height: 66px; }
+  .actions { padding-top: 8px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Handy quer: Zimmer links, „Weiterlernen“ rechts daneben */
+  .home.zimmer { display: grid; grid-template-columns: minmax(0, 1fr) 170px; column-gap: 14px; align-items: center; padding-top: 8px; padding-bottom: 8px; }
+  .zimmer-kopf { grid-column: 1 / -1; margin: 0 0 6px; }
+  .zimmer-kopf h1 { font-size: 26px; }
+  .raum { min-height: 0; margin: 0; grid-template-rows: 100px auto; gap: 8px; padding: 52px 10px 10px; }
+  .zimmer-fenster { width: 72px; height: 36px; top: 8px; line-height: 26px; font-size: 18px; }
+  .objekt, .objekt.karte { min-height: 96px; padding: 6px 4px; }
+  .obj-icon { font-size: 26px; }
+  .kz-fell.gross { width: 72px; height: 66px; }
+  .kz-fell.gross .kz-augen i { width: 8px; height: 11px; }
+  .kz-fell.gross .kz-augen::after { top: 18px; left: calc(50% - 5px); width: 10px; height: 6px; }
+  .mein-kaetzchen { padding-top: 20px; }
+  .btn.weiterlernen { margin: 0; min-height: 150px; font-size: 22px; padding: 10px; }
+  /* Szenen quer: Bild niedriger */
+  .scene-pic { height: 26vh; }
+  .scene-card { max-width: 600px; }
 }
