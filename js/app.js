@@ -326,7 +326,7 @@
   // Erster Start: Kätzchen wählen, Spitzname (freiwillig), Prolog. Danach öffnet die App immer im Zimmer:
   // Landkarte (die Übersicht mit allen Stationen), Schrank (vorerst Kätzchen und Spitzname), Regal (Orden), „Weiterlernen“.
   function seiteLeeren() { current = null; stopSpeak(); trainingRun = null; const app = $('#app'); app.classList.remove('station-view'); return app; }
-  const fellHtml = (v, cls = '') => `<span class="kz-fell${cls ? ' ' + cls : ''}" style="background:${v.farbe}" aria-hidden="true"></span>`;
+  const fellHtml = (v, cls = '') => `<span class="kz-fell${cls ? ' ' + cls : ''}" style="--fell:${v.farbe}" aria-hidden="true"><span class="kz-augen"><i></i><i></i></span></span>`;
   function showWahl(erst = !katze()) {
     const app = seiteLeeren();
     const k = katze() || { variante: (KAETZCHEN[0] || {}).id, name: '' };
@@ -361,7 +361,7 @@
     const ziel = n ? `${n.ch.name} · ${n.st.titel}` : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer">
       <div class="zimmer-kopf"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>
-      <div class="raum">
+      <div class="raum"><div class="zimmer-fenster" aria-hidden="true"><span>✦</span></div>
         <button class="objekt" id="z-schrank"><span class="obj-icon" aria-hidden="true">👚</span><b>Schrank</b><small>Aussehen</small></button>
         <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="obj-icon" aria-hidden="true">🗺️</span><b>Landkarte</b><small>${n ? 'Nächster Ort: ' + n.ch.name : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <button class="objekt${neuOrden ? ' neu' : ''}" id="z-regal"><span class="obj-icon" aria-hidden="true">🏅</span><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
@@ -414,7 +414,7 @@
     // entfallen (Orden statt Stempel, UX-Konzept 1); die Orden stehen im Regal.
     const jetzt = naechsteStation();
     progress.karteGesehen = Math.max(progress.karteGesehen || 0, jetzt ? jetzt.ci : KAPITEL.length); store.save(progress);
-    let html = '<div class="home"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button><h1>Landkarte</h1><p class="sub">Die Reise zum Großen Katzenturnier</p>';
+    let html = '<div class="home landkarte"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button><div class="reise-kopf"><span class="reise-symbol" aria-hidden="true">🗺️</span><h1>Landkarte</h1><p class="sub">Dein Weg zum Großen Katzenturnier</p></div>';
     // Lehrkraft 12.12.: Nach der ersten Partie im Schachcafé ist das freie Spiel gegen Krümel freigeschaltet
     if (starsOf('kc-partie') > 0) html += `<section class="frei"><button class="btn primary" id="freispiel">♟️ Freie Partie gegen Krümel</button></section>`;
     const plan = trainingsplan();
@@ -430,7 +430,8 @@
       const zustand = kapitelGeschafft(ch) ? `<span class="ort-zustand geschafft">✓ geschafft${od ? ' · ' + od.symbol + ' Orden' : ''}</span>`
         : jetzt && jetzt.ci === ci ? '<span class="ort-zustand jetzt">Hier geht’s weiter</span>'
         : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${vorOrden ? 'Erst den Orden davor holen' : 'Erst das Kapitel davor schaffen'}</span>`;
-      html += `<section class="chapter${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2>${zustand}<div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Alle Sterne!') : ''}</div>
+      const ortSymbole = ['🏡', '🐭', '🏟️', '👑', '🏰', '☕', '🪜', '🏰', '🐟', '🎪', '⭐', '🌲', '🏆'];
+      html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ci] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Alle Sterne!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
       let nextMarked = false; const gruppen = [];
