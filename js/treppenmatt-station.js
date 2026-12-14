@@ -24,16 +24,15 @@
   };
   // Lehrkraft 14.12.: Die Treppe geht nicht immer nach oben. Mira sagt, zu welchem Rand es diesmal geht.
   const RAND = ['nach oben', 'nach unten', 'nach rechts', 'nach links'];
-  const feld = q => 'abcdefgh'[q & 7] + ((q >> 3) + 1);
-  // Lehrkraft 14.12.: konkrete Tipps – welcher Turm, wohin und warum
+  // Lehrkraft 14.12.: konkrete Tipps – welcher Turm (grün markiert), wohin (Pfeil) und warum. Ohne Feldnamen, weil die
+  // Notation noch nicht gelernt ist.
   function tippText(t) {
-    const von = feld(t.m.from), nach = feld(t.m.to);
     return {
-      riegel: `Tipp: Der Turm auf ${von} zieht nach ${nach}. Dort sperrt er die Reihe hinter dem König, weit weg von ihm. Das ist der Riegel.`,
-      schubs: `Tipp: Der Schubs-Turm auf ${von} zieht nach ${nach}. Er gibt Schach auf der Reihe des Königs, und der König muss eine Stufe weiter.`,
-      retten: `Tipp: Der König bedroht deinen Turm auf ${von}. Zieh ihn auf seiner Reihe ans andere Ende, nach ${nach}, ohne dem anderen Turm den Weg zu versperren.`,
-      abstand: `Tipp: Der Turm auf ${von} geht erst nach ${nach}, weit weg vom König. Von dort kann er im nächsten Zug sicher Schach geben.`,
-      matt: `Tipp: Jetzt geht Matt! Der Turm auf ${von} zieht nach ${nach}.`
+      riegel: 'Tipp: Der grün markierte Turm zieht, wohin der Pfeil zeigt: auf die Reihe hinter dem König, weit weg von ihm. Das ist der Riegel. Zurück kann der König dann nicht mehr.',
+      schubs: 'Tipp: Der grün markierte Schubs-Turm zieht, wohin der Pfeil zeigt: auf die Reihe des Königs, weit weg von ihm. Er gibt Schach, und der König muss eine Stufe weiter.',
+      retten: 'Tipp: Der König bedroht den grün markierten Turm. Zieh ihn auf seiner Reihe ganz ans andere Ende, wohin der Pfeil zeigt. Pass auf, dass er dem anderen Turm nicht den Weg versperrt.',
+      abstand: 'Tipp: Der grün markierte Turm geht erst weit weg vom König, wohin der Pfeil zeigt. Von dort kann er im nächsten Zug sicher Schach geben.',
+      matt: 'Tipp: Jetzt geht Matt! Der grün markierte Turm zieht, wohin der Pfeil zeigt.'
     }[t.rolle] || 'Der grüne Pfeil zeigt einen guten Zug.';
   }
   // Brett zeichnen: Namen an den Türmen, Treppenstufe (die gesperrte Reihe) leicht markiert
@@ -123,13 +122,15 @@
         if (r.pfeil) b.arrow(r.pfeil[0], r.pfeil[1], 'bad', 2200);
         ctx.say(FEHLER[r.art], 'bad'); busy = true;
         if (exam) { pruefungVorbei(r.art === 'haengt' ? 'Ein Turm wäre verloren gewesen.' : r.art === 'patt' ? 'Das wäre Patt gewesen.' : 'Der Riegel war weg.', r.art === 'haengt' ? 'kt-gefahr' : 'kt-treppe'); return; }
-        // Lehrkraft 14.12.: konkret sagen, was der Turm besser machen soll
-        const besser = TM.tipp(vorher); if (besser) ctx.later(() => { if (ctx.alive() && !exam) ctx.say(FEHLER[r.art] + ' ' + tippText(besser).replace(/^Tipp: /, 'Besser: '), 'bad'); }, 50);
         hearts--; ctx.hearts(hearts); if (fehler >= 2) ctx.pulse('tip');
         ctx.later(() => {
           pos.load(require0(vorher)); zeichne(pos, ctx, hilfe); busy = false;
           if (hearts <= 0) { hearts = CA.VERSUCHE || 3; ctx.hearts(hearts); const t = TM.tipp(pos.s); if (t) b.arrow(t.m.from, t.m.to, 'good', 2500); ctx.say('Der grüne Pfeil zeigt, wie es weitergeht.'); }
-          else ctx.say('Zug zurückgenommen. Versuch es noch einmal.');
+          else { // Lehrkraft 14.12.: konkret sagen, was der Turm besser machen soll (grün: dieser Turm)
+            const t = hilfe ? TM.tipp(pos.s) : null;
+            if (t) { zeichne(pos, ctx, hilfe, t.m.from); ctx.say('Zug zurückgenommen. ' + tippText(t).replace(/^Tipp: /, 'Besser: ').replace(/, wohin der Pfeil zeigt:?|,? wohin der Pfeil zeigt/g, '')); }
+            else ctx.say('Zug zurückgenommen. Versuch es noch einmal.');
+          }
         }, 2400);
         return;
       }
