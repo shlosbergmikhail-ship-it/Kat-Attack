@@ -460,3 +460,20 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
   .scene-pic { height: 26vh; }
   .scene-card { max-width: 600px; }
 }
+
+/* ----- Figuren-Wippe (Fischmarkt, Lehrkraft 14.12.) ----- */
+.wippe-feld { display: flex; justify-content: center; width: 100%; padding: 6px 0 2px; }
+.wippe { position: relative; width: min(320px, 86vw); height: 150px; }
+.wippe-balken { position: absolute; left: 0; right: 0; top: 76px; height: 12px; border-radius: 6px; background: #d9d2c4; border: 3px solid var(--ink, #22303a); box-sizing: border-box; transition: transform .6s cubic-bezier(.3, 1.4, .6, 1); transform-origin: 50% 50%; }
+.wippe-platz { position: absolute; bottom: 9px; width: 62px; height: 62px; display: flex; align-items: flex-end; justify-content: center; }
+.wippe-platz.links { left: 6px; } .wippe-platz.rechts { right: 6px; }
+.wippe-frage { width: 48px; height: 48px; border-radius: 50%; border: 3px dashed var(--ink, #22303a); display: flex; align-items: center; justify-content: center; font-size: 26px; background: #fff; margin-bottom: 4px; }
+.wippe-bock { position: absolute; left: calc(50% - 22px); top: 86px; width: 44px; height: 56px; background: #c8413a; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+.wippe-wahl { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.wippe-wahl { flex-wrap: nowrap; gap: min(8px, 1.6vw); }
+.btn.wippe-fig { width: min(64px, 17vw); height: min(64px, 17vw); min-width: 0; padding: 2px; display: flex; align-items: center; justify-content: center; }
+.btn.wippe-fig .fm-fig { width: 80% !important; height: 80% !important; }
+.btn.wippe-fig.fertig { pointer-events: none; }
+.btn.wippe-fig.passt { box-shadow: 0 0 0 4px #2e7d4f; }
+.btn.wippe-fig[aria-pressed="true"] { outline: 4px solid var(--gold, #d4a017); outline-offset: 1px; }
+.btn.wippe-fig.passt { background: #e3f1e7; } .btn.wippe-fig.passt-nicht { opacity: .45; }

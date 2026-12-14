@@ -61,6 +61,9 @@ window.KAPITEL6 = {
     // Lehrkraft 12.12. (abends): „Was ist mehr wert?“ und „Lohnt sich der Tausch?“ kommen aus Kapitel 2 hierher (Kennungen bleiben)
     { id: 'k2-werte', titel: 'Was ist mehr wert?', gruppe: 'Preise', typ: 'values', // seit 7.12. als Memory (Lehrkraft)
       intro: 'Jede Figur hat einen Wert. Je mehr sie kann, desto mehr ist sie wert: Bauer 1, Springer 3, Läufer 3, Turm 5, Dame 9. Ein Turm ist also so viel wert wie fünf Bauern. Deck zwei Karten auf: Sie passen, wenn sie gleich viel wert sind, zum Beispiel der Turm und die Zahl 5.' }, // Johannes 7.12.: Werte vorher erklären
+    // Lehrkraft 14.12.: Figuren-Wippe (Idee aus einem Übungsheft, eigene Umsetzung): Werte vergleichen, bevor es ums Tauschen geht
+    { id: 'k6-wippe', titel: 'Die Figuren-Wippe', gruppe: 'Preise', typ: 'wippe', wertetafel: true, raten: 3, suchen: 5,
+      intro: 'Auf der Wippe sitzen zwei Figuren. Die Figur, die mehr wert ist, ist schwerer: Ihre Seite geht runter. Sind beide gleich viel wert, bleibt die Wippe gerade. Wohin kippt die Wippe?' },
     // Lehrkraft 9.12. („Lohn sich das Schlagen“): ganz einfache Stellungen, immer dieselbe Lage mit anderen Figuren.
     // 18 Stellungen der Lehrkraft (Lichess-Bilder) + 2 nach ihrer Liste ergänzt (Läufer nimmt Springer, Springer nimmt Dame).
     // Die ersten beiden dienen als Vorführung. Schwarz schlägt mit der billigsten Figur zurück.
