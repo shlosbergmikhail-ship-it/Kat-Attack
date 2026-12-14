@@ -49,6 +49,7 @@ window.KOMPETENZ = {
   'k2-werte': { f: 'Figurenwerte', kann: 'Du kennst die Werte der Figuren.' },
   'k2-sicher': { f: 'Figuren retten', kann: 'Du rettest eine angegriffene Figur: wegziehen oder beschützen.' },
   'k2-tausch': { f: 'Tauschen', kann: 'Du erkennst, ob sich ein Tausch lohnt.' },
+  'k6-wippe': { f: 'Figuren wiegen', kann: 'Du vergleichst, welche Figur mehr wert ist.' },
   'k2-vorsicht1': { f: 'Vorsichtig schlagen', kann: 'Du schlägst, ohne eine eigene Figur zu verlieren.' },
   'k2-vorsicht2': { f: 'Vorsichtig schlagen', kann: 'Du findest auch Umwege, um sicher zu schlagen.' },
   'k2-armee1': { f: 'Armee', kann: 'Du schlägst eine ganze Armee, ohne etwas zu verlieren.' },
