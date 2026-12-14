@@ -5,7 +5,13 @@
 window.KAPITEL_DAME = {
   id: 'k5d', titel: 'Kapitel 7', name: 'Das Damenschloss', untertitel: 'Damenmatt',
   stationen: [
-    { id: 'k5-kuss', titel: 'Todeskuss', gruppe: 'Der Todeskuss', typ: 'mate', motiv: 'kuss', anzahl: 3, demo: true,
+    // Lehrkraft 14.12. („zu schwer“): erst zwei einfache Kussmatts mit dem König als Beschützer (gerade, dann schräg),
+    // dann zeigt Mira, wie der Läufer die Dame beschützt, zwei leichte Läufer-Kussmatts, zum Schluss eines wie in der Partie
+    { id: 'k5-kuss', titel: 'Todeskuss', gruppe: 'Der Todeskuss', typ: 'mate', motiv: 'kuss', anzahl: 5, demo: true, stufen: [1, 'schraeg', 'laeufer', 'laeufer', 2],
+      zwischenDemo: { vor: 2, stufe: 'laeufer', schuetzer: 'B',
+        text: 'Schau zu: Jetzt steht dein König weit weg. Kann die Dame trotzdem einen Todeskuss geben? Ja, wenn eine andere Figur sie beschützt.',
+        schutzText: 'Der Läufer schaut auf der langen Diagonale bis zum Feld vor dem König. Er beschützt die Dame dort, auch von ganz weit weg.',
+        matt: 'Matt! Der König kann die Dame nicht schlagen, denn dann würde der Läufer ihn schlagen. Und fliehen kann er auch nicht. Jetzt du: Such den Läufer, der die Dame beschützt!' },
       intro: 'Todeskuss (auch Kussmatt genannt): Die Dame stellt sich direkt vor den König. Sie muss beschützt sein, sonst schlägt er sie. Zuerst beschützt sie dein König, danach eine andere Figur.' },
     { id: 'k5-damen-1', titel: 'Damenmatt 1: Mach den Käfig kleiner!', gruppe: 'Damenmatt: Einkasten', typ: 'mattlehrgang', phase: 'Q1', hilfen: ['voll', 'kasten'],
       intro: 'König und Dame gegen König: Damit gewinnst du eine ganze Partie, wenn nur noch wenige Figuren übrig sind. Wir lernen es in drei Phasen. Phase 1: Die Dame kastet den König ein und drängt ihn an den Rand. Steht er am Rand, sperr ihn sofort dort ein. Mira zeigt dir zuerst, wie es geht.' },

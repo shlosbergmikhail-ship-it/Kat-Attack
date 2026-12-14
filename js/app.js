@@ -629,8 +629,16 @@
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
         if (choice === 'Weiter' && (endeSzene || ordenNeu)) { showZimmer(); return; }
         if (choice === 'Weiter') {
-          let j = i + 1; while (j < ch.stationen.length && uebersprungen(ch, j) && !starsOf(ch.stationen[j].id)) j++;
-          if (j < ch.stationen.length) openStation(ci, j); else if (nextCh >= 0) openStation(nextCh, 0); else showHome();
+          // Johannes 14.12.: „Weiter“ führt vom Hauptweg nie in freiwillige Stationen, und aus einer freiwilligen Station
+          // nicht zurück auf den Hauptweg, sondern zur nächsten freiwilligen Station oder auf die Karte
+          const SW = ch.stationen;
+          if (st.bonus) {
+            let j = i + 1; while (j < SW.length && !(SW[j].bonus && !starsOf(SW[j].id))) j++;
+            if (j < SW.length) openStation(ci, j); else showHome();
+          } else {
+            let j = i + 1; while (j < SW.length && (SW[j].bonus || (uebersprungen(ch, j) && !starsOf(SW[j].id)))) j++;
+            if (j < SW.length) openStation(ci, j); else if (nextCh >= 0) openStation(nextCh, 0); else showHome();
+          }
         }
         else if (choice === 'Nochmal') openStation(ci, i);
         else if (choice === 'Übersicht') showHome();
@@ -834,7 +842,7 @@
         finished = true;
         if (opts.onClear) opts.onClear();
         const stars = moves <= R.opt ? 3 : moves <= R.opt + 2 ? 2 : 1;
-        ctx.say(moves <= R.opt ? 'Perfekt, kürzer geht es nicht!' : `Geschafft! Es geht sogar mit ${R.opt} ${R.opt === 1 ? 'Zug' : 'Zügen'}.`, 'good');
+        ctx.say(moves <= R.opt ? `Perfekt: ${moves} ${moves === 1 ? 'Zug' : 'Züge'}, kürzer geht es nicht!` : `Geschafft in ${moves} Zügen! Es geht sogar mit ${R.opt} ${R.opt === 1 ? 'Zug' : 'Zügen'}.`, 'good'); // Johannes 14.12.: eigene Zugzahl nennen
         ctx.later(() => onDone({ stars: usedTip ? Math.min(stars, 2) : stars, moves, errors }), opts.fast ? 250 : 900);
         return;
       }
@@ -1413,7 +1421,9 @@
         busy = true; b.select(-1);
         ctx.say('Dein Bauer ist auf der letzten Reihe! In welche Figur verwandelt er sich? Tipp von Mira: Meistens ist die Dame am besten.');
         const NAMEN = { q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer' };
-        const e = ctx.tray(['q', 'r', 'b', 'n'].map(t => `<button class="btn" data-u="${t}" style="width:auto;height:auto">${NAMEN[t]}</button>`).join(''));
+        // Lehrkraft 14.12.: die Figuren nicht nur als Wort, sondern als Figur zeigen
+        const bild = t => { const src = window.PIECE_IMG && PIECE_IMG[t.toUpperCase()]; return src ? `<span class="umw-fig" aria-hidden="true" style="background-image:url('${src}')"></span>` : `<span class="umw-fig umw-glyph" aria-hidden="true" data-g="${{ q: '♕', r: '♖', b: '♗', n: '♘' }[t]}"></span>`; };
+        const e = ctx.tray(['q', 'r', 'b', 'n'].map(t => `<button class="btn umw-btn" data-u="${t}" style="width:auto;height:auto">${bild(t)}${NAMEN[t]}</button>`).join(''));
         e.querySelectorAll('[data-u]').forEach(x => x.addEventListener('click', () => { ctx.tray(null); nachWeiss(ms.find(m => m.promo === x.dataset.u) || ms[0], NAMEN[x.dataset.u]); }));
         return;
       }

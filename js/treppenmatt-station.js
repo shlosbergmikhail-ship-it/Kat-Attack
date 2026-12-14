@@ -13,7 +13,7 @@
   const ROLLE = {
     riegel: 'Der Riegel-Turm sperrt die Reihe hinter dem König. Zurück kann der König jetzt nicht mehr.',
     schubs: 'Schubs! Der Schubs-Turm gibt Schach. Der König muss eine Stufe weiter zum Rand.',
-    retten: 'Gut aufgepasst! Der König kam dem Turm zu nahe. Der Turm geht auf seiner Reihe ans andere Ende.',
+    retten: 'Gut aufgepasst! Der König kam dem Turm zu nahe. Der Turm geht auf seiner Reihe ans andere Ende, ohne seinem Partner den Weg zu versperren.',
     abstand: 'Der Schubs-Turm geht erst auf Abstand, damit der König ihn nicht erreicht.',
     matt: 'Matt! Die Treppe ist fertig.'
   };
@@ -22,9 +22,24 @@
     patt: 'Halt! Jetzt kann der schwarze König nicht mehr ziehen, steht aber nicht im Schach. Das wäre kein Sieg, sondern unentschieden (Patt).',
     rueckschritt: 'Halt! Damit gibst du den Riegel auf, und der König kommt eine Stufe zurück. Der Riegel-Turm bleibt auf seiner Reihe.'
   };
+  // Lehrkraft 14.12.: Die Treppe geht nicht immer nach oben. Mira sagt, zu welchem Rand es diesmal geht.
+  const RAND = ['nach oben', 'nach unten', 'nach rechts', 'nach links'];
+  const feld = q => 'abcdefgh'[q & 7] + ((q >> 3) + 1);
+  // Lehrkraft 14.12.: konkrete Tipps – welcher Turm, wohin und warum
+  function tippText(t) {
+    const von = feld(t.m.from), nach = feld(t.m.to);
+    return {
+      riegel: `Tipp: Der Turm auf ${von} zieht nach ${nach}. Dort sperrt er die Reihe hinter dem König, weit weg von ihm. Das ist der Riegel.`,
+      schubs: `Tipp: Der Schubs-Turm auf ${von} zieht nach ${nach}. Er gibt Schach auf der Reihe des Königs, und der König muss eine Stufe weiter.`,
+      retten: `Tipp: Der König bedroht deinen Turm auf ${von}. Zieh ihn auf seiner Reihe ans andere Ende, nach ${nach}, ohne dem anderen Turm den Weg zu versperren.`,
+      abstand: `Tipp: Der Turm auf ${von} geht erst nach ${nach}, weit weg vom König. Von dort kann er im nächsten Zug sicher Schach geben.`,
+      matt: `Tipp: Jetzt geht Matt! Der Turm auf ${von} zieht nach ${nach}.`
+    }[t.rolle] || 'Der grüne Pfeil zeigt einen guten Zug.';
+  }
   // Brett zeichnen: Namen an den Türmen, Treppenstufe (die gesperrte Reihe) leicht markiert
-  function zeichne(pos, ctx, hilfe) {
+  function zeichne(pos, ctx, hilfe, start) {
     const marks = {}, labels = {};
+    if (start != null) marks[start] = 'gruen';
     if (hilfe) {
       const R = TM.rollen(pos.s.b);
       R.stufe.forEach(q => { if (!pos.s.b[q]) marks[q] = 'riegel'; });
@@ -37,25 +52,33 @@
   const VORFUEHRUNG = '8/8/8/3k4/8/8/8/R3K2R w - - 0 1'; // Ablauf (geprüft): Riegel, Schubs, Schubs, Turm retten, Abstand, Schubs, Matt
   async function vorfuehrung(ctx) {
     const pos = position(ctx), b = ctx.board; let fest = 0.37;
+    // Lehrkraft 14.12.: Die Vorführung lässt sich unterbrechen
+    let weg = false;
+    const leiste = ctx.tray('<button class="btn" style="width:auto;height:auto;min-width:110px">⏭ Vorführung überspringen</button>');
+    leiste.querySelector('button').addEventListener('click', () => { weg = true; ctx.tray(null); });
+    const warte = async ms => { const ende = Date.now() + ms; while (!weg && Date.now() < ende) if (!await ctx.wait(Math.min(200, ende - Date.now()))) return false; return true; };
     const rnd = () => { fest = (fest * 9301 + 49297) % 233280 / 233280; return fest; };
     ctx.select(() => false); ctx.counter('Vorführung');
     pos.load(VORFUEHRUNG); zeichne(pos, ctx, false);
     ctx.say('Schau zu! Mit zwei Türmen setzt du den König ganz ohne deinen eigenen König matt. Die Türme bauen eine Treppe zum Rand.');
-    if (!await ctx.wait(3400)) return false;
-    for (let z = 0; z < 30; z++) {
+    if (!await warte(3400)) return false;
+    for (let z = 0; z < 30 && !weg; z++) {
       const t = TM.tipp(pos.s); if (!t) break;
       b.arrow(t.m.from, t.m.to, 'good', 1200);
-      if (!await ctx.wait(900)) return false;
+      if (!await warte(900)) return false;
+      if (weg) break;
       pos.apply(t.m); zeichne(pos, ctx, true);
       ctx.say(ROLLE[t.rolle], t.rolle === 'matt' ? 'good' : '');
       if (t.rolle === 'matt') { b.flash(pos.s.b.indexOf('k'), 'bad', 1200); break; }
-      if (!await ctx.wait(t.rolle === 'riegel' ? 3600 : 3000)) return false;
+      if (!await warte(t.rolle === 'riegel' ? 3600 : 3000)) return false;
+      if (weg) break;
       const a = TM.antwort(pos.s, rnd); b.arrow(a.from, a.to, 'bad', 900); pos.apply(a); zeichne(pos, ctx, true);
       ctx.say({ schubs: 'Der König musste eine Stufe weiter. Jetzt tauschen die Türme die Rollen: Der Turm, der Schach gegeben hat, ist der neue Riegel.', retten: 'Der Turm ist in Sicherheit und sperrt trotzdem weiter.', riegel: 'Der König sucht einen Ausweg, aber die Reihe ist zu.' }[t.rolle] || 'Schwarz ist dran …');
-      if (!await ctx.wait(2600)) return false;
+      if (!await warte(2600)) return false;
     }
-    if (!await ctx.wait(1600)) return false;
-    ctx.say('Merke: Riegel sperrt, Schubs gibt Schach, dann tauschen sie. Kommt der König einem Turm zu nahe, geht der Turm ans andere Ende.', 'good');
+    if (!weg && !await warte(1600)) return false;
+    ctx.tray(null); b.clearArrows();
+    ctx.say('Merke: Riegel sperrt, Schubs gibt Schach, dann tauschen sie. Kommt der König einem Turm zu nahe, geht der Turm ans andere Ende. Und die Treppe geht nicht immer nach oben: Treib den König zu dem Rand, der ihm am nächsten ist. Das kann oben, unten, links oder rechts sein.', 'good');
     return knopf(ctx, 'Jetzt du!');
   }
 
@@ -69,7 +92,13 @@
       P = TM.start(st.art || 'voll') || TM.start('stufe'); pos.load(P.fen); busy = false; zuege = 0; b.clearArrows();
       if (!exam) { hearts = CA.VERSUCHE || 3; ctx.hearts(hearts); }
       ctx.counter(`${k + 1}/${runden}`); zeichne(pos, ctx, hilfe); b.select(-1);
-      ctx.say(text || (exam ? 'Setz mit den zwei Türmen matt, von Anfang an.' : 'Setz mit den zwei Türmen matt!'));
+      let richtung = '';
+      if (hilfe) { // Lehrkraft 14.12.: sagen, wohin die Treppe geht, und den Turm zeigen, der anfängt
+        const t = TM.tipp(pos.s), d = TM.richtung(pos.s.b);
+        richtung = ` Diesmal geht die Treppe ${RAND[d]}.`;
+        if (t) { zeichne(pos, ctx, hilfe, t.m.from); richtung += ` Der grün markierte Turm fängt an.`; }
+      }
+      ctx.say((text || (exam ? 'Setz mit den zwei Türmen matt, von Anfang an.' : 'Setz mit den zwei Türmen matt!')) + richtung);
     }
     function fertig() {
       busy = true; k++; b.flash(pos.s.b.indexOf('k'), 'bad', 900);
@@ -94,6 +123,8 @@
         if (r.pfeil) b.arrow(r.pfeil[0], r.pfeil[1], 'bad', 2200);
         ctx.say(FEHLER[r.art], 'bad'); busy = true;
         if (exam) { pruefungVorbei(r.art === 'haengt' ? 'Ein Turm wäre verloren gewesen.' : r.art === 'patt' ? 'Das wäre Patt gewesen.' : 'Der Riegel war weg.', r.art === 'haengt' ? 'kt-gefahr' : 'kt-treppe'); return; }
+        // Lehrkraft 14.12.: konkret sagen, was der Turm besser machen soll
+        const besser = TM.tipp(vorher); if (besser) ctx.later(() => { if (ctx.alive() && !exam) ctx.say(FEHLER[r.art] + ' ' + tippText(besser).replace(/^Tipp: /, 'Besser: '), 'bad'); }, 50);
         hearts--; ctx.hearts(hearts); if (fehler >= 2) ctx.pulse('tip');
         ctx.later(() => {
           pos.load(require0(vorher)); zeichne(pos, ctx, hilfe); busy = false;
@@ -104,7 +135,7 @@
       }
       pos.apply(m); zuege++; zeichne(pos, ctx, hilfe); ctx.pulse('tip', false); b.clearArrows();
       if (r.art === 'matt') { fertig(); return; }
-      if (exam && zuege >= max) { ctx.say(`Schon ${max} Züge, und noch kein Matt.`, 'bad'); pruefungVorbei(`Kein Matt in ${max} Zügen.`, 'kt-allein'); return; }
+      if (exam && zuege >= max) { ctx.say(`Schon ${max} Züge, und noch kein Matt.`, 'bad'); pruefungVorbei(`Kein Matt in ${max} Zügen.`, 'kt-treppe'); return; }
       ctx.say(r.art === 'umweg' ? 'Erlaubt, aber das bringt den König keiner Stufe näher zum Rand.' : (hilfe ? ROLLE[r.rolle] || 'Gut!' : 'Gut.'), r.art === 'umweg' ? '' : 'good');
       busy = true;
       ctx.later(() => {
@@ -121,8 +152,8 @@
       tip: exam ? null : () => {
         if (busy) return;
         tips++; const t = TM.tipp(pos.s); if (!t) return;
-        b.arrow(t.m.from, t.m.to, 'good', 2500);
-        ctx.say({ riegel: 'Tipp: Bau zuerst den Riegel, einen Turm auf die Reihe hinter dem König, weit weg von ihm.', schubs: 'Tipp: Der Schubs-Turm gibt Schach auf der Reihe des Königs.', retten: 'Tipp: Der König bedroht deinen Turm. Zieh ihn auf seiner Reihe ans andere Ende.', abstand: 'Tipp: Geh mit dem Schubs-Turm erst auf Abstand.', matt: 'Tipp: Jetzt geht Matt!' }[t.rolle] || 'Der grüne Pfeil zeigt einen guten Zug.');
+        zeichne(pos, ctx, hilfe, t.m.from); b.arrow(t.m.from, t.m.to, 'good', 2500);
+        ctx.say(tippText(t));
       },
       restart: exam ? null : () => { if (!busy) { pos.load(P.fen); zuege = 0; zeichne(pos, ctx, hilfe); ctx.say('Neu aufgestellt.'); } }
     });

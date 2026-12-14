@@ -53,7 +53,7 @@ t(!K5.stationen.some(s => /Patt/.test(s.intro || '') || s.typ === 'pattfalle' ||
 t(new Set([...ids, ...idsT, ...idsD]).size === ids.length + idsT.length + idsD.length, 'keine Kennung doppelt');
 t(pos('k5-flucht') === 0 && K5.stationen[0].demo === true, 'Einstieg: Fluchtfelder, mit Vorführung');
 t(ids[ids.length - 1] === 'k5-boss' && K5.stationen[pos('k5-boss')].typ === 'mate' && K5.stationen[pos('k5-boss')].boss, 'Prüfung des Mattturms: nur Matt in 1');
-t(idsT.join() === ['k5-treppe', 'kt-treppe', 'kt-gefahr', 'kt-ganz', 'kt-allein', 'kt-boss'].join(), 'Katzentreppe: letzter Schritt, Riegel und Schubs, Turm in Gefahr, ganze Treppe, allein, Prüfung');
+t(idsT.join() === ['k5-treppe', 'kt-treppe', 'kt-gefahr', 'kt-boss'].join(), 'Katzentreppe: letzter Schritt, Riegel und Schubs, Turm in Gefahr, Treppenmatt allein als Prüfung (Lehrkraft 14.12.)');
 t(KT.stationen.find(s => s.id === 'kt-treppe').vorfuehrung && KT.stationen.find(s => s.id === 'kt-boss').art === 'voll', 'Treppe: Vorführung von Anfang an, Prüfung von Anfang an');
 t(idsD.join() === ['k5-kuss', 'k5-damen-1', 'k5-erkennen', 'k5-pattfalle', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt', 'kd-boss'].join(), 'Damenschloss: Todeskuss, Phase 1, Patt, Phase 2, Phase 3, allein, Prüfung');
 t(['k5-damen-1', 'k5-damen-2', 'k5-damen-3'].every(id => { const st = KD.stationen.find(x => x.id === id); return st.typ === 'mattlehrgang' && !st.ohneVorfuehrung && st.hilfen.length === 2; }), 'Damenmatt 1 bis 3: mit Vorführung, je zwei Runden');
@@ -93,7 +93,7 @@ for (const motiv of ['grundreihe', 'treppe', 'kuss', 'erstickt']) for (const stu
   if (motiv === 'treppe') t(stufe === 3 ? dame > 0 : dame === 0, `Treppenmatt Stufe ${stufe}: ${stufe === 3 ? 'jetzt auch mit Dame' : 'nur Türme, wie in der Vorführung'} (${dame} mit Dame)`);
 }
 // Die Vorführung ist Stufe 1; die Stationen beginnen mit Stufe 1 (nachmachen) und steigern sich
-for (const m of ['k5-grundreihe', 'k5-treppe', 'k5-kuss']) { const st = stat(m), stufen = st.stufen || [1, 2, 3]; t(stufen[0] === 1 && stufen[stufen.length - 1] === 3 && st.anzahl >= stufen.length, `${m}: erste Aufgabe wie die Vorführung, letzte variiert`); }
+for (const m of ['k5-grundreihe', 'k5-treppe', 'k5-kuss']) { const st = stat(m), stufen = st.stufen || [1, 2, 3]; t(stufen[0] === 1 && stufen[stufen.length - 1] !== 1 && (m !== 'k5-kuss' ? stufen[stufen.length - 1] === 3 : stufen.includes('laeufer')) && st.anzahl >= stufen.length, `${m}: erste Aufgabe wie die Vorführung, letzte variiert${m === 'k5-kuss' ? ' (Todeskuss: einfache Varianten, Läufer als Beschützer)' : ''}`); }
 
 // ---------- 4. Fluchtfelder ----------
 for (const stufe of [1, 2, 3]) {

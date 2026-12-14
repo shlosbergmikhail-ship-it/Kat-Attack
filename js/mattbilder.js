@@ -200,7 +200,19 @@
     // einer anderen Figur beschützt (typische Angriffe auf die Rochadestellung); Stufe 3 = beides gemischt, auch seitlich.
     kuss(stufe, rnd) {
       const b = Array(64).fill('');
-      const art = stufe === 1 ? 'linie' : stufe === 2 ? 'figur' : wahl(rnd, ['linie', 'schraeg', 'figur', 'figur']);
+      // Lehrkraft 14.12. (Todeskuss „zu schwer“): einfache Varianten 'schraeg' (der König beschützt schräg) und 'laeufer'
+      // (wenige Figuren, der Läufer beschützt die Dame von weit weg auf der langen Diagonale)
+      const art = stufe === 1 ? 'linie' : stufe === 'schraeg' ? 'schraeg' : stufe === 'laeufer' ? 'laeufer' : stufe === 2 ? 'figur' : wahl(rnd, ['linie', 'schraeg', 'figur', 'figur']);
+      if (art === 'laeufer') {
+        const burg = rnd() < 0.5; // König in der Ecke (h8) oder in der Burg (g8 mit Bauern f7 und h7)
+        setze(b, burg ? [[6, 7, 'k'], [5, 6, 'p'], [7, 6, 'p']] : [[7, 7, 'k']]);
+        if (!burg && rnd() < 0.5) b[F(7, 6)] = 'p';
+        b[wahl(rnd, [F(0, 0), F(1, 1), F(2, 2), F(3, 3)])] = 'B';
+        const k = freiesFeld(b, rnd, (f, r) => r <= 1 && f <= 3); if (k < 0) return null; b[k] = 'K';
+        const q = freiesFeld(b, rnd, (f, r) => r >= 2 && r <= 5 && (f === 6 || Math.abs(r - 6) === Math.abs(f - 6))); // von hier erreicht sie g7
+        if (q < 0) return null; b[q] = 'Q';
+        return { b, test: (s, m) => m.to === F(6, 6) };
+      }
       if (art !== 'figur') {
         const kf = 1 + Math.floor(rnd() * 6), wf = art === 'linie' ? kf : kf + (rnd() < 0.5 ? 1 : -1);
         b[F(kf, 7)] = 'k'; b[F(wf, 5)] = 'K';
