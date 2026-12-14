@@ -109,6 +109,73 @@
     show();
   };
 
+  // ---------- Die Figuren-Wippe (Lehrkraft 14.12., Idee aus einem Übungsheft, eigene Umsetzung) ----------
+  // Teil 1: Zwei Figuren sitzen auf der Wippe – wohin kippt sie? Teil 2: Rechts sitzt eine Figur, die Wippe kippt
+  // (oder bleibt gerade). Welche Figuren können links sitzen, damit es so bleibt? Alle passenden antippen.
+  const wippeHtml = (links, rechts, neigung, fragezeichen) => `<div class="wippe" role="img" aria-label="Wippe">
+    <div class="wippe-balken" style="transform:rotate(${neigung}deg)">
+      <span class="wippe-platz links">${links ? figurBild(links, 58) : fragezeichen ? '<b class="wippe-frage">?</b>' : ''}</span>
+      <span class="wippe-platz rechts">${rechts ? figurBild(rechts, 58) : ''}</span>
+    </div><div class="wippe-bock"></div></div>`;
+  const KIPP = 12; // Grad; positiv = rechts unten
+  const neigungVon = (wl, wr) => wl > wr ? -KIPP : wl < wr ? KIPP : 0;
+  const PAARE = [['p', 'n'], ['r', 'b'], ['n', 'b'], ['q', 'r'], ['b', 'p'], ['n', 'r'], ['r', 'r'], ['q', 'n']];
+  const SUCHE = [ // rechte Figur, Neigung (r = rechts unten, l = links unten, g = gerade)
+    ['r', 'r'], ['n', 'r'], ['b', 'g'], ['r', 'l'], ['n', 'l'], ['p', 'l'], ['q', 'r'], ['r', 'g']];
+  TYPES.wippe = (ctx, st) => {
+    let errors = 0, k = 0;
+    const teil1 = shuffle(PAARE).slice(0, st.raten || 3);
+    if (!teil1.some(([a, b]) => WERT[a] === WERT[b])) teil1[teil1.length - 1] = shuffle([['n', 'b'], ['r', 'r']])[0];
+    const teil2 = shuffle(SUCHE).slice(0, st.suchen || 5);
+    if (!teil2.some(x => x[1] === 'g')) teil2[teil2.length - 1] = pick(SUCHE.filter(x => x[1] === 'g'));
+    const n = teil1.length + teil2.length;
+    ctx.showBoard(false); ctx.select(() => false); ctx.buttons({});
+    const weiter = ok => { k++; ctx.later(() => { if (k < n) runde(); else ctx.finish(...CA.quizResult(errors, n)); }, ok ? 1900 : 3400); };
+    function runde() {
+      ctx.counter(`${k + 1}/${n}`);
+      if (k < teil1.length) {
+        const [l, r] = teil1[k], wl = WERT[l], wr = WERT[r];
+        ctx.say(k === 0 ? st.intro : 'Wohin kippt die Wippe?');
+        const t = ctx.tray(`<div class="wippe-feld">${wippeHtml(l.toUpperCase(), r.toUpperCase(), 0)}</div><div class="row">${knopf('⬅ Links', 'l')}${knopf('Gerade', 'g')}${knopf('Rechts ➡', 'r')}</div>`);
+        t.querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => {
+          const richtig = wl > wr ? 'l' : wl < wr ? 'r' : 'g', ok = x.dataset.a === richtig; if (!ok) errors++;
+          t.querySelectorAll('[data-a]').forEach(y => { y.disabled = true; });
+          t.querySelector('.wippe-balken').style.transform = `rotate(${neigungVon(wl, wr)}deg)`;
+          const gross = x => x[0].toUpperCase() + x.slice(1);
+          const erkl = l === r ? `Auf beiden Seiten sitzt ${NAME[l] === 'Dame' ? 'eine' : 'ein'} ${NAME[l]}: gleich viel wert. Die Wippe bleibt gerade.`
+            : wl === wr ? `${gross(DER[l])} und ${DER[r]} sind gleich viel wert (je ${fische(wl)}). Die Wippe bleibt gerade.`
+            : `${gross(DER[wl > wr ? l : r])} (${fische(Math.max(wl, wr))}) ist mehr wert als ${DER[wl > wr ? r : l]} (${fische(Math.min(wl, wr))}). Die schwerere Seite geht runter.`;
+          ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + erkl, ok ? 'good' : 'bad');
+          weiter(ok);
+        }));
+        return;
+      }
+      const [r, kipp] = teil2[k - teil1.length], wr = WERT[r];
+      const passt = x => kipp === 'r' ? WERT[x] < wr : kipp === 'l' ? WERT[x] > wr : WERT[x] === wr;
+      const loesung = LADEN.filter(passt), gewaehlt = new Set();
+      const frage = kipp === 'g' ? 'Die Wippe ist gerade.' : kipp === 'r' ? 'Die Wippe kippt nach rechts.' : 'Die Wippe kippt nach links.';
+      ctx.say((k === teil1.length ? 'Jetzt andersherum. ' : '') + `${frage} Welche Figuren können links sitzen, damit es so bleibt? Tippe alle an, die passen, dann auf „Fertig“.`);
+      const t = ctx.tray(`<div class="wippe-feld">${wippeHtml('', r.toUpperCase(), kipp === 'r' ? KIPP : kipp === 'l' ? -KIPP : 0, true)}</div>
+        <div class="wippe-wahl">${LADEN.map(x => `<button class="btn wippe-fig" data-f="${x}" aria-pressed="false" aria-label="${NAME[x]}">${figurBild(x.toUpperCase(), 46)}</button>`).join('')}</div>
+        <div class="row">${knopf('Fertig', 'fertig')}</div>`);
+      t.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => {
+        const f = b.dataset.f; if (gewaehlt.has(f)) gewaehlt.delete(f); else gewaehlt.add(f);
+        b.setAttribute('aria-pressed', String(gewaehlt.has(f)));
+      }));
+      t.querySelector('[data-a="fertig"]').addEventListener('click', () => {
+        if (!gewaehlt.size) { ctx.say('Tippe zuerst die Figuren an, die links sitzen könnten.', 'bad'); return; }
+        const ok = loesung.length === gewaehlt.size && loesung.every(x => gewaehlt.has(x)); if (!ok) errors++;
+        t.querySelector('[data-a="fertig"]').disabled = true;
+        t.querySelectorAll('[data-f]').forEach(b => { b.classList.add('fertig', passt(b.dataset.f) ? 'passt' : 'passt-nicht'); b.tabIndex = -1; });
+        const namen = loesung.map(x => NAME[x]), liste = namen.length > 1 ? namen.slice(0, -1).join(', ') + ' und ' + namen[namen.length - 1] : namen[0];
+        const grund = kipp === 'g' ? `genauso viel wert ist wie ${DER[r]}` : kipp === 'r' ? `weniger wert ist als ${DER[r]}` : `mehr wert ist als ${DER[r]}`;
+        ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + `Links muss eine Figur sitzen, die ${grund} (${fische(wr)}). Das passt: ${liste}.`, ok ? 'good' : 'bad');
+        weiter(ok);
+      });
+    }
+    runde();
+  };
+
   // ---------- Wer hat mehr Fische? / Um wie viel? / Lohnt sich der Tausch? ----------
   function materialStellung(gleich) {
     for (let t = 0; t < 2000; t++) {
