@@ -57,7 +57,9 @@
     // 1. Turm in Gefahr: auf seiner Reihe ans andere Ende
     for (const t of T) {
       if (dist(t, bk) > 1 || schuetzt(b, t)) continue;
-      const ziele = reihe(d, A(t)).filter(q => q !== t).sort((x, y) => Math.abs(Q(y) - kq) - Math.abs(Q(x) - kq));
+      // Lehrkraft 14.12.: ans andere Ende, aber ohne dem Partner-Turm den Weg zu versperren (nicht auf seine Linie)
+      const partner = T.find(x => x !== t), sperrt = q => partner != null && Q(q) === Q(partner);
+      const ziele = reihe(d, A(t)).filter(q => q !== t).sort((x, y) => sperrt(x) - sperrt(y) || Math.abs(Q(y) - kq) - Math.abs(Q(x) - kq));
       for (const z of ziele) { const m = zugVon(s, t, z); if (sicher(s, m)) return { m, rolle: 'retten', d }; }
     }
     const rg = riegel(b, d);
@@ -165,6 +167,13 @@
       const nb = { ...s, turn: 'b' }; if (!legalMoves(nb).length) continue;
       if (art !== 'gefahr' && haengt(nb)) continue;
       if (art === 'gefahr' && tipp(s).rolle !== 'retten') continue;
+      // Lehrkraft 14.12.: Bei „stufe“ führt Schema F sofort zum Ziel. Der erste Zug ist ein Schubs, und zwar gerade auf der
+      // eigenen Linie, ohne dass der schwarze König den Turm danach erreichen kann.
+      if (art === 'stufe') {
+        const t0 = tipp(s); if (!t0 || t0.rolle !== 'schubs') continue;
+        const dd = richtung(b), Qd = QUER[dd];
+        if (Qd(t0.m.from) !== Qd(t0.m.to) || dist(t0.m.to, bk) < 2) continue;
+      }
       // die Methode muss gegen die Verteidigung sicher zum Matt führen (zweimal mit anderem Zufall)
       const z1 = durchspielen(s, rnd), z2 = durchspielen(s, rnd);
       if (!z1 || !z2) continue;

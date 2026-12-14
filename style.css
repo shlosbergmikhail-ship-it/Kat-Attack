@@ -113,6 +113,20 @@ button { font: inherit; cursor: pointer; }
 .count { font-size: 72px; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .piece { transition: none; } .btn.pulse { animation: none; } }
 .sq.m-danger::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(192, 57, 43, .85); z-index: 3; }
+.sq.m-gefahr { --g1: #c0392b; }
+.sq.m-gefahr::after { content: ""; position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--g1); box-shadow: 0 0 0 2px rgba(255, 255, 255, .75); z-index: 3; }
+.sq.m-gz2::after { background: linear-gradient(90deg, var(--g1) 50%, var(--g2) 50%); }
+.sq.m-gz3::after { background: conic-gradient(var(--g1) 0 120deg, var(--g2) 120deg 240deg, var(--g3) 240deg); }
+/* Angreifer-Farben (Lehrkraft 14.12.): auch an der Helligkeit unterscheidbar */
+.sq.m-g1-q, .g1-q { --g1: #7b3fa0; } .sq.m-g2-q { --g2: #7b3fa0; } .sq.m-g3-q { --g3: #7b3fa0; }
+.sq.m-g1-r, .g1-r { --g1: #2f6fb5; } .sq.m-g2-r { --g2: #2f6fb5; } .sq.m-g3-r { --g3: #2f6fb5; }
+.sq.m-g1-b, .g1-b { --g1: #f0a030; } .sq.m-g2-b { --g2: #f0a030; } .sq.m-g3-b { --g3: #f0a030; }
+.sq.m-g1-n, .g1-n { --g1: #1f7a4a; } .sq.m-g2-n { --g2: #1f7a4a; } .sq.m-g3-n { --g3: #1f7a4a; }
+.sq.m-g1-p, .g1-p { --g1: #8a5a2b; } .sq.m-g2-p { --g2: #8a5a2b; } .sq.m-g3-p { --g3: #8a5a2b; }
+.sq.m-g1-k, .g1-k { --g1: #444; } .sq.m-g2-k { --g2: #444; } .sq.m-g3-k { --g3: #444; }
+.gefahr-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: .95rem; }
+.gefahr-leg { display: inline-flex; align-items: center; gap: 6px; }
+.gefahr-leg i { width: 14px; height: 14px; border-radius: 50%; background: var(--g1); display: inline-block; }
 .sq.m-threat { box-shadow: inset 0 0 0 4px var(--bad); }
 /* Ersatz für ältere Safari (vor 15/16): feste Höhe statt aspect-ratio, Schriftgrößen ohne cqw */
 @supports not (aspect-ratio: 1) { .board { height: min(96vw, 62vh, 560px); } }
@@ -305,7 +319,8 @@ html, body, button, .btn { touch-action: manipulation; }
 .orden-kasten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; background: #8e7a62; border-radius: 16px; padding: 12px; }
 .orden { min-height: 120px; border-radius: 12px; border: 2px dashed #c9b89f; background: #6f5c46; color: #f3eadc; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
 .orden.on { border-style: solid; border-color: #f0d68a; background: #5a4834; }
-.orden.gold { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 160, 23, .55); }
+.orden.gold { border-color: #fff1b8; box-shadow: 0 0 0 3px rgba(212, 160, 23, .7), 0 0 14px rgba(255, 210, 80, .6); background: linear-gradient(145deg, #ffe58a 0%, #e0a92a 45%, #fbd65c 70%, #b8801a 100%); color: #4a3205; } /* Johannes 14.12.: golden heißt golden */
+.orden.gold small { color: #4a3205; }
 .orden small { font-size: 12px; opacity: .85; text-align: center; }
 .orden-symbol { font-size: 34px; min-height: 40px; line-height: 40px; }
 .orden.pokal { width: 100%; margin-top: 10px; min-height: 80px; background: #6f5c46; }
@@ -461,6 +476,14 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
   .scene-card { max-width: 600px; }
 }
 
+/* Umwandlung: Figur als Bild auf dem Knopf (Lehrkraft 14.12.) */
+.umw-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 10px; }
+.umw-fig { width: 44px; height: 44px; background-size: contain; background-repeat: no-repeat; background-position: center; display: block; }
+.umw-glyph::before { content: attr(data-g); font-size: 38px; line-height: 44px; display: block; text-align: center; }
+/* Schach sichtbar machen (Lehrkraft 14.12.): König im Schach pulsiert rot */
+.sq.m-schach { animation: schach-puls .5s ease-in-out 4 alternate; }
+@keyframes schach-puls { from { box-shadow: inset 0 0 0 0 rgba(192, 57, 43, 0); } to { box-shadow: inset 0 0 0 6px rgba(192, 57, 43, .95); background-color: rgba(231, 76, 60, .55); } }
+@media (prefers-reduced-motion: reduce) { .sq.m-schach { animation: none; box-shadow: inset 0 0 0 6px rgba(192, 57, 43, .95); } }
 /* ----- Figuren-Wippe (Fischmarkt, Lehrkraft 14.12.) ----- */
 .wippe-feld { display: flex; justify-content: center; width: 100%; padding: 6px 0 2px; }
 .wippe { position: relative; width: min(320px, 86vw); height: 150px; }

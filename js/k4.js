@@ -68,7 +68,13 @@
     const pfeilIn = new Set(); // Aufgaben, in denen der Lösungspfeil kam
     // Prüfung: Der erste Versuch zählt, keine Herzen, keine Wiederholung derselben Stellung (seit 1.12.2026)
     if (exam) ctx.score(results, cfg.count); else if (blitz) ctx.leben(leben);
+    const zwischenGezeigt = new Set();
     function load(text) {
+      // cfg.zwischen(k): eine Vorführung mitten in der Serie (z. B. Todeskuss: jetzt beschützt der Läufer), einmal je Aufgabe
+      if (cfg.zwischen && !zwischenGezeigt.has(k)) {
+        const v = cfg.zwischen(k); zwischenGezeigt.add(k);
+        if (v) { busy = true; b.clearArrows(); ctx.tray(null); v.then(ok => { if (ok && ctx.alive()) load(text); }); return; }
+      }
       if (!exam && !blitz) { hearts = CA.VERSUCHE; ctx.hearts(hearts); } // jede Aufgabe: drei Versuche
       P = cfg.make(k); pos.load(P.fen); busy = false; sel = -1; showDots = false; rescued = false; b.clearArrows(); ctx.tray(null); b.set({ lens: null });
       if (!blitz) ctx.counter(`${k + 1}/${cfg.count}`);
@@ -290,6 +296,21 @@
     const kingSteps = q => KD.map(d => q + d).filter(t => t >= 0 && t < 64 && Math.abs((t & 7) - (q & 7)) <= 1);
     // angegriffen, wenn der König dort stünde (Linien durch sein altes Feld zählen mit)
     function danger(bd, q) { const n = bd.slice(); const kq = n.indexOf('K'); if (kq >= 0) n[kq] = ''; return attacked(n, q, 'b'); }
+    // Lehrkraft 14.12.: Jede Angreifer-Art hat ihre eigene Punktfarbe, damit das Kind sieht, WER das Feld angreift.
+    // Greifen zwei Arten dasselbe Feld an, ist der Punkt zweifarbig. Ergebnis: Liste der Arten, z. B. ['q', 'n']
+    function angreifer(bd, q) {
+      const n = bd.slice(); const kq = n.indexOf('K'); if (kq >= 0) n[kq] = ''; n[q] = 'K';
+      const arten = new Set();
+      for (const m of pseudoMoves({ b: n, turn: 'b', castle: '', ep: -1 })) if (m.to === q) arten.add(n[m.from].toLowerCase());
+      return ['q', 'r', 'b', 'n', 'p', 'k'].filter(a => arten.has(a));
+    }
+    const FARBNAME = { q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer', k: 'König' };
+    const gefahrMark = arten => ['gefahr', ...arten.slice(0, 3).map((a, i) => `g${i + 1}-${a}`), arten.length > 1 ? `gz${Math.min(3, arten.length)}` : ''].filter(Boolean).join(' ');
+    function legende() {
+      const da = new Set(T.bd.filter(p => p && p !== 'K').map(p => p.toLowerCase()));
+      const html = ['q', 'r', 'b', 'n', 'p'].filter(a => da.has(a)).map(a => `<span class="gefahr-leg"><i class="g1-${a}"></i>${FARBNAME[a]}</span>`).join('');
+      ctx.tray(showDanger && html ? `<div class="gefahr-legende">${html}</div>` : null);
+    }
     function dist(bd, from, to, bad) {
       const seen = new Map([[from, 0]]), qu = [from];
       while (qu.length) { const q = qu.shift(); if (q === to) return seen.get(q);
@@ -319,8 +340,8 @@
       const pieces = []; T.bd.forEach((p, q) => { if (p && p !== 'K') pieces.push({ id: 100 + q, p, sq: q }); });
       pieces.push({ id: 1, p: 'K', sq: pos });
       const marks = {};
-      if (showDanger) for (let q = 0; q < 64; q++) if (!T.bd[q] && q !== pos && danger(T.bd, q)) marks[q] = 'danger';
-      b.set({ pieces, items: { [T.fish]: 'fish' }, marks }); b.select(pos);
+      if (showDanger) for (let q = 0; q < 64; q++) if (!T.bd[q] && q !== pos && danger(T.bd, q)) marks[q] = gefahrMark(angreifer(T.bd, q));
+      b.set({ pieces, items: { [T.fish]: 'fish' }, marks }); b.select(pos); legende();
     }
     function load() {
       T = gen() || gen(); if (!T) { ctx.finish(3, 'Geschafft!'); return; } pos = T.start; moves = 0; busy = false; showDanger = k === 0; T.bd[pos] = 'K';
@@ -337,7 +358,7 @@
         errors++; showDanger = true;
         const att = []; for (let q = 0; q < 64; q++) if (nb[q] && nb[q] !== nb[q].toUpperCase()) { const t = nb.slice(); t[to] = 'K'; if (pseudoMoves({ b: t, turn: 'b', castle: '', ep: -1 }).some(m => m.from === q && m.to === to)) att.push(q); }
         att.forEach(a => b.arrow(a, to, 'bad', 2200));
-        ctx.shake(); draw(); ctx.say('Halt! Dort wäre dein König im Schach. Rote Punkte zeigen die gefährlichen Felder.', 'bad');
+        ctx.shake(); draw(); const wer = [...new Set(att.map(a => FARBNAME[nb[a].toLowerCase()]))]; ctx.say(`Halt! Dort wäre dein König im Schach. ${wer.length > 1 ? 'Diese Figuren greifen' : (wer[0] === 'Dame' ? 'Die' : 'Der') + ' ' + wer[0] + ' greift'} das Feld an. Die bunten Punkte zeigen alle gefährlichen Felder.`, 'bad');
         return;
       }
       T.bd[pos] = ''; pos = to; T.bd[pos] = 'K'; moves++; b.clearArrows(); draw();
@@ -346,7 +367,7 @@
         ctx.later(() => { if (k < st.runden) load(); else ctx.finish(Math.max(1, (errors === 0 ? 3 : errors <= 2 ? 2 : 1) - (tips > 2 ? 1 : 0)), errors ? `${errors}-mal wolltest du auf ein gefährliches Feld.` : 'Kein einziges Mal in Gefahr!'); }, 1100);
       }
     });
-    ctx.buttons({ tip: () => { if (busy) return; tips++; showDanger = true; draw(); ctx.say('Rote Punkte: Dort wird dein König angegriffen. Da darf er nie hin.'); } });
+    ctx.buttons({ tip: () => { if (busy) return; tips++; showDanger = true; draw(); ctx.say('Die bunten Punkte zeigen, wo dein König angegriffen wird. Die Farbe verrät, welche Figur dort angreift. Da darf er nie hin.'); } });
     load();
   };
 
@@ -414,11 +435,22 @@
       const s = pos.s, yes = inCheck(s, 'b');
       ctx.tray(null);
       const kq = s.b.indexOf('k');
-      if (yes) for (const c of checkers(s)) ctx.board.arrow(c, kq, 'bad', 2200);
-      if (v === yes) ctx.say(yes ? 'Richtig, Schach! Der rote Pfeil zeigt den Angreifer.' : 'Richtig, kein Schach.', 'good');
-      else { errors++; ctx.say(yes ? 'Doch, Schach! Schau auf den roten Pfeil.' : 'Kein Schach: Keine weiße Figur greift den König an.', 'bad'); }
+      // Lehrkraft 14.12.: das Schach sichtbar machen. Der Angriffsweg wird Feld für Feld rot, der König pulsiert rot.
+      const NAME = { q: 'Die Dame', r: 'Der Turm', b: 'Der Läufer', n: 'Der Springer', p: 'Der Bauer' };
+      const C = yes ? checkers(s) : [];
+      const marks = {};
+      for (const c of C) {
+        ctx.board.arrow(c, kq, 'bad', 3200);
+        const df = Math.sign((kq & 7) - (c & 7)), dr = Math.sign((kq >> 3) - (c >> 3)), t = s.b[c].toLowerCase();
+        if (t === 'q' || t === 'r' || t === 'b') for (let q = c + dr * 8 + df; q !== kq; q += dr * 8 + df) marks[q] = 'threat';
+      }
+      if (yes) marks[kq] = 'schach';
+      ctx.board.set({ marks });
+      const wer = C.length === 1 ? `${NAME[s.b[C[0]].toLowerCase()]} greift den König an.` : C.length > 1 ? 'Zwei Figuren greifen den König an.' : '';
+      if (v === yes) ctx.say(yes ? `Richtig, Schach! ${wer}` : 'Richtig, kein Schach. Keine weiße Figur greift den König an.', 'good');
+      else { errors++; ctx.say(yes ? `Doch, Schach! ${wer} Schau auf den roten Pfeil.` : 'Kein Schach: Keine weiße Figur greift den König an.', 'bad'); }
       k++;
-      ctx.later(() => { if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, v === yes ? 1500 : 2600);
+      ctx.later(() => { ctx.board.set({ marks: {} }); if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, yes ? 2600 : v === yes ? 1500 : 2600);
     }
     ctx.buttons({});
     show();

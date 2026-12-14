@@ -136,12 +136,15 @@
     const ERKL = { matt: 'Matt: Der König steht im Schach und kann nicht entkommen.', patt: 'Patt: Der König steht NICHT im Schach, aber Schwarz kann keinen Zug machen. Das ist unentschieden!', schach: 'Nur Schach: Der König steht im Schach, kann sich aber noch retten.', keins: 'Nichts davon: Der König steht nicht im Schach, und Schwarz kann ganz normal weiterziehen.' };
     const LABEL = { matt: 'Matt', patt: 'Patt', schach: 'Nur Schach', keins: 'Nichts davon' };
     ctx.select(() => false);
+    // Lehrkraft 14.12.: zuerst eindeutige, feste Beispiele (st.fest: [fen, art, Erklärung]), dann gemischt
+    const FEST = st.fest || [];
+    FEST.forEach((f, i) => { if (i < arten.length) arten[i] = f[1]; });
     function show() {
-      P = E.pattQuiz(arten[k]) || E.pattQuiz(arten[k]) || { fen: arten[k] === 'patt' ? 'k7/2Q5/1K6/8/8/8/8/8 b - - 0 1' : 'k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', art: arten[k] === 'patt' ? 'patt' : 'matt' };
+      P = k < FEST.length ? { fen: FEST[k][0], art: FEST[k][1], erkl: FEST[k][2] } : E.pattQuiz(arten[k]) || E.pattQuiz(arten[k]) || { fen: arten[k] === 'patt' ? 'k7/2Q5/1K6/8/8/8/8/8 b - - 0 1' : 'k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', art: arten[k] === 'patt' ? 'patt' : 'matt' };
       pos.load(P.fen); ctx.board.set({ lens: null }); pos.draw();
       ctx.counter(`${k + 1}/${st.runden}`);
       // Miras Matt-Check (Lehrkraft 12.12.): die ersten Runden steht die Denkstrategie dabei, dann verschwindet sie
-      const check = st.mattCheck && k < st.mattCheck ? ' Miras Matt-Check: Steht der König im Schach? 🏃 Kann er fliehen? ⚔️ Kann jemand den Angreifer schlagen? 🛡️ Kann eine Figur dazwischen? Hilft nichts davon, ist es Matt.' : '';
+      const check = st.mattCheck && k < st.mattCheck ? ' Miras Matt-Check: Steht der König im Schach? 🏃 Kann er fliehen? ⚔️ Kann jemand den Angreifer schlagen? 🛡️ Kann eine Figur dazwischen? Hilft nichts davon, ist es Matt.' + (st.koenigeErinnern ? ' Und denk dran: Die Könige stehen nie nebeneinander.' : '') : '';
       ctx.say((k === 0 && !st.demo ? st.intro : `Schwarz ist am Zug. ${ARTEN.map(a => LABEL[a]).join(', ').replace(/, ([^,]*)$/, ' oder $1')}?`) + check);
       const e = ctx.tray(ARTEN.map(a => `<button class="btn" data-a="${a}" style="width:auto;height:auto;min-width:96px">${LABEL[a]}</button>`).join(''));
       e.querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => answer(x.dataset.a)));
@@ -150,7 +153,7 @@
       ctx.tray(null);
       const ok = a === P.art; if (!ok) errors++;
       if (st.demo) ctx.board.set({ lens: CA.k4.kingLens(pos.s, 'b') }); // die Lupe zeigt, warum
-      ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + ERKL[P.art], ok ? 'good' : 'bad');
+      ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + (P.erkl || ERKL[P.art]), ok ? 'good' : 'bad');
       const w = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Weiter</button>');
       w.querySelector('button').addEventListener('click', () => { ctx.tray(null); k++; if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); });
     }
@@ -313,19 +316,24 @@
     enpassant: 'Denk an das Schlagen im Vorbeigehen (en passant).'
   };
   // Vorführung eines Mattbilds: Beispielstellung, Mattzug als Pfeil, dann ausgeführt, mit Erklärung (Wunsch aus dem Test)
-  async function vorfuehrung(ctx, motiv) {
-    const P = MB.lehrbuch(motiv, 1) || MB.generate(motiv); if (!P) return true;
+  async function vorfuehrung(ctx, motiv, extra) {
+    const P = MB.lehrbuch(motiv, extra ? extra.stufe : 1) || MB.generate(motiv); if (!P) return true;
     const pos = position(ctx), b = ctx.board;
     ctx.select(() => false);
     pos.load(P.fen); pos.draw();
-    ctx.say(`Schau zu: So sieht ein ${MB.MOTIVE[motiv].name} aus.`);
-    if (!await ctx.wait(1600)) return false;
+    ctx.say(extra ? extra.text : `Schau zu: So sieht ein ${MB.MOTIVE[motiv].name} aus.`);
+    if (!await ctx.wait(extra ? 4200 : 1600)) return false;
+    // Lehrkraft 14.12.: zeigen, WER die Dame beschützt (gestrichelter Weg vom Beschützer zum Mattfeld)
+    if (extra && extra.schuetzer) {
+      const ziel = S(P.loesung.slice(2, 4)), wer = pos.s.b.findIndex((p, q) => p === extra.schuetzer);
+      if (wer >= 0) { b.arrow(wer, ziel, 'good', 3600); ctx.say(extra.schutzText); if (!await ctx.wait(3800)) return false; }
+    }
     const m = legalMoves(pos.s).find(x => uci(x) === P.loesung);
     b.arrow(m.from, m.to, 'good', 1400);
     if (!await ctx.wait(1500)) return false;
     pos.apply(m); pos.draw();
     b.set({ lens: CA.k4.kingLens(pos.s, 'b') }); // die Lupe zeigt: kein Fluchtfeld mehr
-    ctx.say(`Matt! ${MB.MOTIVE[motiv].erklaerung}`, 'good');
+    ctx.say(extra && extra.matt ? extra.matt : `Matt! ${MB.MOTIVE[motiv].erklaerung}`, 'good');
     const ok = await knopf(ctx, 'Jetzt du!'); b.set({ lens: null }); return ok;
   }
   TYPES.mate = async (ctx, st) => {
@@ -357,6 +365,7 @@
     const nameOf = m => MB.MOTIVE[m].name;
     series(ctx, st, {
       count: list.length, boss: !!st.boss, bossText: 'Kapitel geschafft!', firstText: mitVorfuehrung ? 'Jetzt du! Setz den schwarzen König matt.' : null,
+      zwischen: st.zwischenDemo && !st.kurz ? k => (k === st.zwischenDemo.vor ? vorfuehrung(ctx, st.motiv, st.zwischenDemo) : null) : null,
       make: k => list[k](),
       task: P => (profi(P).length ? 'Profi-Aufgabe: ' : '') + 'Setz den schwarzen König matt!',
       judge: (P, m, before, after) => {

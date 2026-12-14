@@ -10,7 +10,14 @@ window.KAPITEL5 = {
     // Lehrkraft 12.12.: Matt harmonisch einführen – erst verstehen (Was ist Matt?), dann setzen, dann vom Patt abgrenzen, dann Damenmatt
     { id: 'k5-flucht', titel: 'Wo kann der König hin?', gruppe: 'Erdgeschoss: Was ist Matt?', typ: 'flight', runden: 6, demo: true,
       intro: 'Der schwarze König steht im Schach und muss weg. Tippe alle Felder an, auf die er fliehen darf. Aufgepasst: Manche freien Felder sind angegriffen, dort stünde er wieder im Schach.' },
-    { id: 'k5-matt-schach', titel: 'Matt oder nur Schach?', gruppe: 'Erdgeschoss: Was ist Matt?', typ: 'pattquiz', arten: ['matt', 'schach'], runden: 6, demo: true, einstieg: ['matt', 'schach'], mattCheck: 3,
+    { id: 'k5-matt-schach', titel: 'Matt oder nur Schach?', gruppe: 'Erdgeschoss: Was ist Matt?', typ: 'pattquiz', arten: ['matt', 'schach'], runden: 6, demo: true, einstieg: ['matt', 'schach'], mattCheck: 3, koenigeErinnern: true,
+      // Lehrkraft 14.12.: wieder mit dem Grundreihenmatt anfangen (König hinter seinen Bauern), dann eindeutige Beispiele;
+      // das dritte zeigt, warum die Könige nie nebeneinander stehen
+      fest: [
+        ['1k1R4/ppp5/8/8/8/8/5PPP/6K1 b - - 0 1', 'matt', 'Matt! Der König steht hinter seinen eigenen Bauern. Sie versperren ihm alle Fluchtfelder, und der Turm gibt auf der Grundreihe Schach. Das ist ein Grundreihenmatt.'],
+        ['1k1R4/p1p5/1p6/8/8/8/5PPP/6K1 b - - 0 1', 'schach', 'Nur Schach! Ein Bauer ist ein Feld vorgezogen. Dadurch ist das Feld direkt vor dem König frei, und er flieht dorthin.'],
+        ['k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', 'matt', 'Matt! Der schwarze König möchte die Dame schlagen. Aber dann stünde er direkt neben dem weißen König, und die Könige stehen nie nebeneinander. Also kann er nicht schlagen und nicht fliehen.']
+      ],
       intro: 'Erinnerst du dich an die drei Rettungswege? Wegziehen, schlagen, dazwischenstellen. Hilft keiner davon, ist es Matt. Hilft einer, ist es nur Schach. Und vergiss nicht: Die Könige stehen nie nebeneinander, der König darf also nicht neben den anderen König fliehen. Schwarz ist am Zug: Was ist es?' },
     // Lehrkraft 12.12.: erst ganz einfache Matt-in-1-Aufgaben – eine Figur zieht und setzt matt (Effektwissen)
     { id: 'k5-einfach', titel: 'Eine Figur setzt matt', gruppe: '1. Stock: Matt setzen', typ: 'mate', demo: true, einfach: [['Q', 0], ['Q', 0], ['R', 0], ['R', 0], ['Q', 1], ['R', 1]],

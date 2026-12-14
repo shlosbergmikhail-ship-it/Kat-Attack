@@ -59,7 +59,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   // 5. „Weiter“ springt über freie Übungen, Text nennt sie
   const src = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
-  t(/Drei Sterne! Du darfst gleich weiter zur nächsten Figur/.test(src) && /while \(j < ch\.stationen\.length && uebersprungen\(ch, j\)/.test(src), 'Ergebnis: Hinweis „Drei Sterne! …“, „Weiter“ geht zur nächsten Pflichtstation');
+  t(/Drei Sterne! Du darfst gleich weiter zur nächsten Figur/.test(src) && /while \(j < SW\.length && \(SW\[j\]\.bonus \|\| \(uebersprungen\(ch, j\)/.test(src) && /if \(st\.bonus\) \{/.test(src), 'Ergebnis: Hinweis „Drei Sterne! …“, „Weiter“ geht zur nächsten Pflichtstation, nie in freiwillige; aus freiwilligen nicht zurück auf den Hauptweg (Johannes 14.12.)');
   // 6. Goldener Stempel
   P.stars = {}; K1.stationen.forEach(s => { P.stars[s.id] = 3; }); karte();
   const kap1 = doc.querySelectorAll('section.chapter')[0];
