@@ -174,14 +174,14 @@
     return null;
   }
   const AUFGABEN = ['felder', 'koenig', 'ep', 'rochade', 'auswege', 'umwandlung', 'matt2', 'matt1'];
-  const AUFG_NAME = { felder: 'Felder zählen', koenig: 'Königszüge', ep: 'En passant', rochade: 'Rochade', auswege: 'Auswege aus dem Schach', umwandlung: 'Umwandlung mit Matt', matt2: 'Matt in 2', matt1: 'Matt in 1' };
+  const AUFG_NAME = { feldname: 'Feld finden', felder: 'Felder zählen', koenig: 'Königszüge', ep: 'En passant', rochade: 'Rochade', auswege: 'Auswege aus dem Schach', umwandlung: 'Umwandlung mit Matt', matt2: 'Matt in 2', matt1: 'Matt in 1' };
   const UMWANDLUNG = [
     { fen: '4K3/3P4/3pkp2/7R/8/8/8/8 w - - 0 1', loesung: 'd7d8n' }, { fen: '8/6Pp/5K1k/7p/8/8/8/8 w - - 0 1', loesung: 'g7g8n' },
     { fen: '8/pP6/k1K5/p7/8/8/8/8 w - - 0 1', loesung: 'b7b8n' }, { fen: '1K6/2P5/pk6/pp6/8/2R5/8/8 w - - 0 1', loesung: 'c7c8n' }
   ];
   TYPES.diplom = (ctx, st) => {
     const pos = CA.k4.position(ctx), b = ctx.board;
-    const reihe = st.kurz ? shuffle(AUFGABEN).slice(0, 3) : AUFGABEN;
+    const reihe = st.kurz ? shuffle(st.aufgaben || AUFGABEN).slice(0, 3) : (st.aufgaben || AUFGABEN); // st.aufgaben: Auswahl (Turnierlager-Prüfung, 14.12.)
     let k = 0, A, art, busy = false, gewaehlt; const ergebnis = [];
     const t0 = Date.now();
     function punkt(ok, erkl) {
@@ -195,7 +195,12 @@
     function load() {
       art = reihe[k]; busy = false; gewaehlt = new Set(); b.clearArrows(); ctx.tray(null); b.set({ flipped: false });
       ctx.score(ergebnis, reihe.length); ctx.counter(`Aufgabe ${k + 1}/${reihe.length}`);
-      if (art === 'felder') {
+      if (art === 'feldname') { // Lehrkraft 14.12. (Turnierlager): ein Feld nach seinem Namen antippen, Grundstellung zur Orientierung
+        pos.load('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); pos.draw();
+        const frei = Array.from({ length: 32 }, (_, i) => i + 16), alt = ergebnis.filter(x => x.ziel != null).map(x => x.ziel);
+        A = { ziel: pick(frei.filter(q => !alt.includes(q))) };
+        ctx.say(`Tippe auf das Feld ${sqName(A.ziel)}.`);
+      } else if (art === 'felder') {
         const t = pick(['b', 'r', 'q', 'n']), q = Math.floor(Math.random() * 64), b2 = Array(64).fill(''); b2[q] = t.toUpperCase();
         const a = T.angriffe(b2, q); const eig = pick(a), fr = pick(a.filter(x => x !== eig));
         if ((eig >> 3) % 7) b2[eig] = 'P'; else b2[eig] = 'N'; b2[fr] = (fr >> 3) % 7 ? 'p' : 'n';
@@ -232,6 +237,11 @@
     ctx.select(q => !busy && ['umwandlung', 'matt2', 'matt1'].includes(art) && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
     b.on('select', q => { if (['umwandlung', 'matt2', 'matt1'].includes(art)) pos.draw({}, q); });
     b.on('tap', q => {
+      if (!busy && art === 'feldname') {
+        const ok = q === A.ziel; pos.draw({ [A.ziel]: 'good', ...(ok ? {} : { [q]: 'bad' }) });
+        punkt(ok, ok ? `Das ist ${sqName(A.ziel)}.` : `Du hast ${sqName(q)} angetippt. ${sqName(A.ziel)} ist das grüne Feld: erst der Buchstabe unten, dann die Zahl am Rand.`);
+        ergebnis[ergebnis.length - 1].ziel = A.ziel; return;
+      }
       if (busy || art !== 'koenig') return;
       if (gewaehlt.has(q)) gewaehlt.delete(q); else gewaehlt.add(q);
       const m = {}; gewaehlt.forEach(z => { m[z] = 'hint'; }); pos.draw(m);
@@ -257,7 +267,8 @@
       const min = Math.round((Date.now() - t0) / 60000);
       const liste = ergebnis.map(x => `<tr><td>${x.ok ? '✓' : '✗'}</td><td>${AUFG_NAME[x.art]}</td></tr>`).join('');
       const stars = richtig === n ? 3 : bestanden ? 2 : 0;
-      ctx.finish(stars, `${richtig} von ${n} Aufgaben richtig (${min} ${min === 1 ? 'Minute' : 'Minuten'}).` + (bestanden ? ' Damit bist du bereit für das echte Bauerndiplom!' : ' Übe die Aufgaben mit ✗ noch einmal, dann klappt es beim echten Diplom.'),
+      const [gutText, nochText] = st.fertigText || ['Damit bist du bereit für das echte Bauerndiplom!', 'Übe die Aufgaben mit ✗ noch einmal, dann klappt es beim echten Diplom.'];
+      ctx.finish(stars, `${richtig} von ${n} Aufgaben richtig (${min} ${min === 1 ? 'Minute' : 'Minuten'}). ` + (bestanden ? gutText : nochText),
         { html: `<table class="diplom-tabelle">${liste}</table><p class="ch-sub">Für die Lehrkraft: ${richtig}/${n}, ${bestanden ? 'bestanden' : 'noch nicht bestanden'}.</p>` });
     }
     ctx.buttons({});

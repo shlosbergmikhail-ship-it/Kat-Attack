@@ -171,6 +171,10 @@ window.KOMPETENZ = {
   'kd-boss': { f: 'Damenmatt-Prüfung', kann: 'Du setzt mit König und Dame matt, ganz allein.' },
   'kc-platz': { f: 'Am Brett', kann: 'Du weißt, wie eine ganze Partie abläuft.' },
   'kc-partie': { f: 'Erste ganze Partie', kann: 'Du hast deine erste ganze Schachpartie gespielt.' },
+  'k4-rochade2': { f: 'Rochade für Profis', kann: 'Du kennst auch die Sonderfälle der Rochade.' },
+  'k1-brett2': { f: 'Feldnamen', kann: 'Du findest Felder schnell nach ihrem Namen.' },
+  'kc-partiebuch': { f: 'Partiebuch', kann: 'Du findest die Felder deiner eigenen Züge: e2 → e4.' },
+  'kl-boss': { f: 'Bereit fürs Turnier', kann: 'Du findest Felder nach ihrem Namen und kennst Rochade und en passant.' },
   'kc-frei': { f: 'Revanche', kann: 'Du spielst ganze Partien gegen Krümel.' }
 };
 
@@ -192,7 +196,10 @@ window.ABZEICHEN = [
   { id: 'retter', icon: '🛟', name: 'Retter', text: 'Du rettest schwierige Partien und kennst alle Remis-Regeln.', stationen: ['k9-remis', 'k9-regeln', 'k9-dauerschach'] },
   { id: 'endspiel', icon: '🏁', name: 'Turmmatt-Profi', text: 'Du setzt mit König und Turm sicher matt.', stationen: ['k10-turm-1', 'k10-turm-2', 'k10-turm-3', 'k10-turmmatt'] },
   { id: 'diplom', icon: '🎓', name: 'Bereit fürs Diplom', text: 'Du hast das Probe-Bauerndiplom bestanden.', stationen: ['k10-diplom'] },
-  { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1'] }
+  { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1'] },
+  { id: 'feldkenner', icon: '🗺️', name: 'Feldkenner', text: 'Du kennst alle Feldnamen.', stationen: ['k1-brett1'] },
+  { id: 'schreiber', icon: '✍️', name: 'Schachschreiber', text: 'Du liest und schreibst Schachzüge wie ein Turnierspieler.', stationen: ['k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'] },
+  { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k1-bauer3'] } // Lehrkraft 14.12.: diese drei Abzeichen gehören zu den Stationen im Turnierlager
 ];
 
 // Ein Ort je Kapitel, in der Reihenfolge der Kapitel (seit 12.12. mit Katzentreppe und Damenschloss)
@@ -218,12 +225,4 @@ window.KAETZCHEN = [
   { id: 'grau', art: 'Kater', name: 'grau', farbe: '#8b8f98' },
   { id: 'sw', art: 'Katze', name: 'schwarz-weiß', farbe: 'linear-gradient(90deg, #2e2a2a 50%, #f6f1ea 50%)' },
   { id: 'creme', art: 'Katze', name: 'creme', farbe: '#e9d0a6' }
-];
-
-// Lehrkraft 14.12.: Notation, Rochade und en passant stehen bis auf Weiteres im Parkplatz (nicht mehr im Fischmarkt).
-// Die Abzeichen dazu ruhen hier, bis die Stationen ihren neuen Ort haben; dann wieder in ABZEICHEN aufnehmen.
-window.ABZEICHEN_GEPARKT = [
-  { id: 'feldkenner', icon: '🗺️', name: 'Feldkenner', text: 'Du kennst alle Feldnamen.', stationen: ['k1-brett1'] },
-  { id: 'schreiber', icon: '✍️', name: 'Schachschreiber', text: 'Du liest und schreibst Schachzüge wie ein Turnierspieler.', stationen: ['k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'] },
-  { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k1-bauer3'] }
 ];

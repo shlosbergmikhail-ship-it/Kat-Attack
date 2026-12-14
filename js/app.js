@@ -12,7 +12,7 @@
   const cap = s => s[0].toUpperCase() + s.slice(1);
   // Lehrkraft 12.12.: Nach dem Mattturm kommen das Schachcafé (erste ganze Partie), Treppenmatt und Damenmatt als eigene Kapitel. Die Kapitelnummer im Titel
   // ergibt sich aus der Reihenfolge (die internen Kennungen k6 … k10 bleiben, damit gespeicherte Sterne gültig bleiben).
-  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL10].filter(Boolean);
+  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL_LAGER, window.KAPITEL10].filter(Boolean);
   KAPITEL.forEach((ch, i) => { ch.titel = 'Kapitel ' + (i + 1); });
   // Parkplatz (Lehrkraft 9.12.2026): ausgeklammerte Stationen, deren Platz noch nicht feststeht. Für Kinder unsichtbar
   // (keine Karte, keine Sterne, keine Abzeichen); im Testmodus als eigener Abschnitt unten auf der Karte, damit man sie
@@ -51,6 +51,8 @@
       else delete out.kaetzchen;
     }
     if ('ordenGesehen' in out && !Array.isArray(out.ordenGesehen)) delete out.ordenGesehen;
+    // Partiebuch (seit 14.12.): die letzte fertige Partie gegen Krümel als Liste von Zügen (z. B. 'e2e4')
+    if ('partiebuch' in out && !(istObjekt(out.partiebuch) && Array.isArray(out.partiebuch.zuege) && out.partiebuch.zuege.every(z => typeof z === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(z)))) delete out.partiebuch;
     return out;
   }
   const store = {
@@ -430,24 +432,27 @@
       const zustand = kapitelGeschafft(ch) ? `<span class="ort-zustand geschafft">✓ geschafft${od ? ' · ' + od.symbol + ' Orden' : ''}</span>`
         : jetzt && jetzt.ci === ci ? '<span class="ort-zustand jetzt">Hier geht’s weiter</span>'
         : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${vorOrden ? 'Erst den Orden davor holen' : 'Erst das Kapitel davor schaffen'}</span>`;
-      const ortSymbole = ['🏡', '🐭', '🏟️', '👑', '🏰', '☕', '🪜', '🏰', '🐟', '🎪', '⭐', '🌲', '🏆'];
+      const ortSymbole = ['🏡', '🐭', '🏟️', '👑', '🏰', '☕', '🪜', '🏰', '🐟', '🎪', '⭐', '🌲', '⛺', '🏆']; // 13 Turnierlager (14.12.)
       html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ci] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Alle Sterne!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
-      let nextMarked = false; const gruppen = [];
+      let nextMarked = false, nr = 0; const gruppen = [];
       ch.stationen.forEach((st, i) => {
         if (!gruppen.length || gruppen[gruppen.length - 1].name !== st.gruppe) gruppen.push({ name: st.gruppe, haupt: [], seite: [] });
         const open = chapterOpen && unlocked(ch, i), n = starsOf(st.id);
         const frei = uebersprungen(ch, i);
         const isNext = open && !n && !st.bonus && !frei && !nextMarked; if (isNext) nextMarked = true;
         gruppen[gruppen.length - 1][st.bonus ? 'seite' : 'haupt'].push(`<button class="st-btn${n ? ' done' : ''}${open ? '' : ' locked'}${isNext ? ' next' : ''}${st.boss ? ' boss' : ''}${st.bonus || frei ? ' bonus' : ''}" data-ch="${ci}" data-i="${i}" ${open ? '' : 'aria-disabled="true"'}>
-          <span class="num">${open ? i + 1 : '🔒'}</span><span>${st.titel}${st.bonus ? '<br><small style="color:var(--muted)">Bonus</small>' : frei && !n ? '<br><small style="color:var(--muted)">freiwillig</small>' : ''}</span>${starHtml(n)}</button>`);
+          <span class="num">${open ? (st.bonus ? '+' : ++nr) : (st.bonus || ++nr, '🔒')}</span><span>${st.titel}${st.bonus ? '<br><small style="color:var(--muted)">Bonus</small>' : frei && !n ? '<br><small style="color:var(--muted)">freiwillig</small>' : ''}</span>${starHtml(n)}</button>`);
       });
-      gruppen.forEach(g => {
-        html += `<div class="group">${g.name}</div><div class="weg"><div class="stations">${g.haupt.join('')}</div>`;
-        if (g.seite.length) html += `<div class="seitenweg"><span class="sw-label">Seitenweg · freiwillig</span><div class="stations">${g.seite.join('')}</div></div>`;
-        html += '</div>';
-      });
+      // Lehrkraft 14.12. (nur optisch): links der Hauptweg, alle freiwilligen Stationen rechts daneben, damit man den
+      // Hauptlernpfad auf einen Blick sieht. Auf schmalen Handys steht der Seitenweg unter dem Hauptweg.
+      const haupt = gruppen.filter(g => g.haupt.length), seite = gruppen.filter(g => g.seite.length);
+      html += `<div class="wege${seite.length ? ' mit-seitenweg' : ''}"><div class="hauptweg">` +
+        haupt.map(g => `<div class="group">${g.name}</div><div class="weg"><div class="stations">${g.haupt.join('')}</div></div>`).join('') + '</div>';
+      if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Seitenweg · freiwillig</span>` +
+        seite.map(g => `<div class="sw-gruppe">${g.name}</div><div class="stations">${g.seite.join('')}</div>`).join('') + '</aside>';
+      html += '</div>';
       html += `<div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
     });
     if (TEST && PARK) {

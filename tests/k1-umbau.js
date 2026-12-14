@@ -58,7 +58,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const kap1 = doc.querySelectorAll('section.chapter')[0];
     const seite = [...kap1.querySelectorAll('.seitenweg .st-btn')].map(b => b.textContent);
     t(seite.length === 0 && kap1.querySelectorAll('.seitenweg .st-btn:not(.bonus)').length === 0, 'Karte K1: kein Seitenweg mehr');
-    t(kap1.querySelectorAll('.weg > .stations > .st-btn.bonus').length === 0, 'Im Hauptweg stehen keine Bonus-Stationen');
+    t(kap1.querySelectorAll('.hauptweg .st-btn.bonus').length === 0, 'Im Hauptweg stehen keine Bonus-Stationen');
     const kap2 = doc.querySelectorAll('section.chapter')[1];
     t([...kap2.querySelectorAll('.seitenweg .st-btn')].length === 0, 'Karte K2: kein Seitenweg');
   }

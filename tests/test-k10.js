@@ -3,8 +3,8 @@
 const C = require('../js/chess.js'); Object.assign(global, C);
 const T = require('../js/taktik.js');
 global.window = { Taktik: T, CatAttack: { TYPES: {}, shuffle: a => a.slice().sort(() => Math.random() - 0.5), pick: a => a[Math.floor(Math.random() * a.length)], DER: {}, NAME: {}, k4: {} }, PIECE_IMG: {} };
-require('../js/content-k10.js'); require('../js/k10.js');
-const K = window.CatAttack.k10, K10 = window.KAPITEL10;
+require('../js/content-k10.js'); require('../js/content-kl.js'); require('../js/k10.js');
+const K = window.CatAttack.k10, K10 = { stationen: [...window.KAPITEL10.stationen, ...window.KAPITEL_LAGER.stationen] }; // seit 14.12.: Eröffnung und Diplom im Turnierlager
 let ok = 0, fehl = 0;
 const t = (c, s) => { if (c) { ok++; console.log('OK   ', s); } else { fehl++; console.log('FEHL ', s); } };
 const uci = m => C.sqName(m.from) + C.sqName(m.to);

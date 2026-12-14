@@ -249,7 +249,7 @@
         ctx.later(() => {
           if (k < st.runden) { show(); return; }
           ctx.showBoard(true);
-          if (st.boss) CA.examEnd(ctx, st, { results, bossText: 'Du kennst die Preise auf dem Fischmarkt!', nachtraining: { wer: ['k6-rechnen'], wieviel: ['k6-rechnen2'], tausch: ['k6-tausch'] } });
+          if (st.boss) CA.examEnd(ctx, st, { results, bossText: 'Du kennst die Preise auf dem Fischmarkt!', nachtraining: { wer: ['k6-rechnen'], wieviel: ['k6-rechnen'], tausch: ['k2-tausch'] } });
           else ctx.finish(...CA.quizResult(errors, st.runden));
         }, ok ? 2200 : 3800);
       }));
