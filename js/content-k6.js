@@ -19,7 +19,7 @@ window.KAPITEL6 = {
     // Die ersten beiden dienen als Vorführung. Schwarz schlägt mit der billigsten Figur zurück.
     { id: 'k2-tausch', wertetafel: true, titel: 'Lohnt sich der Tausch?', gruppe: 'Preise', typ: 'trade',
       intro: 'Weiß schlägt, und Schwarz schlägt vielleicht zurück. Was bleibt übrig? Der Schlag lohnt sich, ist gleich gut oder lohnt sich nicht.',
-      beispiele: [{ fen: '4q1k1/ppp2p1p/6p1/1N6/1Q2b3/7P/PPP2PP1/6K1 w - - 0 1', zug: 'b4e4' }, { fen: '5nk1/ppp2p1p/5np1/3p4/4q3/Q2P3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' }],
+      beispiele: [{ fen: '5nk1/ppp2p1p/5np1/3p4/4q3/Q2P3P/PPP2PP1/5RK1 w - - 0 1', zug: 'd3e4' }, { fen: '4q1k1/ppp2p1p/6p1/1N6/1Q2b3/7P/PPP2PP1/6K1 w - - 0 1', zug: 'b4e4' }], // erst Gewinn, dann Verlust (Codex-Prüfung 15.12.)
       aufgaben: [
         { fen: '4r1k1/ppp2p1p/6p1/1N6/1R2n3/7P/PPP2PP1/6K1 w - - 0 1', zug: 'b4e4' },
         { fen: '4r1k1/ppp2p1p/6p1/8/4n3/2N4P/PPP2PP1/5RK1 w - - 0 1', zug: 'c3e4' },
@@ -66,7 +66,7 @@ window.KAPITEL6 = {
       tipp: 'Bevor du ziehst: Was greift der Baron gerade an? Und lohnt sich der Tausch für dich?' },
     { id: 'k6-automaten', titel: 'Spielautomaten', gruppe: 'Bonus', typ: 'automat', bonus: true,
       intro: 'Die Spielautomaten von Marktfrau Makrele! Jedes Spiel kostet ein paar Fische von deinem Fischkonto. Neue Fische bekommst du für jeden neuen Stern, egal in welchem Kapitel.' },
-    { id: 'k6-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'material', boss: true, runden: 6, mix: ['wer', 'tausch'], // Lehrkraft 14.12.: nur Pflichtstoff
+    { id: 'k6-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'material', boss: true, runden: 6, mix: ['wer', 'schlag'], // nur Pflichtstoff; „schlag“ = Brett-Tausch wie in „Lohnt sich der Tausch?“ (Codex-Prüfung 15.12.)
       intro: 'Sechs Rechenaufgaben vom Fischmarkt: Wer hat mehr, und lohnt sich der Tausch? Die erste Antwort zählt. Mit 5 richtigen hast du bestanden.' }
   ]
 };

@@ -964,5 +964,5 @@
     if (st.vorfuehrung) vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); }); else load();
   };
 
-  CA.k2 = { blackGains, solve, defendedAfter, view, aimGenerate, aimWorld, aimPath };
+  CA.k2 = { blackGains, solve, defendedAfter, view, aimGenerate, aimWorld, aimPath, tauschFest: fest, tauschSatz: satz }; // tausch*: Fischmarkt-Prüfung (14.12.)
 })();

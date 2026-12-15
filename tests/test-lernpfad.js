@@ -19,7 +19,9 @@ const K6 = KAPITEL.find(k => k.id === 'k6').stationen, pflicht6 = K6.filter(s =>
 t(pflicht6.join() === 'k2-werte,k6-wippe,k2-tausch,k6-rechnen,k6-einkauf,k6-markt1,k6-boss', 'Fischmarkt-Hauptweg: Werte, Wippe, Tausch, Wer hat mehr?, Genau passend, Kleiner Markttag, Prüfung');
 t(['k6-preise', 'k6-rechnen2', 'k6-tausch', 'k6-markt2', 'k6-automaten'].every(id => K6.find(s => s.id === id).bonus), 'Fischmarkt freiwillig: Was kostet was?, Um wie viel?, Guter Tausch?, Großer Markttag, Spielautomaten');
 t(!K6.some(s => /Notation|Sonderregeln|Brett/.test(s.gruppe)) && !K6.some(s => ['special', 'zuglesen', 'zugschreiben', 'quiz', 'buchstaben', 'aufbau', 'zaehlen', 'aim'].includes(s.typ)), 'Im Fischmarkt keine Rochade, kein en passant, keine Feldnamen, keine Notation');
-t(K6.find(s => s.id === 'k6-boss').mix.join() === 'wer,tausch', 'Fischmarkt-Prüfung fragt nur Hauptweg-Stoff ab');
+t(K6.find(s => s.id === 'k6-boss').mix.join() === 'wer,schlag', 'Fischmarkt-Prüfung fragt nur Hauptweg-Stoff ab, Tausch im selben Brett-Format wie „Lohnt sich der Tausch?“');
+t(K6.find(s => s.id === 'k2-tausch').beispiele[0].zug === 'd3e4', 'Tausch-Vorführung: erst ein Schlag, der sich lohnt, dann einer, der sich nicht lohnt');
+t(!/e4 bleibt ungeschützt/.test(JSON.stringify(window.KAPITEL_LAGER.stationen.find(s => s.id === 'k10-regeln'))), 'Goldene Regeln: keine falsche Begründung zu Sg5 (der Springer deckt e4)');
 // Turnierlager
 const KL = window.KAPITEL_LAGER.stationen, pflichtL = KL.filter(s => !s.bonus).map(s => s.id);
 t(pflichtL.join() === 'k1-brett1,k1-buchstaben,k2-zuglesen,k4-rochade,k4-ep,k10-regeln,k10-schaefer,kl-boss', 'Turnierlager-Hauptweg: Felder, Buchstaben, Züge lesen, Rochade, en passant, goldene Regeln, Schäfermatt, Prüfung');

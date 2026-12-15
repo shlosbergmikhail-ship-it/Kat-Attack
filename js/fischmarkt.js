@@ -213,6 +213,12 @@
   }
   function zeigeAufgabe(ctx, A, intro, gemischt) {
     const pos = CA.k4.position(ctx);
+    if (A.art === 'schlag') { // Prüfung (Codex-Prüfung 15.12.): dasselbe Format wie die Pflichtübung „Lohnt sich der Tausch?“
+      ctx.showBoard(true); const V = A.V = CA.k2.view(ctx), P = A.P;
+      V.load(P.fen); ctx.board.clearArrows(); ctx.board.set({ labels: {} }); V.draw({ [P.m.from]: 'hint' }); ctx.board.arrow(P.m.from, P.m.to, 'good');
+      ctx.say((intro ? intro + ' ' : '') + 'Weiß schlägt, Schwarz schlägt vielleicht zurück. Lohnt sich das?');
+      return ctx.tray(knopf('Lohnt sich', 'gewinn') + knopf('Gleich gut', 'gleich') + knopf('Lohnt sich nicht', 'verlust'));
+    }
     if (A.art === 'tausch') {
       ctx.showBoard(false);
       ctx.say(intro && !gemischt ? intro : (intro ? intro + ' ' : '') + 'Lohnt sich dieser Tausch für dich?');
@@ -237,19 +243,27 @@
     let k = 0, errors = 0; const results = [];
     const arten = st.mix ? shuffle(Array.from({ length: st.runden }, (_, i) => st.mix[i % st.mix.length])) : Array(st.runden).fill(st.art);
     ctx.select(() => false);
+    // Brett-Tausch wie in der Pflichtübung: Stellungen aus „Lohnt sich der Tausch?“, je Art einmal gemischt
+    const SCHLAG = (() => { const f = CA.findStation && CA.findStation('k2-tausch'); return f && f.st ? shuffle(f.st.aufgaben.slice()) : []; })();
+    function schlagAufgabe() { const P = CA.k2.tauschFest(SCHLAG.shift()); return { art: 'schlag', P, richtig: P.res }; }
     function show() {
-      const A = aufgabe(arten[k]);
+      const A = arten[k] === 'schlag' ? schlagAufgabe() : aufgabe(arten[k]);
       if (st.boss) ctx.score(results, st.runden); else ctx.counter(`${k + 1}/${st.runden}`);
       zeigeAufgabe(ctx, A, k === 0 ? st.intro : '', !!st.mix).querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => {
         ctx.tray(null); const ok = x.dataset.a === A.richtig; if (!ok) errors++;
         results.push({ ok, art: A.art });
         if (st.boss) ctx.score(results, st.runden);
-        ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + erklaerung(A), ok ? 'good' : 'bad');
+        if (A.art === 'schlag') { // zeigen, was passiert, wie in der Übung
+          const V = A.V, P = A.P; V.move(P.m.from, P.m.to);
+          if (P.back != null) V.move(P.back, P.m.to);
+          V.draw({ [P.m.to]: P.res === 'verlust' ? 'bad' : 'good' }); ctx.board.clearArrows();
+          ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + CA.k2.tauschSatz(P), ok ? 'good' : 'bad');
+        } else ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + erklaerung(A), ok ? 'good' : 'bad');
         k++;
         ctx.later(() => {
           if (k < st.runden) { show(); return; }
           ctx.showBoard(true);
-          if (st.boss) CA.examEnd(ctx, st, { results, bossText: 'Du kennst die Preise auf dem Fischmarkt!', nachtraining: { wer: ['k6-rechnen'], wieviel: ['k6-rechnen'], tausch: ['k2-tausch'] } });
+          if (st.boss) CA.examEnd(ctx, st, { results, bossText: 'Du kennst die Preise auf dem Fischmarkt!', nachtraining: { wer: ['k6-rechnen'], wieviel: ['k6-rechnen'], tausch: ['k2-tausch'], schlag: ['k2-tausch'] } });
           else ctx.finish(...CA.quizResult(errors, st.runden));
         }, ok ? 2200 : 3800);
       }));

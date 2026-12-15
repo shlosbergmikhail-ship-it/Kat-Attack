@@ -101,7 +101,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     });
     t(st.aufgaben.length === 18 && st.beispiele.length === 2 && JSON.stringify(res) === JSON.stringify(erwartet), 'Tausch: 18 Aufgaben + 2 Beispiele, jeder Zug regelgerecht, Ergebnis wie erwartet (' + res.filter(x => x === 'gewinn').length + ' lohnt, ' + res.filter(x => x === 'gleich').length + ' gleich, ' + res.filter(x => x === 'verlust').length + ' nicht)');
     await oeffne('k2-tausch', 300);
-    t(brett()[idx('b4')] === 'Q' && brett()[idx('e4')] === 'b', 'Vorführung beginnt mit der ersten Stellung der Lehrkraft (Dame b4, Läufer e4)');
+    t(brett()[idx('d3')] === 'P' && brett()[idx('e4')] === 'q', 'Vorführung beginnt mit dem Schlag, der sich lohnt (Bauer d3 schlägt die Dame e4); danach der Verlust (seit 15.12.)');
     for (let i = 0; i < 120 && !knopf(/^Lohnt sich$/); i++) await sleep(250);
     t(/^1\/18/.test(zaehler()) && /Jetzt du! Der Turm schlägt den Springer\. Lohnt sich das\?/.test(sag()), 'Aufgabe 1/18: „Der Turm schlägt den Springer. Lohnt sich das?“');
     knopf(/^Lohnt sich nicht$/).click(); await sleep(4200);
