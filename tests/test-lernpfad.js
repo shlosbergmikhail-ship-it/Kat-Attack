@@ -31,9 +31,9 @@ t(KL.find(s => s.id === 'kl-boss').boss && KL.find(s => s.id === 'kl-boss').aufg
 // Feldkontrolle als freiwilliges Aufwärmen in der Zirkuswiese
 const K7 = KAPITEL.find(k => k.id === 'k7').stationen;
 t(['k1-zaehlen', 'k2-kontrolle'].every(id => (K7.find(s => s.id === id) || {}).bonus), '„Worauf passt die Figur auf?“ und „Das Feld erobern“: freiwilliges Aufwärmen in der Zirkuswiese');
-// Turnier: nur Eröffnung und Diplom sind weg, sonst unverändert
+// Turnier: Eröffnung und Diplom im Turnierlager; seit 15.12. Baron-Partie zuerst, Matt-Stationen freiwillig
 const K10 = window.KAPITEL10.stationen.map(s => s.id);
-t(K10.join() === 'k10-damenmatt,k10-turm-1,k10-turm-2,k10-turm-3,k10-turmmatt,k10-quadrat,k10-partie,k10-boss' && !window.KAPITEL10.stationen.some(s => s.bonus && s.id !== 'k10-quadrat'), 'Turnier: Turmmatt und übrige Aufgaben unverändert (nicht herabgestuft)');
+t(K10.join() === 'k10-partie,k10-damenmatt,k10-turm-1,k10-turm-2,k10-turm-3,k10-turmmatt,k10-quadrat,k10-boss' && window.KAPITEL10.stationen.filter(s => !s.bonus).map(s => s.id).join() === 'k10-partie,k10-boss', 'Turnier (15.12.): zuerst die Partie gegen den Baron, Damenmatt-Wiederholung und Turmmatt freiwillig (Meisterstück), dann das Finale');
 // Kennungen eindeutig, Kompetenzen und Abzeichen vollständig
 const alle = KAPITEL.flatMap(k => k.stationen.map(s => s.id)), park = window.PARKPLATZ.stationen.map(s => s.id);
 t(new Set([...alle, ...park]).size === alle.length + park.length, 'Jede Stationskennung gibt es genau einmal (Kapitel und Parkplatz)');
