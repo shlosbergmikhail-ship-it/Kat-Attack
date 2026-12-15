@@ -150,17 +150,6 @@ window.PARKPLATZ = {
       intro: 'Jetzt gemischt. Setz matt und sag dann, welches Mattbild das war.' },
     { id: 'k5-leicht', herkunft: 'bisher Kapitel 5', titel: 'Springer und Läufer', gruppe: 'Mattbilder', typ: 'mate', motiv: 'leicht', anzahl: 5,
       intro: 'Auch Springer und Läufer können matt setzen, wenn der König keinen Platz mehr hat.' },
-    { id: 'k5-umwandlung', herkunft: 'bisher Kapitel 5', titel: 'Nicht immer die Dame!', gruppe: 'Für Profis: Besondere Umwandlung', typ: 'special',
-      intro: 'Kommt ein Bauer auf die letzte Reihe, darfst du dir eine Figur aussuchen: Dame, Turm, Läufer oder Springer. Meistens ist die Dame am besten. Aber nicht immer: Manchmal setzt die Dame patt, dann ist der Turm besser. Und manchmal setzt nur der Springer matt! Zieh den Bauern nach vorn und wähl die Figur.',
-      falsch: 'Hier geht es um den Bauern. Zieh ihn auf die letzte Reihe!',
-      runden: [
-        { fen: '8/k1P5/2K5/8/8/8/8/8 w - - 0 1', falle: true, ziel: 'c7c8r', text: 'Mach aus dem Bauern eine starke Figur. Aber Vorsicht vor Patt!', gut: 'Richtig, ein Turm! Eine Dame wäre hier Patt gewesen. Mit dem Turm setzt du bald matt.' },
-        { fen: '8/5P1k/5K2/8/8/8/8/8 w - - 0 1', falle: true, ziel: 'f7f8r', text: 'Noch einmal: Welche Figur gewinnt, ohne Patt zu setzen?', gut: 'Genau! Mit der Dame wäre es Patt gewesen.' },
-        { fen: '4K3/3P4/3pkp2/7R/8/8/8/8 w - - 0 1', ziel: 'd7d8n', text: 'Hier setzt nur eine einzige Figur matt. Welche?', gut: 'Springer-Matt! Eine Dame auf d8 gibt kein Schach. Das nennt man Unterverwandlung.' },
-        { fen: '8/6Pp/5K1k/7p/8/8/8/8 w - - 0 1', ziel: 'g7g8n', text: 'Matt mit Umwandlung! Welche Figur?', gut: 'Springer-Matt! Er springt dem König direkt ins Gesicht.' },
-        { fen: '8/pP6/k1K5/p7/8/8/8/8 w - - 0 1', ziel: 'b7b8n', text: 'Und hier?', gut: 'Wieder der Springer! Du hast es raus.' },
-        { fen: '1K6/2P5/pk6/pp6/8/2R5/8/8 w - - 0 1', ziel: 'c7c8n', text: 'Die letzte: Welche Figur setzt matt?', gut: 'Springer-Matt! Du weißt jetzt: Bei der Umwandlung immer kurz nachdenken.' }
-      ] },
     { id: 'k5-seekadett', herkunft: 'bisher Kapitel 5', titel: 'Die Falle mit der Dame', gruppe: 'Partien nachspielen', typ: 'nachspielen', letzterSelbst: true,
       partie: ['e4', 'e5', 'Lc4', 'd6', 'Sf3', 'Lg4', 'Sc3', 'g6', 'Sxe5', 'Lxd1', 'Lxf7+', 'Ke7', 'Sd5#'],
       intro: 'Mira erzählt: „Diesen uralten Trick zeige ich jedem, der Schach lernt. Lies mit und spiel ihn nach, du ziehst für beide Seiten!“',

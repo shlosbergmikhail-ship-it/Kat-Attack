@@ -2,8 +2,8 @@
 // Aufruf: node tests/test-notation.js
 const C = require('../js/chess.js'), N = require('../js/notation.js');
 global.window = global.window || {};
-require('../js/content-k2.js'); require('../js/content-k4.js'); require('../js/content-k5.js'); require('../js/content-k6.js');
-const finde = id => [window.KAPITEL5, window.KAPITEL6, window.PARKPLATZ].flatMap(c => c.stationen).find(x => x.id === id); // Partien und Unterverwandlung seit 12.12. im Parkplatz
+require('../js/content-k2.js'); require('../js/content-k4.js'); require('../js/content-k5.js'); require('../js/content-k6.js'); require('../js/content-kl.js');
+const finde = id => [window.KAPITEL5, window.KAPITEL6, window.KAPITEL_LAGER, window.PARKPLATZ].flatMap(c => c.stationen).find(x => x.id === id); // Partien und Unterverwandlung seit 12.12. im Parkplatz
 let ok = 0, fehl = 0;
 const t = (cond, text) => { if (cond) { ok++; console.log('OK   ', text); } else { fehl++; console.log('FEHL ', text); } };
 const matt = s => C.inCheck(s) && !C.legalMoves(s).length, patt = s => !C.inCheck(s) && !C.legalMoves(s).length;
@@ -45,16 +45,16 @@ t(rund === gesamt, `Stellung → Text → Stellung: ${rund} von ${gesamt} gleich
 t(N.stellungText(C.parseFEN('4k3/8/8/8/8/8/5PPP/5RK1 w - - 0 1')).weiss === 'Kg1, Tf1, Bauern f2, g2, h2', 'Text wie im Diplom: „Kg1, Tf1, Bauern f2, g2, h2“');
 
 // Sonderregel-Stationen: Zielzug ist legal; Fragen stimmen mit den Regeln überein
-for (const id of ['k4-rochade', 'k4-ep']) {
-  const st = window.KAPITEL6.stationen.find(x => x.id === id); // seit 12.12. am Anfang von Kapitel 6
+for (const id of ['k4-rochade', 'k4-rochade2', 'k4-ep']) {
+  const st = window.KAPITEL_LAGER.stationen.find(x => x.id === id); // seit 14.12. im Turnierlager
   let gut = 0;
   for (const R of st.runden) {
     let s = C.parseFEN(R.fen);
     if (R.vorzug) s = C.makeMove(s, C.legalMoves(s).find(m => C.sqName(m.from) + C.sqName(m.to) === R.vorzug));
     const ms = C.legalMoves(s);
     if (R.frage) {
-      const art = id === 'k4-rochade' ? (/lang/.test(R.text) ? 'q' : 'k') : null;
-      const geht = id === 'k4-rochade' ? ms.some(m => m.castle === art) : ms.some(m => m.ep);
+      const art = id !== 'k4-ep' ? (/lang/.test(R.text) ? 'q' : 'k') : null;
+      const geht = id !== 'k4-ep' ? ms.some(m => m.castle === art) : ms.some(m => m.ep);
       if (geht === R.antwort) gut++; else console.log('    falsch:', R.text);
     } else if (ms.some(m => C.sqName(m.from) + C.sqName(m.to) === R.ziel)) gut++; else console.log('    Ziel fehlt:', R.ziel);
   }

@@ -500,3 +500,13 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .btn.wippe-fig.passt { box-shadow: 0 0 0 4px #2e7d4f; }
 .btn.wippe-fig[aria-pressed="true"] { outline: 4px solid var(--gold, #d4a017); outline-offset: 1px; }
 .btn.wippe-fig.passt { background: #e3f1e7; } .btn.wippe-fig.passt-nicht { opacity: .45; }
+
+/* Karte (Lehrkraft 14.12., nur optisch): Hauptweg links, Seitenweg mit allen freiwilligen Stationen rechts */
+.wege { display: block; }
+.wege.mit-seitenweg { display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 0 22px; align-items: start; }
+.wege .seitenweg { border-left: 3px dashed var(--line); padding: 4px 0 4px 14px; margin-top: 10px; }
+.sw-gruppe { margin: 8px 0 4px; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+@media (max-width: 640px) {
+  .wege.mit-seitenweg { display: block; }
+  .wege .seitenweg { border-left: 0; border-top: 3px dashed var(--line); padding: 8px 0 0; margin-top: 14px; }
+}

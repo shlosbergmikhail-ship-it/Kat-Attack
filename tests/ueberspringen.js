@@ -44,7 +44,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(['k4-duell', 'k4-duell2', 'k4-geben2', 'k4-raus2'].every(id => CA.PARKPLATZ.stationen.some(s => s.id === id)), 'K4: Königsduell, Nutze den Fehler, Schach mit zwei Figuren, Finde alle Wege im Parkplatz');
     const ids5 = K5.stationen.map(s => s.id);
     const ids6 = CA.KAPITEL.find(c => c.id === 'k6').stationen.map(s => s.id);
-    t(!ids5.includes('k4-rochade') && ids6[0] === 'k4-rochade' && ids6[1] === 'k4-ep', 'Rochade und en passant am Anfang von Kapitel 6 (Kapitel 5 bleibt beim Matt)');
+    t(!ids5.includes('k4-rochade') && ids6[0] === 'k2-werte' && ['k4-rochade', 'k4-ep', 'k1-brett1', 'k2-zuglesen', 'k4-notation2'].every(id => !ids6.includes(id) && CA.findStation(id).st && CA.KAPITEL[CA.findStation(id).ci].id === 'kl'), 'Fischmarkt nur Figurenwerte; Rochade, en passant und Notation im Turnierlager (Lehrkraft 14.12.)');
     P.stars = {}; CA.KAPITEL.slice(0, 3).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 1; }));
     // seit PR #50 (Lehrkraft 12.12. abends): Sicheres Schach und beide Blitz-Runden sind immer freiwillig, auch ohne 3 Sterne
     ['k4-ziel', 'k4-koenig', 'k4-fischduell', 'k4-erkennen'].forEach(id => { P.stars[id] = 1; }); P.stars['k4-geben0'] = 1; karte();

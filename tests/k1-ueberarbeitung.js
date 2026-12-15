@@ -68,11 +68,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // seit 8.12.2026: Brett, Feldnamen und Notation am Anfang von Kapitel 6 (Gruppe „Brett und Notation“)
     const K6 = CA.KAPITEL.find(c => c.id === 'k6'), ids6 = K6.stationen.map(s => s.id);
     const block = ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k2-kontrolle', 'k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'];
-    t(pos('k1-wer') < 0 && ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k1-buchstaben', 'k1-aufbau'].every(x => pos(x) < 0) && JSON.stringify(ids6.slice(2, 12)) === JSON.stringify(block) && K6.stationen.slice(2, 12).every(s => s.gruppe === 'Brett und Notation') && ids6[0] === 'k4-rochade' && ids6[1] === 'k4-ep', 'Brett und Notation stehen am Anfang von Kapitel 6 (10 Stationen); Kapitel 1 geht von den Figuren direkt zur Grundstellung');
+    // seit 14.12.2026 (Lehrkraft, Lernpfad-Umbau): Feldnamen, Notation, Rochade und en passant im Turnierlager (Kapitel 13),
+    // Feldkontrolle (Worauf passt die Figur auf?, Das Feld erobern) als freiwilliges Aufwärmen in der Zirkuswiese
+    const KL = CA.KAPITEL.find(c => c.id === 'kl').stationen.map(s => s.id), K7 = CA.KAPITEL.find(c => c.id === 'k7').stationen.map(s => s.id);
+    t(pos('k1-wer') < 0 && ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k1-buchstaben', 'k1-aufbau'].every(x => pos(x) < 0) && block.every(id => !ids6.includes(id) && (KL.includes(id) || K7.includes(id))) && ['k4-rochade', 'k4-ep'].every(id => KL.includes(id)) && ids6[0] === 'k2-werte', 'Feldnamen, Notation, Rochade und en passant im Turnierlager, Feldkontrolle in der Zirkuswiese (14.12.); Kapitel 1 geht von den Figuren direkt zur Grundstellung');
     t(pos('k1-aufstellung') === pos('k1-bauer3') + 1, 'Nach „Bauer wird Dame“ kommt gleich die Grundstellung');
     const vorK6 = CA.KAPITEL.slice(0, 5).flatMap(ch => ch.stationen);
     t(vorK6.every(s => !/\b[a-h][1-8]\b/.test((s.intro || '') + JSON.stringify((Array.isArray(s.runden) ? s.runden : []).map(r => (r && (r.text || '') + (r.erklaerung || '')) || '')))), 'Kapitel 1–5: kein Einführungs- oder Aufgabentext nennt einen Feldnamen');
-    const b1 = K6.stationen.find(s => s.id === 'k1-brett1').intro;
+    const b1 = CA.findStation('k1-brett1').st.intro;
     t(/Straße/.test(b1) && /Hausnummer/.test(b1) && /a1 ist immer dunkel/.test(b1) && /links unten/.test(b1) && /Reihen 1 und 2/.test(b1), 'Felder finden: Adressen-Bild, a1 dunkel links unten, Weiß auf den Reihen 1 und 2');
     t(/niemals/.test(K1.stationen[pos('k1-bauer1')].intro), 'Der Bauer: „Zurück geht der Bauer niemals.“');
     t(/schwarzer Bauer verwandelt sich ganz unten/.test(K1.stationen[pos('k1-bauer3')].intro), 'Bauer wird Dame: auch der schwarze Bauer verwandelt sich (ganz unten)');
@@ -267,7 +270,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (let v = 0; v < 6; v++) {
       CA.openStation(ob.ci, ob.i, { st: { ...st, merkhilfe: false } }); await sleep(250);
       let vorher = null;
-      for (let k = 0; k < 8; k++) {
+      for (let k = 0; k < st.runden; k++) { // seit 14.12. (Turnierlager): 6 Runden
         const text = sag(); let typ;
         const nenn = doc.querySelectorAll('.tray [data-a]').length > 0;
         if (nenn) { typ = figuren()[0].p.toLowerCase(); const L = { k: 'K', q: 'D', r: 'T', b: 'L', n: 'S', p: 'kein' }[typ]; doc.querySelector(`.tray [data-a="${L}"]`).click(); }
@@ -277,7 +280,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       }
       doc.querySelectorAll('.overlay').forEach(o => o.remove());
     }
-    t(doppelt === 0 && fragen === 48, `Figuren-Buchstaben: ${fragen} Fragen, nie zweimal hintereinander dieselbe Figur (${doppelt})`);
+    t(doppelt === 0 && fragen === 6 * st.runden, `Figuren-Buchstaben: ${fragen} Fragen, nie zweimal hintereinander dieselbe Figur (${doppelt})`);
     let mitBauer = 0;
     for (let v = 0; v < 15; v++) { await oeffne('k1-aufbau', 120); const txt = (doc.querySelector('.tray .aufbau-text') || {}).textContent || ''; if (/(:|,)\s*[a-h][1-8]\b/.test(txt)) mitBauer++; }
     t(mitBauer === 0, `Stellung aufbauen: die ersten Stellungen ohne Bauern (15 geprüft, ${mitBauer} mit Bauer)`);

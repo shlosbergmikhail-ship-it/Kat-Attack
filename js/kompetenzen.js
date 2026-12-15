@@ -171,11 +171,14 @@ window.KOMPETENZ = {
   'kd-boss': { f: 'Damenmatt-Prüfung', kann: 'Du setzt mit König und Dame matt, ganz allein.' },
   'kc-platz': { f: 'Am Brett', kann: 'Du weißt, wie eine ganze Partie abläuft.' },
   'kc-partie': { f: 'Erste ganze Partie', kann: 'Du hast deine erste ganze Schachpartie gespielt.' },
+  'k4-rochade2': { f: 'Rochade für Profis', kann: 'Du kennst auch die Sonderfälle der Rochade.' },
+  'k1-brett2': { f: 'Feldnamen', kann: 'Du findest Felder schnell nach ihrem Namen.' },
+  'kc-partiebuch': { f: 'Partiebuch', kann: 'Du findest die Felder deiner eigenen Züge: e2 → e4.' },
+  'kl-boss': { f: 'Bereit fürs Turnier', kann: 'Du findest Felder nach ihrem Namen und kennst Rochade und en passant.' },
   'kc-frei': { f: 'Revanche', kann: 'Du spielst ganze Partien gegen Krümel.' }
 };
 
 window.ABZEICHEN = [
-  { id: 'feldkenner', icon: '🗺️', name: 'Feldkenner', text: 'Du kennst alle Feldnamen.', stationen: ['k1-brett1'] },
   { id: 'figuren', icon: '♟️', name: 'Figurenkenner', text: 'Du kennst die Züge aller Figuren.', stationen: ['k1-turm1', 'k1-laeufer1', 'k1-dame1', 'k1-koenig1', 'k1-springer1', 'k1-bauer1', 'k1-bauer3'] },
   { id: 'springer', icon: '🐴', name: 'Springerspezialist', text: 'Du springst mit dem Springer überall hin.', stationen: ['k1-springer1', 'k1-springer2'] },
   { id: 'faenger', icon: '🪤', name: 'Kluger Fänger', text: 'Du schlägst mit jeder Figur, auch mit dem König.', stationen: ['k2-schlagen', 'k2-schlagen-laeufer', 'k2-schlagen-dame', 'k2-koenig', 'k2-schlagen-springer', 'k2-schlagen-bauer'] }, // Vorsicht 1/2 im Parkplatz (9.12.)
@@ -186,8 +189,6 @@ window.ABZEICHEN = [
   { id: 'matt', icon: '👑', name: 'Mattmeister', text: 'Du kennst die wichtigsten Mattbilder.', stationen: ['k5-grundreihe', 'k5-treppe', 'k5-kuss'] },
   { id: 'treppe', icon: '🪜', name: 'Treppenbauer', text: 'Du setzt mit zwei Türmen matt, Stufe für Stufe.', stationen: ['kt-treppe', 'kt-gefahr', 'kt-boss'] },
   { id: 'einkasten', icon: '📦', name: 'Damenmatt-Profi', text: 'Du setzt mit König und Dame matt, auch ohne Hilfe.', stationen: ['k5-damen-1', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt'] },
-  { id: 'schreiber', icon: '✍️', name: 'Schachschreiber', text: 'Du liest und schreibst Schachzüge wie ein Turnierspieler.', stationen: ['k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'] },
-  { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k1-bauer3'] },
   { id: 'haendler', icon: '🐟', name: 'Fischhändler', text: 'Du kennst die Werte der Figuren und tauschst klug.', stationen: ['k6-preise', 'k6-rechnen2', 'k6-tausch', 'k6-einkauf'] },
   { id: 'gabel', icon: '🤹', name: 'Gabelmeister', text: 'Du greifst zwei Figuren auf einmal an.', stationen: ['k7-springer', 'k7-familie', 'k7-bauer', 'k7-dame'] },
   { id: 'linien', icon: '🔭', name: 'Linienseher', text: 'Du siehst Spieß, Fesselung und Abzug.', stationen: ['k8-spiess', 'k8-fessel', 'k8-abzug'] },
@@ -195,7 +196,10 @@ window.ABZEICHEN = [
   { id: 'retter', icon: '🛟', name: 'Retter', text: 'Du rettest schwierige Partien und kennst alle Remis-Regeln.', stationen: ['k9-remis', 'k9-regeln', 'k9-dauerschach'] },
   { id: 'endspiel', icon: '🏁', name: 'Turmmatt-Profi', text: 'Du setzt mit König und Turm sicher matt.', stationen: ['k10-turm-1', 'k10-turm-2', 'k10-turm-3', 'k10-turmmatt'] },
   { id: 'diplom', icon: '🎓', name: 'Bereit fürs Diplom', text: 'Du hast das Probe-Bauerndiplom bestanden.', stationen: ['k10-diplom'] },
-  { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1'] }
+  { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1'] },
+  { id: 'feldkenner', icon: '🗺️', name: 'Feldkenner', text: 'Du kennst alle Feldnamen.', stationen: ['k1-brett1'] },
+  { id: 'schreiber', icon: '✍️', name: 'Schachschreiber', text: 'Du liest und schreibst Schachzüge wie ein Turnierspieler.', stationen: ['k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'] },
+  { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k1-bauer3'] } // Lehrkraft 14.12.: diese drei Abzeichen gehören zu den Stationen im Turnierlager
 ];
 
 // Ein Ort je Kapitel, in der Reihenfolge der Kapitel (seit 12.12. mit Katzentreppe und Damenschloss)

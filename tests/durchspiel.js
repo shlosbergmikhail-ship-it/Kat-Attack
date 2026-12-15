@@ -435,7 +435,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     t(idx(doc.querySelector('#board [data-p="R"]').dataset.sq) === z1, 'Fable K2: nach „Zeig es mir“ + „Neu“ lässt sich der Turm ziehen'); }
   // --- Fable W1: zwei Fehlversuche in derselben Aufgabe kosten nur diese Aufgabe
   await oeffne('k1-brett1'); await sleep(14500); // seit 7.12.: erst die Vorführung mit c4
-  for (let r = 0; r < 8; r++) {
+  for (let r = 0; r < 6; r++) { // seit 14.12. (Turnierlager): 6 statt 8 Runden
     const m = doc.querySelector('.say').textContent.match(/(?:Gesucht: |Tippe auf )([a-h][1-8])/); // seit 6.12.: die ersten 4 Aufgaben erst Straße, dann Hausnummer if (!m) { console.log('   Sprechblase:', doc.querySelector('.say').textContent, '| Fenster:', [...doc.querySelectorAll('.overlay')].map(o => o.textContent).join(' / ')); break; }
     const ziel = idx(m[1]);
     if (r === 0) { const f = ((ziel & 7) + 1) % 8; tap(f); await sleep(50); tap(f + 8); await sleep(50); }
@@ -443,7 +443,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     tap(ziel); await sleep(1150); // seit 7.12.: das gefundene Haus leuchtet kurz grün
   }
   await sleep(600);
-  { const ov = doc.querySelector('.overlay'); t(ov && /7 von 8 beim ersten Versuch richtig/.test(ov.textContent) && CA.starsOf('k1-brett1') === 2, 'Fable W1: 2 Fehlversuche in einer Aufgabe → 7 von 8, 2 Sterne (' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 80)) + ')'); }
+  { const ov = doc.querySelector('.overlay'); t(ov && /5 von 6 beim ersten Versuch richtig/.test(ov.textContent) && CA.starsOf('k1-brett1') === 2, 'Fable W1: 2 Fehlversuche in einer Aufgabe → 5 von 6, 2 Sterne (' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 80)) + ')'); }
   t(w.STORY.k1.start.some(p => p.sprecher === 'brezel') && w.STORY.k4.start.some(p => /Fauchkrach/.test(p.text)), 'Geschichte: Bäckerin Brezel und der Fauchkrach sind da');
   // --- Befunde D-04, C-04: Kapitel öffnen über die Prüfung, nicht über die letzte Station
   { const P = CA.progress(), alt = { ...P.stars };

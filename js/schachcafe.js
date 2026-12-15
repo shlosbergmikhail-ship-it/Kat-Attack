@@ -72,7 +72,10 @@
     }
     function ende(r) {
       if (fertig) return; fertig = true; busy = true; ctx.select(() => false); ctx.tray(null);
-      delete prog.cafe[st.id]; speichern();
+      delete prog.cafe[st.id];
+      // Lehrkraft 14.12.: Die fertige Partie kommt ins Partiebuch (nur speichern, am Spiel ändert sich nichts)
+      if (zuege.length >= 2) prog.partiebuch = { zuege: zuege.slice(0, 600), ergebnis: r.result || 'draw', station: st.id, zeit: Date.now() };
+      speichern();
       const kq = s.b.indexOf('k'), wq = s.b.indexOf('K');
       let text, sterne;
       if (r.result === 'w') { b.flash(kq, 'bad', 1500); ctx.say(K('Moment mal … ich komme hier nicht mehr raus! Schachmatt! Du hast mich tatsächlich besiegt!'), 'good'); text = 'Schachmatt! Und das war deine allererste richtige Partie!'; sterne = 3; }
@@ -163,5 +166,68 @@
       ctx.say(k === 0 ? K('Schön, dass du wieder da bist! Du bist dran.') : K('Neue Partie! Du spielst Weiß.'));
       if (k === 0) await sonderzug();
     } else { neu(); ctx.say(K('Du spielst Weiß und fängst an. Viel Spaß!')); }
+  };
+
+  // ---------- Mein Partiebuch (Lehrkraft 14.12.: freiwilliger Seitenweg nach der ersten Partie) ----------
+  // Teil 1: Die eigene Partie gegen Krümel Zug für Zug, mit Feldnamen (e2 → e4). Teil 2: Das Kind tippt die Zielfelder
+  // seiner eigenen Züge an. Ohne gespeicherte Partie nimmt Mira eine kurze Beispielpartie.
+  const BEISPIEL = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'e1g1', 'g8f6', 'd2d3', 'd7d6', 'c2c3', 'e8g8'];
+  const FIG = { k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' };
+  const DEIN = { k: 'deinen König', q: 'deine Dame', r: 'deinen Turm', b: 'deinen Läufer', n: 'deinen Springer', p: 'deinen Bauern' };
+  const SEIN = { k: 'seinen König', q: 'seine Dame', r: 'seinen Turm', b: 'seinen Läufer', n: 'seinen Springer', p: 'seinen Bauern' };
+  function beschreibe(s, m, wer) {
+    const p = s.b[m.from].toLowerCase(), von = sqName(m.from), nach = sqName(m.to), schlag = s.b[m.to] || m.ep;
+    if (m.castle) return `${wer === 'du' ? 'Du hast' : 'Krümel hat'} rochiert: König ${von} → ${nach}, der Turm springt über ihn.`;
+    const fig = wer === 'du' ? DEIN[p] : SEIN[p];
+    return `${wer === 'du' ? 'Du hast' : 'Krümel hat'} ${fig} von ${von} nach ${nach} gezogen${schlag ? ' und dabei geschlagen' : ''}${m.ep ? ' (en passant)' : ''}${m.promo ? `, er wurde ${{ q: 'eine Dame', r: 'ein Turm', b: 'ein Läufer', n: 'ein Springer' }[m.promo]}` : ''}.`;
+  }
+  TYPES.partiebuch = async (ctx, st) => {
+    const b = ctx.board, pos = CA.k4.position(ctx), prog = CA.progress();
+    const pb = prog.partiebuch && Array.isArray(prog.partiebuch.zuege) && prog.partiebuch.zuege.length >= 4 ? prog.partiebuch : null;
+    // Züge prüfen und in Stellungen umrechnen (höchstens die ersten 12 Halbzüge zum Anschauen)
+    const liste = [];
+    { let s = parseFEN(START); for (const u of (pb ? pb.zuege : BEISPIEL)) { const m = legalMoves(s).find(x => uci(x) === u || uci(x) === u + 'q'); if (!m) break; liste.push({ s, m }); s = makeMove(s, m); } }
+    const eigen = pb ? 'du' : 'mira';
+    ctx.select(() => false); ctx.hearts(null);
+    const zeigeAnfang = Math.min(liste.length, 12);
+    ctx.say(pb ? 'Hier ist deine Partie gegen Krümel. Du spielst Weiß. Schau dir deine ersten Züge an.' : 'Du hast noch keine fertige Partie gegen Krümel. Hier ist eine kurze Partie von Mira. Mira spielt Weiß.');
+    let weg = false;
+    for (let i = 0; i < zeigeAnfang && !weg; i++) {
+      const { s, m } = liste[i];
+      pos.load(toFEN(s)); pos.draw({ [m.from]: 'hint', [m.to]: 'good' }); b.arrow(m.from, m.to, 'good', 1800);
+      ctx.counter(`Zug ${Math.floor(i / 2) + 1}${i % 2 ? ' · Schwarz' : ' · Weiß'}`);
+      const text = s.turn === 'w' ? (eigen === 'du' ? beschreibe(s, m, 'du') : beschreibe(s, m, 'du').replace('Du hast deinen', 'Mira hat ihren').replace('Du hast deine', 'Mira hat ihre').replace('Du hast rochiert', 'Mira hat rochiert')) : beschreibe(s, m, 'kruemel').replace('Krümel hat', pb ? 'Krümel hat' : 'Schwarz hat');
+      ctx.say(`${sqName(m.from)} → ${sqName(m.to)}: ${text}`);
+      const e = ctx.tray('<button class="btn primary" data-a="w" style="width:auto;height:auto;min-width:110px">Weiter ▶</button><button class="btn" data-a="s" style="width:auto;height:auto">Zum Üben</button>');
+      const k = await new Promise(res => e.querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => { ctx.tray(null); res(x.dataset.a); })));
+      if (!ctx.alive()) return;
+      if (k === 's') weg = true;
+    }
+    // Teil 2: eigene (weiße) Züge – Zielfeld antippen
+    const weiss = liste.map((x, i) => ({ ...x, i })).filter(x => x.s.turn === 'w');
+    const runden = Math.min(st.runden || 5, weiss.length);
+    const auswahl = weiss.length <= runden ? weiss : weiss.slice(0, Math.max(runden, Math.min(weiss.length, 8))).sort(() => Math.random() - 0.5).slice(0, runden).sort((a, c) => a.i - c.i);
+    let k = 0, fehler = 0, busy = false, R;
+    function laden() {
+      R = auswahl[k]; busy = false; b.clearArrows();
+      pos.load(toFEN(R.s)); pos.draw({ [R.m.from]: 'hint' });
+      ctx.counter(`${k + 1}/${auswahl.length}`);
+      const p = R.s.b[R.m.from].toLowerCase();
+      ctx.say(`${eigen === 'du' ? 'Dein' : 'Miras'} ${Math.floor(R.i / 2) + 1}. Zug: ${eigen === 'du' ? DEIN[p].replace(/^dein(en|e)? /, 'der ').replace(/^der Dame$/, 'die Dame') : FIG[p]} auf ${sqName(R.m.from)} zog nach ${sqName(R.m.to)}. Tippe auf das Feld ${sqName(R.m.to)}!`);
+    }
+    b.on('tap', q => {
+      if (busy || !R) return; busy = true;
+      const ok = q === R.m.to;
+      if (!ok) fehler++;
+      pos.draw({ [R.m.to]: 'good', ...(ok ? {} : { [q]: 'bad' }) });
+      ctx.say(ok ? `Richtig, das ist ${sqName(q)}!` : `Das war ${sqName(q)}. ${sqName(R.m.to)} ist das grüne Feld: erst der Buchstabe unten, dann die Zahl am Rand.`, ok ? 'good' : 'bad');
+      ctx.later(() => { pos.apply(R.m); pos.draw({ [R.m.to]: 'good' }); }, ok ? 500 : 1600);
+      ctx.later(() => { k++; if (k < auswahl.length) laden(); else ctx.finish(fehler === 0 ? 3 : fehler <= 1 ? 2 : 1, fehler ? `Fast alle Felder gefunden, ${fehler} ${fehler === 1 ? 'Fehler' : 'Fehler'}.` : 'Alle Felder deiner Züge gefunden!'); }, ok ? 1500 : 3200);
+    });
+    ctx.buttons({});
+    if (!auswahl.length) { ctx.finish(1, 'Die Partie war zu kurz zum Üben.'); return; }
+    ctx.say('Jetzt du: Tippe die Felder an, auf die die Figuren gezogen sind.');
+    if (!await knopf(ctx, 'Los!')) return;
+    laden();
   };
 })();

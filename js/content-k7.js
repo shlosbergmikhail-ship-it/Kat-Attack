@@ -4,6 +4,14 @@
 window.KAPITEL7 = {
   id: 'k7', titel: 'Kapitel 7', name: 'Die Zirkuswiese', untertitel: 'Zwei auf einmal: die Gabel',
   stationen: [
+    // Lehrkraft 14.12.: Feldkontrolle als freiwilliges Aufwärmen vor der Gabel (vorher im Fischmarkt). Wer ein Feld kontrolliert,
+    // kann von dort aus angreifen – die Gabel ist ein Feld, von dem aus man zwei Figuren angreift.
+    { id: 'k1-zaehlen', bonus: true, titel: 'Worauf passt die Figur auf?', gruppe: 'Aufwärmen: Felder kontrollieren', typ: 'zaehlen', runden: 6,
+      antippen: true,
+      intro: 'Eine Figur steht auf einem Feld, aber sie passt auf viele Felder auf: Auf jedes davon könnte sie ziehen. Schachspieler sagen: Sie kontrolliert diese Felder. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Wenn du fertig bist, tippe auf „Fertig“.' },
+    { id: 'k2-kontrolle', bonus: true, titel: 'Das Feld erobern', gruppe: 'Aufwärmen: Felder kontrollieren', typ: 'aim', modus: 'feld', help: 2,
+      runden: [['r', ['b']], ['b', ['r']], ['q', ['n']]], // seit 1.12.2026 Pflicht, drei kurze Aufgaben
+      intro: 'Jetzt greifst du keine Figur an, sondern ein Feld: die Zielscheibe. Wer ein Feld angreift, dem gehört es. Greif sie an, ohne dass eine Wache dich schlagen kann. Nicht draufziehen!' },
     // Didaktik-Pilot: Ziele des Springers sind nur Turm und Dame (das klassische Bild; jede Gabel gewinnt wirklich etwas).
     { id: 'k7-gabelfeld1', titel: 'Zwei auf einmal', gruppe: 'Die Gabel', typ: 'gabelfeld', figur: 'n', runden: 5, help: 1, ziele: ['r', 'q', 'r'],
       intro: 'Eine Gabel ist ein Doppelangriff: Eine Figur greift zwei gegnerische Figuren auf einmal an. Schwarz kann nur eine retten, die andere schlägst du! Der Springer ist der Meister der Gabel: Turm und Dame können ihn von dort nicht schlagen. Zieh ihn auf das Feld, von dem aus er beide schwarzen Figuren angreift.',
