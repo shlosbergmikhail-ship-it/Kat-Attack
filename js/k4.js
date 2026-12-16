@@ -73,7 +73,9 @@
       // cfg.zwischen(k): eine Vorführung mitten in der Serie (z. B. Todeskuss: jetzt beschützt der Läufer), einmal je Aufgabe
       if (cfg.zwischen && !zwischenGezeigt.has(k)) {
         const v = cfg.zwischen(k); zwischenGezeigt.add(k);
-        if (v) { busy = true; b.clearArrows(); ctx.tray(null); v.then(ok => { if (ok && ctx.alive()) load(text); }); return; }
+        // Johannes 14.12.: Nach der Zwischen-Vorführung reagierte das Brett nicht mehr, weil die Vorführung die Auswahl
+        // abschaltet. Darum danach die Auswahl der Serie wieder einschalten.
+        if (v) { busy = true; b.clearArrows(); ctx.tray(null); v.then(ok => { if (ok && ctx.alive()) { waehlen(); load(text); } }); return; }
       }
       if (!exam && !blitz) { hearts = CA.VERSUCHE; ctx.hearts(hearts); } // jede Aufgabe: drei Versuche
       P = cfg.make(k); pos.load(P.fen); busy = false; sel = -1; showDots = false; rescued = false; b.clearArrows(); ctx.tray(null); b.set({ lens: null });
@@ -86,7 +88,8 @@
       if (q >= 0 && showDots) for (const m of legalMoves(pos.s)) if (m.from === q) marks[m.to] = m.cap ? 'cap' : 'dot';
       pos.draw(marks, q);
     }
-    ctx.select(q => !busy && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    const waehlen = () => ctx.select(q => !busy && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    waehlen();
     b.on('select', q => dots(q));
     b.on('tap', () => {});
     async function examMiss(text, arrow) {
