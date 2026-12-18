@@ -329,7 +329,7 @@
   // ---------- Katzenzimmer (UX-Konzept 1, Lehrkraft 12.12.) ----------
   // Erster Start: Kätzchen wählen, Spitzname (freiwillig), Prolog. Danach öffnet die App immer im Zimmer:
   // Landkarte (die Übersicht mit allen Stationen), Schrank (vorerst Kätzchen und Spitzname), Regal (Orden), „Weiterlernen“.
-  function seiteLeeren() { current = null; stopSpeak(); trainingRun = null; const app = $('#app'); app.classList.remove('station-view'); return app; }
+  function seiteLeeren() { current = null; stopSpeak(); trainingRun = null; const app = $('#app'); app.classList.remove('station-view', 'kd-view'); return app; }
   const fellHtml = (v, cls = '') => `<span class="kz-fell${cls ? ' ' + cls : ''}" style="--fell:${v.farbe}" aria-hidden="true"><span class="kz-augen"><i></i><i></i></span></span>`;
   function showWahl(erst = !katze()) {
     const app = seiteLeeren();
@@ -411,9 +411,12 @@
   }
   // ---------- Landkarte (bis 12.12. die Startseite) ----------
   let begruesst = false;
+  // Lehrkraft 18.12.: Kapitel 1 hat eine eigene Dorfkarte (js/katzendorf.js); Stationen von dort führen dorthin zurück
+  const imDorf = (ci, opts = {}) => ci === 0 && !opts.st && !!(window.CatAttack && window.CatAttack.katzendorf);
+  function zurKarte(ci, i, opts = {}) { if (imDorf(ci, opts)) window.CatAttack.katzendorf.zeige(KAPITEL[0].stationen[i].id); else showHome(); }
   function showHome() {
     current = null; stopSpeak(); trainingRun = null;
-    const app = $('#app'); app.classList.remove('station-view');
+    const app = $('#app'); app.classList.remove('station-view', 'kd-view');
     // Lehrkraft 12.12.: Die Übersicht ist jetzt die Landkarte; man kommt aus dem Zimmer hierher. Turnierpass und Fischkonto
     // entfallen (Orden statt Stempel, UX-Konzept 1); die Orden stehen im Regal.
     const jetzt = naechsteStation();
@@ -455,6 +458,11 @@
       if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Seitenweg · freiwillig</span>` +
         seite.map(g => `<div class="sw-gruppe">${g.name}</div><div class="stations">${g.seite.join('')}</div>`).join('') + '</aside>';
       html += '</div>';
+      if (ci === 0 && window.CatAttack && window.CatAttack.katzendorf) {
+        // Lehrkraft 18.12.: Das Katzendorf hat eine eigene Karte mit Figuren-Ländern; die Liste bleibt aufklappbar
+        const pos = html.lastIndexOf('<div class="wege');
+        html = html.slice(0, pos) + `<button class="btn primary kd-rein" id="kd-rein">🏡 Ins Katzendorf</button><details class="kd-liste"><summary>Alle Stationen als Liste</summary>` + html.slice(pos) + '</details>';
+      }
       html += `<div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
     });
     if (TEST && PARK) {
@@ -484,6 +492,7 @@
       if (kapitelGeschafft(ch)) { await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); }
     }));
     $('#z-zimmer').addEventListener('click', showZimmer);
+    const kdr = $('#kd-rein'); if (kdr) kdr.addEventListener('click', () => window.CatAttack.katzendorf.dorf());
     // Abzeichen: Wie bekomme ich es?
     app.querySelectorAll('[data-badge]').forEach(x => x.addEventListener('click', () => {
       const a = ABZ[+x.dataset.badge];
@@ -536,14 +545,14 @@
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const token = {}; current = token;
-    const app = $('#app'); app.classList.add('station-view');
+    const app = $('#app'); app.classList.remove('kd-view'); app.classList.add('station-view');
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : st.bonus ? '+ ' : `${ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="background:${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).farbe}" title="${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).name}">${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button><button class="btn" data-a="wachen" hidden>👁 Wachen-Felder</button></div>`;
     // Lehrkraft 12.12.: Werte-Tafel neben dem Brett (z. B. „Lohnt sich der Tausch?“)
     if (st.wertetafel) app.querySelector('.actions').insertAdjacentHTML('beforeend', `<div class="wertetafel"><b>Was ist wie viel wert?</b><span>${[['P', 1], ['N', 3], ['B', 3], ['R', 5], ['Q', 9]].map(([p, v]) => `<span class="wert"><img src="${window.PIECE_IMG[p]}" alt="">${v}</span>`).join('')}</span></div>`);
-    app.querySelector('.back').addEventListener('click', showHome);
+    app.querySelector('.back').addEventListener('click', training ? showHome : () => zurKarte(ci, i, opts));
     const tok = app.querySelector('[data-a="testok"]'); if (tok) tok.addEventListener('click', () => ctx.finish(3, 'Im Testmodus als geschafft markiert.'));
     const sb = app.querySelector('.say-row .speak'); if (sb) sb.addEventListener('click', () => speak(app.querySelector('.say').textContent));
     stopSpeak();
@@ -641,14 +650,16 @@
           const SW = ch.stationen;
           if (st.bonus) {
             let j = i + 1; while (j < SW.length && !(SW[j].bonus && !starsOf(SW[j].id))) j++;
-            if (j < SW.length) openStation(ci, j); else showHome();
+            if (j < SW.length) openStation(ci, j); else zurKarte(ci, i, opts);
           } else {
             let j = i + 1; while (j < SW.length && (SW[j].bonus || (uebersprungen(ch, j) && !starsOf(SW[j].id)))) j++;
-            if (j < SW.length) openStation(ci, j); else if (nextCh >= 0) openStation(nextCh, 0); else showHome();
+            // Lehrkraft 18.12. (Dorfkarte): Wer im Katzendorf zur nächsten Figur kommt, geht über die Brücke auf der Karte
+            if (j < SW.length && imDorf(ci, opts) && window.CatAttack.katzendorf.anderesLand(st.id, SW[j].id)) window.CatAttack.katzendorf.zeige(SW[j].id, { ankunft: true });
+            else if (j < SW.length) openStation(ci, j); else if (nextCh >= 0) openStation(nextCh, 0); else zurKarte(ci, i, opts);
           }
         }
         else if (choice === 'Nochmal') openStation(ci, i);
-        else if (choice === 'Übersicht') showHome();
+        else if (choice === 'Übersicht') zurKarte(ci, i, opts);
       }
     };
     ctx.buttons({});
@@ -1751,6 +1762,6 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { showZimmer, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { intern: { unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   showZimmer();
 })();
