@@ -9,14 +9,14 @@ window.KAPITEL5 = {
   stationen: [
     { id: 'k5-flucht', titel: 'Wo kann der König hin?', gruppe: 'Erdgeschoss: Was ist Matt?', typ: 'flight', runden: 6, demo: true,
       intro: 'Der schwarze König steht im Schach und muss weg. Tippe alle Felder an, auf die er fliehen darf. Aufgepasst: Manche freien Felder sind angegriffen, dort stünde er wieder im Schach.' },
-    { id: 'k5-grundreihe', titel: 'Grundreihenmatt', gruppe: '1. Stock: Mattbilder', typ: 'mate', motiv: 'grundreihe', anzahl: 3, demo: true, stufen: [1, 1, 1], // Lehrkraft 18.12.: so simpel wie möglich
-      intro: 'Grundreihenmatt: Der König hat sich hinter seinen eigenen Bauern versteckt. Doch jetzt versperren sie ihm den Fluchtweg. Gibt ein Turm oder die Dame auf der letzten Reihe Schach, ist er matt, aber nur, wenn nichts dazwischen kann und niemand deine Figur schlagen kann.' },
-    { id: 'k5-todeskuss', titel: 'Todeskuss', gruppe: '1. Stock: Mattbilder', typ: 'mate', motiv: 'kuss', anzahl: 3, demo: true, stufen: [1, 1, 'schraeg'],
-      intro: 'Todeskuss: Die Dame stellt sich direkt vor den König. Dein König steht dahinter und beschützt sie. Der schwarze König kann sie nicht schlagen und nicht fliehen. Matt!' },
-    { id: 'k5-treppe', titel: 'Treppenmatt', gruppe: '1. Stock: Mattbilder', typ: 'mate', motiv: 'treppe', anzahl: 3, demo: true,
-      intro: 'Treppenmatt: Ein Turm sperrt die Reihe vor dem König, der andere setzt auf der Randreihe matt, wie zwei Stufen einer Treppe. Das ist der letzte Schritt. Später, in der Katzentreppe, baust du die ganze Treppe selbst.' },
-    { id: 'k5-einfach', titel: 'König und Dame, König und Turm', gruppe: '1. Stock: Mattbilder', typ: 'mate', demo: true, einfach: [['Q', 0], ['R', 0], ['Q', 0], ['R', 0]], // Lehrkraft 18.12.: nur die Könige in Opposition, sonst keine Figuren
-      intro: 'Nur die beiden Könige stehen sich gegenüber, dazu deine Dame oder dein Turm. Dein König versperrt dem schwarzen König die Felder nach vorn. Jetzt setzt deine Figur am Rand matt.' },
+    { id: 'k5-grundreihe', titel: 'Grundreihenmatt', gruppe: '1. Stock: Mattbilder', typ: 'mate', motiv: 'grundreihe', erklaeren: 'grundreihe', anzahl: 3, stufen: [1, 1, 1], // Lehrkraft 18.12.: nur erklären, das Kind macht den Mattzug selbst (anzahl/stufen: Training)
+      intro: 'Grundreihenmatt: Der König hat sich hinter seinen eigenen Bauern versteckt. Doch jetzt versperren sie ihm den Fluchtweg. Ich zeige es dir, und du machst den Mattzug selbst.' },
+    { id: 'k5-todeskuss', titel: 'Todeskuss', gruppe: '1. Stock: Mattbilder', typ: 'mate', motiv: 'kuss', erklaeren: 'kuss', anzahl: 3, stufen: [1, 1, 'schraeg'],
+      intro: 'Todeskuss: Die Dame stellt sich direkt vor den König, und dein König beschützt sie. Ich zeige es dir, und du machst den Mattzug selbst.' },
+    { id: 'k5-treppe', titel: 'Treppenmatt', gruppe: '1. Stock: Mattbilder', typ: 'mate', motiv: 'treppe', erklaeren: 'treppe', anzahl: 3,
+      intro: 'Treppenmatt: Zwei Türme setzen matt, wie zwei Stufen einer Treppe. Ich zeige es dir, und du machst den Mattzug selbst. Später, in der Katzentreppe, baust du die ganze Treppe selbst.' },
+    { id: 'k5-einfach', titel: 'König und Dame, König und Turm', gruppe: '1. Stock: Mattbilder', typ: 'mate', erklaeren: 'einfach', einfach: [['Q', 0], ['R', 0], ['Q', 0], ['R', 0]], // Lehrkraft 18.12.: nur die Könige in Opposition, sonst keine Figuren
+      intro: 'Nur die beiden Könige stehen sich gegenüber, dazu deine Dame oder dein Turm. Erst zeige ich es dir mit der Dame und mit dem Turm, dann löst du vier Aufgaben.' },
     { id: 'k5-matt-schach', titel: 'Matt oder nur Schach?', gruppe: '2. Stock: Matt oder nicht?', typ: 'pattquiz', arten: ['matt', 'schach'], runden: 6, demo: true, einstieg: ['matt', 'schach'], mattCheck: 3, koenigeErinnern: true,
       // Lehrkraft 14.12.: wieder mit dem Grundreihenmatt anfangen (König hinter seinen Bauern), dann eindeutige Beispiele;
       // das dritte zeigt, warum die Könige nie nebeneinander stehen
