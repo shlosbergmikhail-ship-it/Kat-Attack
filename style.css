@@ -510,3 +510,65 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
   .wege.mit-seitenweg { display: block; }
   .wege .seitenweg { border-left: 0; border-top: 3px dashed var(--line); padding: 8px 0 0; margin-top: 14px; }
 }
+
+/* ===== Dorfkarte Kapitel 1 (Lehrkraft 18.12.2026, nach dem Prototyp „Karte1“) ===== */
+.app.kd-view { max-width: 1180px; }
+.kd { display: flex; flex-direction: column; min-height: 100vh; background: #F6EBDD; color: #4A2A14; }
+.kd-kopf { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #A8542A; color: #FFF8EE; position: sticky; top: 0; z-index: 3; }
+.kd-kopf .kd-zurueck { width: auto; height: auto; padding: 8px 14px; border-radius: 22px; border: 0; background: #FFF8EE; color: #4A2A14; font-weight: 800; }
+.kd-titel { flex: 1; font-weight: 800; font-size: 20px; }
+.kd-summe { font-weight: 800; font-size: 16px; white-space: nowrap; }
+.kd-dorf { padding: 20px 16px 28px; }
+.kd-dorf h1 { margin: 0; font-size: 30px; line-height: 1.15; }
+.kd-dorf p { margin: 8px 0 18px; font-size: 18px; }
+.kd-kacheln { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 640px) { .kd-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .kd-titel { font-size: 16px; } }
+.kd-kachel { min-height: 150px; border-radius: 22px; border: 4px solid #4A2A14; background: #FFFDF8; color: #4A2A14; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 6px 0 #4A2A14; padding: 8px; }
+.kd-kachel b { font-size: 21px; }
+.kd-kachel small { font-size: 14px; font-weight: 700; }
+.kd-kachel.zu { border-color: #C9BBA4; background: #EDE3D3; color: #9A8A74; box-shadow: 0 6px 0 #C9BBA4; cursor: default; }
+.kd-kachel.jetzt, .kd-stein.jetzt, .kd-abs.jetzt, .kd-bruecke.jetzt { animation: kd-puls 1.6s ease-in-out infinite; }
+.kd-fig { font-size: 52px; line-height: 1; }
+.kd-fig-svg { color: currentColor; } .kd-fig-svg svg { width: 52px; height: 52px; }
+.kd-fenster { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+.kd-rahmen { position: relative; overflow: hidden; margin: 0 auto; }
+.kd-welt { position: absolute; left: 0; top: 0; width: 7200px; height: 756px; transform-origin: 0 0; }
+.kd-boden { position: absolute; left: 0; top: 0; }
+.kd-welt button { position: absolute; font-family: inherit; line-height: 1; }
+.kd-land-name { position: absolute; display: flex; flex-direction: column; pointer-events: none; }
+.kd-land-name b { font-size: 34px; font-weight: 800; line-height: 1; }
+.kd-land-name small { font-size: 16px; font-weight: 700; color: #6B5A40; margin-top: 6px; }
+.kd-hafen b { font-size: 26px; color: #2F5A78; } .kd-hafen small { color: #2F5A78; }
+.kd-stein { border-radius: 50%; border: 4px solid #4A2A14; background: #E9DCC6; color: #4A2A14; font-weight: 800; font-size: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 0 #4A2A14; padding: 0; z-index: 1; }
+.kd-stein.spaeter { background: #E9DCC6; color: #9A8A74; }
+.kd-stein.jetzt { background: #FFFDF8; color: #4A2A14; box-shadow: 0 6px 0 #4A2A14, 0 0 0 12px rgba(242, 179, 61, .45); }
+.kd-stein.fertig { background: #F2B33D; color: #4A2A14; }
+.kd-stein.zu { background: #D8CCB8; color: #9A8A74; }
+.kd-name { position: absolute; width: 160px; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.15; pointer-events: none; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+.kd-name.zu { color: #9A8A74; }
+.kd-sterne { position: absolute; width: 96px; text-align: center; font-size: 20px; letter-spacing: 1px; color: #D99A1E; font-weight: 800; pointer-events: none; }
+.kd-kasten { border-radius: 18px; border: 3px dashed; background: #FFF6E2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; color: #4A2A14; }
+.kd-kasten b { font-size: 17px; } .kd-kasten small { font-size: 13px; font-weight: 700; color: #6B4A30; }
+.kd-kasten.fertig { background: #FBE3A0; }
+.kd-abs.zu { opacity: .55; }
+.kd-kasten.zu { background: #E6DBC8; }
+.kd-renn { border: 0; background: transparent; padding: 0; }
+.kd-renn > svg { position: absolute; left: 0; top: 0; }
+.kd-renn-text { position: absolute; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #2F4A1A; }
+.kd-renn-text b { font-size: 20px; line-height: 1; } .kd-renn-text small { font-size: 12px; font-weight: 800; color: #3E5A26; text-align: center; }
+.kd-bruecke { width: 128px; height: 60px; border-radius: 14px; border: 4px solid #7A4E2A; background: #E6DBC8; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0; color: #4A2A14; font-weight: 800; font-size: 16px; z-index: 1; }
+.kd-bruecke.auf { background: #FBE3A0; }
+.kd-bruecke-zeile { position: absolute; width: 188px; text-align: center; font-size: 13px; font-weight: 800; color: #6B4A30; pointer-events: none; }
+.kd-katze { position: absolute; width: 58px; height: 58px; pointer-events: none; z-index: 2; transition: left .5s, top .5s; }
+.kd-nebel { position: absolute; top: 0; height: 756px; background: #F6EBDD; opacity: .8; pointer-events: none; z-index: 2; }
+.kd-mira { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px 18px; max-width: 760px; margin: 0 auto; width: 100%; }
+.kd-mira .avatar { width: 56px; height: 56px; flex: none; font-size: 24px; display: inline-flex; align-items: center; justify-content: center; }
+.kd-blase { flex: 1; background: #FFFDF8; border: 3px solid #4A2A14; border-radius: 16px; padding: 8px 14px; box-shadow: 0 4px 0 #4A2A14; }
+.kd-blase b { font-size: 12px; color: #6B3FA0; text-transform: uppercase; letter-spacing: .6px; }
+.kd-blase p { margin: 2px 0 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.kd-welt .wackeln { animation: kd-wackeln .4s; }
+@keyframes kd-puls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes kd-wackeln { 0%, 100% { translate: 0; } 25% { translate: -6px; } 75% { translate: 6px; } }
+@media (prefers-reduced-motion: reduce) { .kd-kachel.jetzt, .kd-stein.jetzt, .kd-abs.jetzt, .kd-bruecke.jetzt { animation: none; } .kd-katze { transition: none; } }
+.btn.kd-rein { width: 100%; margin: 4px 0 10px; font-size: 18px; }
+.kd-liste > summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 2px 0 8px; }
