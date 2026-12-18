@@ -45,11 +45,12 @@ t(K5B.stationen.map(s => s.id).join() === ['k5b-mattbilder', 'k5-matt-turm', 'k5
   const FIG = { 'k5-matt-turm': 'R', 'k5-matt-laeufer': 'B', 'k5-matt-dame': 'Q', 'k5-matt-springer': 'N', 'k5-matt-bauer': 'P' };
   for (const [id, fig] of Object.entries(FIG)) {
     const st = K5B.stationen.find(x => x.id === id);
-    const gut = st && (id === 'k5-matt-bauer' ? st.bonus : !st.bonus) && st.fest.length >= 4 && st.fest.length <= 5 && st.fest.every(([fen, l]) => {
+    const frei = ['k5-matt-laeufer', 'k5-matt-springer', 'k5-matt-bauer'].includes(id); // Lehrkraft 18.12.: Turm und Dame Pflicht
+    const gut = st && (frei ? st.bonus : !st.bonus) && st.fest.length >= 4 && st.fest.length <= 5 && st.fest.every(([fen, l]) => {
       const s = C.parseFEN(fen + ' w - - 0 1'), ms = matts(s);
       return !C.positionProblems(s).length && !C.inCheck(s, 'b') && ms.length === 1 && uci(ms[0]) === l && s.b[ms[0].from] === fig && s.b.filter(Boolean).length <= 6; // nur leichte Stellungen
     });
-    t(gut, `${id}: Mattturm II (${id === 'k5-matt-bauer' ? 'freiwillig' : 'Hauptweg'}), ${st ? st.fest.length : 0} leichte Aufgaben (höchstens 6 Figuren), je genau ein Matt und nur mit ${fig}`);
+    t(gut, `${id}: Mattturm II (${frei ? 'freiwillig' : 'Hauptweg'}), ${st ? st.fest.length : 0} leichte Aufgaben (höchstens 6 Figuren), je genau ein Matt und nur mit ${fig}`);
   }
 }
 t(pos('k5-matt-schach') > pos('k5-einfach') && K5.stationen[pos('k5-matt-schach')].arten.join() === 'matt,schach', 'Erst Mattbilder vorführen und setzen, dann Matt erkennen (ohne Patt; Lehrkraft 18.12.)');
