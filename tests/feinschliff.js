@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(/Auch das ist Schach! Aber Schwarz kann deine Figur schlagen/.test(src('k4.js')), 'Unsicheres Schach: „Auch das ist Schach! …“');
   t(/Gegen einen Springer geht das nicht/.test(st('k4-dazwischen').intro) && /Gegen einen Springer kann man nichts dazwischenstellen/.test(src('k4.js')), 'Springerschach: Hinweis in der Einführung und im Tipp');
   t(['k4-flieht', 'k4-schlagen', 'k4-dazwischen'].every((id, i) => st(id).intro.includes(['🏃', '⚔️', '🛡️'][i])), 'Rettungsweg-Symbole 🏃 ⚔️ 🛡️ in Kapitel 4');
-  t(CA.KAPITEL[4].stationen.map(s => s.gruppe).filter((g, i, a) => a.indexOf(g) === i).join('|') === 'Erdgeschoss: Was ist Matt?|1. Stock: Matt setzen|Prüfung', 'Kapitel 5: Gruppen als Turmstockwerke (seit 12.12. ohne Patt und Damenmatt)');
+  t(CA.KAPITEL[4].stationen.map(s => s.gruppe).filter((g, i, a) => a.indexOf(g) === i).join('|') === 'Erdgeschoss: Was ist Matt?|1. Stock: Mattbilder|2. Stock: Matt oder nicht?|Prüfung' && CA.KAPITEL[6].stationen.map(s => s.gruppe).filter((g, i, a) => a.indexOf(g) === i).join('|') === 'Erdgeschoss: Wiederholen|1. Stock: Matt mit jeder Figur|2. Stock: Echte Aufgaben|Prüfung', 'Mattturm I und II: Gruppen als Turmstockwerke (18.12.)');
 
   // Ziel angreifen: Vorführung
   await oeffne('k4-ziel', 300);

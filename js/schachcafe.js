@@ -9,6 +9,12 @@
   'use strict';
   const CA = window.CatAttack, TYPES = CA.TYPES;
   const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  // Lehrkraft 18.12.: Krümel bietet eine Vorgabe an – er spielt mit weniger Figuren („Ich schlage dich sogar nur mit einem Springer!“)
+  const VORGABEN = {
+    ganz: { fen: START, knopf: 'Ganze Partie' },
+    ohne: { fen: '1nb1kbn1/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1', knopf: 'Krümel ohne Dame und Türme' },
+    springer: { fen: '4k1n1/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1', knopf: 'Krümel nur mit einem Springer' }
+  };
   const uci = m => sqName(m.from) + sqName(m.to) + (m.promo || '');
   const knopf = (ctx, text) => new Promise(res => {
     const e = ctx.tray(`<button class="btn primary" style="width:auto;height:auto;min-width:110px">${text}</button>`);
@@ -33,11 +39,14 @@
     prog.cafe = prog.cafe || {}; prog.cafeHinweis = prog.cafeHinweis || {};
     const speichern = () => CA.store.save(prog);
     let s, ids, nid = 1, verlauf = [], zuege = [], busy = false, punkte = true, sel = -1, gesagt = {}, fertig = false;
+    prog.cafeVorgabe = prog.cafeVorgabe || {};
+    let vorgabe = prog.cafeVorgabe[st.id] in VORGABEN ? prog.cafeVorgabe[st.id] : 'ganz';
     let kommentar = '';
     const einmal = (key, text, kind) => { if (gesagt[key]) return false; gesagt[key] = 1; kommentar = K(text); ctx.say(kommentar, kind); return true; };
 
     function neu(liste = []) {
-      s = parseFEN(START); ids = s.b.map(p => (p ? nid++ : null)); verlauf = []; zuege = []; gesagt = {}; fertig = false;
+      s = parseFEN(VORGABEN[vorgabe].fen); ids = s.b.map(p => (p ? nid++ : null)); verlauf = []; zuege = []; gesagt = {}; fertig = false;
+      prog.cafeVorgabe[st.id] = vorgabe;
       for (const u of liste.slice(0, liste.length - (liste.length % 2))) { const m = legalMoves(s).find(x => uci(x) === u); if (!m) break; ziehe(m, true); } // nur ganze Zugpaare: Weiß ist am Zug
       busy = false; zeichne(); knoepfe();
     }
@@ -74,7 +83,7 @@
       if (fertig) return; fertig = true; busy = true; ctx.select(() => false); ctx.tray(null);
       delete prog.cafe[st.id];
       // Lehrkraft 14.12.: Die fertige Partie kommt ins Partiebuch (nur speichern, am Spiel ändert sich nichts)
-      if (zuege.length >= 2) prog.partiebuch = { zuege: zuege.slice(0, 600), ergebnis: r.result || 'draw', station: st.id, zeit: Date.now() };
+      if (zuege.length >= 2) prog.partiebuch = { zuege: zuege.slice(0, 600), ergebnis: r.result || 'draw', station: st.id, zeit: Date.now(), ...(vorgabe !== 'ganz' ? { start: VORGABEN[vorgabe].fen } : {}) };
       speichern();
       const kq = s.b.indexOf('k'), wq = s.b.indexOf('K');
       let text, sterne;
@@ -157,15 +166,24 @@
       }
     });
 
+    // Lehrkraft 18.12.: Vor jeder neuen Partie fragt Krümel, ob er eine Vorgabe geben soll (weniger Figuren für ihn)
+    async function waehleVorgabe() {
+      const keys = Object.keys(VORGABEN);
+      const k = await ctx.overlay(`<h3>Wie spielen wir?</h3><p>🐱 Krümel: Ich bin richtig gut! Soll ich dir eine Vorgabe geben? Dann spiele ich mit weniger Figuren. Ich schlage dich sogar nur mit einem Springer!</p>`, keys.map(x => VORGABEN[x].knopf));
+      if (k < 0 || !ctx.alive()) return false;
+      vorgabe = keys[k]; return true;
+    }
+    const vorgabeSatz = () => (vorgabe === 'springer' ? ' Ich habe nur meinen König, meine Bauern und einen Springer. Mal sehen, wer gewinnt!' : vorgabe === 'ohne' ? ' Ich spiele ohne Dame und Türme. Das schaffe ich trotzdem!' : '');
     // Gespeicherte Partie fortsetzen?
     const alt = prog.cafe[st.id];
     if (alt && alt.length) {
       const k = await ctx.overlay(`<h3>Eure Partie wartet</h3><p>Ihr wart beim ${Math.floor(alt.length / 2) + 1}. Zug. Weiterspielen oder neu anfangen?</p>`, ['Weiterspielen', 'Neue Partie']);
       if (k < 0 || !ctx.alive()) return;
+      if (k === 1 && !await waehleVorgabe()) return;
       neu(k === 0 ? alt : []);
-      ctx.say(k === 0 ? K('Schön, dass du wieder da bist! Du bist dran.') : K('Neue Partie! Du spielst Weiß.'));
+      ctx.say(k === 0 ? K('Schön, dass du wieder da bist! Du bist dran.') : K('Neue Partie! Du spielst Weiß.' + vorgabeSatz()));
       if (k === 0) await sonderzug();
-    } else { neu(); ctx.say(K('Du spielst Weiß und fängst an. Viel Spaß!')); }
+    } else { if (!await waehleVorgabe()) return; neu(); ctx.say(K('Du spielst Weiß und fängst an. Viel Spaß!' + vorgabeSatz())); }
   };
 
   // ---------- Mein Partiebuch (Lehrkraft 14.12.: freiwilliger Seitenweg nach der ersten Partie) ----------
@@ -186,7 +204,7 @@
     const pb = prog.partiebuch && Array.isArray(prog.partiebuch.zuege) && prog.partiebuch.zuege.length >= 4 ? prog.partiebuch : null;
     // Züge prüfen und in Stellungen umrechnen (höchstens die ersten 12 Halbzüge zum Anschauen)
     const liste = [];
-    { let s = parseFEN(START); for (const u of (pb ? pb.zuege : BEISPIEL)) { const m = legalMoves(s).find(x => uci(x) === u || uci(x) === u + 'q'); if (!m) break; liste.push({ s, m }); s = makeMove(s, m); } }
+    { let s = parseFEN(pb && pb.start ? pb.start : START); for (const u of (pb ? pb.zuege : BEISPIEL)) { const m = legalMoves(s).find(x => uci(x) === u || uci(x) === u + 'q'); if (!m) break; liste.push({ s, m }); s = makeMove(s, m); } }
     const eigen = pb ? 'du' : 'mira';
     ctx.select(() => false); ctx.hearts(null);
     const zeigeAnfang = Math.min(liste.length, 12);

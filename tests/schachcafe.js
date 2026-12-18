@@ -15,7 +15,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const P = CA.progress(); P.seen = {}; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => P.seen[ch.id + '-' + x] = 1));
   const sag = () => doc.querySelector('.say').textContent;
   const knopf = re => [...doc.querySelectorAll('.overlay button, .tray button')].find(x => re.test(x.textContent));
-  const oeffne = async (id, ms = 300) => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(150); const los = knopf(/^Los!$/); if (los) los.click(); await sleep(ms); };
+  const oeffne = async (id, ms = 300) => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(150); const los = knopf(/^Los!$/); if (los) los.click(); await sleep(150); const ganz = knopf(/^Ganze Partie$/); if (ganz) { ganz.click(); await sleep(150); } await sleep(ms); };
   const idx = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
   function tap(sq) {
     const el = doc.querySelector('#board'); el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 800 });
@@ -24,7 +24,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
 
   const K = CA.KAPITEL, ci = K.findIndex(c => c.id === 'k5c');
-  t(K.length === 14 && ci === 5 && K[ci].titel === 'Kapitel 6' && K[ci].name === 'Das Schachcafé', 'Schachcafé ist Kapitel 6, direkt nach dem Mattturm (14 Kapitel)');
+  t(K.length === 15 && ci === 5 && K[ci].titel === 'Kapitel 6' && K[ci].name === 'Das Schachcafé' && K[ci + 1].id === 'k5b', 'Schachcafé ist Kapitel 6, direkt nach dem Mattturm, danach Mattturm II (15 Kapitel)');
   t(K[ci].stationen.map(s => s.id).join() === 'kc-platz,kc-partie,kc-frei' && K[ci].stationen[1].boss && K[ci].stationen[2].bonus, 'Nimm Platz! → Krümel gegen dich (Prüfung) → Revanche (freiwillig)');
   t(['k2-werte', 'k2-tausch'].every(id => K[CA.findStation(id).ci].id === 'k6') && CA.findStation('kt-boss').st.runden === 1 && CA.findStation('kt-boss').st.titel === 'Treppenmatt allein', 'Werte und Tausch im Fischmarkt; Treppenmatt allein ist die Prüfung (Lehrkraft 14.12.)');
   t(/nichts dazwischen kann und niemand deine Figur schlagen kann/.test(CA.findStation('k5-grundreihe').st.intro), 'Grundreihenmatt: genauer Text');
@@ -35,6 +35,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (let i = 0; i < 4; i++) { const k = knopf(/^Weiter$|^Los geht/); if (k) { k.click(); await sleep(150); } }
   await sleep(300);
   t(CA.starsOf('kc-platz') === 3, 'Nimm Platz!: erledigt');
+
+  // Vorgabe (Lehrkraft 18.12.): Krümel bietet an, mit weniger Figuren zu spielen
+  { doc.querySelectorAll('.overlay').forEach(o => o.remove()); const o = CA.findStation('kc-partie'); CA.openStation(o.ci, o.i); await sleep(150); const los = knopf(/^Los!$/); if (los) los.click(); await sleep(200);
+    const ov = (doc.querySelector('.overlay') || {}).textContent || '';
+    t(/Wie spielen wir\?/.test(ov) && /Ganze Partie/.test(ov) && /nur mit einem Springer/.test(ov) && /ohne Dame und Türme/.test(ov), 'Vor der Partie: „Wie spielen wir?“ mit drei Vorgaben');
+    knopf(/nur mit einem Springer/).click(); await sleep(300);
+    const sw = [...doc.querySelectorAll('#board [data-p]')].map(d => d.dataset.p).filter(p => p === p.toLowerCase());
+    t(sw.length === 10 && sw.filter(p => p === 'n').length === 1 && /nur meinen König, meine Bauern und einen Springer/.test(sag()), 'Vorgabe Springer: Krümel hat König, 8 Bauern und einen Springer (' + sw.join('') + ')');
+    t(P.cafeVorgabe && P.cafeVorgabe['kc-partie'] === 'springer', 'Die Vorgabe wird gemerkt');
+    P.cafe = {}; P.cafeVorgabe = {}; }
 
   // Die Partie: das Kind zieht irgendwelche erlaubten Züge, bis die Partie endet oder „Gemeinsam beenden“ erscheint
   await oeffne('kc-partie', 300);
