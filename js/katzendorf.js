@@ -217,7 +217,11 @@
   async function szene() { if (!I.seen('k1-start')) { await I.showScene('k1', 'start'); I.markSeen('k1-start'); } }
   function seite() { const app = $('#app'); app.classList.remove('station-view', 'wk-view'); app.classList.add('kd-view'); return app; }
 
-  function dorf() {
+  // Lehrkraft 18.12. (nachmittags): „Diesen Zwischenschritt braucht es nicht“ – kein Kachel-Bildschirm mehr, die Karte
+  // öffnet direkt das Land, in dem das Kind gerade ist (nächste Pflichtstation), sonst das letzte offene Land.
+  function aktuellesLand() { for (let l = 0; l < NL; l++) if (landOffen(l) && ziel(l)) return l; let m = 0; for (let l = 0; l < NL; l++) if (landOffen(l)) m = l; return m; }
+  function start() { ansicht = 'start'; zeigeLand(aktuellesLand()); }
+  function dorfKacheln() {
     ansicht = 'dorf'; mira = '';
     const app = seite();
     const kacheln = [['turm', 'Turm', 0], ['laeufer', 'Läufer', 1], ['dame', 'Dame', 2], ['koenig', 'König', 3], ['springer', 'Springer', 4], ['bauer', 'Bauer', 5], ['grund', 'Grundstellung', 6], ['pruef', 'Prüfung', 6]];
@@ -242,9 +246,9 @@
     ansicht = 'land'; land = Math.max(0, Math.min(NL - 1, l)); wackel = null;
     mira = opts.ankunft ? `Willkommen ${LAENDER[land].im}! ${ANKUNFT[land]}` : opts.mira || '';
     const app = seite();
-    app.innerHTML = `<div class="kd">${kopf('Katzendorf', 'Kapitel 1 · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt">${welt()}</div></div></div>
+    app.innerHTML = `<div class="kd">${kopf('Landkarte', 'Kapitel 1 · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt">${welt()}</div></div></div>
       <div class="kd-mira"><span class="avatar" style="background:${((window.SPRECHER || {}).mira || {}).farbe || '#6B3FA0'}">M</span><div class="kd-blase"><b>Meisterin Mira</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
-    $('#kd-zurueck').addEventListener('click', dorf);
+    $('#kd-zurueck').addEventListener('click', () => CA.showHome());
     app.querySelector('.kd-welt').addEventListener('click', klick);
     passe(vorher);
     window.scrollTo(0, 0);
@@ -310,5 +314,5 @@
   let zeitgeber = null;
   window.addEventListener('resize', () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(() => { if (ansicht === 'land' && document.querySelector('.kd-welt')) passe(); }, 150); });
 
-  CA.katzendorf = { dorf, land: zeigeLand, zeige, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse };
+  CA.katzendorf = { dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, zeige, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse };
 })();

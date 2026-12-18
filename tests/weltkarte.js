@@ -28,10 +28,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ort(3).click(); await sleep(30);
   t(!doc.querySelector('#wk-hinweis').hidden && /Königshof ist noch zu\. Erst die Katzenarena schaffen!/.test(doc.querySelector('#wk-hinweis').textContent), 'Gesperrter Ort: „Der Königshof ist noch zu. Erst die Katzenarena schaffen!“');
   ort(0).click(); await sleep(50);
-  t(!!doc.querySelector('.kd-kacheln'), 'Katzendorf antippen: die Dorfkarte öffnet sich');
+  t(!doc.querySelector('.kd-kacheln') && !!doc.querySelector('.kd-welt') && /Turm-Land/.test(doc.querySelector('.kd-titel').textContent), 'Katzendorf antippen: direkt ins aktuelle Land der Dorfkarte (Turm-Land), ohne Kachel-Seite');
   doc.querySelector('#kd-zurueck').click(); await sleep(50);
   t(!!doc.querySelector('#weltkarte') && !doc.querySelector('.wk-zoom'), '„‹ Landkarte“ in der Dorfkarte: zurück zur Karte (ohne Zoom)');
 
+  { P.stars['k1-turm1'] = 3; P.stars['k1-laeufer1'] = 2; CA.showHome(); await sleep(30); ort(0).click(); await sleep(50);
+    t(/Läufer-Land/.test(doc.querySelector('.kd-titel').textContent), 'Turm geschafft (3 Sterne), Läufer dran: Katzendorf öffnet direkt das Läufer-Land');
+    doc.querySelector('#kd-zurueck').click(); await sleep(30); delete P.stars['k1-turm1']; delete P.stars['k1-laeufer1']; }
   // Fortschritt: Kapitel 1–4 geschafft
   CA.KAPITEL.slice(0, 4).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 2; }));
   P.stars['k5-flucht'] = 3;
