@@ -12,8 +12,14 @@
   const cap = s => s[0].toUpperCase() + s.slice(1);
   // Lehrkraft 12.12.: Nach dem Mattturm kommen das Schachcafé (erste ganze Partie), Treppenmatt und Damenmatt als eigene Kapitel. Die Kapitelnummer im Titel
   // ergibt sich aus der Reihenfolge (die internen Kennungen k6 … k10 bleiben, damit gespeicherte Sterne gültig bleiben).
-  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_MATT2, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL_LAGER, window.KAPITEL10].filter(Boolean);
-  KAPITEL.forEach((ch, i) => { ch.titel = 'Kapitel ' + (i + 1); });
+  // Lehrkraft 18.12.2026: Hauptweg (Pflicht) bis zum Turnier, dazu ein freiwilliger Trainingsweg. „Ab dem Mattturm II können
+  // die Kinder Schach spielen; alles Weitere sind Strategien, die zur Verbesserung helfen.“ Der Fischmarkt (Figurenwerte)
+  // bleibt Pflicht. Trainingsorte haben `training: true` und öffnen sich, sobald das Kapitel `nach` geschafft ist.
+  const HAUPTWEG = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_MATT2, window.KAPITEL6, window.KAPITEL_LAGER, window.KAPITEL10].filter(Boolean);
+  const TRAININGSWEG = [[window.KAPITEL_TREPPE, 'k5b'], [window.KAPITEL_DAME, 'k5b'], [window.KAPITEL7, 'k6'], [window.KAPITEL8, 'k6'], [window.KAPITEL9, 'k6']].filter(([K]) => K);
+  HAUPTWEG.forEach((ch, i) => { ch.titel = 'Kapitel ' + (i + 1); ch.training = false; });
+  TRAININGSWEG.forEach(([ch, nach]) => { ch.titel = 'Trainingsort'; ch.training = true; ch.nach = nach; });
+  const KAPITEL = [...HAUPTWEG, ...TRAININGSWEG.map(([ch]) => ch)];
   // Parkplatz (Lehrkraft 9.12.2026): ausgeklammerte Stationen, deren Platz noch nicht feststeht. Für Kinder unsichtbar
   // (keine Karte, keine Sterne, keine Abzeichen); im Testmodus als eigener Abschnitt unten auf der Karte, damit man sie
   // weiter prüfen kann. Er hängt als „Kapitel“ hinter dem letzten Kapitel (Index KAPITEL.length) nur für openStation/findStation.
@@ -88,7 +94,11 @@
     return starsOf((boss || ch.stationen[ch.stationen.length - 1]).id) > 0;
   }
   // Ein Kapitel ist offen, wenn das vorige geschafft ist oder hier schon Sterne liegen (dann bleibt Gelöstes spielbar).
-  const kapitelOffen = ci => ci === 0 || ALLE_FREI || kapitelGeschafft(KAPITEL[ci - 1]) || KAPITEL[ci].stationen.some(x => starsOf(x.id) > 0);
+  // Hauptweg: offen, wenn das Kapitel davor (auf dem Hauptweg) geschafft ist. Trainingsort: offen, wenn sein `nach` geschafft ist.
+  const kapIdx = id => KAPITEL.findIndex(c => c.id === id);
+  const ORT_SYMBOL = { k1: '🏡', k2: '🐭', k3: '🏟️', k4: '👑', k5: '🏰', k5c: '☕', k5b: '🗼', k6: '🐟', kl: '⛺', k10: '🏆', k5t: '🪜', k5d: '🏯', k7: '🎪', k8: '🔭', k9: '🌲' };
+  const kapitelDavor = ci => { const ch = KAPITEL[ci]; if (ch.training) return KAPITEL[kapIdx(ch.nach)]; for (let j = ci - 1; j >= 0; j--) if (!KAPITEL[j].training) return KAPITEL[j]; return null; };
+  const kapitelOffen = ci => ci === 0 || ALLE_FREI || (() => { const v = kapitelDavor(ci); return !v || kapitelGeschafft(v); })() || KAPITEL[ci].stationen.some(x => starsOf(x.id) > 0);
   // Freischaltung: Die letzte Pflichtstation davor muss geschafft sein. Bonus-Stationen (Zeitrennen, Blitz, Labyrinth) sperren nichts.
   // Überspringen für Starke (Lehrkraft 11.12.): In Kapiteln mit `ueberspringen` gilt: Wer in der ersten Station einer Figur
   // (erste Station der Gruppe) 3 Sterne holt, für den werden die Übungen dieser Figur freiwillig (Labyrinth, Rennen,
@@ -262,7 +272,9 @@
   const mitHallo = t => String(t).replace('{hallo}', katze() && katze().name ? 'Hallo, ' + escHtml(katze().name) + '! ' : 'Hallo! ');
   // Weiterlernen: erste noch nicht geschaffte Pflichtstation am aktuellen Ort, sonst die Prüfung; Bonus nie von selbst
   function naechsteStation() {
-    const ci = KAPITEL.findIndex((ch, c) => kapitelOffen(c) && !kapitelGeschafft(ch));
+    // erst der Hauptweg; ist der geschafft, schlägt „Weiterlernen“ einen offenen Trainingsort vor
+    let ci = KAPITEL.findIndex((ch, c) => !ch.training && kapitelOffen(c) && !kapitelGeschafft(ch));
+    if (ci < 0) ci = KAPITEL.findIndex((ch, c) => ch.training && kapitelOffen(c) && !kapitelGeschafft(ch));
     if (ci < 0) return null;
     const ch = KAPITEL[ci];
     let i = ch.stationen.findIndex((st, j) => !st.bonus && !uebersprungen(ch, j) && !starsOf(st.id) && unlocked(ch, j));
@@ -442,14 +454,15 @@
     // Lehrkraft 18.12.: Die Orte stehen auf der Karte; die Liste aller Kapitel und Stationen bleibt aufklappbar darunter
     if (WK) html += '<details class="kapitel-liste"><summary>Alle Kapitel und Stationen als Liste</summary>';
     KAPITEL.forEach((ch, ci) => {
+      if (ch.training && !(KAPITEL[ci - 1] || {}).training) html += '<h2 class="trainingsweg-titel">Trainingsweg (freiwillig)</h2><p class="ch-sub">Hier wirst du besser: Treppenmatt, Damenmatt, Gabel, Fesselung, Remis retten. Du kannst sie jederzeit besuchen, auch nach dem Turnier.</p>';
       const done = ch.stationen.filter(s => starsOf(s.id) > 0).length;
       const chapterOpen = kapitelOffen(ci);
-      const gold = kapitelGold(ch), od = ordenVon(ch), vorOrden = ci > 0 && ordenVon(KAPITEL[ci - 1]);
+      const gold = kapitelGold(ch), od = ordenVon(ch), davor = kapitelDavor(ci), vorOrden = !!davor && ordenVon(davor);
       const zustand = kapitelGeschafft(ch) ? `<span class="ort-zustand geschafft">✓ geschafft${od ? ' · ' + od.symbol + ' Orden' : ''}</span>`
         : jetzt && jetzt.ci === ci ? '<span class="ort-zustand jetzt">Hier geht’s weiter</span>'
-        : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${vorOrden ? 'Erst den Orden davor holen' : 'Erst das Kapitel davor schaffen'}</span>`;
-      const ortSymbole = (window.CatAttack && window.CatAttack.weltkarte && window.CatAttack.weltkarte.SYMBOL) || ['🏡', '🐭', '🏟️', '👑', '🏰', '☕', '🗼', '🪜', '🏯', '🐟', '🎪', '🔭', '🌲', '⛺', '🏆']; // wie auf der Landkarte
-      html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ci] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Alle Sterne!') : ''}</div>
+        : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${ch.training ? 'Trainingsort: öffnet sich nach ' + (davor ? davor.name.replace(/^(Das|Der|Die) /, m => ({ 'Das ': 'dem ', 'Der ': 'dem ', 'Die ': 'der ' })[m]) : '') : vorOrden ? 'Erst den Orden davor holen' : 'Erst das Kapitel davor schaffen'}</span>`;
+      const ortSymbole = ORT_SYMBOL; // wie auf der Landkarte, nach Kapitel-Kennung
+      html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ch.id] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Alle Sterne!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
       let nextMarked = false, nr = 0; const gruppen = [];
@@ -633,7 +646,8 @@
         const ordenNeu = st.boss && stars > 0 && !starsOf(st.id) && ordenVon(ch); // erste bestandene Prüfung eines Ortes mit Orden
         if (stars > 0) setStars(st.id, stars);
         logResult(st.id, stars, false);
-        const nextCh = st.boss && ci + 1 < KAPITEL.length ? ci + 1 : -1; // nie in den Parkplatz weiter
+        // nie in den Parkplatz weiter; nach dem Hauptweg-Kapitel das nächste Hauptweg-Kapitel, nach einem Trainingsort zurück zur Karte
+        const nextCh = st.boss && ci + 1 < KAPITEL.length && !ch.training && !KAPITEL[ci + 1].training ? ci + 1 : -1;
         const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
         const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
@@ -1775,6 +1789,6 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { intern: { unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { kapitelDavor: ci => kapitelDavor(ci), ORT_SYMBOL, intern: { unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   showZimmer();
 })();

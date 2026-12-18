@@ -5,12 +5,12 @@ for (const f of ['content-k1', 'content-k2', 'content-k3', 'content-k4', 'conten
 let ok = 0, fehl = 0;
 const t = (c, s) => { if (c) { ok++; console.log('OK   ', s); } else { fehl++; console.log('FEHL ', s); } };
 // dieselbe Reihenfolge wie in app.js
-const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_MATT2, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL_LAGER, window.KAPITEL10];
+const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_MATT2, window.KAPITEL6, window.KAPITEL_LAGER, window.KAPITEL10, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9];
 const app = require('fs').readFileSync(require('path').join(__dirname, '../js/app.js'), 'utf8');
-t(/window\.KAPITEL9, window\.KAPITEL_LAGER, window\.KAPITEL10\]/.test(app), 'app.js: Turnierlager steht zwischen Nebelwald und Turnier');
+t(/const HAUPTWEG = \[window\.KAPITEL1, window\.KAPITEL2, window\.KAPITEL3, window\.KAPITEL4, window\.KAPITEL5, window\.KAPITEL_CAFE, window\.KAPITEL_MATT2, window\.KAPITEL6, window\.KAPITEL_LAGER, window\.KAPITEL10\]/.test(app), 'app.js (18.12.): Hauptweg Katzendorf … Mattturm II, Fischmarkt, Turnierlager, Turnier');
 t(KAPITEL.length === 15 && KAPITEL.every(Boolean), '15 Kapitel (seit 18.12. mit Mattturm II)');
-t(/window\.KAPITEL_CAFE, window\.KAPITEL_MATT2, window\.KAPITEL_TREPPE/.test(app), 'app.js: Mattturm II steht zwischen Schachcafé und Katzentreppe');
-t(KAPITEL.map(k => k.id).join() === 'k1,k2,k3,k4,k5,k5c,k5b,k5t,k5d,k6,k7,k8,k9,kl,k10', 'Reihenfolge: … Mattturm, Schachcafé, Mattturm II, Katzentreppe, Damenschloss, Fischmarkt … Turnierlager (14), Turnier (15)');
+t(/const TRAININGSWEG = \[\[window\.KAPITEL_TREPPE, 'k5b'\], \[window\.KAPITEL_DAME, 'k5b'\], \[window\.KAPITEL7, 'k6'\], \[window\.KAPITEL8, 'k6'\], \[window\.KAPITEL9, 'k6'\]\]/.test(app), 'app.js (18.12.): Trainingsweg Katzentreppe und Damenschloss nach dem Mattturm II, Zirkuswiese, Sternwarte, Nebelwald nach dem Fischmarkt');
+t(KAPITEL.map(k => k.id).join() === 'k1,k2,k3,k4,k5,k5c,k5b,k6,kl,k10,k5t,k5d,k7,k8,k9', 'Reihenfolge: 10 Kapitel Hauptweg bis zum Turnier, dahinter 5 Trainingsorte');
 const ids = id => KAPITEL.find(k => k.id === id).stationen.map(s => s.id);
 // Kapitel 1–8 unverändert
 t(ids('k5c').join() === 'kc-platz,kc-partie,kc-frei', 'Schachcafé unverändert: Nimm Platz!, Krümel gegen dich, Revanche');
@@ -25,7 +25,9 @@ t(K6.find(s => s.id === 'k2-tausch').beispiele[0].zug === 'd3e4', 'Tausch-Vorfü
 t(!/e4 bleibt ungeschützt/.test(JSON.stringify(window.KAPITEL_LAGER.stationen.find(s => s.id === 'k10-regeln'))), 'Goldene Regeln: keine falsche Begründung zu Sg5 (der Springer deckt e4)');
 // Turnierlager
 const KL = window.KAPITEL_LAGER.stationen, pflichtL = KL.filter(s => !s.bonus).map(s => s.id);
-t(pflichtL.join() === 'k1-brett1,k1-buchstaben,k2-zuglesen,k4-rochade,k4-ep,k10-regeln,k10-schaefer,kl-boss', 'Turnierlager-Hauptweg: Felder, Buchstaben, Züge lesen, Rochade, en passant, goldene Regeln, Schäfermatt, Prüfung');
+t(pflichtL.join() === 'k1-brett1,k1-buchstaben,k2-zuglesen,k4-rochade,k4-ep,k9-regeln,k9-remis,k10-regeln,k10-schaefer,kl-boss', 'Turnierlager-Hauptweg: Felder, Buchstaben, Züge lesen, Rochade, en passant, Remis-Regeln (18.12.), goldene Regeln, Schäfermatt, Prüfung');
+{ const R = KAPITEL.find(k => k.id === 'kl').stationen.find(s => s.id === 'k9-regeln'); t(/Patt/.test(R.runden[0].erklaerung) && /Q/.test(R.runden[0].fen) && R.runden[0].antwort === false, 'Wann ist es unentschieden?: Patt kommt zuerst, mit der Dame'); }
+t(!KAPITEL.find(k => k.id === 'k9').stationen.some(s => ['k9-regeln', 'k9-remis'].includes(s.id)) && KAPITEL.find(k => k.id === 'k9').stationen.some(s => s.id === 'k9-dauerschach'), 'Nebelwald: Remis-Regeln sind ins Turnierlager gewandert, Dauerschach (Remis-Kunst) bleibt');
 t(['kc-partiebuch', 'k1-brett2', 'k2-zugschreiben', 'k4-rochade2', 'k4-notation', 'k4-notation2', 'k1-aufbau', 'k5-umwandlung', 'k10-diplom'].every(id => (KL.find(s => s.id === id) || {}).bonus), 'Turnierlager freiwillig: Partiebuch, Fische finden, ausführliche Notation, Sonderfälle, Stellung aufbauen, Probe-Diplom');
 t(KL.find(s => s.id === 'k4-rochade').runden.length === 6 && KL.find(s => s.id === 'k4-rochade2').runden.length === 4, 'Rochade gekürzt (6 Runden), Sonderfälle als eigene freiwillige Station (4 Runden) – keine Runde gelöscht');
 t(KL.find(s => s.id === 'kl-boss').boss && KL.find(s => s.id === 'kl-boss').aufgaben.join() === 'feldname,rochade,ep,feldname', 'Turnierlager-Prüfung: Feld finden, Rochade, en passant, Feld finden');

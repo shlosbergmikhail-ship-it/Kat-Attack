@@ -622,3 +622,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 @media (max-width: 760px) { .wk-pfad-rahmen { flex-direction: column; align-items: stretch; } .wk-pfad { flex: none; width: 100%; } .wk-seite { width: 100%; border-left: 0; border-top: 3px dashed #C9A46E; padding: 12px 0 0; } }
 .wk-werkzeuge { padding: 8px 16px 20px; }
 .kapitel-liste > summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 8px 0; }
+/* Trainingsweg (Lehrkraft 18.12.): freiwillige Orte gestrichelt */
+.wk-ort.training { border-style: dashed; }
+.wk-ort.training.zu { border-style: dashed; }
+.trainingsweg-titel { margin: 22px 0 4px; font-size: 20px; }

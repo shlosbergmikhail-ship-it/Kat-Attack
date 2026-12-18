@@ -36,6 +36,20 @@ window.KAPITEL_LAGER = {
         { fen: '4k3/2p5/8/3P4/8/8/8/4K3 b - - 0 1', vorzug: 'c7c5', ziel: 'd5c6', text: 'Noch einmal!' },
         { fen: '4k3/8/8/3pP3/8/8/8/4K3 w - - 0 1', frage: true, antwort: false, zeige: [['d5', 'hint']], text: 'Der markierte schwarze Bauer ist schon vor einem Zug zwei Felder vorgezogen. Weiß hat danach den König gezogen, Schwarz auch. Darf Weiß jetzt noch en passant schlagen?', erklaerung: 'Nein: En passant geht nur sofort, im Zug direkt danach. Wer wartet, verpasst die Chance.' }
       ] },
+    // Lehrkraft 18.12.: Remis-Regeln gehören zu den Regeln für echte Partien (Pflicht im Turnierlager), Patt zuerst und mit der
+    // Dame gezeigt. Die Remis-Kunst (Dauerschach, retten) bleibt freiwillig im Nebelwald.
+    { id: 'k9-regeln', titel: 'Wann ist es unentschieden?', gruppe: 'Remis-Regeln', typ: 'special',
+      intro: 'Nicht jede Partie hat einen Sieger. Wann endet sie unentschieden, also remis? Beantworte die Fragen mit Ja oder Nein.',
+      runden: [
+        { fen: 'k7/8/1Q6/8/8/8/8/K7 b - - 0 1', frage: true, antwort: false, text: 'Schwarz ist am Zug, steht nicht im Schach und kann keinen einzigen Zug machen. Hat Weiß gewonnen?', erklaerung: 'Nein! Das ist Patt, und Patt ist remis (unentschieden). Mit der Dame passiert das schnell, wenn man den König zu eng einsperrt, ohne Schach zu geben. Also aufpassen!' },
+        { fen: '8/8/4k3/8/8/3KB3/8/8 w - - 0 1', frage: true, antwort: false, text: 'Weiß hat König und Läufer, Schwarz nur den König. Kann Weiß noch gewinnen?', erklaerung: 'Nein: Mit König und Läufer allein kann man nicht matt setzen. Remis wegen zu wenig Material.' },
+        { fen: '8/6kp/6pp/8/7Q/8/2r3PP/qb5K w - - 0 1', frage: true, antwort: true, text: 'Dieselbe Stellung kommt zum dritten Mal aufs Brett, mit demselben Spieler am Zug. Darf man dann Remis verlangen?', erklaerung: 'Ja: Bei dreimaliger Stellungswiederholung darf man Remis verlangen. In unserem Spiel endet die Partie dann sofort mit Remis.' },
+        { fen: '8/8/4k3/8/8/3K4/8/7R w - - 0 1', frage: true, antwort: true, text: '50 Züge lang hat keiner einen Bauern gezogen und keiner etwas geschlagen. Darf man dann Remis verlangen?', erklaerung: 'Ja: Das ist die 50-Züge-Regel. Deshalb muss man das Matt mit Turm oder Dame zügig schaffen.' },
+        { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', frage: true, antwort: true, text: 'Darf man seinem Gegner Remis anbieten?', erklaerung: 'Ja: Wer ein Remis anbietet, sagt es nach seinem Zug. Nimmt der Gegner an, ist die Partie remis.' },
+        { fen: '8/6kp/6pp/8/7Q/8/2r3PP/qb5K w - - 0 1', frage: true, antwort: true, text: 'Weiß gibt immer wieder Schach, und Schwarz kommt nicht heraus. Ist das remis?', erklaerung: 'Ja. Das heißt Dauerschach oder ewiges Schach. Bald steht dieselbe Stellung zum dritten Mal auf dem Brett, und dann ist die Partie remis. Wie man sich so rettet, übst du im Nebelwald.' }
+      ] },
+    { id: 'k9-remis', titel: 'Ist das Remis?', gruppe: 'Remis-Regeln', typ: 'remisquiz', runden: 6,
+      intro: 'Remis heißt unentschieden: Keiner gewinnt, beide bekommen einen halben Punkt. Das passiert zum Beispiel bei Patt, oder wenn niemand mehr genug Figuren hat, um matt zu setzen. Ist es hier remis, oder geht es weiter?' },
     { id: 'k10-regeln', titel: 'Die drei goldenen Regeln', gruppe: 'Eröffnung', typ: 'zugwahl',
       intro: 'Am Anfang einer Partie gelten drei goldene Regeln. 1. Besetze die Mitte mit Bauern. 2. Bring Springer und Läufer schnell ins Spiel, jede Figur möglichst nur einmal ziehen. 3. Bring deinen König mit der Rochade in Sicherheit. Die Dame bleibt am Anfang zu Hause!',
       runden: [

@@ -453,7 +453,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   // --- Befunde D-04, C-04: Kapitel öffnen über die Prüfung, nicht über die letzte Station
   { const P = CA.progress(), alt = { ...P.stars };
     for (const k of Object.keys(P.stars)) delete P.stars[k];
-    const k10 = CA.KAPITEL[CA.KAPITEL.length - 1], k1 = CA.KAPITEL[0];
+    const k10 = CA.KAPITEL.find(c => c.id === 'k10'), k1 = CA.KAPITEL[0];
     const vorher = CA.kapitelOffen(1);
     P.stars['k1-boss'] = 1; const nachPruefung = CA.kapitelOffen(1);
     delete P.stars['k1-boss']; P.stars['k2-schlagen'] = 2; const mitSternen = CA.kapitelOffen(1);
