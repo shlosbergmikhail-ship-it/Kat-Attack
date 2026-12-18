@@ -341,8 +341,75 @@
     ctx.say(extra && extra.matt ? extra.matt : `Matt! ${MB.MOTIVE[motiv].erklaerung}`, 'good');
     const ok = await knopf(ctx, 'Jetzt du!'); b.set({ lens: null }); return ok;
   }
+  // ---------- Geführte Erklärung der Mattbilder (Lehrkraft 18.12.) ----------
+  // „Das Mattbild nur erklären, keine Übungen dazu. Die Kinder vervollständigen das Mattbild selbst: Mira sagt, wie das
+  // Kind mit der Figur ziehen soll, und das Kind zieht genau auf das Feld.“ Feste, übersichtliche Lehrstellungen.
+  const reihe = r => Array.from({ length: 8 }, (_, f) => sqName(r * 8 + f));
+  const GEFUEHRT = {
+    grundreihe: [{ fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', zug: 'a1a8', zone: ['f7', 'g7', 'h7'],
+      schau: 'Schau dir den schwarzen König an. Er steht ganz hinten auf seiner Grundreihe, und direkt vor ihm stehen seine eigenen Bauern. Nach vorn kann er nicht.',
+      zieh: 'Jetzt du! Zieh deinen Turm ganz nach oben auf die letzte Reihe, auf das leuchtende Feld.',
+      matt: 'Matt! Dein Turm greift die ganze letzte Reihe an. Zur Seite kann der König nicht, und nach vorn versperren ihm seine eigenen Bauern den Weg. Das ist das Grundreihenmatt.' }],
+    kuss: [{ fen: '4k3/8/4K3/8/7Q/8/8/8 w - - 0 1', zug: 'h4e7', gut: ['e6'], zone: ['e7'],
+      schau: 'Der schwarze König steht am Rand. Dein König steht ihm genau gegenüber, ein Feld ist dazwischen frei.',
+      zieh: 'Jetzt du! Zieh die Dame auf das leuchtende Feld, direkt vor den schwarzen König. Dein König steht dahinter und beschützt sie.',
+      matt: 'Matt! Die Dame gibt Schach und greift alle Felder um den König an. Schlagen kann er sie nicht, denn dein König beschützt sie. Das ist der Todeskuss.' }],
+    treppe: [{ fen: '4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1', zug: 'b1b8', zone: reihe(6),
+      schau: 'Dein erster Turm steht auf der Reihe direkt vor dem schwarzen König. Diese ganze Reihe ist gesperrt, da kann der König nicht hin. Das ist die erste Stufe der Treppe.',
+      zieh: 'Jetzt du! Zieh den anderen Turm ganz nach oben auf die letzte Reihe, auf das leuchtende Feld. Das ist die zweite Stufe.',
+      matt: 'Matt! Ein Turm sperrt die Reihe davor, der andere greift die letzte Reihe an, wie zwei Stufen einer Treppe. Das ist das Treppenmatt.' }],
+    einfach: [{ fen: '6k1/8/6K1/8/8/8/8/3Q4 w - - 0 1', zug: 'd1d8', gut: ['g6'], zone: ['f7', 'g7', 'h7'],
+      schau: 'Hier sind nur die beiden Könige und deine Dame. Die Könige stehen sich genau gegenüber, ein Feld dazwischen. So versperrt dein König dem schwarzen König alle Felder nach vorn.',
+      zieh: 'Jetzt du! Zieh die Dame ganz nach oben auf die letzte Reihe, auf das leuchtende Feld.',
+      matt: 'Matt! Die Dame greift die letzte Reihe an, und dein König versperrt die Felder davor. Der schwarze König kann nirgendwohin.' },
+    { fen: '6k1/8/6K1/8/8/8/8/R7 w - - 0 1', zug: 'a1a8', gut: ['g6'], zone: ['f7', 'g7', 'h7'],
+      schau: 'Das geht auch mit dem Turm. Wieder stehen sich die Könige genau gegenüber.',
+      zieh: 'Zieh den Turm ganz nach oben auf die letzte Reihe, auf das leuchtende Feld.',
+      matt: 'Matt! Genau wie mit der Dame: Der Turm greift die letzte Reihe an, dein König versperrt die Felder davor.' }]
+  };
+  CA.k5gefuehrt = GEFUEHRT;
+  // Ein Beispiel: Stellung zeigen und erklären, dann leuchten Figur und Zielfeld, das Kind zieht selbst, dann „Matt!“
+  async function gefuehrt(ctx, beispiele, schluss) {
+    const pos = position(ctx), b = ctx.board;
+    for (let n = 0; n < beispiele.length; n++) {
+      const B = beispiele[n], von = S(B.zug.slice(0, 2)), nach = S(B.zug.slice(2, 4));
+      const mk = extra => { const m = {}; (B.zone || []).forEach(q => { m[S(q)] = 'zone'; }); (B.gut || []).forEach(q => { m[S(q)] = 'good'; }); return { ...m, ...extra }; };
+      ctx.counter(beispiele.length > 1 ? `Beispiel ${n + 1}/${beispiele.length}` : 'Erklärung');
+      ctx.select(() => false); pos.load(B.fen); pos.draw(mk()); ctx.say(B.schau);
+      if (!await knopf(ctx, 'Weiter')) return false;
+      pos.draw(mk({ [von]: 'good', [nach]: 'gruen' })); ctx.say(B.zieh);
+      const ok = await new Promise(res => {
+        let fertig = false;
+        const stop = setInterval(() => { if (!ctx.alive()) { clearInterval(stop); res(false); } }, 400);
+        ctx.select(q => !fertig && q === von, (from, to) => !fertig && from === von && to === nach, () => (fertig ? -1 : von));
+        const versuch = (from, to) => {
+          if (fertig) return;
+          if (from === von && to === nach) {
+            fertig = true; clearInterval(stop); ctx.select(() => false);
+            const m = legalMoves(pos.s).find(x => x.from === von && x.to === nach);
+            pos.apply(m); pos.draw(); b.set({ lens: CA.k4.kingLens(pos.s, 'b') });
+            ctx.say(B.matt, 'good'); res(true); return;
+          }
+          ctx.say('Fast! Zieh genau auf das leuchtende Feld.', 'bad'); if (to >= 0) b.flash(to, 'bad');
+          pos.draw(mk({ [von]: 'good', [nach]: 'gruen' }), -1);
+        };
+        b.on('move', versuch); b.on('tap', sq => versuch(von, sq)); b.on('select', () => {});
+      });
+      if (!ok) return false;
+      if (!await knopf(ctx, n + 1 < beispiele.length ? 'Weiter' : schluss)) return false;
+      b.set({ lens: null });
+    }
+    return true;
+  }
+  CA.k5fuehren = gefuehrt;
   TYPES.mate = async (ctx, st) => {
-    const mitVorfuehrung = st.demo && (st.motiv || st.einfach) && !st.kurz;
+    // Lehrkraft 18.12.: Mattbilder im Mattturm werden nur erklärt, das Kind macht den Mattzug selbst (keine Übungsserie).
+    // Im Training (kurz) gibt es stattdessen drei kurze Aufgaben zum Mattbild.
+    if (st.erklaeren && !st.kurz) {
+      if (!await gefuehrt(ctx, GEFUEHRT[st.erklaeren], st.einfach ? 'Jetzt du!' : 'Verstanden')) return;
+      if (!st.einfach) { ctx.finish(3, st.fertigText || `Jetzt kennst du das ${MB.MOTIVE[st.motiv].name}.`); return; }
+    }
+    const mitVorfuehrung = st.demo && (st.motiv || st.einfach) && !st.kurz && !st.erklaeren;
     if (mitVorfuehrung && !await (st.einfach ? vorfuehrungEinfach(ctx) : vorfuehrung(ctx, st.motiv))) return;
     const D = window.K5DATEN;
     let list;
@@ -369,7 +436,7 @@
     const profi = P => (P.lehrbuch || st.boss || st.liste || st.fest ? [] : MB.voraussetzungen(P.fen, P.loesung));
     const nameOf = m => MB.MOTIVE[m].name;
     series(ctx, st, {
-      count: list.length, boss: !!st.boss, bossText: 'Kapitel geschafft!', firstText: mitVorfuehrung ? 'Jetzt du! Setz den schwarzen König matt.' : null,
+      count: list.length, boss: !!st.boss, bossText: 'Kapitel geschafft!', firstText: mitVorfuehrung || (st.erklaeren && !st.kurz) ? 'Jetzt du! Setz den schwarzen König matt.' : null,
       zwischen: st.zwischenDemo && !st.kurz ? k => (k === st.zwischenDemo.vor ? vorfuehrung(ctx, st.motiv, st.zwischenDemo) : null) : null,
       make: k => list[k](),
       task: P => (profi(P).length ? 'Profi-Aufgabe: ' : '') + 'Setz den schwarzen König matt!',

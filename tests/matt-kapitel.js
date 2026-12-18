@@ -44,10 +44,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     t(gut === N, `Eine Figur setzt matt: ${gut}/${N} Aufgaben mit höchstens 4 Figuren, die gezogene Figur setzt selbst matt (kein Abzug)`);
   }
+  // Lehrkraft 18.12.: Mattbilder nur erklären; Mira sagt den Zug, das Kind zieht selbst auf das leuchtende Feld
+  const feld = n => doc.querySelector(`#board .sq[data-sq="${idx(n)}"]`) || [...doc.querySelectorAll('#board .sq')][(7 - (idx(n) >> 3)) * 8 + (idx(n) & 7)];
+  await oeffne('k5-grundreihe', 300);
+  t(/Erklärung/.test(zaehler()) && /Grundreihe/.test(sag()) && !!knopf(/^Weiter$/), 'Grundreihenmatt: Erklärung der Stellung, dann „Weiter“');
+  knopf(/^Weiter$/).click(); await sleep(150);
+  t(/Zieh deinen Turm/.test(sag()) && feld('a8').classList.contains('m-gruen') && feld('a1').classList.contains('m-good'), 'Mira sagt den Zug, Turm und Zielfeld leuchten');
+  tap(idx('a1')); tap(idx('a5')); await sleep(100);
+  t(/genau auf das leuchtende Feld/.test(sag()) && CA.starsOf('k5-grundreihe') === 0, 'Falsches Feld: „Zieh genau auf das leuchtende Feld“, nichts passiert');
+  tap(idx('a1')); tap(idx('a8')); await sleep(150);
+  t(/^Matt!/.test(sag()) && /Grundreihenmatt/.test(sag()) && !!knopf(/^Verstanden$/), 'Richtiger Zug: „Matt! … Das ist das Grundreihenmatt.“');
+  knopf(/^Verstanden$/).click(); await sleep(300);
+  t(CA.starsOf('k5-grundreihe') === 3 && !doc.querySelector('.counter').textContent.includes('/3'), 'Danach ist die Station geschafft, keine Übungsaufgaben');
   await oeffne('k5-einfach', 300);
-  t(/Beispiel/.test(zaehler()) && /Schau zu/.test(sag()), 'Eine Figur setzt matt: Vorführung mit König und Dame');
-  for (let i = 0; i < 30 && !knopf(/^Jetzt du!$/); i++) await sleep(200);
-  t(/Matt!/.test(sag()), 'Vorführung endet mit „Matt!“');
+  t(/Beispiel 1\/2/.test(zaehler()), 'König und Dame, König und Turm: zwei geführte Beispiele');
+  knopf(/^Weiter$/).click(); await sleep(100); tap(idx('d1')); tap(idx('d8')); await sleep(150);
+  t(/^Matt!/.test(sag()), 'Beispiel 1: Dame auf die letzte Reihe, Matt');
+  knopf(/^Weiter$/).click(); await sleep(150); knopf(/^Weiter$/).click(); await sleep(100); tap(idx('a1')); tap(idx('a8')); await sleep(150);
+  t(/^Matt!/.test(sag()) && !!knopf(/^Jetzt du!$/), 'Beispiel 2: Turm auf die letzte Reihe, Matt, dann „Jetzt du!“');
+  knopf(/^Jetzt du!$/).click(); await sleep(300);
+  t(/1\/4/.test(zaehler()) && /Setz den schwarzen König matt/.test(sag()), 'Danach vier Aufgaben mit Dame und Turm');
 
   // 2b. Mattturm II (18.12.): Turm Pflicht, Bauer freiwillig; den Lösungen folgen → 3 Sterne
   for (const id of ['k5-matt-turm', 'k5-matt-bauer']) {

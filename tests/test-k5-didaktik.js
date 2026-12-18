@@ -37,7 +37,14 @@ const ALLE5 = [...win.KAPITEL5.stationen, ...K5B.stationen, ...win.KAPITEL_TREPP
 const KT = win.KAPITEL_TREPPE, KD = win.KAPITEL_DAME, idsT = KT.stationen.map(s => s.id), idsD = KD.stationen.map(s => s.id);
 // Lehrkraft 18.12.: Fluchtfelder, vier Mattbilder (Grundreihe, Todeskuss, Treppe, König+Dame/Turm), Matt oder nicht?, Prüfung
 t(K5.stationen.map(s => s.id).join() === ['k5-flucht', 'k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach', 'k5-matt-schach', 'k5-boss'].join() && !K5.stationen.some(s => s.bonus), 'Kapitel 5 (18.12.): Fluchtfelder, vier Mattbilder mit Vorführung, Matt oder nicht?, Prüfung');
-t(['k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach'].every(id => stat(id).demo), 'Jedes Mattbild wird vorgeführt');
+t(['k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach'].every(id => stat(id).erklaeren), 'Jedes Mattbild wird geführt erklärt (Lehrkraft 18.12.: das Kind macht den Mattzug selbst)');
+{ // Die Lehrstellungen: genau der angesagte Zug setzt matt, nur Turm, Dame und Könige (und beim Grundreihenmatt drei Bauern)
+  global.window = global.window || global; const G = (() => { const src = require('fs').readFileSync(require('path').join(__dirname, '../js/k5.js'), 'utf8'); const m = src.match(/const GEFUEHRT = (\{[\s\S]*?\n  \});/); const reihe = r => Array.from({ length: 8 }, (_, f) => C.sqName(r * 8 + f)); return eval('(' + m[1] + ')'); })();
+  const alle = Object.values(G).flat();
+  const gut = alle.every(B => { const s = C.parseFEN(B.fen); const m = C.legalMoves(s).find(x => C.sqName(x.from) + C.sqName(x.to) === B.zug); if (!m) return false; const n = C.makeMove(s, m); return C.inCheck(n) && !C.legalMoves(n).length; });
+  t(gut && alle.length === 5, `Geführte Mattbilder: ${alle.length} Lehrstellungen, der angesagte Zug setzt jeweils matt`);
+  t(['grundreihe', 'kuss', 'treppe'].every(k => G[k].length === 1) && G.einfach.length === 2 && /Dame/.test(G.einfach[0].zieh) && /Turm/.test(G.einfach[1].zieh), 'Je Mattbild ein Beispiel; König und Dame/Turm: erst die Dame, dann der Turm, danach vier Aufgaben');
+}
 t(stat('k5-grundreihe').stufen.every(x => x === 1), 'Grundreihenmatt so simpel wie möglich (nur Stufe 1)');
 t(K5B.stationen.map(s => s.id).join() === ['k5b-mattbilder', 'k5-matt-turm', 'k5-matt-dame', 'k5-matt-laeufer', 'k5-matt-springer', 'k5-matt-bauer', 'k5-pfad1-1', 'k5b-boss'].join(), 'Mattturm II: Mattbilder wiederholen, Matt mit jeder Figur, Schachpfad, Prüfung');
 // Lehrkraft 12.12. (abends): je Figur 4–5 Buchaufgaben, nur diese Figur setzt matt, freiwillig
