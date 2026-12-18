@@ -572,3 +572,53 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 @media (prefers-reduced-motion: reduce) { .kd-kachel.jetzt, .kd-stein.jetzt, .kd-abs.jetzt, .kd-bruecke.jetzt { animation: none; } .kd-katze { transition: none; } }
 .btn.kd-rein { width: 100%; margin: 4px 0 10px; font-size: 18px; }
 .kd-liste > summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 2px 0 8px; }
+
+/* ===== Landkarte über den ganzen Bildschirm (Lehrkraft 18.12.2026, Prototyp „Weltkarte“) ===== */
+.app.wk-view { max-width: 1400px; }
+.landkarte.mit-weltkarte { padding: 0 0 16px; }
+.landkarte.mit-weltkarte > :not(.wk-kopf):not(.weltkarte) { margin-left: 16px; margin-right: 16px; }
+.wk-kopf { margin-bottom: 0; }
+.wk-unter { flex: 1; font-weight: 700; font-size: 15px; opacity: .95; }
+@media (max-width: 640px) { .wk-unter { display: none; } }
+.weltkarte { position: relative; overflow: hidden; background: #EAF0D8; margin-bottom: 14px; }
+.wk-flaeche { position: absolute; top: 0; transform-origin: 0 0; color: #4A2A14; }
+.wk-zoom { animation: wk-zoom .7s cubic-bezier(.3, .9, .3, 1) both; }
+@keyframes wk-zoom { 0% { opacity: .3; clip-path: inset(18% 30% 45% 30% round 24px); } 100% { opacity: 1; clip-path: inset(0 0 0 0 round 0); } }
+.wk-boden { position: absolute; left: 0; top: 0; }
+.wk-ort { position: absolute; width: 92px; height: 92px; border-radius: 50%; border: 4px solid #4A2A14; background: #FFFDF8; box-shadow: 0 6px 0 #4A2A14; font-size: 44px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; z-index: 1; }
+.wk-ort.fertig { background: #F2B33D; }
+.wk-ort.gold { box-shadow: 0 6px 0 #4A2A14, 0 0 0 6px #FFE08A; }
+.wk-ort.zu { background: #E2D8C6; filter: grayscale(1) opacity(.6); cursor: default; }
+.wk-ort.jetzt { animation: wk-puls 1.4s ease-in-out infinite; }
+@keyframes wk-puls { 0%, 100% { box-shadow: 0 6px 0 #4A2A14, 0 0 0 6px #F2B33D; } 50% { box-shadow: 0 6px 0 #4A2A14, 0 0 0 16px rgba(242, 179, 61, .35); } }
+.wk-schild { position: absolute; width: 180px; text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 1; }
+.wk-schild b { background: #FFFDF8; border: 2px solid #4A2A14; border-radius: 10px; padding: 2px 8px; font-size: 15px; line-height: 1.2; }
+.wk-schild small { font-size: 13px; font-weight: 800; color: #9A8A74; }
+.wk-schild small.ok { color: #3E7A2E; } .wk-schild small.weiter { color: #A8542A; }
+.wk-schild.zu b { opacity: .6; }
+.wk-katze { position: absolute; width: 52px; height: 52px; pointer-events: none; z-index: 2; }
+.wk-hinweis { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(560px, 90%); background: #FFFDF8; border: 3px solid #4A2A14; border-radius: 16px; box-shadow: 0 5px 0 #4A2A14; padding: 10px 16px; font-size: 17px; font-weight: 700; text-align: center; color: #4A2A14; z-index: 3; }
+.wackeln { animation: kd-wackeln .4s; }
+@media (prefers-reduced-motion: reduce) { .wk-zoom, .wk-ort.jetzt, .wk-stein.jetzt { animation: none; } }
+/* Kapitelseite: der Lernpfad eines Kapitels */
+.wk-kapitel { background: #F6EBDD; color: #4A2A14; min-height: 100vh; }
+.wk-held { display: flex; align-items: center; gap: 14px; padding: 16px; }
+.wk-held h1 { margin: 0; font-size: 28px; line-height: 1.1; }
+.wk-held p { margin: 4px 0 0; font-weight: 700; color: #6B5A40; }
+.wk-held-symbol { width: 72px; height: 72px; flex: none; border-radius: 50%; background: #FFFDF8; border: 4px solid #4A2A14; display: flex; align-items: center; justify-content: center; font-size: 38px; }
+.wk-pfad-rahmen { display: flex; gap: 16px; padding: 0 16px; align-items: flex-start; }
+.wk-pfad { position: relative; flex: 1; min-width: 0; }
+.wk-pfad-weg { position: absolute; left: 0; top: 0; }
+.wk-stein { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 4px solid #4A2A14; background: #E9DCC6; color: #4A2A14; box-shadow: 0 5px 0 #4A2A14; font-weight: 800; font-size: 24px; padding: 0; z-index: 1; }
+.wk-stein.fertig { background: #F2B33D; }
+.wk-stein.zu { background: #D8CCB8; color: #9A8A74; font-size: 20px; cursor: default; }
+.wk-stein.jetzt { background: #FFFDF8; animation: wk-puls 1.4s ease-in-out infinite; }
+.wk-stein-name { position: absolute; text-align: center; font-size: 13px; font-weight: 800; line-height: 1.2; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
+.wk-stein-name small { color: var(--muted); font-weight: 700; } .wk-stein-name i { font-style: normal; color: #D99A1E; font-size: 15px; }
+.wk-seite { width: 260px; flex: none; border-left: 3px dashed #C9A46E; padding-left: 16px; display: flex; flex-direction: column; gap: 10px; }
+.wk-seite-titel { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: #8A6440; }
+.wk-bonus { text-align: left; padding: 10px 12px; border-radius: 14px; border: 3px dashed #9C7A52; background: #FFF6E2; font-weight: 800; font-size: 15px; color: #4A2A14; }
+.wk-bonus.fertig { background: #FBE3A0; } .wk-bonus.zu { opacity: .55; cursor: default; } .wk-bonus i { font-style: normal; color: #D99A1E; }
+@media (max-width: 760px) { .wk-pfad-rahmen { flex-direction: column; align-items: stretch; } .wk-pfad { flex: none; width: 100%; } .wk-seite { width: 100%; border-left: 0; border-top: 3px dashed #C9A46E; padding: 12px 0 0; } }
+.wk-werkzeuge { padding: 8px 16px 20px; }
+.kapitel-liste > summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 8px 0; }
