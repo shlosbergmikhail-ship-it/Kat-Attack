@@ -27,7 +27,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(K.length === 15 && ci === 5 && K[ci].titel === 'Kapitel 6' && K[ci].name === 'Das Schachcafé' && K[ci + 1].id === 'k5b', 'Schachcafé ist Kapitel 6, direkt nach dem Mattturm, danach Mattturm II (15 Kapitel)');
   t(K[ci].stationen.map(s => s.id).join() === 'kc-platz,kc-partie,kc-frei' && K[ci].stationen[1].boss && K[ci].stationen[2].bonus, 'Nimm Platz! → Krümel gegen dich (Prüfung) → Revanche (freiwillig)');
   t(['k2-werte', 'k2-tausch'].every(id => K[CA.findStation(id).ci].id === 'k6') && CA.findStation('kt-boss').st.runden === 1 && CA.findStation('kt-boss').st.titel === 'Treppenmatt allein', 'Werte und Tausch im Fischmarkt; Treppenmatt allein ist die Prüfung (Lehrkraft 14.12.)');
-  t(/nichts dazwischen kann und niemand deine Figur schlagen kann/.test(CA.findStation('k5-grundreihe').st.intro), 'Grundreihenmatt: genauer Text');
+  t(/versperren ihm seine eigenen Bauern/.test(CA.k5gefuehrt.grundreihe[0].matt) && /ganze letzte Reihe/.test(CA.k5gefuehrt.grundreihe[0].matt), 'Grundreihenmatt: die geführte Erklärung sagt genau, warum es Matt ist (seit #67)');
 
   // Nimm Platz!
   await oeffne('kc-platz', 200);

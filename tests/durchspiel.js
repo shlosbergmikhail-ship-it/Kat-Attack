@@ -229,7 +229,8 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   const vorher = doc.querySelector('.say').textContent;
   if (tk(/^Weiter$/)) { tk(/^Weiter$/).click(); await sleep(150); }
   move(idx('a1'), idx('a8')); await sleep(200);
-  t(/Grundreihe/.test(vorher) && /^Matt!/.test(doc.querySelector('.say').textContent) && !!tk(/^Verstanden$/), 'Grundreihenmatt: erklärt, das Kind zieht den Turm selbst auf die letzte Reihe, Matt');
+  if (tk(/^Prüfen$/)) { tk(/^Prüfen$/).click(); await sleep(80); for (const a of ['Ja', 'Nein', 'Nein', 'Nein']) { tk(new RegExp('^' + a + '$')).click(); await sleep(60); tk(/^Weiter$/).click(); await sleep(60); } }
+  t(/Grundreihe/.test(vorher) && /Genau das ist MATT!/.test(doc.querySelector('.say').textContent) && !!tk(/^Verstanden$/), 'Grundreihenmatt: erklärt, das Kind zieht selbst, Miras Matt-Check, Matt');
   tk(/^Verstanden$/).click(); await sleep(300);
   t(CA.starsOf('k5-grundreihe') === 3, 'Danach ist die Station geschafft (keine Übungsaufgaben)');
   // --- Notation: Partie nachspielen (Seekadettenmatt), Stellung aufbauen, Züge lesen, Unterverwandlung

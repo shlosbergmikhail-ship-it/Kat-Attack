@@ -351,25 +351,65 @@
     grundreihe: [{ fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', zug: 'a1a8', zone: ['f7', 'g7', 'h7'],
       schau: 'Schau dir den schwarzen König an. Er steht ganz hinten auf seiner Grundreihe, und direkt vor ihm stehen seine eigenen Bauern. Nach vorn kann er nicht.',
       zieh: 'Jetzt du! Zieh deinen Turm ganz nach oben auf die letzte Reihe, auf das leuchtende Feld.',
-      matt: 'Matt! Dein Turm greift die ganze letzte Reihe an. Zur Seite kann der König nicht, und nach vorn versperren ihm seine eigenen Bauern den Weg. Das ist das Grundreihenmatt.' }],
+      matt: 'Matt! Dein Turm greift die ganze letzte Reihe an. Zur Seite kann der König nicht, und nach vorn versperren ihm seine eigenen Bauern den Weg. Das ist das Grundreihenmatt.',
+      weg: 'Nein. Zur Seite greift der Turm die ganze Reihe an, und nach vorn stehen seine eigenen Bauern im Weg.',
+      schlagen: 'Nein. Keine schwarze Figur kommt an deinen Turm heran.',
+      dazwischen: 'Nein. Zwischen Turm und König sind zwar Felder frei, aber keine schwarze Figur kann dorthin: Bauern ziehen nur nach vorn.' }],
     kuss: [{ fen: '4k3/8/4K3/8/7Q/8/8/8 w - - 0 1', zug: 'h4e7', gut: ['e6'], zone: ['e7'],
       schau: 'Der schwarze König steht am Rand. Dein König steht ihm genau gegenüber, ein Feld ist dazwischen frei.',
       zieh: 'Jetzt du! Zieh die Dame auf das leuchtende Feld, direkt vor den schwarzen König. Dein König steht dahinter und beschützt sie.',
-      matt: 'Matt! Die Dame gibt Schach und greift alle Felder um den König an. Schlagen kann er sie nicht, denn dein König beschützt sie. Das ist der Todeskuss.' }],
+      matt: 'Matt! Die Dame gibt Schach und greift alle Felder um den König an. Schlagen kann er sie nicht, denn dein König beschützt sie. Das ist der Todeskuss.',
+      weg: 'Nein. Die Dame steht direkt vor ihm und greift alle Felder um ihn herum an.',
+      schlagen: 'Nein! Der König möchte die Dame schlagen, aber dann stünde er direkt neben deinem König. Dein König beschützt die Dame.',
+      dazwischen: 'Nein. Die Dame steht direkt neben dem König, da ist kein Feld dazwischen.' }],
     treppe: [{ fen: '4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1', zug: 'b1b8', zone: reihe(6),
       schau: 'Dein erster Turm steht auf der Reihe direkt vor dem schwarzen König. Diese ganze Reihe ist gesperrt, da kann der König nicht hin. Das ist die erste Stufe der Treppe.',
       zieh: 'Jetzt du! Zieh den anderen Turm ganz nach oben auf die letzte Reihe, auf das leuchtende Feld. Das ist die zweite Stufe.',
-      matt: 'Matt! Ein Turm sperrt die Reihe davor, der andere greift die letzte Reihe an, wie zwei Stufen einer Treppe. Das ist das Treppenmatt.' }],
+      matt: 'Matt! Ein Turm sperrt die Reihe davor, der andere greift die letzte Reihe an, wie zwei Stufen einer Treppe. Das ist das Treppenmatt.',
+      weg: 'Nein. Die letzte Reihe greift der neue Turm an, die Reihe davor der erste Turm.',
+      schlagen: 'Nein. Der Turm ist zu weit weg, und Schwarz hat keine andere Figur.',
+      dazwischen: 'Nein. Schwarz hat nur seinen König, da kann keine Figur dazwischen.' }],
     einfach: [{ fen: '6k1/8/6K1/8/8/8/8/3Q4 w - - 0 1', zug: 'd1d8', gut: ['g6'], zone: ['f7', 'g7', 'h7'],
-      schau: 'Hier sind nur die beiden Könige und deine Dame. Die Könige stehen sich genau gegenüber, ein Feld dazwischen. So versperrt dein König dem schwarzen König alle Felder nach vorn.',
+      schau: 'Hier sind nur die beiden Könige und deine Dame. Die Könige stehen sich genau gegenüber, ein Feld dazwischen. Das nennt man Opposition. So versperrt dein König dem schwarzen König alle Felder nach vorn.',
       zieh: 'Jetzt du! Zieh die Dame ganz nach oben auf die letzte Reihe, auf das leuchtende Feld.',
-      matt: 'Matt! Die Dame greift die letzte Reihe an, und dein König versperrt die Felder davor. Der schwarze König kann nirgendwohin.' },
+      matt: 'Matt! Die Dame greift die letzte Reihe an, und dein König versperrt die Felder davor. Der schwarze König kann nirgendwohin. Das ist das Matt am Rand.',
+      weg: 'Nein. Die Dame greift die letzte Reihe an, und die Felder davor bewacht dein König.',
+      schlagen: 'Nein. Die Dame ist zu weit weg vom König, und Schwarz hat keine andere Figur.',
+      dazwischen: 'Nein. Schwarz hat nur seinen König, da kann keine Figur dazwischen.' },
     { fen: '6k1/8/6K1/8/8/8/8/R7 w - - 0 1', zug: 'a1a8', gut: ['g6'], zone: ['f7', 'g7', 'h7'],
       schau: 'Das geht auch mit dem Turm. Wieder stehen sich die Könige genau gegenüber.',
       zieh: 'Zieh den Turm ganz nach oben auf die letzte Reihe, auf das leuchtende Feld.',
-      matt: 'Matt! Genau wie mit der Dame: Der Turm greift die letzte Reihe an, dein König versperrt die Felder davor.' }]
+      matt: 'Matt! Genau wie mit der Dame: Der Turm greift die letzte Reihe an, dein König versperrt die Felder davor. Auch das ist ein Matt am Rand.', ohneCheck: true }]
   };
   CA.k5gefuehrt = GEFUEHRT;
+  // Miras Matt-Check (Lehrkraft 18.12. nachmittags): „Anhand der Mattbilder soll das Matt an sich thematisiert werden.“
+  // Nach dem Mattzug fragt Mira die drei Rettungswege ab; das Kind antwortet Ja/Nein, das Brett zeigt die Antwort.
+  const frage = (ctx, text, richtig, gut, falsch) => new Promise(res => {
+    ctx.say(text);
+    const e = ctx.tray(['Ja', 'Nein'].map(a => `<button class="btn" data-a="${a}" style="width:auto;height:auto;min-width:96px">${a}</button>`).join(''));
+    e.querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => {
+      if (x.dataset.a === richtig) { ctx.tray(null); ctx.say('Richtig! ' + gut, 'good'); res(ctx.alive()); }
+      else { ctx.say('Schau noch einmal genau hin. ' + falsch, 'bad'); }
+    }));
+  });
+  async function mattCheck(ctx, pos, B) {
+    const b = ctx.board, k = pos.s.b.indexOf('k'), ang = checkers(pos.s)[0];
+    ctx.counter('Miras Matt-Check');
+    b.set({ lens: null }); pos.draw({ [ang]: 'good' }); b.arrow(ang, k, 'bad', 2600);
+    if (!await frage(ctx, 'Miras Matt-Check, Frage 1: Steht der schwarze König im Schach?', 'Ja', 'Deine Figur greift ihn an (roter Pfeil). Jetzt prüfen wir die drei Rettungswege.', 'Folge dem roten Pfeil: Deine Figur greift den König an.')) return false;
+    if (!await knopf(ctx, 'Weiter')) return false;
+    b.set({ lens: CA.k4.kingLens(pos.s, 'b') }); pos.draw();
+    if (!await frage(ctx, '🏃 Frage 2: Kann der König wegziehen?', 'Nein', B.weg + ' Die Lupe zeigt: kein freies Feld (✗).', 'Die Lupe zeigt alle Felder um den König: Jedes ist angegriffen (✗) oder besetzt.')) return false;
+    if (!await knopf(ctx, 'Weiter')) return false;
+    b.set({ lens: null }); pos.draw({ [ang]: 'good' });
+    if (!await frage(ctx, '⚔️ Frage 3: Kann Schwarz die Figur schlagen, die Schach gibt?', 'Nein', B.schlagen, 'Welche schwarze Figur könnte die leuchtende Figur erreichen? ' + B.schlagen.replace(/^Nein!?\.? ?/, ''))) return false;
+    if (!await knopf(ctx, 'Weiter')) return false;
+    if (!await frage(ctx, '🛡️ Frage 4: Kann Schwarz etwas dazwischenstellen?', 'Nein', B.dazwischen, B.dazwischen.replace(/^Nein\. ?/, ''))) return false;
+    if (!await knopf(ctx, 'Weiter')) return false;
+    b.set({ lens: CA.k4.kingLens(pos.s, 'b') }); pos.draw({ [k]: 'bad' });
+    ctx.say('Der König steht im Schach, und keiner der drei Rettungswege hilft: nicht wegziehen, nicht schlagen, nicht dazwischenstellen. Genau das ist MATT! ' + B.matt.replace(/^Matt! /, ''), 'good');
+    return true;
+  }
   // Ein Beispiel: Stellung zeigen und erklären, dann leuchten Figur und Zielfeld, das Kind zieht selbst, dann „Matt!“
   async function gefuehrt(ctx, beispiele, schluss) {
     const pos = position(ctx), b = ctx.board;
@@ -389,8 +429,10 @@
           if (from === von && to === nach) {
             fertig = true; clearInterval(stop); ctx.select(() => false);
             const m = legalMoves(pos.s).find(x => x.from === von && x.to === nach);
-            pos.apply(m); pos.draw(); b.set({ lens: CA.k4.kingLens(pos.s, 'b') });
-            ctx.say(B.matt, 'good'); res(true); return;
+            pos.apply(m); pos.draw();
+            if (B.ohneCheck || !B.weg) { b.set({ lens: CA.k4.kingLens(pos.s, 'b') }); ctx.say(B.matt, 'good'); }
+            else ctx.say('Schach! Ist das schon Matt? Das prüfen wir jetzt zusammen.', 'good');
+            res(true); return;
           }
           ctx.say('Fast! Zieh genau auf das leuchtende Feld.', 'bad'); if (to >= 0) b.flash(to, 'bad');
           pos.draw(mk({ [von]: 'good', [nach]: 'gruen' }), -1);
@@ -398,6 +440,7 @@
         b.on('move', versuch); b.on('tap', sq => versuch(von, sq)); b.on('select', () => {});
       });
       if (!ok) return false;
+      if (!B.ohneCheck && B.weg) { if (!await knopf(ctx, 'Prüfen')) return false; if (!await mattCheck(ctx, pos, B)) return false; }
       if (!await knopf(ctx, n + 1 < beispiele.length ? 'Weiter' : schluss)) return false;
       b.set({ lens: null });
     }
@@ -408,8 +451,9 @@
     // Lehrkraft 18.12.: Mattbilder im Mattturm werden nur erklärt, das Kind macht den Mattzug selbst (keine Übungsserie).
     // Im Training (kurz) gibt es stattdessen drei kurze Aufgaben zum Mattbild.
     if (st.erklaeren && !st.kurz) {
-      if (!await gefuehrt(ctx, GEFUEHRT[st.erklaeren], st.einfach ? 'Jetzt du!' : 'Verstanden')) return;
-      if (!st.einfach) { ctx.finish(3, st.fertigText || `Jetzt kennst du das ${MB.MOTIVE[st.motiv].name}.`); return; }
+      // Lehrkraft 18.12. nachmittags: auch „Matt am Rand“ nur erklären; geübt wird danach mit „Matt oder nur Schach?“
+      if (!await gefuehrt(ctx, GEFUEHRT[st.erklaeren], 'Verstanden')) return;
+      ctx.finish(3, st.fertigText || (st.motiv ? `Jetzt kennst du das ${MB.MOTIVE[st.motiv].name}.` : 'Jetzt kennst du das Matt am Rand.')); return;
     }
     const mitVorfuehrung = st.demo && (st.motiv || st.einfach) && !st.kurz && !st.erklaeren;
     if (mitVorfuehrung && !await (st.einfach ? vorfuehrungEinfach(ctx) : vorfuehrung(ctx, st.motiv))) return;
