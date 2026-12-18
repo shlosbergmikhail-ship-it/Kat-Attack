@@ -26,10 +26,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 1. Kapitelfolge
   const K = CA.KAPITEL;
-  t(K.length === 14 && K.map(c => c.titel).join('|') === Array.from({ length: 14 }, (_, i) => 'Kapitel ' + (i + 1)).join('|'), '14 Kapitel, fortlaufend nummeriert (seit 14.12. mit Turnierlager)');
-  t(K[4].id === 'k5' && K[5].name === 'Das Schachcafé' && K[6].name === 'Die Katzentreppe' && K[7].name === 'Das Damenschloss' && K[8].id === 'k6' && K[12].id === 'kl' && K[13].id === 'k10', 'Reihenfolge: Mattturm, Schachcafé, Katzentreppe, Damenschloss, dann Fischmarkt … Nebelwald, Turnierlager, Turnier');
+  t(K.length === 15 && K.map(c => c.titel).join('|') === Array.from({ length: 15 }, (_, i) => 'Kapitel ' + (i + 1)).join('|'), '15 Kapitel, fortlaufend nummeriert (seit 18.12. mit Mattturm II)');
+  t(K[4].id === 'k5' && K[5].name === 'Das Schachcafé' && K[6].id === 'k5b' && K[7].name === 'Die Katzentreppe' && K[8].name === 'Das Damenschloss' && K[9].id === 'k6' && K[13].id === 'kl' && K[14].id === 'k10', 'Reihenfolge: Mattturm, Schachcafé, Mattturm II, Katzentreppe, Damenschloss, dann Fischmarkt … Nebelwald, Turnierlager, Turnier');
   CA.showHome(); await sleep(100);
-  t(doc.querySelectorAll('.chapter').length === 14, 'Landkarte zeigt 14 Kapitel');
+  t(doc.querySelectorAll('.chapter').length === 15, 'Landkarte zeigt 15 Kapitel');
   t(['k5-erstickt', 'k5-mehr'].every(id => CA.PARKPLATZ.stationen.some(s => s.id === id)), 'Ersticktes Matt und „Matt in 1 für Starke“ im Parkplatz');
 
   // 2. Kapitel 5: Eine Figur setzt matt
@@ -49,13 +49,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (let i = 0; i < 30 && !knopf(/^Jetzt du!$/); i++) await sleep(200);
   t(/Matt!/.test(sag()), 'Vorführung endet mit „Matt!“');
 
-  // 2b. Freiwillig: je Figur matt setzen (Buchaufgaben); den Lösungen folgen → 3 Sterne
+  // 2b. Mattturm II (18.12.): Turm Pflicht, Bauer freiwillig; den Lösungen folgen → 3 Sterne
   for (const id of ['k5-matt-turm', 'k5-matt-bauer']) {
     await oeffne(id, 300);
     const st = CA.findStation(id).st;
     for (const [, l] of st.fest) { tap(idx(l.slice(0, 2))); tap(idx(l.slice(2, 4))); await sleep(1500); }
     await sleep(1200);
-    t(st.bonus && CA.starsOf(id) === 3, `${st.titel}: freiwillig, alle ${st.fest.length} Aufgaben gelöst, 3 Sterne (${CA.starsOf(id)})`);
+    t(!!st.bonus === (id === 'k5-matt-bauer') && CA.starsOf(id) === 3, `${st.titel}: ${st.bonus ? 'freiwillig' : 'Pflicht'}, alle ${st.fest.length} Aufgaben gelöst, 3 Sterne (${CA.starsOf(id)})`);
   }
 
   // 3. Katzentreppe: Vorführung mit Riegel und Schubs, dann selbst nach Miras Tipp spielen
@@ -111,7 +111,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await oeffne('k5-damen-2', 300);
   { let gruen = 0; for (let n = 0; n < 4; n++) { const tb = knopf(/^Weiter$/); if (tb) { tb.click(); await sleep(1300); } gruen = Math.max(gruen, doc.querySelectorAll('#board .sq.m-gruen').length); if (gruen) break; }
     t(gruen === 2, 'Damenmatt 2: die zwei übrigen Felder leuchten grün (' + gruen + ')'); }
-  t(/Todeskuss/.test(CA.findStation('k5-damen-3').st.intro) && CA.findStation('k5-kuss').ci === 7 && CA.findStation('k5-erkennen').ci === 7, 'Todeskuss und Patt stehen im Damenschloss, Phase 3 erinnert an den Todeskuss');
+  t(/Todeskuss/.test(CA.findStation('k5-damen-3').st.intro) && CA.findStation('k5-kuss').ci === 8 && CA.findStation('k5-erkennen').ci === 8, 'Todeskuss und Patt stehen im Damenschloss, Phase 3 erinnert an den Todeskuss');
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`);

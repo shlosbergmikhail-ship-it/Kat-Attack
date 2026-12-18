@@ -12,7 +12,7 @@
   const cap = s => s[0].toUpperCase() + s.slice(1);
   // Lehrkraft 12.12.: Nach dem Mattturm kommen das Schachcafé (erste ganze Partie), Treppenmatt und Damenmatt als eigene Kapitel. Die Kapitelnummer im Titel
   // ergibt sich aus der Reihenfolge (die internen Kennungen k6 … k10 bleiben, damit gespeicherte Sterne gültig bleiben).
-  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL_LAGER, window.KAPITEL10].filter(Boolean);
+  const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_MATT2, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL_LAGER, window.KAPITEL10].filter(Boolean);
   KAPITEL.forEach((ch, i) => { ch.titel = 'Kapitel ' + (i + 1); });
   // Parkplatz (Lehrkraft 9.12.2026): ausgeklammerte Stationen, deren Platz noch nicht feststeht. Für Kinder unsichtbar
   // (keine Karte, keine Sterne, keine Abzeichen); im Testmodus als eigener Abschnitt unten auf der Karte, damit man sie
@@ -53,6 +53,8 @@
     if ('ordenGesehen' in out && !Array.isArray(out.ordenGesehen)) delete out.ordenGesehen;
     // Partiebuch (seit 14.12.): die letzte fertige Partie gegen Krümel als Liste von Zügen (z. B. 'e2e4')
     if ('partiebuch' in out && !(istObjekt(out.partiebuch) && Array.isArray(out.partiebuch.zuege) && out.partiebuch.zuege.every(z => typeof z === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(z)))) delete out.partiebuch;
+    if (istObjekt(out.partiebuch) && 'start' in out.partiebuch && !(typeof out.partiebuch.start === 'string' && /^[1-8pnbrqkPNBRQK\/]{15,90} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d+ \d+$/.test(out.partiebuch.start))) delete out.partiebuch.start;
+    if ('cafeVorgabe' in out && !istObjekt(out.cafeVorgabe)) delete out.cafeVorgabe;
     return out;
   }
   const store = {
@@ -432,7 +434,7 @@
       const zustand = kapitelGeschafft(ch) ? `<span class="ort-zustand geschafft">✓ geschafft${od ? ' · ' + od.symbol + ' Orden' : ''}</span>`
         : jetzt && jetzt.ci === ci ? '<span class="ort-zustand jetzt">Hier geht’s weiter</span>'
         : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${vorOrden ? 'Erst den Orden davor holen' : 'Erst das Kapitel davor schaffen'}</span>`;
-      const ortSymbole = ['🏡', '🐭', '🏟️', '👑', '🏰', '☕', '🪜', '🏰', '🐟', '🎪', '⭐', '🌲', '⛺', '🏆']; // 13 Turnierlager (14.12.)
+      const ortSymbole = ['🏡', '🐭', '🏟️', '👑', '🏰', '☕', '🗼', '🪜', '🏰', '🐟', '🎪', '⭐', '🌲', '⛺', '🏆']; // 7 Mattturm II (18.12.), 14 Turnierlager
       html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ci] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Alle Sterne!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe

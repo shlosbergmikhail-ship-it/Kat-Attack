@@ -29,7 +29,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Seit 12.12.: Erster Start mit der Kätzchenwahl, die Übersicht ist die Landkarte (ohne Turnierpass)
   check(doc.querySelectorAll('.kz-btn').length === 4 && !!doc.querySelector('#kz-name'), 'Erster Start: Kätzchenwahl mit vier Kätzchen und Spitzname');
   CA.showHome(); await sleep(100);
-  check(doc.querySelectorAll('.chapter').length === CA.KAPITEL.length && CA.KAPITEL.length === 14, 'Landkarte: alle ' + CA.KAPITEL.length + ' Kapitel');
+  check(doc.querySelectorAll('.chapter').length === CA.KAPITEL.length && CA.KAPITEL.length === 15, 'Landkarte: alle ' + CA.KAPITEL.length + ' Kapitel');
   check(doc.querySelectorAll('.stamp').length === 0 && !/Turnierpass|Fischkonto/.test(doc.querySelector('.home').textContent), 'Landkarte: kein Turnierpass, kein Fischkonto mehr');
   check(doc.querySelectorAll('.badge').length > 5, 'Landkarte: Abzeichen');
   // Szenen als gesehen markieren, damit sie die Stationen nicht verdecken

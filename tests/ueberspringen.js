@@ -54,8 +54,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 4c. Kapitel 5 (12.12.): Matt in 1 ist Übung nach den Mattbildern
   {
     CA.KAPITEL.slice(0, 4).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 1; }));
-    ['k5-flucht', 'k5-matt-schach', 'k5-grundreihe'].forEach(id => { P.stars[id] = 1; }); P.stars['k5-einfach'] = 3; karte();
-    t(offen(4, 'k5-boss') && knopf(4, 'k5-pfad1-1').classList.contains('bonus'), 'K5: 3 Sterne bei „Eine Figur setzt matt“ → „Matt in 1 aus dem Schachpfad“ freiwillig');
+    ['k5-flucht', 'k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach', 'k5-matt-schach'].forEach(id => { P.stars[id] = 1; }); karte();
+    t(offen(4, 'k5-boss'), 'K5 (Lehrkraft 18.12.): nach den Mattbildern und „Matt oder nicht?“ ist die Prüfung offen');
+    const ci7 = CA.KAPITEL.findIndex(c => c.id === 'k5b');
+    t(ci7 === 6 && knopf(ci7, 'k5-matt-bauer').classList.contains('bonus') && !knopf(ci7, 'k5-matt-turm').classList.contains('bonus'), 'Mattturm II: Matt mit dem Turm ist Pflicht, Matt mit dem Bauern freiwillig');
   }
   // 5. „Weiter“ springt über freie Übungen, Text nennt sie
   const src = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');

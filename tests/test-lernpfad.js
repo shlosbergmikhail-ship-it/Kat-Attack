@@ -1,19 +1,20 @@
 // Lernpfad-Umbau ab dem Fischmarkt (Lehrkraft 14.12.2026): 14 Kapitel, Fischmarkt nur Werte, neues Turnierlager.
 // Aufruf: node tests/test-lernpfad.js
 global.window = global;
-for (const f of ['content-k1', 'content-k2', 'content-k3', 'content-k4', 'content-k5', 'content-k5c', 'content-k5t', 'content-k5d', 'content-k6', 'content-k7', 'content-k8', 'content-k9', 'content-k10', 'content-kl', 'kompetenzen']) require('../js/' + f + '.js');
+for (const f of ['content-k1', 'content-k2', 'content-k3', 'content-k4', 'content-k5', 'content-k5c', 'content-k5b', 'content-k5t', 'content-k5d', 'content-k6', 'content-k7', 'content-k8', 'content-k9', 'content-k10', 'content-kl', 'kompetenzen']) require('../js/' + f + '.js');
 let ok = 0, fehl = 0;
 const t = (c, s) => { if (c) { ok++; console.log('OK   ', s); } else { fehl++; console.log('FEHL ', s); } };
 // dieselbe Reihenfolge wie in app.js
-const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL_LAGER, window.KAPITEL10];
+const KAPITEL = [window.KAPITEL1, window.KAPITEL2, window.KAPITEL3, window.KAPITEL4, window.KAPITEL5, window.KAPITEL_CAFE, window.KAPITEL_MATT2, window.KAPITEL_TREPPE, window.KAPITEL_DAME, window.KAPITEL6, window.KAPITEL7, window.KAPITEL8, window.KAPITEL9, window.KAPITEL_LAGER, window.KAPITEL10];
 const app = require('fs').readFileSync(require('path').join(__dirname, '../js/app.js'), 'utf8');
 t(/window\.KAPITEL9, window\.KAPITEL_LAGER, window\.KAPITEL10\]/.test(app), 'app.js: Turnierlager steht zwischen Nebelwald und Turnier');
-t(KAPITEL.length === 14 && KAPITEL.every(Boolean), '14 Kapitel');
-t(KAPITEL.map(k => k.id).join() === 'k1,k2,k3,k4,k5,k5c,k5t,k5d,k6,k7,k8,k9,kl,k10', 'Reihenfolge: … Damenschloss, Fischmarkt, Zirkuswiese, Sternwarte, Nebelwald, Turnierlager (13), Turnier (14)');
+t(KAPITEL.length === 15 && KAPITEL.every(Boolean), '15 Kapitel (seit 18.12. mit Mattturm II)');
+t(/window\.KAPITEL_CAFE, window\.KAPITEL_MATT2, window\.KAPITEL_TREPPE/.test(app), 'app.js: Mattturm II steht zwischen Schachcafé und Katzentreppe');
+t(KAPITEL.map(k => k.id).join() === 'k1,k2,k3,k4,k5,k5c,k5b,k5t,k5d,k6,k7,k8,k9,kl,k10', 'Reihenfolge: … Mattturm, Schachcafé, Mattturm II, Katzentreppe, Damenschloss, Fischmarkt … Turnierlager (14), Turnier (15)');
 const ids = id => KAPITEL.find(k => k.id === id).stationen.map(s => s.id);
 // Kapitel 1–8 unverändert
 t(ids('k5c').join() === 'kc-platz,kc-partie,kc-frei', 'Schachcafé unverändert: Nimm Platz!, Krümel gegen dich, Revanche');
-t(ids('k5t').join() === 'k5-treppe,kt-treppe,kt-gefahr,kt-boss' && ids('k5d')[0] === 'k5-kuss', 'Katzentreppe und Damenschloss wie in PR #60');
+t(ids('k5t').join() === 'kt-treppe,kt-gefahr,kt-boss' && ids('k5d')[0] === 'k5-kuss', 'Katzentreppe ohne „letzten Schritt“ (jetzt im Mattturm), Damenschloss wie in PR #60');
 // Fischmarkt
 const K6 = KAPITEL.find(k => k.id === 'k6').stationen, pflicht6 = K6.filter(s => !s.bonus).map(s => s.id);
 t(pflicht6.join() === 'k2-werte,k6-wippe,k2-tausch,k6-rechnen,k6-einkauf,k6-markt1,k6-boss', 'Fischmarkt-Hauptweg: Werte, Wippe, Tausch, Wer hat mehr?, Genau passend, Kleiner Markttag, Prüfung');

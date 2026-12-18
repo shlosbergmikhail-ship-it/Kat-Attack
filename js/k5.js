@@ -293,7 +293,7 @@
   }
   // Alle festen Matt-in-1-Aufgaben (Schachpfad-Kern und Bonus) und die Bretter, die in Pflichtlisten stehen
   const vorrat = () => { const D = window.K5DATEN; return [...D.pfad.flatMap(p => p.aufgaben), ...D.bonus]; };
-  const inListen = () => new Set(window.KAPITEL5.stationen.flatMap(x => x.liste || []));
+  const inListen = () => new Set([window.KAPITEL5, window.KAPITEL_MATT2].filter(Boolean).flatMap(K => K.stationen.flatMap(x => x.liste || [])));
   // Prüfung (Didaktik-Pilot): nur Aufgaben, die mit dem Stoff von Kapitel 5 lösbar sind – kein Abzugsschach, keine
   // Fesselung, keine Umwandlung, kein Matt mit Springer oder Läufer, höchstens sechs mögliche Schachgebote.
   // Zwei Mattbilder aus dem Kapitel, zwei leichte (bis 8 Figuren) und zwei mittlere (9 bis 16 Figuren) Stellungen;
@@ -301,11 +301,16 @@
   // Prüfung des Mattturms, Teil 1 (Entscheidung der Lehrkraft, 6.12.2026): vier übersichtliche Matt-in-1-Aufgaben, zwei
   // Mattbilder aus dem Kapitel, eine leichte Vorratsaufgabe (bis 8 Figuren) und eine Matt-in-1-Aufgabe mit Pattfalle.
   // Bestanden mit 3 von 4. Die mittleren Aufgaben (9 bis 16 Figuren) entfallen, weil ihr Stoff jetzt Bonus ist.
-  function pruefungsAufgaben() {
+  function pruefungsAufgaben(pruefungII) {
     const V = MB.pruefungsVorrat(vorrat(), inListen());
     // Lehrkraft 12.12.: nur einfache Aufgaben – eine Figur setzt matt, dazu das Grundreihenmatt und eine leichte Vorratsaufgabe
     const leicht = shuffle(V.leicht.filter(a => figuren(a.fen) <= 7))[0] || shuffle(V.leicht)[0];
-    return [einfachAufgabe('Q'), einfachAufgabe('R'), motivAufgabe('grundreihe', 1), einfachAufgabe(Math.random() < 0.5 ? 'Q' : 'R', 1), leicht];
+    // Lehrkraft 18.12.: Prüfung des Mattturms nur mit den vier Mattbildern des Kapitels (Dame/Turm, Grundreihe, Todeskuss, Treppe)
+    if (!pruefungII) return shuffle([einfachAufgabe('Q'), einfachAufgabe('R'), motivAufgabe('grundreihe', 1), motivAufgabe('kuss', 1), motivAufgabe('treppe', 1)]);
+    // Mattturm II: Mattbilder in schwererer Form und zwei leichte Vorratsaufgaben (auch mit Springer oder Läufer)
+    const zwei = shuffle(V.leicht.filter(a => figuren(a.fen) <= 8)).slice(0, 2);
+    while (zwei.length < 2) zwei.push(leicht);
+    return [motivAufgabe('grundreihe', 2), motivAufgabe('kuss', 2), motivAufgabe('treppe', 2), ...zwei];
   }
   // Kurzer Hinweis für Bonus-Aufgaben, die ein noch nicht gelehrtes Motiv brauchen (erscheint mit dem Tipp-Knopf)
   const HINWEIS = {
@@ -353,7 +358,7 @@
       if (st.auswahl) part = shuffle(part).slice(0, st.auswahl);
       list = part.map(a => () => a);
     }
-    else if (st.boss) list = pruefungsAufgaben().map(a => () => a);
+    else if (st.boss) list = pruefungsAufgaben(st.pruefung === 'II').map(a => () => a);
     else { // Bonus-Vorrat plus die Kernaufgaben aus Pfad 1, die nicht mehr im Pflichtweg stehen
       const schon = inListen();
       // „Matt in 1 für Starke“ (Lehrkraft 12.12.): eine Station statt sieben – alle Pfade, der Bonus-Vorrat und die früheren Teil-3-Aufgaben
@@ -390,8 +395,8 @@
       lensRescue: 'b',
       tip1: (P, s) => { const L = CA.k4.kingLens(s, 'b'), v = profi(P); return { lens: 'b', text: CA.k4.lensText(L ? L.n : 0) + (v.length ? ' ' + HINWEIS[v[0]] : '') }; },
       // Nachtraining nach der Prüfung: Fluchtfelder, Matt erkennen und das Mattbild der verpassten Aufgabe
-      art: P => { if (P.einfach) return 'k5-einfach'; const m = MB.classify(P.fen, P.loesung); return { grundreihe: 'k5-grundreihe', treppe: 'k5-treppe', kuss: 'k5-kuss', erstickt: 'k5-erstickt', leicht: 'k5-pfad1-1' }[m] || 'k5-flucht'; },
-      nachtraining: { 'k5-einfach': ['k5-einfach'], 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-kuss': ['k5-kuss'], 'k5-erstickt': ['k5-erstickt'], 'k5-pfad1-1': ['k5-pfad1-1'], 'k5-flucht': ['k5-flucht', 'k5-matt-schach'] }
+      art: P => { if (P.einfach) return 'k5-einfach'; const m = MB.classify(P.fen, P.loesung); return { grundreihe: 'k5-grundreihe', treppe: 'k5-treppe', kuss: 'k5-todeskuss', erstickt: 'k5-erstickt', leicht: 'k5-pfad1-1' }[m] || 'k5-flucht'; },
+      nachtraining: { 'k5-einfach': ['k5-einfach'], 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-todeskuss': ['k5-todeskuss'], 'k5-erstickt': ['k5-erstickt'], 'k5-pfad1-1': ['k5-pfad1-1'], 'k5-flucht': ['k5-flucht', 'k5-matt-schach'] }
     });
   };
 

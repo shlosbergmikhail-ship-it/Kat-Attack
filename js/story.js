@@ -117,12 +117,12 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k5c-ende-1', sprecher: 'kruemel', motiv: 'Krümel und die neue Katze geben sich am Brett die Pfote', text: 'Das war deine erste ganze Partie! Ab jetzt können wir jederzeit spielen. Du findest mich auf der Startseite.' },
-      { bild: 'k5c-ende-2', sprecher: 'mira', motiv: 'Mira steht in der Café-Tür und lächelt', text: 'Jetzt spielst du Schach. Als Nächstes zeige ich dir, wie man einen König mit zwei Türmen fängt: Die Katzentreppe wartet!' }
+      { bild: 'k5c-ende-2', sprecher: 'mira', motiv: 'Mira steht in der Café-Tür und lächelt', text: 'Jetzt spielst du Schach. Komm noch einmal mit in den Mattturm: Im zweiten Teil setzt du mit jeder Figur matt.' }
     ]
   },
   k5t: {
     start: [
-      { bild: 'k5t-start-1', sprecher: 'kruemel', motiv: 'Krümel sitzt auf der untersten Stufe einer langen Steintreppe, zwei Türme neben sich', text: 'Manchmal hat man noch zwei Türme, und der Gegner nur seinen König. Aber wie bekommt man diesen König überhaupt zu fassen?' },
+      { bild: 'k5t-start-1', sprecher: 'kruemel', motiv: 'Krümel sitzt auf der untersten Stufe einer langen Steintreppe, zwei Türme neben sich', text: 'Das Treppenmatt kennst du schon aus dem Mattturm. Aber wie bekommt man den König überhaupt an den Rand, wenn er mitten auf dem Brett steht?' },
       { bild: 'k5t-start-2', sprecher: 'mira', motiv: 'Mira zeigt die Treppe hinauf, oben ein kleiner König', text: 'Mit einer Treppe! Die zwei Türme schieben den König Stufe für Stufe an den Rand. Ich zeige dir, wie.' }
     ]
   },

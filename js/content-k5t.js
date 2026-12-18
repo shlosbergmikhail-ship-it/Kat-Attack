@@ -1,13 +1,12 @@
 // ===== Kapitel 6 (neu, Lehrkraft 12.12.2026): Die Katzentreppe – Treppenmatt mit zwei Türmen =====
-// Das Kind soll das Treppenmatt voll beherrschen: erst der letzte Schritt (Matt in 1), dann Miras Vorführung von Anfang an
+// Das Kind soll das Treppenmatt voll beherrschen. Den letzten Schritt (Matt in 1) kennt es seit 18.12. aus dem Mattturm
+// (Station k5-treppe, Mattbild „Treppenmatt“). Hier: Miras Vorführung von Anfang an
 // mit Riegel-Turm (sperrt die Reihe hinter dem König) und Schubs-Turm (gibt Schach und schubst den König eine Stufe weiter),
 // dann der Turm in Gefahr (ans andere Ende!) und das Treppenmatt allein als Prüfung (Lehrkraft 14.12.).
 // Logik: treppenmatt.js, Stationen: treppenmatt-station.js. Die Kapitelnummer wird in app.js aus der Reihenfolge gesetzt.
 window.KAPITEL_TREPPE = {
   id: 'k5t', titel: 'Kapitel 6', name: 'Die Katzentreppe', untertitel: 'Treppenmatt mit zwei Türmen',
   stationen: [
-    { id: 'k5-treppe', titel: 'Treppenmatt: der letzte Schritt', gruppe: 'Die erste Stufe', typ: 'mate', motiv: 'treppe', anzahl: 3, demo: true,
-      intro: 'Treppenmatt: Ein Turm sperrt die Reihe vor dem König, der andere setzt auf der Randreihe matt, wie zwei Stufen einer Treppe. Das ist der letzte Schritt. Im nächsten Teil baust du die ganze Treppe selbst.' },
     { id: 'kt-treppe', titel: 'Riegel und Schubs', gruppe: 'Die Treppe bauen', typ: 'treppenmatt', art: 'stufe', runden: 3, vorfuehrung: true,
       intro: 'Mira zeigt dir das Treppenmatt von Anfang an. Zwei Türme arbeiten zusammen: Der Riegel-Turm sperrt die Reihe hinter dem König, der Schubs-Turm gibt Schach und schubst ihn eine Stufe weiter. Dann tauschen sie die Rollen. Dein König schaut nur zu.' },
     { id: 'kt-gefahr', titel: 'Turm in Gefahr!', gruppe: 'Die Treppe bauen', typ: 'treppenmatt', art: 'gefahr', runden: 4,
