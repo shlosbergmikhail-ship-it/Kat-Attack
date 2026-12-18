@@ -162,7 +162,7 @@ window.KOMPETENZ = {
   'k5-matt-dame': { f: 'Matt mit der Dame', kann: 'Du setzt mit der Dame matt.' },
   'k5-matt-springer': { f: 'Matt mit dem Springer', kann: 'Du setzt mit dem Springer matt.' },
   'k5-matt-bauer': { f: 'Matt mit dem Bauern', kann: 'Du setzt mit einem Bauern matt.' },
-  'k5-einfach': { f: 'König und Dame, König und Turm', kann: 'Du setzt mit Dame oder Turm matt, wenn dein König dem anderen König gegenübersteht.' },
+  'k5-einfach': { f: 'Matt am Rand (König und Dame, König und Turm)', kann: 'Du setzt mit Dame oder Turm matt, wenn dein König dem anderen König gegenübersteht.' },
   'k5-todeskuss': { f: 'Todeskuss', kann: 'Du setzt mit der Dame matt, die dein König beschützt.' },
   'k5b-mattbilder': { f: 'Mattbilder erkennen', kann: 'Du setzt matt und erkennst Grundreihenmatt, Todeskuss und Treppenmatt.' },
   'k5b-boss': { f: 'Mattturm II', kann: 'Du setzt mit verschiedenen Figuren in einem Zug matt.' },

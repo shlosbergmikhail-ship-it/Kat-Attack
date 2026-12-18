@@ -43,7 +43,8 @@ t(['k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach'].every(id => stat(
   const alle = Object.values(G).flat();
   const gut = alle.every(B => { const s = C.parseFEN(B.fen); const m = C.legalMoves(s).find(x => C.sqName(x.from) + C.sqName(x.to) === B.zug); if (!m) return false; const n = C.makeMove(s, m); return C.inCheck(n) && !C.legalMoves(n).length; });
   t(gut && alle.length === 5, `Geführte Mattbilder: ${alle.length} Lehrstellungen, der angesagte Zug setzt jeweils matt`);
-  t(['grundreihe', 'kuss', 'treppe'].every(k => G[k].length === 1) && G.einfach.length === 2 && /Dame/.test(G.einfach[0].zieh) && /Turm/.test(G.einfach[1].zieh), 'Je Mattbild ein Beispiel; König und Dame/Turm: erst die Dame, dann der Turm, danach vier Aufgaben');
+  t(['grundreihe', 'kuss', 'treppe'].every(k => G[k].length === 1) && G.einfach.length === 2 && /Dame/.test(G.einfach[0].zieh) && /Turm/.test(G.einfach[1].zieh), 'Je Mattbild ein Beispiel; Matt am Rand: erst die Dame, dann der Turm');
+t(alle.filter(B => !B.ohneCheck).every(B => B.weg && B.schlagen && B.dazwischen && /^Nein/.test(B.weg) && /^Nein/.test(B.schlagen) && /^Nein/.test(B.dazwischen)), 'Miras Matt-Check: zu jedem Mattbild die Antworten auf die drei Rettungswege (wegziehen, schlagen, dazwischen)');
 }
 t(stat('k5-grundreihe').stufen.every(x => x === 1), 'Grundreihenmatt so simpel wie möglich (nur Stufe 1)');
 t(K5B.stationen.map(s => s.id).join() === ['k5b-mattbilder', 'k5-matt-turm', 'k5-matt-dame', 'k5-matt-laeufer', 'k5-matt-springer', 'k5-matt-bauer', 'k5-pfad1-1', 'k5b-boss'].join(), 'Mattturm II: Mattbilder wiederholen, Matt mit jeder Figur, Schachpfad, Prüfung');
