@@ -27,6 +27,6 @@ window.KAPITEL5 = {
       ],
       intro: 'Erinnerst du dich an die drei Rettungswege? Wegziehen, schlagen, dazwischenstellen. Hilft keiner davon, ist es Matt. Hilft einer, ist es nur Schach. Und vergiss nicht: Die Könige stehen nie nebeneinander, der König darf also nicht neben den anderen König fliehen. Schwarz ist am Zug: Was ist es?' },
     { id: 'k5-boss', titel: 'Prüfung des Mattturms', gruppe: 'Prüfung', typ: 'mate', boss: true,
-      intro: 'Fünf Matt-in-1-Aufgaben zu den Mattbildern aus diesem Turm, ohne Tipps, der erste Zug zählt. Mit 4 richtigen hast du bestanden.' }
+      intro: 'Fünf Matt-in-1-Aufgaben mit Dame und Turm, ohne Tipps, der erste Zug zählt. Mit 4 richtigen hast du bestanden.' }
   ]
 };

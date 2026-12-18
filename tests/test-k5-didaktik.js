@@ -66,6 +66,9 @@ t(!K5.stationen.some(s => /Patt/.test(s.intro || '') || s.typ === 'pattfalle' ||
 { const b = K5B.stationen.map(s => s.id); t(new Set([...ids, ...b, ...idsT, ...idsD]).size === ids.length + b.length + idsT.length + idsD.length, 'keine Kennung doppelt'); }
 t(pos('k5-flucht') === 0 && K5.stationen[0].demo === true, 'Einstieg: Fluchtfelder, mit Vorführung');
 t(ids[ids.length - 1] === 'k5-boss' && K5.stationen[pos('k5-boss')].typ === 'mate' && K5.stationen[pos('k5-boss')].boss, 'Prüfung des Mattturms: nur Matt in 1');
+{ const src = require('fs').readFileSync(require('path').join(__dirname, '../js/k5.js'), 'utf8');
+  const zeile = (src.match(/if \(!pruefungII\) return shuffle\(\[([^\n]*)\]\);/) || [])[1] || '';
+  t((zeile.match(/einfachAufgabe\(/g) || []).length === 5 && !/motivAufgabe/.test(zeile) && /Dame und Turm/.test(K5.stationen[pos('k5-boss')].intro), 'Prüfung des Mattturms (18.12.): fünf Aufgaben mit Dame und Turm, keine Mattbild-Aufgaben (die prüft der Mattturm II)'); }
 t(idsT.join() === ['kt-treppe', 'kt-gefahr', 'kt-boss'].join(), 'Katzentreppe: Riegel und Schubs, Turm in Gefahr, Treppenmatt allein (der letzte Schritt steht seit 18.12. im Mattturm)');
 t(KT.stationen.find(s => s.id === 'kt-treppe').vorfuehrung && KT.stationen.find(s => s.id === 'kt-boss').art === 'voll', 'Treppe: Vorführung von Anfang an, Prüfung von Anfang an');
 t(idsD.join() === ['k5-kuss', 'k5-damen-1', 'k5-erkennen', 'k5-pattfalle', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt', 'kd-boss'].join(), 'Damenschloss: Todeskuss, Phase 1, Patt, Phase 2, Phase 3, allein, Prüfung');
