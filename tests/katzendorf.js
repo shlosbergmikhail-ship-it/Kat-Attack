@@ -33,12 +33,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   CA.showHome(); await sleep(50);
   t(!!doc.querySelector('#kd-rein') && !!doc.querySelector('section.chapter details.kd-liste .st-btn'), 'Landkarte: „🏡 Ins Katzendorf“, die Stationen stehen aufklappbar darunter');
   doc.querySelector('#kd-rein').click(); await sleep(50);
-  const kacheln = [...doc.querySelectorAll('.kd-kachel')];
-  t(kacheln.length === 8 && !kacheln[0].classList.contains('zu') && kacheln.slice(1).every(k => k.classList.contains('zu')) && kacheln[0].classList.contains('jetzt'), 'Dorf: acht Kacheln, nur der Turm offen und leuchtet');
-  t(doc.querySelector('#app').classList.contains('kd-view'), 'Dorf: breite Ansicht');
-  kacheln[1].click(); await sleep(30);
-  t(!!doc.querySelector('.kd-dorf'), 'Gesperrte Kachel: nichts passiert');
-  kacheln[0].click(); await sleep(50);
+  // Lehrkraft 18.12. nachmittags: kein Kachel-Bildschirm mehr, direkt ins aktuelle Land
+  t(!doc.querySelector('.kd-kachel') && !!doc.querySelector('.kd-welt') && /‹ Landkarte/.test(doc.querySelector('#kd-zurueck').textContent), 'Ins Katzendorf: direkt ins aktuelle Land (ohne Kachel-Seite), „‹ Landkarte“ führt zurück');
+  t(doc.querySelector('#app').classList.contains('kd-view'), 'Dorfkarte: breite Ansicht');
   t(/Turm-Land/.test(doc.querySelector('.kd-titel').textContent) && /Willkommen im Turm-Land/.test(mira()), 'Turm-Land: Mira begrüßt und zeigt auf den leuchtenden Stein');
   t(stein('k1-turm1').classList.contains('jetzt') && !!stein('k1-turm1').querySelector('svg') && /Der Turm/.test(doc.querySelector('.kd-name').textContent), 'Erster Stein leuchtet, hat ▶ und heißt „Der Turm“');
   t(abs('k1-turm-lab').classList.contains('zu') && /noch zu/.test(abs('k1-turm-lab').textContent), 'Labyrinth: noch zu');
@@ -87,7 +84,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!!doc.querySelector('.kd-welt'), 'Zurück aus einer Kapitel-1-Station: Dorfkarte');
   CA.openStation(1, 0); await sleep(100); weg();
   doc.querySelector('.topbar .back').click(); await sleep(30);
-  t(!!doc.querySelector('.landkarte'), 'Zurück aus Kapitel 2: wie bisher die Landkarte');
+  t(!!doc.querySelector('.wk-kapitel') && /Mäusehafen/.test(doc.querySelector('.kd-titel').textContent), 'Zurück aus Kapitel 2: Lernpfad des Mäusehafens (Landkarte 18.12.)');
 
   w.close();
 
