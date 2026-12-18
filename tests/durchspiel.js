@@ -80,7 +80,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     const m5 = falsch || L5;
     move(m5.from, m5.to); await sleep(k === 4 ? 4500 : 1500);
   }
-  t(gefunden5 === 5 && voraus5 === 0 && figurenMax5 <= 9, `K5-Prüfung: fünf einfache Matt-in-1-Aufgaben (Matt gefunden ${gefunden5}, Voraussetzungen ${voraus5}, höchstens ${figurenMax5} Figuren)`);
+  t(gefunden5 === 5 && voraus5 === 0 && figurenMax5 <= 4, `K5-Prüfung: fünf Matt-in-1-Aufgaben mit Dame oder Turm (Matt gefunden ${gefunden5}, Voraussetzungen ${voraus5}, höchstens ${figurenMax5} Figuren)`);
   await sleep(1200);
   let ov5 = doc.querySelector('.overlay');
   t(ov5 && /4 von 5/.test(ov5.textContent) && !/Stempel/.test(ov5.textContent) && CA.starsOf('k5-boss') === 2, 'K5 bestanden mit 4 von 5: ' + (ov5 && ov5.textContent.replace(/\s+/g, ' ').slice(0, 90)));

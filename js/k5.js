@@ -305,8 +305,10 @@
     const V = MB.pruefungsVorrat(vorrat(), inListen());
     // Lehrkraft 12.12.: nur einfache Aufgaben – eine Figur setzt matt, dazu das Grundreihenmatt und eine leichte Vorratsaufgabe
     const leicht = shuffle(V.leicht.filter(a => figuren(a.fen) <= 7))[0] || shuffle(V.leicht)[0];
-    // Lehrkraft 18.12.: Prüfung des Mattturms nur mit den vier Mattbildern des Kapitels (Dame/Turm, Grundreihe, Todeskuss, Treppe)
-    if (!pruefungII) return shuffle([einfachAufgabe('Q'), einfachAufgabe('R'), motivAufgabe('grundreihe', 1), motivAufgabe('kuss', 1), motivAufgabe('treppe', 1)]);
+    // Lehrkraft 18.12. (mittags): Die Mattbilder Grundreihe, Todeskuss und Treppe werden im Mattturm nur noch erklärt, nicht
+    // geübt. Geprüft wird, was geübt wurde: König und Dame, König und Turm (Könige in Opposition), auch mit einem schwarzen
+    // Bauern als Kulisse. Die drei Mattbilder prüft der Mattturm II, nachdem sie dort geübt wurden.
+    if (!pruefungII) return shuffle([einfachAufgabe('Q'), einfachAufgabe('R'), einfachAufgabe('Q'), einfachAufgabe('R'), einfachAufgabe(Math.random() < 0.5 ? 'Q' : 'R', 1)]);
     // Mattturm II: Mattbilder in schwererer Form und zwei leichte Vorratsaufgaben (auch mit Springer oder Läufer)
     const zwei = shuffle(V.leicht.filter(a => figuren(a.fen) <= 8)).slice(0, 2);
     while (zwei.length < 2) zwei.push(leicht);
