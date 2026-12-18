@@ -215,7 +215,7 @@
     return `<div class="kd-kopf"><button class="btn kd-zurueck" id="kd-zurueck">‹ ${zurueck}</button><div class="kd-titel">${titel}</div><div class="kd-summe">⭐ ${summe} von ${max}</div></div>`;
   }
   async function szene() { if (!I.seen('k1-start')) { await I.showScene('k1', 'start'); I.markSeen('k1-start'); } }
-  function seite() { const app = $('#app'); app.classList.remove('station-view'); app.classList.add('kd-view'); return app; }
+  function seite() { const app = $('#app'); app.classList.remove('station-view', 'wk-view'); app.classList.add('kd-view'); return app; }
 
   function dorf() {
     ansicht = 'dorf'; mira = '';

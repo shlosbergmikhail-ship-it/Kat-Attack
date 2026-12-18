@@ -87,7 +87,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!!doc.querySelector('.kd-welt'), 'Zurück aus einer Kapitel-1-Station: Dorfkarte');
   CA.openStation(1, 0); await sleep(100); weg();
   doc.querySelector('.topbar .back').click(); await sleep(30);
-  t(!!doc.querySelector('.landkarte'), 'Zurück aus Kapitel 2: wie bisher die Landkarte');
+  t(!!doc.querySelector('.wk-kapitel') && /Mäusehafen/.test(doc.querySelector('.kd-titel').textContent), 'Zurück aus Kapitel 2: Lernpfad des Mäusehafens (Landkarte 18.12.)');
 
   w.close();
 

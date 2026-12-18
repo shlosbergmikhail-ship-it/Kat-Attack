@@ -329,7 +329,7 @@
   // ---------- Katzenzimmer (UX-Konzept 1, Lehrkraft 12.12.) ----------
   // Erster Start: Kätzchen wählen, Spitzname (freiwillig), Prolog. Danach öffnet die App immer im Zimmer:
   // Landkarte (die Übersicht mit allen Stationen), Schrank (vorerst Kätzchen und Spitzname), Regal (Orden), „Weiterlernen“.
-  function seiteLeeren() { current = null; stopSpeak(); trainingRun = null; const app = $('#app'); app.classList.remove('station-view', 'kd-view'); return app; }
+  function seiteLeeren() { current = null; stopSpeak(); trainingRun = null; const app = $('#app'); app.classList.remove('station-view', 'kd-view', 'wk-view'); return app; }
   const fellHtml = (v, cls = '') => `<span class="kz-fell${cls ? ' ' + cls : ''}" style="--fell:${v.farbe}" aria-hidden="true"><span class="kz-augen"><i></i><i></i></span></span>`;
   function showWahl(erst = !katze()) {
     const app = seiteLeeren();
@@ -374,7 +374,7 @@
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;
     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
-    $('#z-karte').addEventListener('click', showHome);
+    $('#z-karte').addEventListener('click', () => showHome({ zoom: true }));
     $('#z-schrank').addEventListener('click', () => showWahl(false));
     $('#z-regal').addEventListener('click', showRegal);
     $('#z-lehrkraft').addEventListener('click', () => { showHome(); const a = $('#lehrkraft-bereich'); if (a && a.scrollIntoView) a.scrollIntoView(); });
@@ -413,15 +413,24 @@
   let begruesst = false;
   // Lehrkraft 18.12.: Kapitel 1 hat eine eigene Dorfkarte (js/katzendorf.js); Stationen von dort führen dorthin zurück
   const imDorf = (ci, opts = {}) => ci === 0 && !opts.st && !!(window.CatAttack && window.CatAttack.katzendorf);
-  function zurKarte(ci, i, opts = {}) { if (imDorf(ci, opts)) window.CatAttack.katzendorf.zeige(KAPITEL[0].stationen[i].id); else showHome(); }
-  function showHome() {
+  // Lehrkraft 18.12.: Aus einer Station geht es zurück auf den Lernpfad ihres Kapitels (Kapitelseite der Landkarte)
+  function zurKarte(ci, i, opts = {}) {
+    const W = window.CatAttack && window.CatAttack.weltkarte;
+    if (imDorf(ci, opts)) window.CatAttack.katzendorf.zeige(KAPITEL[0].stationen[i].id);
+    else if (W && !opts.st && ci > 0 && ci < KAPITEL.length) W.kapitel(ci);
+    else showHome();
+  }
+  function showHome(opts) {
     current = null; stopSpeak(); trainingRun = null;
-    const app = $('#app'); app.classList.remove('station-view', 'kd-view');
+    const zoom = !!(opts && opts.zoom === true); // aus dem Zimmer: die Karte an der Wand geht über den ganzen Bildschirm auf
+    const app = $('#app'); app.classList.remove('station-view', 'kd-view'); app.classList.add('wk-view');
     // Lehrkraft 12.12.: Die Übersicht ist jetzt die Landkarte; man kommt aus dem Zimmer hierher. Turnierpass und Fischkonto
     // entfallen (Orden statt Stempel, UX-Konzept 1); die Orden stehen im Regal.
     const jetzt = naechsteStation();
     progress.karteGesehen = Math.max(progress.karteGesehen || 0, jetzt ? jetzt.ci : KAPITEL.length); store.save(progress);
-    let html = '<div class="home landkarte"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button><div class="reise-kopf"><span class="reise-symbol" aria-hidden="true">🗺️</span><h1>Landkarte</h1><p class="sub">Dein Weg zum Großen Katzenturnier</p></div>';
+    const WK = window.CatAttack && window.CatAttack.weltkarte;
+    let html = WK ? `<div class="home landkarte mit-weltkarte"><div class="kd-kopf wk-kopf"><button class="btn kd-zurueck" id="z-zimmer">‹ Zimmer</button><div class="kd-titel">Landkarte</div><div class="wk-unter">Dein Weg zum Großen Katzenturnier</div></div><div class="weltkarte" id="weltkarte"></div>`
+      : '<div class="home landkarte"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button><div class="reise-kopf"><span class="reise-symbol" aria-hidden="true">🗺️</span><h1>Landkarte</h1><p class="sub">Dein Weg zum Großen Katzenturnier</p></div>';
     // Lehrkraft 12.12.: Nach der ersten Partie im Schachcafé ist das freie Spiel gegen Krümel freigeschaltet
     if (starsOf('kc-partie') > 0) html += `<section class="frei"><button class="btn primary" id="freispiel">♟️ Freie Partie gegen Krümel</button></section>`;
     const plan = trainingsplan();
@@ -430,6 +439,8 @@
         <ul class="tlist">${plan.map(x => `<li><span>${KOMP[x.st.id].f}</span><small>${x.grund}</small></li>`).join('')}</ul>
         <button class="btn primary" id="train">Training starten</button></section>`;
     }
+    // Lehrkraft 18.12.: Die Orte stehen auf der Karte; die Liste aller Kapitel und Stationen bleibt aufklappbar darunter
+    if (WK) html += '<details class="kapitel-liste"><summary>Alle Kapitel und Stationen als Liste</summary>';
     KAPITEL.forEach((ch, ci) => {
       const done = ch.stationen.filter(s => starsOf(s.id) > 0).length;
       const chapterOpen = kapitelOffen(ci);
@@ -437,7 +448,7 @@
       const zustand = kapitelGeschafft(ch) ? `<span class="ort-zustand geschafft">✓ geschafft${od ? ' · ' + od.symbol + ' Orden' : ''}</span>`
         : jetzt && jetzt.ci === ci ? '<span class="ort-zustand jetzt">Hier geht’s weiter</span>'
         : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${vorOrden ? 'Erst den Orden davor holen' : 'Erst das Kapitel davor schaffen'}</span>`;
-      const ortSymbole = ['🏡', '🐭', '🏟️', '👑', '🏰', '☕', '🗼', '🪜', '🏰', '🐟', '🎪', '⭐', '🌲', '⛺', '🏆']; // 7 Mattturm II (18.12.), 14 Turnierlager
+      const ortSymbole = (window.CatAttack && window.CatAttack.weltkarte && window.CatAttack.weltkarte.SYMBOL) || ['🏡', '🐭', '🏟️', '👑', '🏰', '☕', '🗼', '🪜', '🏯', '🐟', '🎪', '🔭', '🌲', '⛺', '🏆']; // wie auf der Landkarte
       html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ci] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Alle Sterne!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
@@ -465,6 +476,7 @@
       }
       html += `<div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
     });
+    if (WK) html += '</details>';
     if (TEST && PARK) {
       html += `<section class="chapter parkplatz"><h2>🅿️ ${PARK.name}</h2><div class="ch-sub">${PARK.untertitel}</div><div class="stations">` +
         PARK.stationen.map((st, i) => `<button class="st-btn" data-ch="${KAPITEL.length}" data-i="${i}"><span class="num">P${i + 1}</span><span>${st.titel}<br><small style="color:var(--muted)">${st.herkunft || ''}</small></span>${starHtml(starsOf(st.id))}</button>`).join('') + '</div></section>';
@@ -482,6 +494,7 @@
       <div class="tools"><button class="btn" id="t-alles">Alles geschafft (3 Sterne)</button><button class="btn" id="t-halb">Kapitel 1–2 geschafft</button><button class="btn" id="t-faellig">Wiederholungen fällig</button><button class="btn" id="t-szenen">Alle Szenen ansehen</button></div></section>`;
     html += `<div class="tools"><button class="linkbtn" id="reset">Fortschritt löschen</button>${ALLE_FREI ? '<span>Testversion: alle Stationen offen</span>' : ''}</div></div>`;
     app.innerHTML = html;
+    if (WK) WK.zeichne({ zoom });
     app.querySelectorAll('.st-btn').forEach(b => b.addEventListener('click', () => {
       if (b.classList.contains('locked')) return;
       openStation(+b.dataset.ch, +b.dataset.i);
@@ -545,7 +558,7 @@
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const token = {}; current = token;
-    const app = $('#app'); app.classList.remove('kd-view'); app.classList.add('station-view');
+    const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : st.bonus ? '+ ' : `${ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="background:${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).farbe}" title="${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).name}">${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
