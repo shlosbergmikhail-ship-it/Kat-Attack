@@ -37,7 +37,9 @@
   // Lehrkraft 19.12.2026 (Paket 6): Mira als stärkere Trainingspartnerin ab dem Fischmarkt (st.gegner = 'mira'). Sie wird mit
   // jedem Sternorden etwas stärker, gibt keine Vorgabe, nutzt auch en passant. Ihre Partien kommen nicht ins Partiebuch
   // (das erzählt die Partie gegen Krümel).
-  const miraStaerke = () => { const n = CA.sternGeschafft ? CA.sternGeschafft() : 0; return { level: n >= 3 ? 1.5 : 1, zufall: Math.max(0.08, 0.28 - 0.04 * n) }; };
+  // Gemessen 19.12. (Computer gegen Computer, je 16–20 Partien): Stufe 1,5/Zufall 0,3 = Baron im Finale (schlägt Krümels
+  // Revanche 15:5); 0,15 schlägt den Baron 12:8; 0,06 schlägt ihn 10:6. Mira beginnt also auf Baron-Stärke und wird stärker.
+  const miraStaerke = () => { const n = CA.sternGeschafft ? CA.sternGeschafft() : 0; return { level: 1.5, zufall: n >= 4 ? 0.06 : n >= 2 ? 0.15 : 0.3, ernst: n >= 2 }; };
   TYPES.cafe = async (ctx, st) => {
     const mira = st.gegner === 'mira', K = mira ? t => '🐈 Mira: ' + t : t => '🐱 Krümel: ' + t, wer = mira ? 'Mira' : 'Krümel';
     const b = ctx.board, prog = CA.progress();
@@ -190,7 +192,7 @@
       neu(k === 0 ? alt : []);
       ctx.say(k === 0 ? K('Schön, dass du wieder da bist! Du bist dran.') : K('Neue Partie! Du spielst Weiß.' + vorgabeSatz()));
       if (k === 0) await sonderzug();
-    } else if (mira) { neu(); ctx.say(K(miraStaerke().level > 1 ? 'Du hast schon viele Orden, also spiele ich heute richtig ernst. Du spielst Weiß. Zeig mir, was du gelernt hast!' : 'Ich spiele stärker als Krümel, aber ich bin fair. Du spielst Weiß und fängst an.')); }
+    } else if (mira) { neu(); ctx.say(K(miraStaerke().ernst ? 'Du hast schon viele Orden, also spiele ich heute richtig ernst. Du spielst Weiß. Zeig mir, was du gelernt hast!' : 'Ich spiele stärker als Krümel, aber ich bin fair. Du spielst Weiß und fängst an.')); }
     else { if (!await waehleVorgabe()) return; neu(); ctx.say(K('Du spielst Weiß und fängst an. Viel Spaß!' + vorgabeSatz())); }
   };
 
