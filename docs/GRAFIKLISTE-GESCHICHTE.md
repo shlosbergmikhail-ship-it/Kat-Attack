@@ -1,6 +1,6 @@
 # Grafikliste: Geschichte (Pflichtweg, Stern der fünf Orden, Turnier)
 
-Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 19.12.2026.
+Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 20.12.2026.
 
 Für Scenario: kein Text im Bild, gleicher Stil, Szenen im Format 4:3, Kopfbilder quadratisch. Dateiname = Bildname + `.png` im Ordner `bilder/`. Die Sprechblase mit dem Text legt das Programm darüber.
 
@@ -203,16 +203,22 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
-| k10-start-1 | Kapitelanfang | Meisterin Mira | Großes Turnierzelt voller Katzen an Schachbrettern, Fahnen, eine Anzeigetafel ohne Schrift; Mira und die neue Katze am Eingang |
-| k10-start-2 | Kapitelanfang | Bäckerin Brezel | Alle Katzen aus den Orten (Brezel, Flosse, Tatze, Samtpfote, Wolke, Makrele, Pirouette, Komet, Moos) sitzen jubelnd auf der Tribüne |
-| k10-start-3 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett in der Grundstellung, daneben drei kleine Symbole: Mitte, Figuren, Burg |
-| k10-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron sitzt am Finaltisch, diesmal ernst und konzentriert, er rückt sein Monokel zurecht |
-| k10-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron und die neue Katze geben sich vor dem Finale die Pfote, Mira schaut von der Seite zu |
+| k10-start-1 | Kapitelanfang | Meisterin Mira | Eine große Turnierhalle voller Katzen; an der Wand hängt ein riesiger Turnierbaum mit acht Namen |
+| k10-start-2 | Kapitelanfang | Bäckerin Brezel | Brezel, Pirouette, Professorin Komet, Försterin Moos und die anderen Katzen jubeln auf der Tribüne |
+| k10-start-3 | Kapitelanfang | Krümel | Krümel steht aufgeregt neben dem Turnierbaum und zeigt auf seinen Namen, gleich daneben steht „Baron“ |
+| k10-start-4 | Kapitelanfang | Meisterin Mira | Mira zeigt auf den Turnierbaum: Viertelfinale, Halbfinale, Finale |
+| k10-viertel-1 | viertel | Krümel | Krümel sitzt traurig vor einem Schachbrett, sein König liegt umgekippt; der Baron steht siegessicher daneben |
+| k10-viertel-2 | viertel | Baron von Schnurr | Der Baron streicht Krümels Namen auf dem Turnierbaum durch und grinst |
+| k10-viertel-3 | viertel | Meisterin Mira | Mira legt Krümel tröstend eine Pfote auf die Schulter und schaut die neue Katze entschlossen an |
+| k10-halb-1 | halb | Trainerin Tatze | Trainerin Tatze reicht der neuen Katze nach der Partie die Pfote |
+| k10-halb-2 | halb | Krümel | Krümel zeigt aufgeregt auf den Turnierbaum: Im Finale stehen die neue Katze und der Baron |
+| k10-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron sitzt am Finaltisch in der Mitte der Halle, das Publikum ist still |
+| k10-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron stellt die Figuren auf und rückt seinen König zurecht |
 | k10-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich |
 | k10-dank | nach der Prüfung | Meisterin Mira | Mira überreicht der neuen Katze den großen Pokal; alle Katzen jubeln, Konfetti |
 | k10-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein hoher Turm mit Fahne |
 
-**Summe:** 104 Szenenbilder + 12 Kopfbilder = 116 Bilder.
+**Summe:** 110 Szenenbilder + 12 Kopfbilder = 122 Bilder.
 
 ## Oberfläche (optional, klein)
 

@@ -37,7 +37,7 @@ const K7 = KAPITEL.find(k => k.id === 'k7').stationen;
 t(!K7.some(s => s.id === 'k1-zaehlen') && (K7.find(s => s.id === 'k2-kontrolle') || {}).bonus, '„Das Feld erobern“ bleibt Kür-Aufwärmen in der Zirkuswiese; „Worauf passt die Figur auf?“ ist in den Mäusehafen gezogen');
 // Turnier: Eröffnung und Diplom im Turnierlager; seit 15.12. Baron-Partie zuerst, Matt-Stationen freiwillig
 const K10 = window.KAPITEL10.stationen.map(s => s.id);
-t(K10.join() === 'k10-partie,k10-damenmatt,k10-boss' && window.KAPITEL10.stationen.filter(s => !s.bonus).map(s => s.id).join() === 'k10-partie,k10-boss' && /Damenschloss/.test(window.KAPITEL10.stationen[1].intro), 'Turnier (19.12.): Partie gegen den Baron und Finale, Damenmatt-Wiederholung (aus dem Damenschloss) freiwillig; Turmmatt und Quadratregel entfernt');
+t(K10.join() === 'k10-viertel,k10-halb,k10-damenmatt,k10-partie' && window.KAPITEL10.stationen.filter(s => !s.bonus).map(s => s.id).join() === 'k10-viertel,k10-halb,k10-partie' && window.KAPITEL10.stationen.find(s => s.boss).id === 'k10-partie' && /Damenschloss/.test(window.KAPITEL10.stationen[2].intro), 'Turnier (20.12.): K.-o.-Turnier mit drei Partien (Makrele, Tatze, Baron = Prüfung); Damenmatt-Wiederholung freiwillig');
 // Kennungen eindeutig, Kompetenzen und Abzeichen vollständig
 const alle = KAPITEL.flatMap(k => k.stationen.map(s => s.id)), park = window.PARKPLATZ.stationen.map(s => s.id);
 t(new Set([...alle, ...park]).size === alle.length + park.length, 'Jede Stationskennung gibt es genau einmal (Kapitel und Parkplatz)');
@@ -54,7 +54,7 @@ t(K8.filter(s => !s.bonus).map(s => s.id).join() === 'k8-spiessfeld,k8-spiess,k8
 t(K8.every(s => !(s.pools || []).some(p => /^(gabel|abzug|matt2)/.test(p))), 'Sternwarte ohne Gabel (Zirkuswiese), Abzug und Matt in 2');
 t(KAPITEL.every(k => k.stationen.every(s => !(s.pools || []).some(p => p === 'abzug' || p === 'matt2'))), 'Nirgends mehr Abzug oder Matt in 2 in einer sichtbaren Station');
 t(window.KAPITEL9.stationen.every(s => !(s.pools || []).some(p => /^gabel/.test(p))), 'Nebelwald ohne Gabel-Aufgaben (Sternorte unabhängig)');
-t(window.KAPITEL10.stationen.find(s => s.boss).je.map(([p, n]) => p[0] + ':' + n).join() === 'gabel.n:1,gabel.q:1,spiess.b:1,fesselung.b:1,treppe2:1,matt1:1', 'Finale (Audit): Springergabel, Damengabel, Spieß, Fesselung, Treppenmatt in 2, Matt in 1');
+{ const P = window.KAPITEL10.stationen; t(P.filter(s => s.typ === 'partie').map(s => (s.gegner || 'baron') + ':' + s.level + '/' + s.zufall).join() === 'makrele:1/0.35,tatze:1.5/0.45,baron:1.5/0.3' && window.PARKPLATZ.stationen.some(s => s.id === 'k10-boss'), 'Turnier: Gegner werden stärker (Makrele, Tatze, Baron); das Aufgaben-Finale liegt im Parkplatz'); }
 { const nt = KAPITEL.flatMap(k => k.stationen.flatMap(s => Object.values(s.nachtraining || {}).flat())); t(nt.every(id => alle.includes(id)), 'Nachtraining verweist nur auf sichtbare Stationen'); }
 t(window.ORDEN.map(o => o.kap).join() === 'k1,k2,k3,k4,k5,k6,k5t,k5d,k7,k8,k9' && window.ORDEN.find(o => o.kap === 'k5t').titel[0] === 'Turmmeister' && window.ORDEN.find(o => o.kap === 'k5d').titel[1] === 'Kronenhüterin', 'Elf Orden: sechs Pflichtweg, fünf Sternorte (Turmmeister, Kronenhüter)');
 // Paket 4 (19.12.): Bauerndiplom-Grundlagen in passenden Kapiteln, neue Stationen

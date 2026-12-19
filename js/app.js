@@ -729,6 +729,8 @@
         // die Ankunft im nächsten Ort kommt, wenn das Kind dort die erste Station öffnet (nicht gleich hinterher).
         const endeSzene = st.boss && stars > 0 && !seen(ch.id + '-ende') && choice !== 'Nochmal';
         if (endeSzene) { await showScene(ch.id, 'ende', alive); markSeen(ch.id + '-ende'); if (!alive()) return; }
+        // Lehrkraft 20.12. (K.-o.-Turnier): Szene nach einer gewonnenen Runde, z. B. „Der Baron wirft Krümel raus“
+        if (st.nachSzene && stars > 0 && !seen(ch.id + '-' + st.nachSzene) && choice !== 'Nochmal') { await showScene(ch.id, st.nachSzene, alive); markSeen(ch.id + '-' + st.nachSzene); if (!alive()) return; }
         if (ordenNeu) {
           const o = ordenNeu;
           await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${o.symbol}</div><p class="ch-sub">Orden ${ordenVom(o)}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.${kapitelGold(ch) ? ' Er ist sogar golden!' : ' Er ist silbern. Mit der Kür und einer fehlerfreien Prüfung wird er golden.'}</p>`, ['Weiter']);

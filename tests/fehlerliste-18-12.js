@@ -71,11 +71,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
   P.kaetzchen = { variante: 'sw', name: 'Flitzer' };
   CA.KAPITEL.forEach(ch => ch.stationen.forEach(s => { if (!s.bonus) P.stars[s.id] = 2; }));
-  delete P.stars['k10-boss'];
+  delete P.stars['k10-partie']; // seit 20.12. ist die Partie gegen den Baron das Finale
   CA.showRegal(); await sleep(50);
   t(!doc.querySelector('#pokal').classList.contains('on') && /Finale gegen den Baron/.test(doc.querySelector('#pokal').textContent), 'F5: Vor dem Finale ist der Pokal leer');
   t(/Rettungskünstlerin/.test(CA.namensschild()), 'F5: Vor dem Finale: Ehrentitel vom letzten Orden (seit 19.12. Nebelwald)');
-  P.stars['k10-boss'] = 2;
+  P.stars['k10-partie'] = 2;
   CA.showRegal(); await sleep(50);
   t(doc.querySelector('#pokal').classList.contains('on') && /🏆/.test(doc.querySelector('#pokal').textContent) && /Turniersiegerin/.test(doc.querySelector('#pokal').textContent), 'F5: Nach dem Sieg ist der Pokal gefüllt');
   t(CA.namensschild() === 'Flitzer · Turniersiegerin', 'F5: Namensschild „Flitzer · Turniersiegerin“');

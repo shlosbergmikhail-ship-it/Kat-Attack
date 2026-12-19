@@ -412,7 +412,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     { const ov = doc.querySelector('.overlay'); t(ov && /8 von 8/.test(ov.textContent) && /bereit für das echte Bauerndiplom/.test(ov.textContent) && CA.starsOf('k10-diplom') === 3, 'Probe-Bauerndiplom: 8 von 8, Auswertung für die Lehrkraft (' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 120)) + ')'); }
     await oeffne('k10-partie'); await sleep(300);
     move(idx('e2'), idx('e4')); await sleep(1300);
-    t(lies().filter(p => p && p === p.toLowerCase()).length === 16 && /Du bist dran|Schach/.test(doc.querySelector('.say').textContent), 'Ganze Partie: 1.e4, der Baron antwortet'); }
+    t(lies().filter(p => p && p === p.toLowerCase()).length === 16 && /Du bist dran|Schach/.test(doc.querySelector('.say').textContent), 'Finale (ganze Partie): 1.e4, der Baron antwortet'); }
   // --- Rückmeldung 3.12.: Grundstellung erst ganz zeigen, Labyrinth mit „Bereit“, Pferdeäpfel mit Schlagen
   { await oeffne('k1-aufstellung'); await sleep(400);
     t(doc.querySelectorAll('#board [data-p]').length === 32 && /Grundstellung/.test(doc.querySelector('.say').textContent), 'Grundstellung: erst alle 32 Figuren zu sehen');
@@ -457,8 +457,8 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     const vorher = CA.kapitelOffen(1);
     P.stars['k1-boss'] = 1; const nachPruefung = CA.kapitelOffen(1);
     delete P.stars['k1-boss']; P.stars['k2-schlagen'] = 2; const mitSternen = CA.kapitelOffen(1);
-    delete P.stars['k2-schlagen']; P.stars['k10-boss'] = 2; const k10ohneDiplom = CA.kapitelGeschafft(k10);
-    delete P.stars['k10-boss']; P.stars[k1.stationen[k1.stationen.length - 2].id] = 3; const ohnePruefung = CA.kapitelOffen(1);
+    delete P.stars['k2-schlagen']; P.stars['k10-partie'] = 2; const k10ohneDiplom = CA.kapitelGeschafft(k10);
+    delete P.stars['k10-partie']; P.stars[k1.stationen[k1.stationen.length - 2].id] = 3; const ohnePruefung = CA.kapitelOffen(1);
     for (const k of Object.keys(P.stars)) delete P.stars[k]; Object.assign(P.stars, alt);
     t(!vorher && nachPruefung && mitSternen && k10ohneDiplom && !ohnePruefung, `Freischaltung über die Prüfung: ohne Prüfung zu, mit Prüfung offen, mit Sternen offen, Kapitel 10 ohne Diplom geschafft (${vorher} ${nachPruefung} ${mitSternen} ${k10ohneDiplom} ${ohnePruefung})`); }
   // --- Befund D-02: Scheitert das Speichern, erscheint ein dauerhafter Hinweis. In jsdom mit file://-Adresse gibt es

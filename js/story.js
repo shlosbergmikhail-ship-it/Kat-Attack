@@ -236,17 +236,29 @@ window.STORY = {
     ]
   },
   k10: {
+    // Lehrkraft 20.12.2026: K.-o.-Turnier mit drei Partien. Nach dem Viertelfinale wirft der Baron Krümel raus, nach dem
+    // Halbfinale steht er selbst im Finale. Szenen „viertel“ und „halb“ kommen nach der gewonnenen Runde (st.nachSzene).
     start: [
-      { bild: 'k10-start-1', sprecher: 'mira', motiv: 'Großes Turnierzelt voller Katzen an Schachbrettern, Fahnen, eine Anzeigetafel ohne Schrift; Mira und die neue Katze am Eingang', text: 'Das Große Katzenturnier! Deine Orden hast du zusammen. Jetzt zeigst du, was du in einer ganzen Partie kannst.' },
-      { bild: 'k10-start-2', sprecher: 'brezel', motiv: 'Alle Katzen aus den Orten (Brezel, Flosse, Tatze, Samtpfote, Wolke, Makrele, Pirouette, Komet, Moos) sitzen jubelnd auf der Tribüne', text: 'Wir sind alle gekommen, um dich anzufeuern!' },
-      { bild: 'k10-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett in der Grundstellung, daneben drei kleine Symbole: Mitte, Figuren, Burg', text: 'Eine Partie beginnt mit drei goldenen Regeln. Und sie endet oft mit dem, was du im Endspiel gelernt hast.' }
+      { bild: 'k10-start-1', sprecher: 'mira', motiv: 'Eine große Turnierhalle voller Katzen; an der Wand hängt ein riesiger Turnierbaum mit acht Namen', text: 'Das Große Katzenturnier! Deine Orden hast du zusammen. Gespielt wird im K.-o.-System: Wer gewinnt, kommt eine Runde weiter, wer verliert, scheidet aus.' },
+      { bild: 'k10-start-2', sprecher: 'brezel', motiv: 'Brezel, Pirouette, Professorin Komet, Försterin Moos und die anderen Katzen jubeln auf der Tribüne', text: 'Wir sind alle gekommen, um dich anzufeuern!' },
+      { bild: 'k10-start-3', sprecher: 'kruemel', motiv: 'Krümel steht aufgeregt neben dem Turnierbaum und zeigt auf seinen Namen, gleich daneben steht „Baron“', text: 'Ich spiele auch mit! Im Viertelfinale gegen den Baron. Drück mir die Pfoten!' },
+      { bild: 'k10-start-4', sprecher: 'mira', motiv: 'Mira zeigt auf den Turnierbaum: Viertelfinale, Halbfinale, Finale', text: 'Drei Partien bis zum Pokal: erst gegen Makrele, dann gegen Tatze, und im Finale wartet vielleicht der Baron. Denk an die goldenen Regeln!' }
+    ],
+    viertel: [
+      { bild: 'k10-viertel-1', sprecher: 'kruemel', motiv: 'Krümel sitzt traurig vor einem Schachbrett, sein König liegt umgekippt; der Baron steht siegessicher daneben', text: 'Der Baron hat mich rausgeworfen. Er war einfach zu stark …' },
+      { bild: 'k10-viertel-2', sprecher: 'baron', motiv: 'Der Baron streicht Krümels Namen auf dem Turnierbaum durch und grinst', text: 'Einer weniger! Und du bist die Nächste oder der Nächste. Wir sehen uns im Finale, falls du so weit kommst.' },
+      { bild: 'k10-viertel-3', sprecher: 'mira', motiv: 'Mira legt Krümel tröstend eine Pfote auf die Schulter und schaut die neue Katze entschlossen an', text: 'Kopf hoch, Krümel. Jetzt spielt jemand für dich weiter. Auf ins Halbfinale!' }
+    ],
+    halb: [
+      { bild: 'k10-halb-1', sprecher: 'tatze', motiv: 'Trainerin Tatze reicht der neuen Katze nach der Partie die Pfote', text: 'Gut gespielt! Du hast mich ehrlich geschlagen. Im Finale musst du genauso aufmerksam sein.' },
+      { bild: 'k10-halb-2', sprecher: 'kruemel', motiv: 'Krümel zeigt aufgeregt auf den Turnierbaum: Im Finale stehen die neue Katze und der Baron', text: 'Der Baron hat sein Halbfinale auch gewonnen. Jetzt heißt es: du gegen ihn! Zeig es ihm, für uns alle!' }
     ],
     vorPruefung: [
-      { bild: 'k10-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt am Finaltisch, diesmal ernst und konzentriert, er rückt sein Monokel zurecht', text: 'Du bist also bis ins Finale gekommen. Respekt. Aber jetzt spielst du gegen mich, den Turniersieger.' },
-      { bild: 'k10-baron-2', sprecher: 'baron', motiv: 'Der Baron und die neue Katze geben sich vor dem Finale die Pfote, Mira schaut von der Seite zu', text: 'Sechs Aufgaben. Wer mehr kann, gewinnt das Turnier. Möge die bessere Katze gewinnen!' }
+      { bild: 'k10-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt am Finaltisch in der Mitte der Halle, das Publikum ist still', text: 'Du bist also bis ins Finale gekommen. Respekt. Aber jetzt spielst du gegen mich, den Turniersieger.' },
+      { bild: 'k10-baron-2', sprecher: 'baron', motiv: 'Der Baron stellt die Figuren auf und rückt seinen König zurecht', text: 'Eine ganze Partie. Wer besser spielt, gewinnt das Turnier. Möge die bessere Katze gewinnen!' }
     ],
     ende: [
-      { bild: 'k10-ende-1', sprecher: 'baron', motiv: 'Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich', text: 'Du hast gewonnen. Ehrlich und verdient. Ich habe viel von dir gelernt, und ich glaube, ich muss noch viel üben.' },
+      { bild: 'k10-ende-1', sprecher: 'baron', motiv: 'Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich', text: 'Du hast gewonnen. Ehrlich und verdient. Ich habe viel von dir gelernt, und ich glaube, ich muss noch viel üben. Sag Krümel, er hat gut gespielt.' },
       { bild: 'k10-dank', sprecher: 'mira', motiv: 'Mira überreicht der neuen Katze den großen Pokal; alle Katzen jubeln, Konfetti', text: 'Der Pokal gehört dir! Du bist Siegerin oder Sieger des Großen Katzenturniers. Jetzt bist du bereit für das echte Bauerndiplom!' },
       { bild: 'k10-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein hoher Turm mit Fahne', text: 'Und nächstes Jahr? Dann wartet das Turmdiplom. Aber jetzt wird erst einmal gefeiert!' }
     ]

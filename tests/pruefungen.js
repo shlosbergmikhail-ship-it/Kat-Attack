@@ -29,12 +29,11 @@ const laden = async (zusatz, errors) => {
     t(r.s === 0 && /Zum Bestehen brauchst du 4/.test(r.text) && r.extra.nachtraining.join() === 'k7-bauer,k7-dame', 'Nicht bestanden (3 von 6): Nachtraining genau zu Bauern- und Damengabel (' + (r.extra.nachtraining || []).join() + ')'); }
   t(/drei Sterne, das kannst du jederzeit nachholen/.test(ende(k7, g(5, ['gabel.n'])).text), 'Bestanden, aber nicht fehlerfrei: Hinweis, dass drei Sterne jederzeit nachgeholt werden können');
   t(ende(st('k4-boss'), Array.from({ length: 6 }, (_, i) => [i < 4, '', 'x'])).s === 0, 'Pflichtweg unverändert: Königshof-Prüfung mit 4 von 6 nicht bestanden (dort weiter einer Fehler erlaubt)');
-  t(['k7-boss', 'k8-boss', 'k9-boss', 'k10-boss'].every(id => st(id).bestehen === 4), 'Bestehen mit 4 in Zirkuswiese, Sternwarte, Nebelwald und Finale');
+  t(['k7-boss', 'k8-boss', 'k9-boss'].every(id => st(id).bestehen === 4), 'Bestehen mit 4 in Zirkuswiese, Sternwarte, Nebelwald (das Turnier besteht seit 20.12. aus Partien)');
   // ---------- Prüfungen nach Lernzielen ----------
   const summe = s => s.je.reduce((n, [, k]) => n + k, 0);
   t(st('k8-boss').je.map(([p, n]) => p[0].split('.')[0] + n).join() === 'spiess3,fesselung3' && summe(st('k8-boss')) === 6, 'Sternwarte-Prüfung: 3 Spieße und 3 Fesselungen');
   t(st('k7-boss').je.map(([p, n]) => p[0] + ':' + n).join() === 'gabel.n:2,gabel.p:2,gabel.q:2', 'Zirkuswiese-Prüfung: je 2 Springer-, Bauern-, Damengabeln');
-  t(summe(st('k10-boss')) === 6 && st('k10-boss').je.every(([p]) => p.every(x => (w.TAKTIK[x] || []).length >= 10)), 'Finale: 6 Aufgaben aus Springergabel, Damengabel, Spieß, Fesselung und 2 × Matt in 1, alle Töpfe gut gefüllt');
   // ---------- Silber und Gold ----------
   P.kaetzchen = { variante: 'grau', name: '' }; P.seen = { 'prolog-start': 1 };
   K.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => { P.seen[ch.id + '-' + x] = 1; }));

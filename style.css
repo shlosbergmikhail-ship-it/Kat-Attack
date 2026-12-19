@@ -632,3 +632,21 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .wk-tor small { font-size: 15px; font-weight: 800; color: #4A2A14; }
 .wk-tor.offen { background: #F2B33D; box-shadow: 0 6px 0 #4A2A14, 0 0 0 6px #FFE08A; }
 .trainingsweg-titel { margin: 22px 0 4px; font-size: 20px; }
+
+/* Turnierbaum des K.-o.-Turniers (Lehrkraft 20.12.) */
+.turnierbaum { display: flex; gap: 14px; align-items: center; justify-content: safe center; margin: 10px auto 14px; max-width: 760px; flex-wrap: nowrap; overflow-x: auto; }
+.tb-runde { display: flex; flex-direction: column; gap: 8px; min-width: 150px; }
+.tb-runde > b { text-align: center; font-size: 14px; color: #6B5A40; }
+.tb-spiel { display: flex; flex-direction: column; border: 2px solid #C9A46E; border-radius: 10px; background: #FFF8E8; overflow: hidden; }
+.tb-spiel span { padding: 4px 10px; font-size: 15px; }
+.tb-spiel span + span { border-top: 1px solid #E5D3AE; }
+.tb-sieg { font-weight: 800; background: #FFE08A; }
+.tb-raus { color: #9A8B74; text-decoration: line-through; }
+.tb-pokal { font-size: 40px; text-align: center; }
+@media (max-width: 520px) {
+  .turnierbaum { gap: 6px; justify-content: flex-start; }
+  .tb-runde { min-width: 0; flex: 1 1 0; }
+  .tb-spiel span { padding: 3px 5px; font-size: 12px; }
+  .tb-runde > b { font-size: 11px; }
+  .tb-pokal { font-size: 28px; }
+}
