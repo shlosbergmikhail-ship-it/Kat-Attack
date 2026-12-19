@@ -106,7 +106,7 @@ window.STORY = {
       { bild: 'k5-ende-1', sprecher: 'baron', motiv: 'Der Baron reicht der neuen Katze die Pfote', text: 'Matt ... ich bin matt. Weißt du was? Du bist richtig gut. Wir sehen uns beim Turnier!' },
       { bild: 'k5-dank', sprecher: 'wolke', motiv: 'Turmwächterin Wolke entzündet oben auf dem Turm ihre Laterne, das Licht leuchtet weit übers Land; sie reicht den fünften Stempel', text: 'Mein Turmlicht leuchtet wieder! Danke. Hier ist der fünfte Stempel.' },
       { bild: 'k5-ende-2', sprecher: 'mira', motiv: 'Mira hängt der neuen Katze eine Medaille um', text: 'Und von mir die Mattmedaille! Jetzt weißt du, wie ein Matt aussieht.' },
-      { bild: 'k5-ende-3', sprecher: 'mira', motiv: 'Am Fuß des Turms winkt ein junger Kater (Krümel) vor einem gemütlichen Café', text: 'Jetzt kennst du alle Regeln, die du für eine ganze Partie brauchst. Da wartet schon jemand auf dich!' }
+      { bild: 'k5-ende-3', sprecher: 'mira', motiv: 'Am Fuß des Turms winkt ein junger Kater (Krümel) vor einem gemütlichen Café', text: 'Jetzt weißt du, wie man mattsetzt. Damit kannst du schon eine ganze Partie spielen! Ein paar Sonderregeln erklärt dir Krümel unterwegs. Da wartet schon jemand auf dich!' }
     ]
   },
   k5c: {
