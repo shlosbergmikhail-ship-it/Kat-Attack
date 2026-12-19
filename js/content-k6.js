@@ -1,6 +1,7 @@
 // ===== Kapitel 6: Der Fischmarkt =====
 // Figurenwerte in Fischen (Bauer 1, Springer und Läufer 3, Turm 5, Dame 9): Preise, Material zählen, Tausch bewerten,
-// genau passend einkaufen, dann eine eigene Armee kaufen und gegen den Baron spielen (nach Fritz & Fertig).
+// genau passend einkaufen, dann eine eigene Armee kaufen und gegen Händlerin Makrele spielen (nach Fritz & Fertig).
+// Audit 19.12.: früher gegen den Baron; der Baron ist nur noch Gegner im Finale.
 // Spielautomaten als Bonus: Sie kosten Fische vom Fischkonto (jeder Stern bringt einen Fisch).
 // Lehrkraft 14.12. (Lernpfad-Umbau): nur Figurenwerte, Materialvorteil und Tauschen. Pflicht: Werte, Wippe, Lohnt sich der
 // Tausch?, Wer hat mehr?, Genau passend (Einkaufen), Kleiner Markttag, Prüfung. Rechenvarianten (Was kostet was?, Um wie viel?,
@@ -58,12 +59,12 @@ window.KAPITEL6 = {
         { summe: 11, anzahl: 3, text: 'Kauf genau 3 Figuren für zusammen 11 Fische.' },
         { summe: 13, ohne: ['p'], text: 'Kauf für genau 13 Fische ein, aber ohne Bauern.' }
       ] },
-    { id: 'k6-markt1', titel: 'Kleiner Markttag', gruppe: 'Gegen den Baron', typ: 'markt', budget: 10, zuege: 15, level: 1, zufall: 0.35,
-      intro: 'Du hast 10 Fische. Kauf dir eine Armee: Tippe unten auf eine Figur und dann auf ein Feld in deinen ersten beiden Reihen. Der Baron kauft für genauso viel ein. Wer nach 15 Zügen mehr Fische auf dem Brett hat, gewinnt.',
+    { id: 'k6-markt1', titel: 'Kleiner Markttag', gruppe: 'Markttag mit Makrele', sprecher: 'makrele', typ: 'markt', budget: 10, zuege: 15, level: 1, zufall: 0.35,
+      intro: 'Du hast 10 Fische. Kauf dir eine Armee: Tippe unten auf eine Figur und dann auf ein Feld in deinen ersten beiden Reihen. Händlerin Makrele kauft für genauso viel ein. Wer nach 15 Zügen mehr Fische auf dem Brett hat, gewinnt.',
       tipp: 'Schlag nur Figuren, die nicht beschützt sind, und lass deine eigenen nicht ungeschützt stehen.' },
-    { id: 'k6-markt2', bonus: true, titel: 'Großer Markttag', gruppe: 'Gegen den Baron', typ: 'markt', budget: 20, zuege: 20, level: 1, zufall: 0.15,
+    { id: 'k6-markt2', bonus: true, titel: 'Großer Markttag', gruppe: 'Markttag mit Makrele', sprecher: 'makrele', typ: 'markt', budget: 20, zuege: 20, level: 1, zufall: 0.15,
       intro: 'Jetzt hast du 20 Fische. Kauf klug ein und stell deine Armee gut auf! Wer nach 20 Zügen mehr Fische auf dem Brett hat, gewinnt. Matt gewinnt sofort.',
-      tipp: 'Bevor du ziehst: Was greift der Baron gerade an? Und lohnt sich der Tausch für dich?' },
+      tipp: 'Bevor du ziehst: Was greift Makrele gerade an? Und lohnt sich der Tausch für dich?' },
     { id: 'k6-automaten', titel: 'Spielautomaten', gruppe: 'Bonus', typ: 'automat', bonus: true,
       intro: 'Die Spielautomaten von Marktfrau Makrele! Jedes Spiel kostet ein paar Fische von deinem Fischkonto. Neue Fische bekommst du für jeden neuen Stern, egal in welchem Kapitel.' },
     { id: 'k6-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'material', boss: true, runden: 6, mix: ['wer', 'schlag'], // nur Pflichtstoff; „schlag“ = Brett-Tausch wie in „Lohnt sich der Tausch?“ (Codex-Prüfung 15.12.)

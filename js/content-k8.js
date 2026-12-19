@@ -12,7 +12,7 @@ window.KAPITEL8 = {
     { id: 'k8-spiess', titel: 'Spieß mit König', gruppe: 'Spieß', typ: 'taktik', pools: ['spiess.b', 'spiess.r', 'spiess.q'], anzahl: 5,
       intro: 'Am stärksten ist der Spieß mit Schach: Der König muss aus der Linie, und die Figur dahinter gehört dir. Danach zieht der Baron, und du holst dir deinen Gewinn.' },
     { id: 'k8-fesselfeld', titel: 'Die Fesselung', gruppe: 'Fesselung', typ: 'linienfeld', motiv: 'fesselung', runden: 5, help: 1,
-      intro: 'Bei der Fesselung ist es andersherum: Vorne steht die schwächere Figur, dahinter die wertvollere. Steht dahinter der König, darf die vordere gar nicht ziehen, sonst stünde der König im Schach. Steht dahinter eine Dame oder ein Turm, darf sie nicht weg, sonst schlägst du die Figur dahinter. Sie ist gefesselt!',
+      intro: 'Bei der Fesselung ist es andersherum: Vorne steht die schwächere Figur, dahinter die wertvollere. Steht dahinter der König, darf die vordere die Linie nicht verlassen, sonst stünde der König im Schach. Steht dahinter eine Dame oder ein Turm, darf sie zwar weg, aber dann schlägst du die wertvolle Figur dahinter. Beides heißt Fesselung!',
       auftrag: 'Fessle eine Figur: vorne die schwächere, dahinter der König oder eine wertvollere Figur.' },
     { id: 'k8-fessel', titel: 'Fesseln und gewinnen', gruppe: 'Fesselung', typ: 'taktik', pools: ['fesselung.b', 'fesselung.r', 'fesselung.q'], anzahl: 5,
       intro: 'Ist eine Figur an den König gefesselt, darf sie die Linie nicht verlassen, sonst stünde der König im Schach. Auf der Linie darf sie aber ziehen und sogar schlagen! Greif die gefesselte Figur an, oder fessle sie so, dass sie verloren ist.' },

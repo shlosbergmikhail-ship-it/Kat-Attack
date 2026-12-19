@@ -47,26 +47,52 @@
     material: 'Zu wenig Material: Mit König allein, König und Läufer oder König und Springer kann niemand matt setzen. Remis!',
     weiter: 'Hier ist noch nicht Schluss: Mit Dame, Turm oder zwei Läufern kann man matt setzen, und solange noch Bauern auf dem Brett sind, kann einer zur Dame werden.'
   };
+  // Audit 19.12.: Die Prüfung soll alle Pflichtziele des Nebelwalds abdecken. Art 'dauer': Stellung aus dem Dauerschach-Vorrat,
+  // das Kind spielt das erste Schach, das den König festhält (jedes Schach aus dem bewiesenen Plan zählt).
   TYPES.remisquiz = (ctx, st) => {
-    const pos = CA.k4.position(ctx), arten = shuffle(Array.from({ length: st.runden }, (_, i) => (st.arten || ['patt', 'material', 'weiter'])[i % (st.arten || [1, 2, 3]).length]));
-    let k = 0, errors = 0; const results = [];
-    ctx.select(() => false);
+    const pos = CA.k4.position(ctx), b = ctx.board, quelle = st.arten || ['patt', 'material', 'weiter'];
+    const arten = shuffle(Array.from({ length: st.runden }, (_, i) => quelle[i % quelle.length]));
+    const dauerVorrat = shuffle((window.TAKTIK.dauerschach || []).slice());
+    let k = 0, errors = 0, busy = false, D = null; const results = [];
+    ctx.select(q => !busy && D && isW(pos.s.b[q]) && pos.s.turn === 'w', (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    b.on('select', q => { if (D) pos.draw({}, q); });
+    function antwort(ok, art, text) {
+      if (!ok) errors++;
+      results.push({ ok, art }); if (st.boss) ctx.score(results, st.runden);
+      ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + text, ok ? 'good' : 'bad');
+      k++; busy = true;
+      ctx.later(() => {
+        if (k < st.runden) { show(); return; }
+        if (st.boss) CA.examEnd(ctx, st, { results, nachtraining: { patt: ['k9-remis'], material: ['k9-remis'], weiter: ['k9-remis'], dauer: ['k9-dauerschach'] }, bossText: st.bossText });
+        else ctx.finish(...CA.quizResult(errors, st.runden));
+      }, ok ? 2300 : 4200);
+    }
     function show() {
-      const A = remisAufgabe(arten[k]); pos.load(A.fen); pos.draw();
+      busy = false; D = null; b.clearArrows();
       if (st.boss) ctx.score(results, st.runden); else ctx.counter(`${k + 1}/${st.runden}`);
+      if (arten[k] === 'dauer' && dauerVorrat.length) {
+        D = dauerVorrat.pop(); pos.load(D.fen); pos.draw(); ctx.tray(null);
+        ctx.say('Weiß hat viel weniger Figuren, aber eine Dame. Rette dich: Gib das Schach, das den König nicht mehr loslässt!');
+        return;
+      }
+      const A = remisAufgabe(arten[k] === 'dauer' ? 'patt' : arten[k]); pos.load(A.fen); pos.draw();
       ctx.say(`${pos.s.turn === 'w' ? 'Weiß' : 'Schwarz'} ist am Zug. Ist die Partie remis, oder geht es weiter?`);
       ctx.tray(Object.keys(LABEL).map(a => knopf(LABEL[a], a)).join('')).querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => {
-        ctx.tray(null); const ok = x.dataset.a === A.richtig; if (!ok) errors++;
-        results.push({ ok, art: A.richtig }); if (st.boss) ctx.score(results, st.runden);
-        ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + ERKL[A.richtig], ok ? 'good' : 'bad');
-        k++;
-        ctx.later(() => {
-          if (k < st.runden) { show(); return; }
-          if (st.boss) CA.examEnd(ctx, st, { results, nachtraining: { patt: ['k9-remis'], material: ['k9-remis'], weiter: ['k9-remis'] }, bossText: st.bossText });
-          else ctx.finish(...CA.quizResult(errors, st.runden));
-        }, ok ? 2300 : 3800);
+        if (busy) return; ctx.tray(null);
+        antwort(x.dataset.a === A.richtig, A.richtig, ERKL[A.richtig]);
       }));
     }
+    b.on('move', (from, to) => {
+      if (busy || !D) return;
+      const m = legalMoves(pos.s).find(x => x.from === from && x.to === to && (!x.promo || x.promo === 'q'));
+      if (!m) { ctx.shake(); ctx.say(CA.k4.whyIllegal(pos.s, from, to), 'bad'); pos.draw(); return; }
+      const plan = (D.plan || {})[toFEN(pos.s).split(' ')[0]] || { gut: [] }, u = sqName(m.from) + sqName(m.to);
+      const ok = plan.gut.includes(u), gut = plan.gut[0];
+      pos.apply(m); pos.draw();
+      if (!ok && gut) b.arrow(sqIdx(gut.slice(0, 2)), sqIdx(gut.slice(2, 4)), 'good', 0);
+      antwort(ok, 'dauer', ok ? 'Mit diesem Schach kommt der König nie mehr los. Immer wieder Schach, bis dieselbe Stellung dreimal da ist: Remis!'
+        : (inCheck(makeMove(parseFEN(D.fen), m)) ? 'Dieses Schach hält den König nicht fest, er entkommt.' : 'Das war kein Schach! Dann gewinnt der Baron mit seiner Übermacht.') + ' Der grüne Pfeil zeigt ein Schach, das ihn festhält.');
+    });
     ctx.buttons({});
     show();
   };

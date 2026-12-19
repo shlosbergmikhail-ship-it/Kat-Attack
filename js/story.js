@@ -2,6 +2,7 @@
 // Jede Szene: 2–3 Bilder mit Sprechblase. `bild` ist der feste Dateiname (bilder/<bild>.png, später aus Scenario),
 // `motiv` beschreibt das Bild für die Grafikliste. Kein Text im Bild – der Text steht in der Sprechblase.
 // Seit 1.12.2026 roter Faden: das Große Katzenturnier. Jede Kapitelprüfung gibt einen Orden (seit 12.12. Orden statt Stempel).
+// Audit 19.12.: Solange die Bilder fehlen, beschreiben die Texte selbst, was gezeigt wird (kein „Siehst du …?“).
 // Fehlerliste 18.12. (T1, T2): durchgehend „Orden“. Seit 19.12. (Stern der fünf Orden): elf Orden, sechs auf dem Pflichtweg und
 // fünf in den Sternorten. Die Sternorte sind in beliebiger Reihenfolge spielbar, ihre Szenen verweisen deshalb auf keinen anderen Ort.
 // Seit dem Testbericht: In jedem Ort gibt es eine Katze, der der Baron Ärger gemacht hat. Ihr Dank ist der Orden.
@@ -33,7 +34,7 @@ window.STORY = {
   k1: {
     start: [
       { bild: 'k1-start-1', sprecher: 'mira', motiv: 'Ankunft im Katzendorf: kleine Häuser, überall Katzen an Schachbrettern; Mira (alte Katze, Brille, Schal) begrüßt die neue Katze', text: 'Willkommen im Katzendorf! Ich bin Meisterin Mira. Früher habe ich das Große Katzenturnier dreimal gewonnen, heute bringe ich jungen Katzen Schach bei.' },
-      { bild: 'k1-start-2', sprecher: 'mira', motiv: 'Mira zeigt auf ein großes Plakat am Dorfplatz: Pokal über einem Schachbrett, viele Katzen davor (Plakat ohne Schrift)', text: 'Siehst du das Plakat? Bald ist das Große Katzenturnier. Mitspielen darf, wer auf dem Weg dorthin sechs Orden sammelt.' },
+      { bild: 'k1-start-2', sprecher: 'mira', motiv: 'Mira zeigt auf ein großes Plakat am Dorfplatz: Pokal über einem Schachbrett, viele Katzen davor (Plakat ohne Schrift)', text: 'Am Dorfplatz hängt ein großes Plakat: Bald ist das Große Katzenturnier! Mitspielen darf, wer auf dem Weg dorthin elf Orden sammelt.' },
       { bild: 'k1-start-3', sprecher: 'brezel', motiv: 'Bäckerin Brezel steht vor ihrer Bäckerei neben einem umgekippten Fischkorb, die Fische liegen über ein großes Schachbrett verstreut; im Hintergrund schleicht der Baron davon', text: 'Hilfe! Der Baron hat meinen Fischkorb umgestoßen, und jetzt liegen alle Fische auf dem Dorfbrett! Hilfst du mir beim Einsammeln? Jede Figur zieht anders, so lernst du sie kennen.' }
     ],
     vorPruefung: [
@@ -69,12 +70,12 @@ window.STORY = {
       { bild: 'k3-start-3', sprecher: 'tatze', motiv: 'Trainerin Tatze mit Trillerpfeife vor fast leeren Zuschauerrängen, ein paar ängstliche Katzen lugen hinter einer Bank hervor', text: 'Der Baron hat allen erzählt, dass niemand gegen ihn gewinnen kann. Jetzt traut sich keiner mehr in die Arena! Spielst du mit? Hier zieht dein Gegner auch. Denk vor jedem Zug: Was hat er vor?' }
     ],
     vorPruefung: [
-      { bild: 'k3-baron-1', sprecher: 'baron', motiv: 'Der Baron betritt die Arena, Zuschauer jubeln ihm zu', text: 'Die Vorrunde? Die habe ich noch nie verloren!' },
-      { bild: 'k3-baron-2', sprecher: 'baron', motiv: 'Der Baron stellt seine Figuren auf', text: 'Meine beste Truppe gegen deine! Jetzt zeige ich dir, wie ein Baron kämpft.' }
+      { bild: 'k3-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt breitbeinig ganz oben auf der Tribüne und ruft herunter', text: 'Gegen mich hättest du sowieso keine Chance. Spiel ruhig erst gegen die Trainerin!' },
+      { bild: 'k3-baron-2', sprecher: 'tatze', motiv: 'Trainerin Tatze stellt König und acht Bauern auf, die Trillerpfeife um den Hals', text: 'Jetzt spielst du gegen mich: König und acht Bauern auf jeder Seite. Zeig allen, dass man in dieser Arena gewinnen kann!' }
     ],
     ende: [
-      { bild: 'k3-ende-1', sprecher: 'baron', motiv: 'Der Baron starrt fassungslos aufs Brett', text: 'Das ... das war das erste Mal, seit Mira aufgehört hat! Wie hast du das gemacht?' },
-      { bild: 'k3-dank', sprecher: 'tatze', motiv: 'Trainerin Tatze pfeift begeistert, die Ränge sind wieder voll, jubelnde Katzen; sie überreicht den dritten Orden', text: 'Schau dir die Ränge an: Alle wollen wieder spielen! Vorrunde geschafft, hier ist Orden Nummer drei.' },
+      { bild: 'k3-ende-1', sprecher: 'baron', motiv: 'Der Baron steht auf der Tribüne auf und schnaubt', text: 'Gegen die Trainerin gewonnen? Pah. Im Großen Katzenturnier spielst du gegen mich, und dann sieht das ganz anders aus!' },
+      { bild: 'k3-dank', sprecher: 'tatze', motiv: 'Trainerin Tatze pfeift begeistert, die Ränge sind wieder voll, jubelnde Katzen; sie überreicht den dritten Orden', text: 'Die Zuschauer sind zurück, und alle wollen wieder spielen! Vorrunde geschafft, hier ist Orden Nummer drei.' },
       { bild: 'k3-ende-2', sprecher: 'mira', motiv: 'Mira zeigt auf ein Schloss mit Krone auf dem Tor', text: 'Jetzt darfst du an den Königshof. Dort wartet die wichtigste Figur.' }
     ]
   },

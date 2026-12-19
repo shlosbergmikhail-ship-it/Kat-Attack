@@ -38,6 +38,9 @@ window.KAPITEL2 = {
       intro: 'Achtung: Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld weit.' },
     { id: 'k1-bauer2', titel: 'Der fleißige Bauer', gruppe: 'Bauer', typ: 'mower', figur: 'p', bauern: true, maeuse: [1, 2, 3, 3, 4], help: 1,
       intro: 'Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld. Schlag mit jedem Zug einen schwarzen Bauern, einen nach dem anderen!' },
+    // Audit 19.12.: kurze Pflichtübung zum Bauerndiplom (Nr. 1); die längere Station bleibt Kür
+    { id: 'k2-zaehlen-kurz', titel: 'Felder zählen', gruppe: 'Felder zählen', typ: 'zaehlen', runden: 3, antippen: true,
+      intro: 'Eine Figur passt auf alle Felder auf, auf die sie ziehen könnte. Im Bauerndiplom musst du diese Felder zählen. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Dann tippe auf „Fertig“.' },
     // Lehrkraft 19.12.: Felder zählen (Bauerndiplom Nr. 1) als Kür im Mäusehafen; Wiederholung im Turnierlager
     { id: 'k1-zaehlen', bonus: true, titel: 'Worauf passt die Figur auf?', gruppe: 'Kür: Felder zählen', typ: 'zaehlen', runden: 6,
       antippen: true,

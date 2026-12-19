@@ -30,6 +30,9 @@ window.KAPITEL4 = {
       intro: 'Dritter Rettungsweg 🛡️: Stell eine eigene Figur zwischen den Angreifer und deinen König. Gegen einen Springer geht das nicht: Er springt über alles drüber.' },
     { id: 'k4-raus1', titel: 'Alle drei Wege gemischt', gruppe: 'Aus dem Schach', typ: 'escape', aufgaben: [['R', 'R'], ['RN', 'R'], ['B', 'QB'], ['R', 'RN'], ['RB', 'RN'], ['Q', 'RB']],
       intro: 'Jetzt gemischt: 🏃 wegziehen, ⚔️ Angreifer schlagen oder 🛡️ dazwischenstellen. Welcher Weg geht hier?' },
+    // Audit 19.12.: kurze Pflichtübung zum Bauerndiplom (Nr. 5); „Finde alle Wege“ bleibt Kür
+    { id: 'k4-wege-kurz', titel: 'Alle Wege finden', gruppe: 'Aus dem Schach', typ: 'escape', alle: true, aufgaben: [['RN', 'R'], ['B', 'QB']],
+      intro: 'Oft gibt es mehr als einen Weg aus dem Schach. Finde ALLE Züge, die deinen König retten: wegziehen, Angreifer schlagen und dazwischenstellen. Im Bauerndiplom zählt jeder Weg!' },
     { id: 'k4-blitz2', uebung: true, bonus: true, titel: 'Blitz: Raus aus dem Schach', gruppe: 'Aus dem Schach', typ: 'escape', blitz: 60, sterne: [5, 8, 12], aufgaben: [['R', 'R'], ['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
       intro: 'Wie oft rettest du deinen König in 60 Sekunden? Du hast 9 Leben wie eine Katze: Jeder Fehler kostet eins.' },
     // Lehrkraft 19.12.: „Finde alle Wege“ (Bauerndiplom Nr. 5) aus dem Parkplatz zurück, als Kür; Wiederholung im Turnierlager

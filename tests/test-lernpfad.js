@@ -54,7 +54,7 @@ t(K8.filter(s => !s.bonus).map(s => s.id).join() === 'k8-spiessfeld,k8-spiess,k8
 t(K8.every(s => !(s.pools || []).some(p => /^(gabel|abzug|matt2)/.test(p))), 'Sternwarte ohne Gabel (Zirkuswiese), Abzug und Matt in 2');
 t(KAPITEL.every(k => k.stationen.every(s => !(s.pools || []).some(p => p === 'abzug' || p === 'matt2'))), 'Nirgends mehr Abzug oder Matt in 2 in einer sichtbaren Station');
 t(window.KAPITEL9.stationen.every(s => !(s.pools || []).some(p => /^gabel/.test(p))), 'Nebelwald ohne Gabel-Aufgaben (Sternorte unabhängig)');
-t(window.KAPITEL10.stationen.find(s => s.boss).pools.join() === 'gabel.n,gabel.q,spiess.b,fesselung.b,matt1', 'Finale: Gabel, Spieß, Fesselung, Matt in 1');
+t(window.KAPITEL10.stationen.find(s => s.boss).je.map(([p, n]) => p[0] + ':' + n).join() === 'gabel.n:1,gabel.q:1,spiess.b:1,fesselung.b:1,treppe2:1,matt1:1', 'Finale (Audit): Springergabel, Damengabel, Spieß, Fesselung, Treppenmatt in 2, Matt in 1');
 { const nt = KAPITEL.flatMap(k => k.stationen.flatMap(s => Object.values(s.nachtraining || {}).flat())); t(nt.every(id => alle.includes(id)), 'Nachtraining verweist nur auf sichtbare Stationen'); }
 t(window.ORDEN.map(o => o.kap).join() === 'k1,k2,k3,k4,k5,k6,k5t,k5d,k7,k8,k9' && window.ORDEN.find(o => o.kap === 'k5t').titel[0] === 'Turmmeister' && window.ORDEN.find(o => o.kap === 'k5d').titel[1] === 'Kronenhüterin', 'Elf Orden: sechs Pflichtweg, fünf Sternorte (Turmmeister, Kronenhüter)');
 // Paket 4 (19.12.): Bauerndiplom-Grundlagen in passenden Kapiteln, neue Stationen
@@ -72,5 +72,11 @@ t(st('kl-wiederholung').aufgaben.join() === 'felder,koenig,auswege,umwandlung,ma
   const ok2 = P => { const s = C.parseFEN(P.fen); const gut = C.legalMoves(s).filter(m => { const n = C.makeMove(s, m); return C.legalMoves(n).length && C.legalMoves(n).every(r => C.legalMoves(C.makeMove(n, r)).some(z => matt(C.makeMove(C.makeMove(n, r), z)))); }); return gut.length === 1 && uci(gut[0]) === P.loesung && !C.legalMoves(s).some(m => matt(C.makeMove(s, m))) && s.b.filter(Boolean).join('').replace(/[Kk]/g, '') === 'RR'; };
   t(T2.length >= 20 && T2.every(ok2), `Treppenmatt in 2: ${T2.length} Aufgaben, jede mit genau einem ersten Zug, kein Matt in 1, nur zwei Türme`);
   t(window.GEFESSELT.length >= 20 && window.GEFESSELT.every(P => { const s = C.parseFEN(P.fen); const b = s.b.slice(); b[P.figur] = ''; return !C.inCheck(s) && C.inCheck({ ...s, b }) && !C.legalMoves(s).some(m => m.from === P.figur); }), 'Achtung, gefesselt!: In jeder Stellung ist die Figur wirklich gefesselt und hat keinen Zug'); }
+// Audit 19.12.2026 (GPT-6.3 Astra)
+t(st('k2-zaehlen-kurz').kap === 'k2' && !st('k2-zaehlen-kurz').bonus && st('k4-wege-kurz').kap === 'k4' && !st('k4-wege-kurz').bonus && st('k5-umwandlung-kurz').kap === 'k5d' && !st('k5-umwandlung-kurz').bonus, 'Audit 2: kurze Pflichtübungen zu Felder zählen (Mäusehafen), Alle Wege (Königshof), Unterverwandlung (Damenschloss)');
+t(st('k5-umwandlung-kurz').runden.map(r => r.ziel.slice(-1)).join() === 'r,n', 'Audit 2: Unterverwandlung kurz = einmal Turm statt Dame (Patt), einmal Springer-Matt');
+t(window.KAPITEL9.stationen.find(s => s.boss).arten.filter(a => a === 'dauer').length === 2, 'Audit 7: Nebelwald-Prüfung mit zwei Dauerschach-Aufgaben');
+t(!/Baron/.test(st('k3-baron').intro + st('k3-baron').titel) || /Tribüne/.test(st('k3-baron').intro), 'Audit 5: In der Arena spielt Trainerin Tatze, der Baron schaut nur zu');
+t(/linie nicht verlassen/i.test(st('k8-fesselfeld').runden ? JSON.stringify(st('k8-fesselfeld')) : st('k8-fesselfeld').intro) && /darf sie zwar weg/.test(st('k8-fesselfeld').intro), 'Audit 4: Fesselung richtig erklärt (vor dem König Linie nicht verlassen, vor Dame/Turm darf sie weg)');
 console.log(`\n${ok} OK, ${fehl} FEHL`);
 process.exit(fehl ? 1 : 0);

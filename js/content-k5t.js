@@ -22,7 +22,7 @@ window.KAPITEL_TREPPE = {
     intro: 'Kür: drei Treppenmatts von Anfang an, ohne Namen an den Türmen. Jedes Mal steht der König woanders, und du entscheidest selbst, zu welchem Rand du ihn treibst. Der Tipp-Knopf hilft, wenn du nicht weiterweißt.' },
     { id: 'kt-boss', titel: 'Treppenmatt allein', gruppe: 'Prüfung', typ: 'treppenmatt', art: 'voll', runden: 1, boss: true, maxZuege: 30, hilfeNach: 2,
       hilfeText: 'Die Treppe ist knifflig, und du hast es schon zweimal versucht. Möchtest du diesmal die Namen an den Türmen sehen (Riegel und Schubs) und den Tipp-Knopf benutzen?',
-      intro: 'Die Prüfung: ein Treppenmatt von Anfang an, ohne Namen an den Türmen und ohne Tipp. Du entscheidest selbst, zu welchem Rand du den König treibst. Pass auf deine Türme auf, und setz in höchstens 30 Zügen matt.' }
+      intro: 'Die Prüfung: ein Treppenmatt von Anfang an, ohne Namen an den Türmen und ohne Tipp. Du entscheidest selbst, zu welchem Rand du den König treibst. Pass auf deine Türme auf, und setz in höchstens 30 Zügen matt. Bis zu zwei Fehler nimmt Mira zurück (dann gibt es höchstens zwei Sterne), beim dritten ist die Prüfung vorbei.' }
   ]
 };
 // Lehrkraft 14.12.: ausgeklammert, nicht gelöscht (Parkplatz, nur im Testmodus sichtbar)

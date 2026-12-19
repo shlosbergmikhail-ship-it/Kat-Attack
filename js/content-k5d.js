@@ -27,6 +27,14 @@ window.KAPITEL_DAME = {
       intro: 'Phase 3: Die Dame hält den König fest. Dein König kommt dazu und hilft beim Matt. Erinnerst du dich an den Todeskuss? Genau den brauchst du jetzt.' },
     { id: 'k5-damenmatt', titel: 'Damenmatt allein: Setz matt!', gruppe: 'Damenmatt: Matt setzen', typ: 'mattlehrgang', phase: 'Q', hilfen: ['kasten', 'ohne'], ohneVorfuehrung: true,
       intro: 'Jetzt alles zusammen: einkasten, am Rand einsperren, zwei Felder lassen, König holen, Todeskuss. Erst mit goldenem Kasten und Käfiglinien, dann ganz ohne Hilfe. So kommt es auch in der Prüfung.' },
+    // Audit 19.12.: kurze Pflichtübung zur Unterverwandlung (Bauerndiplom Nr. 6); „Nicht immer die Dame!“ bleibt Kür
+    { id: 'k5-umwandlung-kurz', titel: 'Welche Figur wird es?', gruppe: 'Damenmatt', typ: 'special',
+      intro: 'Kommt ein Bauer auf die letzte Reihe, darfst du dir eine Figur aussuchen. Meistens ist die Dame am besten, aber nicht immer: Manchmal setzt sie patt, und manchmal setzt nur ein Springer matt. Denk bei jeder Umwandlung kurz nach!',
+      falsch: 'Hier geht es um den Bauern. Zieh ihn auf die letzte Reihe!',
+      runden: [
+        { fen: '8/k1P5/2K5/8/8/8/8/8 w - - 0 1', falle: true, ziel: 'c7c8r', text: 'Mach aus dem Bauern eine starke Figur. Aber Vorsicht vor Patt!', gut: 'Richtig, ein Turm! Eine Dame wäre hier Patt gewesen.' },
+        { fen: '4K3/3P4/3pkp2/7R/8/8/8/8 w - - 0 1', ziel: 'd7d8n', text: 'Hier setzt nur eine einzige Figur matt. Welche?', gut: 'Springer-Matt! Eine Dame auf d8 gibt kein Schach. Das nennt man Unterverwandlung.' }
+      ] },
     // Lehrkraft 19.12.: Unterverwandlung (Bauerndiplom Nr. 6) als Kür: Patt vermeiden mit dem Turm, Matt mit dem Springer
     { id: 'k5-umwandlung', bonus: true, titel: 'Nicht immer die Dame!', gruppe: 'Kür: Nicht immer die Dame!', typ: 'special',
       intro: 'Kommt ein Bauer auf die letzte Reihe, darfst du dir eine Figur aussuchen: Dame, Turm, Läufer oder Springer. Meistens ist die Dame am besten. Aber nicht immer: Manchmal setzt die Dame patt, dann ist der Turm besser. Und manchmal setzt nur der Springer matt! Zieh den Bauern nach vorn und wähl die Figur.',
