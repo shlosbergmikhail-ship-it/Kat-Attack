@@ -42,7 +42,7 @@
       const m = ms.find(x => !x.promo || x.promo === 'q') || ms[0], u = uci(m).slice(0, 4);
       if (R.gut.includes(u)) {
         busy = true; pos.apply(m); pos.draw(); k++;
-        ctx.say('Richtig! ' + R.erklaerung, 'good');
+        ctx.say('Richtig! ' + ((R.richtig && R.richtig[u]) || R.erklaerung), 'good'); // R.richtig: eigenes Lob je Zug (Fehlerliste 18.12., F2)
         ctx.later(() => { if (k < runden.length) load(); else ctx.finish(...CA.quizResult(fehlerIn.size, runden.length, true)); }, 3200);
         return;
       }

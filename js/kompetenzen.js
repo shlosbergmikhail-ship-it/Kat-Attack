@@ -216,7 +216,7 @@ window.ORDEN = [
   { kap: 'k2', ort: 'Mäusehafen', titel: ['Brettwächter', 'Brettwächterin'], symbol: '🛡️', kann: 'Ich sehe, welche Figuren angegriffen und welche geschützt sind.' },
   { kap: 'k3', ort: 'Katzenarena', titel: ['Duellant', 'Duellantin'], symbol: '⚔️', kann: 'Ich spiele kleine Partien und achte darauf, was mein Gegner vorhat.' },
   { kap: 'k4', ort: 'Königshof', titel: ['Königswächter', 'Königswächterin'], symbol: '👑', kann: 'Ich gebe Schach und rette meinen König aus dem Schach.' },
-  { kap: 'k5', ort: 'Mattturm', titel: ['Mattjäger', 'Mattjägerin'], symbol: '#', kann: 'Ich erkenne Matt und Patt und setze in einem Zug matt.' },
+  { kap: 'k5', ort: 'Mattturm', titel: ['Mattjäger', 'Mattjägerin'], symbol: '#', kann: 'Ich erkenne Matt und setze in einem Zug matt.' },
   { kap: 'k6', ort: 'Fischmarkt', titel: ['Tauschmeister', 'Tauschmeisterin'], symbol: '⚖️', kann: 'Ich weiß, was die Figuren wert sind, und tausche klug.' },
   { kap: 'k7', ort: 'Zirkuswiese', titel: ['Gabelmeister', 'Gabelmeisterin'], symbol: '⚡', kann: 'Ich greife zwei Figuren auf einmal an.' },
   { kap: 'k8', ort: 'Sternwarte', titel: ['Taktiker', 'Taktikerin'], symbol: '👁️', kann: 'Ich finde Spieß und Fesselung.' },

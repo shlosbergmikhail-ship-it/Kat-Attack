@@ -10,7 +10,7 @@ let szenen = 0;
 zeilen.push('# Grafikliste: Geschichte (Kapitel 1–10)', '');
 zeilen.push(`Erzeugt aus \`js/story.js\` mit \`node tools/grafikliste.js\` (nicht von Hand ändern). Stand ${new Date().toLocaleDateString('de-DE')}.`, '');
 zeilen.push('Für Scenario: kein Text im Bild, gleicher Stil, Szenen im Format 4:3, Kopfbilder quadratisch. Dateiname = Bildname + `.png` im Ordner `bilder/`. Die Sprechblase mit dem Text legt das Programm darüber.', '');
-zeilen.push('Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ärger gemacht; das Kind hilft, und als Dank gibt es den Stempel für den Turnierpass. Die eigene Katze des Kindes erscheint von hinten oder klein, damit jede gewählte Katze passt.', '');
+zeilen.push('Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ärger gemacht; das Kind hilft, und als Dank gibt es einen Orden (sechs auf dem Hauptweg, drei Bonus-Orden auf dem Trainingsweg). Die eigene Katze des Kindes erscheint von hinten oder klein, damit jede gewählte Katze passt.', '');
 zeilen.push('## Figuren (Kopfbilder, quadratisch)', '', '| Bild | Figur | Beschreibung |', '|---|---|---|');
 for (const s of Object.values(SPRECHER)) zeilen.push(`| ${s.bild} | ${s.name} | ${s.figur || ''} |`);
 for (const [k, kap] of Object.entries(STORY)) {
