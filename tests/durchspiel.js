@@ -403,7 +403,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
       else if (/Rochade ist jetzt erlaubt/.test(say)) { const ms = w.legalMoves(s), k = ms.some(m => m.castle === 'k'), l = ms.some(m => m.castle === 'q'); knopfMit(k && l ? 'beide' : k ? 'kurz' : l ? 'lang' : 'keine').click(); }
       else if (/Wie viele Züge hat Weiß/.test(say)) { knopfMit(w.legalMoves(s).length).click(); }
       else if (/Umwandlung/.test(say)) { const M = w.Taktik.mattZuege(s)[0]; move(M.from, M.to); await sleep(80); doc.querySelector(`.tray [data-p="${M.promo}"]`).click(); }
-      else if (/in 2 Zügen matt/.test(say)) { const P = w.TAKTIK.matt2.find(x => x.fen.split(' ')[0] === w.toFEN(s).split(' ')[0]); move(idx(P.loesung.slice(0, 2)), idx(P.loesung.slice(2, 4))); }
+      else if (/in 2 Zügen matt/.test(say)) { const P = [...w.TAKTIK.matt2, ...w.TAKTIK.treppe2, ...w.TAKTIK['treppe2.gefahr']].find(x => x.fen.split(' ')[0] === w.toFEN(s).split(' ')[0]); move(idx(P.loesung.slice(0, 2)), idx(P.loesung.slice(2, 4))); }
       else if (/in 1 Zug matt/.test(say)) { const M = w.Taktik.mattZuege(s)[0]; move(M.from, M.to); }
       else console.log('   unbekannte Aufgabe:', say);
       await sleep(2000);

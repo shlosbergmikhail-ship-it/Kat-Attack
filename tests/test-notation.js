@@ -2,8 +2,8 @@
 // Aufruf: node tests/test-notation.js
 const C = require('../js/chess.js'), N = require('../js/notation.js');
 global.window = global.window || {};
-require('../js/content-k2.js'); require('../js/content-k4.js'); require('../js/content-k5.js'); require('../js/content-k6.js'); require('../js/content-kl.js');
-const finde = id => [window.KAPITEL5, window.KAPITEL6, window.KAPITEL_LAGER, window.PARKPLATZ].flatMap(c => c.stationen).find(x => x.id === id); // Partien und Unterverwandlung seit 12.12. im Parkplatz
+require('../js/content-k2.js'); require('../js/content-k4.js'); require('../js/content-k5.js'); require('../js/content-k6.js'); require('../js/content-kl.js'); require('../js/content-k5d.js'); // seit 19.12.: Unterverwandlung im Damenschloss
+const finde = id => [window.KAPITEL5, window.KAPITEL6, window.KAPITEL_LAGER, window.KAPITEL_DAME, window.PARKPLATZ].flatMap(c => c.stationen).find(x => x.id === id); // Partien und Unterverwandlung seit 12.12. im Parkplatz
 let ok = 0, fehl = 0;
 const t = (cond, text) => { if (cond) { ok++; console.log('OK   ', text); } else { fehl++; console.log('FEHL ', text); } };
 const matt = s => C.inCheck(s) && !C.legalMoves(s).length, patt = s => !C.inCheck(s) && !C.legalMoves(s).length;

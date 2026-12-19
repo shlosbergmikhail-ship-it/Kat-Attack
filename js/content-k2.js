@@ -38,6 +38,10 @@ window.KAPITEL2 = {
       intro: 'Achtung: Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld weit.' },
     { id: 'k1-bauer2', titel: 'Der fleißige Bauer', gruppe: 'Bauer', typ: 'mower', figur: 'p', bauern: true, maeuse: [1, 2, 3, 3, 4], help: 1,
       intro: 'Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld. Schlag mit jedem Zug einen schwarzen Bauern, einen nach dem anderen!' },
+    // Lehrkraft 19.12.: Felder zählen (Bauerndiplom Nr. 1) als Kür im Mäusehafen; Wiederholung im Turnierlager
+    { id: 'k1-zaehlen', bonus: true, titel: 'Worauf passt die Figur auf?', gruppe: 'Kür: Felder zählen', typ: 'zaehlen', runden: 6,
+      antippen: true,
+      intro: 'Eine Figur steht auf einem Feld, aber sie passt auf viele Felder auf: Auf jedes davon könnte sie ziehen. Schachspieler sagen: Sie kontrolliert diese Felder. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Wenn du fertig bist, tippe auf „Fertig“.' },
     // Neue Prüfung (Lehrkraft 9.12.: „Neue einfache Prüfung“): drei „Lohnt sich?“, drei „Finde den Schlag“. 5 von 6.
     // Lehrkraft 12.12. (abends): Werte und Tausch sind zum Fischmarkt gewandert; die Prüfung fragt nur noch das Schlagen ab.
     // Je Figur eine Stellung mit Königen: Genau ein Schlag ist möglich, die geschlagene Figur ist ungeschützt (tools: siehe Notiz).
@@ -143,8 +147,6 @@ window.PARKPLATZ = {
     { id: 'k4-geben2', herkunft: 'bisher Kapitel 4', titel: 'Schach mit zwei Figuren', gruppe: 'Schach', typ: 'givecheck', aufgaben: ['RB', 'QN', 'RN', 'BN', 'RB', 'QN'],
       intro: 'Jetzt hast du zwei Figuren. Welche kann sicher Schach geben?' },
 
-    { id: 'k4-raus2', herkunft: 'bisher Kapitel 4', titel: 'Finde alle Wege', gruppe: 'Aus dem Schach', typ: 'escape', alle: true, aufgaben: [['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
-      intro: 'Finde ALLE Züge, die deinen König retten.' },
     // Lehrkraft 12.12.: aus Kapitel 5 (Partien zeigen Notation, Unterverwandlung ist eine Sonderregel, Mattbilder-Zusatz verzichtbar)
     { id: 'k5-motive', herkunft: 'bisher Kapitel 5', titel: 'Welches Mattbild?', gruppe: 'Mattbilder', typ: 'mate', mix: ['grundreihe', 'treppe', 'kuss'], anzahl: 5, nennen: true,
       intro: 'Jetzt gemischt. Setz matt und sag dann, welches Mattbild das war.' },

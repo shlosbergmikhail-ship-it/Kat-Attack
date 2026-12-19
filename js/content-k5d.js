@@ -27,6 +27,18 @@ window.KAPITEL_DAME = {
       intro: 'Phase 3: Die Dame hält den König fest. Dein König kommt dazu und hilft beim Matt. Erinnerst du dich an den Todeskuss? Genau den brauchst du jetzt.' },
     { id: 'k5-damenmatt', titel: 'Damenmatt allein: Setz matt!', gruppe: 'Damenmatt: Matt setzen', typ: 'mattlehrgang', phase: 'Q', hilfen: ['kasten', 'ohne'], ohneVorfuehrung: true,
       intro: 'Jetzt alles zusammen: einkasten, am Rand einsperren, zwei Felder lassen, König holen, Todeskuss. Erst mit goldenem Kasten und Käfiglinien, dann ganz ohne Hilfe. So kommt es auch in der Prüfung.' },
+    // Lehrkraft 19.12.: Unterverwandlung (Bauerndiplom Nr. 6) als Kür: Patt vermeiden mit dem Turm, Matt mit dem Springer
+    { id: 'k5-umwandlung', bonus: true, titel: 'Nicht immer die Dame!', gruppe: 'Kür: Nicht immer die Dame!', typ: 'special',
+      intro: 'Kommt ein Bauer auf die letzte Reihe, darfst du dir eine Figur aussuchen: Dame, Turm, Läufer oder Springer. Meistens ist die Dame am besten. Aber nicht immer: Manchmal setzt die Dame patt, dann ist der Turm besser. Und manchmal setzt nur der Springer matt! Zieh den Bauern nach vorn und wähl die Figur.',
+      falsch: 'Hier geht es um den Bauern. Zieh ihn auf die letzte Reihe!',
+      runden: [
+        { fen: '8/k1P5/2K5/8/8/8/8/8 w - - 0 1', falle: true, ziel: 'c7c8r', text: 'Mach aus dem Bauern eine starke Figur. Aber Vorsicht vor Patt!', gut: 'Richtig, ein Turm! Eine Dame wäre hier Patt gewesen. Mit dem Turm setzt du bald matt.' },
+        { fen: '8/5P1k/5K2/8/8/8/8/8 w - - 0 1', falle: true, ziel: 'f7f8r', text: 'Noch einmal: Welche Figur gewinnt, ohne Patt zu setzen?', gut: 'Genau! Mit der Dame wäre es Patt gewesen.' },
+        { fen: '4K3/3P4/3pkp2/7R/8/8/8/8 w - - 0 1', ziel: 'd7d8n', text: 'Hier setzt nur eine einzige Figur matt. Welche?', gut: 'Springer-Matt! Eine Dame auf d8 gibt kein Schach. Das nennt man Unterverwandlung.' },
+        { fen: '8/6Pp/5K1k/7p/8/8/8/8 w - - 0 1', ziel: 'g7g8n', text: 'Matt mit Umwandlung! Welche Figur?', gut: 'Springer-Matt! Er springt dem König direkt ins Gesicht.' },
+        { fen: '8/pP6/k1K5/p7/8/8/8/8 w - - 0 1', ziel: 'b7b8n', text: 'Und hier?', gut: 'Wieder der Springer! Du hast es raus.' },
+        { fen: '1K6/2P5/pk6/pp6/8/2R5/8/8 w - - 0 1', ziel: 'c7c8n', text: 'Die letzte: Welche Figur setzt matt?', gut: 'Springer-Matt! Du weißt jetzt: Bei der Umwandlung immer kurz nachdenken.' }
+      ] },
     { id: 'kd-boss', titel: 'Prüfung des Damenschlosses', gruppe: 'Prüfung', typ: 'damenpruefung', boss: true, hilfeNach: 2,
       hilfeText: 'Das Damenmatt ist schwer, und du hast es schon zweimal versucht. Möchtest du diesmal den goldenen Kasten sehen? Er zeigt dir, wo der König noch hinkann.',
       intro: 'König und Dame gegen König, ohne Hilfe: kein Kasten, kein Tipp, kein Zurücknehmen. Setz innerhalb von 50 Zügen matt, ohne Patt.' }

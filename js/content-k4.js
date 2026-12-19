@@ -32,6 +32,9 @@ window.KAPITEL4 = {
       intro: 'Jetzt gemischt: 🏃 wegziehen, ⚔️ Angreifer schlagen oder 🛡️ dazwischenstellen. Welcher Weg geht hier?' },
     { id: 'k4-blitz2', uebung: true, bonus: true, titel: 'Blitz: Raus aus dem Schach', gruppe: 'Aus dem Schach', typ: 'escape', blitz: 60, sterne: [5, 8, 12], aufgaben: [['R', 'R'], ['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
       intro: 'Wie oft rettest du deinen König in 60 Sekunden? Du hast 9 Leben wie eine Katze: Jeder Fehler kostet eins.' },
+    // Lehrkraft 19.12.: „Finde alle Wege“ (Bauerndiplom Nr. 5) aus dem Parkplatz zurück, als Kür; Wiederholung im Turnierlager
+    { id: 'k4-raus2', bonus: true, titel: 'Finde alle Wege', gruppe: 'Aus dem Schach', typ: 'escape', alle: true, aufgaben: [['RN', 'R'], ['B', 'QB'], ['RB', 'RN'], ['Q', 'RB']],
+      intro: 'Oft gibt es mehr als einen Weg aus dem Schach. Finde ALLE Züge, die deinen König retten: wegziehen, Angreifer schlagen und dazwischenstellen. So eine Aufgabe kommt auch im Bauerndiplom vor.' },
     { id: 'k4-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss4', boss: true,
       intro: 'Sechs Aufgaben ohne Tipps: dreimal Schach geben, dreimal den König retten. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]

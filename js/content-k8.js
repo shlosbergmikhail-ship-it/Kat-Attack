@@ -1,5 +1,6 @@
 // ===== Sternort: Die Sternwarte – Spieß und Fesselung =====
-// Lehrkraft 19.12.2026 (Stern der fünf Orden): nur noch Spieß und Fesselung. Abzug und Matt in 2 sind Turmdiplom-Stoff;
+// Lehrkraft 19.12.2026 (Stern der fünf Orden): nur noch Spieß und Fesselung. Paket 4: „Achtung, gefesselt!“ (Pflicht) und
+// „Spieß oder Fesselung?“ (Kür) neu. Abzug und Matt in 2 sind Turmdiplom-Stoff;
 // die Stationen liegen im Parkplatz (für die Schachuniversität). „Taktik gemischt“ ist Kür und mischt nur Spieß und Fesselung.
 // Einstieg im Linienfeld (mit Königen, jede Aussage geprüft), dann geprüfte Aufgaben aus js/taktik-pools.js (wie in Kapitel 7).
 window.KAPITEL8 = {
@@ -15,6 +16,14 @@ window.KAPITEL8 = {
       auftrag: 'Fessle eine Figur: vorne die schwächere, dahinter der König oder eine wertvollere Figur.' },
     { id: 'k8-fessel', titel: 'Fesseln und gewinnen', gruppe: 'Fesselung', typ: 'taktik', pools: ['fesselung.b', 'fesselung.r', 'fesselung.q'], anzahl: 5,
       intro: 'Ist eine Figur an den König gefesselt, darf sie die Linie nicht verlassen, sonst stünde der König im Schach. Auf der Linie darf sie aber ziehen und sogar schlagen! Greif die gefesselte Figur an, oder fessle sie so, dass sie verloren ist.' },
+    // Lehrkraft 19.12.: eigene gefesselte Figur erkennen (Verteidigung), damit die Sternwarte nicht zu kurz ist
+    { id: 'k8-gefesselt', titel: 'Achtung, gefesselt!', gruppe: 'Fesselung', typ: 'gefesselt', runden: 6,
+      intro: 'Jetzt andersherum: Diesmal ist eine deiner eigenen Figuren gefesselt! Hinter ihr steht dein König, davor ein schwarzer Läufer, Turm oder eine Dame. Diese Figur darf nicht ziehen, sonst stünde dein König im Schach. Das passiert in echten Partien oft. Finde die gefesselte Figur und tippe sie an.',
+      auftrag: 'Eine deiner Figuren ist gefesselt. Tippe sie an!' },
+    // Kür: Spieß und Fesselung unterscheiden (erkennen statt lösen)
+    { id: 'k8-welches', bonus: true, titel: 'Spieß oder Fesselung?', gruppe: 'Gemischt', typ: 'motivquiz', runden: 8,
+      intro: 'Weiß zieht, wie der grüne Pfeil zeigt. Ist das ein Spieß oder eine Fesselung? Beim Spieß steht vorne die wertvollere Figur, bei der Fesselung die schwächere. Schau genau, was hinter der vorderen Figur steht!',
+      auftrag: 'Weiß zieht, wie der grüne Pfeil zeigt. Ist das ein Spieß oder eine Fesselung?' },
     { id: 'k8-mix', bonus: true, titel: 'Taktik gemischt', gruppe: 'Gemischt', typ: 'taktik', pools: ['spiess.b', 'spiess.r', 'spiess.q', 'fesselung.b', 'fesselung.r', 'fesselung.q'], anzahl: 6,
       intro: 'Spieß oder Fesselung? Jetzt ist beides gemischt. Schau genau hin, was vorne und was dahinter steht!',
       auftrag: 'Finde den Zug, der Material gewinnt: Spieß oder Fesselung?' },
