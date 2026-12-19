@@ -2,7 +2,8 @@
 // Jede Szene: 2–3 Bilder mit Sprechblase. `bild` ist der feste Dateiname (bilder/<bild>.png, später aus Scenario),
 // `motiv` beschreibt das Bild für die Grafikliste. Kein Text im Bild – der Text steht in der Sprechblase.
 // Seit 1.12.2026 roter Faden: das Große Katzenturnier. Jede Kapitelprüfung gibt einen Orden (seit 12.12. Orden statt Stempel).
-// Fehlerliste 18.12. (T1, T2): sechs Pflicht-Orden auf dem Hauptweg, drei Bonus-Orden auf dem Trainingsweg (Zirkuswiese, Sternwarte, Nebelwald).
+// Fehlerliste 18.12. (T1, T2): durchgehend „Orden“. Seit 19.12. (Stern der fünf Orden): elf Orden, sechs auf dem Pflichtweg und
+// fünf in den Sternorten. Die Sternorte sind in beliebiger Reihenfolge spielbar, ihre Szenen verweisen deshalb auf keinen anderen Ort.
 // Seit dem Testbericht: In jedem Ort gibt es eine Katze, der der Baron Ärger gemacht hat. Ihr Dank ist der Orden.
 // Mira war früher dreimal Turniersiegerin; der Baron gewinnt, seit sie nicht mehr spielt, und fürchtet jeden Neuling.
 // `figur` beschreibt die Sprecher für die Grafikliste (Kopfbild = bild).
@@ -24,7 +25,7 @@ window.STORY = {
   // Prolog (Drehbuch PRO, Lehrkraft 12.12.): Begrüßung beim allerersten Start, nach der Kätzchenwahl. {hallo} wird zu „Hallo, <Spitzname>! “ bzw. „Hallo! “.
   prolog: {
     start: [
-      { bild: 'pro-1', sprecher: 'mira', motiv: 'Dorfplatz im Katzendorf, am Brunnen hängt das Turnierplakat; Mira begrüßt die neue Katze', text: '{hallo}Du willst Schach lernen? Für das Große Katzenturnier brauchst du sechs Orden, und drei Bonus-Orden kannst du dir noch dazu verdienen. Ich helfe dir.' },
+      { bild: 'pro-1', sprecher: 'mira', motiv: 'Dorfplatz im Katzendorf, am Brunnen hängt das Turnierplakat; Mira begrüßt die neue Katze', text: '{hallo}Du willst Schach lernen? Für das Große Katzenturnier brauchst du elf Orden. Ich helfe dir.' },
       { bild: 'pro-2', sprecher: 'baron', motiv: 'Der Baron steht am Turnierplakat und stellt sich überheblich vor', text: 'Ein neuer Herausforderer? Hervorragend! Ich brauche noch jemanden für den zweiten Platz.' },
       { bild: 'pro-3', sprecher: 'mira', motiv: 'Mira lächelt und zeigt Richtung Bäckerei', text: 'Das sagt er zu allen. Dein erstes Abenteuer wartet gleich hier im Katzendorf.' }
     ]
@@ -125,6 +126,14 @@ window.STORY = {
     start: [
       { bild: 'k5t-start-1', sprecher: 'kruemel', motiv: 'Krümel sitzt auf der untersten Stufe einer langen Steintreppe, zwei Türme neben sich', text: 'Das Treppenmatt kennst du schon aus dem Mattturm. Aber wie bekommt man den König überhaupt an den Rand, wenn er mitten auf dem Brett steht?' },
       { bild: 'k5t-start-2', sprecher: 'mira', motiv: 'Mira zeigt die Treppe hinauf, oben ein kleiner König', text: 'Mit einer Treppe! Die zwei Türme schieben den König Stufe für Stufe an den Rand. Ich zeige dir, wie.' }
+    ],
+    ende: [
+      { bild: 'k5t-dank', sprecher: 'kruemel', motiv: 'Krümel und die neue Katze stehen oben auf der Treppe, Krümel überreicht einen Orden mit einer kleinen Treppe darauf', text: 'Ganz nach oben, Stufe für Stufe! So sicher setzt kaum jemand mit zwei Türmen matt. Hier ist dein Orden.' }
+    ]
+  },
+  k5d: {
+    ende: [
+      { bild: 'k5d-dank', sprecher: 'koenigin', motiv: 'Königin Samtpfote empfängt die neue Katze im Saal des Damenschlosses und überreicht einen Orden mit einer Krone', text: 'Du hast die Dame klug geführt und den König gefangen, ganz ohne Patt. Dafür bekommst du diesen Orden.' }
     ]
   },
   k6: {
@@ -139,8 +148,9 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k6-ende-1', sprecher: 'baron', motiv: 'Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste', text: 'Pah! Wenn jeder die Preise kennt, verdient man ja nichts mehr. Ich gehe!' },
-      { bild: 'k6-dank', sprecher: 'makrele', motiv: 'Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, überreicht den sechsten Orden', text: 'Jetzt gibt es wieder ehrliche Preise auf dem Markt! Danke dir. Hier ist dein sechster Orden. Damit hast du alle Orden für das Turnier!' },
-      { bild: 'k6-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein bunt gestreiftes Zirkuszelt', text: 'Wer die Werte kennt, tauscht klug. Weiter geht die Reise!' }
+      { bild: 'k6-dank', sprecher: 'makrele', motiv: 'Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, überreicht den sechsten Orden', text: 'Jetzt gibt es wieder ehrliche Preise auf dem Markt! Danke dir. Hier ist dein sechster Orden!' },
+      { bild: 'k6-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze stehen am Ende des Markts vor einem Wegweiser mit fünf Schildern; dahinter liegen fünf Orte wie die Zacken eines Sterns um ein großes geschlossenes Tor', text: 'Wer die Werte kennt, tauscht klug. Jetzt öffnet sich der Stern der fünf Orden: fünf Orte, und du wählst selbst, wo du anfängst.' },
+      { bild: 'k6-ende-3', sprecher: 'mira', motiv: 'Mira zeigt auf das große Tor in der Mitte des Sterns, darüber fünf leere Plätze für Orden', text: 'In der Mitte steht das Turniertor. Es öffnet sich, wenn du alle elf Orden hast. Ich würde mit der Zirkuswiese anfangen.' }
     ]
   },
   k7: {
@@ -155,15 +165,14 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k7-ende-1', sprecher: 'baron', motiv: 'Der Baron versucht selbst zu jonglieren, die Bälle fallen ihm auf den Kopf', text: 'Autsch! So schwer kann das doch nicht sein …' },
-      { bild: 'k7-dank', sprecher: 'pirouette', motiv: 'Pirouette jongliert strahlend mit zwei Bällen und überreicht dabei einen Bonus-Orden', text: 'Zwei auf einmal, ich kann es wieder! Danke dir. Hier ist ein Bonus-Orden für dich.' },
-      { bild: 'k7-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze gehen bei Nacht los, in der Ferne eine Sternwarte mit Kuppel auf einem Hügel', text: 'Als Nächstes schauen wir uns Linien genauer an, dort oben bei der Sternwarte.' }
+      { bild: 'k7-dank', sprecher: 'pirouette', motiv: 'Pirouette jongliert strahlend mit zwei Bällen und überreicht dabei einen Orden', text: 'Zwei auf einmal, ich kann es wieder! Danke dir. Hier ist mein Orden für dich.' }
     ]
   },
   k8: {
     start: [
       { bild: 'k8-start-1', sprecher: 'mira', motiv: 'Sternwarte mit großer Kuppel auf einem Hügel bei Nacht, Sternenhimmel; Mira und die neue Katze steigen die Treppe hinauf', text: 'Die Sternwarte. Von hier sieht man die Sterne in langen Linien stehen, wie die Figuren auf dem Schachbrett.' },
       { bild: 'k8-start-2', sprecher: 'komet', motiv: 'Professorin Komet steht ratlos am großen Fernrohr, dessen Linsen verdreht sind; auf dem Boden liegt ein Schraubenschlüssel des Barons', text: 'Der Baron hat mein Fernrohr verstellt! Jetzt sehe ich nur noch den vordersten Stern und nicht, was dahinter steht.' },
-      { bild: 'k8-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: ein Läufer, auf seiner Linie zwei schwarze Figuren hintereinander (Pfeil durch beide)', text: 'Im Schach muss man auch sehen, was hinter einer Figur steht. Daraus entstehen Spieß, Fesselung und Abzug.' }
+      { bild: 'k8-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: ein Läufer, auf seiner Linie zwei schwarze Figuren hintereinander (Pfeil durch beide)', text: 'Im Schach muss man auch sehen, was hinter einer Figur steht. Daraus entstehen Spieß und Fesselung.' }
     ],
     vorPruefung: [
       { bild: 'k8-baron-1', sprecher: 'baron', motiv: 'Der Baron schaut verkehrt herum durch ein Fernrohr', text: 'Linien, Strahlen, Sterne … pah! Ich sehe nur, was direkt vor mir steht, und das reicht.' },
@@ -171,8 +180,7 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k8-ende-1', sprecher: 'baron', motiv: 'Der Baron stolpert im Dunkeln über einen Teleskopfuß', text: 'Hätte ich mal genauer hingeschaut …' },
-      { bild: 'k8-dank', sprecher: 'komet', motiv: 'Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht einen Bonus-Orden', text: 'Jetzt sehe ich wieder bis zum letzten Stern! Danke dir. Hier ist ein Bonus-Orden für dich.' },
-      { bild: 'k8-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze wandern im Morgengrauen in einen nebligen Wald hinein', text: 'Im Nebelwald lernst du, wie man eine schwierige Partie rettet.' }
+      { bild: 'k8-dank', sprecher: 'komet', motiv: 'Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht einen Orden', text: 'Jetzt sehe ich wieder bis zum letzten Stern! Danke dir. Hier ist mein Orden für dich.' }
     ]
   },
   k9: {
@@ -187,8 +195,14 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k9-ende-1', sprecher: 'baron', motiv: 'Der Baron sitzt im Nebel und sucht vergeblich den Weg', text: 'Dann ist das eben remis … Wo geht es hier raus?' },
-      { bild: 'k9-dank', sprecher: 'moos', motiv: 'Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht einen Bonus-Orden', text: 'Du findest immer einen Ausweg. Danke dir! Hier ist noch ein Bonus-Orden.' },
-      { bild: 'k9-ende-2', sprecher: 'mira', motiv: 'Der Nebel lichtet sich, in der Ferne ein großes Turnierzelt mit Fahnen und vielen Katzen', text: 'Dort hinten beginnt bald das Große Katzenturnier!' }
+      { bild: 'k9-dank', sprecher: 'moos', motiv: 'Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht einen Orden', text: 'Du findest immer einen Ausweg. Danke dir! Hier ist mein Orden für dich.' }
+    ]
+  },
+  tor: {
+    // Lehrkraft 19.12.: Mit allen elf Orden öffnet sich das Turniertor feierlich (nach der fünften Sternprüfung)
+    offen: [
+      { bild: 'tor-offen-1', sprecher: 'mira', motiv: 'Das große Turniertor in der Mitte des Sterns öffnet sich langsam, die fünf Zacken des Sterns leuchten golden', text: 'Alle elf Orden! Schau, das Turniertor öffnet sich. Dahinter liegt das Turnierlager. Dort machst du dich bereit für das Große Katzenturnier.' },
+      { bild: 'tor-offen-2', sprecher: 'baron', motiv: 'Der Baron steht auf der anderen Seite des Tors, die Arme verschränkt, und nickt widerwillig anerkennend', text: 'Elf Orden? Hm. Nicht schlecht. Wir sehen uns im Finale.' }
     ]
   },
   k10: {

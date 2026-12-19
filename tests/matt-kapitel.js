@@ -26,8 +26,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 1. Kapitelfolge
   const K = CA.KAPITEL;
-  t(K.length === 15 && K.slice(0, 10).map(c => c.titel).join('|') === Array.from({ length: 10 }, (_, i) => 'Kapitel ' + (i + 1)).join('|') && K.slice(10).every(c => c.training && c.titel === 'Trainingsort'), 'Hauptweg: Kapitel 1–10 fortlaufend nummeriert, dahinter 5 Trainingsorte (18.12.)');
-  t(K[4].id === 'k5' && K[5].name === 'Das Schachcafé' && K[6].id === 'k5b' && K[7].id === 'k6' && K[8].id === 'kl' && K[9].id === 'k10' && K[10].name === 'Die Katzentreppe' && K[11].name === 'Das Damenschloss', 'Reihenfolge: Mattturm, Schachcafé, Mattturm II, Fischmarkt, Turnierlager, Turnier; Trainingsweg Katzentreppe, Damenschloss …');
+  t(K.length === 15 && K.slice(0, 8).map(c => c.titel).join('|') === Array.from({ length: 8 }, (_, i) => 'Kapitel ' + (i + 1)).join('|') && K.slice(8, 13).every(c => c.stern && c.titel === 'Sternort') && K[13].titel === 'Kapitel 9' && K[14].titel === 'Kapitel 10', 'Pflichtweg Kapitel 1–8, dann 5 Sternorte, Turnierlager Kapitel 9, Turnier Kapitel 10 (19.12.)');
+  t(K[4].id === 'k5' && K[5].name === 'Das Schachcafé' && K[6].id === 'k5b' && K[7].id === 'k6' && K.slice(8, 13).map(c => c.id).join() === 'k7,k5t,k5d,k8,k9' && K[13].id === 'kl' && K[14].id === 'k10', 'Reihenfolge: Mattturm, Schachcafé, Mattturm II, Fischmarkt; Sternorte (Zirkuswiese zuerst); Turnierlager, Turnier');
   CA.showHome(); await sleep(100);
   t(doc.querySelectorAll('.chapter').length === 15, 'Landkarte zeigt 15 Kapitel');
   t(['k5-erstickt', 'k5-mehr'].every(id => CA.PARKPLATZ.stationen.some(s => s.id === id)), 'Ersticktes Matt und „Matt in 1 für Starke“ im Parkplatz');

@@ -124,7 +124,7 @@ window.KOMPETENZ = {
   'k7-gabelfeld2': { f: 'Damengabel', kann: 'Du findest das Gabelfeld für die Dame.' },
   'k7-dame': { f: 'Damengabel', kann: 'Du findest Damengabeln, ohne die Dame zu verlieren.' },
   'k7-linie': { f: 'Gabel', kann: 'Du gabelst auch mit Läufer und Turm.' },
-  'k7-mix': { f: 'Gabel', kann: 'Du findest Gabeln mit Springer, Bauer und Dame.' },
+  'k7-mix': { f: 'Gabel', kann: 'Du findest Gabeln mit Springer, Bauer und Dame, auch Familienschach.' },
   'k7-boss': { f: 'Doppelangriff', kann: 'Du gewinnst Material mit einem Doppelangriff.' },
   // Kapitel 8
   'k8-spiessfeld': { f: 'Spieß', kann: 'Du stellst einen Spieß auf: vorne die wertvollere Figur, dahinter die nächste.' },
@@ -132,7 +132,7 @@ window.KOMPETENZ = {
   'k8-fesselfeld': { f: 'Fesselung', kann: 'Du fesselst eine Figur an eine wertvollere.' },
   'k8-fessel': { f: 'Fesselung', kann: 'Du gewinnst eine gefesselte Figur.' },
   'k8-abzug': { f: 'Abzug', kann: 'Du nutzt einen Abzug für einen doppelten Angriff.' },
-  'k8-mix': { f: 'Taktik', kann: 'Du erkennst Gabel, Spieß, Fesselung und Abzug.' },
+  'k8-mix': { f: 'Taktik', kann: 'Du erkennst Spieß und Fesselung.' },
   'k8-matt2': { f: 'Matt in 2', kann: 'Du findest Matt in 2 Zügen.' },
   'k8-matt2b': { f: 'Matt in 2', kann: 'Du findest auch schwere Matt-in-2-Aufgaben.' },
   'k8-boss': { f: 'Taktik', kann: 'Du gewinnst mit Spieß, Fesselung und Abzug und setzt in 2 Zügen matt.' },
@@ -193,11 +193,9 @@ window.ABZEICHEN = [
   { id: 'treppe', icon: '🪜', name: 'Treppenbauer', text: 'Du setzt mit zwei Türmen matt, Stufe für Stufe.', stationen: ['kt-treppe', 'kt-gefahr', 'kt-boss'] },
   { id: 'einkasten', icon: '📦', name: 'Damenmatt-Profi', text: 'Du setzt mit König und Dame matt, auch ohne Hilfe.', stationen: ['k5-damen-1', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt'] },
   { id: 'haendler', icon: '🐟', name: 'Fischhändler', text: 'Du kennst die Werte der Figuren und tauschst klug.', stationen: ['k6-preise', 'k6-rechnen2', 'k6-tausch', 'k6-einkauf'] },
-  { id: 'gabel', icon: '🤹', name: 'Gabelmeister', text: 'Du greifst zwei Figuren auf einmal an.', stationen: ['k7-springer', 'k7-familie', 'k7-bauer', 'k7-dame'] },
-  { id: 'linien', icon: '🔭', name: 'Linienseher', text: 'Du siehst Spieß, Fesselung und Abzug.', stationen: ['k8-spiess', 'k8-fessel', 'k8-abzug'] },
-  { id: 'matt2', icon: '✌️', name: 'Matt in 2', text: 'Du setzt in zwei Zügen matt.', stationen: ['k8-matt2'] },
+  { id: 'gabel', icon: '🤹', name: 'Gabelmeister', text: 'Du greifst zwei Figuren auf einmal an.', stationen: ['k7-springer', 'k7-bauer', 'k7-dame'] },
+  { id: 'linien', icon: '🔭', name: 'Linienseher', text: 'Du siehst Spieß und Fesselung.', stationen: ['k8-spiess', 'k8-fessel'] },
   { id: 'retter', icon: '🛟', name: 'Retter', text: 'Du rettest schwierige Partien und kennst alle Remis-Regeln.', stationen: ['k9-remis', 'k9-regeln', 'k9-dauerschach'] },
-  { id: 'endspiel', icon: '🏁', name: 'Turmmatt-Profi', text: 'Du setzt mit König und Turm sicher matt.', stationen: ['k10-turm-1', 'k10-turm-2', 'k10-turm-3', 'k10-turmmatt'] },
   { id: 'diplom', icon: '🎓', name: 'Bereit fürs Diplom', text: 'Du hast das Probe-Bauerndiplom bestanden.', stationen: ['k10-diplom'] },
   { id: 'pfad', icon: '🧭', name: 'Pfadfinder', text: 'Du hast alle Matt-Aufgaben aus dem Schachpfad gelöst.', stationen: ['k5-pfad1-1'] },
   { id: 'feldkenner', icon: '🗺️', name: 'Feldkenner', text: 'Du kennst alle Feldnamen.', stationen: ['k1-brett1'] },
@@ -205,11 +203,15 @@ window.ABZEICHEN = [
   { id: 'sonderregeln', icon: '🏰', name: 'Regelkenner', text: 'Du kennst Rochade, en passant und Umwandlung.', stationen: ['k4-rochade', 'k4-ep', 'k1-bauer3'] } // Lehrkraft 14.12.: diese drei Abzeichen gehören zu den Stationen im Turnierlager
 ];
 
+// Lehrkraft 19.12.: Die Abzeichen „Matt in 2“ (k8-matt2) und „Turmmatt-Profi“ (k10-turm-1 … k10-turmmatt) sind entfernt;
+// die Stationen liegen im Parkplatz und bleiben für die Schachuniversität erhalten.
+
 // Ein Ort je Kapitel, in der Reihenfolge der Kapitel (seit 12.12. mit Katzentreppe und Damenschloss)
 window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof', 'Mattturm', 'Schachcafé', 'Katzentreppe', 'Damenschloss', 'Fischmarkt', 'Zirkuswiese', 'Sternwarte', 'Nebelwald', 'Großes Turnier'];
 
-// Orden (UX-Konzept 1, Lehrkraft 12.12.: Orden statt Stempel). Neun Orden für die Orte aus dem Konzept; Schachcafé,
-// Katzentreppe und Damenschloss haben vorerst keinen. Ein Orden gehört dem Kind, sobald die Kapitelprüfung bestanden ist.
+// Orden (UX-Konzept 1, Lehrkraft 12.12.: Orden statt Stempel). Seit 19.12. (Stern der fünf Orden) elf Orden: sechs auf dem
+// Pflichtweg und je einer für die fünf Sternorte; Schachcafé, Mattturm II und Turnierlager haben keinen. Ein Orden gehört
+// dem Kind, sobald die Kapitelprüfung bestanden ist. Namen für Katzentreppe und Damenschloss: Lehrkraft 19.12.
 // Titel: [Kater, Katze]. Symbol vorerst als Schriftzeichen, bis es die Ordensbilder gibt.
 window.ORDEN = [
   { kap: 'k1', ort: 'Katzendorf', titel: ['Figurenkenner', 'Figurenkennerin'], symbol: '♞', kann: 'Ich kenne alle Figuren und weiß, wie sie ziehen.' },
@@ -218,6 +220,8 @@ window.ORDEN = [
   { kap: 'k4', ort: 'Königshof', titel: ['Königswächter', 'Königswächterin'], symbol: '👑', kann: 'Ich gebe Schach und rette meinen König aus dem Schach.' },
   { kap: 'k5', ort: 'Mattturm', titel: ['Mattjäger', 'Mattjägerin'], symbol: '#', kann: 'Ich erkenne Matt und setze in einem Zug matt.' },
   { kap: 'k6', ort: 'Fischmarkt', titel: ['Tauschmeister', 'Tauschmeisterin'], symbol: '⚖️', kann: 'Ich weiß, was die Figuren wert sind, und tausche klug.' },
+  { kap: 'k5t', ort: 'Katzentreppe', titel: ['Turmmeister', 'Turmmeisterin'], symbol: '🪜', kann: 'Ich setze mit zwei Türmen matt, Stufe für Stufe.' },
+  { kap: 'k5d', ort: 'Damenschloss', titel: ['Kronenhüter', 'Kronenhüterin'], symbol: '♛', kann: 'Ich setze mit König und Dame matt und vermeide das Patt.' },
   { kap: 'k7', ort: 'Zirkuswiese', titel: ['Gabelmeister', 'Gabelmeisterin'], symbol: '⚡', kann: 'Ich greife zwei Figuren auf einmal an.' },
   { kap: 'k8', ort: 'Sternwarte', titel: ['Taktiker', 'Taktikerin'], symbol: '👁️', kann: 'Ich finde Spieß und Fesselung.' },
   { kap: 'k9', ort: 'Nebelwald', titel: ['Rettungskünstler', 'Rettungskünstlerin'], symbol: '∞', kann: 'Ich rette schwierige Stellungen ins Remis.' }

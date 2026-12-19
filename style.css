@@ -623,7 +623,11 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 @media (max-width: 760px) { .wk-pfad-rahmen { flex-direction: column; align-items: stretch; } .wk-pfad { flex: none; width: 100%; } .wk-seite { width: 100%; border-left: 0; border-top: 3px dashed #C9A46E; padding: 12px 0 0; } }
 .wk-werkzeuge { padding: 8px 16px 20px; }
 .kapitel-liste > summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 8px 0; }
-/* Trainingsweg (Lehrkraft 18.12.): freiwillige Orte gestrichelt */
-.wk-ort.training { border-style: dashed; }
-.wk-ort.training.zu { border-style: dashed; }
+/* Stern der fünf Orden (Lehrkraft 19.12.): Sternorte und Turniertor */
+.wk-ort.stern.fertig { background: #FFE08A; }
+/* Turniertor in der Mitte des Sterns (Lehrkraft 19.12.) */
+.wk-tor { position: absolute; width: 88px; height: 88px; border-radius: 18px 18px 8px 8px; border: 4px solid #4A2A14; background: #E2D8C6; box-shadow: 0 6px 0 #4A2A14; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; z-index: 1; padding: 0; font: inherit; }
+.wk-tor span { font-size: 36px; line-height: 1; }
+.wk-tor small { font-size: 15px; font-weight: 800; color: #4A2A14; }
+.wk-tor.offen { background: #F2B33D; box-shadow: 0 6px 0 #4A2A14, 0 0 0 6px #FFE08A; }
 .trainingsweg-titel { margin: 22px 0 4px; font-size: 20px; }

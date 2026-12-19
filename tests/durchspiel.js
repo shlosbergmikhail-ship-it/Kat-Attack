@@ -109,7 +109,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   // Seit 12.12. Orden statt Stempel: Das Damenschloss hat keinen Orden, das Regal zählt nur Orte mit Orden
   CA.showRegal(); await sleep(100);
   { const bestanden = CA.ORDEN.filter(o => { const ch = CA.KAPITEL.find(c => c.id === o.kap); return ch && CA.kapitelGeschafft(ch); }).length;
-    t(doc.querySelectorAll('.orden.on').length === bestanden && new RegExp(bestanden + ' von 9 Orden').test(doc.querySelector('.home').textContent), `Regal zeigt ${bestanden} von 9 Orden`); }
+    t(doc.querySelectorAll('.orden.on').length === bestanden && new RegExp(bestanden + ' von 11 Orden').test(doc.querySelector('.home').textContent), `Regal zeigt ${bestanden} von 11 Orden`); }
   // --- Königsduell: erst ein verbotener Zug neben den schwarzen König, dann bestes Spiel → 3 Sterne
   const KD = w.Koenigsduell, { ci: ci4, i: i4 } = CA.findStation('k4-duell'); // seit 12.12. im Parkplatz
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
@@ -334,7 +334,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
       await sleep(2300);
     }
     await sleep(400);
-    t(matt === 5 && CA.starsOf('k8-matt2') === 3, 'Kapitel 8 Matt in 2: 5 Aufgaben gelöst, 3 Sterne (' + matt + ')'); }
+    t(matt === 5 && CA.starsOf('k8-matt2') === 3, 'Matt in 2 (seit 19.12. im Parkplatz, für die Schachuniversität): 5 Aufgaben gelöst, 3 Sterne (' + matt + ')'); }
   // Befunde H-17, H-18 (Dezember 2026): Einstieg mit Königen; der Test sucht das richtige Feld mit Taktik.linieWirkt und spielt beide Stationen durch.
   for (const [id, motiv] of [['k8-spiessfeld', 'spiess'], ['k8-fesselfeld', 'fesselung']]) {
     await oeffne(id); await sleep(300);
