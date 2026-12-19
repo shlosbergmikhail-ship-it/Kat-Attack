@@ -361,7 +361,8 @@
       ctx.later(() => { if (k < anzahl) load(); else ctx.finish(...CA.quizResult(errors, anzahl)); }, ok ? 3200 : 4200);
     }
     ctx.buttons({});
-    vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
+    if (st.kurz) load(); // Kurz wiederholen: ohne die beiden Beispiele (Fehlerliste 18.12., F6)
+    else vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
   };
 
   // ---------- Figuren schlagen mit Zugfolge (Lehrkraft 9.12.2026) ----------
