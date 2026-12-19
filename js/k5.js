@@ -384,12 +384,19 @@
   CA.k5gefuehrt = GEFUEHRT;
   // Miras Matt-Check (Lehrkraft 18.12. nachmittags): „Anhand der Mattbilder soll das Matt an sich thematisiert werden.“
   // Nach dem Mattzug fragt Mira die drei Rettungswege ab; das Kind antwortet Ja/Nein, das Brett zeigt die Antwort.
+  // Fehlerliste 18.12. (F3): Nach einer falschen Antwort bleibt die Frage stehen; nach 2 Fehlversuchen zeigt Mira die Antwort.
+  const MATTCHECK_VERSUCHE = 2;
   const frage = (ctx, text, richtig, gut, falsch) => new Promise(res => {
+    let fehler = 0, fertig = false;
     ctx.say(text);
     const e = ctx.tray(['Ja', 'Nein'].map(a => `<button class="btn" data-a="${a}" style="width:auto;height:auto;min-width:96px">${a}</button>`).join(''));
     e.querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => {
-      if (x.dataset.a === richtig) { ctx.tray(null); ctx.say('Richtig! ' + gut, 'good'); res(ctx.alive()); }
-      else { ctx.say('Schau noch einmal genau hin. ' + falsch, 'bad'); }
+      if (fertig) return;
+      if (x.dataset.a === richtig) { fertig = true; ctx.tray(null); ctx.say('Richtig! ' + gut, 'good'); res(ctx.alive()); return; }
+      fehler++;
+      if (fehler < MATTCHECK_VERSUCHE) { ctx.say('Schau noch einmal genau hin. ' + falsch + ' ' + text, 'bad'); return; }
+      fertig = true; ctx.tray(null);
+      ctx.say(`Die richtige Antwort ist „${richtig}“. ` + gut.replace(/^(Ja|Nein)[!.]? ?/, ''), 'bad'); res(ctx.alive());
     }));
   });
   async function mattCheck(ctx, pos, B) {
@@ -434,7 +441,12 @@
             else ctx.say('Schach! Ist das schon Matt? Das prüfen wir jetzt zusammen.', 'good');
             res(true); return;
           }
-          ctx.say('Fast! Zieh genau auf das leuchtende Feld.', 'bad'); if (to >= 0) b.flash(to, 'bad');
+          // Fehlerliste 18.12. (F1): Ein anderer Mattzug ist kein Fehler, ein bloßes Schach bekommt eine eigene Antwort.
+          const anders = to >= 0 && legalMoves(pos.s).find(x => x.from === from && x.to === to && (!x.promo || x.promo === 'q'));
+          const danach = anders && makeMove(pos.s, anders);
+          if (danach && isMate(danach)) { ctx.say('Auch Matt, gut gesehen! Hier üben wir aber dieses Mattbild. Zieh auf das leuchtende Feld.', 'good'); b.flash(to, 'good'); }
+          else if (danach && inCheck(danach)) { ctx.say('Das ist Schach, aber noch kein Matt: Der König kann sich retten. Zieh genau auf das leuchtende Feld.', 'bad'); b.flash(to, 'bad'); }
+          else { ctx.say('Fast! Zieh genau auf das leuchtende Feld.', 'bad'); if (to >= 0) b.flash(to, 'bad'); }
           pos.draw(mk({ [von]: 'good', [nach]: 'gruen' }), -1);
         };
         b.on('move', versuch); b.on('tap', sq => versuch(von, sq)); b.on('select', () => {});
