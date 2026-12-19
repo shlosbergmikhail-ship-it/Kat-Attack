@@ -162,8 +162,10 @@
     const pos = CA.k4.position(ctx), b = ctx.board, exam = !!st.boss, kid = st.schwarz ? 'b' : 'w';
     const farbe = p => (p ? (isW(p) ? 'w' : 'b') : '');
     b.set({ flipped: kid === 'b' });
-    const vorrat = st.pools.flatMap(p => (window.TAKTIK[p] || []).map(x => ({ ...(st.schwarz ? spiegeln(x) : x), pool: p })));
-    const list = shuffle(vorrat).slice(0, st.anzahl);
+    const ziehe = (pools, n) => shuffle(pools.flatMap(p => (window.TAKTIK[p] || []).map(x => ({ ...(st.schwarz ? spiegeln(x) : x), pool: p })))).slice(0, n);
+    // Lehrkraft 19.12.: Prüfungen nach Lernzielen. `je: [[Töpfe, Anzahl], …]` zieht aus jeder Gruppe genau so viele Aufgaben
+    // (z. B. 3 × Spieß, 3 × Fesselung), damit kein Lernziel durch Zufall fehlt; ohne `je` wie bisher aus allen Töpfen.
+    const list = st.je ? shuffle(st.je.flatMap(([pools, n]) => ziehe(pools, n))) : ziehe(st.pools, st.anzahl);
     let k = 0, P, phase, versuche, lost = 0, failed = false, tips = 0, busy = false, start;
     const results = [], pfeilIn = new Set();
     function load() {
@@ -195,7 +197,7 @@
     }
     async function fehlversuch(text, zeigen) {
       if (exam) {
-        results.push({ ok: false, art: P.motiv }); ctx.score(results, list.length); busy = true;
+        results.push({ ok: false, art: P.motiv, pool: P.pool }); ctx.score(results, list.length); busy = true;
         if (zeigen) b.arrow(zeigen[0], zeigen[1], 'good', 2200);
         ctx.say(text + ' Schau, so wäre es gegangen.', 'bad');
         if (!await ctx.wait(2600)) return;
@@ -224,7 +226,7 @@
       const m = ms.find(x => !x.promo || x.promo === 'q') || ms[0];
       if (phase === 1) {
         if (uci(m).slice(0, 4) === P.loesung.slice(0, 4)) {
-          if (exam) { results.push({ ok: true, art: P.motiv }); ctx.score(results, list.length); }
+          if (exam) { results.push({ ok: true, art: P.motiv, pool: P.pool }); ctx.score(results, list.length); }
           pos.apply(m); pos.draw();
           const z = T.ziele(pos.s.b, m.to); if (z.length && P.motiv !== 'matt2') z.forEach(x => b.arrow(m.to, x, 'good', 1200));
           if (P.motiv === 'matt1') { fertig('Matt! Genau.'); return; }

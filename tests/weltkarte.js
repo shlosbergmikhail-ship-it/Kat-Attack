@@ -79,7 +79,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Kapitel mit Seitenweg
   CA.KAPITEL.slice(0, 7).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 2; }));
   CA.weltkarte.kapitel(7); await sleep(30);
-  t(doc.querySelectorAll('.wk-bonus').length >= 4 && /Seitenweg · freiwillig/.test(doc.querySelector('.wk-seite').textContent), 'Fischmarkt: freiwillige Stationen am Seitenweg');
+  t(doc.querySelectorAll('.wk-bonus').length >= 4 && /Kür · freiwillig, für Gold/.test(doc.querySelector('.wk-seite').textContent), 'Fischmarkt: freiwillige Stationen am Seitenweg');
   doc.querySelector('#wk-zurueck').click(); await sleep(30);
   t(!!doc.querySelector('#weltkarte') && ort(7).classList.contains('jetzt'), '„‹ Landkarte“: zurück zur Karte, der Fischmarkt leuchtet');
   // Alles geschafft: Pokal

@@ -214,11 +214,13 @@
   CA.damenmattPruefung = (ctx, st) => new Promise(res => {
     const pos = position(ctx), b = ctx.board;
     let zuege = 0, busy = true, sel = -1;
+    // Lehrkraft 19.12.: Nach zwei Fehlversuchen darf das Kind den goldenen Kasten einschalten (ctx.mitHilfe, höchstens Silber)
+    const kasten = () => { const m = {}; if (ctx.mitHilfe) for (const q of ML.kasten(pos.s.b)) if (pos.s.b[q] !== 'k') m[q] = 'zone'; return m; };
     pos.load(toFEN(ML.start('Q', 0)));
     ctx.buttons({}); ctx.tray(null); ctx.hearts(null); b.clearArrows();
     const zaehler = () => ctx.counter(`Zug ${zuege}/50`);
-    zaehler(); pos.draw();
-    ctx.say((st.typ === 'mattturm' ? 'Teil 2: ' : '') + 'Setz mit König und Dame matt. Kein Kasten, kein Tipp, kein Zurücknehmen. Du hast 50 Züge.');
+    zaehler(); pos.draw(kasten());
+    ctx.say((st.typ === 'mattturm' ? 'Teil 2: ' : '') + (ctx.mitHilfe ? 'Setz mit König und Dame matt. Der goldene Kasten zeigt dir, wo der König noch hinkann. Mach ihn kleiner! Du hast 50 Züge.' : 'Setz mit König und Dame matt. Kein Kasten, kein Tipp, kein Zurücknehmen. Du hast 50 Züge.'));
     const ende = async (r, text) => {
       ctx.say(text, r.ok ? 'good' : 'bad');
       if (!await ctx.wait(r.ok ? 1800 : 3200)) return;
@@ -230,13 +232,13 @@
     b.on('move', async (from, to) => {
       if (busy || pos.s.turn !== 'w') return;
       const m = legalMoves(pos.s).find(x => x.from === from && x.to === to);
-      if (!m) { ctx.shake(); ctx.say(pos.s.b[from] === 'K' && pseudoMoves(pos.s).some(x => x.from === from && x.to === to) ? 'Die Könige treffen sich nie!' : CA.k4.whyIllegal(pos.s, from, to), 'bad'); sel = -1; pos.draw(); return; }
+      if (!m) { ctx.shake(); ctx.say(pos.s.b[from] === 'K' && pseudoMoves(pos.s).some(x => x.from === from && x.to === to) ? 'Die Könige treffen sich nie!' : CA.k4.whyIllegal(pos.s, from, to), 'bad'); sel = -1; pos.draw(kasten()); return; }
       busy = true; sel = -1; b.clearArrows();
       pos.apply(m); zuege++; zaehler();
       const w = T.wert(pos.s);
       if (w.art === 'matt') { pos.draw({ [pos.s.b.indexOf('k')]: 'bad' }); ende({ ok: true, zuege }, `Matt in ${zuege} Zügen!`); return; }
       if (w.art === 'patt') { pos.draw({ [pos.s.b.indexOf('k')]: 'bad' }); ende({ ok: false, grund: 'Patt, das ist nur unentschieden', nachtraining: ['k5-damen-2', 'k5-damenmatt'] }, 'Patt! Der König steht nicht im Schach und kann nicht ziehen. Das ist nur unentschieden.'); return; }
-      pos.draw();
+      pos.draw(kasten());
       if (w.art === 'remis' && w.schlaegt) {
         if (!await ctx.wait(700)) return;
         const fang = legalMoves(pos.s).find(x => x.cap);
@@ -250,7 +252,7 @@
       const a0 = ML.antwort(pos.s), a = legalMoves(pos.s).find(x => x.from === a0.from && x.to === a0.to);
       b.arrow(a.from, a.to, 'bad', 600);
       if (!await ctx.wait(450)) return;
-      pos.apply(a); pos.draw(); busy = false;
+      pos.apply(a); pos.draw(kasten()); busy = false;
     });
     busy = false;
   });

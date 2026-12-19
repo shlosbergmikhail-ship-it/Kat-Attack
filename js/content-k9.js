@@ -25,8 +25,8 @@ window.KAPITEL9 = {
     { id: 'k9-alleschach', bonus: true, titel: 'Finde alle Schachgebote', gruppe: 'Genau hinschauen', typ: 'alleschach', runden: 5, min: 2, max: 5,
       intro: 'Im Turnier musst du jeden Zug sehen, den der Gegner machen kann, und jeden, den du selbst hast. Finde alle Züge, mit denen Weiß Schach geben kann. Jeder gefundene Zug bekommt einen grünen Pfeil.',
       auftrag: 'Finde alle Züge, mit denen Weiß Schach gibt.' },
-    { id: 'k9-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'remisquiz', boss: true, runden: 6, bossText: 'Du weißt, wann eine Partie remis ist!',
-      intro: 'Sechs Stellungen: Patt, zu wenig Material, oder geht es weiter? Die erste Antwort zählt. Mit 5 richtigen hast du bestanden.' }
+    { id: 'k9-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'remisquiz', boss: true, runden: 6, bestehen: 4, bossText: 'Du weißt, wann eine Partie remis ist!',
+      intro: 'Sechs Stellungen: Patt, zu wenig Material, oder geht es weiter? Die erste Antwort zählt. Mit 4 richtigen hast du bestanden, mit allen 6 gibt es drei Sterne.' }
   ]
 };
 // Lehrkraft 19.12.: setzt die Gabel aus der Zirkuswiese voraus; die Sternorte sollen unabhängig voneinander sein
