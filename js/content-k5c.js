@@ -15,6 +15,6 @@ window.KAPITEL_CAFE = {
     // Lehrkraft 19.12.2026 (Paket 6): Mira als stärkere Trainingspartnerin, erst nach dem Fischmarkt (ab: 'k6'); wird mit
     // jedem Sternorden stärker (schachcafe.js, miraStaerke). Krümel bleibt jederzeit da.
     { id: 'kc-mira', titel: 'Training mit Mira', gruppe: 'Am Brett', typ: 'cafe', bonus: true, sprecher: 'mira', gegner: 'mira', ab: 'k6',
-      intro: 'Nach dem Fischmarkt spielt auch Mira mit dir. Sie ist stärker als Krümel und wird mit jedem Sternorden noch ein bisschen stärker. Du darfst Züge zurücknehmen und um einen Tipp bitten.' }
+      intro: 'Nach dem Fischmarkt spielt auch Mira mit dir. Sie spielt so stark wie der Baron im Turnier, also stärker als Krümel, und mit den Sternorden wird sie noch stärker. Du darfst Züge zurücknehmen und um einen Tipp bitten.' }
   ]
 };
