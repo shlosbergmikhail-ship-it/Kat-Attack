@@ -34,7 +34,12 @@
     ctx.finish(3, 'Krümel wartet schon am Brett.');
   };
 
+  // Lehrkraft 19.12.2026 (Paket 6): Mira als stärkere Trainingspartnerin ab dem Fischmarkt (st.gegner = 'mira'). Sie wird mit
+  // jedem Sternorden etwas stärker, gibt keine Vorgabe, nutzt auch en passant. Ihre Partien kommen nicht ins Partiebuch
+  // (das erzählt die Partie gegen Krümel).
+  const miraStaerke = () => { const n = CA.sternGeschafft ? CA.sternGeschafft() : 0; return { level: n >= 3 ? 1.5 : 1, zufall: Math.max(0.08, 0.28 - 0.04 * n) }; };
   TYPES.cafe = async (ctx, st) => {
+    const mira = st.gegner === 'mira', K = mira ? t => '🐈 Mira: ' + t : t => '🐱 Krümel: ' + t, wer = mira ? 'Mira' : 'Krümel';
     const b = ctx.board, prog = CA.progress();
     prog.cafe = prog.cafe || {}; prog.cafeHinweis = prog.cafeHinweis || {};
     const speichern = () => CA.store.save(prog);
@@ -83,12 +88,12 @@
       if (fertig) return; fertig = true; busy = true; ctx.select(() => false); ctx.tray(null);
       delete prog.cafe[st.id];
       // Lehrkraft 14.12.: Die fertige Partie kommt ins Partiebuch (nur speichern, am Spiel ändert sich nichts)
-      if (zuege.length >= 2) prog.partiebuch = { zuege: zuege.slice(0, 600), ergebnis: r.result || 'draw', station: st.id, zeit: Date.now(), ...(vorgabe !== 'ganz' ? { start: VORGABEN[vorgabe].fen } : {}) };
+      if (zuege.length >= 2 && !mira) prog.partiebuch = { zuege: zuege.slice(0, 600), ergebnis: r.result || 'draw', station: st.id, zeit: Date.now(), ...(vorgabe !== 'ganz' ? { start: VORGABEN[vorgabe].fen } : {}) };
       speichern();
       const kq = s.b.indexOf('k'), wq = s.b.indexOf('K');
       let text, sterne;
-      if (r.result === 'w') { b.flash(kq, 'bad', 1500); ctx.say(K('Moment mal … ich komme hier nicht mehr raus! Schachmatt! Du hast mich tatsächlich besiegt!'), 'good'); text = 'Schachmatt! Und das war deine allererste richtige Partie!'; sterne = 3; }
-      else if (r.result === 'b') { b.flash(wq, 'bad', 1500); ctx.say(K('Schachmatt! Diesmal habe ich gewonnen.')); text = 'Diesmal hat Krümel gewonnen. Aber du hast eine ganze Schachpartie gespielt. Darauf kannst du stolz sein!'; sterne = 2; }
+      if (r.result === 'w') { b.flash(kq, 'bad', 1500); ctx.say(K('Moment mal … ich komme hier nicht mehr raus! Schachmatt! Du hast mich tatsächlich besiegt!'), 'good'); text = mira ? 'Schachmatt! Du hast Mira besiegt, und Mira spielt richtig gut!' : 'Schachmatt! Und das war deine allererste richtige Partie!'; sterne = 3; }
+      else if (r.result === 'b') { b.flash(wq, 'bad', 1500); ctx.say(K('Schachmatt! Diesmal habe ich gewonnen.')); text = 'Diesmal hat ' + wer + ' gewonnen. Aber du hast eine ganze Schachpartie gespielt. Darauf kannst du stolz sein!'; sterne = 2; }
       else if (r.reason === 'stalemate') { ctx.say(K(s.turn === 'b' ? 'Mein König steht nicht im Schach. Aber ich kann überhaupt keinen Zug mehr machen! Das heißt Patt. Wir haben unentschieden gespielt.' : 'Du stehst nicht im Schach, kannst aber nicht mehr ziehen. Das heißt Patt: unentschieden!')); text = 'Patt: unentschieden. Wir beide sind wohl ein ziemlich gutes Gespann!'; sterne = 3; }
       else if (r.reason === 'gemeinsam') { ctx.say(K('Puh, was für eine lange Partie! Machen wir für heute Schluss?')); text = 'Ihr habt die Partie gemeinsam beendet. Eine ganze Partie gespielt, super!'; sterne = 2; }
       else { const warum = { material: 'Keiner hat mehr genug Figuren, um matt zu setzen.', repetition: 'Dieselbe Stellung kam dreimal vor.', fifty: '50 Züge lang wurde nichts geschlagen und kein Bauer gezogen.', lang: 'Die Partie war sehr lang.' }[r.reason] || ''; ctx.say(K('Unentschieden! ' + warum)); text = 'Unentschieden! ' + warum + ' Wir beide sind wohl ein ziemlich gutes Gespann.'; sterne = 3; }
@@ -127,9 +132,10 @@
       busy = true;
       if (!gesprochen) ctx.say(K('Ich überlege …'));
       if (!await ctx.wait(gesprochen ? 1400 : 700)) return;
-      // Krümel: schwach, aber nicht ganz zufällig; en passant nutzt er nicht
-      let km = bestMove(s, 1, Math.random, st.zufall ?? 0.35);
-      if (km && km.ep) km = legalMoves(s).filter(x => !x.ep).sort(() => Math.random() - 0.5)[0] || km;
+      // Krümel: schwach, aber nicht ganz zufällig; en passant nutzt er nicht. Mira: stärker, je mehr Sternorden
+      const M = miraStaerke();
+      let km = mira ? bestMove(s, M.level, Math.random, M.zufall) : bestMove(s, 1, Math.random, st.zufall ?? 0.35);
+      if (km && km.ep && !mira) km = legalMoves(s).filter(x => !x.ep).sort(() => Math.random() - 0.5)[0] || km;
       if (km.promo && km.promo !== 'q') km = legalMoves(s).find(x => x.from === km.from && x.to === km.to && x.promo === 'q') || km;
       ziehe(km); b.arrow(km.from, km.to, 'good', 900); busy = false; zeichne(); knoepfe();
       if (pruefen()) return;
@@ -162,12 +168,13 @@
       tip: () => {
         if (busy || fertig) return;
         const m = bestMove(s, 2, Math.random, 0); if (!m) return;
-        b.arrow(m.from, m.to, 'good', 2600); ctx.say(K('Meine Pfote zeigt dir einen guten Zug. Du musst ihn aber nicht spielen.'));
+        b.arrow(m.from, m.to, 'good', 2600); ctx.say(K(mira ? 'Der grüne Pfeil zeigt dir einen guten Zug. Du musst ihn aber nicht spielen.' : 'Meine Pfote zeigt dir einen guten Zug. Du musst ihn aber nicht spielen.'));
       }
     });
 
     // Lehrkraft 18.12.: Vor jeder neuen Partie fragt Krümel, ob er eine Vorgabe geben soll (weniger Figuren für ihn)
     async function waehleVorgabe() {
+      if (mira) { vorgabe = 'ganz'; return true; } // Mira spielt immer mit allen Figuren
       const keys = Object.keys(VORGABEN);
       const k = await ctx.overlay(`<h3>Wie spielen wir?</h3><p>🐱 Krümel: Ich bin richtig gut! Soll ich dir eine Vorgabe geben? Dann spiele ich mit weniger Figuren. Ich schlage dich sogar nur mit einem Springer!</p>`, keys.map(x => VORGABEN[x].knopf));
       if (k < 0 || !ctx.alive()) return false;
@@ -183,7 +190,8 @@
       neu(k === 0 ? alt : []);
       ctx.say(k === 0 ? K('Schön, dass du wieder da bist! Du bist dran.') : K('Neue Partie! Du spielst Weiß.' + vorgabeSatz()));
       if (k === 0) await sonderzug();
-    } else { if (!await waehleVorgabe()) return; neu(); ctx.say(K('Du spielst Weiß und fängst an. Viel Spaß!' + vorgabeSatz())); }
+    } else if (mira) { neu(); ctx.say(K(miraStaerke().level > 1 ? 'Du hast schon viele Orden, also spiele ich heute richtig ernst. Du spielst Weiß. Zeig mir, was du gelernt hast!' : 'Ich spiele stärker als Krümel, aber ich bin fair. Du spielst Weiß und fängst an.')); }
+    else { if (!await waehleVorgabe()) return; neu(); ctx.say(K('Du spielst Weiß und fängst an. Viel Spaß!' + vorgabeSatz())); }
   };
 
   // ---------- Mein Partiebuch (Lehrkraft 14.12.: freiwilliger Seitenweg nach der ersten Partie) ----------

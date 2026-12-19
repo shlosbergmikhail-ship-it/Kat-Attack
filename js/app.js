@@ -136,6 +136,8 @@
   }
   const freiwillig = (ch, i) => !!ch.stationen[i].bonus || uebersprungen(ch, i);
   function unlocked(ch, i) {
+    // Lehrkraft 19.12. (Paket 6): `ab: '<Kapitel>'` öffnet eine Station erst, wenn dieses Kapitel geschafft ist (Training mit Mira)
+    const ab = ch.stationen[i].ab; if (ab && !ALLE_FREI) { const c = KAPITEL[kapIdx(ab)]; if (c && !kapitelGeschafft(c)) return false; }
     if (ALLE_FREI || i === 0 || starsOf(ch.stationen[i].id) > 0) return true;
     for (let j = i - 1; j >= 0; j--) if (!freiwillig(ch, j)) return starsOf(ch.stationen[j].id) > 0;
     return true;
@@ -497,7 +499,7 @@
     let html = WK ? `<div class="home landkarte mit-weltkarte"><div class="kd-kopf wk-kopf"><button class="btn kd-zurueck" id="z-zimmer">‹ Zimmer</button><div class="kd-titel">Landkarte</div><div class="wk-unter">Dein Weg zum Großen Katzenturnier</div></div><div class="weltkarte" id="weltkarte"></div>`
       : '<div class="home landkarte"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button><div class="reise-kopf"><span class="reise-symbol" aria-hidden="true">🗺️</span><h1>Landkarte</h1><p class="sub">Dein Weg zum Großen Katzenturnier</p></div>';
     // Lehrkraft 12.12.: Nach der ersten Partie im Schachcafé ist das freie Spiel gegen Krümel freigeschaltet
-    if (starsOf('kc-partie') > 0) html += `<section class="frei"><button class="btn primary" id="freispiel">♟️ Freie Partie gegen Krümel</button></section>`;
+    if (starsOf('kc-partie') > 0) html += `<section class="frei"><button class="btn primary" id="freispiel">♟️ Freie Partie gegen Krümel</button>${kapitelGeschafft(KAPITEL[kapIdx('k6')]) ? ' <button class="btn primary" id="freispiel-mira">♟️ Training mit Mira</button>' : ''}</section>`;
     const plan = trainingsplan();
     if (plan.some(x => x.grund !== 'Aktuelles Lernziel')) {
       html += `<section class="training"><div class="say-row"><span class="avatar" style="background:${(SPRECHER.mira || {}).farbe}">M</span><div><b>Miras Trainingsplatz</b><br><span class="ch-sub">${plan.length} kurze ${plan.length === 1 ? 'Übung' : 'Übungen'} · etwa ${plan.length * 2} Minuten</span></div></div>
@@ -602,6 +604,8 @@
     }
     const fb = $('#freispiel');
     if (fb) fb.addEventListener('click', () => { const f = findStation('kc-frei'); if (f) openStation(f.ci, f.i); });
+    const fm = $('#freispiel-mira');
+    if (fm) fm.addEventListener('click', () => { const f = findStation('kc-mira'); if (f) openStation(f.ci, f.i); });
     const tb = $('#train');
     if (tb) tb.addEventListener('click', () => startTraining(plan.map(x => x.st.id), 'Miras Trainingsplatz', null, true));
     // Begrüßung beim ersten Öffnen: Mira bietet das Training an, wenn heute noch nicht trainiert wurde

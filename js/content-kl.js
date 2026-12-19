@@ -74,6 +74,10 @@ window.KAPITEL_LAGER = {
           richtig: { g8f6: 'Sf6 stellt sich in den Weg der Dame und kommt dabei ins Spiel. Prima!', d8f6: 'Df6 stellt sich der weißen Dame in den Weg und beschützt f7. Das Schäfermatt klappt nicht mehr.', d8e7: 'De7 beschützt den Bauern f7. Schlägt die weiße Dame dort, schlägt deine Dame zurück.' } },
         { fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', gut: ['h5f7'], text: 'Jetzt bist du Weiß. Der Baron hat nicht aufgepasst. Setz matt!', erklaerung: 'Dxf7 matt! Das ist das Schäfermatt. Merke es dir gut, damit es dir nie passiert.' }
       ] },
+    // Lehrkraft 19.12. (Paket 6): Generalprobe gegen Mira (Kür), mit denselben Regeln wie die Partie gegen den Baron
+    { id: 'kl-generalprobe', bonus: true, titel: 'Generalprobe gegen Mira', gruppe: 'Zelt 3: Turnierpraxis', typ: 'partie', gegner: 'mira', sprecher: 'mira', level: 1, zufall: 0.3, aufgabe: 10,
+      intro: 'Die Generalprobe: eine ganze Partie gegen Mira, genau wie später gegen den Baron. Mira spielt so stark wie er. Liegst du 10 Fische vorn, gibt sie auf. Denk an die goldenen Regeln!',
+      auftrag: 'Du bist Weiß. Zeig Mira, was du kannst!' },
     { id: 'kl-wiederholung', titel: 'Gemischte Wiederholung', gruppe: 'Zelt 3: Turnierpraxis', typ: 'diplom', aufgaben: ['felder', 'koenig', 'auswege', 'umwandlung', 'matt2'],
       fertigText: ['Alles wiederholt! Jetzt bist du bereit für das Probe-Bauerndiplom.', 'Schau dir die Aufgaben mit ✗ noch einmal an und versuch es gleich noch einmal.'],
       intro: 'Fünf Aufgaben aus allen Orten, genau wie im Bauerndiplom: Felder zählen (Mäusehafen), Königszüge (Königshof), alle Wege aus dem Schach (Königshof), Matt mit Umwandlung (Damenschloss) und Matt in 2 mit zwei Türmen (Katzentreppe). Jede Aufgabe hat nur einen Versuch.' },

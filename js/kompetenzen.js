@@ -173,6 +173,8 @@ window.KOMPETENZ = {
   'kt-zwei': { f: 'Treppenmatt in 2', kann: 'Du setzt mit zwei Türmen in 2 Zügen matt, auch wenn ein Turm in Gefahr ist.' },
   'k8-gefesselt': { f: 'Gefesselt', kann: 'Du erkennst, wenn deine eigene Figur gefesselt ist und nicht ziehen darf.' },
   'k8-welches': { f: 'Spieß oder Fesselung', kann: 'Du unterscheidest Spieß und Fesselung.' },
+  'kc-mira': { f: 'Training mit Mira', kann: 'Du spielst ganze Partien gegen Mira, die stärker ist als Krümel.' },
+  'kl-generalprobe': { f: 'Generalprobe', kann: 'Du spielst eine ganze Partie gegen Mira wie im Turnier.' },
   'kl-wiederholung': { f: 'Wiederholung', kann: 'Du kannst alle Aufgaben aus dem Bauerndiplom: Felder zählen, Königszüge, Wege aus dem Schach, Umwandlung, Matt in 2.' },
   'kt-boss': { f: 'Treppenmatt allein', kann: 'Du setzt mit zwei Türmen von Anfang an matt, ganz ohne Hilfe.' },
   'kd-boss': { f: 'Damenmatt-Prüfung', kann: 'Du setzt mit König und Dame matt, ganz allein.' },

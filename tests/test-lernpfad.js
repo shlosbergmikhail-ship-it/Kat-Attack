@@ -14,7 +14,7 @@ t(/const STERN = \[window\.KAPITEL7, window\.KAPITEL_TREPPE, window\.KAPITEL_DAM
 t(KAPITEL.map(k => k.id).join() === 'k1,k2,k3,k4,k5,k5c,k5b,k6,k7,k5t,k5d,k8,k9,kl,k10', 'Reihenfolge: 8 Kapitel Pflichtweg, 5 Sternorte, Turnierlager, Turnier');
 const ids = id => KAPITEL.find(k => k.id === id).stationen.map(s => s.id);
 // Kapitel 1–8 unverändert
-t(ids('k5c').join() === 'kc-platz,kc-partie,kc-frei', 'Schachcafé unverändert: Nimm Platz!, Krümel gegen dich, Revanche');
+t(ids('k5c').join() === 'kc-platz,kc-partie,kc-frei,kc-mira' && window.KAPITEL_CAFE.stationen[3].ab === 'k6' && window.KAPITEL_CAFE.stationen[3].bonus, 'Schachcafé: Nimm Platz!, Krümel gegen dich, Revanche; seit 19.12. Kür „Training mit Mira“ ab dem Fischmarkt');
 t(ids('k5t').join() === 'kt-treppe,kt-gefahr,kt-zwei,kt-allein,kt-boss' && window.KAPITEL_TREPPE.stationen.find(s => s.id === 'kt-allein').bonus && ids('k5d')[0] === 'k5-kuss' && window.KAPITEL_DAME.stationen[0].bonus, 'Katzentreppe (Paket 4): Riegel und Schubs, Turm in Gefahr, Die letzten zwei Stufen, Kür Drei Treppen allein, Prüfung; Damenschloss: Todeskuss ist Kür');
 // Fischmarkt
 const K6 = KAPITEL.find(k => k.id === 'k6').stationen, pflicht6 = K6.filter(s => !s.bonus).map(s => s.id);
