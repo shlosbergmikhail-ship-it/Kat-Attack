@@ -6,7 +6,8 @@ window.KAPITEL10 = {
     // Lehrkraft 15.12. (nach Codex-Prüfung): Die Partie gegen den Baron kommt zuerst, die Damenmatt-Wiederholung ist freiwillig.
     // Lehrkraft 19.12.: Turmmatt (1–3 und allein) und die Quadratregel sind entfernt (Parkplatz, später Schachuniversität).
     // Das Finale prüft nur Pflichtstoff aus den Sternorten: Gabel, Spieß, Fesselung und Matt in 1.
-    { id: 'k10-partie', titel: 'Die ganze Partie', gruppe: 'Turnier', typ: 'partie', level: 1, zufall: 0.3, aufgabe: 10,
+    // Lehrkraft 19.12.: Baron stärker als Krümel (vorher Stufe 1: Krümels Revanche schlug ihn 17:3), jetzt Stufe 1,5
+    { id: 'k10-partie', titel: 'Die ganze Partie', gruppe: 'Turnier', typ: 'partie', level: 1.5, zufall: 0.3, aufgabe: 10,
       intro: 'Jetzt gilt es: eine ganze Partie gegen den Baron, von der Grundstellung an. Denk an die goldenen Regeln, schau vor jedem Zug, was der Baron angreift, und nutze deine Tricks: Gabel, Spieß, Fesselung! Liegst du 10 Fische vorn, gibt der Baron auf.',
       auftrag: 'Du bist Weiß. Viel Glück!' },
     { id: 'k10-damenmatt', bonus: true, titel: 'Damenmatt: Wiederholung', gruppe: 'Wiederholung', typ: 'mattlehrgang', phase: 'Q', hilfen: ['ohne'], ohneVorfuehrung: true,

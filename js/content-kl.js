@@ -75,7 +75,7 @@ window.KAPITEL_LAGER = {
         { fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', gut: ['h5f7'], text: 'Jetzt bist du Weiß. Der Baron hat nicht aufgepasst. Setz matt!', erklaerung: 'Dxf7 matt! Das ist das Schäfermatt. Merke es dir gut, damit es dir nie passiert.' }
       ] },
     // Lehrkraft 19.12. (Paket 6): Generalprobe gegen Mira (Kür), mit denselben Regeln wie die Partie gegen den Baron
-    { id: 'kl-generalprobe', bonus: true, titel: 'Generalprobe gegen Mira', gruppe: 'Zelt 3: Turnierpraxis', typ: 'partie', gegner: 'mira', sprecher: 'mira', level: 1, zufall: 0.3, aufgabe: 10,
+    { id: 'kl-generalprobe', bonus: true, titel: 'Generalprobe gegen Mira', gruppe: 'Zelt 3: Turnierpraxis', typ: 'partie', gegner: 'mira', sprecher: 'mira', level: 1.5, zufall: 0.3, aufgabe: 10,
       intro: 'Die Generalprobe: eine ganze Partie gegen Mira, genau wie später gegen den Baron. Mira spielt so stark wie er. Liegst du 10 Fische vorn, gibt sie auf. Denk an die goldenen Regeln!',
       auftrag: 'Du bist Weiß. Zeig Mira, was du kannst!' },
     { id: 'kl-wiederholung', titel: 'Gemischte Wiederholung', gruppe: 'Zelt 3: Turnierpraxis', typ: 'diplom', aufgaben: ['felder', 'koenig', 'auswege', 'umwandlung', 'matt2'],
