@@ -40,8 +40,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 4b. Kapitel 4 (12.12.): gekürzt; Blitz-Runden sind Übungen
   {
     const K4 = CA.KAPITEL[3], K5 = CA.KAPITEL[4];
-    t(JSON.stringify(K4.stationen.map(s => s.id)) === JSON.stringify(['k4-ziel', 'k4-koenig', 'k4-fischduell', 'k4-geben0', 'k4-erkennen', 'k4-geben1', 'k4-blitz1', 'k4-flieht', 'k4-schlagen', 'k4-dazwischen', 'k4-raus1', 'k4-blitz2', 'k4-boss']), 'K4: 13 Stationen, nur noch Schach');
-    t(['k4-duell', 'k4-duell2', 'k4-geben2', 'k4-raus2'].every(id => CA.PARKPLATZ.stationen.some(s => s.id === id)), 'K4: Königsduell, Nutze den Fehler, Schach mit zwei Figuren, Finde alle Wege im Parkplatz');
+    t(JSON.stringify(K4.stationen.map(s => s.id)) === JSON.stringify(['k4-ziel', 'k4-koenig', 'k4-fischduell', 'k4-geben0', 'k4-erkennen', 'k4-geben1', 'k4-blitz1', 'k4-flieht', 'k4-schlagen', 'k4-dazwischen', 'k4-raus1', 'k4-blitz2', 'k4-raus2', 'k4-boss']) && K4.stationen.find(s => s.id === 'k4-raus2').bonus, 'K4: 14 Stationen, nur noch Schach; seit 19.12. „Finde alle Wege“ als Kür');
+    t(['k4-duell', 'k4-duell2', 'k4-geben2'].every(id => CA.PARKPLATZ.stationen.some(s => s.id === id)) && !CA.PARKPLATZ.stationen.some(s => s.id === 'k4-raus2'), 'K4: Königsduell, Nutze den Fehler, Schach mit zwei Figuren im Parkplatz; Finde alle Wege nicht mehr dort');
     const ids5 = K5.stationen.map(s => s.id);
     const ids6 = CA.KAPITEL.find(c => c.id === 'k6').stationen.map(s => s.id);
     t(!ids5.includes('k4-rochade') && ids6[0] === 'k2-werte' && ['k4-rochade', 'k4-ep', 'k1-brett1', 'k2-zuglesen', 'k4-notation2'].every(id => !ids6.includes(id) && CA.findStation(id).st && CA.KAPITEL[CA.findStation(id).ci].id === 'kl'), 'Fischmarkt nur Figurenwerte; Rochade, en passant und Notation im Turnierlager (Lehrkraft 14.12.)');

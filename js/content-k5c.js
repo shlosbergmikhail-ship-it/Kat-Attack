@@ -11,6 +11,10 @@ window.KAPITEL_CAFE = {
     { id: 'kc-partie', titel: 'Krümel gegen dich', gruppe: 'Am Brett', typ: 'cafe', boss: true, sprecher: 'kruemel', zufall: 0.35,
       intro: 'Deine erste richtige Schachpartie! Du spielst Weiß. Gewinnen musst du nicht: Spiel die Partie einfach zu Ende. Du darfst Züge zurücknehmen, und Krümels Pfote (der Tipp-Knopf) hilft dir.' },
     { id: 'kc-frei', titel: 'Revanche!', gruppe: 'Am Brett', typ: 'cafe', bonus: true, sprecher: 'kruemel', zufall: 0.2,
-      intro: 'Noch eine Partie gegen Krümel? Er hat ein bisschen geübt und spielt jetzt etwas besser.' }
+      intro: 'Noch eine Partie gegen Krümel? Er hat ein bisschen geübt und spielt jetzt etwas besser.' },
+    // Lehrkraft 19.12.2026 (Paket 6): Mira als stärkere Trainingspartnerin, erst nach dem Fischmarkt (ab: 'k6'); wird mit
+    // jedem Sternorden stärker (schachcafe.js, miraStaerke). Krümel bleibt jederzeit da.
+    { id: 'kc-mira', titel: 'Training mit Mira', gruppe: 'Am Brett', typ: 'cafe', bonus: true, sprecher: 'mira', gegner: 'mira', ab: 'k6',
+      intro: 'Nach dem Fischmarkt spielt auch Mira mit dir. Sie ist stärker als Krümel und wird mit jedem Sternorden noch ein bisschen stärker. Du darfst Züge zurücknehmen und um einen Tipp bitten.' }
   ]
 };

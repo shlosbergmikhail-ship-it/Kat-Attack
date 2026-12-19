@@ -101,7 +101,9 @@
   };
 
   // ---------- Die ganze Partie ----------
+  // Lehrkraft 19.12. (Paket 6): st.gegner = 'mira' für die Generalprobe im Turnierlager (gleiche Regeln wie gegen den Baron)
   TYPES.partie = (ctx, st) => {
+    const G = st.gegner === 'mira' ? { der: 'Mira', den: 'Mira', sie: 'sie' } : { der: 'Der Baron', den: 'den Baron', sie: 'er' };
     let spiele = 0, g;
     const start = () => {
       ctx.bump(); spiele++;
@@ -110,7 +112,7 @@
         onMove: s => {
           const w = T.material({ ...s, turn: 'w' });
           ctx.counter(`🐟 ${w > 0 ? '+' + w : w}`);
-          if (w >= (st.aufgabe || 10) && s.turn === 'w') { // Der Baron gibt auf
+          if (w >= (st.aufgabe || 10) && s.turn === 'w') { // Der Gegner gibt auf
             g && ctx.later(() => ende({ result: 'w', reason: 'aufgabe' }), 300);
           }
         },
@@ -122,13 +124,13 @@
     async function ende(r) {
       if (fertig) return; fertig = true;
       if (r.result === 'w') {
-        const text = r.reason === 'aufgabe' ? 'Der Baron gibt auf! Du hast viel mehr Material.' : 'Matt! Du hast den Baron besiegt!';
+        const text = r.reason === 'aufgabe' ? `${G.der} gibt auf! Du hast viel mehr Material.` : `Matt! Du hast ${G.den} besiegt!`;
         ctx.say(text, 'good'); ctx.later(() => ctx.finish(r.reason === 'mate' || spiele === 1 ? 3 : 2, text), 1500); return;
       }
-      const text = r.result === 'b' ? 'Der Baron hat gewonnen.' : 'Remis! Keiner hat gewonnen.';
+      const text = r.result === 'b' ? `${G.der} hat gewonnen.` : 'Remis! Keiner hat gewonnen.';
       ctx.say(text, 'bad');
       if (!await ctx.wait(1500)) return;
-      const k = await ctx.overlay(`<h3>Noch eine Partie?</h3><p>${text}</p><p>Tipp: Schlag nur, was ungeschützt ist, und schau vor jedem Zug, was der Baron angreift.</p>`, ['Neue Partie', 'Übersicht']);
+      const k = await ctx.overlay(`<h3>Noch eine Partie?</h3><p>${text}</p><p>Tipp: Schlag nur, was ungeschützt ist, und schau vor jedem Zug, was ${G.der === 'Mira' ? 'Mira' : 'der Baron'} angreift.</p>`, ['Neue Partie', 'Übersicht']);
       if (k === 0) { fertig = false; start(); } else if (k === 1) CA.showHome();
     }
     ctx.buttons({ restart: () => { fertig = false; start(); } });
