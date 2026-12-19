@@ -13,7 +13,8 @@ window.KAPITEL_TREPPE = {
       intro: 'Der schwarze König ist schlau: Er läuft zu einem Turm und will ihn schlagen. Dann geht der Turm auf seiner Reihe ganz ans andere Ende, ohne seinem Partner den Weg zu versperren. Dort ist er sicher und sperrt trotzdem weiter.' },
     // Lehrkraft 14.12.: „Die ganze Treppe“ entfällt (das Kind hat die Treppe schon oft gebaut, Station liegt im Parkplatz),
     // und „Treppenmatt allein“ ist selbst die Prüfung – keine zweite, fast gleiche Prüfung mehr.
-    { id: 'kt-boss', titel: 'Treppenmatt allein', gruppe: 'Prüfung', typ: 'treppenmatt', art: 'voll', runden: 1, boss: true, maxZuege: 30,
+    { id: 'kt-boss', titel: 'Treppenmatt allein', gruppe: 'Prüfung', typ: 'treppenmatt', art: 'voll', runden: 1, boss: true, maxZuege: 30, hilfeNach: 2,
+      hilfeText: 'Die Treppe ist knifflig, und du hast es schon zweimal versucht. Möchtest du diesmal die Namen an den Türmen sehen (Riegel und Schubs) und den Tipp-Knopf benutzen?',
       intro: 'Die Prüfung: ein Treppenmatt von Anfang an, ohne Namen an den Türmen und ohne Tipp. Du entscheidest selbst, zu welchem Rand du den König treibst. Pass auf deine Türme auf, und setz in höchstens 30 Zügen matt.' }
   ]
 };

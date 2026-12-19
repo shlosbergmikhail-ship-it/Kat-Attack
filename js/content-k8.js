@@ -18,9 +18,10 @@ window.KAPITEL8 = {
     { id: 'k8-mix', bonus: true, titel: 'Taktik gemischt', gruppe: 'Gemischt', typ: 'taktik', pools: ['spiess.b', 'spiess.r', 'spiess.q', 'fesselung.b', 'fesselung.r', 'fesselung.q'], anzahl: 6,
       intro: 'Spieß oder Fesselung? Jetzt ist beides gemischt. Schau genau hin, was vorne und was dahinter steht!',
       auftrag: 'Finde den Zug, der Material gewinnt: Spieß oder Fesselung?' },
-    { id: 'k8-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'taktik', boss: true, pools: ['spiess.b', 'spiess.r', 'fesselung.b', 'fesselung.r'], anzahl: 6,
+    { id: 'k8-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'taktik', boss: true, pools: ['spiess.b', 'spiess.r', 'fesselung.b', 'fesselung.r'], anzahl: 6, bestehen: 4,
+      je: [[['spiess.b', 'spiess.r'], 3], [['fesselung.b', 'fesselung.r'], 3]],
       nachtraining: { spiess: ['k8-spiess'], fesselung: ['k8-fessel'] }, bossText: 'Du siehst jede Linie auf dem Brett!',
-      intro: 'Sechs Aufgaben mit Spieß und Fesselung. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 5 richtigen hast du bestanden.' }
+      intro: 'Sechs Aufgaben: drei Spieße und drei Fesselungen. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 4 richtigen hast du bestanden, mit allen 6 gibt es drei Sterne.' }
   ]
 };
 // Lehrkraft 19.12.: Abzug und Matt in 2 aus der Grundschule des Schachs entfernt (Parkplatz, später Schachuniversität)

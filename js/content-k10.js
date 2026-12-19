@@ -11,9 +11,10 @@ window.KAPITEL10 = {
       auftrag: 'Du bist Weiß. Viel Glück!' },
     { id: 'k10-damenmatt', bonus: true, titel: 'Damenmatt: Wiederholung', gruppe: 'Wiederholung', typ: 'mattlehrgang', phase: 'Q', hilfen: ['ohne'], ohneVorfuehrung: true,
       intro: 'Kurze Wiederholung aus dem Damenschloss: Setz mit König und Dame matt, ganz ohne Hilfe. Einkasten, an den Rand drängen, König holen, matt.' },
-    { id: 'k10-boss', titel: 'Das Finale', gruppe: 'Turnier', typ: 'taktik', boss: true, pools: ['gabel.n', 'gabel.q', 'spiess.b', 'fesselung.b', 'matt1'], anzahl: 6,
+    { id: 'k10-boss', titel: 'Das Finale', gruppe: 'Turnier', typ: 'taktik', boss: true, pools: ['gabel.n', 'gabel.q', 'spiess.b', 'fesselung.b', 'matt1'], anzahl: 6, bestehen: 4,
+      je: [[['gabel.n'], 1], [['gabel.q'], 1], [['spiess.b'], 1], [['fesselung.b'], 1], [['matt1'], 2]],
       nachtraining: { gabel: ['k7-springer', 'k7-dame'], spiess: ['k8-spiess'], fesselung: ['k8-fessel'], matt1: ['k5-pfad1-1'] }, bossText: 'Du hast das Große Katzenturnier gewonnen!',
-      intro: 'Das Finale gegen den Baron! Sechs Aufgaben aus allem, was du gelernt hast. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 5 richtigen gewinnst du das Turnier.' },
+      intro: 'Das Finale gegen den Baron! Sechs Aufgaben aus allem, was du gelernt hast. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 4 richtigen gewinnst du das Turnier.' },
   ]
 };
 // Lehrkraft 19.12.: Turmmatt-Lehrgang und Quadratregel aus der Grundschule des Schachs entfernt (Parkplatz, später Schachuniversität)

@@ -318,7 +318,8 @@ html, body, button, .btn { touch-action: manipulation; }
 .chapter.aktuell { border: 3px solid var(--gold); }
 .orden-kasten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; background: #8e7a62; border-radius: 16px; padding: 12px; }
 .orden { min-height: 120px; border-radius: 12px; border: 2px dashed #c9b89f; background: #6f5c46; color: #f3eadc; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
-.orden.on { border-style: solid; border-color: #f0d68a; background: #5a4834; }
+.orden.on { border-style: solid; border-color: #eef1f4; background: linear-gradient(145deg, #f4f6f8 0%, #c3cad2 45%, #eef1f4 70%, #9aa3ad 100%); color: #2e3640; } /* Silber (Lehrkraft 19.12.) */
+.orden.on small { color: #2e3640; }
 .orden.gold { border-color: #fff1b8; box-shadow: 0 0 0 3px rgba(212, 160, 23, .7), 0 0 14px rgba(255, 210, 80, .6); background: linear-gradient(145deg, #ffe58a 0%, #e0a92a 45%, #fbd65c 70%, #b8801a 100%); color: #4a3205; } /* Johannes 14.12.: golden heißt golden */
 .orden.gold small { color: #4a3205; }
 .orden small { font-size: 12px; opacity: .85; text-align: center; }

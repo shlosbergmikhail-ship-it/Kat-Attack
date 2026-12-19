@@ -83,7 +83,8 @@
 
   TYPES.treppenmatt = async (ctx, st) => {
     const b = ctx.board, pos = position(ctx);
-    const hilfe = st.hilfe !== 'ohne' && !st.boss, exam = !!st.boss, max = st.maxZuege || 30;
+    // Lehrkraft 19.12.: In der Prüfung nach zwei Fehlversuchen auf Wunsch mit Namen und Tipp (ctx.mitHilfe, höchstens Silber)
+    const hilfe = (st.hilfe !== 'ohne' && !st.boss) || !!ctx.mitHilfe, exam = !!st.boss, max = st.maxZuege || 30;
     if (st.vorfuehrung && !st.kurz && !await vorfuehrung(ctx)) return;
     let k = 0, P, busy = false, fehler = 0, tips = 0, zuege = 0, hearts = 3;
     const runden = st.runden || 3;
@@ -150,7 +151,7 @@
     // Zurücknehmen braucht die Stellung als FEN (position() lädt nur FEN)
     function require0(s) { return toFEN(s); }
     ctx.buttons({
-      tip: exam ? null : () => {
+      tip: exam && !hilfe ? null : () => {
         if (busy) return;
         tips++; const t = TM.tipp(pos.s); if (!t) return;
         zeichne(pos, ctx, hilfe, t.m.from); b.arrow(t.m.from, t.m.to, 'good', 2500);

@@ -54,7 +54,7 @@
     const stars = {};
     if (istObjekt(d.stars)) for (const [id, n] of Object.entries(d.stars)) { const z = Math.round(Number(n)); if (z > 0) stars[id] = Math.min(3, z); }
     const out = { ...d, stars };
-    for (const f of ['log', 'seen', 'nachtraining']) if (f in out && !istObjekt(out[f])) delete out[f];
+    for (const f of ['log', 'seen', 'nachtraining', 'fehlversuche']) if (f in out && !istObjekt(out[f])) delete out[f];
     if ('ausgegeben' in out && !(Number(out.ausgegeben) >= 0)) delete out.ausgegeben;
     // Kätzchen (seit 12.12.): Variante aus der festen Liste, Spitzname höchstens 12 Zeichen
     if ('kaetzchen' in out) {
@@ -142,7 +142,15 @@
   }
   // Goldener Stempel (Lehrkraft 11.12.): alle Stationen des Kapitels mit 3 Sternen
   const sterneKapitel = ch => ch.stationen.reduce((n, x) => n + starsOf(x.id), 0);
-  const kapitelGold = ch => !!ch && ch.stationen.every(x => starsOf(x.id) === 3);
+  // Lehrkraft 19.12.2026: Silber = Pflichtstationen und Prüfung geschafft (= kapitelGeschafft, der Orden).
+  // Gold = zusätzlich alle Kür-Stationen geschafft und die Prüfung fehlerfrei (3 Sterne). Vergolden geht jederzeit.
+  // goldFehlt(ch): was noch fehlt (null, solange das Kapitel nicht geschafft ist)
+  function goldFehlt(ch) {
+    if (!ch || !kapitelGeschafft(ch)) return null;
+    const boss = ch.stationen.find(x => x.boss);
+    return { kuer: ch.stationen.filter(x => x.bonus && !starsOf(x.id)), pruefung: !!boss && starsOf(boss.id) < 3, boss };
+  }
+  const kapitelGold = ch => { const f = goldFehlt(ch); return !!f && !f.kuer.length && !f.pruefung; };
   // Erkennungsaufgaben: bestanden erst ab drei Vierteln richtig (z. B. 6 von 8); Sterne zeigen die Güte
   // Lösungspfeil (Fable W6): in einer Aufgabe gebraucht → höchstens 2 Sterne, in mehreren → höchstens 1
   const pfeilDeckel = (stars, pfeilIn) => pfeilIn.size > 1 ? Math.min(stars, 1) : pfeilIn.size === 1 ? Math.min(stars, 2) : stars;
@@ -255,9 +263,11 @@
   }
   // Prüfungsende (Kapitel 1, 2, 4, 5): bestanden ab einem Fehler weniger als Aufgaben, sonst Nachtraining anbieten
   function examEnd(ctx, st, o) {
-    const n = o.results.length, right = o.results.filter(r => r.ok).length, need = n - 1;
-    if (right >= need) { ctx.finish(right === n ? 3 : 2, `${right} von ${n} richtig. ${o.bossText || 'Geschafft!'}`); return; }
-    const arts = [...new Set(o.results.filter(r => !r.ok).map(r => r.art).filter(Boolean))];
+    // Lehrkraft 19.12.: In den Sternorten und im Finale genügen 4 von 6 (st.bestehen); alles richtig = 3 Sterne (Gold möglich)
+    const n = o.results.length, right = o.results.filter(r => r.ok).length, need = Math.min(n, st.bestehen || n - 1);
+    if (right >= need) { ctx.finish(right === n ? 3 : right >= n - 1 ? 2 : 1, `${right} von ${n} richtig. ${o.bossText || 'Geschafft!'}${right < n ? ' Alles richtig ergibt drei Sterne, das kannst du jederzeit nachholen.' : ''}`); return; }
+    // Nachtraining zum verfehlten Lernziel: erst nach Aufgabentopf (z. B. gabel.p → Bauerngabel), sonst nach Motiv
+    const arts = [...new Set(o.results.filter(r => !r.ok).flatMap(r => [r.pool, r.art]).filter(a => a && (o.nachtraining || {})[a]))];
     const ids = [...new Set(arts.flatMap(a => (o.nachtraining || {})[a] || []))].slice(0, 3);
     const namen = ids.map(id => { const f = findStation(id); return f ? `„${f.st.titel}“` : ''; }).filter(Boolean).join(', ');
     ctx.finish(0, `${right} von ${n} richtig. Zum Bestehen brauchst du ${need}.` + (namen ? ` Mira hat ein kurzes Training für dich: ${namen}.` : ''), { nachtraining: ids });
@@ -434,6 +444,15 @@
     begruesst = true;
     window.scrollTo(0, 0);
   }
+  // Was zum goldenen Orden noch fehlt (Regal und Kapitelseite)
+  function goldText(ch) {
+    const f = goldFehlt(ch); if (!f) return '';
+    if (!f.kuer.length && !f.pruefung) return '<p class="kann gold-text">🏆 Goldener Orden: alle Kür-Stationen und eine fehlerfreie Prüfung!</p>';
+    const teile = [];
+    if (f.kuer.length) teile.push(`die Kür (${f.kuer.map(x => '„' + x.titel + '“').join(', ')})`);
+    if (f.pruefung) teile.push('die Prüfung ohne Fehler und ohne Hilfe');
+    return `<p class="kann">🥈 Silberner Orden. Für Gold fehlt noch: ${teile.join(' und ')}.</p>`;
+  }
   function showRegal() {
     const app = seiteLeeren();
     const hat = ORDEN.filter(ordenHat), pokal = pokalGewonnen();
@@ -450,7 +469,7 @@
     app.querySelectorAll('[data-orden]').forEach(x => x.addEventListener('click', () => {
       const o = ORDEN[+x.dataset.orden], ch = KAPITEL[kapIndex(o.kap)], on = ordenHat(o);
       const liste = ch ? `<p class="ch-sub">Das lernst du hier:</p><ul class="tlist">${kannListe(ch).map(k => `<li><span>${k.ok ? '✅' : '⬜'} ${k.kann}</span></li>`).join('')}</ul>` : '';
-      popup(on ? `<div class="orden-gross" aria-hidden="true">${o.symbol}</div><h3>${ordenTitel(o)}</h3><p>${o.kann}</p>${ordenGold(o) ? '<p class="kann gold-text">🏆 Goldener Orden: alle Sterne im Kapitel!</p>' : ''}${liste}`
+      popup(on ? `<div class="orden-gross" aria-hidden="true">${o.symbol}</div><h3>${ordenTitel(o)}</h3><p>${o.kann}</p>${goldText(ch)}${liste}`
         : `<h3>${o.ort}</h3><p>Noch leer. Diesen Orden gibt es nach der Prüfung im Kapitel „${ch ? ch.name : o.ort}“.</p>${liste}`, ['OK']);
     }));
     window.scrollTo(0, 0);
@@ -497,7 +516,7 @@
         : jetzt && jetzt.ci === ci ? '<span class="ort-zustand jetzt">Hier geht’s weiter</span>'
         : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${!ch.stern && vorOrden && PFLICHTWEG.includes(ch) ? 'Erst den Orden davor holen' : sperrText(ci)}</span>`;
       const ortSymbole = ORT_SYMBOL; // wie auf der Landkarte, nach Kapitel-Kennung
-      html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ch.id] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Alle Sterne!">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Alle Sterne!') : ''}</div>
+      html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ch.id] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Gold: Kür und fehlerfreie Prüfung">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Gold!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
       let nextMarked = false, nr = 0; const gruppen = [];
@@ -514,7 +533,7 @@
       const haupt = gruppen.filter(g => g.haupt.length), seite = gruppen.filter(g => g.seite.length);
       html += `<div class="wege${seite.length ? ' mit-seitenweg' : ''}"><div class="hauptweg">` +
         haupt.map(g => `<div class="group">${g.name}</div><div class="weg"><div class="stations">${g.haupt.join('')}</div></div>`).join('') + '</div>';
-      if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Seitenweg · freiwillig</span>` +
+      if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Kür · freiwillig, für Gold</span>` +
         seite.map(g => `<div class="sw-gruppe">${g.name}</div><div class="stations">${g.seite.join('')}</div>`).join('') + '</aside>';
       html += '</div>';
       if (ci === 0 && window.CatAttack && window.CatAttack.katzendorf) {
@@ -680,6 +699,10 @@
           if (k >= 0) trainingNext(stars);
           return;
         }
+        // Lehrkraft 19.12.: Prüfung mit Hilfe bestanden = höchstens 2 Sterne (Silber); vergolden später ohne Hilfe
+        if (ctx.mitHilfe && stars > 2) stars = 2;
+        if (ctx.mitHilfe && stars > 0) text = (text || '') + ' Mit Hilfe geschafft! Ohne Hilfe kannst du den Orden später noch vergolden.';
+        if (st.boss) { progress.fehlversuche = progress.fehlversuche || {}; if (stars === 0) progress.fehlversuche[st.id] = (progress.fehlversuche[st.id] || 0) + 1; store.save(progress); }
         const ordenNeu = st.boss && stars > 0 && !starsOf(st.id) && ordenVon(ch); // erste bestandene Prüfung eines Ortes mit Orden
         if (stars > 0) setStars(st.id, stars);
         logResult(st.id, stars, false);
@@ -692,8 +715,8 @@
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
         const frei = ch.stationen.map((x, j) => j).filter(j => j > i && uebersprungen(ch, j) && gruppenStart(ch, j) === i && !starsOf(ch.stationen[j].id));
         const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! Du darfst gleich weiter zur nächsten Figur. ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'))} kannst du auch später spielen – für den goldenen Orden brauchst du alle Sterne.</p>` : '';
-        const goldNeu = stars === 3 && kapitelGold(ch) && !progress['gold-' + ch.id] && (progress['gold-' + ch.id] = 1, store.save(progress), true);
-        const goldHtml = goldNeu ? `<p class="kann gold-text">🏆 Alle Sterne in diesem Kapitel!${ordenVon(ch) ? ' Dein Orden im Regal ist jetzt golden.' : ''}</p>` : '';
+        const goldNeu = stars > 0 && kapitelGold(ch) && !progress['gold-' + ch.id] && (progress['gold-' + ch.id] = 1, store.save(progress), true);
+        const goldHtml = goldNeu ? `<p class="kann gold-text">🏆 Gold! Alle Kür-Stationen und eine fehlerfreie Prüfung.${ordenVon(ch) ? ' Dein Orden im Regal ist jetzt golden.' : ''}</p>` : '';
         const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
         const choice = btns[k];
         if (choice === 'Mit Mira üben') { startTraining(nach, 'Nachtraining', { ci, i }); return; }
@@ -703,7 +726,7 @@
         if (endeSzene) { await showScene(ch.id, 'ende', alive); markSeen(ch.id + '-ende'); if (!alive()) return; }
         if (ordenNeu) {
           const o = ordenNeu;
-          await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${o.symbol}</div><p class="ch-sub">Orden ${ordenVom(o)}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.</p>`, ['Weiter']);
+          await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${o.symbol}</div><p class="ch-sub">Orden ${ordenVom(o)}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.${kapitelGold(ch) ? ' Er ist sogar golden!' : ' Er ist silbern. Mit der Kür und einer fehlerfreien Prüfung wird er golden.'}</p>`, ['Weiter']);
           if (!alive()) return;
         }
         // Lehrkraft 19.12.: Mit dem fünften Sternorden (= allen elf Orden) öffnet sich feierlich das Turniertor
@@ -735,6 +758,12 @@
     (async () => {
       if (!training && i === 0 && !seen(ch.id + '-start')) { await showScene(ch.id, 'start', alive); markSeen(ch.id + '-start'); }
       if (!training && st.boss && !seen(ch.id + '-vorPruefung')) { await showScene(ch.id, 'vorPruefung', alive); markSeen(ch.id + '-vorPruefung'); }
+      // Lehrkraft 19.12.: Nach zwei Fehlversuchen bietet Mira Hilfe an (st.hilfeNach); mit Hilfe gibt es höchstens Silber
+      if (alive() && !training && st.boss && st.hilfeNach && ((progress.fehlversuche || {})[st.id] || 0) >= st.hilfeNach) {
+        const k = await ctx.overlay(`<h3>Mira hilft dir</h3><p>${st.hilfeText || 'Möchtest du diesmal Hilfe?'}</p><p class="ch-sub">Mit Hilfe bekommst du den Orden in Silber. Ohne Hilfe kannst du ihn jederzeit vergolden.</p>`, ['Mit Hilfe', 'Ohne Hilfe']);
+        if (!alive() || k < 0) return;
+        ctx.mitHilfe = k === 0;
+      }
       // Längere Erklärungen stehen in einem Fenster mit „Los!“, damit sie nicht nach zwei Sekunden verschwinden (Fable W2)
       if (alive() && st.intro && INTRO_FENSTER(st) && !st.automat) {
         await ctx.overlay(`<h3>${st.titel}</h3><p class="einfuehrung">${st.intro}</p>`, ['Los!']);
@@ -1828,6 +1857,6 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   showZimmer();
 })();

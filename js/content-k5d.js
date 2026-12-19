@@ -27,7 +27,8 @@ window.KAPITEL_DAME = {
       intro: 'Phase 3: Die Dame hält den König fest. Dein König kommt dazu und hilft beim Matt. Erinnerst du dich an den Todeskuss? Genau den brauchst du jetzt.' },
     { id: 'k5-damenmatt', titel: 'Damenmatt allein: Setz matt!', gruppe: 'Damenmatt: Matt setzen', typ: 'mattlehrgang', phase: 'Q', hilfen: ['kasten', 'ohne'], ohneVorfuehrung: true,
       intro: 'Jetzt alles zusammen: einkasten, am Rand einsperren, zwei Felder lassen, König holen, Todeskuss. Erst mit goldenem Kasten und Käfiglinien, dann ganz ohne Hilfe. So kommt es auch in der Prüfung.' },
-    { id: 'kd-boss', titel: 'Prüfung des Damenschlosses', gruppe: 'Prüfung', typ: 'damenpruefung', boss: true,
+    { id: 'kd-boss', titel: 'Prüfung des Damenschlosses', gruppe: 'Prüfung', typ: 'damenpruefung', boss: true, hilfeNach: 2,
+      hilfeText: 'Das Damenmatt ist schwer, und du hast es schon zweimal versucht. Möchtest du diesmal den goldenen Kasten sehen? Er zeigt dir, wo der König noch hinkann.',
       intro: 'König und Dame gegen König, ohne Hilfe: kein Kasten, kein Tipp, kein Zurücknehmen. Setz innerhalb von 50 Zügen matt, ohne Patt.' }
   ]
 };
