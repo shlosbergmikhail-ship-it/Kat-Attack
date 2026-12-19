@@ -113,12 +113,17 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 |---|---|---|---|
 | k5t-start-1 | Kapitelanfang | Krümel | Krümel sitzt auf der untersten Stufe einer langen Steintreppe, zwei Türme neben sich |
 | k5t-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt die Treppe hinauf, oben ein kleiner König |
+| k5t-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron steht oben auf der langen Steintreppe, die Arme verschränkt, und schaut auf die neue Katze herab |
 | k5t-dank | nach der Prüfung | Krümel | Krümel und die neue Katze stehen oben auf der Treppe, Krümel überreicht einen Orden mit einer kleinen Treppe darauf |
 
 ## K5D: Das Damenschloss
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
+| k5d-start-1 | Kapitelanfang | Meisterin Mira | Ein elegantes Schloss auf einem Hügel, über dem Tor eine große Krone; Mira und die neue Katze gehen den Weg hinauf |
+| k5d-start-2 | Kapitelanfang | Königin Samtpfote | Königin Samtpfote steht im Thronsaal vor einem Schachbrett mit nur drei Figuren: weißer König, weiße Dame, schwarzer König; im Hintergrund lacht der Baron |
+| k5d-start-3 | Kapitelanfang | Meisterin Mira | Mira zeigt auf das Brett: Um den schwarzen König leuchtet ein goldener Kasten, die Dame steht daneben |
+| k5d-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron sitzt frech auf dem Thron der Königin und hält eine Sanduhr hoch |
 | k5d-dank | nach der Prüfung | Königin Samtpfote | Königin Samtpfote empfängt die neue Katze im Saal des Damenschlosses und überreicht einen Orden mit einer Krone |
 
 ## K6: Der Fischmarkt
@@ -171,6 +176,22 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k9-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron sitzt im Nebel und sucht vergeblich den Weg |
 | k9-dank | nach der Prüfung | Försterin Moos | Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht einen Orden |
 
+## STERN: Stern der fünf Orden (Baron)
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| stern-baron-1 | orden1 | Baron von Schnurr | Der Baron lehnt am geschlossenen Turniertor in der Mitte des Sterns; eine Zacke leuchtet golden, er betrachtet sie skeptisch durch sein Monokel |
+| stern-mira-1 | orden1 | Meisterin Mira | Mira lächelt die neue Katze an und zeigt auf die übrigen vier Zacken des Sterns |
+| stern-baron-3 | orden3 | Baron von Schnurr | Der Baron steht nachdenklich vor dem Turniertor, drei Zacken des Sterns leuchten golden; er hat das Monokel abgenommen |
+| stern-mira-3 | orden3 | Meisterin Mira | Mira zwinkert der neuen Katze zu, im Hintergrund geht der Baron grübelnd davon |
+
+## KL: Das Turnierlager
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| kl-start-1 | Kapitelanfang | Meisterin Mira | Ein Zeltlager mit Wimpeln hinter dem offenen Turniertor; Katzen schreiben an kleinen Tischen Züge auf, an einer Tafel hängt ein großes Schachbrett |
+| kl-start-2 | Kapitelanfang | Krümel | Krümel sitzt an einem Tisch im Lager und hält ein Partieformular hoch |
+
 ## TOR: Das Turniertor
 
 | Bild | Teil | Sprecher | Motiv |
@@ -191,7 +212,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k10-dank | nach der Prüfung | Meisterin Mira | Mira überreicht der neuen Katze den großen Pokal; alle Katzen jubeln, Konfetti |
 | k10-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein hoher Turm mit Fahne |
 
-**Summe:** 93 Szenenbilder + 12 Kopfbilder = 105 Bilder.
+**Summe:** 104 Szenenbilder + 12 Kopfbilder = 116 Bilder.
 
 ## Oberfläche (optional, klein)
 

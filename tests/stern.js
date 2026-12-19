@@ -72,6 +72,31 @@ const laden = async (zusatz, errors) => {
   t(/Orden von der Zirkuswiese/.test(w2.document.defaultView.eval("(() => { const o = window.ORDEN.find(x => x.kap === 'k7'); return (/e$/.test(o.ort) ? 'Orden von der ' : 'Orden vom ') + o.ort; })()")), '„Orden von der Zirkuswiese“ (nicht „vom Zirkuswiese“)');
   w2.close();
 
+  // ---------- 3. Geschichte: Ankunft, Baron nach dem ersten Sternorden ----------
+  const w3 = await laden('?test=turnier2027', errors), C3 = w3.CatAttack, d3 = w3.document, P3 = C3.progress(), K3 = C3.KAPITEL;
+  const knopf3 = re => [...d3.querySelectorAll('.overlay button')].find(b => re.test(b.textContent.trim()));
+  P3.kaetzchen = { variante: 'grau', name: '' }; P3.seen = { 'prolog-start': 1 };
+  ['k1', 'k2', 'k3', 'k4', 'k5', 'k5c', 'k5b', 'k6'].forEach(id => K3.find(c => c.id === id).stationen.forEach(s => { if (!s.bonus) P3.stars[s.id] = 2; }));
+  { const f = C3.findStation('k5-damen-1'); C3.openStation(f.ci, f.i); await sleep(300); }
+  t(!!d3.querySelector('.overlay.scene') && /Damenschloss/.test(d3.querySelector('.overlay.scene').textContent), 'Damenschloss: Die Begrüßung kommt auch, wenn das Kind mit einer Pflichtstation anfängt (die erste Station ist Kür)');
+  d3.querySelectorAll('.overlay').forEach(o => o.remove());
+  K3.find(c => c.id === 'k7').stationen.forEach(s => { if (!s.bonus && !s.boss) P3.stars[s.id] = 2; });
+  ['k7-start', 'k7-vorPruefung'].forEach(k => { P3.seen[k] = 1; });
+  { const f = C3.findStation('k7-boss'); C3.openStation(f.ci, f.i); await sleep(300); }
+  d3.querySelectorAll('.overlay').forEach(o => o.remove());
+  d3.querySelector('[data-a="testok"]').click(); await sleep(150);
+  knopf3(/^Übersicht$|^Weiter$/).click(); await sleep(150);
+  d3.querySelector('.overlay [data-a=skip]').click(); await sleep(150); // Dank-Szene der Zirkuswiese
+  knopf3(/^Weiter$/).click(); await sleep(150); // Ordensvergabe
+  const baron = d3.querySelector('.overlay.scene');
+  t(baron && /Glück/.test(baron.textContent) && /Vier Orte fehlen dir noch/.test(baron.textContent), 'Erster Sternorden: Der Baron spottet („Das war Glück. Vier Orte fehlen dir noch …“)');
+  d3.querySelector('.overlay [data-a=skip]').click(); await sleep(150);
+  t(P3.seen['stern-orden1'] === 1, 'Die Baron-Szene kommt nur einmal');
+  const S3 = w3.STORY;
+  t(S3.stern.orden3.some(p => /drei Sternorden/.test(p.text)) && S3.k5d.vorPruefung && S3.k5t.vorPruefung && S3.kl.start, 'Szenen: Baron nach dem dritten Sternorden, Baron vor den Prüfungen von Katzentreppe und Damenschloss, Ankunft im Turnierlager');
+  t(Object.values(S3).flatMap(o => Object.values(o)).flat().every(p => !/\{name\}|Spitzname/.test(p.text || '')), 'Keine Namen in den neuen Szenen (Aufnahmeregel)');
+  w3.close();
+
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fail} FEHL`);
   process.exit(fail ? 1 : 0);

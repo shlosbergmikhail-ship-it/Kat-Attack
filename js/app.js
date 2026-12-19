@@ -731,6 +731,8 @@
         }
         // Lehrkraft 19.12.: Mit dem fünften Sternorden (= allen elf Orden) öffnet sich feierlich das Turniertor
         if (ordenNeu && ch.stern && turniertorOffen() && !seen('turniertor-offen')) { await showScene('tor', 'offen', alive); markSeen('turniertor-offen'); if (!alive()) return; }
+        // Lehrkraft 19.12.: Der Baron kommentiert nach dem ersten und dritten Sternorden (wachsender Respekt)
+        if (ordenNeu && ch.stern) { const n = sternGeschafft(); if ((n === 1 || n === 3) && !seen('stern-orden' + n)) { await showScene('stern', 'orden' + n, alive); markSeen('stern-orden' + n); if (!alive()) return; } }
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
         if (choice === 'Weiter' && (endeSzene || ordenNeu)) { showZimmer(); return; }
         if (choice === 'Weiter') {
@@ -756,7 +758,8 @@
     const run = TYPES[st.typ];
     if (!run) { ctx.say('Diese Station gibt es noch nicht.'); return; }
     (async () => {
-      if (!training && i === 0 && !seen(ch.id + '-start')) { await showScene(ch.id, 'start', alive); markSeen(ch.id + '-start'); }
+      // Ankunft im Ort: bei der ersten Station, die das Kind dort öffnet (nicht nur bei der ersten in der Liste; die kann Kür sein)
+      if (!training && !seen(ch.id + '-start')) { await showScene(ch.id, 'start', alive); markSeen(ch.id + '-start'); }
       if (!training && st.boss && !seen(ch.id + '-vorPruefung')) { await showScene(ch.id, 'vorPruefung', alive); markSeen(ch.id + '-vorPruefung'); }
       // Lehrkraft 19.12.: Nach zwei Fehlversuchen bietet Mira Hilfe an (st.hilfeNach); mit Hilfe gibt es höchstens Silber
       if (alive() && !training && st.boss && st.hilfeNach && ((progress.fehlversuche || {})[st.id] || 0) >= st.hilfeNach) {

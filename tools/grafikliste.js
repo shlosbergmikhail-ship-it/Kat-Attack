@@ -4,7 +4,7 @@ global.window = {};
 require('../js/story.js');
 const { STORY, SPRECHER } = window;
 const TEIL = { start: 'Kapitelanfang', vorPruefung: 'vor der Prüfung', ende: 'nach der Prüfung' };
-const ORT = { k1: 'Das Katzendorf', k2: 'Der Mäusehafen', k3: 'Die Katzenarena', k4: 'Der Königshof', k5: 'Der Mattturm', k6: 'Der Fischmarkt', k7: 'Die Zirkuswiese', k8: 'Die Sternwarte', k9: 'Der Nebelwald', k10: 'Das Große Katzenturnier', k5c: 'Das Schachcafé', k5t: 'Die Katzentreppe', k5d: 'Das Damenschloss', tor: 'Das Turniertor' };
+const ORT = { k1: 'Das Katzendorf', k2: 'Der Mäusehafen', k3: 'Die Katzenarena', k4: 'Der Königshof', k5: 'Der Mattturm', k6: 'Der Fischmarkt', k7: 'Die Zirkuswiese', k8: 'Die Sternwarte', k9: 'Der Nebelwald', k10: 'Das Große Katzenturnier', k5c: 'Das Schachcafé', k5t: 'Die Katzentreppe', k5d: 'Das Damenschloss', tor: 'Das Turniertor', stern: 'Stern der fünf Orden (Baron)', kl: 'Das Turnierlager' };
 const zeilen = [];
 let szenen = 0;
 zeilen.push('# Grafikliste: Geschichte (Pflichtweg, Stern der fünf Orden, Turnier)', '');
