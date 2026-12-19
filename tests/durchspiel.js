@@ -283,7 +283,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   for (const [x, f] of [['r', 'a1'], ['b', 'c1'], ['p', 'd2'], ['p', 'e2']]) { doc.querySelector(`.fm-laden [data-p="${x}"]`).click(); tap(idx(f)); await sleep(20); }
   t(/Noch <b>0<\/b> von 10/.test(doc.querySelector('.fm-summe').innerHTML) && brett().filter(Boolean).length === 5, 'Markttag: Armee für 10 Fische gekauft und aufgestellt');
   doc.querySelector('.tray [data-a=los]').click(); await sleep(200);
-  t(brett().filter(p => p && p === p.toLowerCase()).length >= 2 && /Baron 10/.test(doc.querySelector('.counter').textContent), 'Der Baron kauft für 10 Fische ein, Zähler läuft: ' + doc.querySelector('.counter').textContent);
+  t(brett().filter(p => p && p === p.toLowerCase()).length >= 2 && /Makrele 10/.test(doc.querySelector('.counter').textContent), 'Makrele kauft für 10 Fische ein (seit Audit 19.12. statt des Barons), Zähler läuft: ' + doc.querySelector('.counter').textContent);
   { const s0 = w.parseFEN(w.toFEN({ b: brett(), turn: 'w', castle: '', ep: -1, half: 0, full: 1 })); const m = w.bestMove(s0, 2); move(m.from, m.to); await sleep(1200); }
   t(/Zug 1\/15/.test(doc.querySelector('.counter').textContent) && /Du bist dran|Schach!/.test(doc.querySelector('.say').textContent), 'Ein Zug gespielt, der Baron antwortet');
   await oeffne('k6-automaten');
