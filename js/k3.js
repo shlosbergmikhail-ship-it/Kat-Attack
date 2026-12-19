@@ -5,7 +5,9 @@
   const CA = window.CatAttack, TYPES = CA.TYPES;
   const REASON = {
     army: { w: 'Du hast gewonnen!', b: 'Schwarz hat gewonnen.' },
-    stuck: { w: 'Schwarz kann nicht mehr ziehen. Du hast gewonnen!', b: 'Du kannst nicht mehr ziehen. Schwarz gewinnt.' }
+    // Fehlerliste 18.12. (L2): Die Arena-Regel „wer nicht ziehen kann, verliert“ gilt im echten Schach nicht – das sagen wir gleich dazu.
+    stuck: { w: 'Schwarz kann nicht mehr ziehen. In der Katzenarena hast du damit gewonnen! Aber merk dir: Im echten Schach heißt das Patt, und Patt ist unentschieden.',
+      b: 'Du kannst nicht mehr ziehen. In der Katzenarena gewinnt damit Schwarz. Aber merk dir: Im echten Schach heißt das Patt, und Patt ist unentschieden.' }
   };
   function endText(s, r) {
     if (r.result === 'draw') return r.reason === 'stalemate' ? 'Unentschieden! Wer am Zug ist, kann nicht mehr ziehen, aber sein König wird nicht angegriffen. Wenn Könige mitspielen, ist das kein Sieg. Warum, lernst du im Mattturm.' : 'Unentschieden: Die Partie hat zu lange gedauert.';
