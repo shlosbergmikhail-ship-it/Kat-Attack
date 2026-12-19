@@ -324,6 +324,7 @@ html, body, button, .btn { touch-action: manipulation; }
 .orden small { font-size: 12px; opacity: .85; text-align: center; }
 .orden-symbol { font-size: 34px; min-height: 40px; line-height: 40px; }
 .orden.pokal { width: 100%; margin-top: 10px; min-height: 80px; background: #6f5c46; }
+.orden.pokal.gold { background: linear-gradient(145deg, #ffe58a 0%, #e0a92a 45%, #fbd65c 70%, #b8801a 100%); } /* Pokal gewonnen (Fehlerliste 18.12., F5) */
 .orden-gross { font-size: 64px; line-height: 1.1; }
 
 /* Vorläufige Spielwelt: klare Flächen und Umrisse, später durch Scenario-Bilder ergänzbar. */

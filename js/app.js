@@ -159,7 +159,7 @@
     target: () => ({ ziele: 2 }),
     whofish: () => ({ runden: 3 }),
     setup: () => ({}),
-    attacked: () => ({ runden: 3 }), defended: () => ({ runden: 3 }), trade: () => ({ runden: 3 }), values: () => ({ runden: 3 }),
+    attacked: () => ({ runden: 3 }), defended: () => ({ runden: 3 }), trade: st => (st.aufgaben ? { aufgaben: shuffle(st.aufgaben).slice(0, 4) } : { runden: 3 }), values: () => ({ runden: 3 }), // trade: die Station zählt st.aufgaben (Fehlerliste 18.12., F6)
     guard: st => ({ aufgaben: st.aufgaben.slice(0, 1) }),
     falle: () => ({ anzahl: 2 }),
     safe: () => ({ anzahl: 2 }),
@@ -266,7 +266,13 @@
   const ordenVon = ch => ORDEN.find(o => ch && o.kap === ch.id) || null;
   const ordenHat = o => { const ci = kapIndex(o.kap); return ci >= 0 && kapitelGeschafft(KAPITEL[ci]); };
   const ordenGold = o => { const ci = kapIndex(o.kap); return ci >= 0 && kapitelGold(KAPITEL[ci]); };
-  function ehrentitel() { const hat = ORDEN.filter(ordenHat); return hat.length ? ordenTitel(hat[hat.length - 1]) : ''; }
+  // Fehlerliste 18.12. (F5): Nach dem Sieg im Finale gibt es den Pokal und den Ehrentitel „Turniersieger/-in“.
+  const POKAL_TITEL = ['Turniersieger', 'Turniersiegerin'];
+  const pokalGewonnen = () => { const ci = kapIndex('k10'); return ci >= 0 && kapitelGeschafft(KAPITEL[ci]); };
+  function ehrentitel() {
+    if (pokalGewonnen()) return POKAL_TITEL[variante().art === 'Katze' ? 1 : 0];
+    const hat = ORDEN.filter(ordenHat); return hat.length ? ordenTitel(hat[hat.length - 1]) : '';
+  }
   function namensschild() { const n = (katze() || {}).name || '', t = ehrentitel(); return n && t ? n + ' · ' + t : n || t; }
   // Prolog: {hallo} wird zur persönlichen Begrüßung
   const mitHallo = t => String(t).replace('{hallo}', katze() && katze().name ? 'Hallo, ' + escHtml(katze().name) + '! ' : 'Hallo! ');
@@ -403,16 +409,17 @@
   }
   function showRegal() {
     const app = seiteLeeren();
-    const hat = ORDEN.filter(ordenHat);
+    const hat = ORDEN.filter(ordenHat), pokal = pokalGewonnen();
     progress.ordenGesehen = hat.map(o => o.kap); store.save(progress);
     app.innerHTML = `<div class="home regal"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>
       <h1>Regal</h1><p class="sub">${hat.length} von ${ORDEN.length} Orden</p>
       <div class="orden-kasten">${ORDEN.map((o, j) => { const on = ordenHat(o), gold = ordenGold(o); return `<button class="orden${on ? ' on' : ''}${gold ? ' gold' : ''}" data-orden="${j}"><span class="orden-symbol" aria-hidden="true">${on ? o.symbol : ''}</span><b>${o.ort}</b><small>${on ? ordenTitel(o) : 'noch leer'}</small></button>`; }).join('')}</div>
-      <button class="orden pokal" id="pokal"><span class="orden-symbol" aria-hidden="true"></span><b>Pokal</b><small>Showdown gegen den Baron</small></button>
+      <button class="orden pokal${pokal ? ' on gold' : ''}" id="pokal"><span class="orden-symbol" aria-hidden="true">${pokal ? '🏆' : ''}</span><b>Pokal</b><small>${pokal ? POKAL_TITEL[variante().art === 'Katze' ? 1 : 0] : 'Finale gegen den Baron'}</small></button>
       <div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div></div>`;
     $('#z-zimmer').addEventListener('click', showZimmer);
     $('#druck').addEventListener('click', showDruck);
-    $('#pokal').addEventListener('click', () => popup('<h3>Pokal</h3><p>Den Pokal gibt es nur für einen Sieg im Showdown gegen den Baron, ganz am Ende beim Großen Katzenturnier.</p>', ['OK']));
+    $('#pokal').addEventListener('click', () => popup(pokal ? '<div class="orden-gross" aria-hidden="true">🏆</div><h3>Der große Pokal</h3><p>Du hast das Finale gegen den Baron gewonnen und bist Sieger des Großen Katzenturniers!</p>'
+      : '<h3>Pokal</h3><p>Den Pokal gibt es nur für einen Sieg im Finale gegen den Baron, ganz am Ende beim Großen Katzenturnier.</p>', ['OK']));
     app.querySelectorAll('[data-orden]').forEach(x => x.addEventListener('click', () => {
       const o = ORDEN[+x.dataset.orden], ch = KAPITEL[kapIndex(o.kap)], on = ordenHat(o);
       const liste = ch ? `<p class="ch-sub">Das lernst du hier:</p><ul class="tlist">${kannListe(ch).map(k => `<li><span>${k.ok ? '✅' : '⬜'} ${k.kann}</span></li>`).join('')}</ul>` : '';
@@ -571,10 +578,12 @@
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const token = {}; current = token;
+    // Fehlerliste 18.12. (F4): Sprecher je Station (st.sprecher), sonst Baron bei Prüfungen und Mira bei allem anderen
+    const sprecher = SPRECHER[st.sprecher || (st.boss ? 'baron' : 'mira')] || {};
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : st.bonus ? '+ ' : `${ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
-      <div class="say-row"><span class="avatar" style="background:${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).farbe}" title="${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).name}">${(SPRECHER[st.boss ? 'baron' : 'mira'] || {}).kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
+      <div class="say-row"><span class="avatar" style="background:${sprecher.farbe}" title="${sprecher.name}">${sprecher.kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button><button class="btn" data-a="wachen" hidden>👁 Wachen-Felder</button></div>`;
     // Lehrkraft 12.12.: Werte-Tafel neben dem Brett (z. B. „Lohnt sich der Tausch?“)
     if (st.wertetafel) app.querySelector('.actions').insertAdjacentHTML('beforeend', `<div class="wertetafel"><b>Was ist wie viel wert?</b><span>${[['P', 1], ['N', 3], ['B', 3], ['R', 5], ['Q', 9]].map(([p, v]) => `<span class="wert"><img src="${window.PIECE_IMG[p]}" alt="">${v}</span>`).join('')}</span></div>`);
