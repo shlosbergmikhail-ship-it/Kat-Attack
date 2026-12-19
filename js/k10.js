@@ -174,7 +174,7 @@
     return null;
   }
   const AUFGABEN = ['felder', 'koenig', 'ep', 'rochade', 'auswege', 'umwandlung', 'matt2', 'matt1'];
-  const AUFG_NAME = { feldname: 'Feld finden', felder: 'Felder zählen', koenig: 'Königszüge', ep: 'En passant', rochade: 'Rochade', auswege: 'Auswege aus dem Schach', umwandlung: 'Umwandlung mit Matt', matt2: 'Matt in 2', matt1: 'Matt in 1' };
+  const AUFG_NAME = { feldname: 'Feld finden', felder: 'Felder zählen', koenig: 'Königszüge', ep: 'En passant', rochade: 'Rochade', auswege: 'Auswege aus dem Schach', umwandlung: 'Umwandlung mit Matt', matt2: 'Matt in 2 mit zwei Türmen', matt1: 'Matt in 1' };
   const UMWANDLUNG = [
     { fen: '4K3/3P4/3pkp2/7R/8/8/8/8 w - - 0 1', loesung: 'd7d8n' }, { fen: '8/6Pp/5K1k/7p/8/8/8/8 w - - 0 1', loesung: 'g7g8n' },
     { fen: '8/pP6/k1K5/p7/8/8/8/8 w - - 0 1', loesung: 'b7b8n' }, { fen: '1K6/2P5/pk6/pp6/8/2R5/8/8 w - - 0 1', loesung: 'c7c8n' }
@@ -229,7 +229,9 @@
         ctx.say('Der weiße König steht im Schach. Wie viele Züge hat Weiß, um das Schach abzuwehren? (König wegziehen, dazwischenstellen, schlagen)');
         const o = shuffle([...new Set([n, n + 1, Math.max(1, n - 1), n + 2])]); antworten(o.map(x => [String(x), x]), n, `Es sind ${n} Züge.`);
       } else {
-        A = art === 'umwandlung' ? pick(UMWANDLUNG) : { ...pick(window.TAKTIK[art]) };
+        // Lehrkraft 19.12.: Matt in 2 wie Aufgabe 7 des Bauerndiploms: zwei Türme, manchmal einer in Gefahr (treppe2-pool.js)
+        const vorrat = art === 'matt2' && window.TAKTIK.treppe2 ? [...window.TAKTIK.treppe2, ...(window.TAKTIK['treppe2.gefahr'] || [])] : window.TAKTIK[art];
+        A = art === 'umwandlung' ? pick(UMWANDLUNG) : { ...pick(vorrat) };
         pos.load(A.fen); pos.draw();
         ctx.say(art === 'umwandlung' ? 'Weiß setzt mit einer Umwandlung matt. Zieh den Bauern und wähle die Figur!' : art === 'matt2' ? 'Weiß setzt in 2 Zügen matt. Spiel den ersten Zug!' : 'Weiß setzt in 1 Zug matt. Spiel den Mattzug!');
       }

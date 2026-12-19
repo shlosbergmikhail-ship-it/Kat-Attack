@@ -8,9 +8,7 @@ window.KAPITEL7 = {
   stationen: [
     // Lehrkraft 14.12.: Feldkontrolle als freiwilliges Aufwärmen vor der Gabel (vorher im Fischmarkt). Wer ein Feld kontrolliert,
     // kann von dort aus angreifen – die Gabel ist ein Feld, von dem aus man zwei Figuren angreift.
-    { id: 'k1-zaehlen', bonus: true, titel: 'Worauf passt die Figur auf?', gruppe: 'Aufwärmen: Felder kontrollieren', typ: 'zaehlen', runden: 6,
-      antippen: true,
-      intro: 'Eine Figur steht auf einem Feld, aber sie passt auf viele Felder auf: Auf jedes davon könnte sie ziehen. Schachspieler sagen: Sie kontrolliert diese Felder. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Wenn du fertig bist, tippe auf „Fertig“.' },
+    // Lehrkraft 19.12.: „Worauf passt die Figur auf?“ (Felder zählen, Bauerndiplom Nr. 1) steht jetzt im Mäusehafen.
     { id: 'k2-kontrolle', bonus: true, titel: 'Das Feld erobern', gruppe: 'Aufwärmen: Felder kontrollieren', typ: 'aim', modus: 'feld', help: 2,
       runden: [['r', ['b']], ['b', ['r']], ['q', ['n']]], // seit 1.12.2026 Pflicht, drei kurze Aufgaben
       intro: 'Jetzt greifst du keine Figur an, sondern ein Feld: die Zielscheibe. Wer ein Feld angreift, dem gehört es. Greif sie an, ohne dass eine Wache dich schlagen kann. Nicht draufziehen!' },
