@@ -127,11 +127,22 @@ window.STORY = {
       { bild: 'k5t-start-1', sprecher: 'kruemel', motiv: 'Krümel sitzt auf der untersten Stufe einer langen Steintreppe, zwei Türme neben sich', text: 'Das Treppenmatt kennst du schon aus dem Mattturm. Aber wie bekommt man den König überhaupt an den Rand, wenn er mitten auf dem Brett steht?' },
       { bild: 'k5t-start-2', sprecher: 'mira', motiv: 'Mira zeigt die Treppe hinauf, oben ein kleiner König', text: 'Mit einer Treppe! Die zwei Türme schieben den König Stufe für Stufe an den Rand. Ich zeige dir, wie.' }
     ],
+    vorPruefung: [
+      { bild: 'k5t-baron-1', sprecher: 'baron', motiv: 'Der Baron steht oben auf der langen Steintreppe, die Arme verschränkt, und schaut auf die neue Katze herab', text: 'Zwei Türme und eine Treppe? Lächerlich. Mein König läuft dir davon, und deine Türme schnappe ich mir!' }
+    ],
     ende: [
       { bild: 'k5t-dank', sprecher: 'kruemel', motiv: 'Krümel und die neue Katze stehen oben auf der Treppe, Krümel überreicht einen Orden mit einer kleinen Treppe darauf', text: 'Ganz nach oben, Stufe für Stufe! So sicher setzt kaum jemand mit zwei Türmen matt. Hier ist dein Orden.' }
     ]
   },
   k5d: {
+    start: [
+      { bild: 'k5d-start-1', sprecher: 'mira', motiv: 'Ein elegantes Schloss auf einem Hügel, über dem Tor eine große Krone; Mira und die neue Katze gehen den Weg hinauf', text: 'Das Damenschloss! Hier lernst du, mit König und Dame matt zu setzen. Damit gewinnst du viele Partien.' },
+      { bild: 'k5d-start-2', sprecher: 'koenigin', motiv: 'Königin Samtpfote steht im Thronsaal vor einem Schachbrett mit nur drei Figuren: weißer König, weiße Dame, schwarzer König; im Hintergrund lacht der Baron', text: 'Der Baron hat gewettet, dass meine Wachen mit König und Dame keinen König fangen. Und wirklich: Am Ende war es jedes Mal Patt!' },
+      { bild: 'k5d-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf das Brett: Um den schwarzen König leuchtet ein goldener Kasten, die Dame steht daneben', text: 'Die Dame ist stark, aber sie braucht einen Plan: den König einkasten, an den Rand drängen und aufpassen, dass er nicht patt ist.' }
+    ],
+    vorPruefung: [
+      { bild: 'k5d-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt frech auf dem Thron der Königin und hält eine Sanduhr hoch', text: 'Fünfzig Züge, mehr hast du nicht. Und wenn es Patt wird, gehört die Wette mir!' }
+    ],
     ende: [
       { bild: 'k5d-dank', sprecher: 'koenigin', motiv: 'Königin Samtpfote empfängt die neue Katze im Saal des Damenschlosses und überreicht einen Orden mit einer Krone', text: 'Du hast die Dame klug geführt und den König gefangen, ganz ohne Patt. Dafür bekommst du diesen Orden.' }
     ]
@@ -196,6 +207,24 @@ window.STORY = {
     ende: [
       { bild: 'k9-ende-1', sprecher: 'baron', motiv: 'Der Baron sitzt im Nebel und sucht vergeblich den Weg', text: 'Dann ist das eben remis … Wo geht es hier raus?' },
       { bild: 'k9-dank', sprecher: 'moos', motiv: 'Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht einen Orden', text: 'Du findest immer einen Ausweg. Danke dir! Hier ist mein Orden für dich.' }
+    ]
+  },
+  stern: {
+    // Lehrkraft 19.12.: Der Baron taucht während der Ordensjagd auf und gewinnt Respekt. Nach Zahl der Sternorden, nicht nach
+    // Ort, damit es zu jeder Reihenfolge passt (app.js nach der Ordensvergabe; der fünfte kommt mit dem Turniertor).
+    orden1: [
+      { bild: 'stern-baron-1', sprecher: 'baron', motiv: 'Der Baron lehnt am geschlossenen Turniertor in der Mitte des Sterns; eine Zacke leuchtet golden, er betrachtet sie skeptisch durch sein Monokel', text: 'Ein Sternorden? Pah, das war Glück. Vier Orte fehlen dir noch, und die sind viel schwerer.' },
+      { bild: 'stern-mira-1', sprecher: 'mira', motiv: 'Mira lächelt die neue Katze an und zeigt auf die übrigen vier Zacken des Sterns', text: 'Lass ihn reden. Du suchst dir aus, wohin du als Nächstes gehst.' }
+    ],
+    orden3: [
+      { bild: 'stern-baron-3', sprecher: 'baron', motiv: 'Der Baron steht nachdenklich vor dem Turniertor, drei Zacken des Sterns leuchten golden; er hat das Monokel abgenommen', text: 'Schon drei Sternorden … Ich habe dir zugeschaut. Du denkst nach, bevor du ziehst. Das tun nicht viele.' },
+      { bild: 'stern-mira-3', sprecher: 'mira', motiv: 'Mira zwinkert der neuen Katze zu, im Hintergrund geht der Baron grübelnd davon', text: 'Hast du das gehört? Der Baron macht sich Sorgen. Nur noch zwei Orte!' }
+    ]
+  },
+  kl: {
+    start: [
+      { bild: 'kl-start-1', sprecher: 'mira', motiv: 'Ein Zeltlager mit Wimpeln hinter dem offenen Turniertor; Katzen schreiben an kleinen Tischen Züge auf, an einer Tafel hängt ein großes Schachbrett', text: 'Das Turnierlager! Hier machst du dich bereit: Züge aufschreiben, Rochade, en passant und die goldenen Regeln für den Anfang einer Partie.' },
+      { bild: 'kl-start-2', sprecher: 'kruemel', motiv: 'Krümel sitzt an einem Tisch im Lager und hält ein Partieformular hoch', text: 'Im Turnier schreibt man jede Partie auf. Dann kann man sie später nachspielen. Das wird lustig!' }
     ]
   },
   tor: {
