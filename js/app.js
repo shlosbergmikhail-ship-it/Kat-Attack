@@ -150,7 +150,8 @@
   function goldFehlt(ch) {
     if (!ch || !kapitelGeschafft(ch)) return null;
     const boss = ch.stationen.find(x => x.boss);
-    return { kuer: ch.stationen.filter(x => x.bonus && !starsOf(x.id)), pruefung: !!boss && starsOf(boss.id) < 3, boss };
+    // Audit 19.12.: Spielautomaten (typ 'automat') vergeben nie Sterne und zählen deshalb nicht zur Kür
+    return { kuer: ch.stationen.filter(x => x.bonus && x.typ !== 'automat' && !starsOf(x.id)), pruefung: !!boss && starsOf(boss.id) < 3, boss };
   }
   const kapitelGold = ch => { const f = goldFehlt(ch); return !!f && !f.kuer.length && !f.pruefung; };
   // Erkennungsaufgaben: bestanden erst ab drei Vierteln richtig (z. B. 6 von 8); Sterne zeigen die Güte
@@ -718,7 +719,7 @@
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
         const frei = ch.stationen.map((x, j) => j).filter(j => j > i && uebersprungen(ch, j) && gruppenStart(ch, j) === i && !starsOf(ch.stationen[j].id));
-        const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! Du darfst gleich weiter zur nächsten Figur. ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'))} kannst du auch später spielen – für den goldenen Orden brauchst du alle Sterne.</p>` : '';
+        const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! Du darfst gleich weiter zur nächsten Figur. ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'))} kannst du auch später spielen. Für den goldenen Orden brauchst du sie nicht, nur die Kür und eine fehlerfreie Prüfung.</p>` : '';
         const goldNeu = stars > 0 && kapitelGold(ch) && !progress['gold-' + ch.id] && (progress['gold-' + ch.id] = 1, store.save(progress), true);
         const goldHtml = goldNeu ? `<p class="kann gold-text">🏆 Gold! Alle Kür-Stationen und eine fehlerfreie Prüfung.${ordenVon(ch) ? ' Dein Orden im Regal ist jetzt golden.' : ''}</p>` : '';
         const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);

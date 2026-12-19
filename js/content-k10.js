@@ -12,10 +12,11 @@ window.KAPITEL10 = {
       auftrag: 'Du bist Weiß. Viel Glück!' },
     { id: 'k10-damenmatt', bonus: true, titel: 'Damenmatt: Wiederholung', gruppe: 'Wiederholung', typ: 'mattlehrgang', phase: 'Q', hilfen: ['ohne'], ohneVorfuehrung: true,
       intro: 'Kurze Wiederholung aus dem Damenschloss: Setz mit König und Dame matt, ganz ohne Hilfe. Einkasten, an den Rand drängen, König holen, matt.' },
-    { id: 'k10-boss', titel: 'Das Finale', gruppe: 'Turnier', typ: 'taktik', boss: true, pools: ['gabel.n', 'gabel.q', 'spiess.b', 'fesselung.b', 'matt1'], anzahl: 6, bestehen: 4,
-      je: [[['gabel.n'], 1], [['gabel.q'], 1], [['spiess.b'], 1], [['fesselung.b'], 1], [['matt1'], 2]],
-      nachtraining: { gabel: ['k7-springer', 'k7-dame'], spiess: ['k8-spiess'], fesselung: ['k8-fessel'], matt1: ['k5-pfad1-1'] }, bossText: 'Du hast das Große Katzenturnier gewonnen!',
-      intro: 'Das Finale gegen den Baron! Sechs Aufgaben aus allem, was du gelernt hast. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 4 richtigen gewinnst du das Turnier.' },
+    { id: 'k10-boss', titel: 'Das Finale', gruppe: 'Turnier', typ: 'taktik', boss: true, pools: ['gabel.n', 'gabel.q', 'spiess.b', 'fesselung.b', 'treppe2', 'treppe2.gefahr', 'matt1'], anzahl: 6, bestehen: 4,
+      // Audit 19.12.: ein Treppenmatt in 2 (Katzentreppe) statt eines zweiten Matt in 1
+      je: [[['gabel.n'], 1], [['gabel.q'], 1], [['spiess.b'], 1], [['fesselung.b'], 1], [['treppe2', 'treppe2.gefahr'], 1], [['matt1'], 1]],
+      nachtraining: { gabel: ['k7-springer', 'k7-dame'], spiess: ['k8-spiess'], fesselung: ['k8-fessel'], 'treppe2': ['kt-zwei'], 'treppe2.gefahr': ['kt-zwei'], matt1: ['k5-pfad1-1'] }, bossText: 'Du hast das Große Katzenturnier gewonnen!',
+      intro: 'Das Finale gegen den Baron! Sechs Aufgaben aus deinen Orten: Springergabel, Damengabel, Spieß, Fesselung, Treppenmatt in 2 und Matt in 1. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 4 richtigen gewinnst du das Turnier.' },
   ]
 };
 // Lehrkraft 19.12.: Turmmatt-Lehrgang und Quadratregel aus der Grundschule des Schachs entfernt (Parkplatz, später Schachuniversität)

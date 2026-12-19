@@ -10,7 +10,7 @@
       b: 'Du kannst nicht mehr ziehen. In der Katzenarena gewinnt damit Schwarz. Aber merk dir: Im echten Schach heißt das Patt, und Patt ist unentschieden.' }
   };
   function endText(s, r) {
-    if (r.result === 'draw') return r.reason === 'stalemate' ? 'Unentschieden! Wer am Zug ist, kann nicht mehr ziehen, aber sein König wird nicht angegriffen. Wenn Könige mitspielen, ist das kein Sieg. Das heißt Patt, mehr dazu im Turnierlager.' : 'Unentschieden: Die Partie hat zu lange gedauert.';
+    if (r.result === 'draw') return r.reason === 'stalemate' ? 'Unentschieden! Wer am Zug ist, kann nicht mehr ziehen, aber sein König wird nicht angegriffen. Wenn Könige mitspielen, ist das kein Sieg. Das heißt Patt. Mehr dazu lernst du später im Damenschloss und im Nebelwald.' : 'Unentschieden: Die Partie hat zu lange gedauert.';
     if (s.lastPromo && !s.weiter) return r.result === 'w' ? 'Dein Bauer hat die letzte Reihe erreicht. Gewonnen!' : 'Ein schwarzer Bauer hat seine letzte Reihe erreicht. Schwarz gewinnt.';
     if (r.reason === 'stuck') return REASON.stuck[r.result];
     const left = c => s.b.some(p => p && p.toLowerCase() !== 'k' && (c === 'w' ? p === p.toUpperCase() : p === p.toLowerCase()));
@@ -73,7 +73,7 @@
           ctx.say(text, 'bad');
           if (!await ctx.wait(1200)) return;
           if (st.boss && losses >= 2) {
-            const k = await ctx.overlay(`<h3>Noch mal?</h3><p>${text}</p><p>Mira: „Lass uns kurz üben, was dir gegen den Baron hilft: Wie dein König sicher schlägt und wie König und Bauern zusammen kämpfen. Danach spielt der Baron nicht mehr ganz so stark.“</p>`, ['Mit Mira üben', 'Noch mal', 'Übersicht']);
+            const k = await ctx.overlay(`<h3>Noch mal?</h3><p>${text}</p><p>Mira: „Lass uns kurz üben, was dir gegen Tatze hilft: Wie dein König sicher schlägt und wie König und Bauern zusammen kämpfen. Danach spielt der Baron nicht mehr ganz so stark.“</p>`, ['Mit Mira üben', 'Noch mal', 'Übersicht']);
             if (k === 0) CA.startTraining(NACH, 'Nachtraining', { ci: CA.KAPITEL.indexOf(ch), i: ch.stationen.indexOf(st) });
             else if (k === 1) { ctx.say('Neues Spiel. Du bist Weiß.'); g.restart(); tipStage = 0; } else if (k === 2) CA.showHome();
             return;

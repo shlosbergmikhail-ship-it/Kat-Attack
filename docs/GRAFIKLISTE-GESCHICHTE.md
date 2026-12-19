@@ -64,9 +64,9 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k3-start-1 | Kapitelanfang | Meisterin Mira | Große runde Arena mit Zuschauer-Katzen und Fahnen |
 | k3-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett ohne Könige |
 | k3-start-3 | Kapitelanfang | Trainerin Tatze | Trainerin Tatze mit Trillerpfeife vor fast leeren Zuschauerrängen, ein paar ängstliche Katzen lugen hinter einer Bank hervor |
-| k3-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron betritt die Arena, Zuschauer jubeln ihm zu |
-| k3-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron stellt seine Figuren auf |
-| k3-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron starrt fassungslos aufs Brett |
+| k3-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron sitzt breitbeinig ganz oben auf der Tribüne und ruft herunter |
+| k3-baron-2 | vor der Prüfung | Trainerin Tatze | Trainerin Tatze stellt König und acht Bauern auf, die Trillerpfeife um den Hals |
+| k3-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron steht auf der Tribüne auf und schnaubt |
 | k3-dank | nach der Prüfung | Trainerin Tatze | Trainerin Tatze pfeift begeistert, die Ränge sind wieder voll, jubelnde Katzen; sie überreicht den dritten Orden |
 | k3-ende-2 | nach der Prüfung | Meisterin Mira | Mira zeigt auf ein Schloss mit Krone auf dem Tor |
 

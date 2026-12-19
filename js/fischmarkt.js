@@ -1,7 +1,7 @@
 // ===== Kapitel 6: Der Fischmarkt =====
 // Figurenwerte in Fischen: Bauer 1, Springer 3, Läufer 3, Turm 5, Dame 9, der König ist unbezahlbar.
 // preise: Was kostet was? · material: Wer hat mehr Fische? / Um wie viel? / Lohnt sich der Tausch? (auch als Prüfung)
-// einkauf: genau passend einkaufen · markt: Armee kaufen, aufstellen und gegen den Baron spielen (nach Fritz & Fertig)
+// einkauf: genau passend einkaufen · markt: Armee kaufen, aufstellen und gegen Händlerin Makrele spielen (nach Fritz & Fertig)
 // automat: Spielautomaten, die Fische vom Fischkonto kosten (jeder Stern bringt einen Fisch)
 (function () {
   'use strict';
@@ -50,7 +50,7 @@
     const b = Array(64).fill(''); Object.entries(teile).forEach(([q, p]) => { b[+q] = p; });
     return toFEN({ b, turn: 'w', castle: '', ep: -1, half: 0, full: 1 });
   }
-  // Baron-Armee so aufstellen, dass im ersten Zug niemand etwas umsonst schlagen kann und keiner im Schach steht:
+  // Gegner-Armee (Makrele) so aufstellen, dass im ersten Zug niemand etwas umsonst schlagen kann und keiner im Schach steht:
   // Jede schwarze Figur kommt auf ein Feld, das Weiß nicht angreift (neue Figuren können Linien nur schließen, nie öffnen).
   function baronAufstellung(weissTeile, betrag, rnd = Math.random) {
     let liste = armee(betrag, rnd).sort((x, y) => WERT[y] - WERT[x]);
@@ -304,7 +304,7 @@
     draw();
   };
 
-  // ---------- Markttag: Armee kaufen, aufstellen, gegen den Baron spielen ----------
+  // ---------- Markttag: Armee kaufen, aufstellen, gegen Makrele spielen (Audit 19.12.: früher der Baron) ----------
   TYPES.markt = (ctx, st) => {
     const b = ctx.board;
     let teile, gewaehlt = null, phase = 'kauf', g = null, tips = 0, spiele = 0, baron = null, gekauft = 0;
@@ -333,7 +333,7 @@
       e.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { gewaehlt = x.dataset.p; laden(); draw(); ctx.say(gewaehlt === 'p' ? 'Bauern kommen in die zweite Reihe. Tippe auf ein freies Feld.' : 'Tippe auf ein freies Feld in deinen ersten beiden Reihen.'); }));
       e.querySelector('[data-a=los]').addEventListener('click', async () => {
         const rest2 = budget - ausgegeben();
-        if (rest2 > 0) { const k = await ctx.overlay(`<h3>Noch ${fische(rest2)} übrig</h3><p>Der Baron bekommt genau so viele Fische, wie du ausgegeben hast. Trotzdem los?</p>`, ['Weiter einkaufen', 'Los!']); if (k !== 1) return; }
+        if (rest2 > 0) { const k = await ctx.overlay(`<h3>Noch ${fische(rest2)} übrig</h3><p>Makrele bekommt genau so viele Fische, wie du ausgegeben hast. Trotzdem los?</p>`, ['Weiter einkaufen', 'Los!']); if (k !== 1) return; }
         los();
       });
     }
@@ -350,7 +350,7 @@
     }
     function zaehler(s) {
       const w = summe(s.b, true), sw = summe(s.b, false), zug = Math.ceil(gezogen / 2);
-      ctx.counter(`🐟 Du ${w} · Baron ${sw} · Zug ${Math.min(zug, st.zuege)}/${st.zuege}`);
+      ctx.counter(`🐟 Du ${w} · Makrele ${sw} · Zug ${Math.min(zug, st.zuege)}/${st.zuege}`);
     }
     let gezogen = 0;
     function los() {
@@ -359,7 +359,7 @@
       const fen = fenAus({ ...teile, ...baron.teile });
       const liste = baron.liste.map(x => NAME[x]).join(', ');
       baron = null; // ab jetzt zeichnet playGame
-      ctx.say(`Der Baron kauft für ${fische(gekauft)} ein: ${liste}. Du bist Weiß. Wer am Ende mehr Fische auf dem Brett hat, gewinnt. Matt gewinnt sofort!`);
+      ctx.say(`Makrele kauft für ${fische(gekauft)} ein: ${liste}. Du bist Weiß. Wer am Ende mehr Fische auf dem Brett hat, gewinnt. Matt gewinnt sofort!`);
       gezogen = 0;
       g = CA.playGame(ctx, fen, {
         state: { castle: '' }, level: st.level || 1, randomShare: st.zufall || 0, maxPly: st.zuege * 2,
@@ -372,11 +372,11 @@
       spiele++; phase = 'ende';
       const s = g.s, w = summe(s.b, true), sw = summe(s.b, false);
       let sieg, text;
-      if (r.reason === 'mate') { sieg = r.result === 'w'; text = sieg ? 'Matt! Du hast den Baron matt gesetzt.' : 'Oh nein, der Baron hat dich matt gesetzt.'; }
+      if (r.reason === 'mate') { sieg = r.result === 'w'; text = sieg ? 'Matt! Du hast Makrele matt gesetzt.' : 'Oh nein, Makrele hat dich matt gesetzt.'; }
       else {
         sieg = w > sw;
         const grund = r.reason === 'stalemate' ? 'Patt! Das Spiel ist aus. ' : r.reason === 'lang' ? 'Die Zeit ist um. ' : 'Das Spiel ist aus. ';
-        text = grund + `Du hast ${fische(w)}, der Baron ${fische(sw)}. ` + (w > sw ? 'Du gewinnst!' : w < sw ? 'Der Baron gewinnt.' : 'Unentschieden.');
+        text = grund + `Du hast ${fische(w)}, Makrele ${fische(sw)}. ` + (w > sw ? 'Du gewinnst!' : w < sw ? 'Makrele gewinnt.' : 'Unentschieden.');
       }
       ctx.say(text, sieg ? 'good' : 'bad');
       if (sieg) {
@@ -403,9 +403,9 @@
   const AUTOMATEN = [
     { id: 'automat-regen', name: 'Fischregen', preis: 3, text: 'Eine zufällige Figur, 60 Sekunden, so viele Fische wie möglich.',
       st: () => { const f = pick(['r', 'b', 'q', 'n']); return { typ: 'race', titel: 'Fischregen', figur: f, zeit: 60, sterne: [2, 4, 6], intro: `Fischregen mit ${DER[f].replace('der ', 'dem ').replace('die ', 'der ')}! Sammle in 60 Sekunden so viele Fische wie möglich.`, gen: { fish: 3, walls: 3, min: 3, max: 5 } }; } },
-    { id: 'automat-armee', name: 'Zufallsarmee', preis: 4, text: 'Du und der Baron bekommt je eine zufällige Armee für 15 Fische.',
+    { id: 'automat-armee', name: 'Zufallsarmee', preis: 4, text: 'Du und Makrele bekommt je eine zufällige Armee für 15 Fische.',
       st: () => ({ typ: 'markt', titel: 'Zufallsarmee', budget: 15, zuege: 15, level: 1, zufall: 0.3, zufallsArmee: true, intro: 'Zufallsarmee!', tipp: 'Schlag nur, was nicht beschützt ist.' }) },
-    { id: 'automat-gross', name: 'Großer Einkauf', preis: 5, text: 'Kauf für 30 Fische ein und spiel gegen den Baron.',
+    { id: 'automat-gross', name: 'Großer Einkauf', preis: 5, text: 'Kauf für 30 Fische ein und spiel gegen Makrele.',
       st: () => ({ typ: 'markt', titel: 'Großer Einkauf', budget: 30, zuege: 20, level: 1, zufall: 0.2, intro: 'Großer Einkauf: 30 Fische! Kauf deine Armee und stell sie auf.', tipp: 'Schlag nur, was nicht beschützt ist.' }) },
     { id: 'automat-bedroht', name: 'Bedroht-Blitz', preis: 3, text: '60 Sekunden: Tippe alle bedrohten Figuren an, auf vollen Brettern.',
       st: () => ({ typ: 'bedroht', titel: 'Bedroht-Blitz', zeit: 60, stufe: 2, sterne: [4, 8, 12], intro: 'Bedroht-Blitz! Volle Bretter: Tippe jede Figur an, die geschlagen werden könnte, egal welche Farbe. 60 Sekunden!' }) }

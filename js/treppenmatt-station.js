@@ -122,6 +122,12 @@
         const vorher = pos.s; pos.apply(m); zeichne(pos, ctx, hilfe);
         if (r.pfeil) b.arrow(r.pfeil[0], r.pfeil[1], 'bad', 2200);
         ctx.say(FEHLER[r.art], 'bad'); busy = true;
+        // Audit 19.12.: In der Prüfung beendet nicht schon der erste Fehler alles. Bis zu zwei Fehler nimmt Mira zurück (dann
+        // höchstens 2 Sterne = Silber), erst der dritte beendet die Prüfung.
+        if (exam && fehler <= 2) {
+          ctx.later(() => { pos.load(require0(vorher)); zeichne(pos, ctx, hilfe); busy = false; ctx.say(`${FEHLER[r.art]} Mira nimmt den Zug zurück. ${fehler === 1 ? 'Ein Fehler, du darfst weiterspielen.' : 'Das war der zweite Fehler. Beim dritten ist die Prüfung vorbei.'}`, 'bad'); }, 2200);
+          return;
+        }
         if (exam) { pruefungVorbei(r.art === 'haengt' ? 'Ein Turm wäre verloren gewesen.' : r.art === 'patt' ? 'Das wäre Patt gewesen.' : 'Der Riegel war weg.', r.art === 'haengt' ? 'kt-gefahr' : 'kt-treppe'); return; }
         hearts--; ctx.hearts(hearts); if (fehler >= 2) ctx.pulse('tip');
         ctx.later(() => {
