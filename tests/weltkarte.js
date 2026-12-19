@@ -1,5 +1,6 @@
 // Landkarte über den ganzen Bildschirm (Lehrkraft 18.12.2026): Zimmer → Karte an der Wand → alle Orte auf einer Karte,
 // Tipp auf einen Ort → Lernpfad des Kapitels (Katzendorf: Dorfkarte). Zurück aus einer Station → Lernpfad.
+// Seit 19.12.: Stern der fünf Orden (Pflichtweg, fünf Sternorte, Turniertor, Turnierlager, Turnier).
 const path = require('path');
 const { JSDOM } = require('jsdom');
 const root = path.join(__dirname, '..');
@@ -22,8 +23,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   doc.querySelector('#z-karte').click(); await sleep(50); weg();
   t(!!doc.querySelector('#weltkarte .wk-flaeche.wk-zoom') && doc.querySelector('#app').classList.contains('wk-view'), 'Zimmer → Landkarte: die Karte geht über den ganzen Bildschirm auf (Zoom)');
   t(doc.querySelectorAll('.wk-ort').length === 15 && /Katzendorf/.test(doc.querySelector('.wk-schild').textContent), 'Alle 15 Orte stehen auf der Karte, zuerst das Katzendorf');
-  t(/Mäusehafen/.test(doc.querySelectorAll('.wk-schild')[1].textContent) && /Katzenarena/.test(doc.querySelectorAll('.wk-schild')[2].textContent) && /Großes Katzenturnier/.test(doc.querySelectorAll('.wk-schild')[9].textContent), 'Reihenfolge wie in der Skizze: Katzendorf, Mäusehafen, Katzenarena … Großes Katzenturnier (10 Orte Hauptweg)');
-  t(doc.querySelectorAll('.wk-ort.training').length === 5 && /Trainingsweg · freiwillig/.test(doc.querySelector('.wk-boden').textContent), 'Trainingsweg: 5 Orte, gestrichelt, „Trainingsweg · freiwillig“');
+  t(/Mäusehafen/.test(doc.querySelectorAll('.wk-schild')[1].textContent) && /Katzenarena/.test(doc.querySelectorAll('.wk-schild')[2].textContent) && /Fischmarkt/.test(doc.querySelectorAll('.wk-schild')[7].textContent) && /Großes Katzenturnier/.test(doc.querySelectorAll('.wk-schild')[14].textContent), 'Reihenfolge: Katzendorf, Mäusehafen, Katzenarena … Fischmarkt, die Sternorte, Turnierlager, Großes Katzenturnier');
+  t(doc.querySelectorAll('.wk-ort.stern').length === 5 && doc.querySelectorAll('.wk-boden polygon').length === 5 && /Stern der fünf Orden/.test(doc.querySelector('.wk-boden').textContent) && /0\/11/.test(doc.querySelector('#wk-tor').textContent) && !doc.querySelector('#wk-tor').classList.contains('offen'), 'Stern: 5 Sternorte, 5 Zacken, in der Mitte das Turniertor (zu, 0/11)');
   t(ort(0).classList.contains('jetzt') && /Hier geht’s weiter/.test(doc.querySelectorAll('.wk-schild')[0].textContent) && ort(1).classList.contains('zu') && !!doc.querySelector('.wk-katze'), 'Anfang: Katzendorf leuchtet („Hier geht’s weiter“, Kätzchen dort), die anderen Orte sind zu');
   t(!!doc.querySelector('details.kapitel-liste section.chapter .st-btn'), 'Darunter: alle Kapitel und Stationen als aufklappbare Liste');
   ort(3).click(); await sleep(30);
@@ -36,15 +37,29 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   { P.stars['k1-turm1'] = 3; P.stars['k1-laeufer1'] = 2; CA.showHome(); await sleep(30); ort(0).click(); await sleep(50);
     t(/Läufer-Land/.test(doc.querySelector('.kd-titel').textContent), 'Turm geschafft (3 Sterne), Läufer dran: Katzendorf öffnet direkt das Läufer-Land');
     doc.querySelector('#kd-zurueck').click(); await sleep(30); delete P.stars['k1-turm1']; delete P.stars['k1-laeufer1']; }
-  // Freischaltung (18.12.): Trainingsorte öffnen sich nach ihrem Kapitel, der Hauptweg läuft am Trainingsweg vorbei
-  { const K = CA.KAPITEL, i = id => K.findIndex(c => c.id === id);
-    K.slice(0, 7).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 2; }));
-    const a = [CA.kapitelOffen(i('k5t')), CA.kapitelOffen(i('k5d')), CA.kapitelOffen(i('k7')), CA.kapitelOffen(i('k6')), CA.kapitelOffen(i('kl'))];
-    K.find(c => c.id === 'k6').stationen.forEach(s => { P.stars[s.id] = 2; });
-    const b = [CA.kapitelOffen(i('k7')), CA.kapitelOffen(i('k9')), CA.kapitelOffen(i('kl')), CA.naechsteStation().ch.id];
-    t(a.join() === 'true,true,false,true,false' && b.join() === 'true,true,true,kl', `Nach dem Mattturm II: Katzentreppe und Damenschloss offen, Fischmarkt dran; nach dem Fischmarkt: Zirkuswiese bis Nebelwald offen, Weiterlernen führt ins Turnierlager (${a} / ${b})`);
-    CA.showHome(); await sleep(30); ort(i('k5t')).click(); await sleep(50);
-    t(/Trainingsort · Katzentreppe/.test(doc.querySelector('.kd-titel').textContent), 'Trainingsort antippen: Lernpfad mit „Trainingsort“ im Kopf');
+  // Freischaltung (19.12.): Nach dem Fischmarkt öffnen sich alle fünf Sternorte; das Turniertor erst mit allen fünf
+  { const K = CA.KAPITEL, i = id => K.findIndex(c => c.id === id), sterne = ['k7', 'k5t', 'k5d', 'k8', 'k9'];
+    const geschafft = id => K.find(c => c.id === id).stationen.forEach(s => { P.stars[s.id] = 2; });
+    K.slice(0, 7).forEach(ch => geschafft(ch.id));
+    const a = sterne.map(id => CA.kapitelOffen(i(id))).concat(CA.kapitelOffen(i('k6')), CA.kapitelOffen(i('kl')));
+    geschafft('k6');
+    const b = sterne.map(id => CA.kapitelOffen(i(id))).concat(CA.kapitelOffen(i('kl')), CA.naechsteStation().ch.id);
+    t(a.join() === 'false,false,false,false,false,true,false' && b.join() === 'true,true,true,true,true,false,k7', `Vor dem Fischmarkt sind alle Sternorte zu; danach alle fünf offen, das Turnierlager noch zu, Mira empfiehlt die Zirkuswiese (${a} / ${b})`);
+    P.stars['k8-spiessfeld'] = 2;
+    t(CA.naechsteStation().ch.id === 'k8', 'Ein Sternort ist angefangen (Sternwarte): Weiterlernen führt dorthin zurück');
+    CA.showHome(); await sleep(30); ort(i('kl')).click(); await sleep(30);
+    t(/Turnierlager ist noch zu\. Erst alle fünf Sternorte schaffen \(0 von 5\)/.test(doc.querySelector('#wk-hinweis').textContent), 'Turnierlager antippen: „Erst alle fünf Sternorte schaffen (0 von 5) …“');
+    doc.querySelector('#wk-tor').click(); await sleep(30);
+    t(/öffnet sich mit allen 11 Orden\. Du hast 6\./.test(doc.querySelector('#wk-hinweis').textContent), 'Turniertor antippen: „… öffnet sich mit allen 11 Orden. Du hast 6.“');
+    ort(i('k5t')).click(); await sleep(50);
+    t(/Sternort · Katzentreppe/.test(doc.querySelector('.kd-titel').textContent), 'Sternort antippen: Lernpfad mit „Sternort“ im Kopf');
+    ['k7', 'k5t', 'k5d', 'k8'].forEach(geschafft);
+    CA.showHome(); await sleep(30);
+    t(doc.querySelectorAll('.wk-boden polygon[fill="#F2B33D"]').length === 4 && !CA.kapitelOffen(i('kl')) && /10\/11/.test(doc.querySelector('#wk-tor').textContent), 'Vier Sternorte geschafft: vier goldene Zacken, Tor zeigt 10/11, Turnierlager noch zu');
+    geschafft('k9'); CA.showHome(); await sleep(30);
+    t(CA.kapitelOffen(i('kl')) && doc.querySelector('#wk-tor').classList.contains('offen') && CA.naechsteStation().ch.id === 'kl', 'Alle fünf geschafft: Turniertor offen, Weiterlernen führt ins Turnierlager');
+    doc.querySelector('#wk-tor').click(); await sleep(50);
+    t(/Turnierlager/.test(doc.querySelector('.kd-titel').textContent), 'Offenes Turniertor antippen: Lernpfad des Turnierlagers');
     for (const k of Object.keys(P.stars)) delete P.stars[k]; }
   // Fortschritt: Kapitel 1–4 geschafft
   CA.KAPITEL.slice(0, 4).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 2; }));
@@ -70,7 +85,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Alles geschafft: Pokal
   CA.KAPITEL.forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 3; }));
   CA.showHome(); await sleep(30);
-  t(/🏆 Pokal/.test(doc.querySelectorAll('.wk-schild')[9].textContent) && ort(9).classList.contains('gold'), 'Alles geschafft: Turnier mit Pokal, Orte mit allen Sternen golden umrandet');
+  t(/🏆 Pokal/.test(doc.querySelectorAll('.wk-schild')[14].textContent) && ort(14).classList.contains('gold'), 'Alles geschafft: Turnier mit Pokal, Orte mit allen Sternen golden umrandet');
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fail} FEHL`);

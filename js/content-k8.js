@@ -1,7 +1,9 @@
-// ===== Kapitel 8: Die Sternwarte – Spieß, Fesselung, Abzug, Matt in 2 =====
+// ===== Sternort: Die Sternwarte – Spieß und Fesselung =====
+// Lehrkraft 19.12.2026 (Stern der fünf Orden): nur noch Spieß und Fesselung. Abzug und Matt in 2 sind Turmdiplom-Stoff;
+// die Stationen liegen im Parkplatz (für die Schachuniversität). „Taktik gemischt“ ist Kür und mischt nur Spieß und Fesselung.
 // Einstieg im Linienfeld (mit Königen, jede Aussage geprüft), dann geprüfte Aufgaben aus js/taktik-pools.js (wie in Kapitel 7).
 window.KAPITEL8 = {
-  id: 'k8', titel: 'Kapitel 8', name: 'Die Sternwarte', untertitel: 'Linien, Strahlen und Matt in 2',
+  id: 'k8', titel: 'Kapitel 8', name: 'Die Sternwarte', untertitel: 'Spieß und Fesselung',
   stationen: [
     { id: 'k8-spiessfeld', titel: 'Der Spieß', gruppe: 'Spieß', typ: 'linienfeld', motiv: 'spiess', runden: 5, help: 1,
       intro: 'Beim Spieß greifst du eine wertvolle Figur an, und auf derselben Linie dahinter steht noch eine. Die wertvolle muss weg, dann schlägst du die dahinter. Am stärksten ist das mit Schach: Der König muss aus der Linie. Zieh deine Figur auf das Feld, von dem aus das klappt.',
@@ -13,17 +15,20 @@ window.KAPITEL8 = {
       auftrag: 'Fessle eine Figur: vorne die schwächere, dahinter der König oder eine wertvollere Figur.' },
     { id: 'k8-fessel', titel: 'Fesseln und gewinnen', gruppe: 'Fesselung', typ: 'taktik', pools: ['fesselung.b', 'fesselung.r', 'fesselung.q'], anzahl: 5,
       intro: 'Ist eine Figur an den König gefesselt, darf sie die Linie nicht verlassen, sonst stünde der König im Schach. Auf der Linie darf sie aber ziehen und sogar schlagen! Greif die gefesselte Figur an, oder fessle sie so, dass sie verloren ist.' },
-    { id: 'k8-abzug', titel: 'Der Abzug', gruppe: 'Abzug', typ: 'taktik', pools: ['abzug'], anzahl: 5,
-      intro: 'Beim Abzug steht eine deiner Figuren vor einem Turm, Läufer oder einer Dame. Ziehst du sie weg, greift die Figur dahinter an. Am besten greift die abziehende Figur gleichzeitig etwas anderes an oder gibt Schach: ein doppelter Angriff!' },
-    { id: 'k8-mix', titel: 'Taktik gemischt', gruppe: 'Gemischt', typ: 'taktik', pools: ['gabel.n', 'gabel.q', 'spiess.b', 'spiess.r', 'fesselung.b', 'fesselung.r', 'abzug'], anzahl: 6,
-      intro: 'Gabel, Spieß, Fesselung oder Abzug? Jetzt ist alles gemischt. Schau genau hin!',
-      auftrag: 'Finde den Zug, der Material gewinnt: Gabel, Spieß, Fesselung oder Abzug?' },
-    { id: 'k8-matt2', titel: 'Matt in 2', gruppe: 'Matt in 2', typ: 'taktik', pools: ['matt2'], anzahl: 5,
-      intro: 'Matt in 2: Du ziehst, der Baron antwortet, dann setzt du matt. Der erste Zug ist der schwierige. Oft nimmt er dem König ein Feld weg oder lässt ihm nur einen einzigen Zug.' },
-    { id: 'k8-matt2b', bonus: true, titel: 'Matt in 2 für Profis', gruppe: 'Matt in 2', typ: 'taktik', pools: ['matt2'], anzahl: 6,
-      intro: 'Noch mehr Matt in 2. Denk an alle Antworten des Barons!' },
-    { id: 'k8-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'taktik', boss: true, pools: ['spiess.b', 'spiess.r', 'fesselung.b', 'fesselung.r', 'abzug', 'matt2'], anzahl: 6,
-      nachtraining: { spiess: ['k8-spiess'], fesselung: ['k8-fessel'], abzug: ['k8-abzug'], matt2: ['k8-matt2'] }, bossText: 'Du siehst jede Linie auf dem Brett!',
-      intro: 'Sechs Aufgaben: Spieß, Fesselung, Abzug und Matt in 2. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 5 richtigen hast du bestanden.' }
+    { id: 'k8-mix', bonus: true, titel: 'Taktik gemischt', gruppe: 'Gemischt', typ: 'taktik', pools: ['spiess.b', 'spiess.r', 'spiess.q', 'fesselung.b', 'fesselung.r', 'fesselung.q'], anzahl: 6,
+      intro: 'Spieß oder Fesselung? Jetzt ist beides gemischt. Schau genau hin, was vorne und was dahinter steht!',
+      auftrag: 'Finde den Zug, der Material gewinnt: Spieß oder Fesselung?' },
+    { id: 'k8-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'taktik', boss: true, pools: ['spiess.b', 'spiess.r', 'fesselung.b', 'fesselung.r'], anzahl: 6,
+      nachtraining: { spiess: ['k8-spiess'], fesselung: ['k8-fessel'] }, bossText: 'Du siehst jede Linie auf dem Brett!',
+      intro: 'Sechs Aufgaben mit Spieß und Fesselung. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 5 richtigen hast du bestanden.' }
   ]
 };
+// Lehrkraft 19.12.: Abzug und Matt in 2 aus der Grundschule des Schachs entfernt (Parkplatz, später Schachuniversität)
+if (window.PARKPLATZ) window.PARKPLATZ.stationen.push(
+  { id: 'k8-abzug', herkunft: 'bisher Sternwarte', titel: 'Der Abzug', gruppe: 'Abzug', typ: 'taktik', pools: ['abzug'], anzahl: 5,
+      intro: 'Beim Abzug steht eine deiner Figuren vor einem Turm, Läufer oder einer Dame. Ziehst du sie weg, greift die Figur dahinter an. Am besten greift die abziehende Figur gleichzeitig etwas anderes an oder gibt Schach: ein doppelter Angriff!' },
+  { id: 'k8-matt2', herkunft: 'bisher Sternwarte', titel: 'Matt in 2', gruppe: 'Matt in 2', typ: 'taktik', pools: ['matt2'], anzahl: 5,
+      intro: 'Matt in 2: Du ziehst, der Baron antwortet, dann setzt du matt. Der erste Zug ist der schwierige. Oft nimmt er dem König ein Feld weg oder lässt ihm nur einen einzigen Zug.' },
+  { id: 'k8-matt2b', herkunft: 'bisher Sternwarte', bonus: true, titel: 'Matt in 2 für Profis', gruppe: 'Matt in 2', typ: 'taktik', pools: ['matt2'], anzahl: 6,
+      intro: 'Noch mehr Matt in 2. Denk an alle Antworten des Barons!' }
+);

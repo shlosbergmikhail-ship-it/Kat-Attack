@@ -34,7 +34,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   doc.querySelector('.overlay [data-a=next]').click(); await sleep(100);
   // 3. Zimmer
   t(!doc.querySelector('.overlay') && !!doc.querySelector('.zimmer'), 'Nach dem Prolog: das Zimmer');
-  t(['#z-schrank', '#z-karte', '#z-regal', '#z-weiter'].every(s => doc.querySelector(s)) && /Nächster Ort: (Das )?Katzendorf/.test(text()) && /0 von 9 Orden/.test(text()), 'Zimmer: Schrank, Landkarte („Nächster Ort: Katzendorf“), Regal („0 von 9 Orden“), Weiterlernen');
+  t(['#z-schrank', '#z-karte', '#z-regal', '#z-weiter'].every(s => doc.querySelector(s)) && /Nächster Ort: (Das )?Katzendorf/.test(text()) && /0 von 11 Orden/.test(text()), 'Zimmer: Schrank, Landkarte („Nächster Ort: Katzendorf“), Regal („0 von 11 Orden“), Weiterlernen');
   t(doc.querySelector('.namensschild') && doc.querySelector('.namensschild').textContent === '<b>Flitzer</', 'Namensschild: nur der Spitzname, solange es keinen Orden gibt');
   t(/Katzendorf · Der Turm/.test(doc.querySelector('#z-weiter').textContent), 'Weiterlernen zeigt das Ziel: Katzendorf · Der Turm');
   // 4. Weiterlernen: Ankunftsszene, dann die erste Station
@@ -53,7 +53,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   CA.showHome(); await sleep(50);
   { const kap = doc.querySelectorAll('section.chapter');
     t(/Hier geht’s weiter/.test(kap[0].textContent) && kap[0].classList.contains('aktuell') && /Erst den Orden davor holen/.test(kap[1].textContent), 'Landkarte: „Hier geht’s weiter“ am Katzendorf, Mäusehafen gesperrt „Erst den Orden davor holen“');
-    t(/Erst das Kapitel davor schaffen/.test(kap[6].textContent), 'Nach einem Ort ohne Orden (Schachcafé): „Erst das Kapitel davor schaffen“'); }
+    t(/Erst das Schachcafé schaffen/.test(kap[6].textContent), 'Nach einem Ort ohne Orden (Schachcafé): „Erst das Schachcafé schaffen“');
+    t(/Die Sternorte öffnen sich nach dem Fischmarkt/.test(kap[8].textContent) && /Erst alle fünf Sternorte schaffen \(0 von 5\)/.test(kap[13].textContent), 'Liste: Sternorte „öffnen sich nach dem Fischmarkt“, Turnierlager „Erst alle fünf Sternorte schaffen (0 von 5)“'); }
   // Gespeicherter Stand: kaputte Kätzchen-Angaben werden verworfen
   t(!('kaetzchen' in CA.pruefeStand({ stars: {}, kaetzchen: { variante: 'lila', name: 'X' } })), 'Unbekannte Kätzchen-Variante im Speicher wird verworfen');
   t(CA.pruefeStand({ stars: {}, kaetzchen: { variante: 'grau', name: 'Ein sehr langer Name' } }).kaetzchen.name === 'Ein sehr lan', 'Zu langer Spitzname im Speicher wird gekürzt');
@@ -78,12 +79,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(ov && /Du bist jetzt Figurenkenner!/.test(ov.textContent) && /Ich kenne alle Figuren/.test(ov.textContent) && /Regal/.test(ov.textContent), 'Ordensvergabe: „Du bist jetzt Figurenkenner!“ mit Ich-kann-Satz (Kater)');
   k2(/^Weiter$/).click(); await sleep(100);
   t(!!d2.querySelector('.zimmer'), 'Nach der Ordensvergabe: zurück ins Zimmer');
-  t(/1 von 9 Orden/.test(d2.querySelector('#z-regal').textContent) && d2.querySelector('#z-regal').classList.contains('neu'), 'Zimmer: Regal „1 von 9 Orden“, einmal hervorgehoben');
+  t(/1 von 11 Orden/.test(d2.querySelector('#z-regal').textContent) && d2.querySelector('#z-regal').classList.contains('neu'), 'Zimmer: Regal „1 von 11 Orden“, einmal hervorgehoben');
   t(/Nächster Ort: (Der )?Mäusehafen/.test(d2.querySelector('#z-karte').textContent) && d2.querySelector('#z-karte').classList.contains('neu'), 'Zimmer: Landkarte „Nächster Ort: Mäusehafen“, einmal hervorgehoben');
   t(d2.querySelector('.namensschild').textContent === 'Kralle · Figurenkenner', 'Namensschild: Spitzname und Ehrentitel');
   // Regal
   d2.querySelector('#z-regal').click(); await sleep(50);
-  t(d2.querySelectorAll('.orden').length === 10 && d2.querySelectorAll('.orden.on').length === 1 && /Figurenkenner/.test(d2.querySelector('.orden.on').textContent), 'Regal: neun Orden und der Pokal, einer verdient');
+  t(d2.querySelectorAll('.orden').length === 12 && d2.querySelectorAll('.orden.on').length === 1 && /Figurenkenner/.test(d2.querySelector('.orden.on').textContent), 'Regal: elf Orden und der Pokal, einer verdient');
   d2.querySelector('[data-orden="0"]').click(); await sleep(30);
   t(/Figurenkenner/.test(d2.querySelector('.overlay').textContent) && /Das lernst du hier/.test(d2.querySelector('.overlay').textContent), 'Orden antippen: Titel, Ich-kann-Satz, Fähigkeiten');
   d2.querySelectorAll('.overlay').forEach(o => o.remove());

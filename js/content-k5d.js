@@ -2,12 +2,14 @@
 // König und Dame gegen König, bis das Kind es sicher beherrscht: Todeskuss (wird im Damenmatt gebraucht), Phase 1 mit
 // Käfiglinien, dann Patt (erst hier, wo es wirklich droht), Phase 2 mit den zwei grünen Feldern, Phase 3 mit dem Todeskuss,
 // Damenmatt allein und die Prüfung ohne Hilfe. Stationen aus dem früheren Kapitel 5, Kennungen bleiben.
+// Lehrkraft 19.12.2026 (Stern der fünf Orden): Sternort. Der Todeskuss ist hier Kür (eingeführt wird er im Mattturm);
+// Patt wird aus der Sicht des Gewinners gelehrt: vermeiden (im Nebelwald aus der Sicht des Verteidigers: Rettung).
 window.KAPITEL_DAME = {
   id: 'k5d', titel: 'Kapitel 7', name: 'Das Damenschloss', untertitel: 'Damenmatt',
   stationen: [
     // Lehrkraft 14.12. („zu schwer“): erst zwei einfache Kussmatts mit dem König als Beschützer (gerade, dann schräg),
     // dann zeigt Mira, wie der Läufer die Dame beschützt, zwei leichte Läufer-Kussmatts, zum Schluss eines wie in der Partie
-    { id: 'k5-kuss', titel: 'Todeskuss', gruppe: 'Der Todeskuss', typ: 'mate', motiv: 'kuss', anzahl: 5, demo: true, stufen: [1, 'schraeg', 'laeufer', 'laeufer', 2],
+    { id: 'k5-kuss', bonus: true, titel: 'Todeskuss', gruppe: 'Der Todeskuss', typ: 'mate', motiv: 'kuss', anzahl: 5, demo: true, stufen: [1, 'schraeg', 'laeufer', 'laeufer', 2],
       zwischenDemo: { vor: 2, stufe: 'laeufer', schuetzer: 'B',
         text: 'Schau zu: Jetzt steht dein König weit weg. Kann die Dame trotzdem einen Todeskuss geben? Ja, wenn eine andere Figur sie beschützt.',
         schutzText: 'Der Läufer schaut auf der langen Diagonale bis zum Feld vor dem König. Er beschützt die Dame dort, auch von ganz weit weg.',

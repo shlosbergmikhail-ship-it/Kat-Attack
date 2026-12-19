@@ -1,10 +1,10 @@
-# Grafikliste: Geschichte (Kapitel 1–10)
+# Grafikliste: Geschichte (Pflichtweg, Stern der fünf Orden, Turnier)
 
 Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 19.12.2026.
 
 Für Scenario: kein Text im Bild, gleicher Stil, Szenen im Format 4:3, Kopfbilder quadratisch. Dateiname = Bildname + `.png` im Ordner `bilder/`. Die Sprechblase mit dem Text legt das Programm darüber.
 
-Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ärger gemacht; das Kind hilft, und als Dank gibt es einen Orden (sechs auf dem Hauptweg, drei Bonus-Orden auf dem Trainingsweg). Die eigene Katze des Kindes erscheint von hinten oder klein, damit jede gewählte Katze passt.
+Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ärger gemacht; das Kind hilft, und als Dank gibt es einen Orden (sechs auf dem Pflichtweg, fünf in den Sternorten). Die eigene Katze des Kindes erscheint von hinten oder klein, damit jede gewählte Katze passt.
 
 ## Figuren (Kopfbilder, quadratisch)
 
@@ -97,7 +97,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k5-ende-2 | nach der Prüfung | Meisterin Mira | Mira hängt der neuen Katze eine Medaille um |
 | k5-ende-3 | nach der Prüfung | Meisterin Mira | Am Fuß des Turms winkt ein junger Kater (Krümel) vor einem gemütlichen Café |
 
-## K5C: 
+## K5C: Das Schachcafé
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
@@ -107,12 +107,19 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k5c-ende-1 | nach der Prüfung | Krümel | Krümel und die neue Katze geben sich am Brett die Pfote |
 | k5c-ende-2 | nach der Prüfung | Meisterin Mira | Mira steht in der Café-Tür und lächelt |
 
-## K5T: 
+## K5T: Die Katzentreppe
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
 | k5t-start-1 | Kapitelanfang | Krümel | Krümel sitzt auf der untersten Stufe einer langen Steintreppe, zwei Türme neben sich |
 | k5t-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt die Treppe hinauf, oben ein kleiner König |
+| k5t-dank | nach der Prüfung | Krümel | Krümel und die neue Katze stehen oben auf der Treppe, Krümel überreicht einen Orden mit einer kleinen Treppe darauf |
+
+## K5D: Das Damenschloss
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k5d-dank | nach der Prüfung | Königin Samtpfote | Königin Samtpfote empfängt die neue Katze im Saal des Damenschlosses und überreicht einen Orden mit einer Krone |
 
 ## K6: Der Fischmarkt
 
@@ -125,7 +132,8 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k6-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält sechs Preisschilder hoch (Schilder ohne Schrift) |
 | k6-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste |
 | k6-dank | nach der Prüfung | Marktfrau Makrele | Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, überreicht den sechsten Orden |
-| k6-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze verlassen den Markt bei Abendlicht, in der Ferne ein bunt gestreiftes Zirkuszelt |
+| k6-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze stehen am Ende des Markts vor einem Wegweiser mit fünf Schildern; dahinter liegen fünf Orte wie die Zacken eines Sterns um ein großes geschlossenes Tor |
+| k6-ende-3 | nach der Prüfung | Meisterin Mira | Mira zeigt auf das große Tor in der Mitte des Sterns, darüber fünf leere Plätze für Orden |
 
 ## K7: Die Zirkuswiese
 
@@ -137,8 +145,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k7-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron steht als Zirkusdirektor mit Zylinder in der Manege |
 | k7-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält sechs Reifen hoch, durch die man springen muss |
 | k7-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron versucht selbst zu jonglieren, die Bälle fallen ihm auf den Kopf |
-| k7-dank | nach der Prüfung | Akrobatin Pirouette | Pirouette jongliert strahlend mit zwei Bällen und überreicht dabei einen Bonus-Orden |
-| k7-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze gehen bei Nacht los, in der Ferne eine Sternwarte mit Kuppel auf einem Hügel |
+| k7-dank | nach der Prüfung | Akrobatin Pirouette | Pirouette jongliert strahlend mit zwei Bällen und überreicht dabei einen Orden |
 
 ## K8: Die Sternwarte
 
@@ -150,8 +157,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k8-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron schaut verkehrt herum durch ein Fernrohr |
 | k8-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron legt sechs Sternenkarten auf einen Tisch |
 | k8-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron stolpert im Dunkeln über einen Teleskopfuß |
-| k8-dank | nach der Prüfung | Professorin Komet | Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht einen Bonus-Orden |
-| k8-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze wandern im Morgengrauen in einen nebligen Wald hinein |
+| k8-dank | nach der Prüfung | Professorin Komet | Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht einen Orden |
 
 ## K9: Der Nebelwald
 
@@ -163,8 +169,14 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k9-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron tritt aus dem Nebel, er hat sich offensichtlich verlaufen und ist voller Blätter |
 | k9-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron stellt sechs kleine Bretter auf einen Baumstamm |
 | k9-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron sitzt im Nebel und sucht vergeblich den Weg |
-| k9-dank | nach der Prüfung | Försterin Moos | Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht einen Bonus-Orden |
-| k9-ende-2 | nach der Prüfung | Meisterin Mira | Der Nebel lichtet sich, in der Ferne ein großes Turnierzelt mit Fahnen und vielen Katzen |
+| k9-dank | nach der Prüfung | Försterin Moos | Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht einen Orden |
+
+## TOR: Das Turniertor
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| tor-offen-1 | offen | Meisterin Mira | Das große Turniertor in der Mitte des Sterns öffnet sich langsam, die fünf Zacken des Sterns leuchten golden |
+| tor-offen-2 | offen | Baron von Schnurr | Der Baron steht auf der anderen Seite des Tors, die Arme verschränkt, und nickt widerwillig anerkennend |
 
 ## K10: Das Große Katzenturnier
 
@@ -179,7 +191,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k10-dank | nach der Prüfung | Meisterin Mira | Mira überreicht der neuen Katze den großen Pokal; alle Katzen jubeln, Konfetti |
 | k10-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein hoher Turm mit Fahne |
 
-**Summe:** 91 Szenenbilder + 12 Kopfbilder = 103 Bilder.
+**Summe:** 93 Szenenbilder + 12 Kopfbilder = 105 Bilder.
 
 ## Oberfläche (optional, klein)
 

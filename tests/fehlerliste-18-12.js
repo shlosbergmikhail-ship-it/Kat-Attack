@@ -70,16 +70,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // F5: Pokal und Ehrentitel nach dem Turniersieg
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
   P.kaetzchen = { variante: 'sw', name: 'Flitzer' };
-  CA.KAPITEL.filter(ch => !ch.training).forEach(ch => ch.stationen.forEach(s => { if (!s.bonus) P.stars[s.id] = 2; }));
+  CA.KAPITEL.forEach(ch => ch.stationen.forEach(s => { if (!s.bonus) P.stars[s.id] = 2; }));
   delete P.stars['k10-boss'];
   CA.showRegal(); await sleep(50);
   t(!doc.querySelector('#pokal').classList.contains('on') && /Finale gegen den Baron/.test(doc.querySelector('#pokal').textContent), 'F5: Vor dem Finale ist der Pokal leer');
-  t(/Tauschmeisterin/.test(CA.namensschild()), 'F5: Vor dem Finale: Ehrentitel vom letzten Orden');
+  t(/Rettungskünstlerin/.test(CA.namensschild()), 'F5: Vor dem Finale: Ehrentitel vom letzten Orden (seit 19.12. Nebelwald)');
   P.stars['k10-boss'] = 2;
   CA.showRegal(); await sleep(50);
   t(doc.querySelector('#pokal').classList.contains('on') && /🏆/.test(doc.querySelector('#pokal').textContent) && /Turniersiegerin/.test(doc.querySelector('#pokal').textContent), 'F5: Nach dem Sieg ist der Pokal gefüllt');
   t(CA.namensschild() === 'Flitzer · Turniersiegerin', 'F5: Namensschild „Flitzer · Turniersiegerin“');
-  t(doc.querySelectorAll('.orden').length === 10 && /6 von 9 Orden/.test(doc.body.textContent), 'Regal: 9 Orden plus Pokal, 6 von 9 (Pflicht-Orden)');
+  t(doc.querySelectorAll('.orden').length === 12 && /11 von 11 Orden/.test(doc.body.textContent), 'Regal (19.12.): 11 Orden plus Pokal, alle elf vor dem Finale');
 
   // F6: „Kurz wiederholen“ beim Tausch hat 4 Aufgaben
   const kt = CA.kurz(CA.findStation('k2-tausch').st);
@@ -96,7 +96,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!alle.some(p => /alle Regeln, die du/.test(p.text)), 'L3: Mira sagt vor dem Café nicht mehr „alle Regeln“');
   t(!/Patt/.test(CA.ORDEN.find(o => o.kap === 'k5').kann), 'L3: Mattturm-Orden verspricht kein Patt mehr');
   t(!alle.some(p => /Stempel|Turnierpass/.test(p.text + p.motiv)), 'T1: Die Geschichte spricht nur noch von Orden');
-  t(/sechs Orden/.test(w.STORY.prolog.start ? w.STORY.prolog.start.map(p => p.text).join(' ') : JSON.stringify(w.STORY.prolog)), 'T2: Prolog verlangt sechs Orden');
+  t(/elf Orden/.test(w.STORY.prolog.start.map(p => p.text).join(' ')) && !/Bonus/.test(JSON.stringify(w.STORY)), 'T2 (19.12.): Prolog verlangt elf Orden, keine Bonus-Orden mehr');
   t(!alle.some(p => /(siebter|achter|neunter|zehnte|dreizehnte) (Stempel|Orden)/.test(p.text)), 'T2: keine Zählung über sechs Orden hinaus');
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors[0] : ''));
