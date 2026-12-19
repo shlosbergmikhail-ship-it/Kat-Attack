@@ -41,7 +41,7 @@ const laden = async (zusatz, errors) => {
   ['k1', 'k2', 'k3', 'k4', 'k5', 'k5c', 'k5b', 'k6'].forEach(id => K.find(c => c.id === id).stationen.forEach(s => { if (!s.bonus) P.stars[s.id] = 2; }));
   const z = K.find(c => c.id === 'k7');
   z.stationen.forEach(s => { if (!s.bonus) P.stars[s.id] = 3; });
-  t(CA.kapitelGeschafft(z) && !CA.intern.kapitelGold(z) && /Silberner Orden\. Für Gold fehlt noch: die Kür \(„Worauf passt die Figur auf\?“/.test(CA.intern.goldText(z)), 'Zirkuswiese ohne Kür: Silber, „Für Gold fehlt noch: die Kür (…)“');
+  t(CA.kapitelGeschafft(z) && !CA.intern.kapitelGold(z) && /Silberner Orden\. Für Gold fehlt noch: die Kür \(„Das Feld erobern“/.test(CA.intern.goldText(z)), 'Zirkuswiese ohne Kür: Silber, „Für Gold fehlt noch: die Kür (…)“');
   z.stationen.forEach(s => { if (s.bonus) P.stars[s.id] = 1; });
   t(CA.intern.kapitelGold(z) && /Goldener Orden/.test(CA.intern.goldText(z)), 'Alle Kür-Stationen (auch mit 1 Stern) und fehlerfreie Prüfung: Gold');
   P.stars['k7-boss'] = 2;

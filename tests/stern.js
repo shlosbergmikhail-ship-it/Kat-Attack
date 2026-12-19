@@ -25,7 +25,7 @@ const laden = async (zusatz, errors) => {
   ['k1', 'k2', 'k3', 'k4', 'k5', 'k5c', 'k5b', 'k6'].forEach(pflicht);
   // nach der alten Ordnung (bis 18.12.): Turnierlager mit Remis-Regeln, Sterne in Abzug, Matt in 2 und Turmmatt
   ['k1-brett1', 'k1-buchstaben', 'k2-zuglesen', 'k4-rochade', 'k4-ep', 'k9-regeln', 'k9-remis', 'k10-regeln', 'k10-schaefer', 'kl-boss', 'k8-abzug', 'k8-matt2', 'k10-turmmatt'].forEach(id => { P.stars[id] = 2; });
-  t(CA.kapitelGeschafft(K[ci('kl')]) && CA.kapitelOffen(ci('kl')), 'Alter Spielstand: Das Turnierlager bleibt geschafft und offen (Remis-Regeln zählen jetzt nicht mehr dort)');
+  t(!CA.kapitelGeschafft(K[ci('kl')]) && CA.kapitelOffen(ci('kl')), 'Alter Spielstand: Das Turnierlager bleibt offen; seit Paket 4 ist seine Prüfung das Probe-Diplom, die alte Prüfung zählt nicht mehr');
   t(!CA.kapitelOffen(ci('k10')), 'Alter Spielstand: Das Turnier bleibt zu, bis alle fünf Sternorte geschafft sind');
   t(['k7', 'k5t', 'k5d', 'k8', 'k9'].every(id => CA.kapitelOffen(ci(id))) && CA.naechsteStation().ch.id === 'k9', 'Alter Spielstand: alle Sternorte offen; der Nebelwald ist schon angefangen (Remis-Regeln), Weiterlernen führt dorthin');
   t(!CA.kapitelGeschafft(K[ci('k8')]) && CA.intern.sterneKapitel(K[ci('k8')]) === 0, 'Sterne in Abzug und Matt in 2 zählen nicht mehr für die Sternwarte');

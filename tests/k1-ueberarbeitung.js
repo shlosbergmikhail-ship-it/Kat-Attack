@@ -70,8 +70,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const block = ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k2-kontrolle', 'k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'];
     // seit 14.12.2026 (Lehrkraft, Lernpfad-Umbau): Feldnamen, Notation, Rochade und en passant im Turnierlager (Kapitel 13),
     // Feldkontrolle (Worauf passt die Figur auf?, Das Feld erobern) als freiwilliges Aufwärmen in der Zirkuswiese
-    const KL = CA.KAPITEL.find(c => c.id === 'kl').stationen.map(s => s.id), K7 = CA.KAPITEL.find(c => c.id === 'k7').stationen.map(s => s.id);
-    t(pos('k1-wer') < 0 && ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k1-buchstaben', 'k1-aufbau'].every(x => pos(x) < 0) && block.every(id => !ids6.includes(id) && (KL.includes(id) || K7.includes(id))) && ['k4-rochade', 'k4-ep'].every(id => KL.includes(id)) && ids6[0] === 'k2-werte', 'Feldnamen, Notation, Rochade und en passant im Turnierlager, Feldkontrolle in der Zirkuswiese (14.12.); Kapitel 1 geht von den Figuren direkt zur Grundstellung');
+    // seit 19.12.2026 (Paket 4): „Worauf passt die Figur auf?“ als Kür im Mäusehafen
+    const KL = CA.KAPITEL.find(c => c.id === 'kl').stationen.map(s => s.id), K7 = CA.KAPITEL.find(c => c.id === 'k7').stationen.map(s => s.id), K2 = CA.KAPITEL.find(c => c.id === 'k2').stationen.map(s => s.id);
+    t(pos('k1-wer') < 0 && ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k1-buchstaben', 'k1-aufbau'].every(x => pos(x) < 0) && block.every(id => !ids6.includes(id) && (KL.includes(id) || K7.includes(id) || K2.includes(id))) && ['k4-rochade', 'k4-ep'].every(id => KL.includes(id)) && ids6[0] === 'k2-werte', 'Feldnamen, Notation, Rochade und en passant im Turnierlager, Feldkontrolle in der Zirkuswiese (14.12.), Felder zählen im Mäusehafen (19.12.); Kapitel 1 geht von den Figuren direkt zur Grundstellung');
     t(pos('k1-aufstellung') === pos('k1-bauer3') + 1, 'Nach „Bauer wird Dame“ kommt gleich die Grundstellung');
     const vorK6 = CA.KAPITEL.slice(0, 5).flatMap(ch => ch.stationen);
     t(vorK6.every(s => !/\b[a-h][1-8]\b/.test((s.intro || '') + JSON.stringify((Array.isArray(s.runden) ? s.runden : []).map(r => (r && (r.text || '') + (r.erklaerung || '')) || '')))), 'Kapitel 1–5: kein Einführungs- oder Aufgabentext nennt einen Feldnamen');

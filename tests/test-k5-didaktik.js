@@ -70,9 +70,9 @@ t(ids[ids.length - 1] === 'k5-boss' && K5.stationen[pos('k5-boss')].typ === 'mat
 { const src = require('fs').readFileSync(require('path').join(__dirname, '../js/k5.js'), 'utf8');
   const zeile = (src.match(/if \(!pruefungII\) return shuffle\(\[([^\n]*)\]\);/) || [])[1] || '';
   t((zeile.match(/einfachAufgabe\(/g) || []).length === 5 && !/motivAufgabe/.test(zeile) && /Dame und Turm/.test(K5.stationen[pos('k5-boss')].intro), 'Prüfung des Mattturms (18.12.): fünf Aufgaben mit Dame und Turm, keine Mattbild-Aufgaben (die prüft der Mattturm II)'); }
-t(idsT.join() === ['kt-treppe', 'kt-gefahr', 'kt-boss'].join(), 'Katzentreppe: Riegel und Schubs, Turm in Gefahr, Treppenmatt allein (der letzte Schritt steht seit 18.12. im Mattturm)');
+t(idsT.join() === ['kt-treppe', 'kt-gefahr', 'kt-zwei', 'kt-allein', 'kt-boss'].join(), 'Katzentreppe (19.12.): Riegel und Schubs, Turm in Gefahr, Die letzten zwei Stufen, Kür Drei Treppen allein, Prüfung');
 t(KT.stationen.find(s => s.id === 'kt-treppe').vorfuehrung && KT.stationen.find(s => s.id === 'kt-boss').art === 'voll', 'Treppe: Vorführung von Anfang an, Prüfung von Anfang an');
-t(idsD.join() === ['k5-kuss', 'k5-damen-1', 'k5-erkennen', 'k5-pattfalle', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt', 'kd-boss'].join(), 'Damenschloss: Todeskuss, Phase 1, Patt, Phase 2, Phase 3, allein, Prüfung');
+t(idsD.join() === ['k5-kuss', 'k5-damen-1', 'k5-erkennen', 'k5-pattfalle', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt', 'k5-umwandlung', 'kd-boss'].join(), 'Damenschloss: Todeskuss, Phase 1, Patt, Phase 2, Phase 3, allein, Kür Unterverwandlung (19.12.), Prüfung');
 t(['k5-damen-1', 'k5-damen-2', 'k5-damen-3'].every(id => { const st = KD.stationen.find(x => x.id === id); return st.typ === 'mattlehrgang' && !st.ohneVorfuehrung && st.hilfen.length === 2; }), 'Damenmatt 1 bis 3: mit Vorführung, je zwei Runden');
 t(KD.stationen.find(x => x.id === 'k5-damenmatt').hilfen.join() === 'kasten,ohne', 'Damenmatt allein: erst mit Kasten, dann ohne Hilfe');
 t(KD.stationen.find(x => x.id === 'kd-boss').typ === 'damenpruefung', 'Prüfung des Damenschlosses: Damenmatt ohne Hilfe');
