@@ -20,7 +20,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | kopf-komet | Professorin Komet | zerstreute Sternenforscherin mit runder Brille, Sternenumhang und kleinem Fernrohr unter dem Arm (Sternwarte) |
 | kopf-pirouette | Akrobatin Pirouette | schlanke, gelenkige Zirkuskatze im glitzernden Trikot, jongliert mit zwei Bällen (Zirkuswiese) |
 | kopf-makrele | Marktfrau Makrele | flinke, gesprächige Katze mit Kopftuch, Gummistiefeln und Geldbeutel am Gürtel (Fischmarkt) |
-| kopf-kruemel | Krümel | junger, verspielter Kater, Freund der neuen Katze, spielt gern Schach (Schachcafé) |
+| kopf-kruemel | Krümel | kleine, freche Hafenmaus mit rotem Halstuch aus dem Mäusehafen; lernt von Anfang an mit der neuen Katze Schach und wird dabei immer besser |
 | kopf-wolke | Turmwächterin Wolke | graue, weise Katze mit Laterne und langem Umhang (Mattturm) |
 
 ## PROLOG: 
@@ -35,27 +35,32 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
-| k1-start-1 | Kapitelanfang | Meisterin Mira | Ankunft im Katzendorf: kleine Häuser, überall Katzen an Schachbrettern; Mira (alte Katze, Brille, Schal) begrüßt die neue Katze |
-| k1-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein großes Plakat am Dorfplatz: Pokal über einem Schachbrett, viele Katzen davor (Plakat ohne Schrift) |
+| k1-start-1 | Kapitelanfang | Meisterin Mira | Ankunft im Katzendorf: kleine Häuser, überall Katzen an Schachbrettern; Mira (alte Katze, Brille, Schal) begrüßt die neue Katze, am Dorfplatz hängt das Turnierplakat (ohne Schrift) |
 | k1-start-3 | Kapitelanfang | Bäckerin Brezel | Bäckerin Brezel steht vor ihrer Bäckerei neben einem umgekippten Fischkorb, die Fische liegen über ein großes Schachbrett verstreut; im Hintergrund schleicht der Baron davon |
+| k1-start-kruemel | Kapitelanfang | Krümel | Aus dem umgekippten Fischkorb krabbelt eine kleine Maus mit rotem Halstuch (Krümel), einen Fisch im Maul |
+| k1-start-2 | Kapitelanfang | Meisterin Mira | Mira beugt sich lächelnd zu Krümel hinunter |
 | k1-baron-1 | vor der Prüfung | Baron von Schnurr | Baron von Schnurr (eingebildeter Adelskater, Monokel, Weste) taucht hochnäsig auf |
 | k1-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron zeigt mit der Pfote auf die neue Katze, grinst |
 | k1-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron verschränkt beleidigt die Arme, Monokel rutscht |
 | k1-dank | nach der Prüfung | Bäckerin Brezel | Bäckerin Brezel überreicht der neuen Katze strahlend einen Orden, daneben der volle Fischkorb |
 | k1-ende-2 | nach der Prüfung | Meisterin Mira | Mira lächelt, im Hintergrund der Weg zum Hafen |
+| k1-ende-kruemel | nach der Prüfung | Krümel | Krümel hüpft aufgeregt über das Dorfbrett und zeigt auf einen Springer |
 
 ## K2: Der Mäusehafen
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
-| k2-start-1 | Kapitelanfang | Meisterin Mira | Hafen mit Booten, Fischer-Katzen, freche Mäuse huschen über Kisten |
+| k2-start-1 | Kapitelanfang | Meisterin Mira | Hafen mit Booten und Fischer-Katzen; zwischen den Kisten winken kleine Hafenmäuse, Krümel winkt zurück |
 | k2-start-2 | Kapitelanfang | Meisterin Mira | Mira erklärt an einem Brett auf einer Kiste |
 | k2-start-3 | Kapitelanfang | Kapitän Flosse | Kapitän Flosse am Steg, auf seinem Boot machen sich die Matrosen des Barons (freche Kater in Ringelshirts) an den Fischkisten zu schaffen; der Baron lacht in einem Ruderboot im Hintergrund |
+| k2-start-kruemel | Kapitelanfang | Krümel | Krümel krempelt die Ärmel hoch und will sofort aufs Boot stürmen |
+| k2-start-4 | Kapitelanfang | Kapitän Flosse | Kapitän Flosse hält Krümel lachend am Halstuch fest |
 | k2-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron steht als Kapitän auf einem Boot |
 | k2-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron zeigt auf seine Mannschaft |
 | k2-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron sitzt nass auf dem Steg |
 | k2-dank | nach der Prüfung | Kapitän Flosse | Kapitän Flosse salutiert auf seinem Boot, die Matrosen des Barons sind fort, er hält den zweiten Orden hoch |
-| k2-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze gehen Richtung einer großen Arena |
+| k2-ende-kruemel | nach der Prüfung | Krümel | Krümel tippt sich nachdenklich an die Stirn, vor ihm ein Brett auf einer Kiste |
+| k2-ende-2 | nach der Prüfung | Meisterin Mira | Mira, Krümel und die neue Katze gehen Richtung einer großen Arena |
 
 ## K3: Die Katzenarena
 
@@ -64,10 +69,13 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k3-start-1 | Kapitelanfang | Meisterin Mira | Große runde Arena mit Zuschauer-Katzen und Fahnen |
 | k3-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett ohne Könige |
 | k3-start-3 | Kapitelanfang | Trainerin Tatze | Trainerin Tatze mit Trillerpfeife vor fast leeren Zuschauerrängen, ein paar ängstliche Katzen lugen hinter einer Bank hervor |
+| k3-start-kruemel | Kapitelanfang | Krümel | Krümel springt in die Arena und schiebt einen Bauern nach vorn |
+| k3-start-4 | Kapitelanfang | Trainerin Tatze | Trainerin Tatze lacht und hebt die Pfote |
 | k3-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron sitzt breitbeinig ganz oben auf der Tribüne und ruft herunter |
 | k3-baron-2 | vor der Prüfung | Trainerin Tatze | Trainerin Tatze stellt König und acht Bauern auf, die Trillerpfeife um den Hals |
 | k3-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron steht auf der Tribüne auf und schnaubt |
 | k3-dank | nach der Prüfung | Trainerin Tatze | Trainerin Tatze pfeift begeistert, die Ränge sind wieder voll, jubelnde Katzen; sie überreicht den dritten Orden |
+| k3-ende-kruemel | nach der Prüfung | Krümel | Krümel sitzt mit Tatze am Brett und zeigt auf eine Figur des Gegners |
 | k3-ende-2 | nach der Prüfung | Meisterin Mira | Mira zeigt auf ein Schloss mit Krone auf dem Tor |
 
 ## K4: Der Königshof
@@ -77,10 +85,13 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k4-start-1 | Kapitelanfang | Königin Samtpfote | Thronsaal, Königin Samtpfote (elegante Katze mit Krone) begrüßt die neue Katze |
 | k4-start-2 | Kapitelanfang | Meisterin Mira | Mira neben einem König auf dem Brett, ein Pfeil zeigt auf ihn |
 | k4-start-3 | Kapitelanfang | Königin Samtpfote | Zwei Katerkönige mit Kronen stehen sich zu nah gegenüber und fauchen sich mit gesträubtem Fell an; die Wachen-Katzen schauen erschrocken |
+| k4-start-kruemel | Kapitelanfang | Krümel | Krümel schaut verlegen zu Boden |
+| k4-start-4 | Kapitelanfang | Königin Samtpfote | Königin Samtpfote hebt streng die Pfote, zwischen den Königen ist ein freies Feld markiert |
 | k4-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron verbeugt sich übertrieben vor der Königin |
 | k4-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron grinst listig |
 | k4-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron springt empört auf, Monokel fällt heraus |
 | k4-dank | nach der Prüfung | Königin Samtpfote | Königin Samtpfote überreicht im Thronsaal feierlich den vierten Orden, die Wachen verbeugen sich |
+| k4-ende-kruemel | nach der Prüfung | Krümel | Krümel steht stramm wie eine Wache, eine kleine Krone schief auf dem Kopf |
 | k4-ende-2 | nach der Prüfung | Meisterin Mira | Mira zeigt auf einen hohen Turm hinter dem Schloss |
 
 ## K5: Der Mattturm
@@ -88,22 +99,23 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
 | k5-start-1 | Kapitelanfang | Meisterin Mira | Hoher Turm mit Wendeltreppe, oben eine Fahne |
+| k5-start-kruemel | Kapitelanfang | Krümel | Krümel schaut die lange Wendeltreppe hinauf |
 | k5-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt einen umgekippten König auf dem Brett |
 | k5-start-3 | Kapitelanfang | Turmwächterin Wolke | Turmwächterin Wolke mit erloschener Laterne am Fuß der Wendeltreppe, auf jeder Stufe liegt ein kleines Schachbrett |
 | k5-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron wartet oben auf der Turmspitze, Wind im Fell |
 | k5-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält fünf Rätselkarten hoch |
-| k5-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron reicht der neuen Katze die Pfote |
+| k5-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron stapft beleidigt die Wendeltreppe hinunter |
 | k5-dank | nach der Prüfung | Turmwächterin Wolke | Turmwächterin Wolke entzündet oben auf dem Turm ihre Laterne, das Licht leuchtet weit übers Land; sie reicht den fünften Orden |
-| k5-ende-2 | nach der Prüfung | Meisterin Mira | Mira hängt der neuen Katze eine Medaille um |
-| k5-ende-3 | nach der Prüfung | Meisterin Mira | Am Fuß des Turms winkt ein junger Kater (Krümel) vor einem gemütlichen Café |
+| k5-ende-kruemel | nach der Prüfung | Krümel | Krümel hält stolz ein kleines Brett hoch, darauf ein Matt |
+| k5-ende-3 | nach der Prüfung | Meisterin Mira | Mira lächelt Krümel und die neue Katze an; am Fuß des Turms leuchtet ein gemütliches Café |
 
 ## K5C: Das Schachcafé
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
-| k5c-start-1 | Kapitelanfang | Krümel | Krümel steht vor einem gemütlichen Schachcafé, Lichterkette über der Tür |
+| k5c-start-1 | Kapitelanfang | Krümel | Krümel winkt vor einem gemütlichen Schachcafé, Lichterkette über der Tür |
 | k5c-start-2 | Kapitelanfang | Krümel | Im Café sitzen Katzen an kleinen Tischen und spielen Schach; ein freier Tisch mit zwei Stühlen und aufgebautem Brett |
-| k5c-start-3 | Kapitelanfang | Krümel | Krümel setzt sich an den freien Tisch und schiebt das Brett zurecht |
+| k5c-start-3 | Kapitelanfang | Krümel | Krümel klettert auf seinen Stuhl, stapelt ein Kissen darunter und schiebt das Brett zurecht |
 | k5c-ende-1 | nach der Prüfung | Krümel | Krümel und die neue Katze geben sich am Brett die Pfote |
 | k5c-ende-2 | nach der Prüfung | Meisterin Mira | Mira steht in der Café-Tür und lächelt |
 
@@ -122,9 +134,11 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 |---|---|---|---|
 | k5d-start-1 | Kapitelanfang | Meisterin Mira | Ein elegantes Schloss auf einem Hügel, über dem Tor eine große Krone; Mira und die neue Katze gehen den Weg hinauf |
 | k5d-start-2 | Kapitelanfang | Königin Samtpfote | Königin Samtpfote steht im Thronsaal vor einem Schachbrett mit nur drei Figuren: weißer König, weiße Dame, schwarzer König; im Hintergrund lacht der Baron |
+| k5d-start-kruemel | Kapitelanfang | Krümel | Krümel zeigt eifrig auf das Brett mit König und Dame |
 | k5d-start-3 | Kapitelanfang | Meisterin Mira | Mira zeigt auf das Brett: Um den schwarzen König leuchtet ein goldener Kasten, die Dame steht daneben |
 | k5d-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron sitzt frech auf dem Thron der Königin und hält eine Sanduhr hoch |
 | k5d-dank | nach der Prüfung | Königin Samtpfote | Königin Samtpfote empfängt die neue Katze im Saal des Damenschlosses und überreicht einen Orden mit einer Krone |
+| k5d-ende-kruemel | nach der Prüfung | Krümel | Krümel verbeugt sich vor der Königin, eine kleine Dame unter dem Arm |
 
 ## K6: Der Fischmarkt
 
@@ -132,11 +146,13 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 |---|---|---|---|
 | k6-start-1 | Kapitelanfang | Meisterin Mira | Bunter Fischmarkt mit vielen Ständen, Katzen feilschen, Fischkisten, Waagen, Wimpel |
 | k6-start-2 | Kapitelanfang | Marktfrau Makrele | Marktfrau Makrele (Kopftuch, Gummistiefel) steht ratlos vor ihrem leeren Stand, daneben ein Schild mit durchgestrichenen Preisen (ohne Schrift, nur Fischsymbole) |
+| k6-start-kruemel | Kapitelanfang | Krümel | Krümel zählt begeistert Fische an seinen Pfoten ab |
 | k6-start-3 | Kapitelanfang | Meisterin Mira | Mira hält eine Tafel mit Figuren und Fischsymbolen hoch: ein Fisch beim Bauern, drei bei Springer und Läufer, fünf beim Turm, neun bei der Dame |
 | k6-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron sitzt hinter einem Marktstand voller Schachfiguren und zählt gierig Fische |
 | k6-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält sechs Preisschilder hoch (Schilder ohne Schrift) |
 | k6-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste |
 | k6-dank | nach der Prüfung | Marktfrau Makrele | Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, überreicht den sechsten Orden |
+| k6-ende-kruemel | nach der Prüfung | Krümel | Krümel hält eine Dame fest an sich gedrückt |
 | k6-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze stehen am Ende des Markts vor einem Wegweiser mit fünf Schildern; dahinter liegen fünf Orte wie die Zacken eines Sterns um ein großes geschlossenes Tor |
 | k6-ende-3 | nach der Prüfung | Meisterin Mira | Mira zeigt auf das große Tor in der Mitte des Sterns, darüber fünf leere Plätze für Orden |
 
@@ -146,11 +162,13 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 |---|---|---|---|
 | k7-start-1 | Kapitelanfang | Meisterin Mira | Wiese mit großem, bunt gestreiftem Zirkuszelt, Wimpel, Wohnwagen; Mira und die neue Katze kommen an |
 | k7-start-2 | Kapitelanfang | Akrobatin Pirouette | Akrobatin Pirouette sitzt traurig in der Manege, neben ihr liegen zwei Jonglierbälle; der Baron sitzt grinsend in der ersten Reihe |
+| k7-start-kruemel | Kapitelanfang | Krümel | Krümel versucht zwei Bälle zu halten, einer kullert weg |
 | k7-start-3 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett: Ein Springer greift zwei schwarze Figuren gleichzeitig an (zwei Pfeile, ohne Schrift) |
 | k7-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron steht als Zirkusdirektor mit Zylinder in der Manege |
 | k7-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron hält sechs Reifen hoch, durch die man springen muss |
 | k7-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron versucht selbst zu jonglieren, die Bälle fallen ihm auf den Kopf |
 | k7-dank | nach der Prüfung | Akrobatin Pirouette | Pirouette jongliert strahlend mit zwei Bällen und überreicht dabei einen Orden |
+| k7-ende-kruemel | nach der Prüfung | Krümel | Krümel hüpft wie ein Springer über die Manege |
 
 ## K8: Die Sternwarte
 
@@ -158,11 +176,13 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 |---|---|---|---|
 | k8-start-1 | Kapitelanfang | Meisterin Mira | Sternwarte mit großer Kuppel auf einem Hügel bei Nacht, Sternenhimmel; Mira und die neue Katze steigen die Treppe hinauf |
 | k8-start-2 | Kapitelanfang | Professorin Komet | Professorin Komet steht ratlos am großen Fernrohr, dessen Linsen verdreht sind; auf dem Boden liegt ein Schraubenschlüssel des Barons |
+| k8-start-kruemel | Kapitelanfang | Krümel | Krümel kneift ein Auge zu und schaut durch ein Pappröhrchen |
 | k8-start-3 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett: ein Läufer, auf seiner Linie zwei schwarze Figuren hintereinander (Pfeil durch beide) |
 | k8-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron schaut verkehrt herum durch ein Fernrohr |
 | k8-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron legt sechs Sternenkarten auf einen Tisch |
 | k8-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron stolpert im Dunkeln über einen Teleskopfuß |
 | k8-dank | nach der Prüfung | Professorin Komet | Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht einen Orden |
+| k8-ende-kruemel | nach der Prüfung | Krümel | Krümel schaut durch das Fernrohr und staunt |
 
 ## K9: Der Nebelwald
 
@@ -170,11 +190,13 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 |---|---|---|---|
 | k9-start-1 | Kapitelanfang | Meisterin Mira | Dichter Nebelwald mit hohen Bäumen, nur ein schmaler Pfad ist zu sehen; Mira und die neue Katze gehen vorsichtig hinein |
 | k9-start-2 | Kapitelanfang | Försterin Moos | Försterin Moos mit Laterne an einem Baumstumpf, auf dem ein Schachbrett steht; im Nebel lauert der Schatten des Barons |
+| k9-start-kruemel | Kapitelanfang | Krümel | Krümel lässt die Ohren hängen |
 | k9-start-3 | Kapitelanfang | Meisterin Mira | Mira zeigt auf ein Brett: zwei Könige allein, dazwischen ein Händedruck-Symbol |
 | k9-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron tritt aus dem Nebel, er hat sich offensichtlich verlaufen und ist voller Blätter |
 | k9-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron stellt sechs kleine Bretter auf einen Baumstamm |
 | k9-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron sitzt im Nebel und sucht vergeblich den Weg |
 | k9-dank | nach der Prüfung | Försterin Moos | Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht einen Orden |
+| k9-ende-kruemel | nach der Prüfung | Krümel | Krümel springt fröhlich aus dem Nebel |
 
 ## STERN: Stern der fünf Orden (Baron)
 
@@ -206,19 +228,22 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k10-start-1 | Kapitelanfang | Meisterin Mira | Eine große Turnierhalle voller Katzen; an der Wand hängt ein riesiger Turnierbaum mit acht Namen |
 | k10-start-2 | Kapitelanfang | Bäckerin Brezel | Brezel, Pirouette, Professorin Komet, Försterin Moos und die anderen Katzen jubeln auf der Tribüne |
 | k10-start-3 | Kapitelanfang | Krümel | Krümel steht aufgeregt neben dem Turnierbaum und zeigt auf seinen Namen, gleich daneben steht „Baron“ |
+| k10-start-baron | Kapitelanfang | Baron von Schnurr | Der Baron schaut Krümel durch sein Monokel von oben herab an |
 | k10-start-4 | Kapitelanfang | Meisterin Mira | Mira zeigt auf den Turnierbaum: Viertelfinale, Halbfinale, Finale |
 | k10-viertel-1 | viertel | Krümel | Krümel sitzt traurig vor einem Schachbrett, sein König liegt umgekippt; der Baron steht siegessicher daneben |
-| k10-viertel-2 | viertel | Baron von Schnurr | Der Baron streicht Krümels Namen auf dem Turnierbaum durch und grinst |
+| k10-viertel-2 | viertel | Baron von Schnurr | Der Baron streicht Krümels Namen auf dem Turnierbaum durch und reibt sich die Pfote |
 | k10-viertel-3 | viertel | Meisterin Mira | Mira legt Krümel tröstend eine Pfote auf die Schulter und schaut die neue Katze entschlossen an |
 | k10-halb-1 | halb | Trainerin Tatze | Trainerin Tatze reicht der neuen Katze nach der Partie die Pfote |
 | k10-halb-2 | halb | Krümel | Krümel zeigt aufgeregt auf den Turnierbaum: Im Finale stehen die neue Katze und der Baron |
+| k10-mira-final | vor der Prüfung | Meisterin Mira | Mira steht am Rand der Halle und schaut auf den Finaltisch |
 | k10-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron sitzt am Finaltisch in der Mitte der Halle, das Publikum ist still |
 | k10-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron stellt die Figuren auf und rückt seinen König zurecht |
 | k10-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich |
+| k10-ende-kruemel | nach der Prüfung | Krümel | Krümel springt jubelnd auf den Tisch und umarmt die neue Katze |
 | k10-dank | nach der Prüfung | Meisterin Mira | Mira überreicht der neuen Katze den großen Pokal; alle Katzen jubeln, Konfetti |
-| k10-ende-2 | nach der Prüfung | Meisterin Mira | Mira und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein hoher Turm mit Fahne |
+| k10-ende-2 | nach der Prüfung | Meisterin Mira | Mira, Krümel und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein großes Gebäude mit vielen Türmen |
 
-**Summe:** 110 Szenenbilder + 12 Kopfbilder = 122 Bilder.
+**Summe:** 135 Szenenbilder + 12 Kopfbilder = 147 Bilder.
 
 ## Oberfläche (optional, klein)
 
