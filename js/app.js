@@ -911,8 +911,25 @@
     // Welche Wache greift das Feld an?
     function watcher(to) { const bl = blockers(st.walls, st.guards); for (const [q, t] of st.guards) if (soloMoves(t, q, bl, st.mice).includes(to)) return q; return -1; }
     const left = () => st.fish.size + st.mice.size;
+    // Lehrkraft 20.12. (Test Kapitel 1): Nach einem falschen Springerzug leuchtet kurz das L zu einem erlaubten Feld auf,
+    // das dem getippten am nächsten liegt: zwei Felder gerade, dann eins zur Seite.
+    function zeigeL(from, to) {
+      const ziele = targets('n', from, w()); if (!ziele.length) return false;
+      const d = q => Math.abs((q & 7) - (to & 7)) + Math.abs((q >> 3) - (to >> 3));
+      const z = ziele.reduce((a, q) => d(q) < d(a) ? q : a), dx = (z & 7) - (from & 7), dy = (z >> 3) - (from >> 3);
+      const ecke = Math.abs(dy) === 2 ? from + 8 * dy : from + dx;
+      b.arrow(from, ecke, 'good', 2400); b.arrow(ecke, z, 'good', 2400);
+      return true;
+    }
     function bad(from, to) {
       errors++;
+      if (st.type === 'n' && zeigeL(from, to)) {
+        ctx.shake(); ctx.say('So zieht der Springer nicht. Er springt wie ein L: zwei Felder gerade, dann eins zur Seite. Schau, so geht es.', 'bad');
+        if (help === 2) { showDots = true; draw(); }
+        if (errors >= 2) ctx.pulse('tip');
+        b.select(st.pos);
+        return;
+      }
       const rule = `So zieht ${DER[st.type]} nicht.`;
       if (help === 1) { ctx.shake(); ctx.say(rule + ' Die Punkte zeigen, wohin es geht.', 'bad'); }
       else if (help === 2) { showDots = true; ctx.shake(); ctx.say(rule + ' Jetzt helfen dir die Punkte.', 'bad'); draw(); }
