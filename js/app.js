@@ -1743,8 +1743,12 @@
       runde = 1; placed = []; chosen = null; sel = -1; errors = 0; fehlversuche = 0; falsch = new Set(); mischen(); ctx.tray(null); ctx.counter('Runde 1/2');
       if (zeigen) {
         b.set({ pieces: weiss().concat(schwarz()), items: {}, marks: {} });
-        ctx.say('So sieht die Grundstellung aus: Weiß steht auf den Reihen 1 und 2, Schwarz auf den Reihen 7 und 8. Schau sie dir gut an!');
-        if (!await ctx.wait(5000)) return;
+        // Lehrkraft 20.12. (Test Kapitel 1): Die Grundstellung bleibt stehen, bis das Kind „Ich hab’s mir gemerkt“ tippt.
+        // Hier steht auch, was zum Brett gehört: helles Feld rechts unten, Weiß unten, Weiß fängt an.
+        ctx.say('So sieht die Grundstellung aus. Weiß steht unten auf den Reihen 1 und 2, Schwarz oben auf den Reihen 7 und 8. Rechts unten liegt immer ein helles Feld. Weiß fängt an, dann ziehen beide abwechselnd. Schau sie dir gut an!');
+        await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Ich hab’s mir gemerkt</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
+        if (!ctx.alive()) return;
+        ctx.tray(null);
         ctx.say('Und jetzt … wusch! Alles weggefegt, auch die Bauern. Bau die weißen Figuren wieder auf.');
         b.set({ pieces: [] });
         if (!await ctx.wait(1400)) return;
@@ -1756,10 +1760,10 @@
       const P = progress.rekorde || {}, rek = P[st.id];
       const k = await ctx.overlay(`<h3>Runde 2: Erdbeben!</h3><p>Gleich wackelt das Brett, und alle weißen Figuren purzeln durcheinander. Stell sie so schnell du kannst wieder richtig auf: Tippe eine Figur an, dann ihr Feld. Steht dort schon eine, tauschen die beiden die Plätze. Wenn alles stimmt, tippe auf „Fertig – prüfen“.</p>${rek ? `<p>Dein Rekord: <b>${rek} Sekunden</b></p>` : ''}`, ['Los!']);
       if (k < 0 || !ctx.alive()) return;
-      // Lehrkraft 9.12.: erst einprägen – die Figuren verschwinden erst, wenn das Kind auf „Gemerkt!“ drückt
+      // Lehrkraft 9.12.: erst einprägen – die Figuren verschwinden erst, wenn das Kind auf „Ich hab’s mir gemerkt“ drückt
       placed = weiss(); draw();
       ctx.say('Schau dir die Aufstellung noch einmal genau an. Hast du sie dir gemerkt?');
-      await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Gemerkt!</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
+      await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Ich hab’s mir gemerkt</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
       if (!ctx.alive()) return;
       ctx.tray(null); ctx.say('Achtung … ERDBEBEN!', 'bad');
       for (let i = 0; i < 3; i++) { ctx.shake(); if (!await ctx.wait(450)) return; }

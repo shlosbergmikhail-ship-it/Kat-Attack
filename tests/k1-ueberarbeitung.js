@@ -157,7 +157,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   {
     const HOME = { R: ['a1', 'h1'], N: ['b1', 'g1'], B: ['c1', 'f1'], Q: ['d1'], K: ['e1'], P: ['a2', 'b2', 'c2', 'd2', 'e2', 'f2', 'g2', 'h2'] };
     await oeffne('k1-aufstellung', 300);
-    await sleep(6700);
+    // seit 20.12.: Runde 1 bleibt stehen, bis das Kind „Ich hab’s mir gemerkt“ tippt
+    await sleep(5500); t(doc.querySelectorAll('#board [data-p]').length === 32 && !!doc.querySelector('.tray [data-gemerkt]'), 'Grundstellung bleibt stehen, bis „Ich hab’s mir gemerkt“ getippt ist');
+    doc.querySelector('.tray [data-gemerkt]').click(); await sleep(1800);
     t(figuren().length === 0, 'Grundstellung: alles weggefegt, auch die Bauern');
     const pruefKnopf = () => doc.querySelector('.tray [data-pruefen]');
     t(doc.querySelectorAll('.tray [data-t]').length === 6 && pruefKnopf() && pruefKnopf().disabled, 'Sechs Figurenarten unten, „Fertig – prüfen“ erst gesperrt');
@@ -174,9 +176,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const ov = doc.querySelector('.overlay');
     t(ov && /Erdbeben/.test(ov.textContent), 'Runde 2: Erdbeben wird angekündigt');
     knopf(/^Los!$/).click(); await sleep(400);
-    // seit 9.12.: erst „Gemerkt!“, dann das Erdbeben
+    // seit 9.12.: erst „Ich hab’s mir gemerkt“, dann das Erdbeben
     t(/Hast du sie dir gemerkt/.test(sag()) && figuren().filter(f => f.p === f.p.toUpperCase()).every(f => (f.sq >> 3) <= 1), 'Vor dem Erdbeben: Grundstellung steht, Frage „Hast du sie dir gemerkt?“');
-    knopf(/^Gemerkt!$/).click(); await sleep(1800);
+    knopf(/^Ich hab’s mir gemerkt$/).click(); await sleep(1800);
     const F = figuren().filter(f => f.p === f.p.toUpperCase());
     t(F.length === 16 && F.every(f => (f.sq >> 3) >= 2 && (f.sq >> 3) <= 5), 'Nach dem Erdbeben: alle 16 weißen Figuren durcheinander auf den Reihen 3 bis 6');
     // aufräumen: jede Figur auf ein freies Zielfeld ihrer Art
@@ -260,7 +262,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const ev = (type, q, dx = 0) => { const p = pt(q); const e = new w.MouseEvent(type, { bubbles: true, clientX: p.x + dx, clientY: p.y }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); };
       ev('pointerdown', a); ev('pointermove', a, 20); ev('pointermove', z); ev('pointerup', z);
     };
-    await oeffne('k1-aufstellung', 300); await sleep(6700);
+    await oeffne('k1-aufstellung', 300); await sleep(300); doc.querySelector('.tray [data-gemerkt]').click(); await sleep(1800);
     doc.querySelector('.tray [data-t="R"]').click(); tap(idx('a1')); await sleep(20);
     zieheMaus(idx('a1'), idx('h1')); await sleep(50);
     t(figuren().some(f => f.p === 'R' && f.sq === idx('h1')) && !figuren().some(f => f.sq === idx('a1')), 'Grundstellung: Figur lässt sich mit gedrückter Maus ziehen');
