@@ -130,7 +130,7 @@
   function uebersprungen(ch, i) {
     const st = ch.stationen[i];
     const uebung = x => UEBUNG.has(x.typ) || !!x.uebung; // `uebung: true`: z. B. Blitz-Runden in Kapitel 4
-    if (!ch.ueberspringen || st.bonus || !uebung(st)) return false;
+    if (!ch.ueberspringen || st.bonus || st.pflicht || !uebung(st)) return false; // `pflicht: true`: bleibt auch mit 3 Sternen Pflicht (Lehrkraft 20.12.)
     const f = gruppenStart(ch, i);
     return f < i && !uebung(ch.stationen[f]) && starsOf(ch.stationen[f].id) === 3;
   }
@@ -719,7 +719,10 @@
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
         const frei = ch.stationen.map((x, j) => j).filter(j => j > i && uebersprungen(ch, j) && gruppenStart(ch, j) === i && !starsOf(ch.stationen[j].id));
-        const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! Du darfst gleich weiter zur nächsten Figur. ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'))} kannst du auch später spielen. Für den goldenen Orden brauchst du sie nicht, nur die Kür und eine fehlerfreie Prüfung.</p>` : '';
+        // Lehrkraft 20.12. (Test Kapitel 1): pro Figur bleibt eine Übung Pflicht (`pflicht: true`); nur die übrigen werden Extra-Stationen
+        const nochPflicht = ch.stationen.some((x, j) => j > i && gruppenStart(ch, j) === i && !x.bonus && !uebersprungen(ch, j) && !starsOf(x.id));
+        const namen = (n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'));
+        const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! ${nochPflicht ? '' : 'Du darfst gleich weiter zur nächsten Figur. '}${namen} ${frei.length > 1 ? 'sind' : 'ist'} jetzt ${frei.length > 1 ? 'Extra-Stationen' : 'eine Extra-Station'}: Du kannst ${frei.length > 1 ? 'sie' : 'sie'} auch später spielen. Für den goldenen Orden ${frei.length > 1 ? 'gehören sie' : 'gehört sie'} dazu.</p>` : '';
         const goldNeu = stars > 0 && kapitelGold(ch) && !progress['gold-' + ch.id] && (progress['gold-' + ch.id] = 1, store.save(progress), true);
         const goldHtml = goldNeu ? `<p class="kann gold-text">🏆 Gold! Alle Kür-Stationen und eine fehlerfreie Prüfung.${ordenVon(ch) ? ' Dein Orden im Regal ist jetzt golden.' : ''}</p>` : '';
         const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
@@ -1214,7 +1217,7 @@
   TYPES.collect = (ctx, st) => {
     let type = st.figur;
     const rounds = st.runden.map(r => r.gen ? { gen: r.gen, help: r.help, figur: r.figur, vorfuehrung: r.vorfuehrung } : { ...fixedRound(r.figur || st.figur, r), help: r.help, figur: r.figur, schwarz: r.schwarz, vorfuehrung: r.vorfuehrung });
-    let k = 0, results = [], game = null;
+    let k = 0, results = [], game = null, fehler = 0;
     function blackLetters(R, given) {
       if (!st.schwarzeFiguren) return R;
       R.miceP = {};
@@ -1233,9 +1236,13 @@
       ctx.say(neuWache ? 'Neu: schwarze Wachen! Die rot gefärbten Felder bewacht eine Wache: Dort darfst du nicht stehen bleiben. Und durch eine Wache kommst du nicht durch. Mit „Wachen-Felder“ kannst du die Farbe ein- und ausschalten.'
         : k === 0 ? st.intro : r.help >= 2 ? 'Jetzt ohne Punkte. Wenn du dich vertippst, helfen sie dir.' : (st.auftrag || 'Sammle alle Fische.'));
       game = playBoard(ctx, type, R, r.help, res => {
-        results.push(res.stars); k++;
+        results.push(res.stars); fehler += res.errors || 0; k++;
         if (k < rounds.length) round();
-        else { const avg = results.reduce((a, c) => a + c, 0) / results.length; ctx.finish(Math.max(1, Math.round(avg)), `${rounds.length} Runden geschafft.`); }
+        else {
+          // Lehrkraft 20.12. (Test Kapitel 1): drei Sterne nur ohne unerlaubten Zug; sonst hätte man mit Raten die Übungen übersprungen
+          const avg = results.reduce((a, c) => a + c, 0) / results.length, sterne = Math.max(1, Math.round(avg));
+          ctx.finish(fehler ? Math.min(sterne, 2) : sterne, `${rounds.length} Runden geschafft.` + (fehler && sterne === 3 ? ' Drei Sterne gibt es, wenn du ohne unerlaubten Zug durchkommst.' : ''));
+        }
       }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; }, umwandlungWahl: !!st.umwandlungWahl, zielreihe: !!st.zielreihe });
       knoepfe(R.guards && R.guards.length);
     }

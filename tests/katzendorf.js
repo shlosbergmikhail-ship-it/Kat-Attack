@@ -55,10 +55,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   P.stars['k1-turm1'] = 2; KD.land(0); await sleep(30);
   t(stein('k1-turm1').classList.contains('fertig') && /★★/.test(doc.querySelector('.kd-sterne').textContent), 'Turm geschafft: Steine golden, Sterne am letzten Stein');
   t(abs('k1-turm-lab').classList.contains('jetzt') && /für die Brücke/.test(abs('k1-turm-lab').textContent) && /noch zu/.test(abs('k1-turm2').textContent), '2 Sterne: Labyrinth leuchtet „für die Brücke“, Rennbahn danach (noch zu)');
-  t(/Labyrinth/.test(mira()) && /3 Sternen/.test(mira()), 'Mira: erst das Labyrinth; mit 3 Sternen beim Turm freiwillig');
+  t(/Labyrinth/.test(mira()) && !/3 Sternen/.test(mira()), 'Mira: erst das Labyrinth (Pflicht seit 20.12., kein Hinweis aufs Überspringen)');
   // Mit 3 Sternen: Abstecher freiwillig, Brücke offen
   P.stars['k1-turm1'] = 3; KD.land(0); await sleep(30);
-  t(/freiwillig/.test(abs('k1-turm-lab').textContent) && doc.querySelector('[data-kdb="0"]').classList.contains('auf') && /Brücke ist offen/.test(mira()), '3 Sterne: Abstecher freiwillig, Brücke offen');
+  t(/für die Brücke/.test(abs('k1-turm-lab').textContent) && !doc.querySelector('[data-kdb="0"]').classList.contains('auf'), '3 Sterne: Labyrinth bleibt „für die Brücke“ (Pflicht), Brücke noch zu');
+  P.stars['k1-turm-lab'] = 1; KD.land(0); await sleep(30);
+  t(/freiwillig/.test(abs('k1-turm2').textContent) && doc.querySelector('[data-kdb="0"]').classList.contains('auf') && /Brücke ist offen/.test(mira()), '3 Sterne und Labyrinth: Rennbahn freiwillig, Brücke offen');
   doc.querySelector('[data-kdb="0"]').click(); await sleep(50);
   t(/Läufer-Land/.test(doc.querySelector('.kd-titel').textContent) && /Willkommen im Läufer-Land/.test(mira()) && doc.querySelectorAll('.kd-nebel').length === 5, 'Über die Brücke: Läufer-Land, Mira begrüßt, ein Land weniger im Nebel');
   doc.querySelector('[data-kdb="0"]').click(); await sleep(50);
