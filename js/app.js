@@ -1051,7 +1051,8 @@
     const gesehen = seen('demo-' + type);
     if (gesehen) ctx.tray('<button class="btn" data-demo-weg="1" style="width:auto;height:auto">Überspringen</button>').querySelector('[data-demo-weg]').addEventListener('click', () => weiter && weiter());
     const halt = new Promise(res => { weiter = res; }).then(() => 'weg');
-    const warte = async ms => { const r = await Promise.race([ctx.wait(ms), halt]); return r === 'weg' ? 'weg' : r; };
+    // in kleinen Schritten warten: „Neu“ oder „Überspringen“ beenden die Vorführung sofort, nicht erst nach dem Schritt (Fable K2)
+    const warte = async ms => { for (let t = 0; t < ms; t += 100) { const r = await Promise.race([ctx.wait(Math.min(100, ms - t)), halt]); if (r !== true) return r; } return true; };
     const ende = () => { ctx.tray(null); markSeen('demo-' + type); after(); return true; };
     let pos = S(V.start), walls = new Set();
     const zeige = (punkte = true) => {

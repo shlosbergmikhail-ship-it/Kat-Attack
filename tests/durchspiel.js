@@ -431,7 +431,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     t(/Neues Brett/.test(doc.querySelector('.say').textContent) && /^0\//.test(doc.querySelector('.counter').textContent), 'Wer ist bedroht?: ' + ziel.length + ' Figuren gefunden, neues Brett kommt');
     doc.querySelector('.back').click(); await sleep(200); }
   // --- Fable K2: „Zeig es mir“ abbrechen mit „Neu“ → Figur bleibt bedienbar
-  await oeffne('k1-turm1'); await sleep(8500);
+  await oeffne('k1-turm1'); await sleep(15500); // seit 20.12. dauert die Vorführung rund 14 s
   doc.querySelector('[data-a=demo]').click(); await sleep(900); doc.querySelector('[data-a=restart]').click(); await sleep(400);
   { const von = idx(doc.querySelector('#board [data-p="R"]').dataset.sq), fz = [...doc.querySelectorAll('[data-kind="fish"]')].map(d => idx(d.dataset.sq));
     const ziel = fz.find(f => (f & 7) === (von & 7) || (f >> 3) === (von >> 3)) ?? fz[0];
