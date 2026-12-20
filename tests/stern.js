@@ -41,7 +41,7 @@ const laden = async (zusatz, errors) => {
   t(/Stern der fünf Orden/.test(S.k6.ende.map(p => p.text).join(' ')) && /Turniertor/.test(S.k6.ende.map(p => p.text).join(' ')) && !/alle Orden für das Turnier/.test(texte), 'Fischmarkt-Ende: Der Stern öffnet sich, das Turniertor braucht alle elf Orden');
   t(!/Als Nächstes|Im Nebelwald lernst|Dort hinten beginnt/.test(JSON.stringify([S.k7, S.k8, S.k9])), 'Sternorte verweisen auf keinen bestimmten nächsten Ort (freie Reihenfolge)');
   t(!/Abzug/.test(texte), 'Geschichte erwähnt keinen Abzug mehr');
-  t(S.k5t.ende && S.k5d.ende && S.tor.offen.length === 2, 'Katzentreppe und Damenschloss haben eine Orden-Szene, das Turniertor eine Szene zum Öffnen');
+  t(S.k5t.ende && S.k5d.ende && S.tor.offen.length >= 2, 'Katzentreppe und Damenschloss haben eine Orden-Szene, das Turniertor eine Szene zum Öffnen');
   w.close();
 
   // ---------- 2. Testmodus: fünfter Sternorden → Turniertor öffnet sich feierlich ----------
@@ -96,7 +96,7 @@ const laden = async (zusatz, errors) => {
   t(S3.stern.orden3.some(p => /drei Sternorden/.test(p.text)) && S3.k5d.vorPruefung && S3.k5t.vorPruefung && S3.kl.start, 'Szenen: Baron nach dem dritten Sternorden, Baron vor den Prüfungen von Katzentreppe und Damenschloss, Ankunft im Turnierlager');
   t(Object.values(S3).flatMap(o => Object.values(o)).flat().every(p => !/\{name\}|Spitzname/.test(p.text || '')), 'Keine Namen in den neuen Szenen (Aufnahmeregel)');
   // Lehrkraft 20.12. (Geschichte rund): eine Szene zu jedem Sternorden, beim dritten verrät Mira, dass der Baron ihr Schüler war
-  t([1, 2, 3, 4].every(n => (S3.stern['orden' + n] || []).length >= 2) && S3.stern.orden3.some(p => /mein Schüler/.test(p.text)) && /STORY\.stern\['orden' \+ n\]/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'js/app.js'), 'utf8')), 'Sternorden 1–4 haben je eine Szene; Mira: der Baron war ihr Schüler');
+  t([1, 2, 3, 4].every(n => (S3.stern['orden' + n] || []).length >= 2) && S3.stern.orden3.some(p => /Lehrerin/.test(p.text)) && S3.tor.offen.some(p => /mein Schüler/.test(p.text)) && /STORY\.stern\['orden' \+ n\]/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'js/app.js'), 'utf8')), 'Sternorden 1–4 haben je eine Szene; beim dritten verrät sich der Baron (Lehrerin), am Turniertor erzählt Mira: Er war ihr Schüler');
   w3.close();
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));

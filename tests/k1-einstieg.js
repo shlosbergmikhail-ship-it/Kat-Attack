@@ -33,7 +33,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 1. Was Schach ist: in der Anfangsszene, nicht als eigene Station
   { const S = w.STORY.k1.start.map(p => p.text).join(' ');
-    t(/was ist Schach überhaupt/i.test(S) && /Weiß und Schwarz/.test(S) && /abwechselnd/.test(S) && /König des anderen fängt/.test(S), 'Anfangsszene: Krümel fragt, Mira erklärt Weiß und Schwarz, abwechselnd, König fangen');
+    t(/was ist Schach überhaupt/i.test(S) && /Weiß und Schwarz/.test(S) && /abwechselnd/.test(S) && /nicht mehr retten kann\. Das heißt Schachmatt/.test(S) && !/König des anderen fängt/.test(S), 'Anfangsszene: Krümel fragt, Mira erklärt Weiß und Schwarz, abwechselnd, Schachmatt (nicht „König fangen“)');
     t(K1.stationen[0].id === 'k1-turm1', 'Keine Station 0: Kapitel 1 beginnt mit dem Turm'); }
 
   // 2. Vorführungen: mindestens 12 Sekunden, Name zuerst, Kiste bzw. Sprung

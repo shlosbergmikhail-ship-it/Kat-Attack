@@ -30,9 +30,12 @@ window.STORY = {
   // 1. Der Baron will nicht, dass jemand gut Schach lernt, damit ihn keiner schlägt (Mira sagt es nach dem Katzendorf).
   //    Er stört in jedem Ort genau das, was man dort lernt, gibt aber keine Prüfung und verliert keine Partie:
   //    Prüfungen und Orden kommen von der Katze des Ortes. Er verliert erst im Finale, dann bittet er Mira, wieder bei ihr zu lernen.
-  // 2. Mira: früher dreimal Siegerin, der Baron war ihr bester Schüler (verraten beim dritten Sternorden).
+  // 2. Mira: früher dreimal Siegerin; ihr Satz „Erst schauen, dann ziehen.“ (Mäusehafen, Arena). Der Baron sagt ihn am Mattturm
+//    auch (Krümel wundert sich), verrät beim dritten Sternorden aus Versehen, dass er eine Lehrerin hatte; am Turniertor verrät sie: Er war
+//    ihr bester Schüler. Im Finale: „Bis du aufgehört hast, einer zu sein.“ (Rückmeldung 20.12., nur Dialoge, keine neuen Ereignisse)
   // 3. Krümel: Mäuse dürfen nicht mitspielen; Mira lässt ihn mitlernen, die Königin verspricht ihm am Königshof einen
-  //    Startplatz, im Turnierlager hält sie Wort, im Turnier wirft ihn der Baron raus.
+  //    Startplatz, im Turnierlager hält sie Wort, im Turnier wirft ihn der Baron raus. In den Sternorten macht er keine Anfänger-
+//    fehler mehr, sondern hat eigene Ideen; am Ende nennt ihn der Baron einen richtigen Schachspieler.
   // Turnierregel (Plakat): Mitspielen dürfen die Besten aus den Orten, wer neu ist, braucht elf Orden. Die Orte verweisen
   // aufeinander (Flosses Fische für Brezel und Makrele, Wolkes Turmlicht für Flosses Boote); Sternorte nur auf den Pflichtweg.
   // Prolog (Drehbuch PRO, Lehrkraft 12.12.): Begrüßung beim allerersten Start, nach der Kätzchenwahl. {hallo} wird zu „Hallo, <Spitzname>! “ bzw. „Hallo! “.
@@ -51,7 +54,7 @@ window.STORY = {
       { bild: 'k1-start-2', sprecher: 'mira', motiv: 'Mira beugt sich lächelnd zu Krümel hinunter', text: 'Bei mir darf jeder Schach lernen, auch eine Maus. Dann lernt ihr zwei zusammen!' },
       // Lehrkraft 20.12. (Test Kapitel 1): Was Schach ist, steht in der Geschichte, nicht in einer eigenen Station
       { bild: 'k1-start-frage', sprecher: 'kruemel', motiv: 'Krümel kratzt sich am Kopf und schaut auf das große Dorfbrett', text: 'Und was ist Schach überhaupt?' },
-      { bild: 'k1-start-4', sprecher: 'mira', motiv: 'Mira zeigt auf das Dorfbrett: unten weiße, oben schwarze Figuren, in der Mitte je ein König mit Krone', text: 'Zwei spielen gegeneinander, Weiß und Schwarz, und ziehen abwechselnd. Wer den König des anderen fängt, gewinnt. Zuerst lernt ihr, wie jede Figur zieht.' }
+      { bild: 'k1-start-4', sprecher: 'mira', motiv: 'Mira zeigt auf das Dorfbrett: unten weiße, oben schwarze Figuren, in der Mitte je ein König mit Krone', text: 'Zwei spielen gegeneinander, Weiß und Schwarz, und ziehen abwechselnd. Jeder versucht, den König des anderen so anzugreifen, dass er sich nicht mehr retten kann. Das heißt Schachmatt. Zuerst lernt ihr, wie jede Figur zieht.' }
     ],
     vorPruefung: [
       { bild: 'k1-baron-1', sprecher: 'baron', motiv: 'Baron von Schnurr (eingebildeter Adelskater, Monokel, Weste) lehnt grinsend an der Bäckerei', text: 'Fische sammeln? Pah! Das Große Turnier gewinne ich, seit Mira nicht mehr spielt. Und das bleibt so!' },
@@ -80,7 +83,7 @@ window.STORY = {
       { bild: 'k2-dank', sprecher: 'flosse', motiv: 'Kapitän Flosse salutiert auf seinem Boot, die Matrosen des Barons sind fort, er hält den zweiten Orden hoch', text: 'Kein einziger Matrose des Barons mehr an Bord! Du bist ein echter Hafenheld. Hier, der zweite Orden!' },
       { bild: 'k2-ende-1', sprecher: 'baron', motiv: 'Der Baron rudert nass und wütend davon, Richtung einer großen Arena', text: 'Hmpf! Alle Matrosen über Bord. Dann eben in der Arena. Da traut sich sowieso keiner mehr hin.' },
       { bild: 'k2-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel tippt sich nachdenklich an die Stirn, vor ihm ein Brett auf einer Kiste', text: 'Vorhin hätte ich fast meinen Turm verschenkt. Jetzt schaue ich immer erst: Ist die Figur geschützt?' },
-      { bild: 'k2-ende-2', sprecher: 'mira', motiv: 'Mira, Krümel und die neue Katze gehen Richtung einer großen Arena', text: 'Ihr schlagt mit jeder Figur und wisst, wann es sich lohnt. Auf zur Katzenarena!' }
+      { bild: 'k2-ende-2', sprecher: 'mira', motiv: 'Mira, Krümel und die neue Katze gehen Richtung einer großen Arena', text: 'Ihr schlagt mit jeder Figur und wisst, wann es sich lohnt. Merkt euch: Erst schauen, dann ziehen. Auf zur Katzenarena!' }
     ]
   },
   k3: {
@@ -99,7 +102,7 @@ window.STORY = {
       { bild: 'k3-dank', sprecher: 'tatze', motiv: 'Trainerin Tatze pfeift begeistert, die Ränge sind wieder voll, jubelnde Katzen; sie überreicht den dritten Orden', text: 'Die Zuschauer sind zurück, und alle wollen wieder spielen! Training geschafft, hier ist Orden Nummer drei. Beim Turnier will ich eine Revanche!' },
       { bild: 'k3-ende-1', sprecher: 'baron', motiv: 'Der Baron verlässt die Tribüne und schaut zum Schloss hinauf', text: 'Pah! Aber am Königshof glaubt mir jeder. Die Wachen tun, was ich sage!' },
       { bild: 'k3-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel sitzt mit Tatze am Brett und zeigt auf eine Figur des Gegners', text: 'Ich habe immer nur auf meine eigenen Figuren geschaut. Jetzt schaue ich auch, was der andere vorhat!' },
-      { bild: 'k3-ende-2', sprecher: 'mira', motiv: 'Mira zeigt auf ein Schloss mit Krone auf dem Tor', text: 'Jetzt dürft ihr an den Königshof. Dort wartet die wichtigste Figur, und die Königin, die das Turnier veranstaltet.' }
+      { bild: 'k3-ende-2', sprecher: 'mira', motiv: 'Mira zeigt auf ein Schloss mit Krone auf dem Tor', text: 'Erst schauen, dann ziehen, ihr habt es geschafft! Jetzt dürft ihr an den Königshof. Dort wartet die wichtigste Figur, und die Königin, die das Turnier veranstaltet.' }
     ]
   },
   k4: {
@@ -129,13 +132,13 @@ window.STORY = {
       { bild: 'k5-start-3', sprecher: 'wolke', motiv: 'Turmwächterin Wolke mit erloschener Laterne am Fuß der Wendeltreppe, auf jeder Stufe liegt ein kleines Schachbrett', text: 'Der Baron hat auf jede Stufe ein Rätsel gelegt, und ich komme nicht mehr hinauf zu meinem Turmlicht! Ohne Licht finden Flosses Boote nachts nicht in den Hafen. Findest du auf jeder Stufe den Zug, der matt setzt?' }
     ],
     vorPruefung: [
-      { bild: 'k5-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt oben auf der Turmspitze neben der erloschenen Laterne, Wind im Fell', text: 'Meine Rätsel löst keiner! Die habe ich mir selbst ausgedacht.' },
+      { bild: 'k5-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt oben auf der Turmspitze neben der erloschenen Laterne, Wind im Fell', text: 'Meine Rätsel löst keiner! Erst schauen, dann ziehen, sage ich immer. Aber hier hilft nicht einmal das.' },
       { bild: 'k5-baron-2', sprecher: 'wolke', motiv: 'Wolke zeigt die letzten fünf Stufen hinauf', text: 'Die letzten fünf Stufen bis zum Licht. Auf jeder wartet ein Matt in einem Zug.' }
     ],
     ende: [
       { bild: 'k5-dank', sprecher: 'wolke', motiv: 'Turmwächterin Wolke entzündet oben auf dem Turm ihre Laterne, das Licht leuchtet weit übers Land bis zum Hafen; sie reicht den fünften Orden', text: 'Mein Turmlicht leuchtet wieder, bis hinunter zum Hafen! Danke. Hier ist der fünfte Orden.' },
       { bild: 'k5-ende-1', sprecher: 'baron', motiv: 'Der Baron stapft beleidigt die Wendeltreppe hinunter', text: 'Alle meine schönen Rätsel gelöst? Das war Zufall! Wir sehen uns beim Turnier!' },
-      { bild: 'k5-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel hält stolz ein kleines Brett hoch, darauf ein Matt', text: 'Ich habe auch ein Matt gefunden! Ganz allein, auf der letzten Stufe!' },
+      { bild: 'k5-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel hält stolz ein kleines Brett hoch, darauf ein Matt', text: 'Ich habe auch ein Matt gefunden! Ganz allein, auf der letzten Stufe! Aber komisch: Der Baron sagt genau dasselbe wie Mira. Erst schauen, dann ziehen.' },
       { bild: 'k5-ende-3', sprecher: 'mira', motiv: 'Mira lächelt Krümel und die neue Katze an; am Fuß des Turms leuchtet ein gemütliches Café', text: 'Jetzt wisst ihr beide, wie man mattsetzt. Damit könnt ihr schon eine ganze Partie spielen. Krümel, du wolltest doch etwas zeigen?' }
     ]
   },
@@ -152,8 +155,8 @@ window.STORY = {
   },
   k5t: {
     start: [
-      { bild: 'k5t-start-1', sprecher: 'kruemel', motiv: 'Krümel sitzt auf der untersten Stufe einer langen Steintreppe, zwei Türme neben sich', text: 'Das Treppenmatt kennen wir schon aus dem Mattturm. Aber wenn der König mitten auf dem Brett steht? Ich jage ihn einfach hin und her …' },
-      { bild: 'k5t-start-2', sprecher: 'mira', motiv: 'Mira zeigt die Treppe hinauf, oben ein kleiner König', text: 'Mit einer Treppe geht es besser! Die zwei Türme schieben den König Stufe für Stufe an den Rand. Ich zeige euch, wie.' }
+      { bild: 'k5t-start-1', sprecher: 'kruemel', motiv: 'Krümel sitzt auf der untersten Stufe einer langen Steintreppe, zwei Türme neben sich', text: 'Das Treppenmatt kennen wir schon aus dem Mattturm. Aber wenn der König mitten auf dem Brett steht? Vielleicht schieben ihn die Türme abwechselnd an den Rand?' },
+      { bild: 'k5t-start-2', sprecher: 'mira', motiv: 'Mira zeigt die Treppe hinauf, oben ein kleiner König', text: 'Genau, Krümel! Das ist die Treppe: Die zwei Türme schieben den König Stufe für Stufe an den Rand. Ich zeige euch, wie.' }
     ],
     vorPruefung: [
       { bild: 'k5t-baron-1', sprecher: 'baron', motiv: 'Der Baron steht oben auf der langen Steintreppe, die Arme verschränkt, und schaut auf die neue Katze herab', text: 'Zwei Türme und eine Treppe? Lächerlich. Mein König läuft dir davon!' },
@@ -167,16 +170,16 @@ window.STORY = {
   k5d: {
     start: [
       { bild: 'k5d-start-1', sprecher: 'mira', motiv: 'Ein elegantes Schloss auf einem Hügel, über dem Tor eine große Krone; Mira und die neue Katze gehen den Weg hinauf', text: 'Das Damenschloss! Hier lernt ihr, mit König und Dame matt zu setzen. Damit gewinnt man viele Partien.' },
-      { bild: 'k5d-start-2', sprecher: 'koenigin', motiv: 'Königin Samtpfote steht im Saal vor einem Schachbrett mit nur drei Figuren: weißer König, weiße Dame, schwarzer König; im Hintergrund lacht der Baron', text: 'Der Baron hat gewettet, dass meine Wachen mit König und Dame keinen König fangen. Und wirklich: Am Ende war es jedes Mal Patt!' },
-      { bild: 'k5d-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel zeigt eifrig auf das Brett mit König und Dame', text: 'Ich nehme dem König mit der Dame einfach alle Felder weg!' },
-      { bild: 'k5d-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf das Brett: Um den schwarzen König leuchtet ein goldener Kasten, die Dame steht daneben', text: 'Vorsicht, Krümel! Hat der König kein Feld mehr, steht aber nicht im Schach, ist er patt. Die Dame braucht einen Plan: den König einkasten, an den Rand drängen und dann mattsetzen.' }
+      { bild: 'k5d-start-2', sprecher: 'koenigin', motiv: 'Königin Samtpfote steht im Saal vor einem Schachbrett mit nur drei Figuren: weißer König, weiße Dame, schwarzer König; im Hintergrund lacht der Baron', text: 'Der Baron hat gewettet, dass meine Wachen mit König und Dame nicht mattsetzen können. Und wirklich: Am Ende war es jedes Mal Patt!' },
+      { bild: 'k5d-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel hebt warnend die Pfote vor dem Brett mit König und Dame', text: 'Vorsicht mit der Dame! Wenn der König kein Feld mehr hat, aber nicht im Schach steht, ist es Patt. Das ist mir im Café schon passiert.' },
+      { bild: 'k5d-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf das Brett: Um den schwarzen König leuchtet ein goldener Kasten, die Dame steht daneben', text: 'Gut aufgepasst, Krümel! Die Dame braucht einen Plan: den König einkasten, an den Rand drängen und dann mattsetzen.' }
     ],
     vorPruefung: [
       { bild: 'k5d-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt frech auf dem Thron der Königin und hält eine Sanduhr hoch', text: 'Fünfzig Züge, mehr hast du nicht. Und wenn es Patt wird, gehört die Wette mir!' },
       { bild: 'k5d-koenigin-1', sprecher: 'koenigin', motiv: 'Die Königin stellt König und Dame auf ein Brett, der schwarze König steht in der Mitte', text: 'Zeig ihm, wie man mit der Dame mattsetzt. Diesmal ohne Kasten und ohne Hilfe.' }
     ],
     ende: [
-      { bild: 'k5d-dank', sprecher: 'koenigin', motiv: 'Königin Samtpfote empfängt die neue Katze im Saal des Damenschlosses und überreicht einen Orden mit einer Krone', text: 'Du hast die Dame klug geführt und den König gefangen, ganz ohne Patt. Dafür bekommst du diesen Orden.' },
+      { bild: 'k5d-dank', sprecher: 'koenigin', motiv: 'Königin Samtpfote empfängt die neue Katze im Saal des Damenschlosses und überreicht einen Orden mit einer Krone', text: 'Du hast die Dame klug geführt und mattgesetzt, ganz ohne Patt. Dafür bekommst du diesen Orden.' },
       { bild: 'k5d-ende-baron', sprecher: 'baron', motiv: 'Der Baron steigt vom Thron und lässt die Sanduhr fallen', text: 'Kein Patt? Dann ist die Wette wohl verloren …' },
       { bild: 'k5d-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel verbeugt sich vor der Königin, eine kleine Dame unter dem Arm', text: 'Einkasten, an den Rand, matt. Und dem König nie das letzte Feld wegnehmen, wenn er nicht im Schach steht!' }
     ]
@@ -189,8 +192,8 @@ window.STORY = {
       { bild: 'k6-start-3', sprecher: 'mira', motiv: 'Mira hält eine Tafel mit Figuren und Fischsymbolen hoch: ein Fisch beim Bauern, drei bei Springer und Läufer, fünf beim Turm, neun bei der Dame', text: 'Gar nicht, Krümel. Lernt die echten Preise, dann kann euch niemand übers Ohr hauen. Bauer 1, Springer und Läufer 3, Turm 5, Dame 9. Und der König? Der ist unbezahlbar.' }
     ],
     vorPruefung: [
-      { bild: 'k6-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt hinter einem Marktstand voller Schachfiguren und zählt gierig Fische', text: 'Soso, du willst auf meinem Markt mitreden? Hier rechnet niemand schneller als ich!' },
-      { bild: 'k6-baron-2', sprecher: 'makrele', motiv: 'Makrele legt sechs Preisschilder (ohne Schrift) vor die neue Katze', text: 'Zeig dem Baron, dass du die echten Preise kennst: Wer hat mehr, und lohnt sich der Tausch?' }
+      { bild: 'k6-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt hinter einem Marktstand voller Schachfiguren und hält lächelnd zwei Bauern hin', text: 'Soso, du willst auf meinem Markt mitreden? Ich mache dir ein Angebot: zwei Figuren für eine! Meine zwei Bauern für deinen Turm. Ein tolles Geschäft, oder?' },
+      { bild: 'k6-baron-2', sprecher: 'makrele', motiv: 'Makrele legt sechs Preisschilder (ohne Schrift) vor die neue Katze', text: 'Vorsicht, das klingt nur gut! Rechne erst nach: Wer hat mehr, und lohnt sich der Tausch?' }
     ],
     ende: [
       { bild: 'k6-dank', sprecher: 'makrele', motiv: 'Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, überreicht den sechsten Orden', text: 'Jetzt gibt es wieder ehrliche Preise auf dem Markt! Danke dir. Hier ist dein sechster Orden!' },
@@ -204,8 +207,8 @@ window.STORY = {
     start: [
       { bild: 'k7-start-1', sprecher: 'mira', motiv: 'Wiese mit großem, bunt gestreiftem Zirkuszelt, Wimpel, Wohnwagen; Mira und die neue Katze kommen an', text: 'Die Zirkuswiese! Hier üben die besten Akrobatenkatzen. Und hier lernt ihr einen der stärksten Tricks im Schach.' },
       { bild: 'k7-start-2', sprecher: 'pirouette', motiv: 'Akrobatin Pirouette sitzt traurig in der Manege, neben ihr liegen zwei Jonglierbälle; der Baron sitzt grinsend in der ersten Reihe', text: 'Der Baron hat gewettet, dass niemand zwei Dinge auf einmal schafft. Seitdem fallen mir die Bälle herunter. Kannst du es mir zeigen?' },
-      { bild: 'k7-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel versucht zwei Bälle zu halten, einer kullert weg', text: 'Zwei Dinge auf einmal? Ich kann ja nicht mal zwei Bälle halten!' },
-      { bild: 'k7-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: Ein Springer greift zwei schwarze Figuren gleichzeitig an (zwei Pfeile, ohne Schrift)', text: 'Im Schach heißt das Gabel: Eine Figur greift zwei auf einmal an. Der Gegner kann nur eine retten.' }
+      { bild: 'k7-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel hüpft wie ein Springer und zeigt mit beiden Pfoten in zwei Richtungen', text: 'Zwei Dinge auf einmal? Ich glaube, das kann der Springer! Der springt doch in alle Richtungen.' },
+      { bild: 'k7-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: Ein Springer greift zwei schwarze Figuren gleichzeitig an (zwei Pfeile, ohne Schrift)', text: 'Gut gedacht, Krümel! Im Schach heißt das Gabel: Eine Figur greift zwei auf einmal an. Der Gegner kann nur eine retten.' }
     ],
     vorPruefung: [
       { bild: 'k7-baron-1', sprecher: 'baron', motiv: 'Der Baron steht als Zirkusdirektor mit Zylinder in der Manege', text: 'Zwei auf einmal? Das ist doch nur ein Zirkustrick! Ich wette, das schafft keiner sechsmal hintereinander.' },
@@ -221,8 +224,8 @@ window.STORY = {
     start: [
       { bild: 'k8-start-1', sprecher: 'mira', motiv: 'Sternwarte mit großer Kuppel auf einem Hügel bei Nacht, Sternenhimmel; Mira und die neue Katze steigen die Treppe hinauf', text: 'Die Sternwarte. Von hier sieht man die Sterne in langen Linien stehen, wie die Figuren auf dem Schachbrett.' },
       { bild: 'k8-start-2', sprecher: 'komet', motiv: 'Professorin Komet steht ratlos am großen Fernrohr, dessen Linsen verdreht sind; auf dem Boden liegt ein Schraubenschlüssel des Barons', text: 'Der Baron hat mein Fernrohr verstellt! Jetzt sehe ich nur noch den vordersten Stern und nicht, was dahinter steht.' },
-      { bild: 'k8-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel kneift ein Auge zu und schaut durch ein Pappröhrchen', text: 'Hinter einer Figur? Da kann doch keiner durchschauen!' },
-      { bild: 'k8-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: ein Läufer, auf seiner Linie zwei schwarze Figuren hintereinander (Pfeil durch beide)', text: 'Die Figur nicht, Krümel, aber du. Im Schach muss man auch sehen, was hinter einer Figur steht. Daraus entstehen Spieß und Fesselung.' }
+      { bild: 'k8-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel kneift ein Auge zu und peilt mit der Pfote eine lange Linie entlang', text: 'Der Läufer zielt auf die erste Figur. Aber was ist mit der dahinter?' },
+      { bild: 'k8-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: ein Läufer, auf seiner Linie zwei schwarze Figuren hintereinander (Pfeil durch beide)', text: 'Genau das ist die Frage, Krümel. Im Schach muss man auch sehen, was hinter einer Figur steht. Daraus entstehen Spieß und Fesselung.' }
     ],
     vorPruefung: [
       { bild: 'k8-baron-1', sprecher: 'baron', motiv: 'Der Baron schaut verkehrt herum durch ein Fernrohr', text: 'Linien, Strahlen, Sterne … pah! Ich sehe nur, was direkt vor mir steht, und das reicht.' },
@@ -230,7 +233,7 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k8-dank', sprecher: 'komet', motiv: 'Professorin Komet schaut glücklich durch das wieder gerichtete Fernrohr und reicht einen Orden', text: 'Jetzt sehe ich wieder bis zum letzten Stern! Danke dir. Hier ist mein Orden für dich.' },
-      { bild: 'k8-ende-1', sprecher: 'baron', motiv: 'Der Baron stolpert im Dunkeln über einen Teleskopfuß', text: 'Hätte ich mal genauer hingeschaut …' },
+      { bild: 'k8-ende-1', sprecher: 'baron', motiv: 'Der Baron rückt sein Monokel zurecht und geht nachdenklich die Treppe der Sternwarte hinunter', text: 'Hm. Ich habe das Fernrohr nur verstellt, damit keiner sieht, was ich vorhabe. Aber du schaust trotzdem dahinter.' },
       { bild: 'k8-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel schaut durch das Fernrohr und staunt', text: 'Ab jetzt schaue ich immer auch dahinter!' }
     ]
   },
@@ -238,8 +241,8 @@ window.STORY = {
     start: [
       { bild: 'k9-start-1', sprecher: 'mira', motiv: 'Dichter Nebelwald mit hohen Bäumen, nur ein schmaler Pfad ist zu sehen; Mira und die neue Katze gehen vorsichtig hinein', text: 'Der Nebelwald. Hier verirrt sich jeder einmal. Aber wer ruhig bleibt, findet immer einen Weg heraus.' },
       { bild: 'k9-start-2', sprecher: 'moos', motiv: 'Försterin Moos mit Laterne an einem Baumstumpf, auf dem ein Schachbrett steht; im Nebel lauert der Schatten des Barons', text: 'Der Baron erzählt allen, eine schlechte Partie sei immer verloren. Unsinn! Manchmal kann man sie noch retten.' },
-      { bild: 'k9-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel lässt die Ohren hängen', text: 'Oh. Ich gebe immer gleich auf, wenn ich schlechter stehe.' },
-      { bild: 'k9-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: zwei Könige allein, dazwischen ein Händedruck-Symbol', text: 'Nicht so schnell, Krümel! Wenn keiner gewinnen kann, heißt das Remis. Und wer Remis kennt, verliert viel seltener.' }
+      { bild: 'k9-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel schaut nachdenklich in den Nebel', text: 'Früher hätte ich in so einer Lage gleich aufgegeben. Aber vielleicht gibt es ja einen Ausweg?' },
+      { bild: 'k9-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: zwei Könige allein, dazwischen ein Händedruck-Symbol', text: 'Gut so, Krümel! Wenn keiner gewinnen kann, heißt das Remis. Und wer Remis kennt, verliert viel seltener.' }
     ],
     vorPruefung: [
       { bild: 'k9-baron-1', sprecher: 'baron', motiv: 'Der Baron tritt aus dem Nebel, er hat sich offensichtlich verlaufen und ist voller Blätter', text: 'Remis? Das gibt es bei mir nicht! Ich gewinne immer … meistens.' },
@@ -247,7 +250,7 @@ window.STORY = {
     ],
     ende: [
       { bild: 'k9-dank', sprecher: 'moos', motiv: 'Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht einen Orden', text: 'Du findest immer einen Ausweg. Danke dir! Hier ist mein Orden für dich.' },
-      { bild: 'k9-ende-1', sprecher: 'baron', motiv: 'Der Baron sitzt im Nebel und sucht vergeblich den Weg', text: 'Dann ist das eben remis … Wo geht es hier raus?' },
+      { bild: 'k9-ende-1', sprecher: 'baron', motiv: 'Der Baron sitzt im Nebel auf einem Baumstumpf und schaut ein wenig traurig auf ein Brett', text: 'Remis … So eine Rettung hätte ich früher auch mal gebraucht. Wo geht es hier raus?' },
       { bild: 'k9-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel springt fröhlich aus dem Nebel', text: 'Sogar ein Patt kann einen retten! Ich gebe nie wieder zu früh auf.' }
     ]
   },
@@ -264,9 +267,9 @@ window.STORY = {
       { bild: 'stern-mira-2', sprecher: 'mira', motiv: 'Mira legt Krümel eine Pfote auf die Schulter, hinter einem Busch lugt der Baron hervor', text: 'Ganz bestimmt. Und schaut mal, wer uns heimlich nachschleicht: Der Baron will sehen, wie ihr lernt.' }
     ],
     orden3: [
-      { bild: 'stern-baron-3', sprecher: 'baron', motiv: 'Der Baron steht nachdenklich vor dem Turniertor, drei Zacken des Sterns leuchten golden; er hat das Monokel abgenommen', text: 'Schon drei Sternorden … Ich habe dir zugeschaut. Du denkst nach, bevor du ziehst. Das tun nicht viele.' },
-      { bild: 'stern-mira-3', sprecher: 'mira', motiv: 'Mira schaut dem Baron nach, der grübelnd davongeht; ein altes Foto zeigt eine junge Mira und einen kleinen Kater am Schachbrett', text: 'Weißt du was? Der Baron war früher mein Schüler, mein bester. Aber irgendwann wollte er nur noch gewinnen und nicht mehr lernen.' },
-      { bild: 'stern-kruemel-3', sprecher: 'kruemel', motiv: 'Krümel reißt die Augen auf', text: 'Darum ärgert er alle! Er hat Angst, dass ihn einer schlägt.' }
+      { bild: 'stern-baron-3', sprecher: 'baron', motiv: 'Der Baron steht nachdenklich vor dem Turniertor, drei Zacken des Sterns leuchten golden; er hat das Monokel abgenommen', text: 'Schon drei Sternorden … Ich habe dir zugeschaut. Du denkst nach, bevor du ziehst. Genau wie es meine Lehrerin immer wollte … ähm. Wie es sich gehört.' },
+      { bild: 'stern-kruemel-3', sprecher: 'kruemel', motiv: 'Krümel zupft Mira am Schal und schaut dem Baron nach, der schnell davongeht', text: 'Seine Lehrerin? Der Baron hatte eine Lehrerin? Wer war das denn?' },
+      { bild: 'stern-mira-3', sprecher: 'mira', motiv: 'Mira lächelt geheimnisvoll', text: 'Das erzähle ich euch, wenn das Turniertor aufgeht. Nur noch zwei Orte!' }
     ],
     orden4: [
       { bild: 'stern-baron-4', sprecher: 'baron', motiv: 'Der Baron steht vor dem Turniertor, vier Zacken leuchten golden; er wirkt unsicher', text: 'Vier … Noch ein Ort, dann stehst du vor dem Turniertor. Das hätte ich nicht gedacht.' },
@@ -283,7 +286,9 @@ window.STORY = {
     // Lehrkraft 19.12.: Mit allen elf Orden öffnet sich das Turniertor feierlich (nach der fünften Sternprüfung)
     offen: [
       { bild: 'tor-offen-1', sprecher: 'mira', motiv: 'Das große Turniertor in der Mitte des Sterns öffnet sich langsam, die fünf Zacken des Sterns leuchten golden', text: 'Alle elf Orden! Schau, das Turniertor öffnet sich. Dahinter liegt das Turnierlager. Dort macht ihr euch bereit für das Große Katzenturnier.' },
-      { bild: 'tor-offen-2', sprecher: 'baron', motiv: 'Der Baron steht auf der anderen Seite des Tors, die Arme verschränkt, und nickt widerwillig anerkennend', text: 'Elf Orden? Hm. Nicht schlecht. Wir sehen uns im Finale.' }
+      { bild: 'tor-offen-2', sprecher: 'baron', motiv: 'Der Baron steht auf der anderen Seite des Tors, die Arme verschränkt, und nickt widerwillig anerkennend', text: 'Elf Orden? Hm. Nicht schlecht. Wir sehen uns im Finale.' },
+      { bild: 'tor-offen-kruemel', sprecher: 'kruemel', motiv: 'Krümel steht mit verschränkten Armen vor Mira und schaut sie erwartungsvoll an', text: 'Das Tor ist offen. Jetzt erzähl! Wer war die Lehrerin vom Baron?' },
+      { bild: 'tor-offen-mira', sprecher: 'mira', motiv: 'Mira schaut dem Baron nach; vor ihrem inneren Auge ein junger Kater an einem Schachbrett', text: 'Das war ich. Der Baron war früher mein Schüler, mein bester. Von mir hat er „Erst schauen, dann ziehen“. Aber irgendwann wollte er nur noch gewinnen und nicht mehr lernen. Seitdem hat er Angst, dass ihn einer schlägt.' }
     ]
   },
   k10: {
@@ -312,11 +317,14 @@ window.STORY = {
       { bild: 'k10-baron-2', sprecher: 'baron', motiv: 'Der Baron stellt die Figuren auf und rückt seinen König zurecht', text: 'Eine ganze Partie. Möge die bessere Katze gewinnen!' }
     ],
     ende: [
-      { bild: 'k10-ende-1', sprecher: 'baron', motiv: 'Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich', text: 'Du hast gewonnen, ehrlich und verdient. Ich wollte, dass keiner Schach lernt, und du hast trotzdem alles gelernt. Und du, Maus: Du hast tapfer gekämpft.' },
-      { bild: 'k10-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel springt jubelnd auf den Tisch und umarmt die neue Katze', text: 'Wir haben es geschafft! Also, du hast es geschafft. Aber ich war von Anfang an dabei!' },
+      { bild: 'k10-ende-1', sprecher: 'baron', motiv: 'Der Baron starrt fassungslos auf das Brett, das Monokel fällt ihm heraus', text: 'Du hast gewonnen, ehrlich und verdient. Aber wie hast du das geschafft? Ich war doch der Beste!' },
+      { bild: 'k10-ende-mira', sprecher: 'mira', motiv: 'Mira tritt an den Finaltisch und schaut den Baron ruhig an', text: 'Du warst mein bester Schüler, Schnurr. Bis du aufgehört hast, einer zu sein.' },
+      { bild: 'k10-ende-baron2', sprecher: 'baron', motiv: 'Der Baron nimmt das Monokel ab und senkt den Kopf', text: 'Meisterin … würdest du mich wieder unterrichten?' },
+      { bild: 'k10-ende-mira2', sprecher: 'mira', motiv: 'Mira lächelt', text: 'Morgen früh. Und bring dein Schachbrett mit.' },
+      { bild: 'k10-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel hüpft auf den Tisch und streckt dem Baron die Pfote hin', text: 'Du kannst auch gegen mich üben!' },
+      { bild: 'k10-ende-baron3', sprecher: 'baron', motiv: 'Der Baron schaut Krümel an und schlägt zögernd ein', text: 'Gegen eine Maus? … Na schön. Du hast vorhin tapfer gekämpft. Du bist ein richtiger Schachspieler.' },
       { bild: 'k10-dank', sprecher: 'koenigin', motiv: 'Königin Samtpfote überreicht der neuen Katze den großen Pokal; alle Katzen jubeln, Konfetti', text: 'Der Pokal des Großen Katzenturniers gehört dir! Du bist Siegerin oder Sieger.' },
-      { bild: 'k10-ende-baron2', sprecher: 'baron', motiv: 'Der Baron steht etwas verlegen vor Mira', text: 'Meisterin Mira … darf ich wieder bei dir lernen?' },
-      { bild: 'k10-ende-2', sprecher: 'mira', motiv: 'Mira, Krümel, der Baron und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein großes Gebäude mit vielen Türmen', text: 'Wer lernen will, ist immer willkommen. Jetzt seid ihr bereit für das echte Bauerndiplom, und danach wartet die Schachuniversität, auf uns alle. Aber jetzt wird erst einmal gefeiert!' }
+      { bild: 'k10-ende-2', sprecher: 'mira', motiv: 'Mira, Krümel, der Baron und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein großes Gebäude mit vielen Türmen', text: 'Und für dich geht es weiter: erst das echte Bauerndiplom, dann die Schachuniversität. Aber jetzt wird gefeiert!' }
     ]
   }
 };

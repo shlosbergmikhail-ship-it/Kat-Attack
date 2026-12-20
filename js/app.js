@@ -1027,7 +1027,7 @@
     q: { start: 'd4', satz: 'Das ist die Dame, die stärkste Figur. Sie zieht wie Turm und Läufer zusammen: gerade und schräg, so weit sie will.',
       zuege: [['d7', 'Gerade …'], ['g4', '… schräg …'], ['b4', '… und zur Seite.']],
       kiste: { wall: 'e4', bis: 'd4', gegen: 'g4', text: 'Über eine Kiste kommt auch die Dame nicht.' } },
-    k: { start: 'e4', satz: 'Das ist der König, die wichtigste Figur. Wird er gefangen, ist die Partie verloren. Er zieht in jede Richtung, aber nur ein Feld weit.',
+    k: { start: 'e4', satz: 'Das ist der König, die wichtigste Figur. Kann er sich nicht mehr retten, ist die Partie verloren. Er zieht in jede Richtung, aber nur ein Feld weit.',
       zuege: [['e5', 'Ein Feld vor …'], ['f6', '… ein Feld schräg …'], ['g6', '… ein Feld zur Seite …'], ['g5', '… und ein Feld zurück. Immer nur eins.']] },
     n: { start: 'd4', satz: 'Das ist der Springer. Er springt wie ein L: zwei Felder gerade, dann eins zur Seite.',
       zuege: [['e6', 'Zwei nach vorn, eins zur Seite …', 'd6'], ['g5', '… zwei zur Seite, eins nach unten …', 'g6']],
