@@ -192,7 +192,7 @@
       if (!await ctx.wait(500)) return;
       const m = T.besterZug(pos.s, P.motiv === 'matt2' ? 2 : 3);
       b.arrow(m.from, m.to, 'bad', 1100); pos.apply(m); pos.draw();
-      ctx.say(P.motiv === 'matt2' ? 'Der Baron zieht. Jetzt: Matt!' : `Der Baron rettet, was er kann. Jetzt hol dir deinen Gewinn!`);
+      ctx.say(P.motiv === 'matt2' ? 'Schwarz zieht. Jetzt: Matt!' : `Schwarz rettet, was es kann. Jetzt hol dir deinen Gewinn!`);
       phase = 2; busy = false;
     }
     async function fehlversuch(text, zeigen) {
@@ -240,7 +240,7 @@
           ctx.say('Das gewinnt auch etwas. Es gibt aber einen Zug, der noch sicherer gewinnt. Versuch es noch einmal.'); pos.draw(); return;
         }
         const n = makeMove(pos.s, m), z = T.ziele(n.b, m.to);
-        const text = P.motiv === 'matt1' ? (inCheck(n) ? 'Schach, aber kein Matt. Der König kann noch weg.' : 'Das ist noch kein Matt.') : P.motiv === 'matt2' ? 'Damit setzt du nicht in 2 Zügen matt.' : z.length >= 2 ? 'Zwei Angriffe, aber der Baron kann sich wehren. Schau genauer, was beschützt ist!' : 'Das gewinnt nichts. ' + HINWEIS[P.motiv];
+        const text = P.motiv === 'matt1' ? (inCheck(n) ? 'Schach, aber kein Matt. Der König kann noch weg.' : 'Das ist noch kein Matt.') : P.motiv === 'matt2' ? 'Damit setzt du nicht in 2 Zügen matt.' : z.length >= 2 ? 'Zwei Angriffe, aber Schwarz kann sich wehren. Schau genauer, was beschützt ist!' : 'Das gewinnt nichts. ' + HINWEIS[P.motiv];
         const L = legalMoves(pos.s).find(x => uci(x).startsWith(P.loesung.slice(0, 4)));
         fehlversuch(text, L ? [L.from, L.to] : null); return;
       }

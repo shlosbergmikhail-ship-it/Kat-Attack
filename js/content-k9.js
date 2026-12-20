@@ -18,7 +18,7 @@ window.KAPITEL9 = {
     { id: 'k9-remis', titel: 'Ist das Remis?', gruppe: 'Wann ist es remis?', typ: 'remisquiz', runden: 6,
       intro: 'Remis heißt unentschieden: Keiner gewinnt, beide bekommen einen halben Punkt. Das passiert zum Beispiel bei Patt, oder wenn niemand mehr genug Figuren hat, um matt zu setzen. Ist es hier remis, oder geht es weiter?' },
     { id: 'k9-dauerschach', titel: 'Rette dich mit Dauerschach', gruppe: 'Rettung', typ: 'dauerschach', anzahl: 3,
-      intro: 'Der Baron hat viel mehr Figuren als du. Aber du hast eine Dame! Gib immer wieder Schach, ohne Pause, sodass der König nicht entkommt. Steht dieselbe Stellung zum dritten Mal auf dem Brett, ist die Partie gerettet: Remis!',
+      intro: 'Schwarz hat viel mehr Figuren als du. Aber du hast eine Dame! Gib immer wieder Schach, ohne Pause, sodass der König nicht entkommt. Steht dieselbe Stellung zum dritten Mal auf dem Brett, ist die Partie gerettet: Remis!',
       auftrag: 'Gib Schach, immer wieder, bis die Partie remis ist!' },
     { id: 'k9-schwarz-matt', bonus: true, titel: 'Schwarz am Zug: Matt', gruppe: 'Schwarz am Zug', typ: 'taktik', schwarz: true, pools: ['matt1'], anzahl: 5,
       intro: 'Jetzt bist du Schwarz! Das Brett ist umgedreht, deine Figuren stehen unten. Finde den Mattzug.', auftrag: 'Du bist Schwarz. Finde den Mattzug!' },

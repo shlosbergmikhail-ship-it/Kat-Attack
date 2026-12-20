@@ -743,7 +743,7 @@
         // Lehrkraft 19.12.: Mit dem fünften Sternorden (= allen elf Orden) öffnet sich feierlich das Turniertor
         if (ordenNeu && ch.stern && turniertorOffen() && !seen('turniertor-offen')) { await showScene('tor', 'offen', alive); markSeen('turniertor-offen'); if (!alive()) return; }
         // Lehrkraft 19.12.: Der Baron kommentiert nach dem ersten und dritten Sternorden (wachsender Respekt)
-        if (ordenNeu && ch.stern) { const n = sternGeschafft(); if ((n === 1 || n === 3) && !seen('stern-orden' + n)) { await showScene('stern', 'orden' + n, alive); markSeen('stern-orden' + n); if (!alive()) return; } }
+        if (ordenNeu && ch.stern) { const n = sternGeschafft(); if (STORY.stern && STORY.stern['orden' + n] && !seen('stern-orden' + n)) { await showScene('stern', 'orden' + n, alive); markSeen('stern-orden' + n); if (!alive()) return; } }
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
         if (choice === 'Weiter' && (endeSzene || ordenNeu)) { showZimmer(); return; }
         if (choice === 'Weiter') {

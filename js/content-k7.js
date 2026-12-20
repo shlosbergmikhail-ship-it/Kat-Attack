@@ -17,7 +17,7 @@ window.KAPITEL7 = {
       intro: 'Eine Gabel ist ein Doppelangriff: Eine Figur greift zwei gegnerische Figuren auf einmal an. Schwarz kann nur eine retten, die andere schlägst du! Der Springer ist der Meister der Gabel: Turm und Dame können ihn von dort nicht schlagen. Zieh ihn auf das Feld, von dem aus er beide schwarzen Figuren angreift.',
       auftrag: 'Zieh den Springer auf das Feld, von dem aus er beide schwarzen Figuren angreift.' },
     { id: 'k7-springer', titel: 'Die Springergabel', gruppe: 'Die Gabel', typ: 'taktik', pools: ['gabel.n'], anzahl: 5,
-      intro: 'Jetzt mit Königen! Finde die Springergabel. Am stärksten ist sie mit Schach: Dann muss der König weg, und du schlägst die andere Figur. Danach zieht der Baron, und du holst dir deinen Gewinn.' },
+      intro: 'Jetzt mit Königen! Finde die Springergabel. Am stärksten ist sie mit Schach: Dann muss der König weg, und du schlägst die andere Figur. Danach zieht Schwarz, und du holst dir deinen Gewinn.' },
     { id: 'k7-familie', bonus: true, titel: 'Familienschach', gruppe: 'Die Gabel', typ: 'taktik', pools: ['gabel.familie'], anzahl: 4,
       intro: 'Familienschach: Der Springer greift König, Dame und Turm auf einmal an, die ganze Familie! Der König muss weg, und die Dame ist verloren.' },
     { id: 'k7-bauer', titel: 'Die Bauerngabel', gruppe: 'Gabel mit anderen Figuren', typ: 'taktik', pools: ['gabel.p'], anzahl: 5,

@@ -95,6 +95,8 @@ const laden = async (zusatz, errors) => {
   const S3 = w3.STORY;
   t(S3.stern.orden3.some(p => /drei Sternorden/.test(p.text)) && S3.k5d.vorPruefung && S3.k5t.vorPruefung && S3.kl.start, 'Szenen: Baron nach dem dritten Sternorden, Baron vor den Prüfungen von Katzentreppe und Damenschloss, Ankunft im Turnierlager');
   t(Object.values(S3).flatMap(o => Object.values(o)).flat().every(p => !/\{name\}|Spitzname/.test(p.text || '')), 'Keine Namen in den neuen Szenen (Aufnahmeregel)');
+  // Lehrkraft 20.12. (Geschichte rund): eine Szene zu jedem Sternorden, beim dritten verrät Mira, dass der Baron ihr Schüler war
+  t([1, 2, 3, 4].every(n => (S3.stern['orden' + n] || []).length >= 2) && S3.stern.orden3.some(p => /mein Schüler/.test(p.text)) && /STORY\.stern\['orden' \+ n\]/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'js/app.js'), 'utf8')), 'Sternorden 1–4 haben je eine Szene; Mira: der Baron war ihr Schüler');
   w3.close();
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));

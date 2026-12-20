@@ -66,7 +66,7 @@ window.KOMPETENZ = {
   'k3-springer': { f: 'Figurenwahl', kann: 'Du überlegst bei jedem Zug, ob Springer oder Bauer ziehen soll.' },
   'k3-koenige': { f: 'Aktiver König', kann: 'Dein König kämpft mit, ohne auf ein angegriffenes Feld zu ziehen.' },
   'k3-fangen': { f: 'Figuren fangen', kann: 'Du fängst eine Figur, indem du ihr die Felder wegnimmst.' },
-  'k3-baron': { f: 'Könige und Bauern', kann: 'Du gewinnst mit König und Bauern gegen den Baron und denkst dabei an seine Züge.' },
+  'k3-baron': { f: 'Könige und Bauern', kann: 'Du gewinnst mit König und Bauern gegen Tatze und denkst dabei an ihre Züge.' },
   // Kapitel 4
   'k4-ziel': { f: 'Ziel angreifen', kann: 'Du greifst ein Ziel an, ohne draufzuziehen.' },
   'k4-koenig': { f: 'Sicherer König', kann: 'Du bringst den König über sichere Felder ans Ziel.' },
@@ -114,7 +114,7 @@ window.KOMPETENZ = {
   'k6-tausch': { f: 'Tausch bewerten', kann: 'Du erkennst, ob sich ein Tausch für dich lohnt.' },
   'k6-einkauf': { f: 'Werte rechnen', kann: 'Du stellst Figuren für einen bestimmten Wert zusammen.' },
   'k6-markt1': { f: 'Armee führen', kann: 'Du spielst mit deiner eigenen Armee und gewinnst Material.' },
-  'k6-markt2': { f: 'Armee führen', kann: 'Du kaufst klug ein und schlägst den Baron mit gleich viel Material.' },
+  'k6-markt2': { f: 'Armee führen', kann: 'Du kaufst klug ein und schlägst Makrele mit gleich viel Material.' },
   'k6-boss': { f: 'Figurenwerte', kann: 'Du rechnest mit Figurenwerten wie ein Händler.' },
   // Kapitel 7
   'k7-gabelfeld1': { f: 'Gabel', kann: 'Du findest das Feld, von dem aus der Springer zwei Figuren angreift.' },

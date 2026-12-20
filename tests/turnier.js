@@ -48,7 +48,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!CA.kapitelGeschafft(K[ci]), 'Vor dem Finale ist das Turnier noch nicht gewonnen');
   // Finale
   await runde('k10-partie');
-  t(/Ehrlich und verdient/.test(szene()), 'Finale gewonnen: Der Baron gratuliert');
+  t(/ehrlich und verdient/i.test(szene()) && /Pokal/.test(JSON.stringify(w.STORY.k10.ende)), 'Finale gewonnen: Der Baron gratuliert, die Königin überreicht den Pokal');
   while (doc.querySelector('.overlay [data-a=skip]')) { doc.querySelector('.overlay [data-a=skip]').click(); await sleep(150); }
   t(CA.kapitelGeschafft(K[ci]), 'Nach dem Finale ist das Turnier gewonnen (Pokal)');
   tb = await baum();
