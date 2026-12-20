@@ -42,7 +42,7 @@ window.KAPITEL2 = {
     { id: 'k2-zaehlen-kurz', titel: 'Felder zählen', gruppe: 'Felder zählen', typ: 'zaehlen', runden: 3, antippen: true,
       intro: 'Eine Figur passt auf alle Felder auf, auf die sie ziehen könnte. Im Bauerndiplom musst du diese Felder zählen. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Dann tippe auf „Fertig“.' },
     // Lehrkraft 19.12.: Felder zählen (Bauerndiplom Nr. 1) als Kür im Mäusehafen; Wiederholung im Turnierlager
-    { id: 'k1-zaehlen', bonus: true, titel: 'Worauf passt die Figur auf?', gruppe: 'Kür: Felder zählen', typ: 'zaehlen', runden: 6,
+    { id: 'k1-zaehlen', bonus: true, titel: 'Worauf passt die Figur auf?', gruppe: 'Extra: Felder zählen', typ: 'zaehlen', runden: 6,
       antippen: true,
       intro: 'Eine Figur steht auf einem Feld, aber sie passt auf viele Felder auf: Auf jedes davon könnte sie ziehen. Schachspieler sagen: Sie kontrolliert diese Felder. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Wenn du fertig bist, tippe auf „Fertig“.' },
     // Neue Prüfung (Lehrkraft 9.12.: „Neue einfache Prüfung“): drei „Lohnt sich?“, drei „Finde den Schlag“. 5 von 6.

@@ -34,8 +34,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   doc.querySelector('#kd-zurueck').click(); await sleep(50);
   t(!!doc.querySelector('#weltkarte') && !doc.querySelector('.wk-zoom'), '„‹ Landkarte“ in der Dorfkarte: zurück zur Karte (ohne Zoom)');
 
-  { P.stars['k1-turm1'] = 3; P.stars['k1-laeufer1'] = 2; CA.showHome(); await sleep(30); ort(0).click(); await sleep(50);
-    t(/Läufer-Land/.test(doc.querySelector('.kd-titel').textContent), 'Turm geschafft (3 Sterne), Läufer dran: Katzendorf öffnet direkt das Läufer-Land');
+  { P.stars['k1-turm1'] = 3; P.stars['k1-turm-lab'] = 1; P.stars['k1-laeufer1'] = 2; CA.showHome(); await sleep(30); ort(0).click(); await sleep(50);
+    t(/Läufer-Land/.test(doc.querySelector('.kd-titel').textContent), 'Turm geschafft (3 Sterne und Labyrinth), Läufer dran: Katzendorf öffnet direkt das Läufer-Land');
     doc.querySelector('#kd-zurueck').click(); await sleep(30); delete P.stars['k1-turm1']; delete P.stars['k1-laeufer1']; }
   // Freischaltung (19.12.): Nach dem Fischmarkt öffnen sich alle fünf Sternorte; das Turniertor erst mit allen fünf
   { const K = CA.KAPITEL, i = id => K.findIndex(c => c.id === id), sterne = ['k7', 'k5t', 'k5d', 'k8', 'k9'];
@@ -79,7 +79,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Kapitel mit Seitenweg
   CA.KAPITEL.slice(0, 7).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 2; }));
   CA.weltkarte.kapitel(7); await sleep(30);
-  t(doc.querySelectorAll('.wk-bonus').length >= 4 && /Kür · freiwillig, für Gold/.test(doc.querySelector('.wk-seite').textContent), 'Fischmarkt: freiwillige Stationen am Seitenweg');
+  t(doc.querySelectorAll('.wk-bonus').length >= 4 && /Extra-Stationen · freiwillig, für Gold/.test(doc.querySelector('.wk-seite').textContent), 'Fischmarkt: freiwillige Stationen am Seitenweg');
   doc.querySelector('#wk-zurueck').click(); await sleep(30);
   t(!!doc.querySelector('#weltkarte') && ort(7).classList.contains('jetzt'), '„‹ Landkarte“: zurück zur Karte, der Fischmarkt leuchtet');
   // Alles geschafft: Pokal

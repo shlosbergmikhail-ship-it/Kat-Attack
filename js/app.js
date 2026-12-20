@@ -130,7 +130,7 @@
   function uebersprungen(ch, i) {
     const st = ch.stationen[i];
     const uebung = x => UEBUNG.has(x.typ) || !!x.uebung; // `uebung: true`: z. B. Blitz-Runden in Kapitel 4
-    if (!ch.ueberspringen || st.bonus || !uebung(st)) return false;
+    if (!ch.ueberspringen || st.bonus || st.pflicht || !uebung(st)) return false; // `pflicht: true`: bleibt auch mit 3 Sternen Pflicht (Lehrkraft 20.12.)
     const f = gruppenStart(ch, i);
     return f < i && !uebung(ch.stationen[f]) && starsOf(ch.stationen[f].id) === 3;
   }
@@ -145,13 +145,14 @@
   // Goldener Stempel (Lehrkraft 11.12.): alle Stationen des Kapitels mit 3 Sternen
   const sterneKapitel = ch => ch.stationen.reduce((n, x) => n + starsOf(x.id), 0);
   // Lehrkraft 19.12.2026: Silber = Pflichtstationen und Prüfung geschafft (= kapitelGeschafft, der Orden).
-  // Gold = zusätzlich alle Kür-Stationen geschafft und die Prüfung fehlerfrei (3 Sterne). Vergolden geht jederzeit.
+  // Gold = zusätzlich alle Extra-Stationen (früher „Kür“) geschafft und die Prüfung fehlerfrei (3 Sterne). Vergolden geht jederzeit.
   // goldFehlt(ch): was noch fehlt (null, solange das Kapitel nicht geschafft ist)
   function goldFehlt(ch) {
     if (!ch || !kapitelGeschafft(ch)) return null;
     const boss = ch.stationen.find(x => x.boss);
     // Audit 19.12.: Spielautomaten (typ 'automat') vergeben nie Sterne und zählen deshalb nicht zur Kür
-    return { kuer: ch.stationen.filter(x => x.bonus && x.typ !== 'automat' && !starsOf(x.id)), pruefung: !!boss && starsOf(boss.id) < 3, boss };
+    // Lehrkraft 20.12. (Test Kapitel 1): Übungen, die nach 3 Sternen freiwillig wurden, sind Extra-Stationen und gehören zu Gold
+    return { kuer: ch.stationen.filter((x, j) => ((x.bonus && x.typ !== 'automat') || uebersprungen(ch, j)) && !starsOf(x.id)), pruefung: !!boss && starsOf(boss.id) < 3, boss };
   }
   const kapitelGold = ch => { const f = goldFehlt(ch); return !!f && !f.kuer.length && !f.pruefung; };
   // Erkennungsaufgaben: bestanden erst ab drei Vierteln richtig (z. B. 6 von 8); Sterne zeigen die Güte
@@ -450,9 +451,9 @@
   // Was zum goldenen Orden noch fehlt (Regal und Kapitelseite)
   function goldText(ch) {
     const f = goldFehlt(ch); if (!f) return '';
-    if (!f.kuer.length && !f.pruefung) return '<p class="kann gold-text">🏆 Goldener Orden: alle Kür-Stationen und eine fehlerfreie Prüfung!</p>';
+    if (!f.kuer.length && !f.pruefung) return '<p class="kann gold-text">🏆 Goldener Orden: alle Extra-Stationen und eine fehlerfreie Prüfung!</p>';
     const teile = [];
-    if (f.kuer.length) teile.push(`die Kür (${f.kuer.map(x => '„' + x.titel + '“').join(', ')})`);
+    if (f.kuer.length) teile.push(`die Extra-Stationen (${f.kuer.map(x => '„' + x.titel + '“').join(', ')})`);
     if (f.pruefung) teile.push('die Prüfung ohne Fehler und ohne Hilfe');
     return `<p class="kann">🥈 Silberner Orden. Für Gold fehlt noch: ${teile.join(' und ')}.</p>`;
   }
@@ -519,7 +520,7 @@
         : jetzt && jetzt.ci === ci ? '<span class="ort-zustand jetzt">Hier geht’s weiter</span>'
         : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${!ch.stern && vorOrden && PFLICHTWEG.includes(ch) ? 'Erst den Orden davor holen' : sperrText(ci)}</span>`;
       const ortSymbole = ORT_SYMBOL; // wie auf der Landkarte, nach Kapitel-Kennung
-      html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ch.id] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Gold: Kür und fehlerfreie Prüfung">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Gold!') : ''}</div>
+      html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ch.id] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Gold: Extra-Stationen und fehlerfreie Prüfung">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Gold!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
       let nextMarked = false, nr = 0; const gruppen = [];
@@ -536,7 +537,7 @@
       const haupt = gruppen.filter(g => g.haupt.length), seite = gruppen.filter(g => g.seite.length);
       html += `<div class="wege${seite.length ? ' mit-seitenweg' : ''}"><div class="hauptweg">` +
         haupt.map(g => `<div class="group">${g.name}</div><div class="weg"><div class="stations">${g.haupt.join('')}</div></div>`).join('') + '</div>';
-      if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Kür · freiwillig, für Gold</span>` +
+      if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Extra-Stationen · freiwillig, für Gold</span>` +
         seite.map(g => `<div class="sw-gruppe">${g.name}</div><div class="stations">${g.seite.join('')}</div>`).join('') + '</aside>';
       html += '</div>';
       if (ci === 0 && window.CatAttack && window.CatAttack.katzendorf) {
@@ -719,9 +720,12 @@
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
         const frei = ch.stationen.map((x, j) => j).filter(j => j > i && uebersprungen(ch, j) && gruppenStart(ch, j) === i && !starsOf(ch.stationen[j].id));
-        const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! Du darfst gleich weiter zur nächsten Figur. ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'))} kannst du auch später spielen. Für den goldenen Orden brauchst du sie nicht, nur die Kür und eine fehlerfreie Prüfung.</p>` : '';
+        // Lehrkraft 20.12. (Test Kapitel 1): pro Figur bleibt eine Übung Pflicht (`pflicht: true`); nur die übrigen werden Extra-Stationen
+        const nochPflicht = ch.stationen.some((x, j) => j > i && gruppenStart(ch, j) === i && !x.bonus && !uebersprungen(ch, j) && !starsOf(x.id));
+        const namen = (n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'));
+        const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! ${nochPflicht ? '' : 'Du darfst gleich weiter zur nächsten Figur. '}${namen} ${frei.length > 1 ? 'sind' : 'ist'} jetzt ${frei.length > 1 ? 'Extra-Stationen' : 'eine Extra-Station'}: Du kannst ${frei.length > 1 ? 'sie' : 'sie'} auch später spielen. Für den goldenen Orden ${frei.length > 1 ? 'gehören sie' : 'gehört sie'} dazu.</p>` : '';
         const goldNeu = stars > 0 && kapitelGold(ch) && !progress['gold-' + ch.id] && (progress['gold-' + ch.id] = 1, store.save(progress), true);
-        const goldHtml = goldNeu ? `<p class="kann gold-text">🏆 Gold! Alle Kür-Stationen und eine fehlerfreie Prüfung.${ordenVon(ch) ? ' Dein Orden im Regal ist jetzt golden.' : ''}</p>` : '';
+        const goldHtml = goldNeu ? `<p class="kann gold-text">🏆 Gold! Alle Extra-Stationen und eine fehlerfreie Prüfung.${ordenVon(ch) ? ' Dein Orden im Regal ist jetzt golden.' : ''}</p>` : '';
         const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
         const choice = btns[k];
         if (choice === 'Mit Mira üben') { startTraining(nach, 'Nachtraining', { ci, i }); return; }
@@ -907,8 +911,25 @@
     // Welche Wache greift das Feld an?
     function watcher(to) { const bl = blockers(st.walls, st.guards); for (const [q, t] of st.guards) if (soloMoves(t, q, bl, st.mice).includes(to)) return q; return -1; }
     const left = () => st.fish.size + st.mice.size;
+    // Lehrkraft 20.12. (Test Kapitel 1): Nach einem falschen Springerzug leuchtet kurz das L zu einem erlaubten Feld auf,
+    // das dem getippten am nächsten liegt: zwei Felder gerade, dann eins zur Seite.
+    function zeigeL(from, to) {
+      const ziele = targets('n', from, w()); if (!ziele.length) return false;
+      const d = q => Math.abs((q & 7) - (to & 7)) + Math.abs((q >> 3) - (to >> 3));
+      const z = ziele.reduce((a, q) => d(q) < d(a) ? q : a), dx = (z & 7) - (from & 7), dy = (z >> 3) - (from >> 3);
+      const ecke = Math.abs(dy) === 2 ? from + 8 * dy : from + dx;
+      b.arrow(from, ecke, 'good', 2400); b.arrow(ecke, z, 'good', 2400);
+      return true;
+    }
     function bad(from, to) {
       errors++;
+      if (st.type === 'n' && zeigeL(from, to)) {
+        ctx.shake(); ctx.say('So zieht der Springer nicht. Er springt wie ein L: zwei Felder gerade, dann eins zur Seite. Schau, so geht es.', 'bad');
+        if (help === 2) { showDots = true; draw(); }
+        if (errors >= 2) ctx.pulse('tip');
+        b.select(st.pos);
+        return;
+      }
       const rule = `So zieht ${DER[st.type]} nicht.`;
       if (help === 1) { ctx.shake(); ctx.say(rule + ' Die Punkte zeigen, wohin es geht.', 'bad'); }
       else if (help === 2) { showDots = true; ctx.shake(); ctx.say(rule + ' Jetzt helfen dir die Punkte.', 'bad'); draw(); }
@@ -927,7 +948,7 @@
           const geradeaus = st.type === 'p' && to === st.pos + 8;
           if (geradeaus || soloMoves(st.type, st.pos, blockers(st.walls, new Map()), st.mice).includes(to)) {
             errors++; ctx.shake(); b.select(st.pos);
-            ctx.say(geradeaus ? 'Geradeaus kann der Bauer nicht schlagen. Steht eine Figur vor ihm, bleibt er stecken.' : 'Die Wachen darfst du hier nicht schlagen. Das lernst du später.', 'bad');
+            ctx.say(geradeaus ? 'Geradeaus kommt der Bauer nicht vorbei: Steht eine Figur vor ihm, bleibt er stecken.' : 'Die Wachen darfst du hier nicht schlagen. Das lernst du später.', 'bad');
             return;
           }
         }
@@ -991,41 +1012,88 @@
     };
   }
 
-  // Vorführung: Figur in der Mitte, erlaubte Felder leuchten, drei Züge werden gezeigt
+  // Vorführung (Lehrkraft 20.12., Test Kapitel 1): erzählt und langsam (mindestens 12 Sekunden). Erst Name, Aufgabe und Regel,
+  // dann die Richtungen nacheinander gezeigt und benannt; Turm, Läufer und Dame bleiben vor einer Kiste stehen, der Springer
+  // springt darüber. Wer die Vorführung einer Figur schon einmal ganz gesehen hat, darf sie überspringen.
   // Wird die Vorführung abgebrochen (z. B. „Neu“), geht es trotzdem mit after() weiter, solange die Station offen ist;
   // sonst blieben Brett und Figur ohne Bedienung (Fable K2).
+  const VORF = {
+    r: { start: 'd4', satz: 'Das ist der Turm. Er zieht gerade: vor, zurück und zur Seite, so weit er will.',
+      zuege: [['d7', 'Vor …'], ['d2', '… zurück …'], ['g2', '… und zur Seite.']],
+      kiste: { wall: 'g5', bis: 'g4', gegen: 'g7', text: 'Aber über eine Kiste kommt er nicht. Er bleibt davor stehen.' } },
+    b: { start: 'd4', satz: 'Das ist der Läufer. Er zieht schräg, so weit er will.',
+      zuege: [['g7', 'Schräg nach vorn …'], ['e5', '… schräg zurück …'], ['b8', '… in alle vier schrägen Richtungen. Er bleibt immer auf seiner Farbe.']],
+      kiste: { wall: 'd6', bis: 'c7', gegen: 'e5', text: 'Über eine Kiste kommt er nicht. Er bleibt davor stehen.' } },
+    q: { start: 'd4', satz: 'Das ist die Dame, die stärkste Figur. Sie zieht wie Turm und Läufer zusammen: gerade und schräg, so weit sie will.',
+      zuege: [['d7', 'Gerade …'], ['g4', '… schräg …'], ['b4', '… und zur Seite.']],
+      kiste: { wall: 'e4', bis: 'd4', gegen: 'g4', text: 'Über eine Kiste kommt auch die Dame nicht.' } },
+    k: { start: 'e4', satz: 'Das ist der König, die wichtigste Figur. Wird er gefangen, ist die Partie verloren. Er zieht in jede Richtung, aber nur ein Feld weit.',
+      zuege: [['e5', 'Ein Feld vor …'], ['f6', '… ein Feld schräg …'], ['g6', '… ein Feld zur Seite …'], ['g5', '… und ein Feld zurück. Immer nur eins.']] },
+    n: { start: 'd4', satz: 'Das ist der Springer. Er springt wie ein L: zwei Felder gerade, dann eins zur Seite.',
+      zuege: [['e6', 'Zwei nach vorn, eins zur Seite …', 'd6'], ['g5', '… zwei zur Seite, eins nach unten …', 'g6']],
+      sprung: { start: 'g5', walls: ['f4', 'f5', 'f6', 'g4', 'g6', 'h4', 'h5', 'h6'], ziel: 'e4', ueber: 'e5', text: 'Als Einziger springt er über alles drüber, sogar über Kisten.' } },
+    p: { start: 'e2', satz: 'Das ist der Bauer. Er zieht nur geradeaus nach vorn, ein Feld weit, und nie zurück.',
+      zuege: [['e4', 'Beim ersten Zug darf er zwei Felder gehen …'], ['e5', '… danach nur noch eins.']],
+      stopp: { wall: 'e6', text: 'Steht etwas vor ihm, kommt er nicht vorbei.' } }
+  };
   async function demoPiece(ctx, type, after) {
     if (ctx._demo) return;
     ctx._demo = true;
     let fertig = false;
     try { fertig = await demoRun(ctx, type, after); } finally { ctx._demo = false; }
-    if (!fertig && ctx.alive()) after();
+    if (!fertig && ctx.alive()) { ctx.tray(null); after(); }
   }
   async function demoRun(ctx, type, after) {
-    const b = ctx.board;
+    const b = ctx.board, V = VORF[type];
     b.on('move', () => {}); b.on('tap', () => {}); b.on('select', () => {});
-    let pos = type === 'p' ? S('e2') : type === 'n' ? S('d4') : S('d4');
-    const none = { walls: new Set(), mice: new Set(), guards: NOG };
     ctx.select(() => false);
-    const showAt = (p, tp) => { const marks = {}; for (const t of targets(tp, p, none)) marks[t] = 'dot'; b.set({ pieces: [{ id: 1, p: tp.toUpperCase(), sq: p }], items: {}, marks }); b.select(-1); };
-    let tp = type;
-    ctx.say(`Schau zu: Die Punkte zeigen, wohin ${DER[type]} ziehen kann.`);
-    showAt(pos, tp);
-    if (!await ctx.wait(1800)) return;
-    const seq = type === 'p' ? ['e4', 'e5', 'e6'].map(S) : null;
-    for (let k = 0; k < 3; k++) {
-      const opts = targets(tp, pos, none).filter(t => Math.abs((t & 7) - (pos & 7)) + Math.abs((t >> 3) - (pos >> 3)) >= (type === 'k' ? 1 : 2) || type === 'p');
-      const to = seq ? seq[k] : pick(opts.length ? opts : targets(tp, pos, none));
-      b.arrow(pos, to, 'good', 900);
-      if (!await ctx.wait(900)) return;
-      pos = to; showAt(pos, tp);
-      if (type === 'p' && k === 0) ctx.say('Beim ersten Zug darf der Bauer zwei Felder gehen. Danach nur noch eins.');
-      if (!await ctx.wait(1300)) return;
+    let weiter = null;
+    const gesehen = seen('demo-' + type);
+    if (gesehen) ctx.tray('<button class="btn" data-demo-weg="1" style="width:auto;height:auto">Überspringen</button>').querySelector('[data-demo-weg]').addEventListener('click', () => weiter && weiter());
+    const halt = new Promise(res => { weiter = res; }).then(() => 'weg');
+    // in kleinen Schritten warten: „Neu“ oder „Überspringen“ beenden die Vorführung sofort, nicht erst nach dem Schritt (Fable K2)
+    const warte = async ms => { for (let t = 0; t < ms; t += 100) { const r = await Promise.race([ctx.wait(Math.min(100, ms - t)), halt]); if (r !== true) return r; } return true; };
+    const ende = () => { ctx.tray(null); markSeen('demo-' + type); after(); return true; };
+    let pos = S(V.start), walls = new Set();
+    const zeige = (punkte = true) => {
+      const marks = {}, items = {};
+      if (punkte) for (const t of targets(type, pos, { walls, mice: new Set(), guards: NOG })) marks[t] = 'dot';
+      walls.forEach(q => { items[q] = 'wall'; });
+      b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items, marks }); b.select(-1);
+    };
+    const schritt = async (ziel, text, ueber) => {
+      ctx.say(text); const z = S(ziel);
+      if (ueber) { b.arrow(pos, S(ueber), 'good', 1200); b.arrow(S(ueber), z, 'good', 1200); } else b.arrow(pos, z, 'good', 1100);
+      let r = await warte(1100); if (r !== true) return r;
+      pos = z; zeige();
+      return warte(1100);
+    };
+    ctx.say(V.satz); zeige();
+    let r = await warte(4000); if (r === 'weg') return ende(); if (!r) return;
+    for (const [ziel, text, ueber] of V.zuege) { r = await schritt(ziel, text, ueber); if (r === 'weg') return ende(); if (!r) return; }
+    if (V.kiste) {
+      walls = new Set([S(V.kiste.wall)]); zeige();
+      ctx.say(V.kiste.text);
+      b.arrow(pos, S(V.kiste.gegen), 'bad', 2600); b.flash(S(V.kiste.wall), 'bad');
+      r = await warte(1400); if (r === 'weg') return ende(); if (!r) return;
+      b.arrow(pos, S(V.kiste.bis), 'good', 1400);
+      r = await warte(1800); if (r === 'weg') return ende(); if (!r) return;
     }
-    ctx.say('Jetzt du!', 'good');
-    if (!await ctx.wait(700)) return;
-    after();
-    return true;
+    if (V.sprung) {
+      pos = S(V.sprung.start); walls = new Set(V.sprung.walls.map(S)); zeige();
+      ctx.say(V.sprung.text);
+      r = await warte(2200); if (r === 'weg') return ende(); if (!r) return;
+      r = await schritt(V.sprung.ziel, V.sprung.text, V.sprung.ueber); if (r === 'weg') return ende(); if (!r) return;
+    }
+    if (V.stopp) {
+      walls = new Set([S(V.stopp.wall)]); zeige();
+      ctx.say(V.stopp.text);
+      b.arrow(pos, S(V.stopp.wall), 'bad', 2600);
+      r = await warte(4200); if (r === 'weg') return ende(); if (!r) return;
+    }
+    ctx.say('Jetzt du!', 'good'); markSeen('demo-' + type);
+    r = await warte(900); if (r === false) return;
+    return ende();
   }
 
   // Vorführungen vor einzelnen Runden einer Sammelstation
@@ -1043,7 +1111,7 @@
       if (!await ctx.wait(1600)) return;
       b.arrow(S('e2'), S('e3'), 'good', 900); if (!await ctx.wait(900)) return;
       zeige([['P', 'e3'], ['P', 'e4'], ['n', 'e5']]);
-      ctx.say('Auch vor einer schwarzen Figur bleibt der Bauer stecken: Geradeaus kann er nicht schlagen.');
+      ctx.say('Auch vor einer schwarzen Figur bleibt der Bauer stecken: Geradeaus kommt er nicht vorbei.');
       b.arrow(S('e4'), S('e5'), 'bad', 2600); if (!await ctx.wait(3400)) return;
       ctx.say('Jetzt du!', 'good'); await ctx.wait(700);
     },
@@ -1168,7 +1236,7 @@
   TYPES.collect = (ctx, st) => {
     let type = st.figur;
     const rounds = st.runden.map(r => r.gen ? { gen: r.gen, help: r.help, figur: r.figur, vorfuehrung: r.vorfuehrung } : { ...fixedRound(r.figur || st.figur, r), help: r.help, figur: r.figur, schwarz: r.schwarz, vorfuehrung: r.vorfuehrung });
-    let k = 0, results = [], game = null;
+    let k = 0, results = [], game = null, fehler = 0;
     function blackLetters(R, given) {
       if (!st.schwarzeFiguren) return R;
       R.miceP = {};
@@ -1187,9 +1255,13 @@
       ctx.say(neuWache ? 'Neu: schwarze Wachen! Die rot gefärbten Felder bewacht eine Wache: Dort darfst du nicht stehen bleiben. Und durch eine Wache kommst du nicht durch. Mit „Wachen-Felder“ kannst du die Farbe ein- und ausschalten.'
         : k === 0 ? st.intro : r.help >= 2 ? 'Jetzt ohne Punkte. Wenn du dich vertippst, helfen sie dir.' : (st.auftrag || 'Sammle alle Fische.'));
       game = playBoard(ctx, type, R, r.help, res => {
-        results.push(res.stars); k++;
+        results.push(res.stars); fehler += res.errors || 0; k++;
         if (k < rounds.length) round();
-        else { const avg = results.reduce((a, c) => a + c, 0) / results.length; ctx.finish(Math.max(1, Math.round(avg)), `${rounds.length} Runden geschafft.`); }
+        else {
+          // Lehrkraft 20.12. (Test Kapitel 1): drei Sterne nur ohne unerlaubten Zug; sonst hätte man mit Raten die Übungen übersprungen
+          const avg = results.reduce((a, c) => a + c, 0) / results.length, sterne = Math.max(1, Math.round(avg));
+          ctx.finish(fehler ? Math.min(sterne, 2) : sterne, `${rounds.length} Runden geschafft.` + (fehler && sterne === 3 ? ' Drei Sterne gibt es, wenn du ohne unerlaubten Zug durchkommst.' : ''));
+        }
       }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; }, umwandlungWahl: !!st.umwandlungWahl, zielreihe: !!st.zielreihe });
       knoepfe(R.guards && R.guards.length);
     }
@@ -1690,8 +1762,12 @@
       runde = 1; placed = []; chosen = null; sel = -1; errors = 0; fehlversuche = 0; falsch = new Set(); mischen(); ctx.tray(null); ctx.counter('Runde 1/2');
       if (zeigen) {
         b.set({ pieces: weiss().concat(schwarz()), items: {}, marks: {} });
-        ctx.say('So sieht die Grundstellung aus: Weiß steht auf den Reihen 1 und 2, Schwarz auf den Reihen 7 und 8. Schau sie dir gut an!');
-        if (!await ctx.wait(5000)) return;
+        // Lehrkraft 20.12. (Test Kapitel 1): Die Grundstellung bleibt stehen, bis das Kind „Ich hab’s mir gemerkt“ tippt.
+        // Hier steht auch, was zum Brett gehört: helles Feld rechts unten, Weiß unten, Weiß fängt an.
+        ctx.say('So sieht die Grundstellung aus. Weiß steht unten auf den Reihen 1 und 2, Schwarz oben auf den Reihen 7 und 8. Rechts unten liegt immer ein helles Feld. Weiß fängt an, dann ziehen beide abwechselnd. Schau sie dir gut an!');
+        await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Ich hab’s mir gemerkt</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
+        if (!ctx.alive()) return;
+        ctx.tray(null);
         ctx.say('Und jetzt … wusch! Alles weggefegt, auch die Bauern. Bau die weißen Figuren wieder auf.');
         b.set({ pieces: [] });
         if (!await ctx.wait(1400)) return;
@@ -1703,10 +1779,10 @@
       const P = progress.rekorde || {}, rek = P[st.id];
       const k = await ctx.overlay(`<h3>Runde 2: Erdbeben!</h3><p>Gleich wackelt das Brett, und alle weißen Figuren purzeln durcheinander. Stell sie so schnell du kannst wieder richtig auf: Tippe eine Figur an, dann ihr Feld. Steht dort schon eine, tauschen die beiden die Plätze. Wenn alles stimmt, tippe auf „Fertig – prüfen“.</p>${rek ? `<p>Dein Rekord: <b>${rek} Sekunden</b></p>` : ''}`, ['Los!']);
       if (k < 0 || !ctx.alive()) return;
-      // Lehrkraft 9.12.: erst einprägen – die Figuren verschwinden erst, wenn das Kind auf „Gemerkt!“ drückt
+      // Lehrkraft 9.12.: erst einprägen – die Figuren verschwinden erst, wenn das Kind auf „Ich hab’s mir gemerkt“ drückt
       placed = weiss(); draw();
       ctx.say('Schau dir die Aufstellung noch einmal genau an. Hast du sie dir gemerkt?');
-      await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Gemerkt!</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
+      await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Ich hab’s mir gemerkt</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
       if (!ctx.alive()) return;
       ctx.tray(null); ctx.say('Achtung … ERDBEBEN!', 'bad');
       for (let i = 0; i < 3; i++) { ctx.shake(); if (!await ctx.wait(450)) return; }

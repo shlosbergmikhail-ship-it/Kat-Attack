@@ -7,6 +7,8 @@
 //       3 = keine Hilfe; bei einem falschen Zug zeigt ein roter Pfeil, was nicht geht
 // Fische blockieren nicht (man sammelt sie, wenn man darauf stehen bleibt).
 // Mäuse blockieren wie Figuren und werden gefangen (Bauer: nur schräg).
+// Lehrkraft 20.12. (Test Kapitel 1): je Figur bleibt eine Übung Pflicht (`pflicht: true`), auch nach 3 Sternen in der ersten
+// Station: bei Turm, Läufer, Dame und König das Labyrinth, beim Springer die Pferdeäpfel. Rennen und Springer-Ziele bleiben überspringbar.
 // Kisten blockieren. Wachen (wachen: Figurtypen): schwarze Figuren, die stehen bleiben; sie blockieren,
 // und auf einem Feld, das eine Wache angreift, darf man nicht stehen bleiben (Suchin: „Überliste die Wachen“).
 // Als Wachen kommen nur Figuren vor, die das Kind schon kennt.
@@ -23,7 +25,7 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 4, min: 4, max: 6 } } // Wachen erst später, „angreifen“ ist hier noch nicht erklärt (Fable S11)
       ] },
     // Lehrkraft 11.12. (Nachmittag): bei Turm, Läufer, Dame, König dasselbe Muster – Fische, dann Labyrinth, dann Zeitspiel (alles Pflicht)
-    { id: 'k1-turm-lab', titel: 'Turm-Labyrinth', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, walls: 12, min: 3, max: 4, stufen: [[6, 2, 3], [9, 2, 3], [12, 3, 4]], bereit: true,
+    { id: 'k1-turm-lab', pflicht: true, titel: 'Turm-Labyrinth', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, walls: 12, min: 3, max: 4, stufen: [[6, 2, 3], [9, 2, 3], [12, 3, 4]], bereit: true,
       intro: 'Merk dir die Kisten und den Weg zum Ziel. Wenn du bereit bist, tippe auf „Bereit“: Dann wird es dunkel, und du musst den Weg aus dem Kopf finden. Es fängt leicht an!' },
     { id: 'k1-turm2', titel: 'Turm-Rennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
@@ -37,7 +39,7 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } },
         { help: 2, gen: { fish: 3, walls: 4, sameColor: true, min: 4, max: 6 } } // Lehrkraft 11.12.: Hindernisse ja, Wachen nein (zu früh)
       ] },
-    { id: 'k1-laeufer-lab', titel: 'Läufer-Labyrinth', gruppe: 'Läufer', typ: 'maze', figur: 'b', anzahl: 3, walls: 12, min: 3, max: 4, stufen: [[6, 2, 3], [9, 2, 3], [12, 3, 4]], bereit: true,
+    { id: 'k1-laeufer-lab', pflicht: true, titel: 'Läufer-Labyrinth', gruppe: 'Läufer', typ: 'maze', figur: 'b', anzahl: 3, walls: 12, min: 3, max: 4, stufen: [[6, 2, 3], [9, 2, 3], [12, 3, 4]], bereit: true,
       intro: 'Wieder ein Labyrinth, jetzt mit dem Läufer. Merk dir den Weg und tippe auf „Bereit“.' },
     { id: 'k1-laeufer2', titel: 'Läufer-Rennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
@@ -50,7 +52,7 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 4, walls: 3, min: 3, max: 5 } },
         { help: 2, gen: { fish: 4, walls: 5, min: 4, max: 6 } } // ohne Wachen (Lehrkraft 11.12.)
       ] },
-    { id: 'k1-dame2', titel: 'Dunkles Labyrinth', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 4, walls: 12, min: 2, max: 3, stufen: [[6, 2, 2], [9, 2, 2], [12, 2, 3], [12, 3, 3]], bereit: true,
+    { id: 'k1-dame2', pflicht: true, titel: 'Dunkles Labyrinth', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 4, walls: 12, min: 2, max: 3, stufen: [[6, 2, 2], [9, 2, 2], [12, 2, 3], [12, 3, 3]], bereit: true,
       intro: 'Wieder ein Labyrinth, jetzt mit der Dame. Merk dir den Weg und tippe auf „Bereit“.' },
     { id: 'k1-dame-rennen', titel: 'Damen-Rennen', gruppe: 'Dame', typ: 'race', figur: 'q', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
@@ -64,7 +66,7 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 5, min: 5, max: 7 } } // ohne Wachen (Lehrkraft 11.12.)
       ] },
     // „Sicherer König“ seit 9.12. im Parkplatz (Lehrkraft: Wachen überflüssig; das Thema kommt in K2 „Auch der König schlägt“)
-    { id: 'k1-koenig3', titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, walls: 10, min: 3, max: 5, bereit: true,
+    { id: 'k1-koenig3', pflicht: true, titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, walls: 10, min: 3, max: 5, bereit: true,
       intro: 'Wieder ein Labyrinth, jetzt mit dem König. Merk dir den Weg und tippe auf „Bereit“.' },
     { id: 'k1-koenig2', titel: 'Königs-Rennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 45, sterne: [1, 2, 3],
       intro: 'Immer nur ein Feld! Sammle in 45 Sekunden so viele Fische wie möglich.',
@@ -81,7 +83,7 @@ window.KAPITEL1 = {
     { id: 'k1-springer2', titel: 'Springer-Ziele', gruppe: 'Springer', typ: 'target', figur: 'n', ziele: 5, help: 2, parken: true,
       intro: 'Spring auf das Zielfeld. Schaffst du es mit wenigen Sprüngen? Zum Schluss parkst du acht Pferde.' },
     // Lehrkraft 11.12. (Nachmittag): beim Springer kein Labyrinth und kein Rennen, dafür Pferdeäpfel als Pflicht
-    { id: 'k1-springer3', titel: 'Pferdeäpfel', gruppe: 'Springer', typ: 'apples', stufe: 1,
+    { id: 'k1-springer3', pflicht: true, titel: 'Pferdeäpfel', gruppe: 'Springer', typ: 'apples', stufe: 1,
       intro: 'Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel. Auf Pferdeäpfel darf keiner springen, und hier wird auch noch nicht geschlagen: Auf das Feld des anderen Springers darf keiner. Wer nicht mehr springen kann, verliert. (In Kapitel 2 kommt die Fortsetzung, mit zwei Springern und mit Schlagen!)' },
     { id: 'k1-bauer1', titel: 'Der Bauer', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: true,
       intro: 'Der Bauer geht nur vorwärts, ein Feld. Beim allerersten Zug darf er auch zwei Felder. Zurück geht der Bauer niemals.',

@@ -4,7 +4,8 @@
 // Figuren-Station; Labyrinth, Rennbahn, Zielscheiben und Pferdeäpfel hängen als Abstecher am Weg. Brücken verbinden die
 // Länder, noch nicht erreichte Länder liegen im Nebel. Am Ende steht der Dorfplatz mit Grundstellung und Prüfung.
 // Pflicht und freiwillig kommen unverändert aus der App: Labyrinth, Rennen usw. sind Pflicht, bis das Kind in der ersten
-// Station der Figur 3 Sterne holt (Überspringen für Starke, seit PR #42). Die Brücke öffnet sich, wenn die nächste Station
+// Station der Figur 3 Sterne holt (Überspringen für Starke, seit PR #42). Seit 20.12. bleibt je Figur eine Übung Pflicht
+// (`pflicht: true`: Labyrinth, beim Springer die Pferdeäpfel). Die Brücke öffnet sich, wenn die nächste Station
 // freigeschaltet ist. Inhalte und Reihenfolge der Stationen ändert die Karte nicht.
 (function () {
   const CA = window.CatAttack;
@@ -201,11 +202,11 @@
       if (T) return `Weiter geht es beim leuchtenden Stein: „${st.titel}“.`;
       const erste = L.teile[0].id;
       return `Jetzt kommt ${st.titel === 'Pferdeäpfel' ? 'die Pferdeäpfel-Wiese' : st.titel.includes('Rennen') ? 'die Rennbahn' : st.titel.includes('Ziele') ? 'die Zielscheibe' : 'das Labyrinth'}. Danach geht die Brücke auf.` +
-        (sterne(erste) < 3 ? ` Mit 3 Sternen bei „${stat(erste).titel}“ werden die Abstecher freiwillig.` : '');
+        (!st.pflicht && sterne(erste) < 3 ? ` Mit 3 Sternen bei „${stat(erste).titel}“ wird dieser Abstecher freiwillig.` : '');
     }
     const offeneFrei = ids(l).filter(id => offen(id) && !sterne(id) && frei(id)).map(id => stat(id).titel);
     if (l === NL - 1 && CA.kapitelGeschafft(ch())) return 'Du kennst alle Figuren! Über die Brücke geht es zum Mäusehafen.';
-    if (brueckeOffen(l)) return `Geschafft! Die Brücke ist offen. Drüben wartet ${LAENDER[l + 1] ? LAENDER[l + 1].nom : 'der Mäusehafen'}.` + (offeneFrei.length ? ' Die Abstecher mit Pfotenspuren kannst du auch noch besuchen. Sie sind freiwillig.' : '');
+    if (brueckeOffen(l)) return `Geschafft! Die Brücke ist offen. Drüben wartet ${LAENDER[l + 1] ? LAENDER[l + 1].nom : 'der Mäusehafen'}.` + (offeneFrei.length ? ' Die Abstecher mit Pfotenspuren kannst du auch noch besuchen. Sie sind Extra-Stationen: freiwillig, aber für den goldenen Orden gehören sie dazu.' : '');
     return 'Dieses Land liegt noch im Nebel. Erst über die Brücke davor!';
   }
 
