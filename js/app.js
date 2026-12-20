@@ -991,41 +991,87 @@
     };
   }
 
-  // Vorführung: Figur in der Mitte, erlaubte Felder leuchten, drei Züge werden gezeigt
+  // Vorführung (Lehrkraft 20.12., Test Kapitel 1): erzählt und langsam (mindestens 12 Sekunden). Erst Name, Aufgabe und Regel,
+  // dann die Richtungen nacheinander gezeigt und benannt; Turm, Läufer und Dame bleiben vor einer Kiste stehen, der Springer
+  // springt darüber. Wer die Vorführung einer Figur schon einmal ganz gesehen hat, darf sie überspringen.
   // Wird die Vorführung abgebrochen (z. B. „Neu“), geht es trotzdem mit after() weiter, solange die Station offen ist;
   // sonst blieben Brett und Figur ohne Bedienung (Fable K2).
+  const VORF = {
+    r: { start: 'd4', satz: 'Das ist der Turm. Er zieht gerade: vor, zurück und zur Seite, so weit er will.',
+      zuege: [['d7', 'Vor …'], ['d2', '… zurück …'], ['g2', '… und zur Seite.']],
+      kiste: { wall: 'g5', bis: 'g4', gegen: 'g7', text: 'Aber über eine Kiste kommt er nicht. Er bleibt davor stehen.' } },
+    b: { start: 'd4', satz: 'Das ist der Läufer. Er zieht schräg, so weit er will.',
+      zuege: [['g7', 'Schräg nach vorn …'], ['e5', '… schräg zurück …'], ['b8', '… in alle vier schrägen Richtungen. Er bleibt immer auf seiner Farbe.']],
+      kiste: { wall: 'd6', bis: 'c7', gegen: 'e5', text: 'Über eine Kiste kommt er nicht. Er bleibt davor stehen.' } },
+    q: { start: 'd4', satz: 'Das ist die Dame, die stärkste Figur. Sie zieht wie Turm und Läufer zusammen: gerade und schräg, so weit sie will.',
+      zuege: [['d7', 'Gerade …'], ['g4', '… schräg …'], ['b4', '… und zur Seite.']],
+      kiste: { wall: 'e4', bis: 'd4', gegen: 'g4', text: 'Über eine Kiste kommt auch die Dame nicht.' } },
+    k: { start: 'e4', satz: 'Das ist der König, die wichtigste Figur. Wird er gefangen, ist die Partie verloren. Er zieht in jede Richtung, aber nur ein Feld weit.',
+      zuege: [['e5', 'Ein Feld vor …'], ['f6', '… ein Feld schräg …'], ['g6', '… ein Feld zur Seite …'], ['g5', '… und ein Feld zurück. Immer nur eins.']] },
+    n: { start: 'd4', satz: 'Das ist der Springer. Er springt wie ein L: zwei Felder gerade, dann eins zur Seite.',
+      zuege: [['e6', 'Zwei nach vorn, eins zur Seite …', 'd6'], ['g5', '… zwei zur Seite, eins nach unten …', 'g6']],
+      sprung: { start: 'g5', walls: ['f4', 'f5', 'f6', 'g4', 'g6', 'h4', 'h5', 'h6'], ziel: 'e4', ueber: 'e5', text: 'Als Einziger springt er über alles drüber, sogar über Kisten.' } },
+    p: { start: 'e2', satz: 'Das ist der Bauer. Er zieht nur geradeaus nach vorn, ein Feld weit, und nie zurück.',
+      zuege: [['e4', 'Beim ersten Zug darf er zwei Felder gehen …'], ['e5', '… danach nur noch eins.']],
+      stopp: { wall: 'e6', text: 'Steht etwas vor ihm, kommt er nicht vorbei.' } }
+  };
   async function demoPiece(ctx, type, after) {
     if (ctx._demo) return;
     ctx._demo = true;
     let fertig = false;
     try { fertig = await demoRun(ctx, type, after); } finally { ctx._demo = false; }
-    if (!fertig && ctx.alive()) after();
+    if (!fertig && ctx.alive()) { ctx.tray(null); after(); }
   }
   async function demoRun(ctx, type, after) {
-    const b = ctx.board;
+    const b = ctx.board, V = VORF[type];
     b.on('move', () => {}); b.on('tap', () => {}); b.on('select', () => {});
-    let pos = type === 'p' ? S('e2') : type === 'n' ? S('d4') : S('d4');
-    const none = { walls: new Set(), mice: new Set(), guards: NOG };
     ctx.select(() => false);
-    const showAt = (p, tp) => { const marks = {}; for (const t of targets(tp, p, none)) marks[t] = 'dot'; b.set({ pieces: [{ id: 1, p: tp.toUpperCase(), sq: p }], items: {}, marks }); b.select(-1); };
-    let tp = type;
-    ctx.say(`Schau zu: Die Punkte zeigen, wohin ${DER[type]} ziehen kann.`);
-    showAt(pos, tp);
-    if (!await ctx.wait(1800)) return;
-    const seq = type === 'p' ? ['e4', 'e5', 'e6'].map(S) : null;
-    for (let k = 0; k < 3; k++) {
-      const opts = targets(tp, pos, none).filter(t => Math.abs((t & 7) - (pos & 7)) + Math.abs((t >> 3) - (pos >> 3)) >= (type === 'k' ? 1 : 2) || type === 'p');
-      const to = seq ? seq[k] : pick(opts.length ? opts : targets(tp, pos, none));
-      b.arrow(pos, to, 'good', 900);
-      if (!await ctx.wait(900)) return;
-      pos = to; showAt(pos, tp);
-      if (type === 'p' && k === 0) ctx.say('Beim ersten Zug darf der Bauer zwei Felder gehen. Danach nur noch eins.');
-      if (!await ctx.wait(1300)) return;
+    let weiter = null;
+    const gesehen = seen('demo-' + type);
+    if (gesehen) ctx.tray('<button class="btn" data-demo-weg="1" style="width:auto;height:auto">Überspringen</button>').querySelector('[data-demo-weg]').addEventListener('click', () => weiter && weiter());
+    const halt = new Promise(res => { weiter = res; }).then(() => 'weg');
+    const warte = async ms => { const r = await Promise.race([ctx.wait(ms), halt]); return r === 'weg' ? 'weg' : r; };
+    const ende = () => { ctx.tray(null); markSeen('demo-' + type); after(); return true; };
+    let pos = S(V.start), walls = new Set();
+    const zeige = (punkte = true) => {
+      const marks = {}, items = {};
+      if (punkte) for (const t of targets(type, pos, { walls, mice: new Set(), guards: NOG })) marks[t] = 'dot';
+      walls.forEach(q => { items[q] = 'wall'; });
+      b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items, marks }); b.select(-1);
+    };
+    const schritt = async (ziel, text, ueber) => {
+      ctx.say(text); const z = S(ziel);
+      if (ueber) { b.arrow(pos, S(ueber), 'good', 1200); b.arrow(S(ueber), z, 'good', 1200); } else b.arrow(pos, z, 'good', 1100);
+      let r = await warte(1100); if (r !== true) return r;
+      pos = z; zeige();
+      return warte(1100);
+    };
+    ctx.say(V.satz); zeige();
+    let r = await warte(4000); if (r === 'weg') return ende(); if (!r) return;
+    for (const [ziel, text, ueber] of V.zuege) { r = await schritt(ziel, text, ueber); if (r === 'weg') return ende(); if (!r) return; }
+    if (V.kiste) {
+      walls = new Set([S(V.kiste.wall)]); zeige();
+      ctx.say(V.kiste.text);
+      b.arrow(pos, S(V.kiste.gegen), 'bad', 2600); b.flash(S(V.kiste.wall), 'bad');
+      r = await warte(1400); if (r === 'weg') return ende(); if (!r) return;
+      b.arrow(pos, S(V.kiste.bis), 'good', 1400);
+      r = await warte(1800); if (r === 'weg') return ende(); if (!r) return;
+    }
+    if (V.sprung) {
+      pos = S(V.sprung.start); walls = new Set(V.sprung.walls.map(S)); zeige();
+      ctx.say(V.sprung.text);
+      r = await warte(2200); if (r === 'weg') return ende(); if (!r) return;
+      r = await schritt(V.sprung.ziel, V.sprung.text, V.sprung.ueber); if (r === 'weg') return ende(); if (!r) return;
+    }
+    if (V.stopp) {
+      walls = new Set([S(V.stopp.wall)]); zeige();
+      ctx.say(V.stopp.text);
+      b.arrow(pos, S(V.stopp.wall), 'bad', 2600);
+      r = await warte(4200); if (r === 'weg') return ende(); if (!r) return;
     }
     ctx.say('Jetzt du!', 'good');
-    if (!await ctx.wait(700)) return;
-    after();
-    return true;
+    r = await warte(900); if (r === false) return;
+    return ende();
   }
 
   // Vorführungen vor einzelnen Runden einer Sammelstation
@@ -1043,7 +1089,7 @@
       if (!await ctx.wait(1600)) return;
       b.arrow(S('e2'), S('e3'), 'good', 900); if (!await ctx.wait(900)) return;
       zeige([['P', 'e3'], ['P', 'e4'], ['n', 'e5']]);
-      ctx.say('Auch vor einer schwarzen Figur bleibt der Bauer stecken: Geradeaus kann er nicht schlagen.');
+      ctx.say('Auch vor einer schwarzen Figur bleibt der Bauer stecken: Geradeaus kommt er nicht vorbei.');
       b.arrow(S('e4'), S('e5'), 'bad', 2600); if (!await ctx.wait(3400)) return;
       ctx.say('Jetzt du!', 'good'); await ctx.wait(700);
     },
