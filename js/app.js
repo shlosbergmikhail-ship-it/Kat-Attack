@@ -67,6 +67,7 @@
     if ('partiebuch' in out && !(istObjekt(out.partiebuch) && Array.isArray(out.partiebuch.zuege) && out.partiebuch.zuege.every(z => typeof z === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(z)))) delete out.partiebuch;
     if (istObjekt(out.partiebuch) && 'start' in out.partiebuch && !(typeof out.partiebuch.start === 'string' && /^[1-8pnbrqkPNBRQK\/]{15,90} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d+ \d+$/.test(out.partiebuch.start))) delete out.partiebuch.start;
     if ('cafeVorgabe' in out && !istObjekt(out.cafeVorgabe)) delete out.cafeVorgabe;
+    if ('titelWahl' in out && !(typeof out.titelWahl === 'string' && /^[a-z0-9]{1,8}$/.test(out.titelWahl))) delete out.titelWahl;
     return out;
   }
   const store = {
@@ -307,7 +308,13 @@
   // Fehlerliste 18.12. (F5): Nach dem Sieg im Finale gibt es den Pokal und den Ehrentitel „Turniersieger/-in“.
   const POKAL_TITEL = ['Turniersieger', 'Turniersiegerin'];
   const pokalGewonnen = () => { const ci = kapIndex('k10'); return ci >= 0 && kapitelGeschafft(KAPITEL[ci]); };
+  // Lehrkraft 20.12. („Ordenstitel nach Wahl“): Im Regal wählt das Kind, welcher Titel auf dem Namensschild steht
+  // (progress.titelWahl = Kennung des Kapitels oder 'pokal'). Ohne Wahl: Pokal, sonst der zuletzt erworbene Orden.
+  const titelGewaehlt = () => { const w = progress.titelWahl; if (w === 'pokal') return pokalGewonnen() ? w : null; const o = ORDEN.find(x => x.kap === w); return o && ordenHat(o) ? w : null; };
   function ehrentitel() {
+    const w = titelGewaehlt();
+    if (w === 'pokal') return POKAL_TITEL[variante().art === 'Katze' ? 1 : 0];
+    if (w) return ordenTitel(ORDEN.find(x => x.kap === w));
     if (pokalGewonnen()) return POKAL_TITEL[variante().art === 'Katze' ? 1 : 0];
     const hat = ORDEN.filter(ordenHat); return hat.length ? ordenTitel(hat[hat.length - 1]) : '';
   }
@@ -462,19 +469,29 @@
     const hat = ORDEN.filter(ordenHat), pokal = pokalGewonnen();
     progress.ordenGesehen = hat.map(o => o.kap); store.save(progress);
     app.innerHTML = `<div class="home regal"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>
-      <h1>Regal</h1><p class="sub">${hat.length} von ${ORDEN.length} Orden</p>
+      <h1>Regal</h1><p class="sub">${hat.length} von ${ORDEN.length} Orden${hat.length > 1 ? ' · Tippe einen Orden an: Sein Titel kann auf dein Namensschild.' : ''}</p>
       <div class="orden-kasten">${ORDEN.map((o, j) => { const on = ordenHat(o), gold = ordenGold(o); return `<button class="orden${on ? ' on' : ''}${gold ? ' gold' : ''}" data-orden="${j}"><span class="orden-symbol" aria-hidden="true">${on ? o.symbol : ''}</span><b>${o.ort}</b><small>${on ? ordenTitel(o) : 'noch leer'}</small></button>`; }).join('')}</div>
       <button class="orden pokal${pokal ? ' on gold' : ''}" id="pokal"><span class="orden-symbol" aria-hidden="true">${pokal ? '🏆' : ''}</span><b>Pokal</b><small>${pokal ? POKAL_TITEL[variante().art === 'Katze' ? 1 : 0] : 'Finale gegen den Baron'}</small></button>
       <div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div></div>`;
     $('#z-zimmer').addEventListener('click', showZimmer);
     $('#druck').addEventListener('click', showDruck);
-    $('#pokal').addEventListener('click', () => popup(pokal ? '<div class="orden-gross" aria-hidden="true">🏆</div><h3>Der große Pokal</h3><p>Du hast das Finale gegen den Baron gewonnen. Der Pokal des Großen Katzenturniers gehört dir!</p>'
-      : '<h3>Pokal</h3><p>Den Pokal gibt es nur für einen Sieg im Finale gegen den Baron, ganz am Ende beim Großen Katzenturnier.</p>', ['OK']));
+    // Titel aufs Namensschild: zweiter Knopf im Fenster eines erworbenen Ordens oder des Pokals
+    const schildKnopf = (id, titel) => ehrentitel() === titel ? ['OK'] : ['OK', '🏷️ Aufs Namensschild'];
+    const schildHinweis = btns => btns.length === 1 ? '<p class="ch-sub">🏷️ Dieser Titel steht auf deinem Namensschild.</p>' : '';
+    const aufsSchild = id => { progress.titelWahl = id; store.save(progress); showRegal(); };
+    $('#pokal').addEventListener('click', async () => {
+      const titel = POKAL_TITEL[variante().art === 'Katze' ? 1 : 0], btns = pokal ? schildKnopf('pokal', titel) : ['OK'];
+      const k = await popup(pokal ? '<div class="orden-gross" aria-hidden="true">🏆</div><h3>Der große Pokal</h3><p>Du hast das Finale gegen den Baron gewonnen. Der Pokal des Großen Katzenturniers gehört dir!</p>' + schildHinweis(btns)
+        : '<h3>Pokal</h3><p>Den Pokal gibt es nur für einen Sieg im Finale gegen den Baron, ganz am Ende beim Großen Katzenturnier.</p>', btns);
+      if (btns[k] && btns[k].includes('Namensschild')) aufsSchild('pokal');
+    });
     app.querySelectorAll('[data-orden]').forEach(x => x.addEventListener('click', () => {
       const o = ORDEN[+x.dataset.orden], ch = KAPITEL[kapIndex(o.kap)], on = ordenHat(o);
       const liste = ch ? `<p class="ch-sub">Das lernst du hier:</p><ul class="tlist">${kannListe(ch).map(k => `<li><span>${k.ok ? '✅' : '⬜'} ${k.kann}</span></li>`).join('')}</ul>` : '';
-      popup(on ? `<div class="orden-gross" aria-hidden="true">${o.symbol}</div><h3>${ordenTitel(o)}</h3><p>${o.kann}</p>${goldText(ch)}${liste}`
-        : `<h3>${o.ort}</h3><p>Noch leer. Diesen Orden gibt es nach der Prüfung im Kapitel „${ch ? ch.name : o.ort}“.</p>${liste}`, ['OK']);
+      const btns = on ? schildKnopf(o.kap, ordenTitel(o)) : ['OK'];
+      popup(on ? `<div class="orden-gross" aria-hidden="true">${o.symbol}</div><h3>${ordenTitel(o)}</h3><p>${o.kann}</p>${schildHinweis(btns)}${goldText(ch)}${liste}`
+        : `<h3>${o.ort}</h3><p>Noch leer. Diesen Orden gibt es nach der Prüfung im Kapitel „${ch ? ch.name : o.ort}“.</p>${liste}`, btns)
+        .then(k => { if (btns[k] && btns[k].includes('Namensschild')) aufsSchild(o.kap); });
     }));
     window.scrollTo(0, 0);
   }
