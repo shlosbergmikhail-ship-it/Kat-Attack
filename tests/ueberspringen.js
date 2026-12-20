@@ -70,9 +70,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const kap1 = doc.querySelectorAll('section.chapter')[0];
   t(kap1.classList.contains('gold') && /57 von 57 Sternen/.test(kap1.textContent) && /Goldener Orden/.test(kap1.textContent), 'Alle Sterne in K1: Kapitel golden, „57 von 57 Sternen“, „Goldener Orden“');
   CA.showRegal(); { const o1 = doc.querySelector('.orden[data-orden="0"]'); t(o1 && o1.classList.contains('gold') && o1.classList.contains('on'), 'Regal: Orden vom Katzendorf ist golden'); }
-  // Lehrkraft 19.12.: Gold = Kür (K1 hat keine) und fehlerfreie Prüfung; Sterne in Pflichtstationen zählen nicht
+  // Lehrkraft 19.12.: Gold = Extra-Stationen und fehlerfreie Prüfung; Sterne in Pflichtstationen zählen nicht
   P.stars['k1-turm2'] = 2; karte();
   t(doc.querySelectorAll('section.chapter')[0].classList.contains('gold'), 'Zwei Sterne in einer Pflichtstation: Kapitel bleibt golden (Gold hängt an Kür und Prüfung)');
+  // Lehrkraft 20.12. (Test Kapitel 1): eine übersprungene Übung ist eine Extra-Station und fehlt für Gold
+  delete P.stars['k1-turm2']; karte();
+  t(!doc.querySelectorAll('section.chapter')[0].classList.contains('gold') && /Für Gold fehlt noch: die Extra-Stationen \(„Turm-Rennen“\)/.test(CA.intern.goldText(K1)), 'Übersprungenes Turm-Rennen fehlt für Gold: „Für Gold fehlt noch: die Extra-Stationen („Turm-Rennen“)“');
+  P.stars['k1-turm2'] = 1; karte();
+  t(doc.querySelectorAll('section.chapter')[0].classList.contains('gold'), 'Turm-Rennen gespielt (1 Stern genügt): wieder golden');
   P.stars['k1-boss'] = 2; karte();
   t(!doc.querySelectorAll('section.chapter')[0].classList.contains('gold'), 'Prüfung nicht fehlerfrei: Kapitel nicht golden');
   CA.showRegal(); t(!doc.querySelector('.orden[data-orden="0"]').classList.contains('gold') && doc.querySelector('.orden[data-orden="0"]').classList.contains('on'), 'Prüfung nicht fehlerfrei: Orden silbern, nicht golden');

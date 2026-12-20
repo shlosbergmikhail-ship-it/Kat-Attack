@@ -18,8 +18,8 @@ window.KAPITEL_TREPPE = {
       auftrag: 'Matt in 2 mit zwei Türmen. Ist ein Turm in Gefahr?' },
     // Lehrkraft 14.12.: „Die ganze Treppe“ entfällt (das Kind hat die Treppe schon oft gebaut, Station liegt im Parkplatz),
     // und „Treppenmatt allein“ ist selbst die Prüfung – keine zweite, fast gleiche Prüfung mehr.
-    { id: 'kt-allein', bonus: true, titel: 'Drei Treppen allein', gruppe: 'Kür', typ: 'treppenmatt', art: 'voll', runden: 3, hilfe: 'ohne',
-    intro: 'Kür: drei Treppenmatts von Anfang an, ohne Namen an den Türmen. Jedes Mal steht der König woanders, und du entscheidest selbst, zu welchem Rand du ihn treibst. Der Tipp-Knopf hilft, wenn du nicht weiterweißt.' },
+    { id: 'kt-allein', bonus: true, titel: 'Drei Treppen allein', gruppe: 'Extra', typ: 'treppenmatt', art: 'voll', runden: 3, hilfe: 'ohne',
+    intro: 'Extra-Station: drei Treppenmatts von Anfang an, ohne Namen an den Türmen. Jedes Mal steht der König woanders, und du entscheidest selbst, zu welchem Rand du ihn treibst. Der Tipp-Knopf hilft, wenn du nicht weiterweißt.' },
     { id: 'kt-boss', titel: 'Treppenmatt allein', gruppe: 'Prüfung', typ: 'treppenmatt', art: 'voll', runden: 1, boss: true, maxZuege: 30, hilfeNach: 2,
       hilfeText: 'Die Treppe ist knifflig, und du hast es schon zweimal versucht. Möchtest du diesmal die Namen an den Türmen sehen (Riegel und Schubs) und den Tipp-Knopf benutzen?',
       intro: 'Die Prüfung: ein Treppenmatt von Anfang an, ohne Namen an den Türmen und ohne Tipp. Du entscheidest selbst, zu welchem Rand du den König treibst. Pass auf deine Türme auf, und setz in höchstens 30 Zügen matt. Bis zu zwei Fehler nimmt Mira zurück (dann gibt es höchstens zwei Sterne), beim dritten ist die Prüfung vorbei.' }

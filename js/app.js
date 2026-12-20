@@ -145,13 +145,14 @@
   // Goldener Stempel (Lehrkraft 11.12.): alle Stationen des Kapitels mit 3 Sternen
   const sterneKapitel = ch => ch.stationen.reduce((n, x) => n + starsOf(x.id), 0);
   // Lehrkraft 19.12.2026: Silber = Pflichtstationen und Prüfung geschafft (= kapitelGeschafft, der Orden).
-  // Gold = zusätzlich alle Kür-Stationen geschafft und die Prüfung fehlerfrei (3 Sterne). Vergolden geht jederzeit.
+  // Gold = zusätzlich alle Extra-Stationen (früher „Kür“) geschafft und die Prüfung fehlerfrei (3 Sterne). Vergolden geht jederzeit.
   // goldFehlt(ch): was noch fehlt (null, solange das Kapitel nicht geschafft ist)
   function goldFehlt(ch) {
     if (!ch || !kapitelGeschafft(ch)) return null;
     const boss = ch.stationen.find(x => x.boss);
     // Audit 19.12.: Spielautomaten (typ 'automat') vergeben nie Sterne und zählen deshalb nicht zur Kür
-    return { kuer: ch.stationen.filter(x => x.bonus && x.typ !== 'automat' && !starsOf(x.id)), pruefung: !!boss && starsOf(boss.id) < 3, boss };
+    // Lehrkraft 20.12. (Test Kapitel 1): Übungen, die nach 3 Sternen freiwillig wurden, sind Extra-Stationen und gehören zu Gold
+    return { kuer: ch.stationen.filter((x, j) => ((x.bonus && x.typ !== 'automat') || uebersprungen(ch, j)) && !starsOf(x.id)), pruefung: !!boss && starsOf(boss.id) < 3, boss };
   }
   const kapitelGold = ch => { const f = goldFehlt(ch); return !!f && !f.kuer.length && !f.pruefung; };
   // Erkennungsaufgaben: bestanden erst ab drei Vierteln richtig (z. B. 6 von 8); Sterne zeigen die Güte
@@ -450,9 +451,9 @@
   // Was zum goldenen Orden noch fehlt (Regal und Kapitelseite)
   function goldText(ch) {
     const f = goldFehlt(ch); if (!f) return '';
-    if (!f.kuer.length && !f.pruefung) return '<p class="kann gold-text">🏆 Goldener Orden: alle Kür-Stationen und eine fehlerfreie Prüfung!</p>';
+    if (!f.kuer.length && !f.pruefung) return '<p class="kann gold-text">🏆 Goldener Orden: alle Extra-Stationen und eine fehlerfreie Prüfung!</p>';
     const teile = [];
-    if (f.kuer.length) teile.push(`die Kür (${f.kuer.map(x => '„' + x.titel + '“').join(', ')})`);
+    if (f.kuer.length) teile.push(`die Extra-Stationen (${f.kuer.map(x => '„' + x.titel + '“').join(', ')})`);
     if (f.pruefung) teile.push('die Prüfung ohne Fehler und ohne Hilfe');
     return `<p class="kann">🥈 Silberner Orden. Für Gold fehlt noch: ${teile.join(' und ')}.</p>`;
   }
@@ -519,7 +520,7 @@
         : jetzt && jetzt.ci === ci ? '<span class="ort-zustand jetzt">Hier geht’s weiter</span>'
         : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${!ch.stern && vorOrden && PFLICHTWEG.includes(ch) ? 'Erst den Orden davor holen' : sperrText(ci)}</span>`;
       const ortSymbole = ORT_SYMBOL; // wie auf der Landkarte, nach Kapitel-Kennung
-      html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ch.id] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Gold: Kür und fehlerfreie Prüfung">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Gold!') : ''}</div>
+      html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ch.id] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Gold: Extra-Stationen und fehlerfreie Prüfung">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Gold!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
       let nextMarked = false, nr = 0; const gruppen = [];
@@ -536,7 +537,7 @@
       const haupt = gruppen.filter(g => g.haupt.length), seite = gruppen.filter(g => g.seite.length);
       html += `<div class="wege${seite.length ? ' mit-seitenweg' : ''}"><div class="hauptweg">` +
         haupt.map(g => `<div class="group">${g.name}</div><div class="weg"><div class="stations">${g.haupt.join('')}</div></div>`).join('') + '</div>';
-      if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Kür · freiwillig, für Gold</span>` +
+      if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Extra-Stationen · freiwillig, für Gold</span>` +
         seite.map(g => `<div class="sw-gruppe">${g.name}</div><div class="stations">${g.seite.join('')}</div>`).join('') + '</aside>';
       html += '</div>';
       if (ci === 0 && window.CatAttack && window.CatAttack.katzendorf) {
@@ -724,7 +725,7 @@
         const namen = (n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'));
         const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! ${nochPflicht ? '' : 'Du darfst gleich weiter zur nächsten Figur. '}${namen} ${frei.length > 1 ? 'sind' : 'ist'} jetzt ${frei.length > 1 ? 'Extra-Stationen' : 'eine Extra-Station'}: Du kannst ${frei.length > 1 ? 'sie' : 'sie'} auch später spielen. Für den goldenen Orden ${frei.length > 1 ? 'gehören sie' : 'gehört sie'} dazu.</p>` : '';
         const goldNeu = stars > 0 && kapitelGold(ch) && !progress['gold-' + ch.id] && (progress['gold-' + ch.id] = 1, store.save(progress), true);
-        const goldHtml = goldNeu ? `<p class="kann gold-text">🏆 Gold! Alle Kür-Stationen und eine fehlerfreie Prüfung.${ordenVon(ch) ? ' Dein Orden im Regal ist jetzt golden.' : ''}</p>` : '';
+        const goldHtml = goldNeu ? `<p class="kann gold-text">🏆 Gold! Alle Extra-Stationen und eine fehlerfreie Prüfung.${ordenVon(ch) ? ' Dein Orden im Regal ist jetzt golden.' : ''}</p>` : '';
         const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
         const choice = btns[k];
         if (choice === 'Mit Mira üben') { startTraining(nach, 'Nachtraining', { ci, i }); return; }

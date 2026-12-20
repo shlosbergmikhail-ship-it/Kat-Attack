@@ -36,7 +36,7 @@ window.KAPITEL_DAME = {
         { fen: '4K3/3P4/3pkp2/7R/8/8/8/8 w - - 0 1', ziel: 'd7d8n', text: 'Hier setzt nur eine einzige Figur matt. Welche?', gut: 'Springer-Matt! Eine Dame auf d8 gibt kein Schach. Das nennt man Unterverwandlung.' }
       ] },
     // Lehrkraft 19.12.: Unterverwandlung (Bauerndiplom Nr. 6) als Kür: Patt vermeiden mit dem Turm, Matt mit dem Springer
-    { id: 'k5-umwandlung', bonus: true, titel: 'Nicht immer die Dame!', gruppe: 'Kür: Nicht immer die Dame!', typ: 'special',
+    { id: 'k5-umwandlung', bonus: true, titel: 'Nicht immer die Dame!', gruppe: 'Extra: Nicht immer die Dame!', typ: 'special',
       intro: 'Kommt ein Bauer auf die letzte Reihe, darfst du dir eine Figur aussuchen: Dame, Turm, Läufer oder Springer. Meistens ist die Dame am besten. Aber nicht immer: Manchmal setzt die Dame patt, dann ist der Turm besser. Und manchmal setzt nur der Springer matt! Zieh den Bauern nach vorn und wähl die Figur.',
       falsch: 'Hier geht es um den Bauern. Zieh ihn auf die letzte Reihe!',
       runden: [
