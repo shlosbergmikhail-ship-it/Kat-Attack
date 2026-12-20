@@ -336,6 +336,9 @@
   function showScene(chId, part, alive = () => true) {
     const panels = (window.STORY && STORY[chId] && STORY[chId][part]) || [];
     if (!panels.length) return Promise.resolve();
+    // Fable 20.12. (K3): An den Sternorten spricht der Baron „spät“ (p.spaet), wenn das Kind schon drei Sternorden
+    // aus anderen Orten hat. So passt sein Wandel zu jeder Reihenfolge der Sternorte.
+    const spaet = STERN.filter(c => c.id !== chId && kapitelGeschafft(c)).length >= 3;
     return new Promise(res => {
       let k = 0;
       const o = document.createElement('div'); o.className = 'overlay scene';
@@ -345,7 +348,7 @@
       // Befund C-14: Regieanweisung und Bildname nur im Testmodus; Kinder sehen bis zu den echten Bildern nur den Sprecher.
       function draw() {
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
-        const p = { ...p0, text: mitHallo(p0.text) };
+        const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
           <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png" onerror="this.remove()">${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="background:${sp.farbe};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${sp.kurz}</span></span>`}</div>
           <div class="bubble"><span class="avatar" style="background:${sp.farbe}">${sp.kurz}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>

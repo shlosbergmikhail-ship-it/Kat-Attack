@@ -155,16 +155,24 @@ window.STORY = {
   },
   k5t: {
     start: [
-      { bild: 'k5t-start-1', sprecher: 'kruemel', motiv: 'Krümel sitzt auf der untersten Stufe einer langen Steintreppe, zwei Türme neben sich', text: 'Das Treppenmatt kennen wir schon aus dem Mattturm. Aber wenn der König mitten auf dem Brett steht? Vielleicht schieben ihn die Türme abwechselnd an den Rand?' },
+      { bild: 'k5t-start-1', sprecher: 'kruemel', motiv: 'Krümel sitzt auf der untersten Stufe einer langen Steintreppe, die hinten zu Wolkes Turm hinaufführt (oben leuchtet die Laterne), zwei Türme neben sich', text: 'Die Treppe führt hinten hinauf zu Wolkes Turm! Das Treppenmatt kennen wir schon aus dem Mattturm. Aber wenn der König mitten auf dem Brett steht? Vielleicht schieben ihn die Türme abwechselnd an den Rand?' },
       { bild: 'k5t-start-2', sprecher: 'mira', motiv: 'Mira zeigt die Treppe hinauf, oben ein kleiner König', text: 'Genau, Krümel! Das ist die Treppe: Die zwei Türme schieben den König Stufe für Stufe an den Rand. Ich zeige euch, wie.' }
     ],
     vorPruefung: [
-      { bild: 'k5t-baron-1', sprecher: 'baron', motiv: 'Der Baron steht oben auf der langen Steintreppe, die Arme verschränkt, und schaut auf die neue Katze herab', text: 'Zwei Türme und eine Treppe? Der König läuft euch doch einfach davon!' },
+      { bild: 'k5t-baron-1', sprecher: 'baron', motiv: 'Der Baron steht oben auf der langen Steintreppe, die Arme verschränkt, und schaut auf die neue Katze herab', spaet: 'Zwei Türme … Das Treppenmatt war das Erste, was ich bei meiner Lehrerin gelernt habe. Mal sehen, ob du es auch kannst.', text: 'Zwei Türme und eine Treppe? Der König läuft euch doch einfach davon!' },
       { bild: 'k5t-mira-1', sprecher: 'mira', motiv: 'Mira stellt zwei Türme und zwei Könige auf ein Brett am Fuß der Treppe', text: 'Lass ihn reden. Jetzt ganz allein: ein Treppenmatt von Anfang an. Pass auf deine Türme auf!' }
     ],
     ende: [
-      { bild: 'k5t-dank', sprecher: 'mira', motiv: 'Mira und die neue Katze stehen oben auf der Treppe, Mira überreicht einen Orden mit einer kleinen Treppe darauf, Krümel klatscht', text: 'Ganz nach oben, Stufe für Stufe! So sicher setzt kaum jemand mit zwei Türmen matt. Hier ist dein Orden.' },
+      { bild: 'k5t-dank', sprecher: 'wolke', motiv: 'Turmwächterin Wolke steht oben an der Treppe vor ihrer Turmtür und überreicht der neuen Katze einen Orden mit einer kleinen Treppe darauf; Mira und Krümel klatschen', text: 'Stufe für Stufe bis nach oben! So sicher setzt kaum jemand mit zwei Türmen matt. Hier ist mein Orden für dich.' },
       { bild: 'k5t-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel reibt sich den Kopf und lacht', text: 'Ich bin zweimal von der Treppe gefallen. Aber jetzt kann ich es auch!' }
+    ]
+  },
+  k5b: {
+    // Fable 20.12. (K1): Abschluss nach der Prüfung des Mattturms II, ohne Orden
+    ende: [
+      { bild: 'k5b-ende-1', sprecher: 'wolke', motiv: 'Turmwächterin Wolke oben im Mattturm, aus jedem Fenster jeder Etage leuchtet Licht', text: 'Jetzt brennt mein Licht auf jeder Etage!' },
+      { bild: 'k5b-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel zählt an seinen Pfoten ab, hinter ihm drei kleine Bretter mit Mattbildern', text: 'Grundreihe, Todeskuss, Treppe: Ich erkenne sie jetzt alle drei!' },
+      { bild: 'k5b-ende-2', sprecher: 'mira', motiv: 'Mira zeigt vom Turm hinunter auf einen bunten Markt am Hafen', text: 'Dann auf zum Fischmarkt. Dort lernt ihr, was eure Figuren wert sind.' }
     ]
   },
   k5d: {
@@ -175,12 +183,12 @@ window.STORY = {
       { bild: 'k5d-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf das Brett: Um den schwarzen König leuchtet ein goldener Kasten, die Dame steht daneben', text: 'Gut aufgepasst, Krümel! Die Dame braucht einen Plan: den König einkasten, an den Rand drängen und dann mattsetzen.' }
     ],
     vorPruefung: [
-      { bild: 'k5d-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt frech auf dem Thron der Königin und hält ein Zählbrett mit vielen Strichen hoch', text: 'Fünfzig Züge, mehr hast du nicht. Und wenn es Patt wird, gehört die Wette mir!' },
+      { bild: 'k5d-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt frech auf dem Thron der Königin und hält ein Zählbrett mit vielen Strichen hoch', spaet: 'Fünfzig Züge. Früher hätte ich gewettet, dass du ins Patt läufst. Heute bin ich mir da nicht mehr so sicher.', text: 'Fünfzig Züge, mehr hast du nicht. Und wenn es Patt wird, gehört die Wette mir!' },
       { bild: 'k5d-koenigin-1', sprecher: 'koenigin', motiv: 'Die Königin stellt König und Dame auf ein Brett, der schwarze König steht in der Mitte', text: 'Zeig ihm, wie man mit der Dame mattsetzt. Diesmal ohne Kasten und ohne Hilfe.' }
     ],
     ende: [
       { bild: 'k5d-dank', sprecher: 'koenigin', motiv: 'Königin Samtpfote empfängt die neue Katze im Saal des Damenschlosses und überreicht einen Orden mit einer Krone', text: 'Du hast die Dame klug geführt und mattgesetzt, ganz ohne Patt. Dafür bekommst du diesen Orden.' },
-      { bild: 'k5d-ende-baron', sprecher: 'baron', motiv: 'Der Baron steigt vom Thron und lässt die Sanduhr fallen', text: 'Kein Patt? Dann ist die Wette wohl verloren …' },
+      { bild: 'k5d-ende-baron', sprecher: 'baron', motiv: 'Der Baron steigt vom Thron und lässt die Sanduhr fallen', spaet: 'Kein Patt. Hm. Sauber zu Ende gespielt.', text: 'Kein Patt? Dann ist die Wette wohl verloren …' },
       { bild: 'k5d-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel verbeugt sich vor der Königin, eine kleine Dame unter dem Arm', text: 'Einkasten, an den Rand, matt. Und dem König nie das letzte Feld wegnehmen, wenn er nicht im Schach steht!' }
     ]
   },
@@ -211,12 +219,12 @@ window.STORY = {
       { bild: 'k7-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: Ein Springer greift zwei schwarze Figuren gleichzeitig an (zwei Pfeile, ohne Schrift)', text: 'Gut gedacht, Krümel! Im Schach heißt das Gabel: Eine Figur greift zwei auf einmal an. Der Gegner kann nur eine retten.' }
     ],
     vorPruefung: [
-      { bild: 'k7-baron-1', sprecher: 'baron', motiv: 'Der Baron steht als Zirkusdirektor mit Zylinder in der Manege', text: 'Zwei auf einmal? Das ist doch nur ein Zirkustrick! Ich wette, das schafft keiner viermal.' },
+      { bild: 'k7-baron-1', sprecher: 'baron', motiv: 'Der Baron steht als Zirkusdirektor mit Zylinder in der Manege', spaet: 'Zwei auf einmal. Den Trick kenne ich. Ich wette trotzdem: Viermal schaffst du das nicht.', text: 'Zwei auf einmal? Das ist doch nur ein Zirkustrick! Ich wette, das schafft keiner viermal.' },
       { bild: 'k7-baron-2', sprecher: 'pirouette', motiv: 'Pirouette hält sechs Reifen hoch, durch die man springen muss', text: 'Die Wette gilt! Sechs Reifen. Mit vier Gabeln hast du gewonnen. Manege frei!' }
     ],
     ende: [
       { bild: 'k7-dank', sprecher: 'pirouette', motiv: 'Pirouette jongliert strahlend mit zwei Bällen und überreicht dabei einen Orden', text: 'Zwei auf einmal, ich kann es wieder! Danke dir. Hier ist mein Orden für dich.' },
-      { bild: 'k7-ende-1', sprecher: 'baron', motiv: 'Der Baron versucht selbst zu jonglieren, die Bälle fallen ihm auf den Kopf', text: 'Autsch! Wette verloren … So schwer kann das doch nicht sein!' },
+      { bild: 'k7-ende-1', sprecher: 'baron', motiv: 'Der Baron versucht selbst zu jonglieren, die Bälle fallen ihm auf den Kopf', spaet: 'Autsch! Viermal … Ich hätte es wissen müssen. Wette verloren, ehrlich verloren.', text: 'Autsch! Wette verloren … So schwer kann das doch nicht sein!' },
       { bild: 'k7-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel hüpft wie ein Springer über die Manege', text: 'Gabel! Mit dem Springer geht das am besten. Das probiere ich gleich aus!' }
     ]
   },
@@ -228,7 +236,7 @@ window.STORY = {
       { bild: 'k8-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: ein Läufer, auf seiner Linie zwei schwarze Figuren hintereinander (Pfeil durch beide)', text: 'Genau das ist die Frage, Krümel. Im Schach muss man auch sehen, was hinter einer Figur steht. Daraus entstehen Spieß und Fesselung.' }
     ],
     vorPruefung: [
-      { bild: 'k8-baron-1', sprecher: 'baron', motiv: 'Der Baron schaut verkehrt herum durch ein Fernrohr', text: 'Linien, Strahlen, Sterne … pah! Ich sehe nur, was direkt vor mir steht, und das reicht.' },
+      { bild: 'k8-baron-1', sprecher: 'baron', motiv: 'Der Baron schaut verkehrt herum durch ein Fernrohr', spaet: 'Linien, Strahlen, Sterne … Früher habe ich so etwas auch gesehen. Heute schaue ich wohl nicht mehr genau genug hin.', text: 'Linien, Strahlen, Sterne … pah! Ich sehe nur, was direkt vor mir steht, und das reicht.' },
       { bild: 'k8-baron-2', sprecher: 'komet', motiv: 'Professorin Komet legt sechs Sternenkarten auf einen Tisch', text: 'Dann schauen wir gemeinsam genauer hin: drei Spieße und drei Fesselungen.' }
     ],
     ende: [
@@ -245,7 +253,7 @@ window.STORY = {
       { bild: 'k9-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: zwei Könige allein, dazwischen ein Händedruck-Symbol', text: 'Gut so, Krümel! Wenn keiner gewinnt, heißt das Remis: unentschieden. Und wer Remis kennt, verliert viel seltener.' }
     ],
     vorPruefung: [
-      { bild: 'k9-baron-1', sprecher: 'baron', motiv: 'Der Baron tritt aus dem Nebel, er hat sich offensichtlich verlaufen und ist voller Blätter', text: 'Remis? Das gibt es bei mir nicht! Ich gewinne immer … meistens.' },
+      { bild: 'k9-baron-1', sprecher: 'baron', motiv: 'Der Baron tritt aus dem Nebel, er hat sich offensichtlich verlaufen und ist voller Blätter', spaet: 'Remis? Früher hätte ich gesagt: Das gibt es bei mir nicht. Heute weiß ich das nicht mehr so genau.', text: 'Remis? Das gibt es bei mir nicht! Ich gewinne immer … meistens.' },
       { bild: 'k9-baron-2', sprecher: 'moos', motiv: 'Försterin Moos stellt sechs kleine Bretter auf einen Baumstamm', text: 'Sechs Stellungen. Viermal fragst du dich: remis oder nicht? Zweimal rettest du dich selbst.' }
     ],
     ende: [
