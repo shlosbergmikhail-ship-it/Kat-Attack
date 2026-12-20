@@ -1,22 +1,26 @@
 // ===== Kapitel 10: Das Große Katzenturnier – die ganze Partie =====
 window.KAPITEL10 = {
-  id: 'k10', titel: 'Kapitel 10', name: 'Das Große Katzenturnier', untertitel: 'Die ganze Partie',
+  id: 'k10', titel: 'Kapitel 10', name: 'Das Große Katzenturnier', untertitel: 'K.-o.-Turnier: drei Partien',
   stationen: [
+    // Lehrkraft 20.12.2026: K.-o.-Turnier statt Aufgaben. Drei Partien, jede etwas schwerer (gemessen Computer gegen Computer,
+    // je 20 Partien): Makrele (Stufe 1, Zufall 0,35, so stark wie Krümel in der ersten Partie), Tatze (Stufe 1,5, Zufall 0,45:
+    // schlägt Krümels Revanche 13:7, verliert gegen den Baron 6:14), Baron (Stufe 1,5, Zufall 0,3). Wer verliert, darf neu antreten.
+    { id: 'k10-viertel', titel: 'Viertelfinale', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'makrele', sprecher: 'makrele', level: 1, zufall: 0.35, aufgabe: 10, nachSzene: 'viertel',
+      intro: 'Viertelfinale! Deine Gegnerin ist Händlerin Makrele. Wer gewinnt, kommt ins Halbfinale. Liegst du 10 Fische vorn, gibt sie auf.',
+      auftrag: 'Du bist Weiß. Denk an die goldenen Regeln!' },
+    { id: 'k10-halb', titel: 'Halbfinale', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'tatze', sprecher: 'tatze', level: 1.5, zufall: 0.45, aufgabe: 10, nachSzene: 'halb',
+      intro: 'Halbfinale! Trainerin Tatze spielt stärker als Makrele. Wer gewinnt, steht im Finale. Liegst du 10 Fische vorn, gibt sie auf.',
+      auftrag: 'Du bist Weiß. Schau vor jedem Zug, was Tatze angreift!' },
     // Lehrkraft 14.12.: Die drei goldenen Regeln, Schäfermatt abwehren und das Probe-Bauerndiplom stehen jetzt im Turnierlager (content-kl.js).
-    // Lehrkraft 15.12. (nach Codex-Prüfung): Die Partie gegen den Baron kommt zuerst, die Damenmatt-Wiederholung ist freiwillig.
+    // Lehrkraft 15.12. (nach Codex-Prüfung): Die Damenmatt-Wiederholung ist freiwillig.
     // Lehrkraft 19.12.: Turmmatt (1–3 und allein) und die Quadratregel sind entfernt (Parkplatz, später Schachuniversität).
-    // Das Finale prüft nur Pflichtstoff aus den Sternorten: Gabel, Spieß, Fesselung und Matt in 1.
-    // Lehrkraft 19.12.: Baron stärker als Krümel (vorher Stufe 1: Krümels Revanche schlug ihn 17:3), jetzt Stufe 1,5
-    { id: 'k10-partie', titel: 'Die ganze Partie', gruppe: 'Turnier', typ: 'partie', level: 1.5, zufall: 0.3, aufgabe: 10,
-      intro: 'Jetzt gilt es: eine ganze Partie gegen den Baron, von der Grundstellung an. Denk an die goldenen Regeln, schau vor jedem Zug, was der Baron angreift, und nutze deine Tricks: Gabel, Spieß, Fesselung! Liegst du 10 Fische vorn, gibt der Baron auf.',
-      auftrag: 'Du bist Weiß. Viel Glück!' },
     { id: 'k10-damenmatt', bonus: true, titel: 'Damenmatt: Wiederholung', gruppe: 'Wiederholung', typ: 'mattlehrgang', phase: 'Q', hilfen: ['ohne'], ohneVorfuehrung: true,
       intro: 'Kurze Wiederholung aus dem Damenschloss: Setz mit König und Dame matt, ganz ohne Hilfe. Einkasten, an den Rand drängen, König holen, matt.' },
-    { id: 'k10-boss', titel: 'Das Finale', gruppe: 'Turnier', typ: 'taktik', boss: true, pools: ['gabel.n', 'gabel.q', 'spiess.b', 'fesselung.b', 'treppe2', 'treppe2.gefahr', 'matt1'], anzahl: 6, bestehen: 4,
-      // Audit 19.12.: ein Treppenmatt in 2 (Katzentreppe) statt eines zweiten Matt in 1
-      je: [[['gabel.n'], 1], [['gabel.q'], 1], [['spiess.b'], 1], [['fesselung.b'], 1], [['treppe2', 'treppe2.gefahr'], 1], [['matt1'], 1]],
-      nachtraining: { gabel: ['k7-springer', 'k7-dame'], spiess: ['k8-spiess'], fesselung: ['k8-fessel'], 'treppe2': ['kt-zwei'], 'treppe2.gefahr': ['kt-zwei'], matt1: ['k5-pfad1-1'] }, bossText: 'Du hast das Große Katzenturnier gewonnen!',
-      intro: 'Das Finale gegen den Baron! Sechs Aufgaben aus deinen Orten: Springergabel, Damengabel, Spieß, Fesselung, Treppenmatt in 2 und Matt in 1. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 4 richtigen gewinnst du das Turnier.' },
+    // Lehrkraft 19.12.: Baron stärker als Krümel (vorher Stufe 1: Krümels Revanche schlug ihn 17:3), jetzt Stufe 1,5.
+    // Lehrkraft 20.12.: Die Partie gegen den Baron ist das Finale und die Prüfung des Turniers (Pokal).
+    { id: 'k10-partie', titel: 'Das Finale', gruppe: 'Finale', boss: true, typ: 'partie', level: 1.5, zufall: 0.3, aufgabe: 10,
+      intro: 'Das Finale des Großen Katzenturniers: eine ganze Partie gegen den Baron. Er ist der stärkste Spieler im Turnier. Liegst du 10 Fische vorn, gibt er auf. Gewinnst du, gehört der Pokal dir!',
+      auftrag: 'Du bist Weiß. Viel Glück!' }
   ]
 };
 // Lehrkraft 19.12.: Turmmatt-Lehrgang und Quadratregel aus der Grundschule des Schachs entfernt (Parkplatz, später Schachuniversität)
@@ -32,4 +36,13 @@ if (window.PARKPLATZ) window.PARKPLATZ.stationen.push(
   { id: 'k10-quadrat', herkunft: 'bisher Turnier', bonus: true, titel: 'Bauer zur Dame?', gruppe: 'Endspiel', typ: 'quadrat', runden: 6,
       intro: 'Ein Bauer läuft allein zur Dame, der schwarze König jagt ihn. Schafft er es? Die Quadratregel hilft: Zeichne vom Bauern bis zur letzten Reihe ein Quadrat. Steht der schwarze König darin oder kommt er mit seinem Zug hinein, fängt er den Bauern.',
       auftrag: 'Weiß ist am Zug. Schafft es der Bauer zur Dame?' }
+);
+// Lehrkraft 20.12.: Das Turnier besteht nur noch aus Partien; das Aufgaben-Finale liegt im Parkplatz (die Sternorte und das
+// Probe-Bauerndiplom prüfen denselben Stoff schon).
+if (window.PARKPLATZ) window.PARKPLATZ.stationen.push(
+  { id: 'k10-boss', herkunft: 'bisher Turnier (Aufgaben-Finale, bis 19.12.)', titel: 'Taktik-Finale', gruppe: 'Turnier', typ: 'taktik', pools: ['gabel.n', 'gabel.q', 'spiess.b', 'fesselung.b', 'treppe2', 'treppe2.gefahr', 'matt1'], anzahl: 6, bestehen: 4,
+      // Audit 19.12.: ein Treppenmatt in 2 (Katzentreppe) statt eines zweiten Matt in 1
+      je: [[['gabel.n'], 1], [['gabel.q'], 1], [['spiess.b'], 1], [['fesselung.b'], 1], [['treppe2', 'treppe2.gefahr'], 1], [['matt1'], 1]],
+      nachtraining: { gabel: ['k7-springer', 'k7-dame'], spiess: ['k8-spiess'], fesselung: ['k8-fessel'], 'treppe2': ['kt-zwei'], 'treppe2.gefahr': ['kt-zwei'], matt1: ['k5-pfad1-1'] }, bossText: 'Du hast das Große Katzenturnier gewonnen!',
+      intro: 'Das Finale gegen den Baron! Sechs Aufgaben aus deinen Orten: Springergabel, Damengabel, Spieß, Fesselung, Treppenmatt in 2 und Matt in 1. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 4 richtigen gewinnst du das Turnier.' }
 );
