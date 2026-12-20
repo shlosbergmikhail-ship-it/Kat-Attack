@@ -1090,7 +1090,7 @@
       b.arrow(pos, S(V.stopp.wall), 'bad', 2600);
       r = await warte(4200); if (r === 'weg') return ende(); if (!r) return;
     }
-    ctx.say('Jetzt du!', 'good');
+    ctx.say('Jetzt du!', 'good'); markSeen('demo-' + type);
     r = await warte(900); if (r === false) return;
     return ende();
   }
