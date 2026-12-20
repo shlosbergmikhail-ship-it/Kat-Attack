@@ -39,6 +39,8 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k1-start-3 | Kapitelanfang | Bäckerin Brezel | Bäckerin Brezel steht vor ihrer Bäckerei neben einem umgekippten Fischkorb, die Fische liegen über ein großes Schachbrett verstreut; im Hintergrund schleicht der Baron davon |
 | k1-start-kruemel | Kapitelanfang | Krümel | Aus dem umgekippten Fischkorb krabbelt eine kleine Maus mit rotem Halstuch (Krümel), einen Fisch im Maul |
 | k1-start-2 | Kapitelanfang | Meisterin Mira | Mira beugt sich lächelnd zu Krümel hinunter |
+| k1-start-frage | Kapitelanfang | Krümel | Krümel kratzt sich am Kopf und schaut auf das große Dorfbrett |
+| k1-start-4 | Kapitelanfang | Meisterin Mira | Mira zeigt auf das Dorfbrett: unten weiße, oben schwarze Figuren, in der Mitte je ein König mit Krone |
 | k1-baron-1 | vor der Prüfung | Baron von Schnurr | Baron von Schnurr (eingebildeter Adelskater, Monokel, Weste) taucht hochnäsig auf |
 | k1-baron-2 | vor der Prüfung | Baron von Schnurr | Der Baron zeigt mit der Pfote auf die neue Katze, grinst |
 | k1-ende-1 | nach der Prüfung | Baron von Schnurr | Der Baron verschränkt beleidigt die Arme, Monokel rutscht |
@@ -243,7 +245,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k10-dank | nach der Prüfung | Meisterin Mira | Mira überreicht der neuen Katze den großen Pokal; alle Katzen jubeln, Konfetti |
 | k10-ende-2 | nach der Prüfung | Meisterin Mira | Mira, Krümel und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein großes Gebäude mit vielen Türmen |
 
-**Summe:** 135 Szenenbilder + 12 Kopfbilder = 147 Bilder.
+**Summe:** 137 Szenenbilder + 12 Kopfbilder = 149 Bilder.
 
 ## Oberfläche (optional, klein)
 
