@@ -20,7 +20,7 @@
     const e = ctx.tray(`<button class="btn primary" style="width:auto;height:auto;min-width:110px">${text}</button>`);
     e.querySelector('button').addEventListener('click', () => { ctx.tray(null); res(ctx.alive()); });
   });
-  const K = t => '🐱 Krümel: ' + t;
+  const K = t => '🐭 Krümel: ' + t;
 
   TYPES.cafeplatz = async (ctx, st) => {
     const b = ctx.board, s = parseFEN(START);
@@ -41,7 +41,7 @@
   // Revanche 15:5); 0,15 schlägt den Baron 12:8; 0,06 schlägt ihn 10:6. Mira beginnt also auf Baron-Stärke und wird stärker.
   const miraStaerke = () => { const n = CA.sternGeschafft ? CA.sternGeschafft() : 0; return { level: 1.5, zufall: n >= 4 ? 0.06 : n >= 2 ? 0.15 : 0.3, ernst: n >= 2 }; };
   TYPES.cafe = async (ctx, st) => {
-    const mira = st.gegner === 'mira', K = mira ? t => '🐈 Mira: ' + t : t => '🐱 Krümel: ' + t, wer = mira ? 'Mira' : 'Krümel';
+    const mira = st.gegner === 'mira', K = mira ? t => '🐈 Mira: ' + t : t => '🐭 Krümel: ' + t, wer = mira ? 'Mira' : 'Krümel';
     const b = ctx.board, prog = CA.progress();
     prog.cafe = prog.cafe || {}; prog.cafeHinweis = prog.cafeHinweis || {};
     const speichern = () => CA.store.save(prog);
@@ -178,7 +178,7 @@
     async function waehleVorgabe() {
       if (mira) { vorgabe = 'ganz'; return true; } // Mira spielt immer mit allen Figuren
       const keys = Object.keys(VORGABEN);
-      const k = await ctx.overlay(`<h3>Wie spielen wir?</h3><p>🐱 Krümel: Ich bin richtig gut! Soll ich dir eine Vorgabe geben? Dann spiele ich mit weniger Figuren. Ich schlage dich sogar nur mit einem Springer!</p>`, keys.map(x => VORGABEN[x].knopf));
+      const k = await ctx.overlay(`<h3>Wie spielen wir?</h3><p>🐭 Krümel: Ich bin richtig gut! Soll ich dir eine Vorgabe geben? Dann spiele ich mit weniger Figuren. Ich schlage dich sogar nur mit einem Springer!</p>`, keys.map(x => VORGABEN[x].knopf));
       if (k < 0 || !ctx.alive()) return false;
       vorgabe = keys[k]; return true;
     }
