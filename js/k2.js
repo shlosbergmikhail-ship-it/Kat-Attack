@@ -102,7 +102,7 @@
         // Regelgerecht, aber der eigene König käme ins Schach (Fesselung, König auf angegriffenem Feld)
         if (pseudoMoves(mk(V.b, 'w')).some(m => m.from === from && m.to === to) && !KG.istKoenig(V.b[to])) {
           ctx.shake(); dots(from); state.verboten = (state.verboten || 0) + 1;
-          ctx.say(p === 'k' ? (V.b[to] ? 'Das geht nicht: Diese Figur ist beschützt. Würde dein König sie schlagen, stünde er im Angriff. Das darf ein König nie.' : 'Das geht nicht: Dieses Feld wird angegriffen. Dorthin darf dein König nie ziehen.')
+          ctx.say(p === 'k' ? (V.b[to] ? 'Das geht nicht: Diese Figur ist beschützt. Schlägt dein König sie, steht er im Angriff. Das darf ein König nie.' : 'Das geht nicht: Dieses Feld wird angegriffen. Dorthin darf dein König nie ziehen.')
             : 'Das geht nicht: Dann würde dein König angegriffen. Mehr dazu lernst du in Kapitel 4.', 'bad');
           return;
         }
@@ -769,7 +769,7 @@
       if (!m) {
         if (pseudoMoves(mk(V.b, 'w')).some(x => x.from === from && x.to === to)) {
           verboten++; ctx.shake(); b.flash(to, 'bad', 700);
-          ctx.say(V.b[to] ? 'Das geht nicht: Diese Figur ist beschützt. Würde dein König sie schlagen, stünde er im Angriff. Das darf ein König nie.' : 'Das geht nicht: Dieses Feld wird angegriffen. Dorthin darf dein König nie ziehen.', 'bad');
+          ctx.say(V.b[to] ? 'Das geht nicht: Diese Figur ist beschützt. Schlägt dein König sie, steht er im Angriff. Das darf ein König nie.' : 'Das geht nicht: Dieses Feld wird angegriffen. Dorthin darf dein König nie ziehen.', 'bad');
         } else ctx.say('So zieht der König nicht: immer nur ein Feld weit.', 'bad');
         b.select(-1); return;
       }
