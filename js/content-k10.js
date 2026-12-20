@@ -6,11 +6,12 @@ window.KAPITEL10 = {
     // je 20 Partien): Makrele (Stufe 1, Zufall 0,35, so stark wie Krümel in der ersten Partie), Tatze (Stufe 1,5, Zufall 0,45:
     // schlägt Krümels Revanche 13:7, verliert gegen den Baron 6:14), Baron (Stufe 1,5, Zufall 0,3). Wer verliert, darf neu antreten.
     { id: 'k10-viertel', titel: 'Viertelfinale', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'makrele', sprecher: 'makrele', level: 1, zufall: 0.35, aufgabe: 10, nachSzene: 'viertel',
-      intro: 'Viertelfinale! Deine Gegnerin ist Händlerin Makrele. Wer gewinnt, kommt ins Halbfinale. Liegst du 10 Fische vorn, gibt sie auf.',
+      // Fable 20.12. (K6): Die Gegnerinnen begrüßen das Kind selbst.
+      intro: 'Viertelfinale! Auf dem Markt hast du gut gerechnet. Mal sehen, ob du auch so gut ziehst! Wer gewinnt, kommt ins Halbfinale. Liegst du 10 Fische vorn, gebe ich auf.',
       auftrag: 'Du bist Weiß. Denk an die goldenen Regeln!' },
     { id: 'k10-halb', titel: 'Halbfinale', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'tatze', sprecher: 'tatze', level: 1.5, zufall: 0.45, aufgabe: 10, nachSzene: 'halb',
-      intro: 'Halbfinale! Trainerin Tatze spielt stärker als Makrele. Wer gewinnt, steht im Finale. Liegst du 10 Fische vorn, gibt sie auf.',
-      auftrag: 'Du bist Weiß. Schau vor jedem Zug, was Tatze angreift!' },
+      intro: 'Halbfinale! Meine Revanche! In der Arena hatten wir nur Bauern. Heute spielen alle Figuren mit, und ich spiele stärker als Makrele. Liegst du 10 Fische vorn, gebe ich auf.',
+      auftrag: 'Du bist Weiß. Schau vor jedem Zug, was ich angreife!' },
     // Lehrkraft 14.12.: Die drei goldenen Regeln, Schäfermatt abwehren und das Probe-Bauerndiplom stehen jetzt im Turnierlager (content-kl.js).
     // Lehrkraft 15.12. (nach Codex-Prüfung): Die Damenmatt-Wiederholung ist freiwillig.
     // Lehrkraft 19.12.: Turmmatt (1–3 und allein) und die Quadratregel sind entfernt (Parkplatz, später Schachuniversität).
@@ -18,8 +19,8 @@ window.KAPITEL10 = {
       intro: 'Kurze Wiederholung aus dem Damenschloss: Setz mit König und Dame matt, ganz ohne Hilfe. Einkasten, an den Rand drängen, König holen, matt.' },
     // Lehrkraft 19.12.: Baron stärker als Krümel (vorher Stufe 1: Krümels Revanche schlug ihn 17:3), jetzt Stufe 1,5.
     // Lehrkraft 20.12.: Die Partie gegen den Baron ist das Finale und die Prüfung des Turniers (Pokal).
-    { id: 'k10-partie', titel: 'Das Finale', gruppe: 'Finale', boss: true, typ: 'partie', level: 1.5, zufall: 0.3, aufgabe: 10,
-      intro: 'Das Finale des Großen Katzenturniers: eine ganze Partie gegen den Baron. Er ist der stärkste Spieler im Turnier. Liegst du 10 Fische vorn, gibt er auf. Gewinnst du, gehört der Pokal dir!',
+    { id: 'k10-partie', sprecher: 'baron', titel: 'Das Finale', gruppe: 'Finale', boss: true, typ: 'partie', level: 1.5, zufall: 0.3, aufgabe: 10,
+      intro: 'Das Finale! Eine ganze Partie gegen mich, den stärksten Spieler im Turnier. Liegst du 10 Fische vorn, gebe ich auf. Aber den Pokal bekommst du nie!',
       auftrag: 'Du bist Weiß. Viel Glück!' }
   ]
 };

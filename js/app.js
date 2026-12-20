@@ -468,7 +468,7 @@
       <div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div></div>`;
     $('#z-zimmer').addEventListener('click', showZimmer);
     $('#druck').addEventListener('click', showDruck);
-    $('#pokal').addEventListener('click', () => popup(pokal ? '<div class="orden-gross" aria-hidden="true">🏆</div><h3>Der große Pokal</h3><p>Du hast das Finale gegen den Baron gewonnen und bist Sieger des Großen Katzenturniers!</p>'
+    $('#pokal').addEventListener('click', () => popup(pokal ? '<div class="orden-gross" aria-hidden="true">🏆</div><h3>Der große Pokal</h3><p>Du hast das Finale gegen den Baron gewonnen. Der Pokal des Großen Katzenturniers gehört dir!</p>'
       : '<h3>Pokal</h3><p>Den Pokal gibt es nur für einen Sieg im Finale gegen den Baron, ganz am Ende beim Großen Katzenturnier.</p>', ['OK']));
     app.querySelectorAll('[data-orden]').forEach(x => x.addEventListener('click', () => {
       const o = ORDEN[+x.dataset.orden], ch = KAPITEL[kapIndex(o.kap)], on = ordenHat(o);
@@ -631,8 +631,9 @@
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const token = {}; current = token;
-    // Fehlerliste 18.12. (F4): Sprecher je Station (st.sprecher), sonst Baron bei Prüfungen und Mira bei allem anderen
-    const sprecher = SPRECHER[st.sprecher || (st.boss ? 'baron' : 'mira')] || {};
+    // Fehlerliste 18.12. (F4): Sprecher je Station (st.sprecher), sonst Mira. Seit 20.12. (Fable G1) gibt der Baron keine
+    // Prüfung mehr: jede Prüfung nennt ihre Ortskatze, nur das Finale den Baron.
+    const sprecher = SPRECHER[st.sprecher || 'mira'] || {};
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : st.bonus ? '+ ' : `${ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
@@ -737,7 +738,7 @@
         if (st.nachSzene && stars > 0 && !seen(ch.id + '-' + st.nachSzene) && choice !== 'Nochmal') { await showScene(ch.id, st.nachSzene, alive); markSeen(ch.id + '-' + st.nachSzene); if (!alive()) return; }
         if (ordenNeu) {
           const o = ordenNeu;
-          await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${o.symbol}</div><p class="ch-sub">Orden ${ordenVom(o)}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.${kapitelGold(ch) ? ' Er ist sogar golden!' : ' Er ist silbern. Mit der Kür und einer fehlerfreien Prüfung wird er golden.'}</p>`, ['Weiter']);
+          await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${o.symbol}</div><p class="ch-sub">Orden ${ordenVom(o)}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.${kapitelGold(ch) ? ' Er ist sogar golden!' : ' Er ist silbern. Golden wird er, wenn du alle Extra-Stationen schaffst und die Prüfung ohne Fehler.'}</p>`, ['Weiter']);
           if (!alive()) return;
         }
         // Lehrkraft 19.12.: Mit dem fünften Sternorden (= allen elf Orden) öffnet sich feierlich das Turniertor
@@ -1022,7 +1023,7 @@
       zuege: [['d7', 'Vor …'], ['d2', '… zurück …'], ['g2', '… und zur Seite.']],
       kiste: { wall: 'g5', bis: 'g4', gegen: 'g7', text: 'Aber über eine Kiste kommt er nicht. Er bleibt davor stehen.' } },
     b: { start: 'd4', satz: 'Das ist der Läufer. Er zieht schräg, so weit er will.',
-      zuege: [['g7', 'Schräg nach vorn …'], ['e5', '… schräg zurück …'], ['b8', '… in alle vier schrägen Richtungen. Er bleibt immer auf seiner Farbe.']],
+      zuege: [['g7', 'Schräg nach vorn …'], ['e5', '… schräg zurück …'], ['b8', '… in alle schrägen Richtungen. Er bleibt immer auf seiner Farbe.']],
       kiste: { wall: 'd6', bis: 'c7', gegen: 'e5', text: 'Über eine Kiste kommt er nicht. Er bleibt davor stehen.' } },
     q: { start: 'd4', satz: 'Das ist die Dame, die stärkste Figur. Sie zieht wie Turm und Läufer zusammen: gerade und schräg, so weit sie will.',
       zuege: [['d7', 'Gerade …'], ['g4', '… schräg …'], ['b4', '… und zur Seite.']],
@@ -1033,7 +1034,7 @@
       zuege: [['e6', 'Zwei nach vorn, eins zur Seite …', 'd6'], ['g5', '… zwei zur Seite, eins nach unten …', 'g6']],
       sprung: { start: 'g5', walls: ['f4', 'f5', 'f6', 'g4', 'g6', 'h4', 'h5', 'h6'], ziel: 'e4', ueber: 'e5', text: 'Als Einziger springt er über alles drüber, sogar über Kisten.' } },
     p: { start: 'e2', satz: 'Das ist der Bauer. Er zieht nur geradeaus nach vorn, ein Feld weit, und nie zurück.',
-      zuege: [['e4', 'Beim ersten Zug darf er zwei Felder gehen …'], ['e5', '… danach nur noch eins.']],
+      zuege: [['e4', 'Von seinem Startfeld darf er zwei Felder gehen …'], ['e5', '… danach nur noch eins.']],
       stopp: { wall: 'e6', text: 'Steht etwas vor ihm, kommt er nicht vorbei.' } }
   };
   async function demoPiece(ctx, type, after) {
@@ -1469,9 +1470,12 @@
   })();
 
   // Dunkles Labyrinth
+  // Fable 20.12. (D10): Mit st.hell = n laufen die ersten n Labyrinthe im Hellen. Danach ist die Station geschafft (2 Sterne);
+  // den dritten Stern gibt es für den Weg im Dunkeln. So hängt kein Kind am Gedächtnis fest, das die Figur richtig zieht.
   TYPES.maze = (ctx, st) => {
     const type = st.figur, b = ctx.board;
     let k = 0, hearts = VERSUCHE, lost = 0, failed = false, peeks = 0, M, pos, dark = false, busy = true;
+    const hellPhase = () => st.hell && k < st.hell;
     function draw() {
       const items = { [M.goal]: 'target' };
       if (!dark) M.walls.forEach(s => items[s] = 'wall');
@@ -1493,6 +1497,7 @@
       const [wl, mn, mx] = st.stufen ? st.stufen[Math.min(k, st.stufen.length - 1)] : [st.walls, st.min, st.max]; // leicht beginnen
       M = mazeGenerate(type, wl, mn, mx, rnd) || mazeGenerate(type, Math.max(4, wl - 4), 2, mx + 2, rnd) || mazeGenerate(type, 6, 1, 8, rnd);
       pos = M.start; ctx.counter(`${k + 1}/${st.anzahl}`);
+      if (hellPhase()) { dark = false; busy = false; ctx.hearts(null); draw(); ctx.say(`Erst im Hellen: Zieh ${({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer' })[type]} zum Ziel. Die Kisten stehen im Weg. Es geht in ${M.moves} Zügen.`); return; }
       show(st.zeigen || 5000, `Merk dir die Kisten! Bis zum Ziel sind es ${M.moves} Züge.` + (st.bereit ? ' Tippe auf „Bereit“, wenn du sie dir gemerkt hast.' : ''));
     }
     // erste Kiste auf dem Weg (bei Gleitfiguren) oder das Zielfeld selbst
@@ -1507,6 +1512,7 @@
       if (busy || from !== pos) return;
       if (!soloMoves(type, pos, new Set(), new Set()).includes(to)) { b.arrow(from, to, 'bad', 2000); ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); b.select(pos); return; }
       const hit = blocker(from, to);
+      if (hit >= 0 && !dark) { b.arrow(from, to, 'bad', 1500); ctx.say('Da steht eine Kiste im Weg. Such einen anderen Weg!', 'bad'); b.select(pos); return; }
       if (hit >= 0) {
         hearts--; lost++; ctx.hearts(hearts);
         b.set({ items: { [M.goal]: 'target', [hit]: 'wall' }, marks: { [M.goal]: 'goal', [hit]: 'bad' } });
@@ -1518,12 +1524,21 @@
       }
       pos = to; draw();
       if (pos === M.goal) {
+        const warHell = hellPhase();
         k++; busy = true; ctx.say('Ziel erreicht!', 'good');
+        if (warHell && k === st.hell) {
+          if (!await ctx.wait(900)) return;
+          const w = await ctx.overlay('<h3>Weg gefunden!</h3><p>Das Labyrinth ist geschafft. Für den dritten Stern findest du den Weg jetzt im Dunkeln: Merk dir die Kisten, dann wird es dunkel.</p>', ['Ins Dunkle!', 'Fertig']);
+          if (!ctx.alive()) return;
+          if (w !== 0) { ctx.finish(2, 'Im Hellen geschafft. Den dritten Stern holst du im Dunkeln.'); return; }
+          load(); return;
+        }
         if (k < st.anzahl) ctx.later(load, 900);
+        else if (st.hell) { const stars = !failed && lost === 0 && peeks <= 1 ? 3 : 2; ctx.later(() => ctx.finish(stars, stars === 3 ? 'Auch im Dunkeln ohne Fehlversuch!' : 'Im Hellen geschafft. Im Dunkeln klappt es beim nächsten Mal ohne Fehlversuch.'), 500); }
         else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'), 500); }
       }
     });
-    ctx.buttons({ tip: () => { if (busy) return; peeks++; show(2000, 'Noch einmal kurz hinschauen …'); } });
+    ctx.buttons({ tip: () => { if (busy || !dark) return; peeks++; show(2000, 'Noch einmal kurz hinschauen …'); } });
     load();
   };
 

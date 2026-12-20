@@ -31,9 +31,9 @@ window.KAPITEL7 = {
       intro: 'Auch Läufer und Turm können gabeln. Such zwei Figuren, die der Läufer oder Turm von einem Feld aus angreifen kann.' },
     { id: 'k7-mix', bonus: true, titel: 'Gabeln gemischt', gruppe: 'Gemischt', typ: 'taktik', pools: ['gabel.n', 'gabel.p', 'gabel.q', 'gabel.familie'], anzahl: 6,
       intro: 'Jetzt gemischt: Springer, Bauer oder Dame. Wer gabelt hier?' },
-    { id: 'k7-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'taktik', boss: true, pools: ['gabel.n', 'gabel.p', 'gabel.q'], anzahl: 6, bestehen: 4,
+    { id: 'k7-boss', sprecher: 'pirouette', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'taktik', boss: true, pools: ['gabel.n', 'gabel.p', 'gabel.q'], anzahl: 6, bestehen: 4,
       je: [[['gabel.n'], 2], [['gabel.p'], 2], [['gabel.q'], 2]],
-      nachtraining: { 'gabel.n': ['k7-springer'], 'gabel.p': ['k7-bauer'], 'gabel.q': ['k7-dame'] }, bossText: 'Du bist ein Meister der Gabel!',
+      nachtraining: { 'gabel.n': ['k7-springer'], 'gabel.p': ['k7-bauer'], 'gabel.q': ['k7-dame'] }, bossText: 'Zwei auf einmal: Die Gabel sitzt!',
       intro: 'Sechs Gabeln: zwei mit dem Springer, zwei mit dem Bauern, zwei mit der Dame. Gesucht ist jeweils der erste Zug, und der erste Versuch zählt. Mit 4 richtigen hast du bestanden, mit allen 6 gibt es drei Sterne.' }
   ]
 };

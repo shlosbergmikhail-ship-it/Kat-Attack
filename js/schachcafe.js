@@ -114,7 +114,7 @@
       if (roch && !prog.cafeHinweis.rochade) {
         prog.cafeHinweis.rochade = 1; speichern();
         const k = await ctx.overlay('<h3>Ein besonderer Zug</h3><p>Dein König und dein Turm können jetzt einen besonderen Zug machen. Möchtest du ihn kennenlernen?</p>', ['Ja, zeig mal!', 'Später']);
-        if (k === 0) { b.arrow(roch.from, roch.to, 'good', 4000); ctx.say(K('Das ist die Rochade: Der König zieht zwei Felder zum Turm, und der Turm springt über ihn auf die andere Seite. Das geht nur, wenn beide noch nicht gezogen haben, nichts dazwischen steht und der König nicht im Schach steht. Zieh dazu einfach den König zwei Felder.')); return true; }
+        if (k === 0) { b.arrow(roch.from, roch.to, 'good', 4000); ctx.say(K('Das ist die Rochade: Der König zieht zwei Felder zum Turm, und der Turm springt über ihn auf die andere Seite. Das geht nur, wenn beide noch nicht gezogen haben, nichts dazwischen steht, der König nicht im Schach steht und der König über kein angegriffenes Feld zieht. Zieh dazu einfach den König zwei Felder.')); return true; }
       }
       if (ep && !prog.cafeHinweis.ep) {
         prog.cafeHinweis.ep = 1; speichern();

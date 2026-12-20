@@ -26,7 +26,7 @@ window.KAPITEL9 = {
       intro: 'Im Turnier musst du jeden Zug sehen, den der Gegner machen kann, und jeden, den du selbst hast. Finde alle Züge, mit denen Weiß Schach geben kann. Jeder gefundene Zug bekommt einen grünen Pfeil.',
       auftrag: 'Finde alle Züge, mit denen Weiß Schach gibt.' },
     // Audit 19.12.: Die Prüfung deckt alle Pflichtziele ab: 2 × Patt, 1 × zu wenig Material, 1 × geht weiter, 2 × Dauerschach
-    { id: 'k9-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'remisquiz', boss: true, runden: 6, bestehen: 4, arten: ['patt', 'material', 'weiter', 'dauer', 'dauer', 'patt'], bossText: 'Du weißt, wann eine Partie remis ist!',
+    { id: 'k9-boss', sprecher: 'moos', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'remisquiz', boss: true, runden: 6, bestehen: 4, arten: ['patt', 'material', 'weiter', 'dauer', 'dauer', 'patt'], bossText: 'Du weißt, wann eine Partie remis ist!',
       intro: 'Sechs Aufgaben: Viermal entscheidest du, ob die Partie remis ist (Patt, zu wenig Material) oder weitergeht. Zweimal rettest du dich selbst mit Dauerschach: Gib das Schach, das den König nicht mehr loslässt. Die erste Antwort zählt. Mit 4 richtigen hast du bestanden, mit allen 6 gibt es drei Sterne.' }
   ]
 };

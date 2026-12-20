@@ -257,7 +257,7 @@
       fen: '8/8/8/4k3/8/8/8/1K1Q4 w - - 0 1',
       start: 'Schau zu. Der goldene Kasten zeigt alle Felder, die der schwarze König noch erreichen kann. Er soll immer kleiner werden.',
       schritte: [
-        { z: 'd1d7', t: 'Die Dame zieht nach d7, genau einen Springersprung vom König entfernt: Springerabstand. Ihre zwei Linien (rot gestreift) rahmen den Käfig ein.' },
+        { z: 'd1d7', t: 'Die Dame zieht dem grünen Pfeil nach auf d7. Dort steht sie genau einen Springersprung vom König entfernt: Springerabstand. Ihre zwei Linien (rot gestreift) rahmen den Käfig ein.' },
         { z: 'e5e4', t: 'Der König weicht aus. Sieh dir den Kasten an: Er ist schon kleiner.' },
         { z: 'd7d6', t: 'Wieder Springerabstand. Die Dame folgt dem König wie ein Schatten.' },
         { z: 'e4e3', t: 'Der König muss weiter zurück.' },

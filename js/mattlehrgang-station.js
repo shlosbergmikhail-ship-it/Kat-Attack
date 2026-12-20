@@ -237,7 +237,7 @@
       pos.apply(m); zuege++; zaehler();
       const w = T.wert(pos.s);
       if (w.art === 'matt') { pos.draw({ [pos.s.b.indexOf('k')]: 'bad' }); ende({ ok: true, zuege }, `Matt in ${zuege} Zügen!`); return; }
-      if (w.art === 'patt') { pos.draw({ [pos.s.b.indexOf('k')]: 'bad' }); ende({ ok: false, grund: 'Patt, das ist nur unentschieden', nachtraining: ['k5-damen-2', 'k5-damenmatt'] }, 'Patt! Der König steht nicht im Schach und kann nicht ziehen. Das ist nur unentschieden.'); return; }
+      if (w.art === 'patt') { pos.draw({ [pos.s.b.indexOf('k')]: 'bad' }); ende({ ok: false, grund: 'Patt, das ist nur unentschieden', nachtraining: ['k5-damen-2', 'k5-damenmatt'] }, 'Patt! Schwarz steht nicht im Schach und hat keinen Zug mehr. Das ist nur unentschieden.'); return; }
       pos.draw(kasten());
       if (w.art === 'remis' && w.schlaegt) {
         if (!await ctx.wait(700)) return;

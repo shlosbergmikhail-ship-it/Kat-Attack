@@ -69,7 +69,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 3: Treppenprüfung – zwei Fehler werden zurückgenommen
   await oeffne('kt-boss');
   const schlecht = () => { const s = stellung(); s.turn = 'w'; return w.legalMoves(s).find(m => !w.Treppenmatt.beurteile(s, m).gut && /R/.test(s.b[m.from])); };
-  let m = schlecht(); if (m) { tap(m.from); tap(m.to); } await sleep(3400);
+  // Die Startstellung kommt manchmal erst etwas später aufs Brett (Test war zufällig rot): bis zu 3 s warten
+  let m = schlecht(); for (let n = 0; !m && n < 30; n++) { await sleep(100); m = schlecht(); }
+  if (m) { tap(m.from); tap(m.to); } await sleep(3400);
   t(/Mira nimmt den Zug zurück\. Ein Fehler, du darfst weiterspielen/.test(sag()), 'Audit 3: Erster Fehler in der Treppenprüfung wird zurückgenommen');
   m = schlecht(); if (m) { tap(m.from); tap(m.to); } await sleep(3400);
   t(/zweite Fehler/.test(sag()) && !doc.querySelector('.overlay'), 'Audit 3: Zweiter Fehler: Warnung, die Prüfung läuft weiter');

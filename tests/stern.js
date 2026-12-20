@@ -89,7 +89,7 @@ const laden = async (zusatz, errors) => {
   d3.querySelector('.overlay [data-a=skip]').click(); await sleep(150); // Dank-Szene der Zirkuswiese
   knopf3(/^Weiter$/).click(); await sleep(150); // Ordensvergabe
   const baron = d3.querySelector('.overlay.scene');
-  t(baron && /Glück/.test(baron.textContent) && /Vier Orte fehlen dir noch/.test(baron.textContent), 'Erster Sternorden: Der Baron spottet („Das war Glück. Vier Orte fehlen dir noch …“)');
+  t(baron && /Ein Sternorden\? Hm\./.test(baron.textContent) && /Vier Orte fehlen dir noch/.test(baron.textContent), 'Erster Sternorden: Der Baron zweifelt („Ein Sternorden? Hm. Vier Orte fehlen dir noch …“)');
   d3.querySelector('.overlay [data-a=skip]').click(); await sleep(150);
   t(P3.seen['stern-orden1'] === 1, 'Die Baron-Szene kommt nur einmal');
   const S3 = w3.STORY;

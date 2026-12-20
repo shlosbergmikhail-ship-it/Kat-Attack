@@ -65,7 +65,7 @@
       if (s.turn === 'b') { ctx.say(s.b.length ? 'Gewonnen! Die schwarzen Springer können nicht mehr springen.' : 'Gewonnen! Du hast beide schwarzen Springer geschlagen.', 'good'); ctx.later(() => ctx.finish(spiele === 1 ? 3 : 2, 'Pferdeäpfel mit Schlagen gewonnen.'), 900); }
       else {
         niederlagen++;
-        ctx.say(s.w.length ? 'Deine Springer können nicht mehr springen. Der Baron gewinnt.' : 'Beide Springer geschlagen. Der Baron gewinnt.', 'bad');
+        ctx.say(s.w.length ? 'Deine Springer können nicht mehr springen. Schwarz gewinnt.' : 'Beide Springer geschlagen. Schwarz gewinnt.', 'bad');
         ctx.later(async () => { const k = await ctx.overlay('<h3>Noch mal?</h3><p>Tipp: Stell deine Springer nicht dorthin, wo ein schwarzer Springer hinspringen kann. Und schlag, wenn es geht!</p>', ['Noch mal', 'Übersicht']); if (k === 0) neu(); else if (k === 1) CA.showHome(); }, 900);
       }
       return true;
@@ -84,7 +84,7 @@
         const schwach = niederlagen >= 3 && Math.random() < 0.4;
         const z = schwach ? zuege(s)[Math.floor(Math.random() * zuege(s).length)] : besterZug(s, st.stufe || 1);
         s = ziehe(s, z); b.arrow(z.von, z.nach, 'bad', 800); busy = false; draw();
-        if (!pruefen()) ctx.say(z.schlag ? 'Autsch, der Baron hat einen Springer geschlagen!' : 'Du bist dran.', z.schlag ? 'bad' : '');
+        if (!pruefen()) ctx.say(z.schlag ? 'Autsch, Schwarz hat einen Springer geschlagen!' : 'Du bist dran.', z.schlag ? 'bad' : '');
       }, 700);
     });
     ctx.buttons({ restart: neu });
