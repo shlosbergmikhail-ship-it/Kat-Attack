@@ -273,7 +273,7 @@ window.STORY = {
     viertel: [
       { bild: 'k10-viertel-1', sprecher: 'kruemel', motiv: 'Krümel sitzt traurig vor einem Schachbrett, sein König liegt umgekippt; der Baron steht siegessicher daneben', text: 'Der Baron hat mich rausgeworfen. Aber zwei Figuren habe ich ihm abgenommen!' },
       { bild: 'k10-viertel-2', sprecher: 'baron', motiv: 'Der Baron streicht Krümels Namen auf dem Turnierbaum durch und reibt sich die Pfote', text: 'Einer weniger! Für eine Maus gar nicht schlecht. Und du bist die Nächste oder der Nächste. Wir sehen uns im Finale, falls du so weit kommst.' },
-      { bild: 'k10-viertel-3', sprecher: 'mira', motiv: 'Mira legt Krümel tröstend eine Pfote auf die Schulter und schaut die neue Katze entschlossen an', text: 'Kopf hoch, Krümel. Du hast gut gespielt. Jetzt spielt jemand für dich weiter. Auf ins Halbfinale!' }
+      { bild: 'k10-viertel-3', sprecher: 'mira', motiv: 'Mira legt Krümel tröstend eine Pfote auf die Schulter und schaut die neue Katze entschlossen an', text: 'Kopf hoch, Krümel. Du hast alles gegeben und tapfer gekämpft. Jetzt spielt jemand für dich weiter. Auf ins Halbfinale!' }
     ],
     halb: [
       { bild: 'k10-halb-1', sprecher: 'tatze', motiv: 'Trainerin Tatze reicht der neuen Katze nach der Partie die Pfote', text: 'Gut gespielt! Du hast mich ehrlich geschlagen. Im Finale musst du genauso aufmerksam sein.' },
@@ -285,7 +285,7 @@ window.STORY = {
       { bild: 'k10-baron-2', sprecher: 'baron', motiv: 'Der Baron stellt die Figuren auf und rückt seinen König zurecht', text: 'Eine ganze Partie. Wer besser spielt, gewinnt das Turnier. Möge die bessere Katze gewinnen!' }
     ],
     ende: [
-      { bild: 'k10-ende-1', sprecher: 'baron', motiv: 'Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich', text: 'Du hast gewonnen. Ehrlich und verdient. Ich habe viel von dir gelernt, und ich glaube, ich muss noch viel üben. Sag Krümel, er hat gut gespielt.' },
+      { bild: 'k10-ende-1', sprecher: 'baron', motiv: 'Der Baron nimmt sein Monokel ab und lächelt zum ersten Mal ehrlich', text: 'Du hast gewonnen. Ehrlich und verdient. Ich habe viel von dir gelernt, und ich glaube, ich muss noch viel üben. Und sag Krümel: Er hat tapfer gekämpft.' },
       { bild: 'k10-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel springt jubelnd auf den Tisch und umarmt die neue Katze', text: 'Wir haben es geschafft! Also, du hast es geschafft. Aber ich war von Anfang an dabei!' },
       { bild: 'k10-dank', sprecher: 'mira', motiv: 'Mira überreicht der neuen Katze den großen Pokal; alle Katzen jubeln, Konfetti', text: 'Der Pokal gehört dir! Du bist Siegerin oder Sieger des Großen Katzenturniers. Jetzt bist du bereit für das echte Bauerndiplom!' },
       { bild: 'k10-ende-2', sprecher: 'mira', motiv: 'Mira, Krümel und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein großes Gebäude mit vielen Türmen', text: 'Und danach? Dann wartet die Schachuniversität. Aber jetzt wird erst einmal gefeiert!' }
