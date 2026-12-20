@@ -948,7 +948,7 @@
           const geradeaus = st.type === 'p' && to === st.pos + 8;
           if (geradeaus || soloMoves(st.type, st.pos, blockers(st.walls, new Map()), st.mice).includes(to)) {
             errors++; ctx.shake(); b.select(st.pos);
-            ctx.say(geradeaus ? 'Geradeaus kann der Bauer nicht schlagen. Steht eine Figur vor ihm, bleibt er stecken.' : 'Die Wachen darfst du hier nicht schlagen. Das lernst du später.', 'bad');
+            ctx.say(geradeaus ? 'Geradeaus kommt der Bauer nicht vorbei: Steht eine Figur vor ihm, bleibt er stecken.' : 'Die Wachen darfst du hier nicht schlagen. Das lernst du später.', 'bad');
             return;
           }
         }
