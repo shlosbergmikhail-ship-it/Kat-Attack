@@ -65,9 +65,9 @@ window.KAPITEL6 = {
     { id: 'k6-markt2', bonus: true, titel: 'Großer Markttag', gruppe: 'Markttag mit Makrele', sprecher: 'makrele', typ: 'markt', budget: 20, zuege: 20, level: 1, zufall: 0.15,
       intro: 'Jetzt hast du 20 Fische. Kauf klug ein und stell deine Armee gut auf! Wer nach 20 Zügen mehr Fische auf dem Brett hat, gewinnt. Matt gewinnt sofort.',
       tipp: 'Bevor du ziehst: Was greift Makrele gerade an? Und lohnt sich der Tausch für dich?' },
-    { id: 'k6-automaten', titel: 'Spielautomaten', gruppe: 'Bonus', typ: 'automat', bonus: true,
+    { id: 'k6-automaten', titel: 'Spielautomaten', gruppe: 'Extra: Spielautomaten', typ: 'automat', bonus: true,
       intro: 'Die Spielautomaten von Marktfrau Makrele! Jedes Spiel kostet ein paar Fische von deinem Fischkonto. Neue Fische bekommst du für jeden neuen Stern, egal in welchem Kapitel.' },
-    { id: 'k6-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'material', boss: true, runden: 6, mix: ['wer', 'schlag'], // nur Pflichtstoff; „schlag“ = Brett-Tausch wie in „Lohnt sich der Tausch?“ (Codex-Prüfung 15.12.)
+    { id: 'k6-boss', sprecher: 'makrele', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'material', boss: true, runden: 6, mix: ['wer', 'schlag'], // nur Pflichtstoff; „schlag“ = Brett-Tausch wie in „Lohnt sich der Tausch?“ (Codex-Prüfung 15.12.)
       intro: 'Sechs Rechenaufgaben vom Fischmarkt: Wer hat mehr, und lohnt sich der Tausch? Die erste Antwort zählt. Mit 5 richtigen hast du bestanden.' }
   ]
 };

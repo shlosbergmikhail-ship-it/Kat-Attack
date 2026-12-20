@@ -10,7 +10,7 @@ window.KAPITEL8 = {
       intro: 'Beim Spieß greifst du eine wertvolle Figur an, und auf derselben Linie dahinter steht noch eine. Die wertvolle muss weg, dann schlägst du die dahinter. Am stärksten ist das mit Schach: Der König muss aus der Linie. Zieh deine Figur auf das Feld, von dem aus das klappt.',
       auftrag: 'Stell einen Spieß auf: vorne die wertvollere Figur, dahinter die nächste.' },
     { id: 'k8-spiess', titel: 'Spieß mit König', gruppe: 'Spieß', typ: 'taktik', pools: ['spiess.b', 'spiess.r', 'spiess.q'], anzahl: 5,
-      intro: 'Am stärksten ist der Spieß mit Schach: Der König muss aus der Linie, und die Figur dahinter gehört dir. Danach zieht der Baron, und du holst dir deinen Gewinn.' },
+      intro: 'Am stärksten ist der Spieß mit Schach: Der König muss aus der Linie, und die Figur dahinter gehört dir. Danach zieht Schwarz, und du holst dir deinen Gewinn.' },
     { id: 'k8-fesselfeld', titel: 'Die Fesselung', gruppe: 'Fesselung', typ: 'linienfeld', motiv: 'fesselung', runden: 5, help: 1,
       intro: 'Bei der Fesselung ist es andersherum: Vorne steht die schwächere Figur, dahinter die wertvollere. Steht dahinter der König, darf die vordere die Linie nicht verlassen, sonst stünde der König im Schach. Steht dahinter eine Dame oder ein Turm, darf sie zwar weg, aber dann schlägst du die wertvolle Figur dahinter. Beides heißt Fesselung!',
       auftrag: 'Fessle eine Figur: vorne die schwächere, dahinter der König oder eine wertvollere Figur.' },
@@ -27,7 +27,7 @@ window.KAPITEL8 = {
     { id: 'k8-mix', bonus: true, titel: 'Taktik gemischt', gruppe: 'Gemischt', typ: 'taktik', pools: ['spiess.b', 'spiess.r', 'spiess.q', 'fesselung.b', 'fesselung.r', 'fesselung.q'], anzahl: 6,
       intro: 'Spieß oder Fesselung? Jetzt ist beides gemischt. Schau genau hin, was vorne und was dahinter steht!',
       auftrag: 'Finde den Zug, der Material gewinnt: Spieß oder Fesselung?' },
-    { id: 'k8-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'taktik', boss: true, pools: ['spiess.b', 'spiess.r', 'fesselung.b', 'fesselung.r'], anzahl: 6, bestehen: 4,
+    { id: 'k8-boss', sprecher: 'komet', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'taktik', boss: true, pools: ['spiess.b', 'spiess.r', 'fesselung.b', 'fesselung.r'], anzahl: 6, bestehen: 4,
       je: [[['spiess.b', 'spiess.r'], 3], [['fesselung.b', 'fesselung.r'], 3]],
       nachtraining: { spiess: ['k8-spiess'], fesselung: ['k8-fessel'] }, bossText: 'Du siehst jede Linie auf dem Brett!',
       intro: 'Sechs Aufgaben: drei Spieße und drei Fesselungen. Gesucht ist jeweils der erste Zug, der erste Versuch zählt. Mit 4 richtigen hast du bestanden, mit allen 6 gibt es drei Sterne.' }
@@ -38,7 +38,7 @@ if (window.PARKPLATZ) window.PARKPLATZ.stationen.push(
   { id: 'k8-abzug', herkunft: 'bisher Sternwarte', titel: 'Der Abzug', gruppe: 'Abzug', typ: 'taktik', pools: ['abzug'], anzahl: 5,
       intro: 'Beim Abzug steht eine deiner Figuren vor einem Turm, Läufer oder einer Dame. Ziehst du sie weg, greift die Figur dahinter an. Am besten greift die abziehende Figur gleichzeitig etwas anderes an oder gibt Schach: ein doppelter Angriff!' },
   { id: 'k8-matt2', herkunft: 'bisher Sternwarte', titel: 'Matt in 2', gruppe: 'Matt in 2', typ: 'taktik', pools: ['matt2'], anzahl: 5,
-      intro: 'Matt in 2: Du ziehst, der Baron antwortet, dann setzt du matt. Der erste Zug ist der schwierige. Oft nimmt er dem König ein Feld weg oder lässt ihm nur einen einzigen Zug.' },
+      intro: 'Matt in 2: Du ziehst, Schwarz antwortet, dann setzt du matt. Der erste Zug ist der schwierige. Oft nimmt er dem König ein Feld weg oder lässt ihm nur einen einzigen Zug.' },
   { id: 'k8-matt2b', herkunft: 'bisher Sternwarte', bonus: true, titel: 'Matt in 2 für Profis', gruppe: 'Matt in 2', typ: 'taktik', pools: ['matt2'], anzahl: 6,
-      intro: 'Noch mehr Matt in 2. Denk an alle Antworten des Barons!' }
+      intro: 'Noch mehr Matt in 2. Denk an alle Antworten von Schwarz!' }
 );

@@ -26,7 +26,7 @@ window.KAPITEL5 = {
         ['k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', 'matt', 'Matt! Der schwarze König möchte die Dame schlagen. Aber dann stünde er direkt neben dem weißen König, und die Könige stehen nie nebeneinander. Also kann er nicht schlagen und nicht fliehen.']
       ],
       intro: 'Erinnerst du dich an die drei Rettungswege? Wegziehen, schlagen, dazwischenstellen. Hilft keiner davon, ist es Matt. Hilft einer, ist es nur Schach. Und vergiss nicht: Die Könige stehen nie nebeneinander, der König darf also nicht neben den anderen König fliehen. Schwarz ist am Zug: Was ist es?' },
-    { id: 'k5-boss', titel: 'Prüfung des Mattturms', gruppe: 'Prüfung', typ: 'mate', boss: true,
+    { id: 'k5-boss', sprecher: 'wolke', titel: 'Prüfung des Mattturms', gruppe: 'Prüfung', typ: 'mate', boss: true,
       intro: 'Fünf Matt-in-1-Aufgaben mit Dame und Turm, ohne Tipps, der erste Zug zählt. Mit 4 richtigen hast du bestanden.' }
   ]
 };

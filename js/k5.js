@@ -309,9 +309,11 @@
     // geübt. Geprüft wird, was geübt wurde: König und Dame, König und Turm (Könige in Opposition), auch mit einem schwarzen
     // Bauern als Kulisse. Die drei Mattbilder prüft der Mattturm II, nachdem sie dort geübt wurden.
     if (!pruefungII) return shuffle([einfachAufgabe('Q'), einfachAufgabe('R'), einfachAufgabe('Q'), einfachAufgabe('R'), einfachAufgabe(Math.random() < 0.5 ? 'Q' : 'R', 1)]);
-    // Mattturm II: Mattbilder in schwererer Form und zwei leichte Vorratsaufgaben (auch mit Springer oder Läufer)
-    const zwei = shuffle(V.leicht.filter(a => figuren(a.fen) <= 8)).slice(0, 2);
-    while (zwei.length < 2) zwei.push(leicht);
+    // Mattturm II: Mattbilder in schwererer Form und zwei leichte Vorratsaufgaben. Fable 20.12. (D3): nur Matt mit Dame oder
+    // Turm, denn Läufer, Springer und Bauer sind dort Extra-Stationen (der Vorrat enthielt auch Bauernmatts).
+    const dameTurm = a => 'QR'.includes(parseFEN(a.fen).b[sqIdx(a.loesung.slice(0, 2))]);
+    const zwei = shuffle(V.leicht.filter(a => figuren(a.fen) <= 8 && dameTurm(a))).slice(0, 2);
+    while (zwei.length < 2) zwei.push(einfachAufgabe(zwei.length ? 'R' : 'Q'));
     return [motivAufgabe('grundreihe', 2), motivAufgabe('kuss', 2), motivAufgabe('treppe', 2), ...zwei];
   }
   // Kurzer Hinweis für Bonus-Aufgaben, die ein noch nicht gelehrtes Motiv brauchen (erscheint mit dem Tipp-Knopf)

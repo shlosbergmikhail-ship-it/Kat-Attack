@@ -78,7 +78,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Könige und Bauern: eigenes Regelfenster, verbotener Königszug wird erklärt
   {
     await oeffne('k3-koenige');
-    t(/Matt gibt es hier noch nicht/.test(doc.querySelector('.overlay').textContent), 'Könige und Bauern: eigene Regeln (kein Matt, alle Bauern schlagen)');
+    t(/Kann er sich nicht mehr retten, ist die Partie zu Ende/.test(doc.querySelector('.overlay').textContent) && /alle gegnerischen Bauern/.test(doc.querySelector('.overlay').textContent), 'Könige und Bauern: eigene Regeln (König retten, sonst alle Bauern schlagen; Fable D5)');
     knopf(/Los geht es/).click(); await sleep(200);
     t(brett()[idx('e1')] === 'K' && brett()[idx('e8')] === 'k', 'Stellung mit beiden Königen');
   }

@@ -57,13 +57,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await zieh('d8', 'f6', 200);
   t(/^Richtig! Df6/.test(sag()) && !/Sf6/.test(sag()), 'F2: Lob für Df6 spricht von Df6: ' + sag().slice(0, 50));
 
-  // F4: Im Café steht Krümels Bild, bei Prüfungen weiter der Baron
+  // F4: Im Café steht Krümels Bild, bei Prüfungen die Katze des Ortes (seit Fable G1, 20.12.)
   await oeffne('kc-partie', 300);
   t(avatar() === 'Kr', 'F4: Café-Partie zeigt Krümel (' + avatar() + ')');
   await oeffne('kc-platz', 200);
   t(avatar() === 'Kr', 'F4: „Nimm Platz!“ zeigt Krümel');
   await oeffne('k5-boss', 200);
-  t(avatar() === 'B', 'F4: Prüfung des Mattturms zeigt weiter den Baron');
+  t(avatar() === 'W', 'F4: Prüfung des Mattturms zeigt Turmwächterin Wolke, nicht mehr den Baron (Fable G1)');
   await oeffne('k5-flucht', 200);
   t(avatar() === 'M', 'F4: normale Station zeigt Mira');
 

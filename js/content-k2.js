@@ -6,7 +6,7 @@
 // Pferdeäpfel, Was ist mehr wert?, Lohnt sich der Tausch? (ganz einfache Stellungen), neue Prüfung. Die übrigen Stationen
 // stehen vorerst im Parkplatz (window.PARKPLATZ, nur im Testmodus sichtbar), bis ihr Platz feststeht.
 window.KAPITEL2 = {
-  id: 'k2', ueberspringen: true, titel: 'Kapitel 2', name: 'Der Mäusehafen', untertitel: 'Schlagen und Tauschen',
+  id: 'k2', ueberspringen: true, titel: 'Kapitel 2', name: 'Der Mäusehafen', untertitel: 'Schlagen',
   stationen: [
     // Lehrkraft 9.12.: Zugfolge – Weiß schlägt, dann zieht Schwarz eine Figur „dumm“ so, dass Weiß sie schlagen kann, usw.
     // Runde 4 (Dame) mit mehr Figuren, die nach und nach in Reichweite ziehen.
@@ -40,7 +40,7 @@ window.KAPITEL2 = {
       intro: 'Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld. Schlag mit jedem Zug einen schwarzen Bauern, einen nach dem anderen!' },
     // Audit 19.12.: kurze Pflichtübung zum Bauerndiplom (Nr. 1); die längere Station bleibt Kür
     { id: 'k2-zaehlen-kurz', titel: 'Felder zählen', gruppe: 'Felder zählen', typ: 'zaehlen', runden: 3, antippen: true,
-      intro: 'Eine Figur passt auf alle Felder auf, auf die sie ziehen könnte. Im Bauerndiplom musst du diese Felder zählen. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Dann tippe auf „Fertig“.' },
+      intro: 'Eine Figur passt auf alle Felder auf, auf die sie ziehen könnte. Jedes Feld hat einen Namen: erst der Buchstabe unten, dann die Zahl am Rand. Im Bauerndiplom musst du diese Felder zählen. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Dann tippe auf „Fertig“.' },
     // Lehrkraft 19.12.: Felder zählen (Bauerndiplom Nr. 1) als Kür im Mäusehafen; Wiederholung im Turnierlager
     { id: 'k1-zaehlen', bonus: true, titel: 'Worauf passt die Figur auf?', gruppe: 'Extra: Felder zählen', typ: 'zaehlen', runden: 6,
       antippen: true,
@@ -48,7 +48,7 @@ window.KAPITEL2 = {
     // Neue Prüfung (Lehrkraft 9.12.: „Neue einfache Prüfung“): drei „Lohnt sich?“, drei „Finde den Schlag“. 5 von 6.
     // Lehrkraft 12.12. (abends): Werte und Tausch sind zum Fischmarkt gewandert; die Prüfung fragt nur noch das Schlagen ab.
     // Je Figur eine Stellung mit Königen: Genau ein Schlag ist möglich, die geschlagene Figur ist ungeschützt (tools: siehe Notiz).
-    { id: 'k2-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'pruefung2', boss: true,
+    { id: 'k2-boss', sprecher: 'flosse', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'pruefung2', boss: true,
       intro: 'Sechs Aufgaben ohne Tipps: Mit jeder Figur einmal schlagen. Mit 5 richtigen hast du bestanden.',
       aufgaben: [
         { art: 'schlag', fen: 'K7/7p/8/2r5/6b1/3k4/6R1/8 w - - 0 1', gut: ['g2g4'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem Turm schlägst du den Läufer.' },

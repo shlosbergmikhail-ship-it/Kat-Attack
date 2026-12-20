@@ -142,7 +142,7 @@
       if (blitz) { ctx.counter('⚡ ' + k); ctx.later(() => { if (!timeUp) load(); }, 450); return; }
       if (k < cfg.count) { ctx.later(() => load(), 1100); return; }
       ctx.later(() => {
-        if (cfg.boss) { if (failed) ctx.finish(0, 'Du hast alle Herzen gebraucht. Übe noch ein bisschen und versuch es dann noch mal!'); else ctx.finish(hearts === 5 ? 3 : hearts >= 3 ? 2 : 1, cfg.bossText || 'Geschafft!'); return; }
+        if (cfg.boss) { if (failed) ctx.finish(0, 'Du hast alle Pfoten verbraucht. Übe noch ein bisschen und versuch es dann noch mal!'); else ctx.finish(hearts === 5 ? 3 : hearts >= 3 ? 2 : 1, cfg.bossText || 'Geschafft!'); return; }
         const stars = CA.pfeilDeckel(failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tips > 3 ? 1 : 0)), pfeilIn);
         ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!');
       }, 900);

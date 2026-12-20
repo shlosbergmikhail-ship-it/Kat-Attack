@@ -128,7 +128,7 @@
         const text = r.reason === 'aufgabe' ? `${G.der} gibt auf! Du hast viel mehr Material.` : `Matt! Du hast ${G.den} besiegt!`;
         ctx.say(text, 'good'); ctx.later(() => ctx.finish(r.reason === 'mate' || spiele === 1 ? 3 : 2, text), 1500); return;
       }
-      const text = (r.result === 'b' ? `${G.der} hat gewonnen.` : 'Remis! Keiner hat gewonnen.') + ' Du darfst noch einmal antreten.';
+      const text = (r.result === 'b' ? `${G.der} hat gewonnen.` : 'Remis! Keiner hat gewonnen.') + ' Wer alle elf Orden gesammelt hat, darf eine verlorene Runde wiederholen. Versuch es noch einmal!';
       ctx.say(text, 'bad');
       if (!await ctx.wait(1500)) return;
       const k = await ctx.overlay(`<h3>Noch eine Partie?</h3><p>${text}</p><p>Tipp: Schlag nur, was ungeschützt ist, und schau vor jedem Zug, was ${G.der === 'Der Baron' ? 'der Baron' : G.der} angreift.</p>`, ['Neue Partie', 'Übersicht']);
@@ -179,8 +179,9 @@
   const AUFGABEN = ['felder', 'koenig', 'ep', 'rochade', 'auswege', 'umwandlung', 'matt2', 'matt1'];
   const AUFG_NAME = { feldname: 'Feld finden', felder: 'Felder zählen', koenig: 'Königszüge', ep: 'En passant', rochade: 'Rochade', auswege: 'Auswege aus dem Schach', umwandlung: 'Umwandlung mit Matt', matt2: 'Matt in 2 mit zwei Türmen', matt1: 'Matt in 1' };
   const UMWANDLUNG = [
-    { fen: '4K3/3P4/3pkp2/7R/8/8/8/8 w - - 0 1', loesung: 'd7d8n' }, { fen: '8/6Pp/5K1k/7p/8/8/8/8 w - - 0 1', loesung: 'g7g8n' },
-    { fen: '8/pP6/k1K5/p7/8/8/8/8 w - - 0 1', loesung: 'b7b8n' }, { fen: '1K6/2P5/pk6/pp6/8/2R5/8/8 w - - 0 1', loesung: 'c7c8n' }
+    // Fable 20.12. (D2): nicht immer Springer. Zwei Stellungen mit Dame (ein Turm ließe ein Feld frei), zwei mit Springer; alle nachgerechnet.
+    { fen: '4K3/3P4/3pkp2/7R/8/8/8/8 w - - 0 1', loesung: 'd7d8n' }, { fen: '1k6/3P4/K7/8/8/8/8/8 w - - 0 1', loesung: 'd7d8q' },
+    { fen: '8/7P/7k/5K2/8/8/8/8 w - - 0 1', loesung: 'h7h8q' }, { fen: '1K6/2P5/pk6/pp6/8/2R5/8/8 w - - 0 1', loesung: 'c7c8n' }
   ];
   TYPES.diplom = (ctx, st) => {
     const pos = CA.k4.position(ctx), b = ctx.board;
@@ -225,7 +226,7 @@
       } else if (art === 'rochade') {
         A = rochadeAufgabe(); pos.load(A.fen); pos.draw();
         ctx.say('Beide weißen Türme und der König haben noch nicht gezogen. Welche Rochade ist jetzt erlaubt?');
-        antworten([['nur kurz', 'kurz'], ['nur lang', 'lang'], ['beide', 'beide'], ['keine', 'keine']], A.antwort, 'Denk daran: Keine Rochade im Schach, nicht über angegriffene Felder, und zwischen König und Turm muss alles frei sein.');
+        antworten([['nur kurz', 'kurz'], ['nur lang', 'lang'], ['beide', 'beide'], ['keine', 'keine']], A.antwort, ({ kurz: 'Erlaubt ist nur die kurze Rochade. ', lang: 'Erlaubt ist nur die lange Rochade. ', beide: 'Erlaubt sind beide Rochaden. ', keine: 'Hier ist keine Rochade erlaubt. ' })[A.antwort] + 'Denk daran: Keine Rochade im Schach, nicht über angegriffene Felder, und zwischen König und Turm muss alles frei sein.');
       } else if (art === 'auswege') {
         const P = escapePuzzleGenerate(pick(['R', 'N', 'B']), pick(['R', 'Q', 'B']), 6) || escapePuzzleGenerate('R', 'R', 6); pos.load(P.fen); pos.draw();
         const n = legalMoves(pos.s).length;

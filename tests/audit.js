@@ -17,6 +17,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const CA = w.CatAttack, doc = w.document, P = CA.progress(), K = CA.KAPITEL;
   P.kaetzchen = { variante: 'grau', name: '' }; P.seen = { 'prolog-start': 1 };
   K.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => { P.seen[ch.id + '-' + x] = 1; }));
+  [1, 2, 3, 4].forEach(n => { P.seen['stern-orden' + n] = 1; }); // seit 20.12. eine Szene zu jedem Sternorden
   const weg = () => doc.querySelectorAll('.overlay').forEach(o => o.remove());
   const idx = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
   function tap(sq) {
@@ -35,7 +36,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(CA.intern.kapitelGold(fm) && !P.stars['k6-automaten'], 'Audit 1: Fischmarkt wird golden, ohne dass die Spielautomaten Sterne bräuchten');
   // 10 und 9: Geschichte
   const S = w.STORY, alle = JSON.stringify(S);
-  t(/elf Orden sammelt/.test(alle) && !/sechs Orden sammelt/.test(alle), 'Audit 10: Im Katzendorf nennt Mira elf Orden');
+  t(/elf Orden sammeln/.test(alle) && !/sechs Orden sammel/.test(alle), 'Audit 10: Im Katzendorf nennt Mira elf Orden');
   t(!/Siehst du das Plakat|Schau dir die Ränge/.test(alle), 'Audit 9: keine Sätze, die ein fehlendes Bild voraussetzen');
   // 5: Arena und Markt
   t(/Tatzes Herausforderung/.test(CA.findStation('k3-baron').st.titel) && S.k3.vorPruefung.some(p => p.sprecher === 'tatze') && /Tribüne/.test(S.k3.vorPruefung[0].motiv), 'Audit 5: Arena-Prüfung gegen Trainerin Tatze, der Baron sitzt auf der Tribüne');
@@ -68,7 +69,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 3: Treppenprüfung – zwei Fehler werden zurückgenommen
   await oeffne('kt-boss');
   const schlecht = () => { const s = stellung(); s.turn = 'w'; return w.legalMoves(s).find(m => !w.Treppenmatt.beurteile(s, m).gut && /R/.test(s.b[m.from])); };
-  let m = schlecht(); if (m) { tap(m.from); tap(m.to); } await sleep(3400);
+  // Die Startstellung kommt manchmal erst etwas später aufs Brett (Test war zufällig rot): bis zu 3 s warten
+  let m = schlecht(); for (let n = 0; !m && n < 30; n++) { await sleep(100); m = schlecht(); }
+  if (m) { tap(m.from); tap(m.to); } await sleep(3400);
   t(/Mira nimmt den Zug zurück\. Ein Fehler, du darfst weiterspielen/.test(sag()), 'Audit 3: Erster Fehler in der Treppenprüfung wird zurückgenommen');
   m = schlecht(); if (m) { tap(m.from); tap(m.to); } await sleep(3400);
   t(/zweite Fehler/.test(sag()) && !doc.querySelector('.overlay'), 'Audit 3: Zweiter Fehler: Warnung, die Prüfung läuft weiter');

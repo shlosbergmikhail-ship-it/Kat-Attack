@@ -48,13 +48,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!CA.kapitelGeschafft(K[ci]), 'Vor dem Finale ist das Turnier noch nicht gewonnen');
   // Finale
   await runde('k10-partie');
-  t(/Ehrlich und verdient/.test(szene()), 'Finale gewonnen: Der Baron gratuliert');
+  t(/Pokal/.test(szene()) && /ehrlich und verdient/i.test(JSON.stringify(w.STORY.k10.ende)), 'Finale gewonnen: zuerst überreicht die Königin den Pokal (Fable G10), dann gratuliert der Baron');
   while (doc.querySelector('.overlay [data-a=skip]')) { doc.querySelector('.overlay [data-a=skip]').click(); await sleep(150); }
   t(CA.kapitelGeschafft(K[ci]), 'Nach dem Finale ist das Turnier gewonnen (Pokal)');
   tb = await baum();
   t(!!tb.querySelector('.tb-pokal'), 'Turnierbaum: Pokal beim Sieger');
   // Texte der Partie je Gegner
-  t(/Makrele gibt auf|Makrele/.test(w.CatAttack.findStation('k10-viertel').st.intro) && CA.findStation('k10-partie').st.boss, 'Viertelfinale gegen Makrele; das Finale gegen den Baron ist die Prüfung');
+  t(CA.findStation('k10-viertel').st.sprecher === 'makrele' && /Auf dem Markt/.test(CA.findStation('k10-viertel').st.intro) && CA.findStation('k10-partie').st.boss, 'Viertelfinale: Makrele begrüßt dich selbst (Fable K6); das Finale gegen den Baron ist die Prüfung');
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fail} FEHL`);

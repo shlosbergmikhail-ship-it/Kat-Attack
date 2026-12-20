@@ -91,7 +91,7 @@
       pos.apply(m); pos.draw();
       if (!ok && gut) b.arrow(sqIdx(gut.slice(0, 2)), sqIdx(gut.slice(2, 4)), 'good', 0);
       antwort(ok, 'dauer', ok ? 'Mit diesem Schach kommt der König nie mehr los. Immer wieder Schach, bis dieselbe Stellung dreimal da ist: Remis!'
-        : (inCheck(makeMove(parseFEN(D.fen), m)) ? 'Dieses Schach hält den König nicht fest, er entkommt.' : 'Das war kein Schach! Dann gewinnt der Baron mit seiner Übermacht.') + ' Der grüne Pfeil zeigt ein Schach, das ihn festhält.');
+        : (inCheck(makeMove(parseFEN(D.fen), m)) ? 'Dieses Schach hält den König nicht fest, er entkommt.' : 'Das war kein Schach! Dann gewinnt Schwarz mit seiner Übermacht.') + ' Der grüne Pfeil zeigt ein Schach, das ihn festhält.');
     });
     ctx.buttons({});
     show();
@@ -112,7 +112,7 @@
       pos.load(list[k].fen); pos.draw(); schachs = 0; gesehen = new Map([[brettKey(), 1]]); busy = false;
       if (!text) { versuche = CA.VERSUCHE; ctx.hearts(versuche); }
       ctx.counter(`${k + 1}/${list.length} · Schach 0`);
-      ctx.say(text || (k === 0 ? st.auftrag : 'Der Baron hat viel mehr Figuren. Rette dich mit Dauerschach!'));
+      ctx.say(text || (k === 0 ? st.auftrag : 'Schwarz hat viel mehr Figuren. Rette dich mit Dauerschach!'));
     }
     ctx.select(q => !busy && isW(pos.s.b[q]) && pos.s.turn === 'w', (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
     b.on('select', q => pos.draw({}, q));
@@ -134,7 +134,7 @@
       const m = legalMoves(pos.s).find(x => x.from === from && x.to === to && (!x.promo || x.promo === 'q'));
       if (!m) { ctx.shake(); ctx.say(CA.k4.whyIllegal(pos.s, from, to), 'bad'); pos.draw(); return; }
       const n = makeMove(pos.s, m);
-      if (!inCheck(n)) { pos.apply(m); pos.draw(); verloren('Kein Schach! Jetzt hat der Baron freie Hand, und mit seiner Übermacht gewinnt er.'); return; }
+      if (!inCheck(n)) { pos.apply(m); pos.draw(); verloren('Kein Schach! Jetzt hat Schwarz freie Hand und gewinnt mit seiner Übermacht.'); return; }
       const P = planHier(), halten = !!P && P.gut.includes(uci(m)), wunsch = P && P.raus[uci(m)];
       pos.apply(m); pos.draw(); busy = true; schachs++;
       ctx.counter(`${k + 1}/${list.length} · Schach ${schachs}`);

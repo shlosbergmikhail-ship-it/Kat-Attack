@@ -37,7 +37,7 @@ window.KAPITEL3 = {
       tipp: 'Bevor du ziehst: Kann Schwarz eine Figur von dir schlagen, die nicht beschützt ist?' },
     { id: 'k3-koenige', koenigTipp: true, titel: 'Könige und Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 180,
       runden: [{ fen: '4k3/ppp2ppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1', zufall: 0.3 }],
-      regeln: 'Jetzt sind die Könige dabei! Der König darf nie auf ein Feld ziehen, das angegriffen wird, und nie eine beschützte Figur schlagen. Matt gibt es hier noch nicht: Gewonnen hat, wer alle gegnerischen Bauern schlägt. Ein Bauer auf der letzten Reihe verwandelt sich.',
+      regeln: 'Jetzt sind die Könige dabei! Der König darf nie auf ein Feld ziehen, das angegriffen wird, und nie eine beschützte Figur schlagen. Wird dein König angegriffen, musst du ihn sofort retten. Kann er sich nicht mehr retten, ist die Partie zu Ende. Mehr dazu lernst du am Königshof und im Mattturm. Sonst gewinnt, wer alle gegnerischen Bauern schlägt. Ein Bauer auf der letzten Reihe verwandelt sich.',
       intro: 'Könige und Bauern. Auch dein König kann mitkämpfen und Bauern schnappen!',
       tipp: 'Dein König ist hier eine starke Figur: Schick ihn nach vorn zu den Bauern, aber nie auf ein angegriffenes Feld.' },
     { id: 'k3-fangen', bonus: true, titel: 'Springer fangen', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', maxZuege: 80,

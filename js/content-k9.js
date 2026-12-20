@@ -18,7 +18,7 @@ window.KAPITEL9 = {
     { id: 'k9-remis', titel: 'Ist das Remis?', gruppe: 'Wann ist es remis?', typ: 'remisquiz', runden: 6,
       intro: 'Remis heißt unentschieden: Keiner gewinnt, beide bekommen einen halben Punkt. Das passiert zum Beispiel bei Patt, oder wenn niemand mehr genug Figuren hat, um matt zu setzen. Ist es hier remis, oder geht es weiter?' },
     { id: 'k9-dauerschach', titel: 'Rette dich mit Dauerschach', gruppe: 'Rettung', typ: 'dauerschach', anzahl: 3,
-      intro: 'Der Baron hat viel mehr Figuren als du. Aber du hast eine Dame! Gib immer wieder Schach, ohne Pause, sodass der König nicht entkommt. Steht dieselbe Stellung zum dritten Mal auf dem Brett, ist die Partie gerettet: Remis!',
+      intro: 'Schwarz hat viel mehr Figuren als du. Aber du hast eine Dame! Gib immer wieder Schach, ohne Pause, sodass der König nicht entkommt. Steht dieselbe Stellung zum dritten Mal auf dem Brett, ist die Partie gerettet: Remis!',
       auftrag: 'Gib Schach, immer wieder, bis die Partie remis ist!' },
     { id: 'k9-schwarz-matt', bonus: true, titel: 'Schwarz am Zug: Matt', gruppe: 'Schwarz am Zug', typ: 'taktik', schwarz: true, pools: ['matt1'], anzahl: 5,
       intro: 'Jetzt bist du Schwarz! Das Brett ist umgedreht, deine Figuren stehen unten. Finde den Mattzug.', auftrag: 'Du bist Schwarz. Finde den Mattzug!' },
@@ -26,7 +26,7 @@ window.KAPITEL9 = {
       intro: 'Im Turnier musst du jeden Zug sehen, den der Gegner machen kann, und jeden, den du selbst hast. Finde alle Züge, mit denen Weiß Schach geben kann. Jeder gefundene Zug bekommt einen grünen Pfeil.',
       auftrag: 'Finde alle Züge, mit denen Weiß Schach gibt.' },
     // Audit 19.12.: Die Prüfung deckt alle Pflichtziele ab: 2 × Patt, 1 × zu wenig Material, 1 × geht weiter, 2 × Dauerschach
-    { id: 'k9-boss', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'remisquiz', boss: true, runden: 6, bestehen: 4, arten: ['patt', 'material', 'weiter', 'dauer', 'dauer', 'patt'], bossText: 'Du weißt, wann eine Partie remis ist!',
+    { id: 'k9-boss', sprecher: 'moos', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'remisquiz', boss: true, runden: 6, bestehen: 4, arten: ['patt', 'material', 'weiter', 'dauer', 'dauer', 'patt'], bossText: 'Du weißt, wann eine Partie remis ist!',
       intro: 'Sechs Aufgaben: Viermal entscheidest du, ob die Partie remis ist (Patt, zu wenig Material) oder weitergeht. Zweimal rettest du dich selbst mit Dauerschach: Gib das Schach, das den König nicht mehr loslässt. Die erste Antwort zählt. Mit 4 richtigen hast du bestanden, mit allen 6 gibt es drei Sterne.' }
   ]
 };

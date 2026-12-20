@@ -58,7 +58,7 @@ window.KOMPETENZ = {
   'k2-zugschreiben': { f: 'Notation', kann: 'Du schreibst Züge richtig auf, auch Schlagzüge.' },
   'k2-aepfel': { f: 'Springer', kann: 'Du spielst mit zwei Springern und schlägst, wenn es geht.' },
   'k2-bedroht': { f: 'Angriffe sehen', kann: 'Du siehst schnell, welche Figuren auf dem Brett bedroht sind.' },
-  'k2-boss': { f: 'Lohnend schlagen', kann: 'Du erkennst, ob sich ein Schlag lohnt, und schlägst mit der richtigen Figur.' },
+  'k2-boss': { f: 'Schlagen', kann: 'Du schlägst mit jeder Figur, auch mit dem Bauern und dem König.' },
   // Kapitel 3
   'k3-bauernschlacht': { f: 'Bauernkampf', kann: 'Du holst dir mit deinen Bauern eine Dame und lässt sie dabei zusammen laufen.' },
   'k3-damejagd': { f: 'Bauern stoppen', kann: 'Du stoppst mit der Dame viele Bauern, bevor sie unten ankommen.' },
@@ -66,7 +66,7 @@ window.KOMPETENZ = {
   'k3-springer': { f: 'Figurenwahl', kann: 'Du überlegst bei jedem Zug, ob Springer oder Bauer ziehen soll.' },
   'k3-koenige': { f: 'Aktiver König', kann: 'Dein König kämpft mit, ohne auf ein angegriffenes Feld zu ziehen.' },
   'k3-fangen': { f: 'Figuren fangen', kann: 'Du fängst eine Figur, indem du ihr die Felder wegnimmst.' },
-  'k3-baron': { f: 'Könige und Bauern', kann: 'Du gewinnst mit König und Bauern gegen den Baron und denkst dabei an seine Züge.' },
+  'k3-baron': { f: 'Könige und Bauern', kann: 'Du gewinnst mit König und Bauern gegen Tatze und denkst dabei an ihre Züge.' },
   // Kapitel 4
   'k4-ziel': { f: 'Ziel angreifen', kann: 'Du greifst ein Ziel an, ohne draufzuziehen.' },
   'k4-koenig': { f: 'Sicherer König', kann: 'Du bringst den König über sichere Felder ans Ziel.' },
@@ -114,7 +114,7 @@ window.KOMPETENZ = {
   'k6-tausch': { f: 'Tausch bewerten', kann: 'Du erkennst, ob sich ein Tausch für dich lohnt.' },
   'k6-einkauf': { f: 'Werte rechnen', kann: 'Du stellst Figuren für einen bestimmten Wert zusammen.' },
   'k6-markt1': { f: 'Armee führen', kann: 'Du spielst mit deiner eigenen Armee und gewinnst Material.' },
-  'k6-markt2': { f: 'Armee führen', kann: 'Du kaufst klug ein und schlägst den Baron mit gleich viel Material.' },
+  'k6-markt2': { f: 'Armee führen', kann: 'Du kaufst klug ein und schlägst Makrele mit gleich viel Material.' },
   'k6-boss': { f: 'Figurenwerte', kann: 'Du rechnest mit Figurenwerten wie ein Händler.' },
   // Kapitel 7
   'k7-gabelfeld1': { f: 'Gabel', kann: 'Du findest das Feld, von dem aus der Springer zwei Figuren angreift.' },
@@ -135,7 +135,7 @@ window.KOMPETENZ = {
   'k8-mix': { f: 'Taktik', kann: 'Du erkennst Spieß und Fesselung.' },
   'k8-matt2': { f: 'Matt in 2', kann: 'Du findest Matt in 2 Zügen.' },
   'k8-matt2b': { f: 'Matt in 2', kann: 'Du findest auch schwere Matt-in-2-Aufgaben.' },
-  'k8-boss': { f: 'Taktik', kann: 'Du gewinnst mit Spieß, Fesselung und Abzug und setzt in 2 Zügen matt.' },
+  'k8-boss': { f: 'Spieß und Fesselung', kann: 'Du gewinnst Figuren mit Spieß und Fesselung.' },
   // Kapitel 9
   'k9-remis': { f: 'Remis', kann: 'Du erkennst Patt und zu wenig Material.' },
   'k9-regeln': { f: 'Remis', kann: 'Du kennst Dauerschach, Stellungswiederholung, 50-Züge-Regel und Remisangebot.' },
@@ -147,7 +147,7 @@ window.KOMPETENZ = {
   // Kapitel 10
   'k10-regeln': { f: 'Eröffnung', kann: 'Du kennst die drei goldenen Regeln der Eröffnung.' },
   'k10-schaefer': { f: 'Eröffnung', kann: 'Du wehrst das Schäfermatt ab und erkennst es.' },
-  'k10-damenmatt': { f: 'Damenmatt', kann: 'Du setzt mit König und Dame matt, ganz ohne Hilfe, auch lange nach dem Mattturm.' },
+  'k10-damenmatt': { f: 'Damenmatt', kann: 'Du setzt mit König und Dame matt, ganz ohne Hilfe, auch lange nach dem Damenschloss.' },
   'k10-turm-1': { f: 'Turmmatt 1', kann: 'Du kastest den König mit dem Turm ein.' },
   'k10-turm-2': { f: 'Turmmatt 2', kann: 'Du nutzt Opposition und Wartezug.' },
   'k10-turm-3': { f: 'Turmmatt 3', kann: 'Du setzt den König am Rand mit König und Turm matt.' },
@@ -226,7 +226,7 @@ window.TURNIER_ORTE = ['Katzendorf', 'Mäusehafen', 'Katzenarena', 'Königshof',
 // Titel: [Kater, Katze]. Symbol vorerst als Schriftzeichen, bis es die Ordensbilder gibt.
 window.ORDEN = [
   { kap: 'k1', ort: 'Katzendorf', titel: ['Figurenkenner', 'Figurenkennerin'], symbol: '♞', kann: 'Ich kenne alle Figuren und weiß, wie sie ziehen.' },
-  { kap: 'k2', ort: 'Mäusehafen', titel: ['Brettwächter', 'Brettwächterin'], symbol: '🛡️', kann: 'Ich sehe, welche Figuren angegriffen und welche geschützt sind.' },
+  { kap: 'k2', ort: 'Mäusehafen', titel: ['Brettwächter', 'Brettwächterin'], symbol: '🛡️', kann: 'Ich schlage mit jeder Figur. Mein König schlägt nur, was nicht beschützt ist.' },
   { kap: 'k3', ort: 'Katzenarena', titel: ['Duellant', 'Duellantin'], symbol: '⚔️', kann: 'Ich spiele kleine Partien und achte darauf, was mein Gegner vorhat.' },
   { kap: 'k4', ort: 'Königshof', titel: ['Königswächter', 'Königswächterin'], symbol: '👑', kann: 'Ich gebe Schach und rette meinen König aus dem Schach.' },
   { kap: 'k5', ort: 'Mattturm', titel: ['Mattjäger', 'Mattjägerin'], symbol: '#', kann: 'Ich erkenne Matt und setze in einem Zug matt.' },
