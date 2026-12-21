@@ -82,7 +82,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const U = (id) => CA.intern.uebersprungen(K1, pos(id));
     // Lehrkraft 21.12.: Im Katzendorf gibt es kein Überspringen mehr; die Rennen sind Extra-Stationen (bonus)
     const F = id => CA.intern.freiwillig(K1, pos(id));
-    t(!U('k1-springer2') && !U('k1-springer-parken') && !U('k1-pferderennen') && !F('k1-pferderennen') && F('k1-springer3'), 'Springer mit 3 Sternen: Ziele, Parken und Pferderennen bleiben Pflicht, Pferdeäpfel ist Extra-Station (Lehrkraft 21.12.)');
+    t(!U('k1-springer2') && !U('k1-springer-parken') && !U('k1-pferderennen') && !F('k1-pferderennen') && F('k1-kekse'), 'Springer mit 3 Sternen: Ziele, Parken und Pferderennen bleiben Pflicht, Buchstabenkekse ist Extra-Station (Lehrkraft 21.12.)');
     t(['k1-turm-lab', 'k1-turm-lab2', 'k1-laeufer-lab2', 'k1-dame2d', 'k1-koenig3d', 'k1-turm1b'].every(id => !F(id)) && ['k1-turm2', 'k1-laeufer2', 'k1-dame-rennen', 'k1-koenig2'].every(F), 'Labyrinthe (hell und dunkel) und Hindernisse Pflicht, Rennen freiwillig'); }
 
   // 5. Gold erst nach den Extra-Stationen

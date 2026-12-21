@@ -75,6 +75,8 @@
     n.zurueck = zurueck;
     return n;
   }
+  // Wer nicht springen kann, setzt aus. Auch das zählt als Zug, damit das Zielfoto sicher kommt (kein endloses Rennen).
+  const aussetzen = s => ({ ...s, turn: anders(s.turn), zuege: { ...s.zuege, [s.turn]: s.zuege[s.turn] + 1 } });
   const fehlt = (s, t) => s[t].reduce((n, q) => n + s.d[t][q], 0);
   // Ergebnis: 'w', 'b', 'remis' oder null (läuft noch)
   function ergebnis(s) {
@@ -110,7 +112,7 @@
     const bedroht = bedrohtVon(s, g);
     return ms.map(m => ({ m, v: (m.ziel ? 100 : 10 * (s.d[t][m.von] - s.d[t][m.nach])) + (m.schlag ? 15 : 0) - (bedroht.has(m.nach) && !m.ziel ? 12 : 0) })).sort((a, b) => b.v - a.v)[0].m;
   }
-  const API = { W, H, ANZAHL, GRENZE, start, strecke, startplaetze, zuege, ziehe, ergebnis, krumelZug, tipp, abstaende, spruenge, spalte, reihe, feld };
+  const API = { W, H, ANZAHL, GRENZE, aussetzen, start, strecke, startplaetze, zuege, ziehe, ergebnis, krumelZug, tipp, abstaende, spruenge, spalte, reihe, feld };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Pferderennen = API;
 
@@ -160,14 +162,14 @@
     }
     function weiterMitKruemel() {
       if (ende()) return;
-      if (!zuege(s, 'b').length) { s = { ...s, turn: 'w' }; ctx.say('Krümel kann nicht springen und setzt aus. Du bist noch einmal dran.'); busy = false; draw(); return; }
+      if (!zuege(s, 'b').length) { s = aussetzen(s); ctx.say('Krümel kann nicht springen und setzt aus. Du bist noch einmal dran.'); busy = false; draw(); return; }
       busy = true; draw();
       ctx.later(() => {
         const m = krumelZug(s, Math.min(2, siege), Math.random, gesehen);
         gesehen.add(m.von + '-' + m.nach);
         s = ziehe(s, m); spur = { von: m.von, nach: m.nach, art: 'kruemel' };
         if (ende()) return;
-        if (!zuege(s, 'w').length) { s = { ...s, turn: 'b' }; ctx.say('Du kannst nicht springen und setzt aus.', 'bad'); weiterMitKruemel(); return; }
+        if (!zuege(s, 'w').length) { s = aussetzen(s); ctx.say('Du kannst nicht springen und setzt aus.', 'bad'); weiterMitKruemel(); return; }
         busy = false; draw();
         ctx.say(m.ziel ? 'Krümels Pferd ist im Ziel!' : m.schlag ? 'Autsch! Krümel hat dein Pferd zurück in den Stall geschickt.' : 'Du bist dran.', m.schlag || m.ziel ? 'bad' : '');
       }, 650);

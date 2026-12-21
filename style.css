@@ -722,3 +722,22 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .app.station-view:has(.pr-brett) { max-width: 1180px; display: block; }
 .app.station-view:has(.pr-brett) > .board-wrap { padding: 8px 0; }
 @media (max-height: 500px) { .pr-brett { width: min(96vw, calc((100vh - 150px) * 2)); } }
+
+/* ===== Brezels Buchstabenkekse (Lehrkraft 21.12., statt Pferdeäpfel im Springer-Land) ===== */
+/* ----- Brezels Buchstabenkekse ----- */
+.bk-keks { position: absolute; inset: 5%; display: grid; place-items: center; color: #3b1f08; text-shadow: none; }
+.bk-keks > * { grid-area: 1 / 1; }
+.bk-keks svg { width: 100%; height: 100%; display: block; }
+.bk-keks b { font-size: 30px; font-size: 6.4cqw; line-height: 1; }
+.bk-keks.nah { border-radius: 50%; box-shadow: 0 0 0 3px #26323b; }
+.bk-keks.hell svg path { fill: #ffd400; }
+.bk-keks.unter { inset: auto 1% 1% auto; width: 44%; height: 44%; } /* das Pferd bleibt sichtbar */
+.bk-keks.unter b { font-size: 14px; font-size: 3.2cqw; }
+.bk-wort { display: flex; gap: 8px; justify-content: center; flex-basis: 100%; }
+.bk-teil { width: 52px; height: 58px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 12px; background: var(--panel); font-size: 30px; font-weight: 800; color: var(--ink); }
+.bk-teil.jetzt { background: #ffe27a; }
+.bk-teil.da { background: var(--good); color: #fff; }
+.bk-knoepfe { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; flex-basis: 100%; margin-top: 4px; }
+.tray .bk-knoepfe .btn { width: auto; height: auto; min-height: 48px; padding: 0 16px; border-radius: 12px; }
+@media (max-width: 420px), (max-height: 500px) { .bk-teil { width: 44px; height: 46px; font-size: 25px; } }
+@media (max-width: 420px) { .bk-teil { height: 40px; } .bk-knoepfe { margin-top: 0; } .tray .bk-knoepfe .btn { min-height: 44px; padding: 0 12px; font-size: 16px; } .tray:has(.bk-wort) { padding-top: 6px; } .tray:has(.bk-wort) + .actions { padding: 6px 8px; } }

@@ -32,7 +32,7 @@ window.KAPITEL2 = {
     { id: 'k2-springer-fleiss', titel: 'Der fleißige Springer', gruppe: 'Springer', typ: 'mower', figur: 'n', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
       intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
     { id: 'k2-aepfel', titel: 'Pferdeäpfel mit Schlagen', gruppe: 'Springer', typ: 'apples2', stufe: 1,
-      intro: 'Das Spiel aus Kapitel 1 geht weiter, jetzt mit zwei Springern auf jeder Seite. Und jetzt darf geschlagen werden! Die weißen Pferde lassen rote Äpfel fallen, die schwarzen grüne. Auf Pferdeäpfel darf keiner springen. Wer nicht mehr springen kann oder keinen Springer mehr hat, verliert.',
+      intro: 'Jeder hat zwei Springer. Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel. Und es darf geschlagen werden! Die weißen Pferde lassen rote Äpfel fallen, die schwarzen grüne. Auf Pferdeäpfel darf keiner springen. Wer nicht mehr springen kann oder keinen Springer mehr hat, verliert.',
       auftrag: 'Du bist Weiß. Tippe einen Springer an und spring los!' },
     { id: 'k2-schlagen-bauer', titel: 'Der Bauer schlägt', gruppe: 'Bauer', typ: 'schlagfolge', figur: 'p', schwarz: [1, 2, 2], vorfuehrung: false,
       intro: 'Achtung: Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld weit.' },

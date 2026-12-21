@@ -35,6 +35,9 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
+| k1-kekse-1 | kekse | Bäckerin Brezel | Brezel schlägt die Pfoten zusammen, vor ihr ein umgekipptes Backblech; Buchstabenkekse liegen auf dem Dorfbrett verstreut |
+| k1-kekse-2 | kekse | Baron von Schnurr | Der Baron schaut unschuldig zur Seite, Kekskrümel auf der Weste |
+| k1-kekse-3 | kekse | Bäckerin Brezel | Brezel zeigt auf ein weißes Schachpferd neben einem leeren Korb |
 | k1-rennen-1 | pferderennen | Krümel | Krümel sitzt stolz auf einem Schachspringer mit Startnummer, die Beine reichen kaum bis zu den Steigbügeln; Wimpel über einer Rennbahn auf der Springer-Wiese |
 | k1-rennen-2 | pferderennen | Meisterin Mira | Mira hebt schmunzelnd eine Augenbraue |
 | k1-rennen-3 | pferderennen | Krümel | Krümel grinst frech und reckt die Pfote in die Luft |
@@ -273,7 +276,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k10-ende-baron3 | nach der Prüfung | Baron von Schnurr | Der Baron schaut Krümel an und schlägt zögernd ein |
 | k10-ende-2 | nach der Prüfung | Meisterin Mira | Mira, Krümel, der Baron und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein großes Gebäude mit vielen Türmen |
 
-**Summe:** 160 Szenenbilder + 12 Kopfbilder = 172 Bilder.
+**Summe:** 163 Szenenbilder + 12 Kopfbilder = 175 Bilder.
 
 ## Oberfläche (optional, klein)
 

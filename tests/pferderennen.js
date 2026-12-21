@@ -24,7 +24,7 @@ const S = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
   { const s = leer([], [F(0, 15)]); s.ziel.w = 3; t(R.ergebnis(s) === 'w', 'Alle drei Pferde im Ziel: gewonnen'); }
   { const s = leer([F(3, 13)], [F(3, 5)]); s.zuege = { w: R.GRENZE, b: R.GRENZE }; t(R.ergebnis(s) === 'w', 'Zielfoto nach ' + R.GRENZE + ' Zügen: wer weniger Sprünge braucht, gewinnt'); }
   { let ende = 0, gew = 0;
-    for (let i = 0; i < 200; i++) { let s = R.start(), n = 0; while (!R.ergebnis(s) && n < 400) { if (!R.zuege(s).length) { s = { ...s, turn: s.turn === 'w' ? 'b' : 'w' }; n++; continue; } s = R.ziehe(s, s.turn === 'w' ? R.tipp(s) : R.krumelZug(s, 0)); n++; } if (R.ergebnis(s)) ende++; if (R.ergebnis(s) === 'w') gew++; }
+    for (let i = 0; i < 200; i++) { let s = R.start(), n = 0; while (!R.ergebnis(s) && n < 2 * R.GRENZE + 2) { if (!R.zuege(s).length) { s = R.aussetzen(s); n++; continue; } s = R.ziehe(s, s.turn === 'w' ? R.tipp(s) : R.krumelZug(s, 0)); n++; } if (R.ergebnis(s)) ende++; if (R.ergebnis(s) === 'w') gew++; }
     t(ende === 200 && gew >= 190, `Wer den Tipps folgt, gewinnt meistens gegen Krümel (${gew}/200), jedes Rennen endet`); }
   // --- Station im Browser
   const dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html') + '?test=turnier2027',

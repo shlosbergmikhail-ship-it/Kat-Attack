@@ -37,9 +37,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // Lehrkraft 21.12.: Springer ▶0+1 Fische (4 Runden, ohne Hindernisse), 2 Ziele, 3 Parken, 4 Pferderennen; Pferdeäpfel Bonus
     const S4 = KD.LAENDER[4];
     t(S4.teile.map(x => x.id).join() === 'k1-springer1,k1-springer2,k1-springer-parken,k1-pferderennen' && S4.teile.map(x => x.nr.join('')).join(',') === '▶1,2,3,4'
-      && S4.abs.length === 1 && S4.abs[0].id === 'k1-springer3' && st('k1-springer3').bonus && st('k1-pferderennen').typ === 'pferderennen' && st('k1-springer-parken').nurParken
+      && S4.abs.length === 1 && S4.abs[0].id === 'k1-kekse' && st('k1-kekse').bonus && st('k1-kekse').typ === 'kekse' && st('k1-pferderennen').typ === 'pferderennen' && st('k1-springer-parken').nurParken
       && st('k1-springer1').runden.length === 4 && st('k1-springer1').runden.every(r => !r.walls) && !st('k1-springer2').parken,
-      'Springer: Steine ▶1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen; Pferdeäpfel als Bonus daneben'); }
+      'Springer: Steine ▶1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen; Brezels Buchstabenkekse als Bonus daneben'); }
 
   // Landkarte: Knopf „Ins Katzendorf“, Liste aufklappbar
   CA.showHome(); await sleep(50);
