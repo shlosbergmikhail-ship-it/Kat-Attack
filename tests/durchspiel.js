@@ -417,19 +417,21 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   { await oeffne('k1-aufstellung'); await sleep(400);
     t(doc.querySelectorAll('#board [data-p]').length === 32 && /Grundstellung/.test(doc.querySelector('.say').textContent), 'Grundstellung: erst alle 32 Figuren zu sehen');
     doc.querySelector('.tray [data-gemerkt]').click(); await sleep(1800); t(doc.querySelectorAll('#board [data-p]').length === 0 && doc.querySelectorAll('.tray [data-t]').length === 6, 'Grundstellung: dann alles weggefegt, auch die Bauern (Lehrkraft 6.12.), Auswahl mit sechs Figurenarten erscheint');
-    // Fable 20.12. (D10): erst zwei Labyrinthe im Hellen (dann ist die Station geschafft), der dritte Stern im Dunkeln
+    // Lehrkraft 21.12.: Stein 3 = drei Labyrinthe im Hellen (Sterne nach Stößen), Stein 4 = drei Labyrinthe im Dunkeln
     await oeffne('k1-dame2'); await sleep(400);
-    t(!doc.querySelector('.tray [data-a=bereit]') && /Erst im Hellen/.test(doc.querySelector('.say').textContent) && doc.querySelectorAll('#board .it-wall').length > 0, 'Labyrinth: erst im Hellen, die Kisten sind zu sehen');
-    for (let r = 0; r < 2; r++) {
+    t(!doc.querySelector('.tray [data-a=bereit]') && /Zieh die Dame zum Ziel/.test(doc.querySelector('.say').textContent) && doc.querySelectorAll('#board .it-wall').length > 0, 'Damen-Labyrinth (Stein 3): im Hellen, die Kisten sind zu sehen');
+    for (let r = 0; r < 3; r++) {
       const walls = [...doc.querySelectorAll('#board .it-wall')].map(e => idx(e.dataset.sq)), ziel = sqOf('#board .it-target');
       let von = sqOf('#board [data-p]'); const prev = new Map([[von, -1]]), Q = [von];
       while (Q.length) { const q = Q.shift(); if (q === ziel) break; for (const z of w.soloMoves('q', q, new Set(walls), new Set())) if (!prev.has(z) && !walls.includes(z)) { prev.set(z, q); Q.push(z); } }
       const weg = []; for (let c = ziel; c !== von; c = prev.get(c)) weg.unshift(c);
+      t(r > 0 || weg.length >= 3, 'Labyrinth im Hellen braucht mindestens drei Züge');
       for (const z of weg) { move(von, z); await sleep(120); von = z; }
       await sleep(1300);
     }
-    t(clickBtn('Ins Dunkle!'), 'Labyrinth: Nach zwei Wegen im Hellen fragt Mira nach dem dritten Stern im Dunkeln');
-    await sleep(300); t(!!doc.querySelector('.tray [data-a=bereit]'), 'Dunkles Labyrinth: Knopf „Bereit“ statt Zeitdruck');
+    t(/Kein einziges Mal gegen eine Kiste/.test(doc.querySelector('.overlay') ? doc.querySelector('.overlay').textContent : '') && CA.starsOf('k1-dame2') === 3, 'Drei Wege im Hellen ohne Stoß: 3 Sterne');
+    await oeffne('k1-dame2d'); await sleep(400);
+    t(!!doc.querySelector('.tray [data-a=bereit]'), 'Dunkles Labyrinth (Stein 4): Knopf „Bereit“ statt Zeitdruck');
     doc.querySelector('.tray [data-a=bereit]').click(); await sleep(200); t(/im Dunkeln/.test(doc.querySelector('.say').textContent), 'Dunkles Labyrinth: nach „Bereit“ wird es dunkel');
     await oeffne('k2-aepfel'); await sleep(300);
     t(doc.querySelectorAll('#board [data-p="N"]').length === 2 && doc.querySelectorAll('#board [data-p="n"]').length === 2, 'Pferdeäpfel mit Schlagen: zwei Springer je Seite'); }
