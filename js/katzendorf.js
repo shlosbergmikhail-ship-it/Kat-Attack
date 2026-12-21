@@ -58,7 +58,9 @@
       gruppen: ['Aufstellung', 'Prüfung'], aus: 400,
       weg: [[60, 150], [220, 150], [440, 150], [440, 400], [940, 400]],
       teile: [{ id: 'k1-aufstellung', steine: [[220, 150]], symbol: 'grund' }, { id: 'k1-boss', steine: [[440, 400]], symbol: 'pruef' }],
-      abs: [] }
+      // Lehrkraft 21.12.: großes Erdbeben und Nachbeben als Extra-Stationen neben der Grundstellung
+      abs: [{ id: 'k1-erdbeben', form: 'beben', box: [110, 280, 220, 150], wege: [[[220, 180], [220, 280]]] },
+        { id: 'k1-nachbeben', form: 'nachbeben', box: [110, 520, 220, 150], wege: [[[220, 430], [220, 520]]] }] }
   ];
   const NL = LAENDER.length;
   const ANKUNFT = ['', 'Hier gehen alle Wege schräg, genau wie der Läufer zieht.', 'Die Dame zieht gerade und schräg, darum gibt es hier beide Wege.',
@@ -117,9 +119,11 @@
     park: '<rect x="11" y="2" width="36" height="40" rx="7" fill="#2F6FB0" stroke="#4A2A14" stroke-width="3"/><path d="M23 34V10h9a7 7 0 0 1 0 14h-9" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linejoin="round"/>',
     renn: '<path d="M8 40V4" stroke="#4A2A14" stroke-width="3.5"/><path d="M10 5h40v22H10z" fill="#FFFDF8" stroke="#4A2A14" stroke-width="2.5"/><path d="M10 5h10v5.5H10zM30 5h10v5.5H30zM20 10.5h10V16H20zM40 10.5h10V16H40zM10 16h10v5.5H10zM30 16h10v5.5H30zM20 21.5h10V27H20zM40 21.5h10V27H40z" fill="#2E2A2A"/>',
     kekse: '<path d="M20 4c3 0 4 2 6.7 2.7s5-.2 6.8 2 .8 4.4 2 6.8 3 3.3 2.5 6-2.7 3.5-3 6.2.3 5-2 6.8-4.3.6-6.8 1.9S23 39 20 39s-4-2-6.4-2.7-5 .3-6.9-2-.6-4.3-1.8-6.7S2 24.5 2 21.5s2.2-3.6 2.9-6.2-.2-4.9 1.9-6.6 4.4-.7 6.8-1.9S17 4 20 4z" fill="#F3CF8E" stroke="#4A2A14" stroke-width="2"/><text x="20" y="28" text-anchor="middle" font-size="17" font-weight="800" fill="#4A2A14" font-family="system-ui,sans-serif">A</text><path d="M44 18c2 0 2.5 1.3 4.2 1.7s3.1-.1 4.3 1.3.5 2.8 1.3 4.3 1.9 2.1 1.6 3.8-1.7 2.2-1.9 3.9.2 3.2-1.3 4.3-2.7.4-4.3 1.2S46 41 44 41s-2.5-1.3-4-1.7-3.2.2-4.4-1.3-.4-2.7-1.1-4.2S33 31.9 33 30s1.4-2.3 1.8-3.9-.1-3.1 1.2-4.2 2.8-.4 4.3-1.2S42 18 44 18z" fill="#F3CF8E" stroke="#4A2A14" stroke-width="2"/><text x="44" y="35" text-anchor="middle" font-size="12" font-weight="800" fill="#4A2A14" font-family="system-ui,sans-serif">B</text>',
+    beben: '<path d="M4 38h50" stroke="#4A2A14" stroke-width="3"/><path d="M8 30l6-6 5 5 6-9 5 7 6-10 5 8 6-6 5 5" fill="none" stroke="#D2453A" stroke-width="3" stroke-linejoin="round"/><path d="M20 6v9M29 4v10M38 6v9" stroke="#4A2A14" stroke-width="2.5" stroke-linecap="round"/>',
+    nachbeben: '<path d="M4 38h50" stroke="#4A2A14" stroke-width="3"/><path d="M8 34l4-9 6-5 7 1 5 6 1 7z" fill="#9A958C" stroke="#4A2A14" stroke-width="2"/><rect x="32" y="24" width="20" height="9" rx="4" fill="#A0693A" stroke="#4A2A14" stroke-width="2"/><path d="M14 10l5 4-5 4 5 4" fill="none" stroke="#D2453A" stroke-width="3" stroke-linejoin="round"/>',
     aepfel: '<circle cx="16" cy="26" r="11" fill="#D2453A"/><path d="M16 15 Q18 8 23 6" stroke="#4A2A14" stroke-width="2.5" fill="none"/><circle cx="40" cy="28" r="11" fill="#7DB04F"/><path d="M40 17 Q42 10 47 8" stroke="#4A2A14" stroke-width="2.5" fill="none"/>'
   };
-  const RAND = { kekse: '#C58B4A', lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
+  const RAND = { kekse: '#C58B4A', beben: '#B9874E', nachbeben: '#8C7A64', lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
   function rennbahn(form, w, h, wiese) {
     const asph = '#7C6A5C';
     let aussen, flagge = `translate(${w / 2 - 5} 4)`;
@@ -134,7 +138,7 @@
     } else aussen = `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 3}" ry="${h / 2 - 3}" fill="${asph}" stroke="#4A2A14" stroke-width="3"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 16}" ry="${h / 2 - 16}" fill="none" stroke="#FFFDF8" stroke-width="2.5" stroke-dasharray="10 8"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 30}" ry="${h / 2 - 30}" fill="${wiese}" stroke="#FFFDF8" stroke-width="3"/>`;
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${aussen}<g transform="${flagge}"><rect width="9" height="26" fill="#FFFDF8"/><rect width="4.5" height="6.5" fill="#2E2A2A"/><rect x="4.5" y="6.5" width="4.5" height="6.5" fill="#2E2A2A"/><rect y="13" width="4.5" height="6.5" fill="#2E2A2A"/><rect x="4.5" y="19.5" width="4.5" height="6.5" fill="#2E2A2A"/></g></svg>`;
   }
-  const NAME_ABS = { kekse: 'Buchstabenkekse', lab: 'Labyrinth', lab_raute: 'Labyrinth', lab_dunkel: 'Labyrinth', ziel: 'Zielscheiben', aepfel: 'Pferdeäpfel' };
+  const NAME_ABS = { kekse: 'Buchstabenkekse', beben: 'Großes Erdbeben', nachbeben: 'Nachbeben', lab: 'Labyrinth', lab_raute: 'Labyrinth', lab_dunkel: 'Labyrinth', ziel: 'Zielscheiben', aepfel: 'Pferdeäpfel' };
 
   function zustand(id) {
     const n = sterne(id), auf = offen(id), z = ziel(landVon(id)) === id;

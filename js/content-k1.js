@@ -145,6 +145,11 @@ window.KAPITEL1 = {
     // „Wer fängt den Fisch?“ gestrichen (Lehrkraft 8.12.: sinnlos, da es quasi schon ums Schlagen geht – das übt Kapitel 2)
     { id: 'k1-aufstellung', titel: 'Die Grundstellung', gruppe: 'Aufstellung', typ: 'setup',
       intro: 'Stell alle weißen Figuren auf, auch die Bauern: Tippe unten auf eine Figur, dann auf ihr Feld. Eine Figur, die schon steht, kannst du antippen und woanders hinstellen. Wenn alle stehen, tippe auf „Fertig – prüfen“. Danach kommt Runde 2 auf Zeit.' },
+    // Lehrkraft 21.12. (Idee nach „Owlys Überquerung“): zwei freiwillige Stufen zur Grundstellung, ohne Geschichte und ohne Zeit
+    { id: 'k1-erdbeben', bonus: true, titel: 'Das große Erdbeben', gruppe: 'Aufstellung', typ: 'erdbeben', stufe: 2,
+      intro: 'Die acht weißen Figuren der ersten Reihe purzeln über das ganze Brett. Bring sie mit richtigen Zügen zurück in die Grundstellung! Du entscheidest selbst, welche Figur zuerst zieht. Versuch es mit möglichst wenigen Zügen.' },
+    { id: 'k1-nachbeben', bonus: true, titel: 'Das Nachbeben', gruppe: 'Aufstellung', typ: 'erdbeben', stufe: 3,
+      intro: 'Jetzt liegen auch noch Felsbrocken, Pfützen, Baumstämme und Kisten herum. Nur der Springer kann darüber springen, alle anderen müssen einen Weg außen herum finden. Überlege, welche Figur zuerst ziehen muss, damit die anderen durchkommen.' },
     { id: 'k1-boss', sprecher: 'brezel', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss', boss: true,
       intro: 'Jede Figur einmal: Fang den Fisch mit einem einzigen Zug. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
   ]
