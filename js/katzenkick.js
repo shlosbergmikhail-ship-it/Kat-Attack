@@ -3,7 +3,7 @@
 // Im freien Spiel ist die Reihenfolge der Mitspieler offen. Alle bleiben auf dem Platz.
 (function (root) {
   'use strict';
-  const STUFEN = ['Leicht', 'Mittel', 'Schwer', 'Impossible'];
+  const STUFEN = ['Leicht', 'Mittel', 'Schwer', 'Weltmeister']; // Lehrkraft 21.12.: kindgerecht statt „Impossible“
   const PLAENE = [
     [
       ['b1 b3 e6 d8'], ['b1 f5 d6 d8'], ['f1 h2 d6 d8'], ['f1 f5 h4 d8']
@@ -56,7 +56,7 @@
     return p.alle.filter(q => q !== p.tor && !weg.includes(q));
   }
 
-  // Auf der Bank bleiben bei Impossible vier Figuren übrig. Kein Feld zweimal benutzen.
+  // Auf der Bank bleiben bei Weltmeister vier Figuren übrig. Kein Feld zweimal benutzen.
   function bank(p, weg) {
     const bestand = p.frei ? { R: 3, B: 3, N: 3 } : { R: 0, B: 0, N: 0 };
     if (!p.frei) {
