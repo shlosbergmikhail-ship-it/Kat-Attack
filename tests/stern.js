@@ -63,6 +63,9 @@ const laden = async (zusatz, errors) => {
   const ov = d2.querySelector('.overlay');
   t(ov && /Orden vom Damenschloss/.test(ov.textContent) && /Du bist jetzt Kronenhüter!/.test(ov.textContent) && /vermeide das Patt/.test(ov.textContent), 'Ordensvergabe: „Orden vom Damenschloss“, „Du bist jetzt Kronenhüter!“');
   knopf(/^Weiter$/).click(); await sleep(150);
+  // Lehrkraft 21.12.: danach schenkt die Königin ein Erinnerungsstück für den Schrank
+  t(/Ein Geschenk von Königin Samtpfote/.test(d2.querySelector('.overlay').textContent) && /Perlenkette/.test(d2.querySelector('.overlay').textContent), 'Danach: Geschenk der Königin (Perlenkette) für den Schrank');
+  knopf(/^In den Schrank$/).click(); await sleep(150);
   const tor = d2.querySelector('.overlay.scene');
   t(tor && /Alle elf Orden/.test(tor.textContent) && /Turniertor öffnet sich/.test(tor.textContent), 'Fünfter Sternorden: Das Turniertor öffnet sich feierlich (Szene)');
   d2.querySelector('.overlay [data-a=skip]').click(); await sleep(150);
@@ -88,6 +91,7 @@ const laden = async (zusatz, errors) => {
   knopf3(/^Übersicht$|^Weiter$/).click(); await sleep(150);
   d3.querySelector('.overlay [data-a=skip]').click(); await sleep(150); // Dank-Szene der Zirkuswiese
   knopf3(/^Weiter$/).click(); await sleep(150); // Ordensvergabe
+  t(/Zirkushut/.test(d3.querySelector('.overlay').textContent), 'Nach dem Orden: Pirouette schenkt den Zirkushut'); knopf3(/^In den Schrank$/).click(); await sleep(150); // Geschenk (21.12.)
   const baron = d3.querySelector('.overlay.scene');
   t(baron && /Ein Sternorden\? Hm\./.test(baron.textContent) && /Vier Orte fehlen dir noch/.test(baron.textContent), 'Erster Sternorden: Der Baron zweifelt („Ein Sternorden? Hm. Vier Orte fehlen dir noch …“)');
   d3.querySelector('.overlay [data-a=skip]').click(); await sleep(150);

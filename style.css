@@ -650,3 +650,25 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
   .tb-runde > b { font-size: 11px; }
   .tb-pokal { font-size: 28px; }
 }
+
+/* Erinnerungsstücke im Schrank (Lehrkraft 21.12.): das Kätzchen trägt Geschenke der Orte (Kopf, Augen, Hals, Pfote) */
+.kz-fell { container-type: inline-size; }
+.kz-trage { position: absolute; left: 50%; transform: translateX(-50%); line-height: 1; pointer-events: none; z-index: 2; filter: drop-shadow(0 1px 0 rgba(38, 50, 59, .35)); }
+.kz-trage svg { display: block; }
+.kz-trage.kopf { top: -62%; font-size: 54cqw; }
+.kz-trage.augen { top: 20%; font-size: 64cqw; }
+.kz-trage.hals { bottom: -19%; font-size: 30cqw; }
+.mein-kaetzchen .namensschild { position: relative; z-index: 3; }
+.kz-trage.pfote { left: auto; right: -46%; bottom: -6%; transform: rotate(-12deg); font-size: 42cqw; }
+.schrank-vorschau { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 46px 0 8px; }
+.schrank-vorschau small { font-weight: 700; color: var(--muted); text-align: center; }
+.schrank-titel { font-size: 19px; margin: 18px 0 8px; } .schrank-titel small { color: var(--muted); font-size: 15px; }
+.schrank-faecher { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.schrank-fach { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px; border: 3px solid var(--ink, #26323b); border-radius: 16px; background: #fffdf8; box-shadow: 0 4px 0 var(--ink, #26323b); color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.schrank-fach b { font-size: 14px; line-height: 1.15; } .schrank-fach small { font-size: 12px; color: var(--muted); font-weight: 700; }
+.schrank-fach .fach-symbol { font-size: 34px; line-height: 1.1; height: 38px; display: flex; align-items: center; }
+.schrank-fach.an { background: #fbe3a0; } .schrank-fach.an small { color: #7a5a12; }
+.schrank-fach.leer { border-style: dashed; box-shadow: none; background: transparent; opacity: .6; cursor: default; }
+.schrank-fach.leer .fach-symbol { font-weight: 800; color: var(--muted); }
+.schrank-fach .neu-mark { position: absolute; top: -10px; right: -6px; }
+.orden-gross.geschenk svg { width: 1em; height: 1em; }
