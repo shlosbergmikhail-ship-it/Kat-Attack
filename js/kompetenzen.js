@@ -16,6 +16,8 @@ window.KOMPETENZ = {
   'k1-koenig4': { f: 'Sicherer König', kann: 'Du ziehst den König nie auf ein Feld, das angegriffen wird.' },
   'k1-springer1': { f: 'Springer', kann: 'Du weißt, wie der Springer springt: wie ein L, über alles drüber.' },
   'k1-springer2': { f: 'Springer-Wege', kann: 'Du findest mit dem Springer kurze Wege zu jedem Feld.' },
+  'k1-erdbeben': { f: 'Großes Erdbeben', kann: 'Du bringst die Figuren mit richtigen Zügen in die Grundstellung zurück.' },
+  'k1-nachbeben': { f: 'Nachbeben', kann: 'Du planst, welche Figur zuerst ziehen muss, damit die anderen durchkommen.' },
   'k1-springer-parken': { f: 'Pferde parken', kann: 'Du bringst den Springer mit wenigen Sprüngen auf jedes Feld.' },
   'k1-pferderennen': { f: 'Pferderennen', kann: 'Du springst mit drei Springern um die Wette und schickst fremde Pferde zurück in den Stall.' },
   'k1-bauer1': { f: 'Bauer', kann: 'Du weißt, wie der Bauer zieht: vorwärts, am Anfang auch zwei Felder.' },
