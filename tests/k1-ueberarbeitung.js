@@ -220,7 +220,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(3200 * 3 + 4500);
     t(!doc.querySelector('.tray .merk') && /Welche|Buchstabe|Tippe|Schachspieler/.test(sag()), 'Danach beginnen die Fragen: ' + sag().slice(0, 60));
   }
-  // 11. Springer-Ziele: Springer steht am Ende sichtbar auf dem Ziel; danach „Parke die Pferde“
+  // 11. Springer-Ziele: Springer steht am Ende sichtbar auf dem Ziel; danach der Stein „Pferde parken“
   {
     await oeffne('k1-springer2', 300);
     const N = () => figuren().filter(f => f.p === 'N');
@@ -237,8 +237,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await sleep(900);
     }
     t(aufZiel, 'Springer-Ziele: Der Springer steht nach dem letzten Sprung sichtbar auf dem Ziel');
-    await sleep(800);
-    t(N().length === 8 && N().every(f => (f.sq >> 3) === 0) && /Parke die Pferde/.test(sag()), 'Parke die Pferde: acht Springer auf Reihe 1');
+    await sleep(900);
+    // Lehrkraft 21.12.: „Pferde parken“ ist ein eigener Stein
+    t(CA.starsOf('k1-springer2') > 0 && N().length <= 1, 'Springer-Ziele endet nach dem fünften Ziel (Parken ist ein eigener Stein)');
+    doc.querySelectorAll('.overlay').forEach(o => o.remove());
+    await oeffne('k1-springer-parken', 300);
+    t(N().length === 8 && N().every(f => (f.sq >> 3) === 0) && /^Parke die Pferde/.test(sag()), 'Pferde parken: acht Springer auf Reihe 1, ohne „Zum Schluss“');
     let n = 0;
     while (n < 200 && N().some(f => (f.sq >> 3) !== 7)) {
       const P2 = N(), belegt = new Set(P2.map(f => f.sq)); let best = null;

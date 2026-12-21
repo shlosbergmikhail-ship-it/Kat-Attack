@@ -47,6 +47,12 @@ window.STORY = {
     ]
   },
   k1: {
+    // Lehrkraft 21.12.: vor dem großen Pferderennen (Stein 4 im Springer-Land); Krümel ist Gegner, der Baron kommt nicht vor
+    pferderennen: [
+      { bild: 'k1-rennen-1', sprecher: 'kruemel', motiv: 'Krümel sitzt stolz auf einem Schachspringer mit Startnummer, die Beine reichen kaum bis zu den Steigbügeln; Wimpel über einer Rennbahn auf der Springer-Wiese', text: 'Endlich! Das große Pferderennen! Ich habe wochenlang trainiert!' },
+      { bild: 'k1-rennen-2', sprecher: 'mira', motiv: 'Mira hebt schmunzelnd eine Augenbraue', text: 'Du hast doch gestern erst erfahren, dass es heute stattfindet.' },
+      { bild: 'k1-rennen-3', sprecher: 'kruemel', motiv: 'Krümel grinst frech und reckt die Pfote in die Luft', text: 'Ich trainiere eben besonders schnell.' }
+    ],
     start: [
       { bild: 'k1-start-1', sprecher: 'mira', motiv: 'Ankunft im Katzendorf: kleine Häuser, überall Katzen an Schachbrettern; Mira zeigt auf das Turnierplakat am Dorfplatz (ohne Schrift)', text: 'Willkommen im Katzendorf! Früher habe ich das Große Katzenturnier dreimal gewonnen. Auf dem Plakat steht: Wer neu ist, muss vorher elf Orden sammeln.' },
       { bild: 'k1-start-3', sprecher: 'brezel', motiv: 'Bäckerin Brezel steht vor ihrer Bäckerei neben einem umgekippten Fischkorb, die Fische liegen über ein großes Schachbrett verstreut; im Hintergrund schleicht der Baron davon', text: 'Hilfe! Der Baron hat meinen Fischkorb umgestoßen, und jetzt liegen alle Fische auf dem Dorfbrett! Hilfst du mir beim Einsammeln? Jede Figur zieht anders, so lernst du sie kennen.' },
