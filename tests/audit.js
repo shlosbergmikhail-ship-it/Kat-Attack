@@ -71,6 +71,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const schlecht = () => { const s = stellung(); s.turn = 'w'; return w.legalMoves(s).find(m => !w.Treppenmatt.beurteile(s, m).gut && /R/.test(s.b[m.from])); };
   // Die Startstellung kommt manchmal erst etwas später aufs Brett (Test war zufällig rot): bis zu 3 s warten
   let m = schlecht(); for (let n = 0; !m && n < 30; n++) { await sleep(100); m = schlecht(); }
+  // In manchen zufälligen Startstellungen ist jeder Turmzug gut: dann die Prüfung neu öffnen (bis zu fünfmal)
+  for (let n = 0; !m && n < 5; n++) { await oeffne('kt-boss'); for (let j = 0; !m && j < 30; j++) { await sleep(100); m = schlecht(); } }
   if (m) { tap(m.from); tap(m.to); } await sleep(3400);
   t(/Mira nimmt den Zug zurück\. Ein Fehler, du darfst weiterspielen/.test(sag()), 'Audit 3: Erster Fehler in der Treppenprüfung wird zurückgenommen');
   m = schlecht(); if (m) { tap(m.from); tap(m.to); } await sleep(3400);

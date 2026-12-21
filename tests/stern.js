@@ -97,6 +97,14 @@ const laden = async (zusatz, errors) => {
   t(Object.values(S3).flatMap(o => Object.values(o)).flat().every(p => !/\{name\}|Spitzname/.test(p.text || '')), 'Keine Namen in den neuen Szenen (Aufnahmeregel)');
   // Lehrkraft 20.12. (Geschichte rund): eine Szene zu jedem Sternorden, beim dritten verrät Mira, dass der Baron ihr Schüler war
   t([1, 2, 3, 4].every(n => (S3.stern['orden' + n] || []).length >= 2) && S3.stern.orden3.some(p => /Lehrerin/.test(p.text)) && S3.tor.offen.some(p => /mein Schüler/.test(p.text)) && /STORY\.stern\['orden' \+ n\]/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'js/app.js'), 'utf8')), 'Sternorden 1–4 haben je eine Szene; beim dritten verrät sich der Baron (Lehrerin), am Turniertor erzählt Mira: Er war ihr Schüler');
+  // Fable 20.12. (K1, K8, K3): Abschluss Mattturm II, Wolke an der Katzentreppe, Baron früh/spät an den Sternorten
+  t(S3.k5b && S3.k5b.ende.length === 3 && S3.k5t.ende.find(p => p.bild === 'k5t-dank').sprecher === 'wolke', 'Mattturm II hat eine Abschlussszene; an der Katzentreppe überreicht Wolke den Orden');
+  const sceneText = async (kap, teil) => { const pr = C3.intern.showScene(kap, teil); await sleep(150); const o = d3.querySelector('.overlay.scene'); const txt = o ? o.textContent : ''; while (d3.querySelector('.overlay [data-a=skip]')) { d3.querySelector('.overlay [data-a=skip]').click(); await sleep(100); } await pr; return txt; };
+  K3.forEach(c => c.stationen.forEach(s => { delete P3.stars[s.id]; }));
+  const frueh = await sceneText('k7', 'vorPruefung');
+  ['k5t', 'k5d', 'k8'].forEach(id => K3.find(c => c.id === id).stationen.forEach(s => { if (!s.bonus) P3.stars[s.id] = 2; }));
+  const spaetT = await sceneText('k7', 'vorPruefung');
+  t(/Zirkustrick/.test(frueh) && /Den Trick kenne ich/.test(spaetT) && !/Zirkustrick/.test(spaetT), 'Baron an der Zirkuswiese: früh spottet er, ab drei Sternorden aus anderen Orten spricht er die späte Fassung');
   w3.close();
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));

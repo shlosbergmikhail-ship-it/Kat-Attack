@@ -125,12 +125,20 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
-| k5t-start-1 | Kapitelanfang | Krümel | Krümel sitzt auf der untersten Stufe einer langen Steintreppe, zwei Türme neben sich |
+| k5t-start-1 | Kapitelanfang | Krümel | Krümel sitzt auf der untersten Stufe einer langen Steintreppe, die hinten zu Wolkes Turm hinaufführt (oben leuchtet die Laterne), zwei Türme neben sich |
 | k5t-start-2 | Kapitelanfang | Meisterin Mira | Mira zeigt die Treppe hinauf, oben ein kleiner König |
 | k5t-baron-1 | vor der Prüfung | Baron von Schnurr | Der Baron steht oben auf der langen Steintreppe, die Arme verschränkt, und schaut auf die neue Katze herab |
 | k5t-mira-1 | vor der Prüfung | Meisterin Mira | Mira stellt zwei Türme und zwei Könige auf ein Brett am Fuß der Treppe |
-| k5t-dank | nach der Prüfung | Meisterin Mira | Mira und die neue Katze stehen oben auf der Treppe, Mira überreicht einen Orden mit einer kleinen Treppe darauf, Krümel klatscht |
+| k5t-dank | nach der Prüfung | Turmwächterin Wolke | Turmwächterin Wolke steht oben an der Treppe vor ihrer Turmtür und überreicht der neuen Katze einen Orden mit einer kleinen Treppe darauf; Mira und Krümel klatschen |
 | k5t-ende-kruemel | nach der Prüfung | Krümel | Krümel reibt sich den Kopf und lacht |
+
+## K5B: 
+
+| Bild | Teil | Sprecher | Motiv |
+|---|---|---|---|
+| k5b-ende-1 | nach der Prüfung | Turmwächterin Wolke | Turmwächterin Wolke oben im Mattturm, aus jedem Fenster jeder Etage leuchtet Licht |
+| k5b-ende-kruemel | nach der Prüfung | Krümel | Krümel zählt an seinen Pfoten ab, hinter ihm drei kleine Bretter mit Mattbildern |
+| k5b-ende-2 | nach der Prüfung | Meisterin Mira | Mira zeigt vom Turm hinunter auf einen bunten Markt am Hafen |
 
 ## K5D: Das Damenschloss
 
@@ -262,7 +270,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k10-ende-baron3 | nach der Prüfung | Baron von Schnurr | Der Baron schaut Krümel an und schlägt zögernd ein |
 | k10-ende-2 | nach der Prüfung | Meisterin Mira | Mira, Krümel, der Baron und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein großes Gebäude mit vielen Türmen |
 
-**Summe:** 154 Szenenbilder + 12 Kopfbilder = 166 Bilder.
+**Summe:** 157 Szenenbilder + 12 Kopfbilder = 169 Bilder.
 
 ## Oberfläche (optional, klein)
 
