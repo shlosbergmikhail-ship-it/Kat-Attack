@@ -17,7 +17,7 @@
   // Oben der Pflichtweg bis zum Fischmarkt, darunter der Stern: fünf Sternorte als Zacken um das Turniertor in der Mitte.
   // Lage der Zacken wie in der Skizze: oben Damenschloss, links oben Katzentreppe, rechts oben Sternwarte, links unten
   // Zirkuswiese, rechts unten Nebelwald. Eine Zacke wird golden, sobald der Orden des Ortes geholt ist. Hinter dem Tor
-  // Turnierlager und Großes Katzenturnier. Die aufwendige Gestaltung (2,5D) kommt später; hier nur die Funktion.
+  // Turnierlager und Großes Katzenturnier. Seit 21.12. in 2,5D (Bauwerke auf Inseln, siehe unten).
   const STERN_LAGE = ['k5d', 'k8', 'k9', 'k7', 'k5t']; // im Uhrzeigersinn, oben beginnend
   function sternPunkte(mx, my, r) {
     const pkt = (w, rr) => [Math.round(mx + rr * Math.cos(w * Math.PI / 180)), Math.round(my + rr * Math.sin(w * Math.PI / 180))];
@@ -36,10 +36,11 @@
   })();
   // Hochkant (Handy): Pflichtweg in Schlangenlinien (drei Orte je Reihe), darunter der Stern, dann Lager und Turnier; 600 × 1520
   const HOCH = (() => {
-    const S = sternPunkte(300, 880, 180), orte = { ...S.orte, kl: [300, 1210], k10: [300, 1410] };
-    ['k1', 'k2', 'k3', 'k4', 'k5', 'k5c', 'k5b', 'k6'].forEach((id, i) => { const r = Math.floor(i / 3), c = i % 3, cc = r % 2 ? 2 - c : c; orte[id] = [110 + cc * 190, 175 + r * 200 + (c === 1 ? -30 : 0)]; });
-    return { w: 600, h: 1520, orte, zacken: S.zacken, tor: S.tor, eingang: 'k5d', sternText: [470, 650],
-      baeume: [[300, 300], [40, 260], [560, 470], [40, 680], [560, 680], [60, 1180], [540, 1180], [80, 1420], [520, 1440]],
+    // 2,5D (21.12.): alles etwas tiefer, damit die Bauwerke oben nicht anstoßen, und mehr Abstand zum Stern
+    const S = sternPunkte(300, 945, 180), orte = { ...S.orte, kl: [300, 1275], k10: [300, 1475] };
+    ['k1', 'k2', 'k3', 'k4', 'k5', 'k5c', 'k5b', 'k6'].forEach((id, i) => { const r = Math.floor(i / 3), c = i % 3, cc = r % 2 ? 2 - c : c; orte[id] = [110 + cc * 190, 215 + r * 200 + (c === 1 ? -30 : 0)]; });
+    return { w: 600, h: 1590, orte, zacken: S.zacken, tor: S.tor, eingang: 'k5d', sternText: [470, 700],
+      baeume: [[300, 340], [40, 300], [560, 510], [40, 720], [560, 720], [60, 1245], [540, 1245], [80, 1485], [520, 1505]],
       meer: 'M0 0 H600 V40 Q500 90 380 60 Q270 34 180 74 Q90 104 0 70 Z', meerText: [300, 30] };
   })();
   function kurve(pts) { // weiche Kurve durch alle Orte
@@ -59,11 +60,121 @@
   const fellFarbe = () => { const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante); return v ? (v.id === 'sw' ? '#2e2a2a' : v.farbe) : '#C66A35'; };
   const KATZE = f => `<svg width="52" height="52" viewBox="0 0 58 58" aria-hidden="true"><path d="M10 26 L8 6 L24 16 Z M48 26 L50 6 L34 16 Z" fill="${f}" stroke="#4A2A14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="29" cy="32" r="20" fill="${f}" stroke="#4A2A14" stroke-width="2.5"/><ellipse cx="29" cy="40" rx="11" ry="8" fill="#F4D6B8"/><circle cx="22" cy="30" r="3" fill="#2E2A2A"/><circle cx="36" cy="30" r="3" fill="#2E2A2A"/><path d="M27 37 L31 37 L29 40 Z" fill="#8E4520"/></svg>`;
 
+  // ---------- 2,5D (Lehrkraft 21.12.: „Mach mal Karte 2,5D“) ----------
+  // Jeder Ort steht als kleines Bauwerk auf einer erhöhten Insel, isometrisch gezeichnet (SVG), bis echte Bilder kommen.
+  // Lage, Freischaltung und Knöpfe bleiben wie bisher. Achsen: x nach rechts unten, z nach links unten, y nach oben.
+  const r1 = v => Math.round(v * 10) / 10;
+  const iso = (cx, cy) => (x, y, z) => [r1(cx + (x - z) * 0.866), r1(cy + (x + z) * 0.5 - y)];
+  function ton(hex, f) {
+    const n = parseInt(hex.slice(1), 16);
+    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1))))).map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+  const LINIE = 'stroke="#4A2A14" stroke-width="1.6" stroke-linejoin="round"';
+  const flaeche = (a, fill, rand = true) => `<path d="M${a.map(p => p.join(' ')).join(' L')} Z" fill="${fill}"${rand ? ' ' + LINIE : ''}/>`;
+  function quader(P, x0, z0, w, d, h, farbe, y0 = 0) {
+    const x1 = x0 + w, z1 = z0 + d, y1 = y0 + h;
+    return flaeche([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], ton(farbe, 0.88))
+      + flaeche([P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0)], ton(farbe, 0.7))
+      + flaeche([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], ton(farbe, 1.12));
+  }
+  function satteldach(P, x0, z0, w, d, h, rh, wand, dach, ue = 3) {
+    const xa = x0 - ue, xb = x0 + w + ue, za = z0 - ue, zb = z0 + d + ue, zm = z0 + d / 2, y1 = h + rh;
+    return flaeche([P(xa, h, za), P(xb, h, za), P(xb, y1, zm), P(xa, y1, zm)], ton(dach, 1.15))
+      + flaeche([P(x0 + w, h, z0), P(x0 + w, h, z0 + d), P(x0 + w, y1, zm)], ton(wand, 0.7))
+      + flaeche([P(xa, h, zb), P(xb, h, zb), P(xb, y1, zm), P(xa, y1, zm)], ton(dach, 0.92));
+  }
+  const fenster = (P, x, y, z, b = 6, h = 6, f = '#FFE7A3') => flaeche([P(x, y, z), P(x + b, y, z), P(x + b, y + h, z), P(x, y + h, z)], f);
+  function haus(P, x0, z0, w, d, h, wand, dach, rh = 13) {
+    const z1 = z0 + d;
+    return quader(P, x0, z0, w, d, h, wand) + fenster(P, x0 + w * 0.22, 0, z1, 6, 11, '#7A5232') + fenster(P, x0 + w * 0.6, h * 0.45, z1)
+      + satteldach(P, x0, z0, w, d, h, rh, wand, dach);
+  }
+  function zylinder(P, x, z, r, h, farbe, y0 = 0) {
+    const [ax, ay] = P(x, y0, z), [bx, by] = P(x, y0 + h, z), rx = r1(r * 1.22), ry = r1(r * 0.71);
+    return `<path d="M${ax - rx} ${ay} A${rx} ${ry} 0 0 0 ${ax + rx} ${ay} L${bx + rx} ${by} A${rx} ${ry} 0 0 0 ${bx - rx} ${by} Z" fill="${ton(farbe, 0.86)}" ${LINIE}/>`
+      + `<path d="M${ax} ${r1(ay + ry)} A${rx} ${ry} 0 0 0 ${ax + rx} ${ay} L${bx + rx} ${by} L${bx} ${r1(by + ry)} Z" fill="${ton(farbe, 0.7)}"/>`
+      + `<ellipse cx="${bx}" cy="${by}" rx="${rx}" ry="${ry}" fill="${ton(farbe, 1.12)}" ${LINIE}/>`;
+  }
+  function kegel(P, x, z, r, h, farbe, y0 = 0, streifen = '') {
+    const [ax, ay] = P(x, y0, z), [sx, sy] = P(x, y0 + h, z), rx = r1(r * 1.22), ry = r1(r * 0.71);
+    let s = `<path d="M${ax - rx} ${ay} A${rx} ${ry} 0 0 0 ${ax + rx} ${ay} L${sx} ${sy} Z" fill="${ton(farbe, 0.95)}" ${LINIE}/>`
+      + `<path d="M${ax} ${r1(ay + ry)} A${rx} ${ry} 0 0 0 ${ax + rx} ${ay} L${sx} ${sy} Z" fill="${ton(farbe, 0.72)}"/>`;
+    if (streifen) [-0.6, 0, 0.6].forEach(t => { s += `<path d="M${sx} ${sy} L${r1(ax + rx * t)} ${r1(ay + ry * Math.sqrt(1 - t * t))}" stroke="${streifen}" stroke-width="3.5" opacity=".9"/>`; });
+    return s + `<path d="M${ax - rx} ${ay} A${rx} ${ry} 0 0 0 ${ax + rx} ${ay} L${sx} ${sy} Z" fill="none" ${LINIE}/>`;
+  }
+  function kuppel(P, x, z, r, h, farbe, y0 = 0) {
+    const [ax, ay] = P(x, y0, z), rx = r1(r * 1.22), ry = r1(r * 0.71);
+    return `<path d="M${ax - rx} ${ay} A${rx} ${ry} 0 0 0 ${ax + rx} ${ay} A${rx} ${h} 0 0 0 ${ax - rx} ${ay} Z" fill="${farbe}" ${LINIE}/>`
+      + `<path d="M${r1(ax - rx * 0.45)} ${r1(ay - h * 0.55)} Q${r1(ax - rx * 0.2)} ${r1(ay - h * 0.95)} ${ax} ${r1(ay - h * 0.98)}" stroke="#fff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>`;
+  }
+  function fahne(P, x, z, y0, h, farbe) {
+    const [ax, ay] = P(x, y0, z), [bx, by] = P(x, y0 + h, z);
+    return `<path d="M${ax} ${ay} L${bx} ${by}" stroke="#4A2A14" stroke-width="2.2" stroke-linecap="round"/><path class="wk-wimpel" d="M${bx} ${by} L${r1(bx + 17)} ${r1(by + 5)} L${bx} ${r1(by + 10)} Z" fill="${farbe}" ${LINIE}/>`;
+  }
+  function baum(P, x, z, s = 1, f = '#5E8F4A') {
+    return quader(P, x - 1.5, z - 1.5, 3, 3, 6 * s, '#8E6A45') + kegel(P, x, z, 7 * s, 20 * s, f, 5 * s);
+  }
+  // Insel: Oberfläche als Ellipse, darunter die sichtbare Erdkante
+  function insel(x, y, rx, ry, oben, rand = '#8C6A45', t = 12) {
+    return `<ellipse cx="${x}" cy="${y + t + 5}" rx="${rx + 4}" ry="${ry + 3}" fill="#4A2A14" opacity=".14"/>`
+      + `<path d="M${x - rx} ${y} A${rx} ${ry} 0 0 0 ${x + rx} ${y} L${x + rx} ${y + t} A${rx} ${ry} 0 0 1 ${x - rx} ${y + t} Z" fill="${rand}" ${LINIE}/>`
+      + `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${oben}" ${LINIE}/>`;
+  }
+  // Die Bauwerke der Orte (lokale Maße: etwa ±30 um die Inselmitte)
+  const BAUWERK = {
+    k1: P => haus(P, -30, -2, 22, 18, 16, '#F3E3C3', '#C2553A') + haus(P, 2, -28, 20, 16, 14, '#EBD9B4', '#D9822B') + baum(P, 22, 12),
+    k2: P => haus(P, -30, -6, 22, 18, 12, '#D9E6EE', '#3F6F8F') + zylinder(P, 14, -14, 7, 14, '#F4F1EA') + zylinder(P, 14, -14, 7, 10, '#C2553A', 14)
+      + zylinder(P, 14, -14, 7, 12, '#F4F1EA', 24) + zylinder(P, 14, -14, 5, 6, '#FFD36B', 36) + kegel(P, 14, -14, 7, 9, '#C2553A', 42)
+      + quader(P, 4, 16, 8, 8, 6, '#B98A55'),
+    k3: P => { const [ax, ay] = P(0, 16, 0); return zylinder(P, 0, 0, 27, 16, '#D8B07A') + `<ellipse cx="${ax}" cy="${ay}" rx="26" ry="15" fill="#EBD49C" ${LINIE}/>` + fahne(P, -20, 12, 16, 16, '#4F8A4F') + fahne(P, 20, -12, 16, 16, '#C2553A'); },
+    k4: P => quader(P, -22, -12, 44, 24, 20, '#F1E4F0') + fenster(P, -14, 8, 12) + fenster(P, 4, 8, 12) + kuppel(P, 0, 0, 10, 18, '#E8B83A', 20)
+      + zylinder(P, -26, 10, 6, 30, '#E9D8EA') + kegel(P, -26, 10, 7, 14, '#8A5AA8', 30) + zylinder(P, 24, -12, 6, 30, '#E9D8EA') + kegel(P, 24, -12, 7, 14, '#8A5AA8', 30),
+    k5: P => zylinder(P, 0, 0, 12, 60, '#C9CDD6') + [[-9, 0], [0, -9], [9, 0], [0, 9]].map(([x, z]) => quader(P, x - 3, z - 3, 6, 6, 6, '#C9CDD6', 60)).join('')
+      + fenster(P, -4, 36, 10.5, 6, 9) + fahne(P, 0, 0, 66, 18, '#6F7F99'),
+    k5c: P => { const z1 = 12; let s = haus(P, -22, -14, 34, 26, 18, '#FFF3E0', '#7A4A2A');
+      for (let i = 0; i < 5; i++) s += flaeche([P(-22 + i * 6.8, 13, z1), P(-15.2 + i * 6.8, 13, z1), P(-15.2 + i * 6.8, 9, z1 + 8), P(-22 + i * 6.8, 9, z1 + 8)], i % 2 ? '#FFFDF8' : '#C2553A');
+      return s + zylinder(P, 20, 20, 5, 6, '#E9E0D0') + zylinder(P, 20, 20, 2, 3, '#FFFDF8', 6); },
+    k5b: P => zylinder(P, 0, 0, 15, 30, '#B7A6D6') + zylinder(P, 0, 0, 10, 26, '#C9BCE3', 30) + kegel(P, 0, 0, 12, 18, '#6A4FA0', 56) + fenster(P, -4, 14, 15, 6, 8) + fenster(P, -3, 40, 10, 5, 7),
+    k6: P => [[-30, -12, '#2F8A86'], [-6, -26, '#D9822B'], [4, 6, '#C2477A']].map(([x, z, f]) => quader(P, x, z, 16, 12, 8, '#C69A62') + satteldach(P, x, z, 16, 12, 8, 8, '#C69A62', f)).join('')
+      + quader(P, 24, 18, 7, 7, 5, '#9FC3D9'),
+    k7: P => zylinder(P, 0, 0, 25, 12, '#F4E1E9') + kegel(P, 0, 0, 27, 34, '#C2477A', 12, '#FFFDF8') + fahne(P, 0, 0, 46, 14, '#F2B33D'),
+    k5t: P => { let s = ''; for (let i = 0; i < 5; i++) s += quader(P, -30 + i * 10, -8, 10, 16, 5 + i * 7, '#B9B2A6'); return s + zylinder(P, 15, 0, 5, 12, '#C9CDD6', 33) + zylinder(P, 15, 0, 3, 4, '#FFD36B', 45); },
+    k5d: P => quader(P, -26, -16, 52, 30, 14, '#F2E6D8') + quader(P, -9, -8, 18, 16, 28, '#F7EEE4') + kegel(P, 0, 0, 13, 16, '#E8B83A', 28)
+      + [[-26, -16], [26, -16], [-26, 14], [26, 14]].map(([x, z]) => zylinder(P, x, z, 6, 26, '#EFE0D0') + kegel(P, x, z, 7, 13, '#D46A9A', 26)).join(''),
+    k8: P => zylinder(P, 0, 0, 18, 18, '#DDE3F0') + kuppel(P, 0, 0, 18, 18, '#3B4F9C', 18) + `<path d="M${P(4, 30, 4).join(' ')} L${P(22, 46, -8).join(' ')}" stroke="#4A2A14" stroke-width="5" stroke-linecap="round"/>`
+      + `<path d="M${P(4, 30, 4).join(' ')} L${P(22, 46, -8).join(' ')}" stroke="#C9CDD6" stroke-width="2.6" stroke-linecap="round"/>` + fenster(P, -4, 5, 18, 7, 8),
+    k9: P => baum(P, -20, -14, 1.3, '#3E6B3A') + baum(P, 10, -24, 1.5, '#365F33') + baum(P, 20, 8, 1.2, '#3E6B3A') + baum(P, -14, 16, 1.1, '#4A7A40')
+      + `<ellipse class="wk-nebel" cx="${P(0, 10, 0)[0]}" cy="${P(0, 10, 0)[1]}" rx="44" ry="12" fill="#FFFFFF" opacity=".55"/>`,
+    kl: P => [[-22, -12, '#C2553A'], [10, -22, '#3F6F8F'], [6, 12, '#4F8A4F']].map(([x, z, f]) => kegel(P, x, z, 11, 20, f, 0, '#FFFDF8')).join('') + fahne(P, -4, 0, 0, 34, '#F2B33D'),
+    k10: P => { const [ax, ay] = P(0, 18, 0); return zylinder(P, 0, 0, 30, 18, '#E8D6B0') + `<ellipse cx="${ax}" cy="${ay}" rx="30" ry="17" fill="#8DBB66" ${LINIE}/>`
+      + kegel(P, 0, 0, 5, 12, '#F2B33D', 18) + zylinder(P, 0, 0, 5, 4, '#F2B33D', 28) + [[-24, 16], [24, -16], [-24, -16], [24, 16]].map(([x, z], i) => fahne(P, x, z, 18, 16, ['#C2553A', '#3F6F8F', '#4F8A4F', '#8A5AA8'][i])).join(''); }
+  };
+  const INSEL_FARBE = { k2: '#E8D39E', k6: '#E8D39E', k9: '#8FB070', k5d: '#C9DDA0', kl: '#D7C690', k10: '#C9DDA0' };
+  function bauwerkSvg(id, x, y, O) {
+    const P = iso(x, y + 24), zeichner = BAUWERK[id];
+    const cls = ['wk-bau', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.fertig ? 'fertig' : ''].join(' ');
+    let s = `<g class="${cls}" data-bau="${id}">` + (O.jetzt ? `<ellipse class="wk-glanz" cx="${x}" cy="${y + 24}" rx="66" ry="31" fill="none" stroke="#FFD36B" stroke-width="6"/>` : '')
+      + insel(x, y + 24, 58, 27, INSEL_FARBE[id] || '#B7CF8E');
+    s += zeichner ? zeichner(P) : '';
+    if (O.fertig) s += fahne(iso(x, y + 24), 30, 14, 0, 30, O.gold ? '#F2B33D' : '#DDE2EA');
+    return s + '</g>';
+  }
+  function torSvg(mx, my, offen) {
+    const P = iso(mx, my + 22), stein = offen ? '#F2C75C' : '#C9C2B6';
+    return `<g class="wk-bau tor${offen ? ' offen' : ''}">` + insel(mx, my + 22, 52, 24, offen ? '#F7E2A0' : '#D8CDB8')
+      + quader(P, -22, -4, 9, 9, 34, stein) + (offen ? `<ellipse cx="${P(0, 16, 4)[0]}" cy="${P(0, 16, 4)[1]}" rx="20" ry="18" fill="#FFF3B0" opacity=".8"/>`
+        : flaeche([P(-13, 0, 5), P(13, 0, 5), P(13, 32, 5), P(-13, 32, 5)], '#8E6A45'))
+      + quader(P, 13, -4, 9, 9, 34, stein) + quader(P, -22, -4, 44, 9, 9, ton(stein, 1.05), 34) + fahne(P, 0, 0, 43, 14, offen ? '#C2553A' : '#9A8A74') + '</g>';
+  }
+
   // ---------- Die Karte ----------
   const ordenZahl = () => { const O = window.ORDEN || []; return [O.filter(o => { const c = CA.KAPITEL.find(k => k.id === o.kap); return c && CA.kapitelGeschafft(c); }).length, O.length]; };
   const torOffen = () => (CA.turniertorOffen ? CA.turniertorOffen() : false);
-  const weg = (d, offen = true) => `<path d="${d}" fill="none" stroke="#C9A46E" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"${offen ? '' : ' opacity=".45"'}/><path d="${d}" fill="none" stroke="#F0DDB4" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`
+  // Weg mit Tiefe: eine dunkle Kante unter dem Sandweg (2,5D)
+  const weg = (d, offen = true) => `<path d="${d}" fill="none" stroke="#7A5A36" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 6)"${offen ? '' : ' opacity=".35"'}/>`
+    + `<path d="${d}" fill="none" stroke="#C9A46E" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"${offen ? '' : ' opacity=".45"'}/><path d="${d}" fill="none" stroke="#F0DDB4" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`
     + (offen ? `<path d="${d}" fill="none" stroke="#A8542A" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" opacity=".55"/>` : `<path d="${d}" fill="none" stroke="#B9A57E" stroke-width="4" stroke-dasharray="10 10"/>`);
+  const baumBoden = (x, y) => { const P = iso(x, y); return `<ellipse cx="${x + 4}" cy="${y + 3}" rx="15" ry="6" fill="#4A2A14" opacity=".13"/>` + baum(P, 0, 0, 1.05, (x + y) % 3 ? '#7FA762' : '#6C9A55'); };
   function karteHtml(L) {
     const K = CA.KAPITEL, P = id => L.orte[id];
     const pflichtIds = K.filter(c => !c.stern && !['kl', 'k10'].includes(c.id)).map(c => c.id).filter(P);
@@ -71,29 +182,47 @@
     const ziel = ['kl', 'k10'].filter(P).map(P), [mx, my] = L.tor;
     const fertigId = id => { const c = K.find(k => k.id === id); return !!c && CA.kapitelGeschafft(c); };
     const ids = Object.keys(L.zacken), stern = [0, 2, 4, 1, 3, 0].map(i => L.orte[ids[i]]);
-    const zackenSvg = ids.map(id => `<polygon points="${L.zacken[id].map(p => p.join(',')).join(' ')}" fill="${fertigId(id) ? '#F2B33D' : '#F7EED9'}" stroke="${fertigId(id) ? '#B8801A' : '#D8C8A6'}" stroke-width="3" stroke-linejoin="round"/>`).join('');
-    let s = `<svg class="wk-boden" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true"><rect width="${L.w}" height="${L.h}" fill="#EAF0D8"/>
-      <path d="${L.meer}" fill="#9FC3D9"/><text x="${L.meerText[0]}" y="${L.meerText[1]}" font-weight="800" font-size="20" fill="#2F5A78" text-anchor="middle">Großes Katzenmeer</text>
-      ${L.baeume.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="16" fill="#9DBB7E"/><circle cx="${x + 10}" cy="${y + 6}" r="12" fill="#86AA66"/><rect x="${x - 2}" y="${y + 10}" width="5" height="12" fill="#8E6A45"/>`).join('')}
+    // Zacken als erhöhte Kacheln: Kante (Pfad) unter der Fläche (Polygon); golden, sobald der Orden geholt ist
+    const zackenSvg = ids.map(id => { const g = fertigId(id), pt = L.zacken[id];
+      return `<path d="M${pt.map(p => p[0] + ' ' + (p[1] + 9)).join(' L')} Z" fill="${g ? '#B8801A' : '#C9B58E'}" stroke="#4A2A14" stroke-width="1.6" stroke-linejoin="round"/>`
+        + `<polygon points="${pt.map(p => p.join(',')).join(' ')}" fill="${g ? '#F2B33D' : '#F7EED9'}" stroke="${g ? '#8E6212' : '#B9A57E'}" stroke-width="3" stroke-linejoin="round"/>`; }).join('');
+    const huegel = [[0.2, 0.62, 170], [0.74, 0.34, 150], [0.5, 0.92, 210], [0.9, 0.8, 140], [0.08, 0.96, 150]];
+    let s = `<svg class="wk-boden" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">
+      <defs><linearGradient id="wk-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EDCF"/><stop offset="1" stop-color="#D5E2B8"/></linearGradient>
+        <linearGradient id="wk-wasser" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB0CF"/><stop offset="1" stop-color="#A9CDE2"/></linearGradient>
+        <pattern id="wk-raute" width="52" height="30" patternUnits="userSpaceOnUse"><path d="M0 15 L26 0 L52 15 L26 30 Z" fill="none" stroke="#9DB27A" stroke-width="1" opacity=".35"/></pattern></defs>
+      <rect width="${L.w}" height="${L.h}" fill="url(#wk-himmel)"/><rect width="${L.w}" height="${L.h}" fill="url(#wk-raute)"/>
+      ${huegel.map(([fx, fy, r]) => `<ellipse cx="${Math.round(fx * L.w)}" cy="${Math.round(fy * L.h)}" rx="${r}" ry="${Math.round(r * 0.42)}" fill="#C8D9A4" opacity=".7"/>`).join('')}
+      <path d="${L.meer}" fill="#5E8DAA" transform="translate(0 9)"/><path d="${L.meer}" fill="url(#wk-wasser)" stroke="#FFFDF8" stroke-width="3" stroke-opacity=".7"/>
+      <text x="${L.meerText[0]}" y="${L.meerText[1]}" font-weight="800" font-size="20" fill="#2F5A78" text-anchor="middle">Großes Katzenmeer</text>
+      ${L.baeume.map(([x, y]) => baumBoden(x, y)).join('')}
       ${ziel.length ? weg(kurve([L.tor, ...ziel]), torOffen()) : ''}
       ${letzte && ein ? weg(`M${letzte[0]} ${letzte[1]} L${ein[0]} ${ein[1]}`) : ''}
       <path d="M${stern.map(p => p.join(' ')).join(' L')}" fill="none" stroke="#D8C8A6" stroke-width="6" stroke-linejoin="round"/>${zackenSvg}
       <text x="${L.sternText[0]}" y="${L.sternText[1]}" font-weight="800" font-size="18" fill="#6B5A40" text-anchor="middle">Stern der fünf Orden</text>
       ${weg(d)}</svg>`;
-    let katze = null; const n = CA.naechsteStation();
+    let katze = null; const n = CA.naechsteStation(), [hat, alle] = ordenZahl(), offen = torOffen();
+    // Bauwerke von hinten nach vorn (nach y), damit sich nahe Orte richtig überdecken
+    const bauten = K.map((ch, ci) => ({ ch, ci, p: P(ch.id) })).filter(b => b.p).sort((a, b) => a.p[1] - b.p[1]);
+    let bauSvg = '', torGezeichnet = false;
+    bauten.forEach(({ ch, ci, p }) => {
+      if (!torGezeichnet && p[1] > my) { bauSvg += torSvg(mx, my, offen); torGezeichnet = true; }
+      bauSvg += bauwerkSvg(ch.id, p[0], p[1], ortStand(ci));
+    });
+    if (!torGezeichnet) bauSvg += torSvg(mx, my, offen);
+    s += `<svg class="wk-bauten" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">${bauSvg}</svg>`;
     K.forEach((ch, ci) => {
       const p = P(ch.id); if (!p) return;
       const [x, y] = p, O = ortStand(ci);
       if (n && n.ci === ci) katze = [x, y];
       const cls = ['wk-ort', ch.stern ? 'stern' : '', O.fertig ? 'fertig' : '', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.gold ? 'gold' : ''].join(' ');
-      s += `<button type="button" class="${cls}" data-ort="${ci}" aria-label="${esc(ch.titel + ': ' + ch.name + ', ' + O.zeile.replace(/^[^A-Za-zÄÖÜäöüß]+/, ''))}" style="left:${x - 46}px;top:${y - 46}px">${SYMBOL[ch.id] || '🐾'}</button>
-        <span class="wk-schild${O.offen ? '' : ' zu'}" style="left:${x - 90}px;top:${y + 52}px"><b>${esc(kurzName(ch.name))}</b><small class="${O.fertig ? 'ok' : O.jetzt ? 'weiter' : ''}">${O.zeile}</small></span>`;
+      s += `<button type="button" class="${cls}" data-ort="${ci}" aria-label="${esc(ch.titel + ': ' + ch.name + ', ' + O.zeile.replace(/^[^A-Za-zÄÖÜäöüß]+/, ''))}" style="left:${x - 50}px;top:${y - 50}px"><span class="wk-wappen" aria-hidden="true">${O.offen ? (SYMBOL[ch.id] || '🐾') : '🔒'}</span></button>
+        <span class="wk-schild${O.offen ? '' : ' zu'}" style="left:${x - 90}px;top:${y + 58}px"><b>${esc(kurzName(ch.name))}</b><small class="${O.fertig ? 'ok' : O.jetzt ? 'weiter' : ''}">${O.zeile}</small></span>`;
     });
-    const [hat, alle] = ordenZahl(), offen = torOffen();
-    s += `<button type="button" class="wk-tor${offen ? ' offen' : ''}" id="wk-tor" aria-label="Turniertor: ${offen ? 'offen' : 'zu'}, ${hat} von ${alle} Orden" style="left:${mx - 44}px;top:${my - 44}px"><span aria-hidden="true">${offen ? '🏟️' : '🚪'}</span><small>${hat}/${alle}</small></button>`;
+    s += `<button type="button" class="wk-tor${offen ? ' offen' : ''}" id="wk-tor" aria-label="Turniertor: ${offen ? 'offen' : 'zu'}, ${hat} von ${alle} Orden" style="left:${mx - 46}px;top:${my - 46}px"><small>${hat}/${alle}</small></button>`;
     const pokal = K.find(c => c.id === 'k10');
     if (!katze && pokal && CA.kapitelGeschafft(pokal)) katze = P('k10');
-    if (katze) s += `<span class="wk-katze" aria-hidden="true" style="left:${katze[0] + 40}px;top:${katze[1] - 34}px">${KATZE(fellFarbe())}</span>`;
+    if (katze) s += `<span class="wk-katze" aria-hidden="true" style="left:${katze[0] + 22}px;top:${katze[1] + 2}px">${KATZE(fellFarbe())}</span>`;
     return s;
   }
   // in den Platzhalter #weltkarte der Landkarte zeichnen (von showHome aufgerufen)

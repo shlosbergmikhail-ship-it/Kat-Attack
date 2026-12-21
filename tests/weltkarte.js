@@ -25,6 +25,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(doc.querySelectorAll('.wk-ort').length === 15 && /Katzendorf/.test(doc.querySelector('.wk-schild').textContent), 'Alle 15 Orte stehen auf der Karte, zuerst das Katzendorf');
   t(/Mäusehafen/.test(doc.querySelectorAll('.wk-schild')[1].textContent) && /Katzenarena/.test(doc.querySelectorAll('.wk-schild')[2].textContent) && /Fischmarkt/.test(doc.querySelectorAll('.wk-schild')[7].textContent) && /Großes Katzenturnier/.test(doc.querySelectorAll('.wk-schild')[14].textContent), 'Reihenfolge: Katzendorf, Mäusehafen, Katzenarena … Fischmarkt, die Sternorte, Turnierlager, Großes Katzenturnier');
   t(doc.querySelectorAll('.wk-ort.stern').length === 5 && doc.querySelectorAll('.wk-boden polygon').length === 5 && /Stern der fünf Orden/.test(doc.querySelector('.wk-boden').textContent) && /0\/11/.test(doc.querySelector('#wk-tor').textContent) && !doc.querySelector('#wk-tor').classList.contains('offen'), 'Stern: 5 Sternorte, 5 Zacken, in der Mitte das Turniertor (zu, 0/11)');
+  // Lehrkraft 21.12. (Karte 2,5D): jeder Ort ein Bauwerk auf einer Insel, gesperrte Orte grau, das Turniertor als Tor
+  { const bau = id => doc.querySelector(`.wk-bauten [data-bau="${id}"]`);
+    t(doc.querySelectorAll('.wk-bauten .wk-bau[data-bau]').length === 15 && !!doc.querySelector('.wk-bauten .wk-bau.tor') && bau('k1').classList.contains('jetzt') && !bau('k1').classList.contains('zu') && bau('k2').classList.contains('zu') && !!bau('k1').querySelector('.wk-glanz') && /🔒/.test(ort(1).textContent),
+      'Karte 2,5D: 15 Bauwerke und das Turniertor; Katzendorf leuchtet, gesperrte Orte grau mit Schloss im Wappen'); }
   t(ort(0).classList.contains('jetzt') && /Hier geht’s weiter/.test(doc.querySelectorAll('.wk-schild')[0].textContent) && ort(1).classList.contains('zu') && !!doc.querySelector('.wk-katze'), 'Anfang: Katzendorf leuchtet („Hier geht’s weiter“, Kätzchen dort), die anderen Orte sind zu');
   t(!!doc.querySelector('details.kapitel-liste section.chapter .st-btn'), 'Darunter: alle Kapitel und Stationen als aufklappbare Liste');
   ort(3).click(); await sleep(30);
