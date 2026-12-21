@@ -1,6 +1,6 @@
 # Grafikliste: Geschichte (Pflichtweg, Stern der fünf Orden, Turnier)
 
-Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 20.12.2026.
+Erzeugt aus `js/story.js` mit `node tools/grafikliste.js` (nicht von Hand ändern). Stand 21.12.2026.
 
 Für Scenario: kein Text im Bild, gleicher Stil, Szenen im Format 4:3, Kopfbilder quadratisch. Dateiname = Bildname + `.png` im Ordner `bilder/`. Die Sprechblase mit dem Text legt das Programm darüber.
 
@@ -252,7 +252,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k10-start-2 | Kapitelanfang | Bäckerin Brezel | Auf der Tribüne jubeln Brezel, Kapitän Flosse und Turmwächterin Wolke, in der Mitte sitzt Königin Samtpfote |
 | k10-start-3 | Kapitelanfang | Krümel | Krümel steht aufgeregt neben dem Turnierbaum und zeigt auf sein Porträt; gleich daneben hängt das Porträt des Barons (ohne Schrift) |
 | k10-start-baron | Kapitelanfang | Baron von Schnurr | Der Baron schaut Krümel durch sein Monokel von oben herab an |
-| k10-start-4 | Kapitelanfang | Meisterin Mira | Mira zeigt auf den Turnierbaum: Viertelfinale, Halbfinale, Finale |
+| k10-start-4 | Kapitelanfang | Meisterin Mira | Mira zeigt auf den Turnierbaum: drei Spalten bis zum Pokal (ohne Schrift) |
 | k10-viertel-1 | viertel | Krümel | Krümel sitzt traurig vor einem Schachbrett, sein König liegt umgekippt; der Baron steht siegessicher daneben |
 | k10-viertel-2 | viertel | Baron von Schnurr | Der Baron hängt Krümels Porträt vom Turnierbaum ab und reibt sich die Pfote |
 | k10-viertel-3 | viertel | Meisterin Mira | Mira legt Krümel tröstend eine Pfote auf die Schulter und schaut die neue Katze entschlossen an |

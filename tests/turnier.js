@@ -30,7 +30,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
 
   let tb = await baum();
-  t(tb && /Viertelfinale/.test(tb.textContent) && /Makrele/.test(tb.textContent) && /Krümel/.test(tb.textContent) && !tb.querySelector('.tb-sieg'), 'Turnierbaum: acht Katzen im Viertelfinale, noch keine Ergebnisse');
+  t(tb && /Erste Runde/.test(tb.textContent) && /Zweite Runde/.test(tb.textContent) && !/Viertel|Halbfinale/.test(tb.textContent) && /Makrele/.test(tb.textContent) && /Krümel/.test(tb.textContent) && !tb.querySelector('.tb-sieg'), 'Turnierbaum: „Erste Runde, Zweite Runde, Finale“ (21.12.), acht Katzen in der ersten Runde, noch keine Ergebnisse');
   t(/Mia/.test(tb.textContent), 'Turnierbaum: Das Kind steht mit seinem Spitznamen drin');
   // Viertelfinale
   await runde('k10-viertel');

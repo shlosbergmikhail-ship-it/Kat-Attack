@@ -103,7 +103,7 @@
   // ---------- Die ganze Partie ----------
   // Lehrkraft 19.12. (Paket 6): st.gegner = 'mira' für die Generalprobe im Turnierlager (gleiche Regeln wie gegen den Baron)
   TYPES.partie = (ctx, st) => {
-    // Lehrkraft 20.12.: K.-o.-Turnier – Viertelfinale gegen Makrele, Halbfinale gegen Tatze, Finale gegen den Baron
+    // Lehrkraft 20.12.: K.-o.-Turnier – 1. Runde gegen Makrele, 2. Runde gegen Tatze, Finale gegen den Baron (Namen seit 21.12.)
     const G = ({ mira: { der: 'Mira', den: 'Mira' }, makrele: { der: 'Makrele', den: 'Makrele' }, tatze: { der: 'Tatze', den: 'Tatze' } })[st.gegner] || { der: 'Der Baron', den: 'den Baron' };
     let spiele = 0, g;
     const start = () => {
@@ -282,14 +282,14 @@
   };
   CA.k10 = { quadratAufgabe, rochadeAufgabe, koenigAufgabe, EP, UMWANDLUNG, AUFGABEN };
   // Lehrkraft 20.12.2026: Turnierbaum des K.-o.-Turniers (Kapitelseite des Turniers). Die anderen Partien stehen fest:
-  // Der Baron wirft Krümel raus und gewinnt sein Halbfinale; ihre Ergebnisse erscheinen, sobald das Kind seine Runde gewonnen hat.
+  // Der Baron wirft Krümel raus und gewinnt seine zweite Runde; ihre Ergebnisse erscheinen, sobald das Kind seine Runde gewonnen hat.
   CA.turnierbaum = () => {
     const g = id => CA.starsOf(id) > 0, name = ((CA.progress().kaetzchen || {}).name || '').trim() || 'Du';
     const vf = g('k10-viertel'), hf = g('k10-halb'), fin = g('k10-partie');
     const spiel = (a, b, sieger) => `<div class="tb-spiel"><span class="${sieger === a ? 'tb-sieg' : sieger ? 'tb-raus' : ''}">${a}</span><span class="${sieger === b ? 'tb-sieg' : sieger ? 'tb-raus' : ''}">${b}</span></div>`;
     return `<div class="turnierbaum" aria-label="Turnierbaum">
-      <div class="tb-runde"><b>Viertelfinale</b>${spiel(name, 'Makrele', vf ? name : '')}${spiel('Baron', 'Krümel', vf ? 'Baron' : '')}${spiel('Tatze', 'Pirouette', vf ? 'Tatze' : '')}${spiel('Komet', 'Moos', vf ? 'Komet' : '')}</div>
-      <div class="tb-runde"><b>Halbfinale</b>${spiel(vf ? name : '?', vf ? 'Tatze' : '?', hf ? name : '')}${spiel(vf ? 'Baron' : '?', vf ? 'Komet' : '?', hf ? 'Baron' : '')}</div>
+      <div class="tb-runde"><b>Erste Runde</b>${spiel(name, 'Makrele', vf ? name : '')}${spiel('Baron', 'Krümel', vf ? 'Baron' : '')}${spiel('Tatze', 'Pirouette', vf ? 'Tatze' : '')}${spiel('Komet', 'Moos', vf ? 'Komet' : '')}</div>
+      <div class="tb-runde"><b>Zweite Runde</b>${spiel(vf ? name : '?', vf ? 'Tatze' : '?', hf ? name : '')}${spiel(vf ? 'Baron' : '?', vf ? 'Komet' : '?', hf ? 'Baron' : '')}</div>
       <div class="tb-runde"><b>Finale</b>${spiel(hf ? name : '?', hf ? 'Baron' : '?', fin ? name : '')}${fin ? '<div class="tb-pokal">🏆</div>' : ''}</div>
     </div>`;
   };

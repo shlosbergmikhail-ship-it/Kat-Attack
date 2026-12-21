@@ -5,12 +5,12 @@ window.KAPITEL10 = {
     // Lehrkraft 20.12.2026: K.-o.-Turnier statt Aufgaben. Drei Partien, jede etwas schwerer (gemessen Computer gegen Computer,
     // je 20 Partien): Makrele (Stufe 1, Zufall 0,35, so stark wie Krümel in der ersten Partie), Tatze (Stufe 1,5, Zufall 0,45:
     // schlägt Krümels Revanche 13:7, verliert gegen den Baron 6:14), Baron (Stufe 1,5, Zufall 0,3). Wer verliert, darf neu antreten.
-    { id: 'k10-viertel', titel: 'Viertelfinale', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'makrele', sprecher: 'makrele', level: 1, zufall: 0.35, aufgabe: 10, nachSzene: 'viertel',
+    { id: 'k10-viertel', titel: 'Erste Runde', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'makrele', sprecher: 'makrele', level: 1, zufall: 0.35, aufgabe: 10, nachSzene: 'viertel',
       // Fable 20.12. (K6): Die Gegnerinnen begrüßen das Kind selbst.
-      intro: 'Viertelfinale! Auf dem Markt hast du gut gerechnet. Mal sehen, ob du auch so gut ziehst! Wer gewinnt, kommt ins Halbfinale. Liegst du 10 Fische vorn, gebe ich auf.',
+      intro: 'Die erste Runde! Auf dem Markt hast du gut gerechnet. Mal sehen, ob du auch so gut ziehst! Wer gewinnt, kommt in die zweite Runde. Liegst du 10 Fische vorn, gebe ich auf.',
       auftrag: 'Du bist Weiß. Denk an die goldenen Regeln!' },
-    { id: 'k10-halb', titel: 'Halbfinale', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'tatze', sprecher: 'tatze', level: 1.5, zufall: 0.45, aufgabe: 10, nachSzene: 'halb',
-      intro: 'Halbfinale! Meine Revanche! In der Arena hatten wir nur Bauern. Heute spielen alle Figuren mit, und ich spiele stärker als Makrele. Liegst du 10 Fische vorn, gebe ich auf.',
+    { id: 'k10-halb', titel: 'Zweite Runde', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'tatze', sprecher: 'tatze', level: 1.5, zufall: 0.45, aufgabe: 10, nachSzene: 'halb',
+      intro: 'Die zweite Runde, und meine Revanche! In der Arena hatten wir nur Bauern. Heute spielen alle Figuren mit, und ich spiele stärker als Makrele. Liegst du 10 Fische vorn, gebe ich auf.',
       auftrag: 'Du bist Weiß. Schau vor jedem Zug, was ich angreife!' },
     // Lehrkraft 14.12.: Die drei goldenen Regeln, Schäfermatt abwehren und das Probe-Bauerndiplom stehen jetzt im Turnierlager (content-kl.js).
     // Lehrkraft 15.12. (nach Codex-Prüfung): Die Damenmatt-Wiederholung ist freiwillig.
