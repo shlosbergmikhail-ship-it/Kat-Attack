@@ -17,7 +17,7 @@ window.KOMPETENZ = {
   'k1-springer1': { f: 'Springer', kann: 'Du weißt, wie der Springer springt: wie ein L, über alles drüber.' },
   'k1-springer2': { f: 'Springer-Wege', kann: 'Du findest mit dem Springer kurze Wege zu jedem Feld.' },
   'k1-springer-parken': { f: 'Pferde parken', kann: 'Du bringst den Springer mit wenigen Sprüngen auf jedes Feld.' },
-  'k1-pferderennen': { f: 'Pferderennen', kann: 'Du springst mit zwei Springern um die Wette und schickst fremde Pferde zurück in den Stall.' },
+  'k1-pferderennen': { f: 'Pferderennen', kann: 'Du springst mit drei Springern um die Wette und schickst fremde Pferde zurück in den Stall.' },
   'k1-bauer1': { f: 'Bauer', kann: 'Du weißt, wie der Bauer zieht: vorwärts, am Anfang auch zwei Felder.' },
   'k1-bauer2': { f: 'Bauer schlägt schräg', kann: 'Du schlägst mit dem Bauern schräg nach vorn, auch mehrmals hintereinander.' },
   'k1-bauer3': { f: 'Umwandlung', kann: 'Du weißt: Ein Bauer auf der letzten Reihe verwandelt sich.' },
