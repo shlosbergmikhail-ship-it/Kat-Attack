@@ -116,9 +116,9 @@ window.KAPITEL1 = {
       intro: 'Spring auf das Zielfeld. Schaffst du es mit wenigen Sprüngen?' },
     { id: 'k1-springer-parken', titel: 'Pferde parken', gruppe: 'Springer', typ: 'target', figur: 'n', nurParken: true,
       intro: 'Parke die Pferde! Bring alle acht Springer von ganz unten in die oberste Reihe, auf jedes Feld einen.' },
-    { id: 'k1-pferderennen', titel: 'Das große Pferderennen', gruppe: 'Springer', typ: 'pferderennen', coords: false, sprecher: 'kruemel', // Lehrkraft 21.12.: nur das Rennen, weder Zahlen noch Buchstaben
+    { id: 'k1-pferderennen', titel: 'Das große Pferderennen', gruppe: 'Springer', typ: 'pferderennen', coords: false, sprecher: 'kruemel', // Lehrkraft 21.12.: langes Brett wie Owlys Springerrennen (Modus Rennen, 3 Springer), weder Zahlen noch Buchstaben
       vorSzene: 'pferderennen',
-      intro: 'Wer bringt zuerst beide Pferde auf die andere Seite? Landest du auf Krümels Pferd, muss es zurück in den Stall. Über Heuballen darfst du springen, aber nicht darauf landen.' },
+      intro: 'Wer bringt zuerst alle drei Pferde auf die andere Seite? Deine Pferde laufen nach rechts, Krümels nach links. Landest du auf Krümels Pferd, muss es zurück in den Stall. Über Heuballen darfst du springen, aber nicht darauf landen.' },
     { id: 'k1-springer3', bonus: true, titel: 'Pferdeäpfel', gruppe: 'Springer', typ: 'apples', stufe: 1,
       intro: 'Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel. Auf Pferdeäpfel darf keiner springen, und auf das Feld des anderen Springers auch nicht. Wer nicht mehr springen kann, verliert. (In Kapitel 2 kommt die Fortsetzung, mit zwei Springern und mit Schlagen!)' },
     { id: 'k1-bauer1', titel: 'Der Bauer', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: true,
