@@ -683,3 +683,8 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .schrank-fach.leer .fach-symbol { font-weight: 800; color: var(--muted); }
 .schrank-fach .neu-mark { position: absolute; top: -10px; right: -6px; }
 .orden-gross.geschenk svg { width: 1em; height: 1em; }
+
+/* Lange Erklärungen auf kurzen Seiten (Lehrkraft 21.12., Fable D11 Variante 1) */
+.intro-seite { display: flex; justify-content: center; gap: 8px; margin: 6px 0 0; }
+.intro-seite i { width: 10px; height: 10px; border-radius: 50%; background: #d8ccb8; }
+.intro-seite i.an { background: var(--ink, #26323b); }
