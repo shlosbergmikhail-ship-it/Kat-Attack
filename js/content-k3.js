@@ -45,6 +45,9 @@ window.KAPITEL3 = {
       intro: 'Zwei Türme und die Dame gegen einen schwarzen Springer. Fang ihn! Aber pass auf: Er schlägt jede Figur, die nicht beschützt ist.',
       tipp: 'Nimm dem Springer die Felder weg, auf die er springen kann, und lass keine Figur ungeschützt in seiner Nähe.' },
 
+    { id: 'k3-kick', bonus: true, ohneGold: true, titel: 'Katzenkick', gruppe: 'Freies Spiel', typ: 'katzenkick', sprecher: 'tatze', coords: false,
+      intro: 'Anpfiff! Welche Figur spielt den Ball von 1 zu 2?' },
+
     // Alte Stationen (Kleine Bauernschlacht, Schnelle Dame, Bauernjagd, Kleine Armee, Mini-Schach, fünf Bonus-Partien) am 8.12.
     // ersetzt (Entscheidung der Lehrkraft). Prüfung seit 8.12. (Lehrkraft, Vorschlag 1): Könige und alle Bauern gegen den
     // Baron – der Höhepunkt der Arena und die Brücke zum Königshof in Kapitel 4. Simulation (14 Partien, Baron 20 % Zufall):
