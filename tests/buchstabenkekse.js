@@ -43,7 +43,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   while (!doc.querySelector('.overlay') && n < 60) {
     const pferd = doc.querySelector('#board [data-p="N"]'); if (!pferd) { await sleep(300); n++; continue; }
     const von = S(pferd.dataset.sq), worte = [...doc.querySelectorAll('.tray .bk-teil')].map(e => e.textContent).join('');
-    const kekse = {}; doc.querySelectorAll('#board .sq').forEach(e => { const b = e.querySelector('.bk-keks b'); if (b && !e.querySelector('.bk-keks.unter')) kekse[S(e.dataset.sq)] = b.textContent; });
+    const kekse = {}; doc.querySelectorAll('#board .sq').forEach(e => { const b = e.querySelector('.bk-keks b'); if (b) kekse[S(e.dataset.sq)] = b.textContent; });
     const k = doc.querySelectorAll('.tray .bk-teil.da').length, weg = K.weg(worte, kekse, von, k);
     if (!weg) { await sleep(300); n++; continue; }
     tap(weg[0]); await sleep(weg.length === 1 ? 1900 : 30); n++;
