@@ -34,7 +34,7 @@
   function whyIllegal(s, from, to) {
     const p = s.b[from];
     const pseudo = pseudoMoves(s).some(m => m.from === from && m.to === to);
-    if (pseudo) return inCheck(s) ? 'Dein König steht dann immer noch im Schach!' : 'Dann stünde dein König im Schach!';
+    if (pseudo) return inCheck(s) ? 'Dein König steht dann immer noch im Schach!' : 'Dann steht dein König im Schach!';
     if (p && p.toLowerCase() === 'k' && Math.abs(to - from) === 2) return 'Rochade geht hier nicht.';
     return `So zieht ${DER[p.toLowerCase()]} nicht.`;
   }
@@ -153,7 +153,7 @@
       if (!ms.length) {
         if (isW(pos.s.b[to])) { dots(to); return; }
         const text = whyIllegal(pos.s, from, to);
-        const kingIssue = text.includes('König steht') || text.includes('stünde');
+        const kingIssue = text.includes('König steht') || text.includes('steht dein König');
         if (kingIssue) {
           const n = makeMove(pos.s, pseudoMoves(pos.s).find(m => m.from === from && m.to === to));
           const kq = n.b.indexOf('K'), att = pseudoMoves({ ...n, turn: 'b', ep: -1 }).find(m => m.to === kq);
@@ -686,7 +686,7 @@
       tip: () => {
         if (busy) return;
         tips++;
-        if (!showDots) { showDots = true; draw(); ctx.say('Rote Punkte: Dort stünde dein König direkt neben dem schwarzen. Da darf er nie hin.'); return; }
+        if (!showDots) { showDots = true; draw(); ctx.say('Rote Punkte: Dort steht dein König direkt neben dem schwarzen. Da darf er nie hin.'); return; }
         const t = KD.whiteBest(P.goal, w, s);
         if (t != null) { b.arrow(w, t, 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
       },
@@ -758,7 +758,7 @@
       tip: () => {
         if (busy) return;
         tips++;
-        if (!showDots) { showDots = true; draw(); ctx.say('Rote Punkte: Dort stünde dein König neben dem schwarzen. Da darf er nie hin.'); return; }
+        if (!showDots) { showDots = true; draw(); ctx.say('Rote Punkte: Dort steht dein König neben dem schwarzen. Da darf er nie hin.'); return; }
         // grüner Pfeil: zum Fisch, den du vor dem schwarzen König erreichst
         const ms = schritte(w).filter(q => dist(q, s) > 1);
         const gut = f => dist(w, f) < dist(s, f) + 1;

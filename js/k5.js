@@ -83,7 +83,7 @@
       b.arrow(sqIdx('e1'), sqIdx('e8'), 'bad', 2600);
       if (!await ctx.wait(2800)) return false;
       b.set({ lens: CA.k4.kingLens(pos.s, 'b') });
-      ctx.say('Der König muss weg! Die Lupe zeigt seine Nachbarfelder: Grün ✓ sind Fluchtfelder. Auf ✗ darf er nicht, dort stünde er wieder im Schach.');
+      ctx.say('Der König muss weg! Die Lupe zeigt seine Nachbarfelder: Grün ✓ sind Fluchtfelder. Auf ✗ darf er nicht, dort steht er wieder im Schach.');
       const ok = await knopf(ctx, 'Jetzt du!'); b.set({ lens: null }); return ok;
     }
     let P0;
@@ -320,7 +320,7 @@
   const HINWEIS = {
     abzug: 'Hier gibt nicht die Figur Schach, die du ziehst, sondern eine Figur dahinter (Abzugsschach).',
     doppelschach: 'Hier geben zwei deiner Figuren gleichzeitig Schach (Doppelschach).',
-    fesselung: 'Nicht jede schwarze Figur darf schlagen: Eine muss stehen bleiben, weil sonst ihr König im Schach stünde (sie ist gefesselt).',
+    fesselung: 'Nicht jede schwarze Figur darf schlagen: Eine muss stehen bleiben, weil sonst ihr König im Schach steht (sie ist gefesselt).',
     umwandlung: 'Denk an die Umwandlung: Ein Bauer kommt auf die letzte Reihe.',
     enpassant: 'Denk an das Schlagen im Vorbeigehen (en passant).'
   };
@@ -362,7 +362,7 @@
       zieh: 'Jetzt du! Zieh die Dame auf das leuchtende Feld, direkt vor den schwarzen König. Dein König steht dahinter und beschützt sie.',
       matt: 'Matt! Die Dame gibt Schach und greift alle Felder um den König an. Schlagen kann er sie nicht, denn dein König beschützt sie. Das ist der Todeskuss.',
       weg: 'Nein. Die Dame steht direkt vor ihm und greift alle Felder um ihn herum an.',
-      schlagen: 'Nein! Der König möchte die Dame schlagen, aber dann stünde er direkt neben deinem König. Dein König beschützt die Dame.',
+      schlagen: 'Nein! Der König möchte die Dame schlagen, aber dann steht er direkt neben deinem König. Dein König beschützt die Dame.',
       dazwischen: 'Nein. Die Dame steht direkt neben dem König, da ist kein Feld dazwischen.' }],
     treppe: [{ fen: '4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1', zug: 'b1b8', zone: reihe(6),
       schau: 'Dein erster Turm steht auf der Reihe direkt vor dem schwarzen König. Diese ganze Reihe ist gesperrt, da kann der König nicht hin. Das ist die erste Stufe der Treppe.',

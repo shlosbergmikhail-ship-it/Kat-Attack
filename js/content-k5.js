@@ -8,7 +8,7 @@ window.KAPITEL5 = {
   id: 'k5', ueberspringen: true, titel: 'Kapitel 5', name: 'Der Mattturm', untertitel: 'Was ist Matt? Die wichtigsten Mattbilder',
   stationen: [
     { id: 'k5-flucht', titel: 'Wo kann der König hin?', gruppe: 'Erdgeschoss: Was ist Matt?', typ: 'flight', runden: 6, demo: true,
-      intro: 'Der schwarze König steht im Schach und muss weg. Tippe alle Felder an, auf die er fliehen darf. Aufgepasst: Manche freien Felder sind angegriffen, dort stünde er wieder im Schach.' },
+      intro: 'Der schwarze König steht im Schach und muss weg. Tippe alle Felder an, auf die er fliehen darf. Aufgepasst: Manche freien Felder sind angegriffen, dort steht er wieder im Schach.' },
     { id: 'k5-grundreihe', titel: 'Grundreihenmatt', gruppe: '1. Stock: Mattbilder', typ: 'mate', motiv: 'grundreihe', erklaeren: 'grundreihe', anzahl: 3, stufen: [1, 1, 1], // Lehrkraft 18.12.: nur erklären, das Kind macht den Mattzug selbst (anzahl/stufen: Training)
       intro: 'Grundreihenmatt: Der König hat sich hinter seinen eigenen Bauern versteckt. Doch jetzt versperren sie ihm den Fluchtweg. Ich zeige es dir, du machst den Mattzug selbst, und dann prüfen wir zusammen: Ist das wirklich Matt?' },
     { id: 'k5-todeskuss', titel: 'Todeskuss', gruppe: '1. Stock: Mattbilder', typ: 'mate', motiv: 'kuss', erklaeren: 'kuss', anzahl: 3, stufen: [1, 1, 'schraeg'],
@@ -23,7 +23,7 @@ window.KAPITEL5 = {
       fest: [
         ['1k1R4/ppp5/8/8/8/8/5PPP/6K1 b - - 0 1', 'matt', 'Matt! Der König steht hinter seinen eigenen Bauern. Sie versperren ihm alle Fluchtfelder, und der Turm gibt auf der Grundreihe Schach. Das ist ein Grundreihenmatt.'],
         ['1k1R4/p1p5/1p6/8/8/8/5PPP/6K1 b - - 0 1', 'schach', 'Nur Schach! Ein Bauer ist ein Feld vorgezogen. Dadurch ist das Feld direkt vor dem König frei, und er flieht dorthin.'],
-        ['k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', 'matt', 'Matt! Der schwarze König möchte die Dame schlagen. Aber dann stünde er direkt neben dem weißen König, und die Könige stehen nie nebeneinander. Also kann er nicht schlagen und nicht fliehen.']
+        ['k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', 'matt', 'Matt! Der schwarze König möchte die Dame schlagen. Aber dann steht er direkt neben dem weißen König, und die Könige stehen nie nebeneinander. Also kann er nicht schlagen und nicht fliehen.']
       ],
       intro: 'Erinnerst du dich an die drei Rettungswege? Wegziehen, schlagen, dazwischenstellen. Hilft keiner davon, ist es Matt. Hilft einer, ist es nur Schach. Und vergiss nicht: Die Könige stehen nie nebeneinander, der König darf also nicht neben den anderen König fliehen. Schwarz ist am Zug: Was ist es?' },
     { id: 'k5-boss', sprecher: 'wolke', titel: 'Prüfung des Mattturms', gruppe: 'Prüfung', typ: 'mate', boss: true,

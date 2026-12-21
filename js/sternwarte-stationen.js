@@ -32,7 +32,7 @@
       if (!ok) fehlerIn.add(k);
       pos.draw({ [P.figur]: 'good', [P.koenig]: 'hint', ...(ok ? {} : { [q]: 'bad' }) });
       b.arrow(P.fessler, P.koenig, 'bad', 0);
-      ctx.say((ok ? 'Richtig! ' : 'Nicht diese. ') + `${DIE[f]} auf ${sqName(P.figur)} ist gefesselt ${VON[pos.s.b[P.fessler]] || ''}: Dahinter steht dein König. Zöge ${DIE[f].replace(/^(Der|Die) /, m => m.toLowerCase())} weg, stünde dein König im Schach. Darum darf ${f === 'Q' ? 'sie' : 'er'} gar nicht ziehen.`, ok ? 'good' : 'bad');
+      ctx.say((ok ? 'Richtig! ' : 'Nicht diese. ') + `${DIE[f]} auf ${sqName(P.figur)} ist gefesselt ${VON[pos.s.b[P.fessler]] || ''}: Dahinter steht dein König. Zieht ${DIE[f].replace(/^(Der|Die) /, m => m.toLowerCase())} weg, steht dein König im Schach. Darum darf ${f === 'Q' ? 'sie' : 'er'} gar nicht ziehen.`, ok ? 'good' : 'bad');
       k++; ctx.later(() => (k < liste.length ? laden() : ctx.finish(...CA.quizResult(fehlerIn.size, liste.length, true))), ok ? 3600 : 5200);
     });
     ctx.buttons({});
