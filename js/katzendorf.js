@@ -58,7 +58,9 @@
       gruppen: ['Aufstellung', 'Prüfung'], aus: 400,
       weg: [[60, 150], [220, 150], [440, 150], [440, 400], [940, 400]],
       teile: [{ id: 'k1-aufstellung', steine: [[220, 150]], symbol: 'grund' }, { id: 'k1-boss', steine: [[440, 400]], symbol: 'pruef' }],
-      abs: [] }
+      // Lehrkraft 21.12.: großes Erdbeben und Nachbeben als Extra-Stationen neben der Grundstellung
+      abs: [{ id: 'k1-erdbeben', form: 'beben', box: [110, 280, 220, 150], wege: [[[220, 180], [220, 280]]] },
+        { id: 'k1-nachbeben', form: 'nachbeben', box: [110, 520, 220, 150], wege: [[[220, 430], [220, 520]]] }] }
   ];
   const NL = LAENDER.length;
   const ANKUNFT = ['', 'Hier gehen alle Wege schräg, genau wie der Läufer zieht.', 'Die Dame zieht gerade und schräg, darum gibt es hier beide Wege.',
@@ -116,9 +118,11 @@
     ziel: '<circle cx="29" cy="22" r="19" fill="#FFFDF8" stroke="#C0392B" stroke-width="4"/><circle cx="29" cy="22" r="11" fill="none" stroke="#C0392B" stroke-width="4"/><circle cx="29" cy="22" r="4" fill="#C0392B"/>',
     park: '<rect x="11" y="2" width="36" height="40" rx="7" fill="#2F6FB0" stroke="#4A2A14" stroke-width="3"/><path d="M23 34V10h9a7 7 0 0 1 0 14h-9" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linejoin="round"/>',
     renn: '<path d="M8 40V4" stroke="#4A2A14" stroke-width="3.5"/><path d="M10 5h40v22H10z" fill="#FFFDF8" stroke="#4A2A14" stroke-width="2.5"/><path d="M10 5h10v5.5H10zM30 5h10v5.5H30zM20 10.5h10V16H20zM40 10.5h10V16H40zM10 16h10v5.5H10zM30 16h10v5.5H30zM20 21.5h10V27H20zM40 21.5h10V27H40z" fill="#2E2A2A"/>',
+    beben: '<path d="M4 38h50" stroke="#4A2A14" stroke-width="3"/><path d="M8 30l6-6 5 5 6-9 5 7 6-10 5 8 6-6 5 5" fill="none" stroke="#D2453A" stroke-width="3" stroke-linejoin="round"/><path d="M20 6v9M29 4v10M38 6v9" stroke="#4A2A14" stroke-width="2.5" stroke-linecap="round"/>',
+    nachbeben: '<path d="M4 38h50" stroke="#4A2A14" stroke-width="3"/><path d="M8 34l4-9 6-5 7 1 5 6 1 7z" fill="#9A958C" stroke="#4A2A14" stroke-width="2"/><rect x="32" y="24" width="20" height="9" rx="4" fill="#A0693A" stroke="#4A2A14" stroke-width="2"/><path d="M14 10l5 4-5 4 5 4" fill="none" stroke="#D2453A" stroke-width="3" stroke-linejoin="round"/>',
     aepfel: '<circle cx="16" cy="26" r="11" fill="#D2453A"/><path d="M16 15 Q18 8 23 6" stroke="#4A2A14" stroke-width="2.5" fill="none"/><circle cx="40" cy="28" r="11" fill="#7DB04F"/><path d="M40 17 Q42 10 47 8" stroke="#4A2A14" stroke-width="2.5" fill="none"/>'
   };
-  const RAND = { lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
+  const RAND = { beben: '#B9874E', nachbeben: '#8C7A64', lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
   function rennbahn(form, w, h, wiese) {
     const asph = '#7C6A5C';
     let aussen, flagge = `translate(${w / 2 - 5} 4)`;
@@ -133,7 +137,7 @@
     } else aussen = `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 3}" ry="${h / 2 - 3}" fill="${asph}" stroke="#4A2A14" stroke-width="3"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 16}" ry="${h / 2 - 16}" fill="none" stroke="#FFFDF8" stroke-width="2.5" stroke-dasharray="10 8"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 30}" ry="${h / 2 - 30}" fill="${wiese}" stroke="#FFFDF8" stroke-width="3"/>`;
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${aussen}<g transform="${flagge}"><rect width="9" height="26" fill="#FFFDF8"/><rect width="4.5" height="6.5" fill="#2E2A2A"/><rect x="4.5" y="6.5" width="4.5" height="6.5" fill="#2E2A2A"/><rect y="13" width="4.5" height="6.5" fill="#2E2A2A"/><rect x="4.5" y="19.5" width="4.5" height="6.5" fill="#2E2A2A"/></g></svg>`;
   }
-  const NAME_ABS = { lab: 'Labyrinth', lab_raute: 'Labyrinth', lab_dunkel: 'Labyrinth', ziel: 'Zielscheiben', aepfel: 'Pferdeäpfel' };
+  const NAME_ABS = { beben: 'Großes Erdbeben', nachbeben: 'Nachbeben', lab: 'Labyrinth', lab_raute: 'Labyrinth', lab_dunkel: 'Labyrinth', ziel: 'Zielscheiben', aepfel: 'Pferdeäpfel' };
 
   function zustand(id) {
     const n = sterne(id), auf = offen(id), z = ziel(landVon(id)) === id;
