@@ -92,3 +92,32 @@
   .kk-bank { margin-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .kk-jubel .kk-ball { animation: none; } }
+/* Auf Touchscreens zählt auch der Rand des Zielfelds als Treffer. */
+@media (pointer: coarse) {
+  .kk-platz .kk-feld:not(.tor)::after {
+    content: "";
+    position: absolute;
+    inset: -16%;
+  }
+  .kk-panel button, .kk-platz .kk-feld { -webkit-user-select: none; user-select: none; }
+  .kk-panel button > *, .kk-platz .kk-feld > * { pointer-events: none; }
+}
+@media (orientation: portrait) and (max-height: 740px) {
+  .app:has(.kk-platz) .topbar { padding: 3px 8px; }
+  .app:has(.kk-platz) .say-row { padding: 1px 5px; margin: 4px 8px 7px; }
+  .app:has(.kk-platz) .say { font-size: 14px; line-height: 1.24; padding: 2px 0; }
+  .app:has(.kk-platz) .tray { padding-top: 6px; }
+  .app:has(.kk-platz) .actions { padding: 5px 5px 8px; gap: 6px; }
+  .app:has(.kk-platz) .actions button { padding: 0 8px; }
+  .kk-regel { margin-top: 6px; font-size: 13px; line-height: 1.24; }
+  .kk-bank { margin-top: 6px; }
+  .tray .kk-bank img { width: 36px; }
+  .app.station-view .kk-platz.board {
+    width: min(94vw, max(240px, 100vh - 337px));
+    width: min(94vw, max(240px, 100svh - 337px));
+  }
+}
+@media (max-height: 580px) {
+  .app:has(.kk-platz) .actions { padding-bottom: 6px; padding-top: 4px; }
+  .app:has(.kk-platz) .kk-regel { margin-top: 4px; font-size: 13px; line-height: 1.2; }
+}
