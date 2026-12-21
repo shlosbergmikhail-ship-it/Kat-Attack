@@ -101,7 +101,7 @@
         zeig(n, { [W.vorn]: 'threat', [W.hinten]: 'threat' }); b.arrow(to, W.hinten, 'good', 1800);
         if (motiv === 'fesselung') {
           ctx.say(W.art === 'koenig'
-            ? `Gefesselt! ${cap(NOM[vorn])} darf nicht ziehen, sonst stünde der König im Schach.`
+            ? `Gefesselt! ${cap(NOM[vorn])} darf nicht ziehen, sonst steht der König im Schach.`
             : `Gefesselt! Zieht ${NOM[vorn]} weg, schlägst du ${AKK[hinten]} dahinter.`, 'good');
           geschafft(); return;
         }
