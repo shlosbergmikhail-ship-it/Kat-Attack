@@ -111,7 +111,7 @@ window.KAPITEL1 = {
         { help: 1, start: 'b1', fish: ['c3', 'e4', 'd6'] },
         { help: 1, start: 'd4', fish: ['b7', 'g7', 'f2', 'b3'] } // Lehrkraft 21.12.: vier Fische verteilt, ohne Hindernis
       ] },
-    // Lehrkraft 21.12.: Springer-Steine ▶0+1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen gegen Krümel, 5 Pferdeäpfel (Extra-Station)
+    // Lehrkraft 21.12.: Springer-Steine ▶0+1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen gegen Krümel, 5 Brezels Buchstabenkekse (Extra-Station)
     { id: 'k1-springer2', titel: 'Springer-Ziele', gruppe: 'Springer', typ: 'target', figur: 'n', ziele: 5, help: 2,
       intro: 'Spring auf das Zielfeld. Schaffst du es mit wenigen Sprüngen?' },
     { id: 'k1-springer-parken', titel: 'Pferde parken', gruppe: 'Springer', typ: 'target', figur: 'n', nurParken: true,
@@ -119,8 +119,10 @@ window.KAPITEL1 = {
     { id: 'k1-pferderennen', titel: 'Das große Pferderennen', gruppe: 'Springer', typ: 'pferderennen', coords: false, sprecher: 'kruemel', // Lehrkraft 21.12.: langes Brett wie Owlys Springerrennen (Modus Rennen, 3 Springer), weder Zahlen noch Buchstaben
       vorSzene: 'pferderennen',
       intro: 'Wer bringt zuerst alle drei Pferde auf die andere Seite? Deine Pferde laufen nach rechts, Krümels nach links. Landest du auf Krümels Pferd, muss es zurück in den Stall. Über Heuballen darfst du springen, aber nicht darauf landen.' },
-    { id: 'k1-springer3', bonus: true, titel: 'Pferdeäpfel', gruppe: 'Springer', typ: 'apples', stufe: 1,
-      intro: 'Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel. Auf Pferdeäpfel darf keiner springen, und auf das Feld des anderen Springers auch nicht. Wer nicht mehr springen kann, verliert. (In Kapitel 2 kommt die Fortsetzung, mit zwei Springern und mit Schlagen!)' },
+    // Lehrkraft 21.12. abends: Brezels Buchstabenkekse (js/buchstabenkekse.js, von einem Claude-Kollegen) statt der Pferdeäpfel;
+    // die Pferdeäpfel mit Schlagen in Kapitel 2 bleiben
+    { id: 'k1-kekse', bonus: true, titel: 'Brezels Buchstabenkekse', gruppe: 'Springer', typ: 'kekse', coords: false, sprecher: 'brezel', vorSzene: 'kekse',
+      intro: 'Sammle die Buchstabenkekse mit deinem Pferd ein, in der richtigen Reihenfolge! Du darfst auch auf andere Felder springen, um näher heranzukommen.' },
     { id: 'k1-bauer1', titel: 'Der Bauer', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: true,
       intro: 'Der Bauer geht nur vorwärts, ein Feld. Steht er noch auf seinem Startfeld, darf er auch zwei Felder gehen. Zurück geht der Bauer niemals.',
       runden: [

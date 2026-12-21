@@ -42,7 +42,7 @@ window.KOMPETENZ = {
   'k1-laeufer2': { f: 'Schnell ziehen', kann: 'Du ziehst den Läufer schnell und sicher.' },
   'k1-dame-rennen': { f: 'Schnell ziehen', kann: 'Du ziehst die Dame schnell und sicher.' },
   'k1-koenig2': { f: 'Schnell ziehen', kann: 'Du ziehst den König schnell und sicher.' },
-  'k1-springer3': { f: 'Springer-Spiel', kann: 'Du spielst Pferdeäpfel: Du planst Springerzüge und lässt dem anderen keinen Platz.' },
+  'k1-kekse': { f: 'Buchstabenkekse', kann: 'Du planst Springerwege über mehrere Sprünge, auch mit Zwischensprüngen.' },
   'k1-boss': { f: 'Alle Figuren', kann: 'Du kennst die Züge aller sechs Figuren.' },
   // Kapitel 2
   'k2-schlagen': { f: 'Schlagen', kann: 'Du schlägst mit dem Turm: Du ziehst auf das Feld der schwarzen Figur.' },

@@ -48,6 +48,12 @@ window.STORY = {
   },
   k1: {
     // Lehrkraft 21.12.: vor dem großen Pferderennen (Stein 4 im Springer-Land); Krümel ist Gegner, der Baron kommt nicht vor
+    // Lehrkraft 21.12. abends: vor Brezels Buchstabenkeksen (Extra-Station im Springer-Land)
+    kekse: [
+      { bild: 'k1-kekse-1', sprecher: 'brezel', motiv: 'Brezel schlägt die Pfoten zusammen, vor ihr ein umgekipptes Backblech; Buchstabenkekse liegen auf dem Dorfbrett verstreut', text: 'Nicht schon wieder! Mein Backblech ist umgekippt, und die Buchstabenkekse liegen auf dem ganzen Dorfbrett!' },
+      { bild: 'k1-kekse-2', sprecher: 'baron', motiv: 'Der Baron schaut unschuldig zur Seite, Kekskrümel auf der Weste', text: 'Ich habe das Blech nur begutachtet. Mit der Pfote.' },
+      { bild: 'k1-kekse-3', sprecher: 'brezel', motiv: 'Brezel zeigt auf ein weißes Schachpferd neben einem leeren Korb', text: 'Hilfst du mir? Spring mit deinem Pferd von Keks zu Keks. Immer der Reihe nach, dann wird ein Wort daraus!' }
+    ],
     pferderennen: [
       { bild: 'k1-rennen-1', sprecher: 'kruemel', motiv: 'Krümel sitzt stolz auf einem Schachspringer mit Startnummer, die Beine reichen kaum bis zu den Steigbügeln; Wimpel über einer Rennbahn auf der Springer-Wiese', text: 'Endlich! Das große Pferderennen! Ich habe wochenlang trainiert!' },
       { bild: 'k1-rennen-2', sprecher: 'mira', motiv: 'Mira hebt schmunzelnd eine Augenbraue', text: 'Du hast doch gestern erst erfahren, dass es heute stattfindet.' },
