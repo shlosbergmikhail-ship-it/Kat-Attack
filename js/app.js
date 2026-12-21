@@ -842,7 +842,9 @@
       }
       // Längere Erklärungen stehen in einem Fenster mit „Los!“, damit sie nicht nach zwei Sekunden verschwinden (Fable W2)
       if (alive() && st.intro && INTRO_FENSTER(st) && !st.automat) {
-        await ctx.overlay(`<h3>${st.titel}</h3><p class="einfuehrung">${st.intro}</p>`, ['Los!']);
+        const teile = introTeile(st.intro);
+        if (teile.length < 2) await ctx.overlay(`<h3>${st.titel}</h3><p class="einfuehrung">${st.intro}</p>`, ['Los!']);
+        else await introSeiten(st.titel, teile, alive);
         if (!alive()) return;
       }
       if (alive()) run(ctx, st);
@@ -852,6 +854,37 @@
   // Stationen, deren Erklärung sonst sofort vom ersten Auftrag überschrieben würde, oder die viel Neues erklären
   const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !(st.typ === 'apples') && !st.blitz && !st.zeit && (['special', 'taktik', 'gabelfeld', 'linienfeld', 'remisquiz', 'dauerschach', 'alleschach', 'zugwahl', 'quadrat', 'partie', 'diplom', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen', 'mattturm'].includes(st.typ)
     || st.typ === 'quiz' || (st.intro && st.intro.split(' ').length > 24)); // Stationen mit eigenem Fenster ausgenommen
+
+  // Lehrkraft 21.12. (Fable D11, Variante 1): Lange Erklärungen (über 45 Wörter) stehen nicht mehr in einem Block, sondern
+  // Wort für Wort gleich auf zwei bis vier kurzen Seiten mit „Weiter“, getrennt nur an Satzenden. „Los!“ auf der letzten Seite.
+  function introTeile(text) {
+    const w = t => t.trim().split(/\s+/).length;
+    if (!text || w(text) <= 45) return [text];
+    const geschuetzt = text.replace(/(^|[.:!?]\s)(\d)\.(?=\s)/g, '$1$2\u0000'); // Aufzählung „Regeln. 1. Besetze …“: kein Satzende
+    const saetze = geschuetzt.match(/[^.!?]+[.!?]+[“”"']?(\s+|$)/g);
+    if (!saetze || saetze.join('') !== geschuetzt) return [text];
+    const teile = []; let cur = '';
+    for (const z of saetze) { if (cur && w(cur) >= 14 && w(cur + z) > 30) { teile.push(cur.trim()); cur = ''; } cur += z; }
+    if (cur.trim()) { if (teile.length && w(cur) < 8) teile[teile.length - 1] += ' ' + cur.trim(); else teile.push(cur.trim()); }
+    return teile.map(t => t.replace(/\u0000/g, '.'));
+  }
+  function introSeiten(titel, teile, alive) {
+    return new Promise(res => {
+      const o = document.createElement('div'); o.className = 'overlay';
+      o.innerHTML = `<div class="card"><h3>${titel}</h3>${teile.map((t, i) => `<p class="einfuehrung"${i ? ' hidden' : ''}>${t}</p>`).join('')}`
+        + `<p class="intro-seite" aria-live="polite">${teile.map((_, i) => `<i${i ? '' : ' class="an"'}></i>`).join('')}</p>`
+        + `<div class="row"><button class="btn primary" data-weiter>Weiter</button><button class="btn primary" data-k="0" hidden>Los!</button></div></div>`;
+      document.body.appendChild(o);
+      let i = 0; const P = o.querySelectorAll('.einfuehrung'), D = o.querySelectorAll('.intro-seite i'), W = o.querySelector('[data-weiter]'), L = o.querySelector('[data-k]');
+      const fertig = k => { clearInterval(stop); o.remove(); res(k); };
+      const stop = setInterval(() => { if (!alive()) fertig(-1); }, 300);
+      W.addEventListener('click', () => {
+        P[i].hidden = true; D[i].className = ''; i++; P[i].hidden = false; D[i].className = 'an';
+        if (i === teile.length - 1) { W.hidden = true; L.hidden = false; L.focus(); }
+      });
+      L.addEventListener('click', () => fertig(0));
+    });
+  }
 
   // ---------- Hilfen für Sammelspiele ----------
   // Wachen (nach Suchins „Überliste die Wachen“): schwarze Figuren, die stehen bleiben. Sie blockieren wie Kisten,
