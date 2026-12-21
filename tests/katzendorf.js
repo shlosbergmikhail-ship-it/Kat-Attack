@@ -33,7 +33,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const st = id => CA.findStation(id).st;
     t(st('k1-turm1').runden.length === 3 && st('k1-turm1').runden[2].fish.length === 4 && !st('k1-turm1').runden[2].walls && st('k1-turm1b').runden.length === 3 && st('k1-turm1b').runden.every(r => r.walls || (r.gen && r.gen.walls))
       && st('k1-turm-lab').hell === 3 && st('k1-turm-lab').stufen.every(x => x[1] >= 3) && !st('k1-turm-lab2').hell && st('k1-turm-lab2').bereit && !CA.KAPITEL[0].ueberspringen,
-      'Turm: Stein 1 mit drei Runden (die dritte mit 4 Fischen ohne Kisten), Stein 2 mit Kisten, Labyrinth hell ab 3 Zügen, dann dunkel; kein Überspringen mehr'); }
+      'Turm: Stein 1 mit drei Runden (die dritte mit 4 Fischen ohne Kisten), Stein 2 mit Kisten, Labyrinth hell ab 3 Zügen, dann dunkel; kein Überspringen mehr');
+    // Lehrkraft 21.12.: Springer ▶0+1 Fische (4 Runden, ohne Hindernisse), 2 Ziele, 3 Parken, 4 Pferderennen; Pferdeäpfel Bonus
+    const S4 = KD.LAENDER[4];
+    t(S4.teile.map(x => x.id).join() === 'k1-springer1,k1-springer2,k1-springer-parken,k1-pferderennen' && S4.teile.map(x => x.nr.join('')).join(',') === '▶1,2,3,4'
+      && S4.abs.length === 1 && S4.abs[0].id === 'k1-springer3' && st('k1-springer3').bonus && st('k1-pferderennen').typ === 'pferderennen' && st('k1-springer-parken').nurParken
+      && st('k1-springer1').runden.length === 4 && st('k1-springer1').runden.every(r => !r.walls) && !st('k1-springer2').parken,
+      'Springer: Steine ▶1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen; Pferdeäpfel als Bonus daneben'); }
 
   // Landkarte: Knopf „Ins Katzendorf“, Liste aufklappbar
   CA.showHome(); await sleep(50);

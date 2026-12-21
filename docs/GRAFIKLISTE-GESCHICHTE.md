@@ -35,6 +35,9 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 
 | Bild | Teil | Sprecher | Motiv |
 |---|---|---|---|
+| k1-rennen-1 | pferderennen | Krümel | Krümel sitzt stolz auf einem Schachspringer mit Startnummer, die Beine reichen kaum bis zu den Steigbügeln; Wimpel über einer Rennbahn auf der Springer-Wiese |
+| k1-rennen-2 | pferderennen | Meisterin Mira | Mira hebt schmunzelnd eine Augenbraue |
+| k1-rennen-3 | pferderennen | Krümel | Krümel grinst frech und reckt die Pfote in die Luft |
 | k1-start-1 | Kapitelanfang | Meisterin Mira | Ankunft im Katzendorf: kleine Häuser, überall Katzen an Schachbrettern; Mira zeigt auf das Turnierplakat am Dorfplatz (ohne Schrift) |
 | k1-start-3 | Kapitelanfang | Bäckerin Brezel | Bäckerin Brezel steht vor ihrer Bäckerei neben einem umgekippten Fischkorb, die Fische liegen über ein großes Schachbrett verstreut; im Hintergrund schleicht der Baron davon |
 | k1-start-kruemel | Kapitelanfang | Krümel | Eine kleine Maus mit rotem Halstuch (Krümel) schleppt eifrig einen Fisch zurück zu Brezels Korb |
@@ -270,7 +273,7 @@ Roter Faden: das Große Katzenturnier. In jedem Ort hat der Baron einer Katze Ä
 | k10-ende-baron3 | nach der Prüfung | Baron von Schnurr | Der Baron schaut Krümel an und schlägt zögernd ein |
 | k10-ende-2 | nach der Prüfung | Meisterin Mira | Mira, Krümel, der Baron und die neue Katze schauen in den Sonnenuntergang, in der Ferne ein großes Gebäude mit vielen Türmen |
 
-**Summe:** 157 Szenenbilder + 12 Kopfbilder = 169 Bilder.
+**Summe:** 160 Szenenbilder + 12 Kopfbilder = 172 Bilder.
 
 ## Oberfläche (optional, klein)
 

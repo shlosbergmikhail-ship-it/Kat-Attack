@@ -836,6 +836,8 @@
       // Ankunft im Ort: bei der ersten Station, die das Kind dort öffnet (nicht nur bei der ersten in der Liste; die kann Kür sein)
       if (!training && !seen(ch.id + '-start')) { await showScene(ch.id, 'start', alive); markSeen(ch.id + '-start'); }
       if (!training && st.boss && !seen(ch.id + '-vorPruefung')) { await showScene(ch.id, 'vorPruefung', alive); markSeen(ch.id + '-vorPruefung'); }
+      // Lehrkraft 21.12.: eine Szene vor einer bestimmten Station (st.vorSzene), z. B. Krümel vor dem Pferderennen
+      if (!training && st.vorSzene && !seen(ch.id + '-' + st.vorSzene)) { await showScene(ch.id, st.vorSzene, alive); markSeen(ch.id + '-' + st.vorSzene); }
       // Lehrkraft 19.12.: Nach zwei Fehlversuchen bietet Mira Hilfe an (st.hilfeNach); mit Hilfe gibt es höchstens Silber
       if (alive() && !training && st.boss && st.hilfeNach && ((progress.fehlversuche || {})[st.id] || 0) >= st.hilfeNach) {
         const k = await ctx.overlay(`<h3>Mira hilft dir</h3><p>${st.hilfeText || 'Möchtest du diesmal Hilfe?'}</p><p class="ch-sub">Mit Hilfe bekommst du den Orden in Silber. Ohne Hilfe kannst du ihn jederzeit vergolden.</p>`, ['Mit Hilfe', 'Ohne Hilfe']);
@@ -1523,7 +1525,7 @@
       const oben = q => (q >> 3) === 7, belegt = q => pferde.some(p => p.sq === q);
       const zeichne = () => { const marks = {}; for (let f = 0; f < 8; f++) if (!belegt(56 + f)) marks[56 + f] = 'goal'; b.set({ pieces: pferde.map(p => ({ id: p.id, p: 'N', sq: p.sq })), items: {}, marks }); b.select(sel); };
       ctx.counter('Parken'); busy = false;
-      ctx.say('Zum Schluss: Parke die Pferde! Bring alle acht Springer von ganz unten in die oberste Reihe, auf jedes Feld einen. Ein Springer, der oben steht, bleibt geparkt. Diesmal ohne Hilfspunkte.');
+      ctx.say((st.nurParken ? '' : 'Zum Schluss: ') + 'Parke die Pferde! Bring alle acht Springer von ganz unten in die oberste Reihe, auf jedes Feld einen. Ein Springer, der oben steht, bleibt geparkt. Diesmal ohne Hilfspunkte.');
       zeichne();
       ctx.select(q => !fertig && belegt(q) && !oben(q));
       b.on('select', q => { sel = q; });
@@ -1554,7 +1556,8 @@
         if (best) { pfeilIn.add('parken'); b.arrow(best.von, best.nach, 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Sprung.'); }
       };
     }
-    next();
+    // Lehrkraft 21.12.: „Pferde parken“ ist ein eigener Stein (st.nurParken), ohne die Zielfelder davor
+    if (st.nurParken) parken(3, 'Alle'); else next();
   };
   // kleinste Zahl an Sprüngen, um acht Springer von Reihe 1 auf Reihe 8 zu bringen (ohne gegenseitige Behinderung)
   const PARK_OPT = (() => {

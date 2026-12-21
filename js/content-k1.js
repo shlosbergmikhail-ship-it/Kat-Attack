@@ -109,13 +109,17 @@ window.KAPITEL1 = {
         { help: 1, start: 'b1', fish: ['c3'] },
         { help: 1, start: 'g1', fish: ['f3', 'e5'] },
         { help: 1, start: 'b1', fish: ['c3', 'e4', 'd6'] },
-        { help: 2, gen: { fish: 2, walls: 4, min: 3, max: 5 } },
-        { help: 2, gen: { fish: 3, walls: 5, min: 4, max: 6 } } // ohne Wachen (Lehrkraft 11.12.)
+        { help: 1, start: 'd4', fish: ['b7', 'g7', 'f2', 'b3'] } // Lehrkraft 21.12.: vier Fische verteilt, ohne Hindernis
       ] },
-    { id: 'k1-springer2', titel: 'Springer-Ziele', gruppe: 'Springer', typ: 'target', figur: 'n', ziele: 5, help: 2, parken: true,
-      intro: 'Spring auf das Zielfeld. Schaffst du es mit wenigen Sprüngen? Zum Schluss parkst du acht Pferde.' },
-    // Lehrkraft 11.12. (Nachmittag): beim Springer kein Labyrinth und kein Rennen, dafür Pferdeäpfel als Pflicht
-    { id: 'k1-springer3', pflicht: true, titel: 'Pferdeäpfel', gruppe: 'Springer', typ: 'apples', stufe: 1,
+    // Lehrkraft 21.12.: Springer-Steine ▶0+1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen gegen Krümel, 5 Pferdeäpfel (Extra-Station)
+    { id: 'k1-springer2', titel: 'Springer-Ziele', gruppe: 'Springer', typ: 'target', figur: 'n', ziele: 5, help: 2,
+      intro: 'Spring auf das Zielfeld. Schaffst du es mit wenigen Sprüngen?' },
+    { id: 'k1-springer-parken', titel: 'Pferde parken', gruppe: 'Springer', typ: 'target', figur: 'n', nurParken: true,
+      intro: 'Parke die Pferde! Bring alle acht Springer von ganz unten in die oberste Reihe, auf jedes Feld einen.' },
+    { id: 'k1-pferderennen', titel: 'Das große Pferderennen', gruppe: 'Springer', typ: 'pferderennen', coords: false, sprecher: 'kruemel', // Lehrkraft 21.12.: nur das Rennen, weder Zahlen noch Buchstaben
+      vorSzene: 'pferderennen',
+      intro: 'Wer bringt zuerst beide Pferde auf die andere Seite? Landest du auf Krümels Pferd, muss es zurück in den Stall. Über Heuballen darfst du springen, aber nicht darauf landen.' },
+    { id: 'k1-springer3', bonus: true, titel: 'Pferdeäpfel', gruppe: 'Springer', typ: 'apples', stufe: 1,
       intro: 'Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel. Auf Pferdeäpfel darf keiner springen, und auf das Feld des anderen Springers auch nicht. Wer nicht mehr springen kann, verliert. (In Kapitel 2 kommt die Fortsetzung, mit zwei Springern und mit Schlagen!)' },
     { id: 'k1-bauer1', titel: 'Der Bauer', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: true,
       intro: 'Der Bauer geht nur vorwärts, ein Feld. Steht er noch auf seinem Startfeld, darf er auch zwei Felder gehen. Zurück geht der Bauer niemals.',

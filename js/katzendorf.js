@@ -17,9 +17,9 @@
   // Lehrkraft 21.12.: Bei Turm, Läufer, Dame und König ist jeder Stein eine eigene Station: Stein 0 (Vorführung) und 1 (Fische)
   // gehören zusammen, 2 = Fische mit Hindernissen, 3 = Labyrinth im Hellen, 4 = Labyrinth im Dunkeln. Das Rennen (Stein 5) ist eine
   // Extra-Station neben dem Weg und hebt sich als Rennbahn mit Bonus-Band ab. Nach jedem Stein geht es zurück auf die Karte.
-  function steinFolge(ids, p, lab) {
-    return [{ id: ids[0], steine: [p[0], p[1]], nr: ['▶', '1'] }, { id: ids[1], steine: [p[2]], nr: ['2'] },
-      { id: ids[2], steine: [p[3]], nr: ['3'], symbol: lab }, { id: ids[3], steine: [p[4]], nr: ['4'], symbol: 'lab_dunkel' }];
+  function steinFolge(ids, p, lab, symbole = [null, lab, 'lab_dunkel']) {
+    return [{ id: ids[0], steine: [p[0], p[1]], nr: ['▶', '1'] }, { id: ids[1], steine: [p[2]], nr: ['2'], symbol: symbole[0] || undefined },
+      { id: ids[2], steine: [p[3]], nr: ['3'], symbol: symbole[1] }, { id: ids[3], steine: [p[4]], nr: ['4'], symbol: symbole[2] }];
   }
   const LAENDER = [
     { name: 'Turm-Land', im: 'im Turm-Land', nom: 'das Turm-Land', sub: 'Hier gehen alle Wege gerade.', tint: '#EFE2CC', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [40, 84],
@@ -45,9 +45,9 @@
     { name: 'Springer-Wiese', im: 'auf der Springer-Wiese', nom: 'die Springer-Wiese', sub: 'Hier wird im L gesprungen.', tint: '#E3EFD8', muster: 'punkte', strasse: ['#9DBB7E', '#D6E7C4'], label: [600, 84],
       figur: 'den Springer', gruppen: ['Springer'], aus: 540, sprung: true,
       weg: [[60, 180], [150, 180], [270, 240], [330, 360], [450, 420], [570, 480], [690, 540], [940, 540]],
-      teile: [{ id: 'k1-springer1', steine: [[150, 180], [270, 240], [330, 360], [450, 420], [570, 480], [690, 540]] }],
-      abs: [{ id: 'k1-springer2', form: 'ziel', box: [720, 600, 140, 110], wege: [[[740, 540], [755, 600]], [[850, 540], [835, 600]]] },
-        { id: 'k1-springer3', form: 'aepfel', box: [720, 300, 220, 160], wege: [[[770, 540], [790, 458]], [[900, 540], [890, 458]]] }] },
+      // Lehrkraft 21.12.: ▶0+1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen; Pferdeäpfel als Extra-Station daneben
+      teile: steinFolge(['k1-springer1', 'k1-springer2', 'k1-springer-parken', 'k1-pferderennen'], [[150, 180], [270, 240], [330, 360], [450, 420], [570, 480]], null, ['ziel', 'park', 'renn']),
+      abs: [{ id: 'k1-springer3', form: 'aepfel', box: [720, 300, 220, 160], wege: [[[770, 540], [790, 458]], [[900, 540], [890, 458]]] }] },
     { name: 'Bauern-Feld', im: 'auf dem Bauern-Feld', nom: 'das Bauern-Feld', sub: 'Immer nur nach vorn.', tint: '#F3EBC9', muster: 'streifen', strasse: ['#C8B36E', '#EEDFA9'], label: [330, 330],
       figur: 'den Bauern', gruppen: ['Bauer'], aus: 150,
       weg: [[60, 540], [100, 540], [100, 680], [150, 680], [150, 150], [940, 150]],
@@ -114,6 +114,8 @@
     lab_raute: '<path d="M3 22L22 3L41 22L22 41ZM22 3L55 36M30 11L13 28" fill="none" stroke="#5E5A3A" stroke-width="4" stroke-linejoin="round"/>',
     lab_dunkel: '<rect x="2" y="2" width="54" height="40" rx="4" fill="#3A2A44"/><path d="M8 8H50V36H8ZM20 8V28M34 16V36" fill="none" stroke="#C9B6DA" stroke-width="3.5" stroke-linejoin="round"/>',
     ziel: '<circle cx="29" cy="22" r="19" fill="#FFFDF8" stroke="#C0392B" stroke-width="4"/><circle cx="29" cy="22" r="11" fill="none" stroke="#C0392B" stroke-width="4"/><circle cx="29" cy="22" r="4" fill="#C0392B"/>',
+    park: '<rect x="11" y="2" width="36" height="40" rx="7" fill="#2F6FB0" stroke="#4A2A14" stroke-width="3"/><path d="M23 34V10h9a7 7 0 0 1 0 14h-9" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linejoin="round"/>',
+    renn: '<path d="M8 40V4" stroke="#4A2A14" stroke-width="3.5"/><path d="M10 5h40v22H10z" fill="#FFFDF8" stroke="#4A2A14" stroke-width="2.5"/><path d="M10 5h10v5.5H10zM30 5h10v5.5H30zM20 10.5h10V16H20zM40 10.5h10V16H40zM10 16h10v5.5H10zM30 16h10v5.5H30zM20 21.5h10V27H20zM40 21.5h10V27H40z" fill="#2E2A2A"/>',
     aepfel: '<circle cx="16" cy="26" r="11" fill="#D2453A"/><path d="M16 15 Q18 8 23 6" stroke="#4A2A14" stroke-width="2.5" fill="none"/><circle cx="40" cy="28" r="11" fill="#7DB04F"/><path d="M40 17 Q42 10 47 8" stroke="#4A2A14" stroke-width="2.5" fill="none"/>'
   };
   const RAND = { lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
@@ -149,7 +151,8 @@
       const bonus = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus · für Gold</span>` : '';
       return `<button type="button" class="${cls} kd-renn${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${rennbahn(A.form, w, h, wiese)}${bonus}<span class="kd-renn-text" style="left:${(w - tw) / 2}px;top:${h / 2 - 30}px;width:${tw}px"><b>Rennbahn</b><small>${zeile}</small></span></button>`;
     }
-    return `<button type="button" class="${cls} kd-kasten" ${titel} style="${pos};border-color:${RAND[A.form]}"><svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
+    const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus · für Gold</span>` : '';
+    return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
   }
   const SYMBOL = {
     vor: '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
