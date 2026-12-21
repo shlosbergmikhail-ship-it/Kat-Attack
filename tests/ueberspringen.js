@@ -19,20 +19,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const offen = (ci, id) => !knopf(ci, id).classList.contains('locked');
   const karte = () => { CA.showHome(); };
 
-  // 1. Ohne 3 Sterne: alles der Reihe nach
-  P.stars = {}; P.stars['k1-turm1'] = 2; karte();
-  t(offen(0, 'k1-turm-lab') && !offen(0, 'k1-turm2') && !offen(0, 'k1-laeufer1'), 'Turm mit 2 Sternen: Labyrinth offen, Rennen und Läufer noch zu');
-  // 2. 3 Sterne: das Rennen wird freiwillig, das Labyrinth bleibt Pflicht (Lehrkraft 20.12., Test Kapitel 1)
-  P.stars['k1-turm1'] = 3; karte();
-  t(offen(0, 'k1-turm-lab') && !knopf(0, 'k1-turm-lab').classList.contains('bonus') && !offen(0, 'k1-laeufer1'), 'Turm mit 3 Sternen: Labyrinth bleibt Pflicht, Läufer noch zu');
-  P.stars['k1-turm-lab'] = 1; karte();
-  t(offen(0, 'k1-laeufer1') && /freiwillig/.test(knopf(0, 'k1-turm2').textContent), 'Nach dem Labyrinth: Läufer offen, Turm-Rennen freiwillig');
-  t(knopf(0, 'k1-laeufer1').classList.contains('next'), 'Der nächste Schritt ist „Der Läufer“');
-  // 3. Regelstation bleibt Pflicht
-  ['k1-laeufer1', 'k1-dame1', 'k1-koenig1', 'k1-springer1'].forEach(id => { P.stars[id] = 3; });
-  ['k1-laeufer-lab', 'k1-dame2', 'k1-koenig3'].forEach(id => { P.stars[id] = 1; }); karte();
-  t(knopf(0, 'k1-springer2').classList.contains('bonus') && !knopf(0, 'k1-springer3').classList.contains('bonus') && !offen(0, 'k1-bauer1'), 'Springer mit 3 Sternen: Springer-Ziele freiwillig, Pferdeäpfel Pflicht, der Bauer noch zu');
-  P.stars['k1-springer3'] = 1; P.stars['k1-bauer1'] = 3; karte();
+  // 1.–3. Lehrkraft 21.12.: Im Katzendorf gibt es kein Überspringen mehr. Stein für Stein, die Rennen sind Extra-Stationen.
+  P.stars = {}; P.stars['k1-turm1'] = 3; karte();
+  t(offen(0, 'k1-turm1b') && !offen(0, 'k1-turm-lab') && !offen(0, 'k1-laeufer1') && !CA.intern.uebersprungen(K1, K1.stationen.findIndex(s => s.id === 'k1-turm1b')), 'Turm mit 3 Sternen: „Turm und Hindernisse“ offen, nichts wird übersprungen, Läufer noch zu');
+  ['k1-turm1b', 'k1-turm-lab', 'k1-turm-lab2'].forEach(id => { P.stars[id] = 1; }); karte();
+  t(offen(0, 'k1-laeufer1') && knopf(0, 'k1-turm2').classList.contains('bonus') && knopf(0, 'k1-laeufer1').classList.contains('next'), 'Nach Stein 4: Läufer offen (nächster Schritt), Turm-Rennen ist Extra-Station');
+  K1.stationen.forEach(s => { if (/laeufer|dame|koenig|springer1/.test(s.id) && !s.bonus) P.stars[s.id] = 3; }); karte();
+  t(!knopf(0, 'k1-springer2').classList.contains('bonus') && offen(0, 'k1-springer2') && !offen(0, 'k1-springer3') && !offen(0, 'k1-bauer1'), 'Springer mit 3 Sternen: Springer-Ziele und Pferdeäpfel Pflicht, der Bauer noch zu');
+  P.stars['k1-springer2'] = 1; P.stars['k1-springer3'] = 1; P.stars['k1-bauer1'] = 3; karte();
   t(offen(0, 'k1-bauer1'), 'Nach den Pferdeäpfeln ist der Bauer offen');
   t(offen(0, 'k1-bauer3') && !offen(0, 'k1-aufstellung'), '„Bauer wird Dame“ bleibt Pflicht, auch mit 3 Sternen beim Bauern');
   // 4. Kapitel 2
@@ -68,7 +62,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 6. Goldener Stempel
   P.stars = {}; K1.stationen.forEach(s => { P.stars[s.id] = 3; }); karte();
   const kap1 = doc.querySelectorAll('section.chapter')[0];
-  t(kap1.classList.contains('gold') && /57 von 57 Sternen/.test(kap1.textContent) && /Goldener Orden/.test(kap1.textContent), 'Alle Sterne in K1: Kapitel golden, „57 von 57 Sternen“, „Goldener Orden“');
+  { const n = K1.stationen.length * 3; t(kap1.classList.contains('gold') && new RegExp(n + ' von ' + n + ' Sternen').test(kap1.textContent) && /Goldener Orden/.test(kap1.textContent), `Alle Sterne in K1: Kapitel golden, „${n} von ${n} Sternen“, „Goldener Orden“`); }
   CA.showRegal(); { const o1 = doc.querySelector('.orden[data-orden="0"]'); t(o1 && o1.classList.contains('gold') && o1.classList.contains('on'), 'Regal: Orden vom Katzendorf ist golden'); }
   // Lehrkraft 19.12.: Gold = Extra-Stationen und fehlerfreie Prüfung; Sterne in Pflichtstationen zählen nicht
   P.stars['k1-turm2'] = 2; karte();

@@ -38,8 +38,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   doc.querySelector('#kd-zurueck').click(); await sleep(50);
   t(!!doc.querySelector('#weltkarte') && !doc.querySelector('.wk-zoom'), '„‹ Landkarte“ in der Dorfkarte: zurück zur Karte (ohne Zoom)');
 
-  { P.stars['k1-turm1'] = 3; P.stars['k1-turm-lab'] = 1; P.stars['k1-laeufer1'] = 2; CA.showHome(); await sleep(30); ort(0).click(); await sleep(50);
-    t(/Läufer-Land/.test(doc.querySelector('.kd-titel').textContent), 'Turm geschafft (3 Sterne und Labyrinth), Läufer dran: Katzendorf öffnet direkt das Läufer-Land');
+  { ['k1-turm1', 'k1-turm1b', 'k1-turm-lab', 'k1-turm-lab2', 'k1-laeufer1'].forEach(id => { P.stars[id] = 2; }); CA.showHome(); await sleep(30); ort(0).click(); await sleep(50);
+    t(/Läufer-Land/.test(doc.querySelector('.kd-titel').textContent), 'Turm geschafft (alle vier Steine, 21.12.), Läufer dran: Katzendorf öffnet direkt das Läufer-Land');
     doc.querySelector('#kd-zurueck').click(); await sleep(30); delete P.stars['k1-turm1']; delete P.stars['k1-laeufer1']; }
   // Freischaltung (19.12.): Nach dem Fischmarkt öffnen sich alle fünf Sternorte; das Turniertor erst mit allen fünf
   { const K = CA.KAPITEL, i = id => K.findIndex(c => c.id === id), sterne = ['k7', 'k5t', 'k5d', 'k8', 'k9'];

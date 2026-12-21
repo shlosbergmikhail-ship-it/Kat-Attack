@@ -80,8 +80,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 4. Pflicht trotz 3 Sternen: Pferdeäpfel und Labyrinthe; Rennen und Springer-Ziele freiwillig
   { P.stars = {}; ['k1-turm1', 'k1-laeufer1', 'k1-dame1', 'k1-koenig1', 'k1-springer1'].forEach(id => { P.stars[id] = 3; });
     const U = (id) => CA.intern.uebersprungen(K1, pos(id));
-    t(!U('k1-springer3') && U('k1-springer2'), 'Springer mit 3 Sternen: Pferdeäpfel Pflicht, Springer-Ziele freiwillig');
-    t(['k1-turm-lab', 'k1-laeufer-lab', 'k1-dame2', 'k1-koenig3'].every(id => !U(id)) && ['k1-turm2', 'k1-laeufer2', 'k1-dame-rennen', 'k1-koenig2'].every(U), 'Labyrinthe Pflicht, Rennen freiwillig'); }
+    // Lehrkraft 21.12.: Im Katzendorf gibt es kein Überspringen mehr; die Rennen sind Extra-Stationen (bonus)
+    const F = id => CA.intern.freiwillig(K1, pos(id));
+    t(!U('k1-springer3') && !U('k1-springer2'), 'Springer mit 3 Sternen: Pferdeäpfel und Springer-Ziele bleiben Pflicht (kein Überspringen mehr im Katzendorf)');
+    t(['k1-turm-lab', 'k1-turm-lab2', 'k1-laeufer-lab2', 'k1-dame2d', 'k1-koenig3d', 'k1-turm1b'].every(id => !F(id)) && ['k1-turm2', 'k1-laeufer2', 'k1-dame-rennen', 'k1-koenig2'].every(F), 'Labyrinthe (hell und dunkel) und Hindernisse Pflicht, Rennen freiwillig'); }
 
   // 5. Gold erst nach den Extra-Stationen
   { P.stars = {}; ['k1-turm1', 'k1-laeufer1', 'k1-dame1', 'k1-koenig1', 'k1-springer1'].forEach(id => { P.stars[id] = 3; });

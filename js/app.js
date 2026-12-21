@@ -808,6 +808,8 @@
         if (ordenNeu && ch.stern) { const n = sternGeschafft(); if (STORY.stern && STORY.stern['orden' + n] && !seen('stern-orden' + n)) { await showScene('stern', 'orden' + n, alive); markSeen('stern-orden' + n); if (!alive()) return; } }
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
         if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk)) { showZimmer(); return; }
+        // Lehrkraft 21.12.: Im Katzendorf geht es nach jedem Stein zurück auf die Dorfkarte; das Kätzchen läuft zum nächsten Stein
+        if (choice === 'Weiter' && imDorf(ci, opts)) { window.CatAttack.katzendorf.zeige(st.id, { von: st.id }); return; }
         if (choice === 'Weiter') {
           // Johannes 14.12.: „Weiter“ führt vom Hauptweg nie in freiwillige Stationen, und aus einer freiwilligen Station
           // nicht zurück auf den Hauptweg, sondern zur nächsten freiwilligen Station oder auf die Karte
@@ -1568,8 +1570,10 @@
   // den dritten Stern gibt es für den Weg im Dunkeln. So hängt kein Kind am Gedächtnis fest, das die Figur richtig zieht.
   TYPES.maze = (ctx, st) => {
     const type = st.figur, b = ctx.board;
-    let k = 0, hearts = VERSUCHE, lost = 0, failed = false, peeks = 0, M, pos, dark = false, busy = true;
+    let k = 0, hearts = VERSUCHE, lost = 0, failed = false, peeks = 0, M, pos, dark = false, busy = true, stoesse = 0;
     const hellPhase = () => st.hell && k < st.hell;
+    // Lehrkraft 21.12.: st.hell >= st.anzahl = nur im Hellen (eigener Stein auf der Dorfkarte); Sterne nach Stößen an Kisten
+    const nurHell = st.hell && st.hell >= st.anzahl;
     function draw() {
       const items = { [M.goal]: 'target' };
       if (!dark) M.walls.forEach(s => items[s] = 'wall');
@@ -1591,7 +1595,7 @@
       const [wl, mn, mx] = st.stufen ? st.stufen[Math.min(k, st.stufen.length - 1)] : [st.walls, st.min, st.max]; // leicht beginnen
       M = mazeGenerate(type, wl, mn, mx, rnd) || mazeGenerate(type, Math.max(4, wl - 4), 2, mx + 2, rnd) || mazeGenerate(type, 6, 1, 8, rnd);
       pos = M.start; ctx.counter(`${k + 1}/${st.anzahl}`);
-      if (hellPhase()) { dark = false; busy = false; ctx.hearts(null); draw(); ctx.say(`Erst im Hellen: Zieh ${({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer' })[type]} zum Ziel. Die Kisten stehen im Weg. Es geht in ${M.moves} Zügen.`); return; }
+      if (hellPhase()) { dark = false; busy = false; ctx.hearts(null); draw(); ctx.say(`${nurHell ? "" : "Erst im Hellen: "}Zieh ${({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer' })[type]} zum Ziel. Die Kisten stehen im Weg. Es geht in ${M.moves} Zügen.`); return; }
       show(st.zeigen || 5000, `Merk dir die Kisten! Bis zum Ziel sind es ${M.moves} Züge.` + (st.bereit ? ' Tippe auf „Bereit“, wenn du sie dir gemerkt hast.' : ''));
     }
     // erste Kiste auf dem Weg (bei Gleitfiguren) oder das Zielfeld selbst
@@ -1606,7 +1610,7 @@
       if (busy || from !== pos) return;
       if (!soloMoves(type, pos, new Set(), new Set()).includes(to)) { b.arrow(from, to, 'bad', 2000); ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); b.select(pos); return; }
       const hit = blocker(from, to);
-      if (hit >= 0 && !dark) { b.arrow(from, to, 'bad', 1500); ctx.say('Da steht eine Kiste im Weg. Such einen anderen Weg!', 'bad'); b.select(pos); return; }
+      if (hit >= 0 && !dark) { stoesse++; b.arrow(from, to, 'bad', 1500); ctx.say('Da steht eine Kiste im Weg. Such einen anderen Weg!', 'bad'); b.select(pos); return; }
       if (hit >= 0) {
         hearts--; lost++; ctx.hearts(hearts);
         b.set({ items: { [M.goal]: 'target', [hit]: 'wall' }, marks: { [M.goal]: 'goal', [hit]: 'bad' } });
@@ -1620,7 +1624,7 @@
       if (pos === M.goal) {
         const warHell = hellPhase();
         k++; busy = true; ctx.say('Ziel erreicht!', 'good');
-        if (warHell && k === st.hell) {
+        if (warHell && k === st.hell && !nurHell) {
           if (!await ctx.wait(900)) return;
           const w = await ctx.overlay('<h3>Weg gefunden!</h3><p>Das Labyrinth ist geschafft. Für den dritten Stern findest du den Weg jetzt im Dunkeln: Merk dir die Kisten, dann wird es dunkel.</p>', ['Ins Dunkle!', 'Fertig']);
           if (!ctx.alive()) return;
@@ -1628,6 +1632,7 @@
           load(); return;
         }
         if (k < st.anzahl) ctx.later(load, 900);
+        else if (nurHell) { const stars = stoesse === 0 ? 3 : stoesse <= 2 ? 2 : 1; ctx.later(() => ctx.finish(stars, stoesse ? `${stoesse}-mal gegen eine Kiste.` : 'Kein einziges Mal gegen eine Kiste!'), 500); }
         else if (st.hell) { const stars = !failed && lost === 0 && peeks <= 1 ? 3 : 2; ctx.later(() => ctx.finish(stars, stars === 3 ? 'Auch im Dunkeln ohne Fehlversuch!' : 'Im Hellen geschafft. Im Dunkeln klappt es beim nächsten Mal ohne Fehlversuch.'), 500); }
         else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'), 500); }
       }

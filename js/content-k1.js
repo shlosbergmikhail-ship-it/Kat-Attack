@@ -13,21 +13,30 @@
 // und auf einem Feld, das eine Wache angreift, darf man nicht stehen bleiben (Suchin: „Überliste die Wachen“).
 // Als Wachen kommen nur Figuren vor, die das Kind schon kennt.
 window.KAPITEL1 = {
-  id: 'k1', ueberspringen: true, titel: 'Kapitel 1', name: 'Das Katzendorf', untertitel: 'Die Figuren ziehen',
+  id: 'k1', titel: 'Kapitel 1', name: 'Das Katzendorf', untertitel: 'Die Figuren ziehen',
   stationen: [
     { id: 'k1-turm1', titel: 'Der Turm', gruppe: 'Turm', typ: 'collect', figur: 'r', demo: true,
       intro: 'Der Turm zieht gerade: vor, zurück und zur Seite, so weit er will.',
       runden: [
         { help: 1, start: 'b2', fish: ['b6'] },
         { help: 1, start: 'a1', fish: ['a5', 'e5', 'e1'] },
+        { help: 1, start: 'h1', fish: ['h7', 'c7', 'c3', 'f3'] } // Lehrkraft 21.12.: vier Fische übers Brett, ohne Hindernis
+      ] },
+    // Lehrkraft 21.12.: Jede Figur hat Steine auf der Dorfkarte. Stein 0 + 1 = Vorführung und Fische (oben), Stein 2 = Fische mit
+    // Hindernissen, Stein 3 = drei Labyrinthe im Hellen, Stein 4 = drei Labyrinthe im Dunkeln (alles Pflicht), Stein 5 = Rennen
+    // (Extra-Station, für Gold). Nach jedem Stein geht es zurück auf die Karte. Überspringen gibt es im Katzendorf nicht mehr.
+    { id: 'k1-turm1b', titel: 'Turm und Hindernisse', gruppe: 'Turm', typ: 'collect', figur: 'r',
+      intro: 'Jetzt stehen Kisten im Weg. Über eine Kiste kann der Turm nicht springen. Such einen Weg drumherum!',
+      runden: [
         { help: 1, start: 'd4', fish: ['d8', 'h8'], walls: ['d6'] },
         { help: 2, gen: { fish: 3, walls: 3, min: 3, max: 5 } },
         { help: 2, gen: { fish: 3, walls: 4, min: 4, max: 6 } } // Wachen erst später, „angreifen“ ist hier noch nicht erklärt (Fable S11)
       ] },
-    // Lehrkraft 11.12. (Nachmittag): bei Turm, Läufer, Dame, König dasselbe Muster – Fische, dann Labyrinth, dann Zeitspiel (alles Pflicht)
-    { id: 'k1-turm-lab', pflicht: true, titel: 'Turm-Labyrinth', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, walls: 12, min: 3, max: 4, stufen: [[6, 2, 3], [9, 2, 3], [12, 3, 4]], bereit: true, hell: 2,
-      intro: 'Erst im Hellen: Zieh den Turm zum Ziel, die Kisten stehen im Weg. Für den dritten Stern findest du den Weg danach im Dunkeln: Merk dir die Kisten, tippe auf „Bereit“, und es wird dunkel.' },
-    { id: 'k1-turm2', titel: 'Turm-Rennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
+    { id: 'k1-turm-lab', titel: 'Turm-Labyrinth', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, hell: 3, stufen: [[8, 3, 4], [10, 4, 5], [12, 4, 6]],
+      intro: 'Drei Labyrinthe: Zieh den Turm zum Ziel. Die Kisten stehen im Weg, du brauchst mehrere Züge.' },
+    { id: 'k1-turm-lab2', titel: 'Turm-Labyrinth im Dunkeln', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, bereit: true, stufen: [[6, 2, 3], [9, 3, 4], [12, 3, 5]],
+      intro: 'Jetzt im Dunkeln: Merk dir die Kisten und den Weg. Tippe auf „Bereit“, dann wird es dunkel. Es wird von Mal zu Mal schwerer.' },
+    { id: 'k1-turm2', bonus: true, titel: 'Turm-Rennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
     { id: 'k1-laeufer1', titel: 'Der Läufer', gruppe: 'Läufer', typ: 'collect', figur: 'b', demo: true,
@@ -35,13 +44,20 @@ window.KAPITEL1 = {
       runden: [
         { help: 1, start: 'c1', fish: ['f4'] },
         { help: 1, start: 'c1', fish: ['e3', 'b6', 'd8'] },
+        { help: 1, start: 'f8', fish: ['b4', 'd2', 'h2', 'e7'] } // Lehrkraft 21.12.: vier Fische übers Brett, ohne Hindernis
+      ] },
+    { id: 'k1-laeufer1b', titel: 'Läufer und Hindernisse', gruppe: 'Läufer', typ: 'collect', figur: 'b',
+      intro: 'Jetzt stehen Kisten im Weg. Über eine Kiste kann der Läufer nicht springen. Such einen Weg drumherum!',
+      runden: [
         { help: 1, start: 'f1', fish: ['a6', 'c8'], walls: ['d3'] },
         { help: 2, gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } },
         { help: 2, gen: { fish: 3, walls: 4, sameColor: true, min: 4, max: 6 } } // Lehrkraft 11.12.: Hindernisse ja, Wachen nein (zu früh)
       ] },
-    { id: 'k1-laeufer-lab', pflicht: true, titel: 'Läufer-Labyrinth', gruppe: 'Läufer', typ: 'maze', figur: 'b', anzahl: 3, walls: 12, min: 3, max: 4, stufen: [[6, 2, 3], [9, 2, 3], [12, 3, 4]], bereit: true, hell: 2,
-      intro: 'Wieder ein Labyrinth, jetzt mit dem Läufer. Erst im Hellen, für den dritten Stern danach im Dunkeln.' },
-    { id: 'k1-laeufer2', titel: 'Läufer-Rennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 45, sterne: [1, 2, 3],
+    { id: 'k1-laeufer-lab', titel: 'Läufer-Labyrinth', gruppe: 'Läufer', typ: 'maze', figur: 'b', anzahl: 3, hell: 3, stufen: [[8, 3, 4], [10, 3, 5], [12, 4, 6]],
+      intro: 'Drei Labyrinthe: Zieh den Läufer zum Ziel. Die Kisten stehen im Weg, du brauchst mehrere Züge.' },
+    { id: 'k1-laeufer-lab2', titel: 'Läufer-Labyrinth im Dunkeln', gruppe: 'Läufer', typ: 'maze', figur: 'b', anzahl: 3, bereit: true, stufen: [[6, 2, 3], [9, 3, 4], [12, 3, 5]],
+      intro: 'Jetzt im Dunkeln: Merk dir die Kisten und den Weg. Tippe auf „Bereit“, dann wird es dunkel. Es wird von Mal zu Mal schwerer.' },
+    { id: 'k1-laeufer2', bonus: true, titel: 'Läufer-Rennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
     { id: 'k1-dame1', titel: 'Die Dame', gruppe: 'Dame', typ: 'collect', figur: 'q', demo: true,
@@ -49,12 +65,20 @@ window.KAPITEL1 = {
       runden: [
         { help: 1, start: 'd1', fish: ['h5'] },
         { help: 1, start: 'd1', fish: ['d6', 'a3', 'c1'] },
-        { help: 2, gen: { fish: 4, walls: 3, min: 3, max: 5 } },
-        { help: 2, gen: { fish: 4, walls: 5, min: 4, max: 6 } } // ohne Wachen (Lehrkraft 11.12.)
+        { help: 1, start: 'a8', fish: ['h1', 'h6', 'c6', 'e2'] } // Lehrkraft 21.12.: vier Fische übers Brett, ohne Hindernis
       ] },
-    { id: 'k1-dame2', pflicht: true, titel: 'Damen-Labyrinth', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 4, walls: 12, min: 2, max: 3, stufen: [[6, 2, 2], [9, 2, 2], [12, 2, 3], [12, 3, 3]], bereit: true, hell: 2,
-      intro: 'Wieder ein Labyrinth, jetzt mit der Dame. Erst im Hellen, für den dritten Stern danach im Dunkeln.' },
-    { id: 'k1-dame-rennen', titel: 'Damen-Rennen', gruppe: 'Dame', typ: 'race', figur: 'q', zeit: 45, sterne: [1, 2, 3],
+    { id: 'k1-dame1b', titel: 'Dame und Hindernisse', gruppe: 'Dame', typ: 'collect', figur: 'q',
+      intro: 'Jetzt stehen Kisten im Weg. Über eine Kiste kann die Dame nicht springen. Such einen Weg drumherum!',
+      runden: [
+        { help: 2, gen: { fish: 4, walls: 3, min: 3, max: 5 } },
+        { help: 2, gen: { fish: 4, walls: 5, min: 4, max: 6 } },
+        { help: 2, gen: { fish: 4, walls: 7, min: 5, max: 7 } } // ohne Wachen (Lehrkraft 11.12.)
+      ] },
+    { id: 'k1-dame2', titel: 'Damen-Labyrinth', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 3, hell: 3, stufen: [[12, 3, 3], [14, 3, 4], [16, 3, 4]],
+      intro: 'Drei Labyrinthe: Zieh die Dame zum Ziel. Die Kisten stehen im Weg, du brauchst mehrere Züge.' },
+    { id: 'k1-dame2d', titel: 'Damen-Labyrinth im Dunkeln', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 3, bereit: true, stufen: [[8, 2, 2], [11, 2, 3], [14, 3, 3]],
+      intro: 'Jetzt im Dunkeln: Merk dir die Kisten und den Weg. Tippe auf „Bereit“, dann wird es dunkel. Es wird von Mal zu Mal schwerer.' },
+    { id: 'k1-dame-rennen', bonus: true, titel: 'Damen-Rennen', gruppe: 'Dame', typ: 'race', figur: 'q', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 4, min: 3, max: 5 } },
     { id: 'k1-koenig1', titel: 'Der König', gruppe: 'König', typ: 'collect', figur: 'k', demo: true,
@@ -62,13 +86,21 @@ window.KAPITEL1 = {
       runden: [
         { help: 1, start: 'e1', fish: ['e2'] },
         { help: 1, start: 'e1', fish: ['f2', 'f3', 'e4'] },
+        { help: 1, start: 'd4', fish: ['b6', 'c2', 'f3', 'f6'] } // Lehrkraft 21.12.: vier Fische verteilt, ohne Hindernis
+      ] },
+    { id: 'k1-koenig1b', titel: 'König und Hindernisse', gruppe: 'König', typ: 'collect', figur: 'k',
+      intro: 'Jetzt stehen Kisten im Weg. Der König geht um sie herum, immer nur ein Feld.',
+      runden: [
         { help: 2, gen: { fish: 3, walls: 3, min: 4, max: 6 } },
-        { help: 2, gen: { fish: 3, walls: 5, min: 5, max: 7 } } // ohne Wachen (Lehrkraft 11.12.)
+        { help: 2, gen: { fish: 3, walls: 5, min: 5, max: 7 } },
+        { help: 2, gen: { fish: 3, walls: 7, min: 6, max: 8 } } // ohne Wachen (Lehrkraft 11.12.)
       ] },
     // „Sicherer König“ seit 9.12. im Parkplatz (Lehrkraft: Wachen überflüssig; das Thema kommt in K2 „Auch der König schlägt“)
-    { id: 'k1-koenig3', pflicht: true, titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, walls: 10, min: 3, max: 5, bereit: true, hell: 2,
-      intro: 'Wieder ein Labyrinth, jetzt mit dem König. Erst im Hellen, für den dritten Stern danach im Dunkeln.' },
-    { id: 'k1-koenig2', titel: 'Königs-Rennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 45, sterne: [1, 2, 3],
+    { id: 'k1-koenig3', titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, hell: 3, stufen: [[10, 3, 5], [12, 4, 6], [14, 5, 7]],
+      intro: 'Drei Labyrinthe: Zieh den König zum Ziel. Die Kisten stehen im Weg, du brauchst mehrere Züge.' },
+    { id: 'k1-koenig3d', titel: 'Königs-Labyrinth im Dunkeln', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, bereit: true, stufen: [[8, 3, 4], [10, 3, 5], [12, 4, 6]],
+      intro: 'Jetzt im Dunkeln: Merk dir die Kisten und den Weg. Tippe auf „Bereit“, dann wird es dunkel. Es wird von Mal zu Mal schwerer.' },
+    { id: 'k1-koenig2', bonus: true, titel: 'Königs-Rennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 45, sterne: [1, 2, 3],
       intro: 'Immer nur ein Feld! Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 2, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
     { id: 'k1-springer1', titel: 'Der Springer', gruppe: 'Springer', typ: 'collect', figur: 'n', demo: true,
