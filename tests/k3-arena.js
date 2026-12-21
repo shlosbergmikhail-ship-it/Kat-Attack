@@ -48,9 +48,47 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const knopf = re => [...doc.querySelectorAll('.overlay button')].find(x => re.test(x.textContent));
   const oeffne = async id => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(250); };
 
-  t(JSON.stringify(K3.stationen.map(s => s.id)) === JSON.stringify(['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-fangen', 'k3-baron']), 'Katzenarena: neue Folge der Stationen, Prüfung am Ende');
-  const fens = K3.stationen.flatMap(s => (s.runden || [{ fen: s.fen }]).map(r => r.fen));
+  t(JSON.stringify(K3.stationen.map(s => s.id)) === JSON.stringify(['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-fangen', 'k3-kick', 'k3-baron']), 'Katzenarena: neue Folge der Stationen, Prüfung am Ende');
+  const kick = CA.findStation('k3-kick');
+  t(kick.st.bonus && kick.st.ohneGold && typeof CA.TYPES.katzenkick === 'function', 'Katzenkick ist freiwillig und registriert');
+  const fens = K3.stationen.filter(s => s.typ === 'minigame').flatMap(s => (s.runden || [{ fen: s.fen }]).map(r => r.fen));
   t(fens.length === 11 && fens.every(f => { const b = C.parseFEN(f).b; return b.filter(Boolean).length >= 2; }), '11 Stellungen (aus den Lichess-Adressen der Lehrkraft) lassen sich lesen');
+
+  // Alter Spielstand: Das freie Spiel ist weder Voraussetzung für die Prüfung noch für Gold.
+  {
+    const vorher = { ...P.stars };
+    P.stars['k3-koenige'] = 1;
+    t(CA.intern.unlocked(K3, kick.i) && CA.intern.unlocked(K3, CA.findStation('k3-baron').i), 'Katzenkick und Prüfung sind unabhängig voneinander offen');
+    P.stars['k3-baron'] = 3;
+    t(!CA.intern.kapitelGold(K3), 'Springer fangen bleibt für Gold nötig');
+    P.stars['k3-fangen'] = 1;
+    t(CA.intern.kapitelGold(K3), 'Gold bleibt auch ohne Katzenkick erhalten');
+    P.stars = vorher;
+  }
+
+  {
+    const click = sel => doc.querySelector(sel).click();
+    const pass = async (figur, ziel) => {
+      click(`[data-figur="${figur}"]`); click(`[data-feld="${ziel}"]`); await sleep(30);
+    };
+    await oeffne('k3-kick');
+    const media = w.matchMedia;
+    w.matchMedia = () => ({ matches: true });
+    await pass('B', 'b3');
+    t(/schräg/.test(sag()) && doc.querySelector('.kk-feld.aktiv').dataset.feld === 'b1', 'Fehlpass erklärt die Zugart und verbraucht keine Figur');
+    await pass('R', 'b3');
+    click('[data-a="demo"]');
+    t(!doc.querySelector('[data-figur="R"]').disabled && doc.querySelector('.kk-feld.aktiv').dataset.feld === 'b1', 'Rücknahme gibt Ball und Figur zurück');
+    click('[data-a="tip"]');
+    t(doc.querySelector('.kk-feld.tipp').dataset.feld === 'b3' && /Turm/.test(sag()), 'Tipp für den nächsten Pass');
+    await pass('R', 'b3'); await pass('B', 'e6'); await pass('N', 'd8');
+    t(P.stars['k3-kick'] === 2 && !!knopf(/Revanche/), 'Tor nach Tipp gibt zwei Sterne');
+    knopf(/Weiter/).click(); await sleep(30);
+    t(doc.querySelector('[data-stufe="1"]').getAttribute('aria-pressed') === 'true', 'Weiter wechselt zu Mittel');
+    await pass('B', 'c4');
+    t(/Hütchen/.test(sag()), 'Hütchen blockiert den Läufer');
+    w.matchMedia = media;
+  }
 
   // Bauernschlacht: Regeln im Fenster, Runde 1/3, eine Runde mit einem starken Spieler gewinnen
   {

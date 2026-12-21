@@ -1,0 +1,94 @@
+/* Katzenarena • eigener Rasen, die anderen Bretter bleiben unverändert. */
+.kk-platz.board {
+  container-type: inline-size;
+  background: conic-gradient(#67ad83 25%, #98d191 0 50%, #67ad83 0 75%, #98d191 0) 0 0 / 25% 25%;
+  border-radius: 17px;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: manipulation;
+}
+.kk-platz > svg { position: absolute; inset: 0; width: 100%; pointer-events: none; }
+.kk-platz svg, .kk-tatze svg { display: block; width: 100%; }
+.kk-platz .kk-feld, .kk-block, .kk-ball {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 10.4%;
+  padding: 0;
+}
+.kk-platz .kk-feld {
+  border-radius: 50%;
+  font-size: 4.8cqw;
+  font-weight: 850;
+  color: var(--ink);
+  line-height: 1;
+  border: max(2px,.48cqw) solid var(--ink);
+  background: #fffcef;
+  box-shadow: 0 .58cqw 0 #1742399e;
+}
+.kk-platz .kk-feld.aktiv { background: #167f72; color: white; border-color: #163d3c; }
+.kk-platz .kk-feld.ziel {
+  background: #ffda60;
+  box-shadow: 0 .58cqw 0 #714617, 0 0 0 .69cqw #fff6cf;
+}
+.kk-platz .kk-feld.gespielt { background: #dbf6db; border-color: #27604d; }
+.kk-platz .kk-feld.gespielt img { width: 85%; }
+.kk-platz .kk-feld.tor { width: 12.2%; border: 0; background: transparent; box-shadow: none; border-radius: 14%; }
+.kk-platz .kk-feld.tor.ziel { background: #ffdb66; box-shadow: 0 0 0 .5cqw #fff6cf; }
+.kk-platz .kk-feld.tipp { outline: .8cqw dashed #153f72; outline-offset: .35cqw; }
+.kk-block { width: 11.6%; }
+.kk-ball { width: 6.8%; margin: 2.4% 0 0 3.35%; filter: drop-shadow(0 2px 1px #1237); pointer-events: none; }
+.kk-jubel .kk-ball { margin: 0; animation: kk-jubel .75s both; }
+@keyframes kk-jubel {
+  0%, 100% { transform: translate(-50%,-50%); }
+  45% { transform: translate(-50%,0) rotate(180deg) scale(1.65); }
+}
+.avatar.kk-tatze { width: 60px; height: 60px; padding: 2px; background: #ffe193 !important; }
+.kk-panel { width: 100%; }
+.kk-panel button { color: var(--ink); }
+.kk-stufen, .kk-bank { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.kk-stufen { grid-template-columns: 1fr 1fr 1fr 1.4fr; }
+.tray .kk-panel button { width: 100%; height: auto; font-weight: 720; border-radius: 12px; }
+.tray .kk-stufen button { padding: 6px 2px; min-height: 42px; font-size: clamp(13px,1.3vw,16px); }
+.tray .kk-stufen button[aria-pressed=true] { color: white; background: #177669; }
+.kk-aufbau { margin: 26px 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kk-aufbau strong { font-size: clamp(17px,1.65vw,22px); }
+.kk-folge { display: flex; gap: 4px; }
+.kk-folge i { display: block; width: clamp(11px,1.35vw,20px); height: 12px; background: #fffdf6; border: 2px solid #284541; border-radius: 6px; }
+.kk-folge i.voll { background: #26b696; }
+.tray .kk-bank button { display: grid; justify-items: center; padding: 12px 0 8px; font-size: clamp(14px,1.45vw,18px); }
+.tray .kk-bank button[aria-pressed=true] { background: #ffdf79; box-shadow: 0 3px 0 var(--ink), 0 0 0 3px #efa53c; }
+.tray .kk-bank button:disabled { opacity: .48; }
+.tray .kk-bank img { width: clamp(50px,5.5vw,76px); }
+.tray .kk-bank button b { top: 3px; right: 6px; font-size: 14px; bottom: auto; }
+.kk-regel { margin-top: 20px; font-weight: 530; font-size: 16px; line-height: 1.4; color: #35564a; }
+.app:has(.kk-platz) .actions { justify-content: flex-start; padding-left: 8px; }
+.kk-platz button:focus-visible, .kk-panel button:focus-visible { outline: 4px solid #164996; outline-offset: 2px; }
+@media (max-width: 899px), (max-height: 620px) {
+  .app.station-view .kk-platz.board { width: min(94vw, 52vh, 550px); }
+  .app:has(.kk-platz) .say-row { padding: 4px 8px; margin: 6px 8px 10px; }
+  .app:has(.kk-platz) .say { font-size: 15px; }
+  .avatar.kk-tatze { width: 42px; height: 42px; }
+  .app:has(.kk-platz) .actions { justify-content: center; padding-top: 7px; }
+  .app:has(.kk-platz) .actions button { font-size: 15px; min-height: 40px; padding: 0 11px; }
+  .kk-aufbau { margin: 10px 0 5px; }
+  .kk-regel { margin-top: 8px; font-size: 14px; }
+  .tray .kk-bank button { padding: 3px 0; }
+  .tray .kk-bank img { width: 42px; }
+  .kk-stufen { gap: 5px; }
+  .tray .kk-stufen button { min-height: 36px; }
+}
+@media (orientation: portrait) and (max-height: 760px) {
+  .app.station-view .kk-platz.board { width: min(94vw, 46vh); }
+  .kk-aufbau { display: none; }
+  .kk-bank { margin-top: 9px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .app.station-view .kk-platz.board { width: min(100vh - 84px, 100vw - 338px); }
+  .app:has(.kk-platz) .tray { padding-top: 0; }
+  .kk-aufbau { display: none; }
+  .kk-bank { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .kk-jubel .kk-ball { animation: none; } }

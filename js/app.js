@@ -155,7 +155,8 @@
     const boss = ch.stationen.find(x => x.boss);
     // Audit 19.12.: Spielautomaten (typ 'automat') vergeben nie Sterne und zählen deshalb nicht zur Kür
     // Lehrkraft 20.12. (Test Kapitel 1): Übungen, die nach 3 Sternen freiwillig wurden, sind Extra-Stationen und gehören zu Gold
-    return { kuer: ch.stationen.filter((x, j) => ((x.bonus && x.typ !== 'automat') || uebersprungen(ch, j)) && !starsOf(x.id)), pruefung: !!boss && starsOf(boss.id) < 3, boss };
+    // Reine Freizeitspiele (ohneGold) dürfen bestehende Goldorden nicht verändern.
+    return { kuer: ch.stationen.filter((x, j) => ((x.bonus && !x.ohneGold && x.typ !== 'automat') || uebersprungen(ch, j)) && !starsOf(x.id)), pruefung: !!boss && starsOf(boss.id) < 3, boss };
   }
   const kapitelGold = ch => { const f = goldFehlt(ch); return !!f && !f.kuer.length && !f.pruefung; };
   // Erkennungsaufgaben: bestanden erst ab drei Vierteln richtig (z. B. 6 von 8); Sterne zeigen die Güte
@@ -576,20 +577,21 @@
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
       let nextMarked = false, nr = 0; const gruppen = [];
+      const mitFreizeitspiel = ch.stationen.some(s => s.ohneGold);
       ch.stationen.forEach((st, i) => {
         if (!gruppen.length || gruppen[gruppen.length - 1].name !== st.gruppe) gruppen.push({ name: st.gruppe, haupt: [], seite: [] });
         const open = chapterOpen && unlocked(ch, i), n = starsOf(st.id);
         const frei = uebersprungen(ch, i);
         const isNext = open && !n && !st.bonus && !frei && !nextMarked; if (isNext) nextMarked = true;
         gruppen[gruppen.length - 1][st.bonus ? 'seite' : 'haupt'].push(`<button class="st-btn${n ? ' done' : ''}${open ? '' : ' locked'}${isNext ? ' next' : ''}${st.boss ? ' boss' : ''}${st.bonus || frei ? ' bonus' : ''}" data-ch="${ci}" data-i="${i}" ${open ? '' : 'aria-disabled="true"'}>
-          <span class="num">${open ? (st.bonus ? '+' : ++nr) : (st.bonus || ++nr, '🔒')}</span><span>${st.titel}${st.bonus ? '<br><small style="color:var(--muted)">Bonus</small>' : frei && !n ? '<br><small style="color:var(--muted)">freiwillig</small>' : ''}</span>${starHtml(n)}</button>`);
+          <span class="num">${open ? (st.bonus ? '+' : ++nr) : (st.bonus || ++nr, '🔒')}</span><span>${st.titel}${st.bonus ? `<br><small style="color:var(--muted)">${st.ohneGold ? 'Freies Spiel' : mitFreizeitspiel ? 'für Gold' : 'Bonus'}</small>` : frei && !n ? '<br><small style="color:var(--muted)">freiwillig</small>' : ''}</span>${starHtml(n)}</button>`);
       });
       // Lehrkraft 14.12. (nur optisch): links der Hauptweg, alle freiwilligen Stationen rechts daneben, damit man den
       // Hauptlernpfad auf einen Blick sieht. Auf schmalen Handys steht der Seitenweg unter dem Hauptweg.
       const haupt = gruppen.filter(g => g.haupt.length), seite = gruppen.filter(g => g.seite.length);
       html += `<div class="wege${seite.length ? ' mit-seitenweg' : ''}"><div class="hauptweg">` +
         haupt.map(g => `<div class="group">${g.name}</div><div class="weg"><div class="stations">${g.haupt.join('')}</div></div>`).join('') + '</div>';
-      if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Extra-Stationen · freiwillig, für Gold</span>` +
+      if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Extra-Stationen · freiwillig${mitFreizeitspiel ? '' : ', für Gold'}</span>` +
         seite.map(g => `<div class="sw-gruppe">${g.name}</div><div class="stations">${g.seite.join('')}</div>`).join('') + '</aside>';
       html += '</div>';
       if (ci === 0 && window.CatAttack && window.CatAttack.katzendorf) {
@@ -765,6 +767,15 @@
         const ordenNeu = st.boss && stars > 0 && !starsOf(st.id) && ordenVon(ch); // erste bestandene Prüfung eines Ortes mit Orden
         if (stars > 0) setStars(st.id, stars);
         logResult(st.id, stars, false);
+        // Optionale Trainingsspiele bleiben für die Revanche in derselben Station.
+        if (st.ohneGold && extra.spiel) {
+          const spiel = extra.spiel;
+          const k = await ctx.overlay(`<h3>${spiel.titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text}</p>`, [spiel.label, 'Revanche', spiel.zurueck]);
+          if (!alive() || k < 0) return;
+          if (k === 2) zurKarte(ci, i, opts);
+          else spiel.start(k === 1);
+          return;
+        }
         // nie in den Parkplatz weiter; nur dann ins nächste Kapitel, wenn genau eines folgt (nach dem Fischmarkt ist die Wahl frei)
         const nextCh = st.boss && ci < KAPITEL.length ? folgeKapitel(ci) : -1;
         const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
