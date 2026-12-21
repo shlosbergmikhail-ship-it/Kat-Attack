@@ -26,7 +26,7 @@
     const b = ctx.board, s = parseFEN(START);
     const pieces = []; s.b.forEach((p, q) => { if (p) pieces.push({ id: q + 1, p, sq: q }); });
     b.set({ pieces, marks: {}, items: {} }); ctx.select(() => false); ctx.hearts(null);
-    for (const t of ['Du spielst mit Weiß. Weiß beginnt. Danach ziehen wir immer abwechselnd.', 'Wer den anderen König mattsetzt, gewinnt.', 'Wenn du Hilfe brauchst, tippe auf meine Pfote (den Tipp-Knopf). Und wenn dir ein Zug nicht gefällt, darfst du ihn zurücknehmen.']) {
+    for (const t of ['Du spielst mit Weiß. Weiß beginnt. Danach ziehen wir immer abwechselnd.', 'Wer den anderen König mattsetzt, gewinnt.', 'Brauchst du einen Tipp? Drück auf meine Pfote. Du darfst auch einen Zug zurücknehmen.']) {
       ctx.say(K(t)); if (!await knopf(ctx, 'Weiter')) return;
     }
     ctx.say(K('Na? Traust du dich gegen mich?'));

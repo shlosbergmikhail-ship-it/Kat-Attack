@@ -40,11 +40,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     if (!P) break;
     tap(P.figur); await sleep(60);
-    if (/Richtig!/.test(sag()) && /darf .* gar nicht ziehen/.test(sag())) richtig++;
+    if (/Richtig!/.test(sag()) && /darf .* die Angriffslinie nicht verlassen/.test(sag())) richtig++;
     await sleep(3800);
   }
   await sleep(400);
-  t(richtig === 6, `Achtung, gefesselt!: gefesselte Figur antippen → „Richtig! … darf gar nicht ziehen“ (${richtig} von 6)`);
+  t(richtig === 6, `Achtung, gefesselt!: gefesselte Figur antippen → „Richtig! … darf die Angriffslinie nicht verlassen“ (${richtig} von 6)`);
   t(CA.starsOf('k8-gefesselt') === 3, 'Alle sechs richtig: drei Sterne (' + CA.starsOf('k8-gefesselt') + ')');
 
   // ---------- Spieß oder Fesselung? ----------

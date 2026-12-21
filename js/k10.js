@@ -128,10 +128,14 @@
         const text = r.reason === 'aufgabe' ? `${G.der} gibt auf! Du hast viel mehr Material.` : `Matt! Du hast ${G.den} besiegt!`;
         ctx.say(text, 'good'); ctx.later(() => ctx.finish(r.reason === 'mate' || spiele === 1 ? 3 : 2, text), 1500); return;
       }
-      const text = (r.result === 'b' ? `${G.der} hat gewonnen.` : 'Remis! Keiner hat gewonnen.') + ' Wer alle elf Orden gesammelt hat, darf eine verlorene Runde wiederholen. Versuch es noch einmal!';
-      ctx.say(text, 'bad');
+      const unentschieden = r.result !== 'b';
+      const ziel = st.gegner === 'mira' ? 'Wir können die Generalprobe wiederholen.'
+        : st.boss ? 'Für den Pokal brauchst du einen Sieg.' : 'Mit einem Sieg kommst du weiter.';
+      const text = unentschieden ? 'Remis! Das heißt unentschieden. ' + ziel
+        : `${G.der} hat gewonnen. ` + (st.gegner === 'mira' ? ziel : 'Mit deinen elf Orden darfst du diese Runde wiederholen.');
+      ctx.say(text, unentschieden ? '' : 'bad');
       if (!await ctx.wait(1500)) return;
-      const k = await ctx.overlay(`<h3>Noch eine Partie?</h3><p>${text}</p><p>Tipp: Schlag nur, was ungeschützt ist, und schau vor jedem Zug, was ${G.der === 'Der Baron' ? 'der Baron' : G.der} angreift.</p>`, ['Neue Partie', 'Übersicht']);
+      const k = await ctx.overlay(`<h3>Noch eine Partie?</h3><p>${text}</p><p>Schau vor deinem Zug, was ${G.der === 'Der Baron' ? 'der Baron' : G.der} angreift. Wenn du schlägst, wer kann zurückschlagen?</p>`, ['Neue Partie', 'Übersicht']);
       if (k === 0) { fertig = false; start(); } else if (k === 1) CA.showHome();
     }
     ctx.buttons({ restart: () => { fertig = false; start(); } });

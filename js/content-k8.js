@@ -7,10 +7,10 @@ window.KAPITEL8 = {
   id: 'k8', titel: 'Kapitel 8', name: 'Die Sternwarte', untertitel: 'Spieß und Fesselung',
   stationen: [
     { id: 'k8-spiessfeld', titel: 'Der Spieß', gruppe: 'Spieß', typ: 'linienfeld', motiv: 'spiess', runden: 5, help: 1,
-      intro: 'Beim Spieß greifst du eine wertvolle Figur an, und auf derselben Linie dahinter steht noch eine. Die wertvolle muss weg, dann schlägst du die dahinter. Am stärksten ist das mit Schach: Der König muss aus der Linie. Zieh deine Figur auf das Feld, von dem aus das klappt.',
+      intro: 'Zwei Figuren stehen hintereinander. Greif die wertvollere vorne an. Zieht sie weg, kannst du die dahinter schlagen. Das ist ein Spieß.',
       auftrag: 'Stell einen Spieß auf: vorne die wertvollere Figur, dahinter die nächste.' },
     { id: 'k8-spiess', titel: 'Spieß mit König', gruppe: 'Spieß', typ: 'taktik', pools: ['spiess.b', 'spiess.r', 'spiess.q'], anzahl: 5,
-      intro: 'Am stärksten ist der Spieß mit Schach: Der König muss aus der Linie, und die Figur dahinter gehört dir. Danach zieht Schwarz, und du holst dir deinen Gewinn.' },
+      intro: 'Gib Schach. Schau dann, welche Figur hinter dem König steht. Warte die Antwort von Schwarz ab und hol dir die Figur.' },
     { id: 'k8-fesselfeld', titel: 'Die Fesselung', gruppe: 'Fesselung', typ: 'linienfeld', motiv: 'fesselung', runden: 5, help: 1,
       intro: 'Bei der Fesselung ist es andersherum: Vorne steht die schwächere Figur, dahinter die wertvollere. Steht dahinter der König, darf die vordere die Linie nicht verlassen, sonst steht der König im Schach. Steht dahinter eine Dame oder ein Turm, darf sie zwar weg, aber dann schlägst du die wertvolle Figur dahinter. Beides heißt Fesselung!',
       auftrag: 'Fessle eine Figur: vorne die schwächere, dahinter der König oder eine wertvollere Figur.' },
@@ -18,7 +18,7 @@ window.KAPITEL8 = {
       intro: 'Ist eine Figur an den König gefesselt, darf sie die Linie nicht verlassen, sonst steht der König im Schach. Auf der Linie darf sie aber ziehen und sogar schlagen! Greif die gefesselte Figur an, oder fessle sie so, dass sie verloren ist.' },
     // Lehrkraft 19.12.: eigene gefesselte Figur erkennen (Verteidigung), damit die Sternwarte nicht zu kurz ist
     { id: 'k8-gefesselt', titel: 'Achtung, gefesselt!', gruppe: 'Fesselung', typ: 'gefesselt', runden: 6,
-      intro: 'Jetzt andersherum: Diesmal ist eine deiner eigenen Figuren gefesselt! Hinter ihr steht dein König, davor ein schwarzer Läufer, Turm oder eine Dame. Diese Figur darf nicht ziehen, sonst steht dein König im Schach. Das passiert in echten Partien oft. Finde die gefesselte Figur und tippe sie an.',
+      intro: 'Eine deiner Figuren schützt deinen König vor einem Angriff. Sie darf die Angriffslinie nicht verlassen. Das heißt, sie ist gefesselt. Tippe die gefesselte Figur an.',
       auftrag: 'Eine deiner Figuren ist gefesselt. Tippe sie an!' },
     // Kür: Spieß und Fesselung unterscheiden (erkennen statt lösen)
     { id: 'k8-welches', bonus: true, titel: 'Spieß oder Fesselung?', gruppe: 'Gemischt', typ: 'motivquiz', runden: 8,

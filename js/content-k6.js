@@ -60,15 +60,15 @@ window.KAPITEL6 = {
         { summe: 13, ohne: ['p'], text: 'Kauf für genau 13 Fische ein, aber ohne Bauern.' }
       ] },
     { id: 'k6-markt1', titel: 'Kleiner Markttag', gruppe: 'Markttag mit Makrele', sprecher: 'makrele', typ: 'markt', budget: 10, zuege: 15, level: 1, zufall: 0.35,
-      intro: 'Du hast 10 Fische. Kauf dir eine Armee: Tippe unten auf eine Figur und dann auf ein Feld in deinen ersten beiden Reihen. Händlerin Makrele kauft für genauso viel ein. Wer nach 15 Zügen mehr Fische auf dem Brett hat, gewinnt.',
+      intro: 'Markttag bei Makrele! Du hast 10 Fische. Ich auch. Tippe unten auf eine Figur und dann auf ein Feld in deinen ersten beiden Reihen. Nach 15 Zügen zählen wir nach. Wer mehr Fische auf dem Brett hat, gewinnt.',
       tipp: 'Schlag nur Figuren, die nicht beschützt sind, und lass deine eigenen nicht ungeschützt stehen.' },
     { id: 'k6-markt2', bonus: true, titel: 'Großer Markttag', gruppe: 'Markttag mit Makrele', sprecher: 'makrele', typ: 'markt', budget: 20, zuege: 20, level: 1, zufall: 0.15,
-      intro: 'Jetzt hast du 20 Fische. Kauf klug ein und stell deine Armee gut auf! Wer nach 20 Zügen mehr Fische auf dem Brett hat, gewinnt. Matt gewinnt sofort.',
+      intro: 'Heute haben wir je 20 Fische. Stell deine Figuren gut auf! Wer nach 20 Zügen mehr Fische auf dem Brett hat, gewinnt. Matt gewinnt sofort.',
       tipp: 'Bevor du ziehst: Was greift Makrele gerade an? Und lohnt sich der Tausch für dich?' },
     { id: 'k6-automaten', titel: 'Spielautomaten', gruppe: 'Extra: Spielautomaten', typ: 'automat', bonus: true,
       intro: 'Die Spielautomaten von Marktfrau Makrele! Jedes Spiel kostet ein paar Fische von deinem Fischkonto. Neue Fische bekommst du für jeden neuen Stern, egal in welchem Kapitel.' },
     { id: 'k6-boss', sprecher: 'makrele', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'material', boss: true, runden: 6, mix: ['wer', 'schlag'], // nur Pflichtstoff; „schlag“ = Brett-Tausch wie in „Lohnt sich der Tausch?“ (Codex-Prüfung 15.12.)
-      intro: 'Sechs Rechenaufgaben vom Fischmarkt: Wer hat mehr, und lohnt sich der Tausch? Die erste Antwort zählt. Mit 5 richtigen hast du bestanden.' }
+      intro: 'Wer hat mehr? Lohnt sich der Tausch? Sechs Aufgaben, und die erste Antwort zählt. Mit 5 richtigen hast du bestanden.' }
   ]
 };
 

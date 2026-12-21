@@ -7,14 +7,14 @@ window.KAPITEL_CAFE = {
   id: 'k5c', titel: 'Kapitel 6', name: 'Das Schachcafé', untertitel: 'Deine erste ganze Partie',
   stationen: [
     { id: 'kc-platz', titel: 'Nimm Platz!', gruppe: 'Am Brett', typ: 'cafeplatz', sprecher: 'kruemel',
-      intro: 'Krümel hat einen Tisch im Schachcafé freigehalten. Das ganze Brett ist aufgebaut, alle Figuren stehen an ihrem Platz.' },
+      intro: 'Hier am Fenster! Ich hab schon alles aufgebaut. Sogar die beiden Damen stehen diesmal richtig.' },
     { id: 'kc-partie', titel: 'Krümel gegen dich', gruppe: 'Am Brett', typ: 'cafe', boss: true, sprecher: 'kruemel', zufall: 0.35,
-      intro: 'Deine erste richtige Schachpartie! Du spielst Weiß. Gewinnen musst du nicht: Spiel die Partie einfach zu Ende. Du darfst Züge zurücknehmen, und Krümels Pfote (der Tipp-Knopf) hilft dir.' },
+      intro: 'Du hast Weiß. Spiel mit mir bis zum Schluss. Auch wenn ich gewinne, hast du die Aufgabe geschafft. Für einen Tipp drück auf meine Pfote. Du darfst auch Züge zurücknehmen.' },
     { id: 'kc-frei', titel: 'Revanche!', gruppe: 'Am Brett', typ: 'cafe', bonus: true, sprecher: 'kruemel', zufall: 0.2,
-      intro: 'Noch eine Partie gegen Krümel? Er hat ein bisschen geübt und spielt jetzt etwas besser.' },
+      intro: 'Noch eine Partie? Ich hab geübt. Sogar die Züge, die ich beim letzten Mal übersehen hab.' },
     // Lehrkraft 19.12.2026 (Paket 6): Mira als stärkere Trainingspartnerin, erst nach dem Fischmarkt (ab: 'k6'); wird mit
     // jedem Sternorden stärker (schachcafe.js, miraStaerke). Krümel bleibt jederzeit da.
     { id: 'kc-mira', titel: 'Training mit Mira', gruppe: 'Am Brett', typ: 'cafe', bonus: true, sprecher: 'mira', gegner: 'mira', ab: 'k6',
-      intro: 'Nach dem Fischmarkt spielt auch Mira mit dir. Sie spielt so stark wie der Baron im Turnier, also stärker als Krümel, und mit den Sternorden wird sie noch stärker. Du darfst Züge zurücknehmen und um einen Tipp bitten.' }
+      intro: 'Nach dem Fischmarkt spiele ich mit dir. Dann bin ich so stark wie der Baron im Turnier. Mit deinen Sternorden werde ich noch stärker. Du darfst Züge zurücknehmen und dir Tipps holen.' }
   ]
 };

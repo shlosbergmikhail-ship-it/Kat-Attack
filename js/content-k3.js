@@ -26,7 +26,7 @@ window.KAPITEL3 = {
       tipp: 'Stell die Dame nie schräg vor einen Bauern, sonst schlägt er sie. Schlag zuerst die Bauern, die am weitesten vorn sind.' },
     { id: 'k3-tuerme', lob7: true, titel: 'Das Turm-Team', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [{ fen: '8/pppppppp/8/8/8/8/8/R6R w - - 0 1', zufall: 0.65 }],
-      intro: 'Zwei Türme gegen acht Bauern. Die Türme schützen sich gegenseitig, wenn sie auf einer Reihe stehen.',
+      intro: 'Zwei Türme gegen acht Bauern. Auf einer Reihe oder Linie schützen sich die Türme gegenseitig, wenn nichts dazwischensteht.',
       tipp: 'Stell einen Turm hinter die Bauern. Von dort schlägt er sie, ohne geschlagen zu werden.' },
     { id: 'k3-springer', titel: 'Springer und Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [
@@ -56,7 +56,7 @@ window.KAPITEL3 = {
     { id: 'k3-baron', koenigTipp: true, titel: 'Tatzes Herausforderung', sprecher: 'tatze', gruppe: 'Prüfung', typ: 'minigame', boss: true, weiter: true, stufe: 1.5, zufall: 0.45, maxZuege: 240, // Lehrkraft 11.12.: „bissle stärker“ – schlägt öfter, Kind gewinnt in der Simulation rund 30 statt 43 %
       fen: '4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1',
       regeln: 'Könige und alle Bauern, wie bei „Könige und Bauern“. Der König darf nie auf ein angegriffenes Feld ziehen und nie eine beschützte Figur schlagen. Ein Bauer auf der letzten Reihe verwandelt sich. Gewonnen hat, wer alle gegnerischen Bauern und Figuren schlägt. Unentschieden zählt nicht als Sieg.',
-      intro: 'Trainerin Tatze und du: König und acht Bauern auf jeder Seite. Tatze spielt richtig gut! Gewinne, und Kapitel 3 ist geschafft. Der Baron schaut von der Tribüne zu.',
+      intro: 'Mein König, acht Bauern und ich. Du hast die gleichen Figuren. Wenn du mich besiegst, gehört der Orden dir!',
       tipp: 'Bring deinen König nach vorn, aber nie auf ein angegriffenes Feld. Lass deine Bauern zusammen laufen und hol dir eine Dame.' }
   ]
 };

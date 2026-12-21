@@ -118,11 +118,11 @@ window.KAPITEL1 = {
       intro: 'Parke die Pferde! Bring alle acht Springer von ganz unten in die oberste Reihe, auf jedes Feld einen.' },
     { id: 'k1-pferderennen', titel: 'Das große Pferderennen', gruppe: 'Springer', typ: 'pferderennen', coords: false, sprecher: 'kruemel', // Lehrkraft 21.12.: langes Brett wie Owlys Springerrennen (Modus Rennen, 3 Springer), weder Zahlen noch Buchstaben
       vorSzene: 'pferderennen',
-      intro: 'Wer bringt zuerst alle drei Pferde auf die andere Seite? Deine Pferde laufen nach rechts, Krümels nach links. Landest du auf Krümels Pferd, muss es zurück in den Stall. Über Heuballen darfst du springen, aber nicht darauf landen.' },
+      intro: 'Meine drei Pferde gegen deine! Wer zuerst alle drüben hat, gewinnt. Deine springen nach rechts, meine nach links. Landest du auf einem meiner Pferde, muss es zurück in den Stall. Über Heuballen darfst du springen, darauf landen nicht.' },
     // Lehrkraft 21.12. abends: Brezels Buchstabenkekse (js/buchstabenkekse.js, von einem Claude-Kollegen) statt der Pferdeäpfel;
     // die Pferdeäpfel mit Schlagen in Kapitel 2 bleiben
     { id: 'k1-kekse', bonus: true, titel: 'Brezels Buchstabenkekse', gruppe: 'Springer', typ: 'kekse', coords: false, sprecher: 'brezel', vorSzene: 'kekse',
-      intro: 'Sammle die Buchstabenkekse mit deinem Pferd ein, in der richtigen Reihenfolge! Du darfst auch auf andere Felder springen, um näher heranzukommen.' },
+      intro: 'Hopp, der erste Keks! Sammle die Buchstaben mit deinem Pferd in der richtigen Reihenfolge. Zu weit weg? Du darfst auch auf andere Felder springen.' },
     { id: 'k1-bauer1', titel: 'Der Bauer', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: true,
       intro: 'Der Bauer geht nur vorwärts, ein Feld. Steht er noch auf seinem Startfeld, darf er auch zwei Felder gehen. Zurück geht der Bauer niemals.',
       runden: [
@@ -151,6 +151,6 @@ window.KAPITEL1 = {
     { id: 'k1-nachbeben', bonus: true, titel: 'Das Nachbeben', gruppe: 'Aufstellung', typ: 'erdbeben', stufe: 3,
       intro: 'Jetzt liegen auch noch Felsbrocken, Pfützen, Baumstämme und Kisten herum. Nur der Springer kann darüber springen, alle anderen müssen einen Weg außen herum finden. Überlege, welche Figur zuerst ziehen muss, damit die anderen durchkommen.' },
     { id: 'k1-boss', sprecher: 'brezel', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'boss', boss: true,
-      intro: 'Jede Figur einmal: Fang den Fisch mit einem einzigen Zug. Der erste Zug zählt. Mit 5 richtigen hast du bestanden.' }
+      intro: 'Drei Fische. Welchen erreichst du mit einem Zug? Der erste Zug zählt. Mit 5 von 6 Fischen hast du bestanden.' }
   ]
 };

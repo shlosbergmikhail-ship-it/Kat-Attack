@@ -7,21 +7,21 @@ window.KAPITEL10 = {
     // schlägt Krümels Revanche 13:7, verliert gegen den Baron 6:14), Baron (Stufe 1,5, Zufall 0,3). Wer verliert, darf neu antreten.
     { id: 'k10-viertel', titel: 'Erste Runde', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'makrele', sprecher: 'makrele', level: 1, zufall: 0.35, aufgabe: 10, nachSzene: 'viertel',
       // Fable 20.12. (K6): Die Gegnerinnen begrüßen das Kind selbst.
-      intro: 'Die erste Runde! Auf dem Markt hast du gut gerechnet. Mal sehen, ob du auch so gut ziehst! Wer gewinnt, kommt in die zweite Runde. Liegst du 10 Fische vorn, gebe ich auf.',
+      intro: 'Auf dem Markt hast du gut gerechnet. Mal sehen, wie gut du ziehst! Liegst du 10 Fische vorn, gebe ich auf. Wer gewinnt, kommt in die zweite Runde.',
       auftrag: 'Du bist Weiß. Denk an die goldenen Regeln!' },
     { id: 'k10-halb', titel: 'Zweite Runde', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'tatze', sprecher: 'tatze', level: 1.5, zufall: 0.45, aufgabe: 10, nachSzene: 'halb',
-      intro: 'Die zweite Runde, und meine Revanche! In der Arena hatten wir nur Bauern. Heute spielen alle Figuren mit, und ich spiele stärker als Makrele. Liegst du 10 Fische vorn, gebe ich auf.',
+      intro: 'Meine Revanche! In der Arena hatten wir König und Bauern. Heute spielt die ganze Mannschaft. Liegst du 10 Fische vorn, gebe ich auf.',
       auftrag: 'Du bist Weiß. Schau vor jedem Zug, was ich angreife!' },
     // Lehrkraft 14.12.: Die drei goldenen Regeln, Schäfermatt abwehren und das Probe-Bauerndiplom stehen jetzt im Turnierlager (content-kl.js).
     // Lehrkraft 15.12. (nach Codex-Prüfung): Die Damenmatt-Wiederholung ist freiwillig.
     // Lehrkraft 19.12.: Turmmatt (1–3 und allein) und die Quadratregel sind entfernt (Parkplatz, später Schachuniversität).
     { id: 'k10-damenmatt', bonus: true, titel: 'Damenmatt: Wiederholung', gruppe: 'Wiederholung', typ: 'mattlehrgang', phase: 'Q', hilfen: ['ohne'], ohneVorfuehrung: true,
-      intro: 'Kurze Wiederholung aus dem Damenschloss: Setz mit König und Dame matt, ganz ohne Hilfe. Einkasten, an den Rand drängen, König holen, matt.' },
+      intro: 'Weißt du noch, wie es im Damenschloss ging? Setz mit König und Dame matt, diesmal ohne Hilfe. Dräng den König mit der Dame an den Rand. Hol deinen König dazu. Vorsicht vor Patt!' },
     // Lehrkraft 19.12.: Baron stärker als Krümel (vorher Stufe 1: Krümels Revanche schlug ihn 17:3), jetzt Stufe 1,5.
     // Lehrkraft 20.12.: Die Partie gegen den Baron ist das Finale und die Prüfung des Turniers (Pokal).
     { id: 'k10-partie', sprecher: 'baron', titel: 'Das Finale', gruppe: 'Finale', boss: true, typ: 'partie', level: 1.5, zufall: 0.3, aufgabe: 10,
-      intro: 'Das Finale! Eine ganze Partie gegen mich, den stärksten Spieler im Turnier. Liegst du 10 Fische vorn, gebe ich auf. Aber den Pokal bekommst du nie!',
-      auftrag: 'Du bist Weiß. Viel Glück!' }
+      intro: 'Du hast Weiß. Ich hab den Pokal. Noch. Liegst du 10 Fische vorn, gebe ich auf.',
+      auftrag: 'Dein erster Zug. Ich bin gespannt.' }
   ]
 };
 // Lehrkraft 19.12.: Turmmatt-Lehrgang und Quadratregel aus der Grundschule des Schachs entfernt (Parkplatz, später Schachuniversität)
