@@ -63,6 +63,8 @@
       else delete out.kaetzchen;
     }
     if ('ordenGesehen' in out && !Array.isArray(out.ordenGesehen)) delete out.ordenGesehen;
+    if ('schrankGesehen' in out && !(Array.isArray(out.schrankGesehen) && out.schrankGesehen.every(x => typeof x === 'string'))) delete out.schrankGesehen;
+    if ('kleidung' in out && !(istObjekt(out.kleidung) && Object.entries(out.kleidung).every(([k, v]) => /^(kopf|augen|hals|pfote)$/.test(k) && typeof v === 'string' && /^[a-z]{1,12}$/.test(v)))) delete out.kleidung;
     // Partiebuch (seit 14.12.): die letzte fertige Partie gegen Krümel als Liste von Zügen (z. B. 'e2e4')
     if ('partiebuch' in out && !(istObjekt(out.partiebuch) && Array.isArray(out.partiebuch.zuege) && out.partiebuch.zuege.every(z => typeof z === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(z)))) delete out.partiebuch;
     if (istObjekt(out.partiebuch) && 'start' in out.partiebuch && !(typeof out.partiebuch.start === 'string' && /^[1-8pnbrqkPNBRQK\/]{15,90} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d+ \d+$/.test(out.partiebuch.start))) delete out.partiebuch.start;
@@ -295,6 +297,8 @@
 
   // ---------- Kätzchen, Namensschild und Orden (UX-Konzept 1, Lehrkraft 12.12.) ----------
   const ORDEN = window.ORDEN || [], KAETZCHEN = window.KAETZCHEN || [];
+  // Lehrkraft 21.12.: Erinnerungsstücke (window.ERINNERUNGEN in kompetenzen.js). Man besitzt ein Stück, sobald der Ort geschafft ist.
+  const ERINNERUNGEN = window.ERINNERUNGEN || [], PLATZ = window.ERINNERUNG_PLATZ || {};
   const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const katze = () => progress.kaetzchen || null;
   const variante = () => KAETZCHEN.find(v => katze() && v.id === katze().variante) || KAETZCHEN[0] || { art: 'Kater', name: '', farbe: '#999' };
@@ -399,14 +403,24 @@
   // Erster Start: Kätzchen wählen, Spitzname (freiwillig), Prolog. Danach öffnet die App immer im Zimmer:
   // Landkarte (die Übersicht mit allen Stationen), Schrank (vorerst Kätzchen und Spitzname), Regal (Orden), „Weiterlernen“.
   function seiteLeeren() { current = null; stopSpeak(); trainingRun = null; const app = $('#app'); app.classList.remove('station-view', 'kd-view', 'wk-view'); return app; }
-  const fellHtml = (v, cls = '') => `<span class="kz-fell${cls ? ' ' + cls : ''}" style="--fell:${v.farbe}" aria-hidden="true"><span class="kz-augen"><i></i><i></i></span></span>`;
+  const erinnerungHat = e => { const ci = kapIndex(e.kap); return ci >= 0 && kapitelGeschafft(KAPITEL[ci]); };
+  const getragen = () => Object.entries(progress.kleidung || {}).map(([slot, id]) => ERINNERUNGEN.find(e => e.id === id && e.slot === slot)).filter(e => e && erinnerungHat(e));
+  const trageHtml = liste => liste.map(e => `<span class="kz-trage ${e.slot}">${e.symbol}</span>`).join('');
+  const fellHtml = (v, cls = '', tragen = '') => `<span class="kz-fell${cls ? ' ' + cls : ''}" style="--fell:${v.farbe}" aria-hidden="true"><span class="kz-augen"><i></i><i></i></span>${tragen}</span>`;
+  const schrankNeu = () => ERINNERUNGEN.some(e => erinnerungHat(e) && !(progress.schrankGesehen || []).includes(e.id));
+  function anziehen(e, an = true) {
+    const k = { ...(progress.kleidung || {}) };
+    if (an) k[e.slot] = e.id; else if (k[e.slot] === e.id) delete k[e.slot];
+    progress.kleidung = k; store.save(progress);
+  }
   function showWahl(erst = !katze()) {
     const app = seiteLeeren();
     const k = katze() || { variante: (KAETZCHEN[0] || {}).id, name: '' };
     let wahl = k.variante;
     app.innerHTML = `<div class="home wahl">${erst ? '' : '<button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>'}
       <h1>${erst ? 'Wähle dein Kätzchen' : 'Schrank'}</h1>
-      <p class="sub">${erst ? 'Mit diesem Kätzchen reist du durchs Katzenland.' : 'Hier änderst du dein Kätzchen und deinen Spitznamen. Kleidung kommt später dazu.'}</p>
+      <p class="sub">${erst ? 'Mit diesem Kätzchen reist du durchs Katzenland.' : 'Hier ziehst du an, was dir die Katzen auf deiner Reise geschenkt haben. Und du kannst dein Kätzchen und deinen Spitznamen ändern.'}</p>
+      ${erst ? '' : `<div class="schrank-vorschau" id="schrank-vorschau"></div><h2 class="schrank-titel">Erinnerungsstücke <small>(${ERINNERUNGEN.filter(erinnerungHat).length} von ${ERINNERUNGEN.length})</small></h2><div class="schrank-faecher" id="schrank-faecher"></div><h2 class="schrank-titel">Kätzchen und Spitzname</h2>`}
       <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.art}</b><small>${v.name}</small></button>`).join('')}</div>
       <label class="kz-label" for="kz-name">Spitzname <small>(freiwillig, höchstens 12 Zeichen)</small></label>
       <input id="kz-name" class="kz-name" maxlength="12" autocomplete="off" placeholder="z. B. Flitzer" value="${escHtml(k.name || '')}">
@@ -415,6 +429,24 @@
       wahl = b.dataset.v; app.querySelectorAll('.kz-btn').forEach(x => x.setAttribute('aria-checked', String(x === b)));
     }));
     const zb = $('#z-zimmer'); if (zb) zb.addEventListener('click', showZimmer);
+    if (!erst) {
+      const neu = new Set(ERINNERUNGEN.filter(e => erinnerungHat(e) && !(progress.schrankGesehen || []).includes(e.id)).map(e => e.id));
+      progress.schrankGesehen = ERINNERUNGEN.filter(erinnerungHat).map(e => e.id); store.save(progress);
+      const malen = () => {
+        const tr = getragen(), v = KAETZCHEN.find(x => x.id === wahl) || variante();
+        $('#schrank-vorschau').innerHTML = fellHtml(v, 'gross', trageHtml(tr)) + `<small>${tr.length ? tr.map(e => e.name).join(' · ') : 'Tippe ein Erinnerungsstück an, um es anzuziehen.'}</small>`;
+        $('#schrank-faecher').innerHTML = ERINNERUNGEN.map(e => {
+          const hat = erinnerungHat(e), an = hat && tr.includes(e);
+          return hat ? `<button class="schrank-fach${an ? ' an' : ''}" data-e="${e.id}" aria-pressed="${an}"><span class="fach-symbol" aria-hidden="true">${e.symbol}</span><b>${e.name}</b><small>${PLATZ[e.slot]}${an ? ' · trägst du' : ''}</small>${neu.has(e.id) ? '<span class="neu-mark">Neu!</span>' : ''}</button>`
+            : `<div class="schrank-fach leer"><span class="fach-symbol" aria-hidden="true">?</span><small>${e.woher}</small></div>`;
+        }).join('');
+        app.querySelectorAll('.schrank-fach[data-e]').forEach(b => b.addEventListener('click', () => {
+          const e = ERINNERUNGEN.find(x => x.id === b.dataset.e); anziehen(e, b.getAttribute('aria-pressed') !== 'true'); malen();
+        }));
+      };
+      malen();
+      app.querySelectorAll('.kz-btn').forEach(b => b.addEventListener('click', malen));
+    }
     $('#kz-los').addEventListener('click', async () => {
       progress.kaetzchen = { variante: wahl, name: $('#kz-name').value.trim().slice(0, 12) };
       store.save(progress);
@@ -435,10 +467,10 @@
     app.innerHTML = `<div class="home zimmer">
       <div class="zimmer-kopf"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>
       <div class="raum"><div class="zimmer-fenster" aria-hidden="true"><span>✦</span></div>
-        <button class="objekt" id="z-schrank"><span class="obj-icon" aria-hidden="true">👚</span><b>Schrank</b><small>Aussehen</small></button>
+        <button class="objekt${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="obj-icon" aria-hidden="true">👚</span><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="obj-icon" aria-hidden="true">🗺️</span><b>Landkarte</b><small>${n ? 'Nächster Ort: ' + n.ch.name : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <button class="objekt${neuOrden ? ' neu' : ''}" id="z-regal"><span class="obj-icon" aria-hidden="true">🏅</span><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <div class="mein-kaetzchen">${fellHtml(variante(), 'gross')}${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}</div>
+        <div class="mein-kaetzchen">${fellHtml(variante(), 'gross', trageHtml(getragen()))}${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}</div>
       </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;
@@ -761,12 +793,21 @@
           await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${o.symbol}</div><p class="ch-sub">Orden ${ordenVom(o)}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.${kapitelGold(ch) ? ' Er ist sogar golden!' : ' Er ist silbern. Golden wird er, wenn du alle Extra-Stationen schaffst und die Prüfung ohne Fehler.'}</p>`, ['Weiter']);
           if (!alive()) return;
         }
+        // Lehrkraft 21.12.: Wer den Ort geschafft hat, bekommt von der Katze des Ortes ein Erinnerungsstück für den Schrank
+        const geschenk = st.boss && stars > 0 && choice !== 'Nochmal' && kapitelGeschafft(ch) && ERINNERUNGEN.find(e => e.kap === ch.id && !seen('geschenk-' + e.id));
+        if (geschenk) {
+          const sp = (window.SPRECHER || {})[geschenk.von] || {};
+          const g = await ctx.overlay(`<div class="orden-gross geschenk" aria-hidden="true">${geschenk.symbol}</div><p class="ch-sub">Ein Geschenk von ${escHtml(sp.name || '')}</p><h3>${geschenk.name}</h3><p>„${geschenk.satz}“</p><p class="ch-sub">Du findest es im Schrank in deinem Zimmer.</p>`, ['Gleich anziehen', 'In den Schrank']);
+          markSeen('geschenk-' + geschenk.id);
+          if (g === 0) anziehen(geschenk);
+          if (!alive()) return;
+        }
         // Lehrkraft 19.12.: Mit dem fünften Sternorden (= allen elf Orden) öffnet sich feierlich das Turniertor
         if (ordenNeu && ch.stern && turniertorOffen() && !seen('turniertor-offen')) { await showScene('tor', 'offen', alive); markSeen('turniertor-offen'); if (!alive()) return; }
         // Lehrkraft 19.12.: Der Baron kommentiert nach dem ersten und dritten Sternorden (wachsender Respekt)
         if (ordenNeu && ch.stern) { const n = sternGeschafft(); if (STORY.stern && STORY.stern['orden' + n] && !seen('stern-orden' + n)) { await showScene('stern', 'orden' + n, alive); markSeen('stern-orden' + n); if (!alive()) return; } }
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
-        if (choice === 'Weiter' && (endeSzene || ordenNeu)) { showZimmer(); return; }
+        if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk)) { showZimmer(); return; }
         if (choice === 'Weiter') {
           // Johannes 14.12.: „Weiter“ führt vom Hauptweg nie in freiwillige Stationen, und aus einer freiwilligen Station
           // nicht zurück auf den Hauptweg, sondern zur nächsten freiwilligen Station oder auf die Karte
