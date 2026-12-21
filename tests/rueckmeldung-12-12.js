@@ -43,7 +43,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 4. Arena
   t(/umwandlungWahl: true, schwarzSpringer: true/.test(src('k3.js')) && /Oh, du hast Glück/.test(src('app.js')), 'Arena: Kind wählt die Umwandlung, Schwarz wird nur Springer');
-  t(st('k3-tuerme').lob7 && /All-you-can-eat-Buffet/.test(src('k3.js')), 'Turm-Team: Lob für den Turm auf der 7. Reihe');
+  t(st('k3-tuerme').lob7 && /siebten Reihe.*Ist er dort sicher/.test(src('k3.js')), 'Turm-Team: Sicherheit des Turms auf der 7. Reihe prüfen');
   t(st('k3-koenige').koenigTipp && st('k3-baron').koenigTipp && /Bring doch deinen König in die Mitte/.test(src('k3.js')), 'Könige und Baron: Miras Tipp „König in die Mitte“');
 
   // 5. Kapitel 4: Reihenfolge und Texte

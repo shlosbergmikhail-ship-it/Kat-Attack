@@ -32,7 +32,7 @@
       if (!ok) fehlerIn.add(k);
       pos.draw({ [P.figur]: 'good', [P.koenig]: 'hint', ...(ok ? {} : { [q]: 'bad' }) });
       b.arrow(P.fessler, P.koenig, 'bad', 0);
-      ctx.say((ok ? 'Richtig! ' : 'Nicht diese. ') + `${DIE[f]} auf ${sqName(P.figur)} ist gefesselt ${VON[pos.s.b[P.fessler]] || ''}: Dahinter steht dein König. Zieht ${DIE[f].replace(/^(Der|Die) /, m => m.toLowerCase())} weg, steht dein König im Schach. Darum darf ${f === 'Q' ? 'sie' : 'er'} gar nicht ziehen.`, ok ? 'good' : 'bad');
+      ctx.say((ok ? 'Richtig! ' : 'Nicht diese. ') + `${DIE[f]} auf ${sqName(P.figur)} ist gefesselt ${VON[pos.s.b[P.fessler]] || ''}: Dahinter steht dein König. Darum darf ${f === 'Q' ? 'sie' : 'er'} die Angriffslinie nicht verlassen.`, ok ? 'good' : 'bad');
       k++; ctx.later(() => (k < liste.length ? laden() : ctx.finish(...CA.quizResult(fehlerIn.size, liste.length, true))), ok ? 3600 : 5200);
     });
     ctx.buttons({});
@@ -48,7 +48,7 @@
     ctx.select(() => false);
     const ERKL = {
       spiess: 'Ein Spieß: Vorne steht die wertvollere Figur (oft der König). Sie muss weg, dann schlägst du die Figur dahinter.',
-      fesselung: 'Eine Fesselung: Vorne steht die schwächere Figur, dahinter die wertvollere oder der König. Die vordere darf nicht weg.'
+      fesselung: 'Eine Fesselung: Die vordere Figur schützt eine andere vor einem Angriff. Steht dahinter der König, muss er geschützt bleiben.'
     };
     function laden() {
       P = liste[k]; busy = false; b.clearArrows(); pos.load(P.fen); pos.draw();

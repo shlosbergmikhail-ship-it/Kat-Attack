@@ -1281,7 +1281,7 @@
     // Vorführung (Lehrkraft 7.12.: „zuerst soll auch hier demonstriert werden“): ein Feld wird vorgemacht
     async function vorfuehrung() {
       const q = S('c4'); ctx.select(() => false);
-      ctx.say(st.intro); if (!await ctx.wait(6500)) return false;
+      ctx.say('Finden wir zusammen ein Feld? Erst die Straße, dann die Hausnummer.'); if (!await ctx.wait(6500)) return false;
       ctx.say('Schau zu! Gesucht ist c4. Zuerst die Straße c …'); b.set({ marks: markiere(linie(q), 'zone') }); if (!await ctx.wait(2600)) return false;
       ctx.say('… dann in der Straße c die Hausnummer 4.'); b.set({ marks: { ...markiere(linie(q), 'zone'), [q]: 'good' }, labels: { [q]: 'c4' } }); if (!await ctx.wait(2800)) return false;
       b.set({ marks: {}, labels: {} }); ctx.say('Jetzt du!', 'good'); return ctx.wait(900);

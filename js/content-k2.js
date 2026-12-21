@@ -40,11 +40,11 @@ window.KAPITEL2 = {
       intro: 'Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld. Schlag mit jedem Zug einen schwarzen Bauern, einen nach dem anderen!' },
     // Audit 19.12.: kurze Pflichtübung zum Bauerndiplom (Nr. 1); die längere Station bleibt Kür
     { id: 'k2-zaehlen-kurz', titel: 'Felder zählen', gruppe: 'Felder zählen', typ: 'zaehlen', runden: 3, antippen: true,
-      intro: 'Eine Figur passt auf alle Felder auf, auf die sie ziehen könnte. Jedes Feld hat einen Namen: erst der Buchstabe unten, dann die Zahl am Rand. Im Bauerndiplom musst du diese Felder zählen. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Dann tippe auf „Fertig“.' },
+      intro: 'Tippe alle Felder an, auf die deine Figur ziehen kann. Auch die am Rand! Tippe dann auf „Fertig“.' },
     // Lehrkraft 19.12.: Felder zählen (Bauerndiplom Nr. 1) als Kür im Mäusehafen; Wiederholung im Turnierlager
     { id: 'k1-zaehlen', bonus: true, titel: 'Worauf passt die Figur auf?', gruppe: 'Extra: Felder zählen', typ: 'zaehlen', runden: 6,
       antippen: true,
-      intro: 'Eine Figur steht auf einem Feld, aber sie passt auf viele Felder auf: Auf jedes davon könnte sie ziehen. Schachspieler sagen: Sie kontrolliert diese Felder. Tippe alle Felder an, auf die die Figur aufpasst, auch an den Rändern! Wenn du fertig bist, tippe auf „Fertig“.' },
+      intro: 'Deine Figur passt auf viele Felder auf. Im Schach sagt man, sie kontrolliert diese Felder. Tippe alle Felder an, auf die sie ziehen kann. Dann drück auf „Fertig“.' },
     // Neue Prüfung (Lehrkraft 9.12.: „Neue einfache Prüfung“): drei „Lohnt sich?“, drei „Finde den Schlag“. 5 von 6.
     // Lehrkraft 12.12. (abends): Werte und Tausch sind zum Fischmarkt gewandert; die Prüfung fragt nur noch das Schlagen ab.
     // Je Figur eine Stellung mit Königen: Genau ein Schlag ist möglich, die geschlagene Figur ist ungeschützt (tools: siehe Notiz).

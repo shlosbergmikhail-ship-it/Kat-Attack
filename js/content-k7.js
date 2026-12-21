@@ -11,15 +11,15 @@ window.KAPITEL7 = {
     // Lehrkraft 19.12.: „Worauf passt die Figur auf?“ (Felder zählen, Bauerndiplom Nr. 1) steht jetzt im Mäusehafen.
     { id: 'k2-kontrolle', bonus: true, titel: 'Das Feld erobern', gruppe: 'Aufwärmen: Felder kontrollieren', typ: 'aim', modus: 'feld', help: 2,
       runden: [['r', ['b']], ['b', ['r']], ['q', ['n']]], // seit 1.12.2026 Pflicht, drei kurze Aufgaben
-      intro: 'Jetzt greifst du keine Figur an, sondern ein Feld: die Zielscheibe. Wer ein Feld angreift, dem gehört es. Greif sie an, ohne dass eine Wache dich schlagen kann. Nicht draufziehen!' },
+      intro: 'Jetzt greifst du keine Figur an, sondern ein Feld. Ziele auf die Scheibe, ohne auf sie zu ziehen. Bleib dabei außer Reichweite der Wachen.' },
     // Didaktik-Pilot: Ziele des Springers sind nur Turm und Dame (das klassische Bild; jede Gabel gewinnt wirklich etwas).
     { id: 'k7-gabelfeld1', titel: 'Zwei auf einmal', gruppe: 'Die Gabel', typ: 'gabelfeld', figur: 'n', runden: 5, help: 1, ziele: ['r', 'q', 'r'],
-      intro: 'Eine Gabel ist ein Doppelangriff: Eine Figur greift zwei gegnerische Figuren auf einmal an. Schwarz kann nur eine retten, die andere schlägst du! Der Springer ist der Meister der Gabel: Turm und Dame können ihn von dort nicht schlagen. Zieh ihn auf das Feld, von dem aus er beide schwarzen Figuren angreift.',
+      intro: 'Eine Figur greift zwei gegnerische Figuren auf einmal an. Diesen Doppelangriff nennt man Gabel. Findest du das Feld, von dem aus dein Springer beide angreift?',
       auftrag: 'Zieh den Springer auf das Feld, von dem aus er beide schwarzen Figuren angreift.' },
     { id: 'k7-springer', titel: 'Die Springergabel', gruppe: 'Die Gabel', typ: 'taktik', pools: ['gabel.n'], anzahl: 5,
-      intro: 'Jetzt mit Königen! Finde die Springergabel. Am stärksten ist sie mit Schach: Dann muss der König weg, und du schlägst die andere Figur. Danach zieht Schwarz, und du holst dir deinen Gewinn.' },
+      intro: 'Gib mit dem Springer Schach und greif dabei eine zweite Figur an. Schwarz muss das Schach abwehren. Welche Figur kannst du danach schlagen?' },
     { id: 'k7-familie', bonus: true, titel: 'Familienschach', gruppe: 'Die Gabel', typ: 'taktik', pools: ['gabel.familie'], anzahl: 4,
-      intro: 'Familienschach: Der Springer greift König, Dame und Turm auf einmal an, die ganze Familie! Der König muss weg, und die Dame ist verloren.' },
+      intro: 'Familienschach! Dein Springer greift König, Dame und Turm auf einmal an. Wie gewinnst du hier die Dame?' },
     { id: 'k7-bauer', titel: 'Die Bauerngabel', gruppe: 'Gabel mit anderen Figuren', typ: 'taktik', pools: ['gabel.p'], anzahl: 5,
       intro: 'Auch der kleine Bauer kann gabeln: Er schlägt schräg nach vorn, nach links und nach rechts. Zieh ihn so, dass er zwei Figuren auf einmal angreift.' },
     { id: 'k7-gabelfeld2', bonus: true, titel: 'Wohin mit der Dame?', gruppe: 'Gabel mit anderen Figuren', typ: 'gabelfeld', figur: 'q', runden: 5, help: 2, ziele: ['r', 'b', 'n', 'r', 'n'],

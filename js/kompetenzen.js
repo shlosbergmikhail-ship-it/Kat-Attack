@@ -256,21 +256,21 @@ window.ORDEN = [
 // ein Stück. Bis die Bilder aus Scenario kommen, stehen Zeichen (Emoji) dafür. Die Sätze enthalten keinen Spitznamen (Aufnahme).
 const MONOKEL = '<svg viewBox="0 0 44 42" width="1em" height="1em" aria-hidden="true"><circle cx="31" cy="15" r="9.5" fill="rgba(255,255,255,.35)" stroke="#C9A227" stroke-width="3"/><path d="M31 23.5 Q30 33 18 38" stroke="#C9A227" stroke-width="1.8" fill="none"/></svg>';
 window.ERINNERUNGEN = [
-  { kap: 'k1', woher: 'aus dem Katzendorf', id: 'brezel', slot: 'pfote', symbol: '🥨', name: 'Glücksbrezel', von: 'brezel', satz: 'Eine Glücksbrezel aus meiner Backstube. Damit du nie vergisst, wo dein Abenteuer angefangen hat.' },
+  { kap: 'k1', woher: 'aus dem Katzendorf', id: 'brezel', slot: 'pfote', symbol: '🥨', name: 'Glücksbrezel', von: 'brezel', satz: 'Deine Glücksbrezel! Die ist für den Schrank. Ja, ich weiß, wie gut die riecht. Trotzdem.' },
   { kap: 'k2', woher: 'aus dem Mäusehafen', id: 'muetze', slot: 'kopf', symbol: '🧢', name: 'Matrosenmütze', von: 'flosse', satz: 'Wer den Hafen rettet, gehört zur Mannschaft. Hier ist deine Matrosenmütze!' },
-  { kap: 'k3', woher: 'aus der Katzenarena', id: 'schleife', slot: 'hals', symbol: '🎀', name: 'Arenaschleife', von: 'tatze', satz: 'Die rote Schleife trägt bei uns jeder, der in der Arena tapfer gekämpft hat. Jetzt auch du!' },
+  { kap: 'k3', woher: 'aus der Katzenarena', id: 'schleife', slot: 'hals', symbol: '🎀', name: 'Arenaschleife', von: 'tatze', satz: 'Hier, die rote Schleife! Damit ich dich auf der Tribüne gleich finde.' },
   { kap: 'k4', woher: 'vom Königshof', id: 'krone', slot: 'kopf', symbol: '👑', name: 'Kleine Krone', von: 'koenigin', satz: 'Eine kleine Krone für dich. Bei dir ist ein König in guten Pfoten.' },
-  { kap: 'k5', woher: 'aus dem Mattturm', id: 'laterne', slot: 'pfote', symbol: '🏮', name: 'Turmlaterne', von: 'wolke', satz: 'Meine kleine Laterne. Sie leuchtet dir, wenn du ein Matt suchst.' },
+  { kap: 'k5', woher: 'aus dem Mattturm', id: 'laterne', slot: 'pfote', symbol: '🏮', name: 'Turmlaterne', von: 'wolke', satz: 'Meine kleine Laterne für dich. Manchmal fehlt nur ein bisschen Licht, dann sieht man das Matt.' },
   { kap: 'k5c', woher: 'aus dem Schachcafé', id: 'halstuch', slot: 'hals', symbol: '🧣', name: 'Rotes Halstuch', von: 'kruemel', satz: 'Ein Halstuch wie meins! Jetzt sieht jeder, dass wir Freunde sind.' },
-  { kap: 'k5b', woher: 'aus dem Mattturm II', id: 'rolle', slot: 'pfote', symbol: '📜', name: 'Mattbilder-Rolle', von: 'wolke', satz: 'Grundreihe, Todeskuss, Treppe: alle drei Mattbilder auf einer Rolle. Für unterwegs.' },
-  { kap: 'k6', woher: 'vom Fischmarkt', id: 'fisch', slot: 'hals', symbol: '🐟', name: 'Fischanhänger', von: 'makrele', satz: 'Ein Fisch zum Umhängen, vom besten Stand auf dem Markt. Den bekommt nicht jeder!' },
-  { kap: 'k7', woher: 'von der Zirkuswiese', id: 'zirkushut', slot: 'kopf', symbol: '🎩', name: 'Zirkushut', von: 'pirouette', satz: 'Mein Zirkushut! Wer viermal gabelt, gehört in die Manege.' },
+  { kap: 'k5b', woher: 'aus dem Mattturm II', id: 'rolle', slot: 'pfote', symbol: '📜', name: 'Mattbilder-Rolle', von: 'wolke', satz: 'Grundreihe, Todeskuss und Treppe. Der ganze Mattturm passt auf diese kleine Rolle.' },
+  { kap: 'k6', woher: 'vom Fischmarkt', id: 'fisch', slot: 'hals', symbol: '🐟', name: 'Fischanhänger', von: 'makrele', satz: 'Der Fisch zum Umhängen geht aufs Haus. Und falls jemand fragt, der ist unverkäuflich.' },
+  { kap: 'k7', woher: 'von der Zirkuswiese', id: 'zirkushut', slot: 'kopf', symbol: '🎩', name: 'Zirkushut', von: 'pirouette', satz: 'Einmal den Hut ab vor dir! Hier, behalt ihn gleich.' },
   { kap: 'k5t', woher: 'von der Katzentreppe', id: 'schluessel', slot: 'pfote', symbol: '🗝️', name: 'Turmschlüssel', von: 'wolke', satz: 'Der Schlüssel zu meinem Turm. Du bist die Treppe ganz hinaufgekommen. Komm jederzeit wieder!' },
   { kap: 'k5d', woher: 'aus dem Damenschloss', id: 'kette', slot: 'hals', symbol: '📿', name: 'Perlenkette', von: 'koenigin', satz: 'Eine Perlenkette aus dem Damenschloss. Für jemanden, der die Dame so sicher führt.' },
-  { kap: 'k8', woher: 'aus der Sternwarte', id: 'brille', slot: 'augen', symbol: '👓', name: 'Sternenbrille', von: 'komet', satz: 'Meine Ersatzbrille! Mit ihr siehst du jede Linie, sogar bei Nacht. Na ja, fast.' },
-  { kap: 'k9', woher: 'aus dem Nebelwald', id: 'klee', slot: 'pfote', symbol: '🍀', name: 'Glücksklee', von: 'moos', satz: 'Ein vierblättriges Kleeblatt aus dem Nebelwald. Für die Partien, die man noch retten kann.' },
+  { kap: 'k8', woher: 'aus der Sternwarte', id: 'brille', slot: 'augen', symbol: '👓', name: 'Sternenbrille', von: 'komet', satz: 'Meine Ersatzbrille für dich! Falls du die andere siehst … sag Bescheid.' },
+  { kap: 'k9', woher: 'aus dem Nebelwald', id: 'klee', slot: 'pfote', symbol: '🍀', name: 'Glücksklee', von: 'moos', satz: 'Vier Blätter. Das vierte hab ich auch erst beim zweiten Hinsehen entdeckt.' },
   { kap: 'kl', woher: 'aus dem Turnierlager', id: 'startkarte', slot: 'pfote', symbol: '🎫', name: 'Startkarte', von: 'mira', satz: 'Deine Startkarte. Heb sie gut auf, auch nach dem Turnier.' },
-  { kap: 'k10', woher: 'vom Großen Katzenturnier', id: 'monokel', slot: 'augen', symbol: MONOKEL, name: 'Monokel des Barons', von: 'baron', satz: 'Mein Monokel. Ich brauche es nicht mehr. Ab morgen schaue ich wieder selbst genau hin.' }
+  { kap: 'k10', woher: 'vom Großen Katzenturnier', id: 'monokel', slot: 'augen', symbol: MONOKEL, name: 'Monokel des Barons', von: 'baron', satz: 'Mein Monokel für dich. Vielleicht siehst du damit die Gabel, die ich übersehen hab.' }
 ];
 window.ERINNERUNG_PLATZ = { kopf: 'Kopf', augen: 'Augen', hals: 'Hals', pfote: 'Pfote' };
 

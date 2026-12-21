@@ -44,7 +44,7 @@
         umwandlungWahl: true, schwarzSpringer: true,
         onMove: (s, ply, m) => {
           if (ply <= 1) { lob7 = false; tippKoenig = false; }
-          if (m && s.b[m.to] === 'R' && (m.to >> 3) === 6 && st.lob7 && !lob7) { lob7 = true; return 'Wow, super Zug! Die Bauernreihe ist für einen Turm wie ein All-you-can-eat-Buffet.'; }
+          if (m && s.b[m.to] === 'R' && (m.to >> 3) === 6 && st.lob7 && !lob7) { lob7 = true; return 'Dein Turm steht auf der siebten Reihe. Ist er dort sicher?'; }
           if (st.koenigTipp && !tippKoenig && ply >= 8 && ply % 2 === 0 && (s.b.indexOf('K') >> 3) === 0) { tippKoenig = true; return 'Tipp von Mira: Bring doch deinen König in die Mitte. Er kann deine Bauern unterstützen.'; }
           return null;
         }, randomShare: Math.min(0.8, (runden[0].zufall ?? st.zufall ?? 0) + 0.15 * hilfe), maxPly: st.maxZuege || 150,
@@ -88,7 +88,7 @@
       tipStage = 0;
       g = CA.playGame(ctx, runden[ri].fen, opts);
       if (runden.length > 1) ctx.counter(`Runde ${ri + 1}/${runden.length}`);
-      ctx.say((ri === 0 ? st.intro : runden[ri].intro || '') + ' Du bist Weiß.');
+      ctx.say(st.boss ? 'Du hast Weiß. Was ist dein erster Zug?' : (ri === 0 ? st.intro : runden[ri].intro || '') + ' Du bist Weiß.');
     }
     ctx.buttons({
       tip: () => {
