@@ -219,10 +219,9 @@
   }
   function katze() {
     const l = land, [x, y] = katzenStelle(l);
-    // Fellfarbe wie das gewählte Kätzchen (schwarz-weiß: dunkel mit hellem Gesicht)
-    const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante);
-    const fell = v ? (v.id === 'sw' ? '#2e2a2a' : v.farbe) : '#C66A35';
-    return `<span class="kd-katze" aria-hidden="true" style="--kd-fell:${fell};left:${x + l * LW + 26}px;top:${y - OBEN - 76}px"><svg width="58" height="58" viewBox="0 0 58 58"><path d="M10 26 L8 6 L24 16 Z M48 26 L50 6 L34 16 Z" fill="var(--kd-fell, #C66A35)" stroke="#4A2A14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="29" cy="32" r="20" fill="var(--kd-fell, #C66A35)" stroke="#4A2A14" stroke-width="2.5"/><ellipse cx="29" cy="40" rx="11" ry="8" fill="#F4D6B8"/><circle cx="22" cy="30" r="3" fill="#2E2A2A"/><circle cx="36" cy="30" r="3" fill="#2E2A2A"/><path d="M27 37 L31 37 L29 40 Z" fill="#8E4520"/></svg></span>`;
+    // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
+    const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
+    return `<span class="kd-katze" aria-hidden="true" style="left:${x + l * LW + 26}px;top:${y - OBEN - 76}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false"></span>`;
   }
   function miraText() {
     if (mira) return mira;

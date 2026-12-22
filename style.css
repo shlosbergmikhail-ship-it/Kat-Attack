@@ -585,7 +585,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .weltkarte { position: relative; overflow: hidden; background: #EAF0D8; margin-bottom: 14px; }
 .wk-flaeche { position: absolute; top: 0; transform-origin: 0 0; color: #4A2A14; }
 .wk-zoom { animation: wk-zoom .7s cubic-bezier(.3, .9, .3, 1) both; }
-@keyframes wk-zoom { 0% { opacity: .3; clip-path: inset(18% 30% 45% 30% round 24px); } 100% { opacity: 1; clip-path: inset(0 0 0 0 round 0); } }
+@keyframes wk-zoom { 0% { opacity: .3; clip-path: inset(18% 30% 45% 30% round 24px); } 100% { opacity: 1; clip-path: inset(-60px -60px -60px -60px round 0); } }
 .wk-boden { position: absolute; left: 0; top: 0; }
 .wk-ort { position: absolute; width: 100px; height: 100px; border-radius: 50%; border: 0; background: transparent; box-shadow: none; padding: 0; z-index: 1; cursor: pointer; }
 /* 2,5D (Lehrkraft 21.12.): Bauwerke auf Inseln in .wk-bauten; der Knopf liegt unsichtbar darüber, das Wappen zeigt das Symbol */
@@ -821,28 +821,31 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 
 /* ----- Gezeichnetes Katzenzimmer und gezeichnete Kätzchen (Lehrkraft 23.12.) -----
    Der Raum ist immer quadratisch wie das Bild, alle Maße in cqw: So liegen Knöpfe, Orden und Kätzchen auf jedem Gerät richtig. */
-.home.zimmer .raum { container-type: inline-size; display: block; box-sizing: border-box; width: min(100%, max(300px, calc(100vh - 215px))); aspect-ratio: 1; min-height: 0; margin: 0 auto; padding: 0; background: #c99a63 url(bilder/zimmer.jpg?v=1) center / 100% 100%; }
+.home.zimmer .raum { container-type: inline-size; display: block; box-sizing: border-box; width: min(100%, max(300px, calc(100vh - 215px))); aspect-ratio: 1; min-height: 0; margin: 0 auto; padding: 0; background: #c99a63 url(bilder/zimmer.jpg?v=2) center / 100% 100%; }
 .home.zimmer .raum::before { content: none; }
 .home.zimmer .objekt { position: absolute; min-height: 0; margin: 0; padding: 0; display: block; background: none; border: 0; box-shadow: none; border-radius: 3cqw; }
 .home.zimmer .objekt.schrank { left: 1.5%; top: 22.5%; width: 32.5%; height: 57.5%; }
-.home.zimmer .objekt.karte { left: 34.5%; top: 29%; width: 33%; height: 30.5%; }
+.home.zimmer .objekt.karte { left: 34%; top: 24.6%; width: 34.4%; height: 33.7%; }
+.wandkarte { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1248 / 948; filter: drop-shadow(0 .6cqw .5cqw rgba(60, 30, 10, .45)); }
+.wandkarte img, .wandkarte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wandkarte .wk-bau.zu { filter: none; opacity: .5; } .wandkarte .wk-glanz { animation: none; }
 .home.zimmer .objekt.regal-moebel { left: 68%; top: 27%; width: 30%; height: 53%; }
 .home.zimmer .objekt:active { transform: none; box-shadow: none; }
 .home.zimmer .objekt.neu { box-shadow: inset 0 0 0 .7cqw rgba(255, 224, 130, .95), inset 0 0 4cqw .5cqw rgba(255, 214, 102, .6); }
 @media (hover: hover) { .home.zimmer .objekt:hover { filter: none; background: radial-gradient(closest-side, rgba(255, 231, 150, .42), rgba(255, 231, 150, 0)); } }
 .schildchen { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); box-sizing: border-box; width: 98%; padding: .7cqw .4cqw .9cqw; display: flex; flex-direction: column; align-items: center; background: #fff4e0; border: max(2px, .45cqw) solid var(--ink); border-radius: 2cqw; box-shadow: 0 .5cqw 0 var(--ink); line-height: 1.15; }
-.objekt.karte .schildchen { top: -1%; bottom: auto; width: 104%; }
+.objekt.karte .schildchen { top: auto; bottom: 76.5%; width: max-content; min-width: 70%; max-width: 104%; padding-left: 1.6cqw; padding-right: 1.6cqw; }
 .home.zimmer .schildchen b { font-size: clamp(14px, 3.3cqw, 20px); }
 .home.zimmer .schildchen small { font-size: clamp(10px, 2.9cqw, 14px); line-height: 1.15; color: #4a5560; }
 .home.zimmer .neu-mark { top: -3cqw; right: -1cqw; z-index: 3; }
-.home.zimmer .objekt.karte .neu-mark { top: auto; bottom: calc(101% - 6px); right: -1cqw; }
+.home.zimmer .objekt.karte .neu-mark { top: auto; bottom: calc(100% - 5px); right: -1.4cqw; }
 .regal-faecher { position: absolute; left: 17.5%; top: 9%; width: 67%; height: 74%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
 .regal-faecher i { align-self: end; justify-self: center; margin-bottom: 1.5cqw; width: 5.4cqw; height: 5.4cqw; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 3.3cqw; line-height: 1; background: rgba(40, 20, 8, .32); }
 .regal-faecher i.da { background: radial-gradient(circle at 35% 30%, #fff, #c9d2da 70%); box-shadow: 0 0 0 .4cqw #5b3a1c, 0 .5cqw .8cqw rgba(0, 0, 0, .45); }
 .regal-faecher i.da.gold { background: radial-gradient(circle at 35% 30%, #fff3bf, #e5ae2b 70%); }
 .regal-faecher i.pokal-da { background: none; font-size: 5.6cqw; }
-.home.zimmer .mein-kaetzchen { position: absolute; left: 50%; bottom: 2.4%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; pointer-events: none; }
-.home.zimmer .mein-kaetzchen .kz-figur { width: 23cqw; }
+.home.zimmer .mein-kaetzchen { position: absolute; left: 50%; bottom: 1.2%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; pointer-events: none; }
+.home.zimmer .mein-kaetzchen .kz-figur { width: 21.5cqw; }
 .home.zimmer .mein-kaetzchen .namensschild { margin-top: -1.2cqw; font-size: clamp(13px, 3cqw, 18px); padding: .5cqw 2.4cqw; white-space: nowrap; }
 .kz-figur { position: relative; display: block; flex-shrink: 0; width: 84px; container-type: inline-size; }
 .kz-figur img { display: block; width: 100%; height: auto; aspect-ratio: 444 / 714; user-select: none; }
@@ -853,3 +856,13 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .kz-figur .kz-trage.hals { top: 43%; bottom: auto; font-size: 27cqw; }
 .kz-figur .kz-trage.pfote { left: auto; right: -9%; bottom: 7%; font-size: 32cqw; }
 .schrank-vorschau .kz-figur.gross { margin-top: 26px; }
+
+/* ----- Gemalte Landkarte auf Pergament (Lehrkraft 23.12.) ----- */
+.weltkarte { background: #7a4d2b linear-gradient(90deg, rgba(0, 0, 0, .16) 0 2px, transparent 2px 100%) 0 0 / 120px 100%; }
+.wk-pergament { position: absolute; max-width: none; user-select: none; }
+.wk-bau.zu { filter: saturate(.55) brightness(1.08); }
+.wk-schild.zu b { opacity: .85; color: #6b5a40; }
+.wk-schild small { background: rgba(255, 248, 230, .82); border-radius: 8px; padding: 0 6px; }
+.wk-schild.zu small { display: none; }
+.wk-katze { width: 54px; height: 87px; } .kd-katze { width: 54px; height: 87px; margin-top: -29px; }
+.wk-katze img, .kd-katze img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 2px rgba(60, 30, 10, .4)); }

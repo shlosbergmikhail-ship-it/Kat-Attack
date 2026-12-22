@@ -482,12 +482,13 @@
       <div class="zimmer-kopf"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>
       <div class="raum">
         <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small></span>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="schildchen"><b>Landkarte</b><small>${n ? 'Nächster Ort: ' + n.ch.name : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="wandkarte" id="z-karte-bild" aria-hidden="true"></span><span class="schildchen"><b>Landkarte</b><small>${n ? 'Nächster Ort: ' + n.ch.name.replace(/^(Das|Der|Die) /, '') : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
         <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${o.symbol}</i>` : '<i></i>').join('')}${pokalGewonnen() ? '<i class="pokal-da">🏆</i>' : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small></span>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <div class="mein-kaetzchen">${fellHtml(variante(), 'gross', trageHtml(getragen()))}${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}</div>
       </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;
+    if (CatAttack.weltkarte) CatAttack.weltkarte.wandkarte();
     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
     $('#z-karte').addEventListener('click', () => showHome({ zoom: true }));
     $('#z-schrank').addEventListener('click', () => showWahl(false));
