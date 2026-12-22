@@ -33,7 +33,7 @@ window.KOMPETENZ = {
   'k1-turm-lab2': { f: 'Im Kopf planen', kann: 'Du merkst dir einen Weg und ziehst den Turm im Dunkeln richtig.' },
   'k1-laeufer1b': { f: 'Läufer', kann: 'Du findest mit dem Läufer einen Weg um Kisten herum.' },
   'k1-laeufer-lab': { f: 'Wege planen', kann: 'Du findest mit dem Läufer einen Weg durchs Labyrinth.' },
-  'k1-laeufer-lab2': { f: 'Im Kopf planen', kann: 'Du merkst dir einen Weg und ziehst den Läufer im Dunkeln richtig.' },
+  'k1-laeufer-disco': { f: 'Katzen-Disco', kann: 'Du weißt: Jeder Läufer bleibt immer auf seiner Feldfarbe.' },
   'k1-dame1b': { f: 'Dame', kann: 'Du findest mit der Dame einen Weg um Kisten herum.' },
   'k1-dame2': { f: 'Wege planen', kann: 'Du findest mit der Dame einen Weg durchs Labyrinth.' },
   'k1-dame2d': { f: 'Im Kopf planen', kann: 'Du merkst dir einen Weg und ziehst die Dame im Dunkeln richtig.' },
