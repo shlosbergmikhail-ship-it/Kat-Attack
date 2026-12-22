@@ -275,10 +275,10 @@ window.ERINNERUNGEN = [
 window.ERINNERUNG_PLATZ = { kopf: 'Kopf', augen: 'Augen', hals: 'Hals', pfote: 'Pfote' };
 
 window.KAETZCHEN = [
-  { id: 'rot', art: 'Kater', name: 'rotbraun', farbe: '#c66a35' },
-  { id: 'grau', art: 'Kater', name: 'grau', farbe: '#8b8f98' },
-  { id: 'sw', art: 'Katze', name: 'schwarz-weiß', farbe: 'linear-gradient(90deg, #2e2a2a 50%, #f6f1ea 50%)' },
-  { id: 'creme', art: 'Katze', name: 'creme', farbe: '#e9d0a6' }
+  { id: 'rot', art: 'Kater', name: 'rotbraun', wesen: 'Der Draufgänger', farbe: '#c66a35' },
+  { id: 'grau', art: 'Kater', name: 'grau', wesen: 'Der Gemütliche', farbe: '#8b8f98' },
+  { id: 'sw', art: 'Katze', name: 'schwarz-weiß', wesen: 'Die Schlaue', farbe: 'linear-gradient(90deg, #2e2a2a 50%, #f6f1ea 50%)' },
+  { id: 'creme', art: 'Katze', name: 'creme', wesen: 'Die Neugierige', farbe: '#e9d0a6' }
 ];
 
 // Lehrkraft 22.12.: Die Stufen einer aufgeteilten Station (Kapitel 2, `basis`) üben dieselbe Fähigkeit wie Stufe 1

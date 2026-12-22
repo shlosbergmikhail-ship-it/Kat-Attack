@@ -419,7 +419,8 @@
   const erinnerungHat = e => { const ci = kapIndex(e.kap); return ci >= 0 && kapitelGeschafft(KAPITEL[ci]); };
   const getragen = () => Object.entries(progress.kleidung || {}).map(([slot, id]) => ERINNERUNGEN.find(e => e.id === id && e.slot === slot)).filter(e => e && erinnerungHat(e));
   const trageHtml = liste => liste.map(e => `<span class="kz-trage ${e.slot}">${e.symbol}</span>`).join('');
-  const fellHtml = (v, cls = '', tragen = '') => `<span class="kz-fell${cls ? ' ' + cls : ''}" style="--fell:${v.farbe}" aria-hidden="true"><span class="kz-augen"><i></i><i></i></span>${tragen}</span>`;
+  // Lehrkraft 23.12.: gezeichnete Kätzchen statt Kopf aus Formen (bilder/kaetzchen-<id>.png, alle im selben Rahmen, damit Hut, Brille und Schal passen)
+  const fellHtml = (v, cls = '', tragen = '') => `<span class="kz-figur${cls ? ' ' + cls : ''}" data-kz="${v.id || 'rot'}" aria-hidden="true"><img src="bilder/kaetzchen-${v.id || 'rot'}.png?v=1" alt="" draggable="false">${tragen}</span>`;
   const schrankNeu = () => ERINNERUNGEN.some(e => erinnerungHat(e) && !(progress.schrankGesehen || []).includes(e.id));
   function anziehen(e, an = true) {
     const k = { ...(progress.kleidung || {}) };
@@ -434,7 +435,7 @@
       <h1>${erst ? 'Wähle dein Kätzchen' : 'Schrank'}</h1>
       <p class="sub">${erst ? 'Mit diesem Kätzchen reist du durchs Katzenland.' : 'Hier ziehst du an, was dir die Katzen auf deiner Reise geschenkt haben. Und du kannst dein Kätzchen und deinen Spitznamen ändern.'}</p>
       ${erst ? '' : `<div class="schrank-vorschau" id="schrank-vorschau"></div><h2 class="schrank-titel">Erinnerungsstücke <small>(${ERINNERUNGEN.filter(erinnerungHat).length} von ${ERINNERUNGEN.length})</small></h2><div class="schrank-faecher" id="schrank-faecher"></div><h2 class="schrank-titel">Kätzchen und Spitzname</h2>`}
-      <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.art}</b><small>${v.name}</small></button>`).join('')}</div>
+      <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.wesen}</b><small>${v.art} · ${v.name}</small></button>`).join('')}</div>
       <label class="kz-label" for="kz-name">Spitzname <small>(freiwillig, höchstens 12 Zeichen)</small></label>
       <input id="kz-name" class="kz-name" maxlength="12" autocomplete="off" placeholder="z. B. Flitzer" value="${escHtml(k.name || '')}">
       <div class="row"><button class="btn primary big" id="kz-los">${erst ? 'Los geht’s!' : 'Fertig'}</button></div></div>`;
@@ -479,10 +480,10 @@
     const ziel = n ? `${n.ch.name} · ${n.st.titel}` : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer">
       <div class="zimmer-kopf"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>
-      <div class="raum"><div class="zimmer-fenster" aria-hidden="true"><span>✦</span></div>
-        <button class="objekt${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="obj-icon" aria-hidden="true">👚</span><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="obj-icon" aria-hidden="true">🗺️</span><b>Landkarte</b><small>${n ? 'Nächster Ort: ' + n.ch.name : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt${neuOrden ? ' neu' : ''}" id="z-regal"><span class="obj-icon" aria-hidden="true">🏅</span><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+      <div class="raum">
+        <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small></span>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="schildchen"><b>Landkarte</b><small>${n ? 'Nächster Ort: ' + n.ch.name : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${o.symbol}</i>` : '<i></i>').join('')}${pokalGewonnen() ? '<i class="pokal-da">🏆</i>' : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small></span>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <div class="mein-kaetzchen">${fellHtml(variante(), 'gross', trageHtml(getragen()))}${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}</div>
       </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
