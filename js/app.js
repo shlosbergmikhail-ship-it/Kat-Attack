@@ -70,13 +70,25 @@
     if (istObjekt(out.partiebuch) && 'start' in out.partiebuch && !(typeof out.partiebuch.start === 'string' && /^[1-8pnbrqkPNBRQK\/]{15,90} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d+ \d+$/.test(out.partiebuch.start))) delete out.partiebuch.start;
     if ('cafeVorgabe' in out && !istObjekt(out.cafeVorgabe)) delete out.cafeVorgabe;
     if ('titelWahl' in out && !(typeof out.titelWahl === 'string' && /^[a-z0-9]{1,8}$/.test(out.titelWahl))) delete out.titelWahl;
+    stufenUebernehmen(out);
     return out;
+  }
+  // Seit 22.12.2026 ist in Kapitel 2 jede Runde ein eigener Stein (id, id-2, id-3 …). Wer die Station vorher geschafft hat,
+  // hatte alle Runden gespielt: Die Sterne von Stufe 1 gelten einmalig auch für die übrigen Stufen. Jeder gespeicherte Stand
+  // trägt danach `stufenK2`. Das Fischkonto bleibt gleich (die übernommenen Sterne bringen keine neuen Fische).
+  function stufenUebernehmen(d) {
+    if (d.stufenK2) return;
+    const neu = ((window.KAPITEL2 || {}).stationen || []).filter(x => x.basis && x.id !== x.basis);
+    if (neu.some(x => d.stars[x.id])) return; // schon mit einzelnen Stufen gespielt
+    let mehr = 0;
+    neu.forEach(x => { const n = d.stars[x.basis]; if (n) { d.stars[x.id] = n; mehr += n; } });
+    if (mehr) d.ausgegeben = (Number(d.ausgegeben) || 0) + mehr;
   }
   const store = {
     load() { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; } return pruefeStand(d); },
     // Befund D-02 (Dezember 2026): Scheitert das Speichern (Privatmodus, voller Speicher, gesperrter Speicher), merkte
     // das bisher niemand. Jetzt erscheint ein dauerhafter Hinweis für Kind und Lehrkraft.
-    save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
+    save(d) { d.stufenK2 = 1; try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
   };
   function speicherWarnung() {
     if (document.getElementById('speicher-warnung')) return;
@@ -362,8 +374,8 @@
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png" onerror="this.remove()">${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="background:${sp.farbe};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${sp.kurz}</span></span>`}</div>
-          <div class="bubble"><span class="avatar" style="background:${sp.farbe}">${sp.kurz}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
+          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png?v=dorf1" onerror="this.remove()">${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, chId === 'k1')};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, chId === 'k1')}</span></span>`}</div>
+          <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, chId === 'k1')}">${window.kopfText(sp, chId === 'k1')}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
         o.querySelector('[data-a=next]').addEventListener('click', () => { stopSpeak(); if (++k < panels.length) draw(); else close(); });
@@ -693,7 +705,7 @@
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : st.bonus ? '+ ' : `${ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
-      <div class="say-row"><span class="avatar" style="background:${sprecher.farbe}" title="${sprecher.name}">${sprecher.kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
+      <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, ci === 0 && !training)}" title="${sprecher.name}">${window.kopfText(sprecher, ci === 0 && !training)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button><button class="btn" data-a="wachen" hidden>👁 Wachen-Felder</button></div>`;
     // Lehrkraft 12.12.: Werte-Tafel neben dem Brett (z. B. „Lohnt sich der Tausch?“)
     if (st.wertetafel) app.querySelector('.actions').insertAdjacentHTML('beforeend', `<div class="wertetafel"><b>Was ist wie viel wert?</b><span>${[['P', 1], ['N', 3], ['B', 3], ['R', 5], ['Q', 9]].map(([p, v]) => `<span class="wert"><img src="${window.PIECE_IMG[p]}" alt="">${v}</span>`).join('')}</span></div>`);
