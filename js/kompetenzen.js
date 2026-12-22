@@ -280,3 +280,8 @@ window.KAETZCHEN = [
   { id: 'sw', art: 'Katze', name: 'schwarz-weiß', farbe: 'linear-gradient(90deg, #2e2a2a 50%, #f6f1ea 50%)' },
   { id: 'creme', art: 'Katze', name: 'creme', farbe: '#e9d0a6' }
 ];
+
+// Lehrkraft 22.12.: Die Stufen einer aufgeteilten Station (Kapitel 2, `basis`) üben dieselbe Fähigkeit wie Stufe 1
+(window.KAPITEL2 ? window.KAPITEL2.stationen : []).forEach(st => {
+  if (st.basis && st.id !== st.basis && window.KOMPETENZ[st.basis] && !window.KOMPETENZ[st.id]) window.KOMPETENZ[st.id] = window.KOMPETENZ[st.basis];
+});

@@ -193,7 +193,7 @@
   const KURZ = {
     quiz: st => (st.zeit ? null : { runden: 4 }),
     collect: st => { const g = st.runden.filter(x => x.gen); return { demo: false, runden: (g.length >= 2 ? g : st.runden).slice(-2).map(x => ({ ...x, help: Math.max(2, x.help) })) }; },
-    mower: st => ({ maeuse: st.maeuse.slice(1, 3) }),
+    mower: st => ({ maeuse: st.maeuse.length > 1 ? st.maeuse.slice(1, 3) : st.maeuse }),
     target: () => ({ ziele: 2 }),
     whofish: () => ({ runden: 3 }),
     setup: () => ({}),
@@ -534,11 +534,13 @@
   // ---------- Landkarte (bis 12.12. die Startseite) ----------
   let begruesst = false;
   // Lehrkraft 18.12.: Kapitel 1 hat eine eigene Dorfkarte (js/katzendorf.js); Stationen von dort führen dorthin zurück
-  const imDorf = (ci, opts = {}) => ci === 0 && !opts.st && !!(window.CatAttack && window.CatAttack.katzendorf);
+  // Lehrkraft 22.12.: Kapitel 2 hat eine Hafenkarte im selben Aufbau (CatAttack.karten[ci] je Kapitel mit eigener Karte)
+  const karteVon = ci => (window.CatAttack && window.CatAttack.karten && window.CatAttack.karten[ci]) || null;
+  const imDorf = (ci, opts = {}) => !opts.st && !!karteVon(ci);
   // Lehrkraft 18.12.: Aus einer Station geht es zurück auf den Lernpfad ihres Kapitels (Kapitelseite der Landkarte)
   function zurKarte(ci, i, opts = {}) {
     const W = window.CatAttack && window.CatAttack.weltkarte;
-    if (imDorf(ci, opts)) window.CatAttack.katzendorf.zeige(KAPITEL[0].stationen[i].id);
+    if (imDorf(ci, opts)) karteVon(ci).zeige(KAPITEL[ci].stationen[i].id);
     else if (W && !opts.st && ci > 0 && ci < KAPITEL.length) W.kapitel(ci);
     else showHome();
   }
@@ -594,10 +596,10 @@
       if (seite.length) html += `<aside class="seitenweg"><span class="sw-label">Extra-Stationen · freiwillig${mitFreizeitspiel ? '' : ', für Gold'}</span>` +
         seite.map(g => `<div class="sw-gruppe">${g.name}</div><div class="stations">${g.seite.join('')}</div>`).join('') + '</aside>';
       html += '</div>';
-      if (ci === 0 && window.CatAttack && window.CatAttack.katzendorf) {
-        // Lehrkraft 18.12.: Das Katzendorf hat eine eigene Karte mit Figuren-Ländern; die Liste bleibt aufklappbar
+      if (karteVon(ci)) {
+        // Lehrkraft 18.12.: Das Katzendorf hat eine eigene Karte mit Figuren-Ländern; die Liste bleibt aufklappbar (22.12.: auch der Mäusehafen)
         const pos = html.lastIndexOf('<div class="wege');
-        html = html.slice(0, pos) + `<button class="btn primary kd-rein" id="kd-rein">🏡 Ins Katzendorf</button><details class="kd-liste"><summary>Alle Stationen als Liste</summary>` + html.slice(pos) + '</details>';
+        html = html.slice(0, pos) + `<button class="btn primary kd-rein"${ci === 0 ? ' id="kd-rein"' : ''} data-karte="${ci}">${ci === 0 ? '🏡 Ins Katzendorf' : '⚓ In den ' + escHtml(ch.name.replace(/^Der /, ''))}</button><details class="kd-liste"><summary>Alle Stationen als Liste</summary>` + html.slice(pos) + '</details>';
       }
       html += `<div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
     });
@@ -630,7 +632,7 @@
       if (kapitelGeschafft(ch)) { await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); }
     }));
     $('#z-zimmer').addEventListener('click', showZimmer);
-    const kdr = $('#kd-rein'); if (kdr) kdr.addEventListener('click', () => window.CatAttack.katzendorf.dorf());
+    app.querySelectorAll('.kd-rein[data-karte]').forEach(b => b.addEventListener('click', () => karteVon(+b.dataset.karte).dorf()));
     // Abzeichen: Wie bekomme ich es?
     app.querySelectorAll('[data-badge]').forEach(x => x.addEventListener('click', () => {
       const a = ABZ[+x.dataset.badge];
@@ -820,7 +822,7 @@
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
         if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk)) { showZimmer(); return; }
         // Lehrkraft 21.12.: Im Katzendorf geht es nach jedem Stein zurück auf die Dorfkarte; das Kätzchen läuft zum nächsten Stein
-        if (choice === 'Weiter' && imDorf(ci, opts)) { window.CatAttack.katzendorf.zeige(st.id, { von: st.id }); return; }
+        if (choice === 'Weiter' && imDorf(ci, opts)) { karteVon(ci).zeige(st.id, { von: st.id }); return; }
         if (choice === 'Weiter') {
           // Johannes 14.12.: „Weiter“ führt vom Hauptweg nie in freiwillige Stationen, und aus einer freiwilligen Station
           // nicht zurück auf den Hauptweg, sondern zur nächsten freiwilligen Station oder auf die Karte
@@ -831,7 +833,7 @@
           } else {
             let j = i + 1; while (j < SW.length && (SW[j].bonus || (uebersprungen(ch, j) && !starsOf(SW[j].id)))) j++;
             // Lehrkraft 18.12. (Dorfkarte): Wer im Katzendorf zur nächsten Figur kommt, geht über die Brücke auf der Karte
-            if (j < SW.length && imDorf(ci, opts) && window.CatAttack.katzendorf.anderesLand(st.id, SW[j].id)) window.CatAttack.katzendorf.zeige(SW[j].id, { ankunft: true });
+            if (j < SW.length && imDorf(ci, opts) && karteVon(ci).anderesLand(st.id, SW[j].id)) karteVon(ci).zeige(SW[j].id, { ankunft: true });
             else if (j < SW.length) openStation(ci, j); else if (nextCh >= 0) openStation(nextCh, 0); else zurKarte(ci, i, opts);
           }
         }
@@ -1429,7 +1431,8 @@
     function erzeuge(...a) { for (let i = 0; i < (B ? 300 : 1); i++) { const Q = mowerGenerate(...a); if (gut(Q)) return Q; } return null; }
     function load() {
       hearts = VERSUCHE; ctx.hearts(hearts);
-      P = erzeuge(type, st.maeuse[k], rnd, k < 2 ? 3 : 2, k >= 2 && type !== 'p' ? 1 : 0) || erzeuge(type, st.maeuse[k], rnd, 6, 0) || erzeuge(type, 3, rnd, 50, 0) || mowerGenerate(type, 3, rnd, 50, 0);
+      const kk = k + (st.rundeAb || 0); // Lehrkraft 22.12.: einzelne Stufe einer aufgeteilten Station
+      P = erzeuge(type, st.maeuse[k], rnd, kk < 2 ? 3 : 2, kk >= 2 && type !== 'p' ? 1 : 0) || erzeuge(type, st.maeuse[k], rnd, 6, 0) || erzeuge(type, 3, rnd, 50, 0) || mowerGenerate(type, 3, rnd, 50, 0);
       ctx.counter(`${k + 1}/${st.maeuse.length}`);
       reset();
       ctx.say(k === 0 ? st.intro : W.alle);

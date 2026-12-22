@@ -98,7 +98,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   {
     const ids = K2.stationen.map(s => s.id);
-    t(!ids.includes('k2-falle') && !ids.includes('k2-armee3') && ids.indexOf('k2-koenig') === ids.indexOf('k1-dame3') + 1, 'Falle und Armee 3 gestrichen; „Auch der König schlägt“ kommt nach der fleißigen Dame (11.12. abends)');
+    t(!ids.includes('k2-falle') && !ids.includes('k2-armee3') && ids.indexOf('k2-koenig') === ids.indexOf('k1-dame3-5') + 1, 'Falle und Armee 3 gestrichen; „Auch der König schlägt“ kommt nach der fleißigen Dame (11.12. abends)');
     t(K2.stationen.filter(s => s.typ === 'schlagfolge').every(s => s.figur !== 'k'), 'Figuren schlagen: keine König-Runde');
   }
   // Angegriffen (Runde 2, 8.12.): Beispiel aus einer Partie, dann ruhige echte Stellungen, alle angegriffenen finden
@@ -171,21 +171,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(doc.querySelector('.hearts').hidden && /Auch der König kann schlagen/.test(sag()) && doc.querySelectorAll('#board [data-p="k"]').length === 1, 'Auch der König schlägt: einfache Vorführung, schwarzer König steht weit weg, keine Tatzen');
     for (let i = 0; i < 240 && !/diesen Bauern darf er nicht schlagen/.test(sag()); i++) await sleep(250);
     t(/beschützt ihn/.test(sag()), 'Zweites Bild: Den beschützten Bauern darf der König nicht schlagen');
-    for (let i = 0; i < 60 && !/^1\/3/.test(doc.querySelector('.counter').textContent); i++) await sleep(250);
+    for (let i = 0; i < 60 && !/^1\/1/.test(doc.querySelector('.counter').textContent); i++) await sleep(250);
     t(brett()[idx('f1')] === 'K' && brett()[idx('e1')] === 'b', 'Aufgabe 1: Stellung der Lehrkraft (König f1, Läufer e1)');
     zug(idx('f1'), idx('g1')); await sleep(60);
     t(/kein Schlag/.test(sag()), 'Ein Zug ohne Schlag: „Das war kein Schlag“');
     await sleep(1800);
     zug(idx('f1'), idx('e1')); await sleep(60);
     t(/schnappt sich den Läufer/.test(sag()), 'Kxe1: „Der König schnappt sich den Läufer“');
-    await sleep(1800);
-    zug(idx('d4'), idx('c5')); await sleep(60); // c5 greift der Bauer? nein – prüfen, ob verboten oder nur kein Schlag
-    await sleep(1800);
-    zug(idx('d4'), idx('c4')); await sleep(1800);
-    const bb = brett(); zug(idx('c4'), idx('d5')); await sleep(60);
+    await sleep(2200);
+    const s1 = CA.starsOf('k2-koenig');
+    // Lehrkraft 22.12.: Aufgabe 2 und 3 sind eigene Stufen (eigene Steine), ohne Vorführung
+    await oeffne('k2-koenig-2', 300);
+    t(/^1\/1/.test(doc.querySelector('.counter').textContent) && brett()[idx('d4')] === 'K', 'Stufe 2: sofort die zweite Stellung, ohne Vorführung');
+    zug(idx('d4'), idx('c5')); await sleep(1800);
+    zug(idx('d4'), idx('c4')); await sleep(2200);
+    const s2 = CA.starsOf('k2-koenig-2');
+    await oeffne('k2-koenig-3', 300);
+    zug(idx('c4'), idx('d5')); await sleep(60);
     t(/schnappt sich den Springer/.test(sag()), 'Aufgabe 3: Kxd5 schnappt sich den Springer');
     await sleep(2200);
-    t(CA.starsOf('k2-koenig') === 2, 'Auch der König schlägt: geschafft, zwei Fehlversuche kosten einen Stern (' + CA.starsOf('k2-koenig') + ' Sterne)');
+    t(s1 >= 1 && s1 < 3 && s2 >= 1 && CA.starsOf('k2-koenig-3') === 3, `Auch der König schlägt: drei Stufen geschafft, ein Fehlversuch kostet einen Stern (${s1}, ${s2}, ${CA.starsOf('k2-koenig-3')} Sterne)`);
   }
   // Schach aus Versehen: kurzer Hinweis, der Zug zählt
   {

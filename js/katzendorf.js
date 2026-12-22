@@ -21,7 +21,7 @@
     return [{ id: ids[0], steine: [p[0], p[1]], nr: ['▶', '1'] }, { id: ids[1], steine: [p[2]], nr: ['2'], symbol: symbole[0] || undefined },
       { id: ids[2], steine: [p[3]], nr: ['3'], symbol: symbole[1] }, { id: ids[3], steine: [p[4]], nr: ['4'], symbol: symbole[2] }];
   }
-  const LAENDER = [
+  const LAENDER_K1 = [
     { name: 'Turm-Land', im: 'im Turm-Land', nom: 'das Turm-Land', sub: 'Hier gehen alle Wege gerade.', tint: '#EFE2CC', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [40, 84],
       figur: 'den Turm', gruppen: ['Turm'], aus: 170,
       weg: [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420], [390, 280], [560, 280], [560, 170], [940, 170]],
@@ -65,15 +65,19 @@
       abs: [{ id: 'k1-erdbeben', form: 'beben', box: [110, 280, 220, 150], wege: [[[220, 180], [220, 280]]] },
         { id: 'k1-nachbeben', form: 'nachbeben', box: [110, 520, 220, 150], wege: [[[220, 430], [220, 520]]] }] }
   ];
-  const NL = LAENDER.length;
-  const ANKUNFT = ['', 'Hier gehen alle Wege schräg, genau wie der Läufer zieht.', 'Die Dame zieht gerade und schräg, darum gibt es hier beide Wege.',
+  const ANKUNFT_K1 = ['', 'Hier gehen alle Wege schräg, genau wie der Läufer zieht.', 'Die Dame zieht gerade und schräg, darum gibt es hier beide Wege.',
     'Hier geht man immer nur einen Schritt, wie der König.', 'Hier wird im L gesprungen!', 'Hier geht es nur nach vorn, wie beim Bauern.', 'Jetzt kommen alle Figuren zusammen.'];
 
-  const ch = () => CA.KAPITEL[0];
+  // Lehrkraft 22.12.: Kapitel 2 bekommt eine Karte im selben Aufbau. Darum baut karte(cfg) eine Karte für ein beliebiges
+  // Kapitel; die Daten (Länder, Texte, Sprecher) kommen aus cfg. Das Katzendorf verhält sich genau wie vorher.
+  let aktiv = null; // die Karte, die gerade zu sehen ist (für das Anpassen der Größe)
+  function karte(cfg) {
+  const { ci, LAENDER, ANKUNFT } = cfg, NL = LAENDER.length, api = {};
+  const ch = () => CA.KAPITEL[ci];
   const idx = id => ch().stationen.findIndex(s => s.id === id);
   const stat = id => ch().stationen[idx(id)];
   const sterne = id => CA.starsOf(id);
-  const offen = id => CA.kapitelOffen(0) && I.unlocked(ch(), idx(id));
+  const offen = id => CA.kapitelOffen(ci) && I.unlocked(ch(), idx(id));
   const frei = id => I.freiwillig(ch(), idx(id));
   const landVon = id => { const g = (stat(id) || {}).gruppe; const l = LAENDER.findIndex(L => L.gruppen.includes(g)); return l < 0 ? 0 : l; };
   const ids = l => [...LAENDER[l].teile.map(t => t.id), ...LAENDER[l].abs.map(a => a.id)].sort((a, b) => idx(a) - idx(b));
@@ -127,9 +131,11 @@
     thron: '<path d="M21 4h16v20H21z" fill="#C0392B" stroke="#4A2A14" stroke-width="2"/><path d="M21 4l3-3 2.5 3 2.5-3 2.5 3 2.5-3 3 3" fill="#F2B33D" stroke="#4A2A14" stroke-width="1.5"/><rect x="17" y="23" width="24" height="8" rx="2" fill="#F2B33D" stroke="#4A2A14" stroke-width="2"/><path d="M19 31v9M39 31v9" stroke="#4A2A14" stroke-width="3"/><ellipse cx="8" cy="12" rx="6" ry="4" fill="#fff" stroke="#2F6FB0" stroke-width="1.6"/><ellipse cx="50" cy="20" rx="6" ry="4" fill="#fff" stroke="#2F6FB0" stroke-width="1.6"/>',
     roller: '<rect x="12" y="6" width="34" height="14" rx="5" fill="#FF6B6B" stroke="#4A2A14" stroke-width="2"/><path d="M46 13h5v10H29v8" fill="none" stroke="#4A2A14" stroke-width="2.5" stroke-linejoin="round"/><rect x="25" y="31" width="8" height="11" rx="2" fill="#4A2A14"/><path d="M14 20v4M24 20v6M36 20v3" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/>',
     disco: '<path d="M29 2v6" stroke="#4A2A14" stroke-width="2"/><circle cx="29" cy="20" r="12" fill="#B0BEC5" stroke="#4A2A14" stroke-width="2"/><path d="M17 20h24M29 8v24M20 12l18 16M38 12L20 28" stroke="#78909C" stroke-width="1.3"/><circle cx="25" cy="15" r="2.5" fill="#fff"/><path d="M8 40l6-6M50 40l-6-6M29 37v5" stroke="#FF3FA4" stroke-width="2.5" stroke-linecap="round"/>',
+    fleiss: '<path d="M10 40h10l-1.5-5h-7zM12 34a3.500 3.500 0 1 1 6 0zM25 40h10l-1.5-5h-7zM27 34a3.500 3.500 0 1 1 6 0zM40 40h10l-1.5-5h-7zM42 34a3.500 3.500 0 1 1 6 0z" fill="#2E2A2A"/><path d="M8 20h42M38 13l12 7-12 7" fill="none" stroke="#C0392B" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/>',
+    zaehlen: '<path d="M8 4h42v36H8z" fill="#FFFDF8" stroke="#4A2A14" stroke-width="2.500"/><path d="M8 13h42M8 22h42M8 31h42M18.500 4v36M29 4v36M39.500 4v36" stroke="#C9B48E" stroke-width="1.500"/><circle cx="24" cy="17.500" r="3.200" fill="#2F8F46"/><circle cx="34" cy="17.500" r="3.200" fill="#2F8F46"/><circle cx="24" cy="26.500" r="3.200" fill="#2F8F46"/><circle cx="13" cy="26.500" r="3.200" fill="#2F8F46"/><circle cx="44" cy="8.500" r="3.200" fill="#2F8F46"/>',
     aepfel: '<circle cx="16" cy="26" r="11" fill="#D2453A"/><path d="M16 15 Q18 8 23 6" stroke="#4A2A14" stroke-width="2.5" fill="none"/><circle cx="40" cy="28" r="11" fill="#7DB04F"/><path d="M40 17 Q42 10 47 8" stroke="#4A2A14" stroke-width="2.5" fill="none"/>'
   };
-  const RAND = { kekse: '#C58B4A', beben: '#B9874E', nachbeben: '#8C7A64', lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
+  const RAND = { zaehlen: '#9C9468', kekse: '#C58B4A', beben: '#B9874E', nachbeben: '#8C7A64', lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
   function rennbahn(form, w, h, wiese) {
     const asph = '#7C6A5C';
     let aussen, flagge = `translate(${w / 2 - 5} 4)`;
@@ -144,7 +150,7 @@
     } else aussen = `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 3}" ry="${h / 2 - 3}" fill="${asph}" stroke="#4A2A14" stroke-width="3"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 16}" ry="${h / 2 - 16}" fill="none" stroke="#FFFDF8" stroke-width="2.5" stroke-dasharray="10 8"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 30}" ry="${h / 2 - 30}" fill="${wiese}" stroke="#FFFDF8" stroke-width="3"/>`;
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${aussen}<g transform="${flagge}"><rect width="9" height="26" fill="#FFFDF8"/><rect width="4.5" height="6.5" fill="#2E2A2A"/><rect x="4.5" y="6.5" width="4.5" height="6.5" fill="#2E2A2A"/><rect y="13" width="4.5" height="6.5" fill="#2E2A2A"/><rect x="4.5" y="19.5" width="4.5" height="6.5" fill="#2E2A2A"/></g></svg>`;
   }
-  const NAME_ABS = { kekse: 'Buchstabenkekse', beben: 'Großes Erdbeben', nachbeben: 'Nachbeben', lab: 'Labyrinth', lab_raute: 'Labyrinth', lab_dunkel: 'Labyrinth', ziel: 'Zielscheiben', aepfel: 'Pferdeäpfel' };
+  const NAME_ABS = { zaehlen: 'Worauf passt sie auf?', kekse: 'Buchstabenkekse', beben: 'Großes Erdbeben', nachbeben: 'Nachbeben', lab: 'Labyrinth', lab_raute: 'Labyrinth', lab_dunkel: 'Labyrinth', ziel: 'Zielscheiben', aepfel: 'Pferdeäpfel' };
 
   function zustand(id) {
     const n = sterne(id), auf = offen(id), z = ziel(landVon(id)) === id;
@@ -182,7 +188,7 @@
       const cls = ['kd-stein', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + (T.nr[0] === '▶' ? '0' : T.nr[0]) + ': ' : ''}${st.titel}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
       h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="left:${x + l * LW - gr / 2}px;top:${y - OBEN - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
-      if (erster) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + 4}px">${esc(st.titel)}</span>`;
+      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + 4}px">${esc(st.titel)}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
       if (letzter && Z.n) h += `<span class="kd-sterne" style="left:${x + l * LW - 48}px;top:${T.nr ? y - OBEN - gr / 2 - 26 : y - OBEN + gr / 2 + (erster ? 26 : 4)}px">${STERN(Z.n)}</span>`;
     });
@@ -192,8 +198,8 @@
     let h = '';
     for (let i = 0; i < NL; i++) {
       const y = LAENDER[i].aus - OBEN, x = i * LW + LW - 64, auf = brueckeOffen(i);
-      const zeile = i === NL - 1 ? (auf ? 'zum Mäusehafen' : 'nach der Prüfung') : land === i + 1 ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
-      h += `<button type="button" class="kd-bruecke${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Brücke${i === NL - 1 ? ' zum Mäusehafen' : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - 30}px">
+      const zeile = i === NL - 1 ? (auf ? cfg.weiter.zum : 'nach der Prüfung') : land === i + 1 ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
+      h += `<button type="button" class="kd-bruecke${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Brücke${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - 30}px">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg><span>Brücke</span></button>
         <span class="kd-bruecke-zeile" style="left:${x - 30}px;top:${y + 36}px">${zeile}</span>`;
     }
@@ -223,17 +229,18 @@
     const l = land, L = LAENDER[l], z = ziel(l);
     if (z) {
       const st = stat(z);
-      if (st.boss) return 'Jetzt die Prüfung des Katzendorfs! Wenn du sie schaffst, bekommst du deinen ersten Orden.';
+      if (st.boss) return cfg.pruefText;
       if (st.typ === 'setup') return 'Alle Figuren kommen auf den Dorfplatz. Stell sie an ihren richtigen Platz!';
       const T = L.teile.find(t => t.id === z);
       if (T && T === L.teile[0] && st.demo && !sterne(z)) return `Willkommen ${L.im}! Tippe auf den leuchtenden Stein. Ich zeige dir zuerst, wie ${L.figur.replace(/^den /, 'der ')} zieht. Dann sammelst du Fische.`;
+      if (T && cfg.startText && l === 0 && T === L.teile[0] && !sterne(z)) return cfg.startText;
       if (T) return `Weiter geht es beim leuchtenden Stein: „${st.titel}“.`;
       const erste = L.teile[0].id;
       return `Jetzt kommt ${st.typ === 'kekse' ? 'Brezels Keksblech' : st.titel === 'Pferdeäpfel' ? 'die Pferdeäpfel-Wiese' : st.titel.includes('Rennen') ? 'die Rennbahn' : st.titel.includes('Ziele') ? 'die Zielscheibe' : 'das Labyrinth'}. Danach geht die Brücke auf.`;
     }
     const offeneFrei = ids(l).filter(id => offen(id) && !sterne(id) && frei(id)).map(id => stat(id).titel);
-    if (l === NL - 1 && CA.kapitelGeschafft(ch())) return 'Du kennst alle Figuren! Über die Brücke geht es zum Mäusehafen.';
-    if (brueckeOffen(l)) return `Geschafft! Die Brücke ist offen. Drüben wartet ${LAENDER[l + 1] ? LAENDER[l + 1].nom : 'der Mäusehafen'}.` + (offeneFrei.length ? (LAENDER[l].abs.some(a => offeneFrei.includes(stat(a.id).titel) && stat(a.id).typ === 'race') ? ' Und die Rennbahn wartet auf dich! Sie ist eine Extra-Station: freiwillig, aber für den goldenen Orden gehört sie dazu.' : ' Die Abstecher mit Pfotenspuren kannst du auch noch besuchen. Sie sind Extra-Stationen: freiwillig, aber für den goldenen Orden gehören sie dazu.') : '');
+    if (l === NL - 1 && CA.kapitelGeschafft(ch())) return cfg.fertigText;
+    if (brueckeOffen(l)) return `Geschafft! Die Brücke ist offen. Drüben wartet ${LAENDER[l + 1] ? LAENDER[l + 1].nom : cfg.weiter.nom}.` + (offeneFrei.length ? (LAENDER[l].abs.some(a => offeneFrei.includes(stat(a.id).titel) && stat(a.id).typ === 'race') ? ' Und die Rennbahn wartet auf dich! Sie ist eine Extra-Station: freiwillig, aber für den goldenen Orden gehört sie dazu.' : ' Die Abstecher mit Pfotenspuren kannst du auch noch besuchen. Sie sind Extra-Stationen: freiwillig, aber für den goldenen Orden gehören sie dazu.') : '');
     return 'Dieses Land liegt noch im Nebel. Erst über die Brücke davor!';
   }
 
@@ -242,7 +249,7 @@
     const K = ch(), summe = I.sterneKapitel(K), max = K.stationen.length * 3;
     return `<div class="kd-kopf"><button class="btn kd-zurueck" id="kd-zurueck">‹ ${zurueck}</button><div class="kd-titel">${titel}</div><div class="kd-summe">⭐ ${summe} von ${max}</div></div>`;
   }
-  async function szene() { if (!I.seen('k1-start')) { await I.showScene('k1', 'start'); I.markSeen('k1-start'); } }
+  async function szene() { const k = ch().id; if (!I.seen(k + '-start')) { await I.showScene(k, 'start'); I.markSeen(k + '-start'); } }
   function seite() { const app = $('#app'); app.classList.remove('station-view', 'wk-view'); app.classList.add('kd-view'); return app; }
 
   // Lehrkraft 18.12. (nachmittags): „Diesen Zwischenschritt braucht es nicht“ – kein Kachel-Bildschirm mehr, die Karte
@@ -271,12 +278,12 @@
 
   function zeigeLand(l, opts = {}) {
     const vorher = ansicht === 'land' ? land : null;
-    ansicht = 'land'; land = Math.max(0, Math.min(NL - 1, l)); wackel = null;
+    ansicht = 'land'; land = Math.max(0, Math.min(NL - 1, l)); wackel = null; aktiv = api;
     mira = opts.ankunft ? `Willkommen ${LAENDER[land].im}! ${ANKUNFT[land]}` : opts.mira || '';
     const von = opts.von && landVon(opts.von) === land ? stelle(opts.von, true) : null;
     const app = seite();
-    app.innerHTML = `<div class="kd">${kopf('Landkarte', 'Kapitel 1 · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt">${welt()}</div></div></div>
-      <div class="kd-mira"><span class="avatar" style="background:${((window.SPRECHER || {}).mira || {}).farbe || '#6B3FA0'}">M</span><div class="kd-blase"><b>Meisterin Mira</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
+    app.innerHTML = `<div class="kd">${kopf('Landkarte', ch().titel + ' · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt">${welt()}</div></div></div>
+      <div class="kd-mira"><span class="avatar" style="background:${((window.SPRECHER || {})[cfg.sprecher] || {}).farbe || '#6B3FA0'}">${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).kurz || 'M')}</span><div class="kd-blase"><b>${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).name || 'Meisterin Mira')}</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
     $('#kd-zurueck').addEventListener('click', () => CA.showHome());
     app.querySelector('.kd-welt').addEventListener('click', klick);
     passe(vorher);
@@ -292,7 +299,7 @@
   function welt() {
     let h = boden();
     LAENDER.forEach((L, i) => { h += `<span class="kd-land-name" style="left:${i * LW + L.label[0]}px;top:${L.label[1] - OBEN}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
-    h += `<span class="kd-land-name kd-hafen" style="left:${NL * LW + 30}px;top:20px"><b>Mäusehafen</b><small>Kapitel 2</small></span>`;
+    h += `<span class="kd-land-name kd-hafen" style="left:${NL * LW + 30}px;top:20px"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
     LAENDER.forEach((L, i) => { L.abs.forEach(A => { h += abstecher(A, i); }); L.teile.forEach(T => { h += steine(T, i); }); });
     h += bruecken() + katze();
     for (let l = 0; l < NL; l++) if (!landOffen(l)) h += `<span class="kd-nebel" style="left:${l * LW + 64}px;width:${l === NL - 1 ? LW + 136 : LW}px"></span>`;
@@ -334,12 +341,12 @@
     if (!offen(id)) return wackle(id, LAENDER[l].abs.some(a => a.id === id) ? 'Dieser Abstecher öffnet sich, wenn du den Weg davor geschafft hast.' : 'Dieser Stein ist noch zu. Erst der leuchtende Stein!');
     const T = LAENDER[l].teile.find(t => t.id === id);
     if (T && !sterne(id) && b !== b.parentNode.querySelector(`.kd-stein[data-kd="${id}"]`)) return wackle(id, T.nr ? 'Fang beim Stein mit dem Pfeil an! Erst siehst du, wie die Figur zieht, dann geht es direkt mit den Fischen weiter.' : 'Fang beim ersten Stein an! Die Station hat mehrere Runden, und jeder Stein ist eine Runde.');
-    CA.openStation(0, idx(id));
+    CA.openStation(ci, idx(id));
   }
   function bruecke(i) {
     if (land === i + 1) return zeigeLand(i, { mira: `Zurück ${LAENDER[i].im}. Hier kannst du alles noch einmal spielen.` });
     if (land !== i) return;
-    if (!brueckeOffen(i)) return wackle('b' + i, i === NL - 1 ? 'Erst die Prüfung, dann geht es zum Mäusehafen.' : ziel(i) ? 'Die Brücke öffnet sich, wenn du alles mit „für die Brücke“ geschafft hast.' : 'Die Brücke ist noch zu.');
+    if (!brueckeOffen(i)) return wackle('b' + i, i === NL - 1 ? `Erst die Prüfung, dann geht es ${cfg.weiter.zum}.` : ziel(i) ? 'Die Brücke öffnet sich, wenn du alles mit „für die Brücke“ geschafft hast.' : 'Die Brücke ist noch zu.');
     if (i === NL - 1) { CA.showHome(); return; }
     zeigeLand(i + 1, { ankunft: true });
   }
@@ -347,7 +354,63 @@
   function zeige(id, opts = {}) { zeigeLand(landVon(id), opts); }
   const anderesLand = (a, b) => landVon(a) !== landVon(b);
   let zeitgeber = null;
-  window.addEventListener('resize', () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(() => { if (ansicht === 'land' && document.querySelector('.kd-welt')) passe(); }, 150); });
+  window.addEventListener('resize', () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(() => { if (aktiv === api && ansicht === 'land' && document.querySelector('.kd-welt')) passe(); }, 150); });
 
-  CA.katzendorf = { dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, zeige, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse };
+  return Object.assign(api, { dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, zeige, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, ci });
+  }
+
+  CA.katzendorf = karte({ ci: 0, LAENDER: LAENDER_K1, ANKUNFT: ANKUNFT_K1, sprecher: 'mira',
+    weiter: { name: 'Mäusehafen', kap: 'Kapitel 2', zum: 'zum Mäusehafen', nom: 'der Mäusehafen' },
+    pruefText: 'Jetzt die Prüfung des Katzendorfs! Wenn du sie schaffst, bekommst du deinen ersten Orden.',
+    fertigText: 'Du kennst alle Figuren! Über die Brücke geht es zum Mäusehafen.' });
+
+  // ---------- Kapitel 2: Hafenkarte (Lehrkraft 22.12.: „identisch wie Kapitel 1 vom Aufbau“) ----------
+  // Gleiche Länder, Farben und Gangart-Wege wie im Katzendorf, nur am Hafen: Je Figur erst „… schlägt“, dann „Der fleißige …“.
+  // Beim Springer kommen die Pferdeäpfel mit Schlagen dazu. Am Hafenplatz: Felder zählen, die Extra-Station und die Prüfung.
+  const k2 = CA.KAPITEL.findIndex(c => c.id === 'k2');
+  if (k2 >= 0) {
+    const kopie = (l, extra) => Object.assign({}, LAENDER_K1[l], extra);
+    // Lehrkraft 22.12. („die einzelnen Level aufdröseln“): jede Stufe ein Stein. Die Steine liegen wie im Katzendorf auf den
+    // Ecken und Landepunkten des Weges; nur der erste Stein einer Station trägt ihren Namen, die Stufen stehen als Zahl darauf.
+    const PUNKTE = [
+      [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420], [390, 280], [560, 280], [560, 170]],
+      [[150, 170], [250, 270], [350, 170], [450, 270], [550, 370], [650, 470], [760, 360], [855, 360]],
+      [[150, 360], [270, 240], [450, 240], [570, 120], [750, 120], [870, 240], [870, 375], [870, 510]],
+      [[150, 640], [370, 560], [590, 480]],
+      [[120, 180], [208, 165], [270, 240], [330, 360], [450, 420], [570, 480], [690, 540], [775, 540], [860, 540]],
+      [[150, 680], [150, 520], [150, 360], [300, 150], [425, 150], [550, 150], [675, 150], [800, 150]],
+      [[220, 150], [330, 150], [440, 150], [440, 400]]
+    ];
+    const K2 = CA.KAPITEL[k2].stationen;
+    function stufenSteine(l, gruppen) {
+      const liste = K2.filter(s => gruppen.includes(s.gruppe) && !s.bonus), P = PUNKTE[l];
+      return liste.map((s, i) => {
+        const symbol = s.boss ? 'pruef' : s.typ === 'mower' ? 'fleiss' : s.typ === 'apples2' ? 'aepfel' : s.typ === 'zaehlen' ? 'zaehlen' : undefined;
+        return { id: s.id, steine: [P[i]], nr: s.boss ? undefined : [String(s.stufe || 1)], symbol, name: (s.stufe || 1) > 1 ? false : undefined };
+      });
+    }
+    const LAENDER_K2 = [
+      kopie(0, { name: 'Turm-Kai', im: 'am Turm-Kai', nom: 'der Turm-Kai', sub: 'Der Turm schlägt gerade.', teile: stufenSteine(0, ['Turm']), abs: [] }),
+      kopie(1, { name: 'Läufer-Mole', im: 'an der Läufer-Mole', nom: 'die Läufer-Mole', sub: 'Der Läufer schlägt schräg.', teile: stufenSteine(1, ['Läufer']), abs: [] }),
+      kopie(2, { name: 'Damen-Werft', im: 'auf der Damen-Werft', nom: 'die Damen-Werft', sub: 'Die Dame schlägt gerade und schräg.', teile: stufenSteine(2, ['Dame']), abs: [] }),
+      kopie(3, { name: 'Königs-Leuchtturm', im: 'am Königs-Leuchtturm', nom: 'der Königs-Leuchtturm', sub: 'Auch der König schlägt.', teile: stufenSteine(3, ['König']), abs: [] }),
+      kopie(4, { name: 'Springer-Strand', im: 'am Springer-Strand', nom: 'der Springer-Strand', sub: 'Der Springer schlägt mit einem Sprung.', teile: stufenSteine(4, ['Springer']), abs: [] }),
+      kopie(5, { name: 'Bauern-Dock', im: 'am Bauern-Dock', nom: 'das Bauern-Dock', sub: 'Der Bauer schlägt schräg nach vorn.', teile: stufenSteine(5, ['Bauer']), abs: [] }),
+      kopie(6, { name: 'Hafenplatz', im: 'auf dem Hafenplatz', nom: 'der Hafenplatz', sub: 'Felder zählen und die Prüfung.',
+        gruppen: ['Felder zählen', 'Extra: Felder zählen', 'Prüfung'], teile: stufenSteine(6, ['Felder zählen', 'Prüfung']),
+        abs: [{ id: 'k1-zaehlen', form: 'zaehlen', box: [110, 280, 220, 150], wege: [[[220, 180], [220, 280]]] }] })
+    ];
+    const naechstes = CA.KAPITEL[k2 + 1];
+    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse',
+      ANKUNFT: ['', 'Der Läufer schlägt schräg, so wie er zieht.', 'Die Dame schlägt gerade und schräg, so wie sie zieht.',
+        'Auch der König kann schlagen. Aber nur Figuren, die nicht beschützt sind!', 'Der Springer schlägt mit seinem Sprung. Was dazwischen steht, ist egal.',
+        'Achtung: Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn.', 'Hier zählst du Felder. Und dann wartet meine Prüfung!'],
+      weiter: naechstes ? { name: naechstes.name.replace(/^Die |^Der |^Das /, ''), kap: naechstes.titel, zum: 'zur ' + naechstes.name.replace(/^Die /, ''), nom: naechstes.name.charAt(0).toLowerCase() + naechstes.name.slice(1) }
+        : { name: 'Landkarte', kap: '', zum: 'zur Landkarte', nom: 'die Landkarte' },
+      startText: 'Ahoi, willkommen im Mäusehafen! Hier lernst du schlagen. Tippe auf den leuchtenden Stein am Turm-Kai.',
+      pruefText: 'Jetzt meine Prüfung! Sechs Bretter, mit jeder Figur einmal schlagen. Wenn du sie schaffst, bekommst du den nächsten Orden.',
+      fertigText: 'Du kannst mit allen Figuren schlagen! Über die Brücke geht es weiter.' });
+  }
+  CA.karten = { 0: CA.katzendorf };
+  if (CA.maeusehafen) CA.karten[CA.maeusehafen.ci] = CA.maeusehafen;
 })();

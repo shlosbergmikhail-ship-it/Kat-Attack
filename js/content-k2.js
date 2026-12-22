@@ -61,6 +61,35 @@ window.KAPITEL2 = {
   ]
 };
 
+// ===== Lehrkraft 22.12.2026: „Die einzelnen Level aufdröseln“ – jede Runde ein eigener Stein auf der Hafenkarte =====
+// Wie im Katzendorf ist jeder Stein eine eigene kleine Station mit eigenen Sternen. Die erste Stufe behält die bisherige id
+// (Sterne, Kompetenzen, Abzeichen und Nachtraining bleiben gültig); die weiteren Stufen heißen id-2, id-3 … und tragen
+// `stufe`, `stufen` und `basis`. `rundeAb` sagt den Stationen, welche Runde der alten Station sie sind (Schwierigkeit wie vorher).
+(function () {
+  const K = window.KAPITEL2, raus = [];
+  const ART = { schlagfolge: 'schwarz', mower: 'maeuse', koenigschlag: 'aufgaben' };
+  const BAUERN = n => (n === 1 ? 'ein schwarzer Bauer' : n + ' schwarze Bauern');
+  const FIGUREN = n => (n === 1 ? 'eine schwarze Figur' : n + ' schwarze Figuren');
+  K.stationen.forEach(st => {
+    const feld = ART[st.typ] || (st.id === 'k2-zaehlen-kurz' ? 'runden' : null);
+    const liste = feld === 'runden' ? Array.from({ length: st.runden }, (_, i) => i) : feld ? st[feld] : null;
+    if (!liste || liste.length < 2 || st.bonus || st.boss) { raus.push(st); return; }
+    liste.forEach((wert, i) => {
+      const n = liste.length, s = Object.assign({}, st, { basis: st.id, stufe: i + 1, stufen: n, rundeAb: i });
+      if (feld === 'runden') { s.runden = 1; s.von = n; } else s[feld] = [wert];
+      if (i > 0) {
+        s.id = st.id + '-' + (i + 1); s.titel = st.titel + ' · Stufe ' + (i + 1);
+        if (st.typ === 'schlagfolge' || st.typ === 'koenigschlag') s.vorfuehrung = false;
+        if (st.typ === 'schlagfolge') s.intro = `Stufe ${i + 1}: Jetzt sind es ${FIGUREN(wert)}.`;
+        if (st.typ === 'mower') s.intro = `Stufe ${i + 1}: ${BAUERN(wert)}. Kein Zug umsonst: Schlag mit jedem Zug einen!`;
+        if (st.typ === 'koenigschlag') s.intro = `Stufe ${i + 1}: Welche Figur darf dein König schlagen?`;
+      }
+      raus.push(s);
+    });
+  });
+  K.stationen = raus;
+})();
+
 // ===== Parkplatz: ausgeklammerte Stationen (Lehrkraft 9.12.2026: „ich weiß noch nicht sicher, wohin“) =====
 // Für Kinder unsichtbar, im Testmodus unten auf der Karte. Notizen der Lehrkraft dazu: Vorsicht 1 heißt künftig
 // „Die rasenden Figuren“ (7.12.); bei „Angreifen ohne Gefahr“: „auch der König kann angreifen“ (7.12.).

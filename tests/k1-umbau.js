@@ -49,7 +49,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const typen = K1.stationen.filter(s => s.figur && s.figur !== 'p').map(s => s.figur + ':' + s.typ).join(' ');
     t(['r', 'b', 'q', 'k'].every(f => typen.includes(f + ':collect') && typen.includes(f + ':maze') && typen.includes(f + ':race')) && !typen.includes('n:maze') && !typen.includes('n:race'), 'Turm, Läufer, Dame, König: Fische, Labyrinth, Zeitspiel; Springer ohne Labyrinth und Rennen');
     const ids2 = K2.stationen.map(s => s.id);
-    t(ids2.indexOf('k1-turm3') === ids2.indexOf('k2-schlagen') + 1 && ids2.includes('k1-laeufer3') && ids2.includes('k1-dame3') && ids2.includes('k1-bauer2'), 'Kapitel 2: fleißiger Turm, Läufer, Dame und Bauer stehen jetzt in Kapitel 2');
+    t(ids2.indexOf('k1-turm3') === ids2.indexOf('k2-schlagen-3') + 1 && ids2.includes('k1-laeufer3') && ids2.includes('k1-dame3') && ids2.includes('k1-bauer2'), 'Kapitel 2: fleißiger Turm, Läufer, Dame und Bauer stehen jetzt in Kapitel 2');
     t(K2.stationen.filter(s => s.bonus).map(s => s.id).join() === 'k1-zaehlen', 'In K2 ist seit 11.12. abends alles Pflicht; seit 19.12. nur „Worauf passt die Figur auf?“ als Kür');
   }
   // 3. Karte: Seitenweg

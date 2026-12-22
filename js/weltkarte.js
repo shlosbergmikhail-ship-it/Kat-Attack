@@ -247,7 +247,7 @@
       if (b) { b.classList.remove('wackeln'); void b.offsetWidth; b.classList.add('wackeln'); }
       return hinweis(`${CA.KAPITEL[ci].name} ist noch zu. ${CA.sperrText ? CA.sperrText(ci) + '!' : ''}`);
     }
-    if (ci === 0 && CA.katzendorf) return CA.katzendorf.dorf();
+    if (CA.karten && CA.karten[ci]) return CA.karten[ci].dorf(); // Lehrkraft 22.12.: Katzendorf und Mäusehafen haben eigene Karten
     kapitel(ci);
   }
   // Das Turniertor: zu → Hinweis mit der Zahl der Orden, offen → ins Turnierlager
