@@ -821,15 +821,12 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 
 /* ----- Gezeichnetes Katzenzimmer und gezeichnete Kätzchen (Lehrkraft 23.12.) -----
    Der Raum ist immer quadratisch wie das Bild, alle Maße in cqw: So liegen Knöpfe, Orden und Kätzchen auf jedem Gerät richtig. */
-.home.zimmer .raum { container-type: inline-size; display: block; box-sizing: border-box; width: min(100%, max(300px, calc(100vh - 215px))); aspect-ratio: 1; min-height: 0; margin: 0 auto; padding: 0; background: #c99a63 url(bilder/zimmer.jpg?v=3) center / 100% 100%; }
+.home.zimmer .raum { container-type: inline-size; display: block; box-sizing: border-box; width: min(100%, max(300px, calc(100vh - 215px))); aspect-ratio: 1; min-height: 0; margin: 0 auto; padding: 0; background: #c99a63 url(bilder/zimmer.jpg?v=4) center / 100% 100%; }
 .home.zimmer .raum::before { content: none; }
 .home.zimmer .objekt { position: absolute; min-height: 0; margin: 0; padding: 0; display: block; background: none; border: 0; box-shadow: none; border-radius: 3cqw; }
-.home.zimmer .objekt.schrank { left: 1.5%; top: 22.5%; width: 32.5%; height: 57.5%; }
-.home.zimmer .objekt.karte { left: 29.3%; top: 7.4%; width: 42%; height: 40%; z-index: 1; }
-/* Schrankecke, Regalecke und Laterne liegen vor der Karte, die dahinter an der Wand hängt */
-.home.zimmer .raum::after { content: ''; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1024 / 432; background: url(bilder/zimmer-vorne.webp?v=1) 0 0 / 100% 100%; pointer-events: none; z-index: 1; }
-.home.zimmer .objekt.schrank, .home.zimmer .objekt.regal-moebel { z-index: 2; } .home.zimmer .mein-kaetzchen { z-index: 3; }
-.wandkarte { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1248 / 948; filter: drop-shadow(0 .6cqw .5cqw rgba(60, 30, 10, .45)); }
+.home.zimmer .objekt.schrank { left: .4%; top: 24%; width: 20.6%; height: 56%; }
+.home.zimmer .objekt.karte { left: 23%; top: .8%; width: 45%; height: 42%; }
+.wandkarte { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1248 / 948; filter: drop-shadow(0 .6cqw .5cqw rgba(60, 30, 10, .45)); }
 .wandkarte img, .wandkarte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wandkarte .wk-bau.zu { filter: none; opacity: .5; } .wandkarte .wk-glanz { animation: none; }
 .home.zimmer .objekt.regal-moebel { left: 68%; top: 27%; width: 30%; height: 53%; }
@@ -837,11 +834,12 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .home.zimmer .objekt.neu:not(.karte) { box-shadow: inset 0 0 0 .7cqw rgba(255, 224, 130, .95), inset 0 0 4cqw .5cqw rgba(255, 214, 102, .6); }
 @media (hover: hover) { .home.zimmer .objekt:hover { filter: none; background: radial-gradient(closest-side, rgba(255, 231, 150, .42), rgba(255, 231, 150, 0)); } }
 .schildchen { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); box-sizing: border-box; width: 98%; padding: .7cqw .4cqw .9cqw; display: flex; flex-direction: column; align-items: center; background: #fff4e0; border: max(2px, .45cqw) solid var(--ink); border-radius: 2cqw; box-shadow: 0 .5cqw 0 var(--ink); line-height: 1.15; }
-.objekt.karte .schildchen { top: 80%; bottom: auto; width: max-content; min-width: 56%; max-width: 84%; padding-left: 1.6cqw; padding-right: 1.6cqw; }
+.objekt.karte .schildchen { top: 0; bottom: auto; z-index: 1; width: max-content; min-width: 46%; max-width: 84%; padding-left: 1.6cqw; padding-right: 1.6cqw; }
 .home.zimmer .schildchen b { font-size: clamp(14px, 3.3cqw, 20px); }
 .home.zimmer .schildchen small { font-size: clamp(10px, 2.9cqw, 14px); line-height: 1.15; color: #4a5560; }
 .home.zimmer .neu-mark { top: -3cqw; right: -1cqw; z-index: 3; }
-.home.zimmer .objekt.karte .neu-mark { top: -2.4cqw; right: auto; left: -1cqw; }
+.home.zimmer .objekt.karte .neu-mark { top: 5.4cqw; right: auto; left: -2.4cqw; }
+.objekt.schrank .schildchen { left: 1%; transform: none; width: max-content; min-width: 98%; padding-left: .9cqw; padding-right: .9cqw; }
 @container (max-width: 420px) { .ort-vor { display: none; } }
 .objekt.karte.neu .wandkarte { filter: drop-shadow(0 0 1.2cqw #ffe082) drop-shadow(0 0 2.4cqw #ffd666); }
 .regal-faecher { position: absolute; left: 17.5%; top: 9%; width: 67%; height: 74%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
@@ -849,9 +847,11 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .regal-faecher i.da { background: radial-gradient(circle at 35% 30%, #fff, #c9d2da 70%); box-shadow: 0 0 0 .4cqw #5b3a1c, 0 .5cqw .8cqw rgba(0, 0, 0, .45); }
 .regal-faecher i.da.gold { background: radial-gradient(circle at 35% 30%, #fff3bf, #e5ae2b 70%); }
 .regal-faecher i.pokal-da { background: none; font-size: 5.6cqw; }
-.home.zimmer .mein-kaetzchen { position: absolute; left: 50%; bottom: 1.2%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; pointer-events: none; }
-.home.zimmer .mein-kaetzchen .kz-figur { width: 21.5cqw; }
-.home.zimmer .mein-kaetzchen .namensschild { margin-top: -1.2cqw; font-size: clamp(13px, 3cqw, 18px); padding: .5cqw 2.4cqw; white-space: nowrap; }
+.home.zimmer .mein-kaetzchen { position: absolute; left: 47%; bottom: 20.4%; transform: translateX(-50%); display: block; padding: 0; pointer-events: none; }
+.home.zimmer .mein-kaetzchen::before { content: ''; position: absolute; left: -6%; right: -6%; bottom: -.8cqw; height: 3.4cqw; border-radius: 50%; background: radial-gradient(closest-side, rgba(8, 40, 34, .55), rgba(8, 40, 34, 0)); }
+.home.zimmer .mein-kaetzchen .kz-figur { width: 17.6cqw; }
+.home.zimmer .mein-kaetzchen .namensschild { position: absolute; left: 50%; margin-left: 3cqw; transform: translateX(-50%); top: calc(100% + 9.4cqw); font-size: clamp(13px, 3cqw, 18px); padding: .5cqw 2.4cqw; white-space: nowrap; }
+.objekt.regal-moebel .schildchen { left: auto; right: 0; transform: none; width: 80%; }
 .kz-figur { position: relative; display: block; flex-shrink: 0; width: 84px; container-type: inline-size; }
 .kz-figur img { display: block; width: 100%; height: auto; aspect-ratio: 444 / 714; user-select: none; }
 .kz-figur.gross { width: 150px; }

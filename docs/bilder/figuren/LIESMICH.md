@@ -4,4 +4,4 @@ Vorlagen für weitere Bilder. Der Baron gibt den Stil vor. Gültige Grundfassung
 Die fertigen Szenen (Figur vor `katzendorf-leer.jpg`) liegen in `bilder/k1-….png`, die Gesichter in `bilder/kopf-….png`.
 Die Gesichter erscheinen vorerst nur in Kapitel 1.
 
-Das Katzenzimmer (`zimmer.png`) und die vier Kätzchen zur Auswahl (`kaetzchen-….jpg`) liegen fertig in `bilder/zimmer.jpg` und `bilder/kaetzchen-….png`, alle Kätzchen im selben Rahmen.
+Das Katzenzimmer (`zimmer.jpg`) und die vier Kätzchen zur Auswahl (`kaetzchen-….jpg`) liegen fertig in `bilder/zimmer.jpg` und `bilder/kaetzchen-….png`, alle Kätzchen im selben Rahmen.
