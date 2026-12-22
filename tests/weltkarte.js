@@ -38,7 +38,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   doc.querySelector('#kd-zurueck').click(); await sleep(50);
   t(!!doc.querySelector('#weltkarte') && !doc.querySelector('.wk-zoom'), '„‹ Landkarte“ in der Dorfkarte: zurück zur Karte (ohne Zoom)');
 
-  { ['k1-turm1', 'k1-turm1b', 'k1-turm-lab', 'k1-turm-lab2', 'k1-laeufer1'].forEach(id => { P.stars[id] = 2; }); CA.showHome(); await sleep(30); ort(0).click(); await sleep(50);
+  { ['k1-turm1', 'k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab', 'k1-laeufer1'].forEach(id => { P.stars[id] = 2; }); CA.showHome(); await sleep(30); ort(0).click(); await sleep(50);
     t(/Läufer-Land/.test(doc.querySelector('.kd-titel').textContent), 'Turm geschafft (alle vier Steine, 21.12.), Läufer dran: Katzendorf öffnet direkt das Läufer-Land');
     doc.querySelector('#kd-zurueck').click(); await sleep(30); delete P.stars['k1-turm1']; delete P.stars['k1-laeufer1']; }
   // Freischaltung (19.12.): Nach dem Fischmarkt öffnen sich alle fünf Sternorte; das Turniertor erst mit allen fünf

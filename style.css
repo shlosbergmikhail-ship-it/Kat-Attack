@@ -794,3 +794,18 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .disco-leer { font-size: 15px; font-weight: 600; color: var(--muted); align-self: center; }
 .board-wrap.finale .disco-gast { animation-duration: .3s; }
 @media (prefers-reduced-motion: reduce) { .disco-gast, .disco-gast.neu, .disco-dj, .disco-tanz .disco-katze { animation: none; } }
+
+/* ===== Farbroller (Lehrkraft 22.12.): das Spiel des Turms. Die Farbspur entsteht Feld für Feld ===== */
+.sq.m-strasse::before { content: ''; position: absolute; inset: 7%; border: 3px dashed #26323b; border-radius: 4px; opacity: .55; pointer-events: none; z-index: 2; }
+.sq[class*="m-farbe"] { transition: background-color .12s; }
+.sq.m-farbe0 { background: #ff6b6b !important; } .sq.m-farbe1 { background: #ffa94d !important; } .sq.m-farbe2 { background: #ffd43b !important; }
+.sq.m-farbe3 { background: #69db7c !important; } .sq.m-farbe4 { background: #4dabf7 !important; } .sq.m-farbe5 { background: #b197fc !important; }
+.sq.m-spur { opacity: .45; } /* außerhalb des Bildes nur eine leichte Spur */
+.sq.m-frisch { animation: fr-klecks .35s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes fr-klecks { 0% { transform: scale(.6); border-radius: 50%; } 100% { transform: scale(1); border-radius: 0; } }
+.sq.m-bild { animation: fr-glanz .9s ease-in-out 2; }
+@keyframes fr-glanz { 50% { filter: brightness(1.25) saturate(1.3); } }
+.fr-bilder { display: flex; gap: 8px; justify-content: center; flex-basis: 100%; }
+.fr-mini { width: 40px; height: 40px; border-radius: 10px; border: 2px solid var(--ink); display: grid; place-items: center; font-weight: 800; background: var(--panel); }
+.fr-mini.jetzt { background: #ffe27a; } .fr-mini.fertig { background: #e5f4e7; }
+@media (prefers-reduced-motion: reduce) { .sq.m-frisch, .sq.m-bild { animation: none; } }

@@ -30,7 +30,7 @@ window.KOMPETENZ = {
   // Labyrinthe und Zeitspiele (seit 21.12.: Hindernisse, Labyrinth hell, Labyrinth dunkel je Figur; Rennen Extra-Station)
   'k1-turm1b': { f: 'Turm', kann: 'Du findest mit dem Turm einen Weg um Kisten herum.' },
   'k1-turm-lab': { f: 'Wege planen', kann: 'Du findest mit dem Turm einen Weg durchs Labyrinth.' },
-  'k1-turm-lab2': { f: 'Im Kopf planen', kann: 'Du merkst dir einen Weg und ziehst den Turm im Dunkeln richtig.' },
+  'k1-turm-farbroller': { f: 'Farbroller', kann: 'Du weißt: Der Turm fährt über alle Felder zwischen Start und Ziel.' },
   'k1-laeufer1b': { f: 'Läufer', kann: 'Du findest mit dem Läufer einen Weg um Kisten herum.' },
   'k1-laeufer-lab': { f: 'Wege planen', kann: 'Du findest mit dem Läufer einen Weg durchs Labyrinth.' },
   'k1-laeufer-disco': { f: 'Katzen-Disco', kann: 'Du weißt: Jeder Läufer bleibt immer auf seiner Feldfarbe.' },

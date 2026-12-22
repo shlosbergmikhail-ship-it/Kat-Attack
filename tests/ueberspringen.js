@@ -22,7 +22,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 1.–3. Lehrkraft 21.12.: Im Katzendorf gibt es kein Überspringen mehr. Stein für Stein, die Rennen sind Extra-Stationen.
   P.stars = {}; P.stars['k1-turm1'] = 3; karte();
   t(offen(0, 'k1-turm1b') && !offen(0, 'k1-turm-lab') && !offen(0, 'k1-laeufer1') && !CA.intern.uebersprungen(K1, K1.stationen.findIndex(s => s.id === 'k1-turm1b')), 'Turm mit 3 Sternen: „Turm und Hindernisse“ offen, nichts wird übersprungen, Läufer noch zu');
-  ['k1-turm1b', 'k1-turm-lab', 'k1-turm-lab2'].forEach(id => { P.stars[id] = 1; }); karte();
+  ['k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab'].forEach(id => { P.stars[id] = 1; }); karte();
   t(offen(0, 'k1-laeufer1') && knopf(0, 'k1-turm2').classList.contains('bonus') && knopf(0, 'k1-laeufer1').classList.contains('next'), 'Nach Stein 4: Läufer offen (nächster Schritt), Turm-Rennen ist Extra-Station');
   K1.stationen.forEach(s => { if (/laeufer|dame|koenig|springer1/.test(s.id) && !s.bonus) P.stars[s.id] = 3; }); karte();
   t(!knopf(0, 'k1-springer2').classList.contains('bonus') && offen(0, 'k1-springer2') && !offen(0, 'k1-pferderennen') && !offen(0, 'k1-bauer1'), 'Springer mit 3 Sternen: Springer-Ziele Pflicht, Pferderennen und der Bauer noch zu');
