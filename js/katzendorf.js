@@ -22,7 +22,7 @@
       { id: ids[2], steine: [p[3]], nr: ['3'], symbol: symbole[1] }, { id: ids[3], steine: [p[4]], nr: ['4'], symbol: symbole[2] }];
   }
   const LAENDER_K1 = [
-    { name: 'Turm-Land', im: 'im Turm-Land', nom: 'das Turm-Land', sub: 'Hier gehen alle Wege gerade.', tint: '#EFE2CC', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [40, 84],
+    { name: 'Turm-Land', im: 'im Turm-Land', nom: 'das Turm-Land', sub: 'Hier gehen alle Wege gerade.', tint: '#EFE2CC', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [330, 84], bild: 'land-turm',
       figur: 'den Turm', gruppen: ['Turm'], aus: 170,
       weg: [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420], [390, 280], [560, 280], [560, 170], [940, 170]],
       // Lehrkraft 22.12.: Stein 3 der Farbroller, Stein 4 ein Labyrinth (hell, hell, dunkel); bewusst andere Reihenfolge als beim Läufer
@@ -99,6 +99,14 @@
     }
     const z = pts[pts.length - 1]; return d + ` L${z[0]} ${z[1] - OBEN}`;
   }
+  // Bach zwischen zwei Ländern: geschwungenes Ufer, Wasser mit Wellen
+  function bach(x, H) {
+    const ufer = (b, w) => { let l = `M${x - b} -10`, r = ''; for (let y = 0; y < H + 60; y += 120) { l += ` Q${x - b - w} ${y + 30} ${x - b} ${y + 60} Q${x - b + w} ${y + 90} ${x - b} ${y + 120}`; }
+      const e = Math.ceil((H + 60) / 120) * 120; r = ` L${x + b} ${e}`; for (let y = e; y > 0; y -= 120) r += ` Q${x + b + w} ${y - 30} ${x + b} ${y - 60} Q${x + b - w} ${y - 90} ${x + b} ${y - 120}`; return l + r + ' Z'; };
+    let s = `<path d="${ufer(46, 9)}" fill="#8FA04A"/><path d="${ufer(40, 9)}" fill="#6B4A2C"/><path d="${ufer(35, 9)}" fill="url(#kd-wasser)"/>`;
+    for (let y = 26, k = 0; y < H; y += 46, k++) s += `<path d="M${x - 20 + (k % 3) * 9} ${y} q7 -5 14 0 t14 0" fill="none" stroke="#E6F5EF" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
+    return s;
+  }
   function boden() {
     const W = LW * NL + 200, H = 820 - OBEN;
     let s = `<svg class="kd-boden" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>
@@ -106,13 +114,18 @@
       <pattern id="kd-schraeg" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 60L60 0M-15 15L15 -15M45 75L75 45" fill="none" stroke="#D3CBA6" stroke-width="1.5"/></pattern>
       <pattern id="kd-stern" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 0V60M0 30H60M0 0L60 60M60 0L0 60" fill="none" stroke="#E2C7D4" stroke-width="1.2"/></pattern>
       <pattern id="kd-punkte" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="3" fill="#C9C5E0"/></pattern>
-      <pattern id="kd-streifen" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M15 0V60M45 0V60" fill="none" stroke="#E2D49E" stroke-width="2"/></pattern></defs>`;
-    LAENDER.forEach((L, i) => { s += `<rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="${L.tint}"/><rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="url(#kd-${L.muster})" opacity=".7"/>`; });
+      <pattern id="kd-streifen" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M15 0V60M45 0V60" fill="none" stroke="#E2D49E" stroke-width="2"/></pattern>
+      <pattern id="kd-pflaster" width="34" height="26" patternUnits="userSpaceOnUse"><rect width="34" height="26" fill="#A58A68"/><g fill="#D9C4A0"><rect x="1" y="1" width="15" height="11" rx="4"/><rect x="18" y="1" width="15" height="11" rx="4" fill="#CDB591"/><rect x="-8" y="14" width="15" height="11" rx="4" fill="#D2BB96"/><rect x="9" y="14" width="16" height="11" rx="4" fill="#E2CFAE"/><rect x="27" y="14" width="15" height="11" rx="4" fill="#D2BB96"/></g></pattern>
+      <linearGradient id="kd-wasser" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3F8E95"/><stop offset=".45" stop-color="#68B7B6"/><stop offset="1" stop-color="#3F8E95"/></linearGradient></defs>`;
+    LAENDER.forEach((L, i) => { s += `<rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="${L.tint}"/><rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="url(#kd-${L.muster})" opacity=".7"/>`;
+      // Lehrkraft 23.12.: gemalter Boden (bilder/<bild>.webp, 1000 × 756), sonst Farbe mit Muster
+      if (L.bild) s += `<image href="bilder/${L.bild}.webp?v=1" x="${i * LW}" y="0" width="${LW}" height="${H}" preserveAspectRatio="none"/>`; });
     s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
-    for (let i = 0; i < NL; i++) s += `<rect x="${i * LW + LW - 40}" y="0" width="80" height="${H}" fill="#9FC3D9" opacity=".45"/>`;
+    for (let i = 0; i < NL; i++) s += bach(i * LW + LW, H);
     LAENDER.forEach((L, i) => {
       const [a, b] = L.strasse, d = L.sprung ? sprungWeg(P(i, L.weg)) : linie(P(i, L.weg));
-      s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${b}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (L.bild) s += `<path d="${d}" transform="translate(0 5)" fill="none" stroke="#4A2A14" stroke-opacity=".28" stroke-width="42" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#6B4A2C" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kd-pflaster)" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>`;
+      else s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${b}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`;
       if (L.schritte) s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="22" stroke-dasharray="3 20"/>`;
       L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${p[0] + i * LW} ${p[1] - OBEN} L${q[0] + i * LW} ${q[1] - OBEN}`).join(' ')}" fill="none" stroke="#9C7A52" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
     });
@@ -188,7 +201,7 @@
       const cls = ['kd-stein', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + (T.nr[0] === '▶' ? '0' : T.nr[0]) + ': ' : ''}${st.titel}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
       h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="left:${x + l * LW - gr / 2}px;top:${y - OBEN - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
-      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + 4}px">${esc(st.titel)}</span>`;
+      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + 10}px">${esc(st.titel)}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
       if (letzter && Z.n) h += `<span class="kd-sterne" style="left:${x + l * LW - 48}px;top:${T.nr ? y - OBEN - gr / 2 - 26 : y - OBEN + gr / 2 + (erster ? 26 : 4)}px">${STERN(Z.n)}</span>`;
     });
@@ -297,7 +310,7 @@
   }
   function welt() {
     let h = boden();
-    LAENDER.forEach((L, i) => { h += `<span class="kd-land-name" style="left:${i * LW + L.label[0]}px;top:${L.label[1] - OBEN}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
+    LAENDER.forEach((L, i) => { h += `<span class="kd-land-name${L.bild ? ' tafel' : ''}" style="left:${i * LW + L.label[0]}px;top:${L.label[1] - OBEN}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
     h += `<span class="kd-land-name kd-hafen" style="left:${NL * LW + 30}px;top:20px"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
     LAENDER.forEach((L, i) => { L.abs.forEach(A => { h += abstecher(A, i); }); L.teile.forEach(T => { h += steine(T, i); }); });
     h += bruecken() + katze();
@@ -389,7 +402,7 @@
       });
     }
     const LAENDER_K2 = [
-      kopie(0, { name: 'Turm-Kai', im: 'am Turm-Kai', nom: 'der Turm-Kai', sub: 'Der Turm schlägt gerade.', teile: stufenSteine(0, ['Turm']), abs: [] }),
+      kopie(0, { bild: '', label: [40, 84], name: 'Turm-Kai', im: 'am Turm-Kai', nom: 'der Turm-Kai', sub: 'Der Turm schlägt gerade.', teile: stufenSteine(0, ['Turm']), abs: [] }),
       kopie(1, { name: 'Läufer-Mole', im: 'an der Läufer-Mole', nom: 'die Läufer-Mole', sub: 'Der Läufer schlägt schräg.', teile: stufenSteine(1, ['Läufer']), abs: [] }),
       kopie(2, { name: 'Damen-Werft', im: 'auf der Damen-Werft', nom: 'die Damen-Werft', sub: 'Die Dame schlägt gerade und schräg.', teile: stufenSteine(2, ['Dame']), abs: [] }),
       kopie(3, { name: 'Königs-Leuchtturm', im: 'am Königs-Leuchtturm', nom: 'der Königs-Leuchtturm', sub: 'Auch der König schlägt.', teile: stufenSteine(3, ['König']), abs: [] }),

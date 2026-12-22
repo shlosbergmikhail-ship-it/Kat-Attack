@@ -871,3 +871,13 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .wk-schild.zu small { display: none; }
 .wk-katze { width: 54px; height: 87px; } .kd-katze { width: 54px; height: 87px; margin-top: -29px; }
 .wk-katze img, .kd-katze img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 2px rgba(60, 30, 10, .4)); }
+
+/* ----- Gemalte Dorfkarte (Lehrkraft 23.12.): Tafel mit dem Namen, Holzbrücke über den Bach ----- */
+.kd-land-name.tafel { margin-top: -10px; background: #FFF6E2; border: 3px solid #4A2A14; border-radius: 14px; box-shadow: 0 4px 0 #4A2A14; padding: 7px 12px 8px; }
+.kd-land-name.tafel b { font-size: 26px; } .kd-land-name.tafel small { font-size: 13px; margin-top: 4px; }
+.kd-bruecke, .kd-bruecke.auf { border: 0; border-radius: 6px; background: linear-gradient(#5E3A1C 0 7px, transparent 7px calc(100% - 7px), #5E3A1C calc(100% - 7px)), repeating-linear-gradient(90deg, #4A2A14 0 2px, #B98650 2px 6px, #A87440 6px 15px, #946236 15px 16px); box-shadow: 0 5px 0 #3E2411, 0 8px 6px rgba(40, 20, 5, .35); }
+.kd-bruecke > span { background: #FFF6E2; border: 2px solid #4A2A14; border-radius: 9px; padding: 4px 8px 4px 28px; margin-left: -34px; font-size: 15px; } .kd-bruecke > svg { position: relative; z-index: 1; width: 20px; height: 20px; margin-left: 10px; }
+.kd-bruecke.auf > span { background: #F9CF63; }
+.kd-bruecke:not(.auf) { filter: saturate(.75); }
+.kd-bruecke-zeile { margin-top: 3px; text-shadow: 0 0 3px #FFF6E2, 0 0 3px #FFF6E2, 0 0 5px #FFF6E2, 0 0 7px #FFF6E2; color: #3A2110; }
+.kd-name { color: #3A2110; } .kd-name.zu { color: #7A6448; }
