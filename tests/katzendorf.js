@@ -29,11 +29,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Lehrkraft 21.12.: Turm, Läufer, Dame, König je Steine 0–4 (0+1 eine Station), Rennen als Extra-Station daneben
   { const T0 = KD.LAENDER[0].teile;
     t(KD.LAENDER.slice(0, 4).every(L => L.teile.length === 4 && L.teile.map(x => x.nr.join('')).join(',') === '▶1,2,3,4' && L.abs.length === 1 && CA.findStation(L.abs[0].id).st.bonus && CA.findStation(L.abs[0].id).st.typ === 'race')
-      && T0.map(x => x.id).join() === 'k1-turm1,k1-turm1b,k1-turm-lab,k1-turm-lab2', 'Turm, Läufer, Dame, König: Steine ▶1, 2, 3, 4 und die Rennbahn als Extra-Station');
+      && T0.map(x => x.id).join() === 'k1-turm1,k1-turm1b,k1-turm-farbroller,k1-turm-lab', 'Turm, Läufer, Dame, König: Steine ▶1, 2, 3, 4 und die Rennbahn als Extra-Station');
     const st = id => CA.findStation(id).st;
     t(st('k1-turm1').runden.length === 3 && st('k1-turm1').runden[2].fish.length === 4 && !st('k1-turm1').runden[2].walls && st('k1-turm1b').runden.length === 3 && st('k1-turm1b').runden.every(r => r.walls || (r.gen && r.gen.walls))
-      && st('k1-turm-lab').hell === 3 && st('k1-turm-lab').stufen.every(x => x[1] >= 3) && !st('k1-turm-lab2').hell && st('k1-turm-lab2').bereit && !CA.KAPITEL[0].ueberspringen,
-      'Turm: Stein 1 mit drei Runden (die dritte mit 4 Fischen ohne Kisten), Stein 2 mit Kisten, Labyrinth hell ab 3 Zügen, dann dunkel; kein Überspringen mehr');
+      && st('k1-turm-farbroller').typ === 'farbroller' && st('k1-turm-lab').hell === 2 && st('k1-turm-lab').anzahl === 3 && st('k1-turm-lab').dunkelPflicht && st('k1-turm-lab').bereit && st('k1-turm-lab').stufen.every(x => x[1] >= 3) && !CA.KAPITEL[0].ueberspringen,
+      'Turm: Stein 1 mit drei Runden (die dritte mit 4 Fischen ohne Kisten), Stein 2 mit Kisten, Stein 3 Farbroller, Stein 4 Labyrinth (hell, hell, dunkel); kein Überspringen mehr');
     // Lehrkraft 21.12.: Springer ▶0+1 Fische (4 Runden, ohne Hindernisse), 2 Ziele, 3 Parken, 4 Pferderennen; Pferdeäpfel Bonus
     // Lehrkraft 22.12.: Läufer ▶1 Fische, 2 Hindernisse, 3 Labyrinth (hell, hell, dunkel), 4 Katzen-Disco
     const LL = KD.LAENDER[1];
@@ -55,11 +55,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(doc.querySelector('#app').classList.contains('kd-view'), 'Dorfkarte: breite Ansicht');
   t(/Turm-Land/.test(doc.querySelector('.kd-titel').textContent) && /Willkommen im Turm-Land/.test(mira()), 'Turm-Land: Mira begrüßt und zeigt auf den leuchtenden Stein');
   t(stein('k1-turm1').classList.contains('jetzt') && !!stein('k1-turm1').querySelector('svg') && /Der Turm/.test(doc.querySelector('.kd-name').textContent), 'Erster Stein leuchtet, hat ▶ und heißt „Der Turm“');
-  t(stein('k1-turm-lab').classList.contains('zu') && stein('k1-turm-lab2').classList.contains('dunkel') && abs('k1-turm2').classList.contains('bonus') && /Bonus/.test(abs('k1-turm2').textContent), 'Labyrinth-Steine noch zu (Stein 4 dunkel), Rennbahn mit Bonus-Band');
+  t(stein('k1-turm-farbroller').classList.contains('zu') && stein('k1-turm-lab').classList.contains('zu') && abs('k1-turm2').classList.contains('bonus') && /Bonus/.test(abs('k1-turm2').textContent), 'Farbroller und Labyrinth noch zu, Rennbahn mit Bonus-Band');
   t(doc.querySelectorAll('.kd-nebel').length === 6, 'Die anderen sechs Länder liegen im Nebel');
   stein('k1-turm1', 1).click(); await sleep(30);
   t(/Fang beim Stein mit dem Pfeil an/.test(mira()), 'Stein 1 vor Stein 0: Mira sagt „Fang beim Stein mit dem Pfeil an!“');
-  stein('k1-turm-lab').click(); await sleep(30);
+  stein('k1-turm-farbroller').click(); await sleep(30);
   t(/noch zu/.test(mira()), 'Späterer Stein: noch zu');
   abs('k1-turm2').click(); await sleep(30);
   t(/öffnet sich/.test(mira()), 'Gesperrter Abstecher: Hinweis statt Station');
@@ -73,9 +73,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Stein für Stein: auch mit 3 Sternen gibt es kein Überspringen mehr (Lehrkraft 21.12.)
   P.stars['k1-turm1'] = 3; KD.land(0); await sleep(30);
   t(stein('k1-turm1').classList.contains('fertig') && stein('k1-turm1b').classList.contains('jetzt') && /Turm und Hindernisse/.test(mira()) && /★★★/.test(doc.querySelector('.kd-sterne').textContent), 'Stein 0+1 geschafft (3 Sterne): Stein 2 leuchtet, nichts wird übersprungen');
-  P.stars['k1-turm1b'] = 2; P.stars['k1-turm-lab'] = 2; KD.land(0); await sleep(30);
-  t(stein('k1-turm-lab2').classList.contains('jetzt') && !doc.querySelector('[data-kdb="0"]').classList.contains('auf') && /noch zu/.test(abs('k1-turm2').textContent), 'Stein 4 (dunkel) leuchtet: Pflicht, Brücke noch zu, Rennbahn noch zu');
-  P.stars['k1-turm-lab2'] = 1; KD.land(0); await sleep(30);
+  P.stars['k1-turm1b'] = 2; P.stars['k1-turm-farbroller'] = 2; KD.land(0); await sleep(30);
+  t(stein('k1-turm-lab').classList.contains('jetzt') && !doc.querySelector('[data-kdb="0"]').classList.contains('auf') && /noch zu/.test(abs('k1-turm2').textContent), 'Stein 4 (Labyrinth) leuchtet: Pflicht, Brücke noch zu, Rennbahn noch zu');
+  P.stars['k1-turm-lab'] = 1; KD.land(0); await sleep(30);
   t(/freiwillig/.test(abs('k1-turm2').textContent) && abs('k1-turm2').classList.contains('lockt') && doc.querySelector('[data-kdb="0"]').classList.contains('auf') && /Rennbahn wartet/.test(mira()), 'Alle Steine geschafft: Brücke offen, Rennbahn glitzert (freiwillig, für Gold)');
   doc.querySelector('[data-kdb="0"]').click(); await sleep(50);
   t(/Läufer-Land/.test(doc.querySelector('.kd-titel').textContent) && /Willkommen im Läufer-Land/.test(mira()) && doc.querySelectorAll('.kd-nebel').length === 5, 'Über die Brücke: Läufer-Land, Mira begrüßt, ein Land weniger im Nebel');
@@ -102,7 +102,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!!doc.querySelector('.kd-welt'), 'Zurück aus einer Kapitel-1-Station: Dorfkarte');
   CA.openStation(1, 0); await sleep(100); weg();
   doc.querySelector('.topbar .back').click(); await sleep(30);
-  t(!!doc.querySelector('.wk-kapitel') && /Mäusehafen/.test(doc.querySelector('.kd-titel').textContent), 'Zurück aus Kapitel 2: Lernpfad des Mäusehafens (Landkarte 18.12.)');
+  t(!!doc.querySelector('.kd-welt') && /Kapitel 2 · Turm-Kai/.test(doc.querySelector('.kd-titel').textContent), 'Zurück aus Kapitel 2: Hafenkarte des Mäusehafens (Lehrkraft 22.12.)');
 
   w.close();
 
@@ -118,17 +118,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   C2.openStation(0, ix('k1-turm1b')); await sleep(150); d2.querySelectorAll('.overlay').forEach(o => o.remove());
   d2.querySelector('[data-a="testok"]').click(); await sleep(100);
   k2(/^Weiter$/).click(); await sleep(100);
-  t(!!d2.querySelector('.kd-welt') && /Turm-Land/.test(d2.querySelector('.kd-titel').textContent) && d2.querySelector('.kd-stein.jetzt[data-kd="k1-turm-lab"]'), '„Weiter“ nach Stein 2: zurück auf die Karte, das Kätzchen steht am leuchtenden Stein 3 (Lehrkraft 21.12.)');
-  P2.stars['k1-turm-lab'] = 2;
-  C2.openStation(0, ix('k1-turm-lab2')); await sleep(150); d2.querySelectorAll('.overlay').forEach(o => o.remove());
+  t(!!d2.querySelector('.kd-welt') && /Turm-Land/.test(d2.querySelector('.kd-titel').textContent) && d2.querySelector('.kd-stein.jetzt[data-kd="k1-turm-farbroller"]'), '„Weiter“ nach Stein 2: zurück auf die Karte, das Kätzchen steht am leuchtenden Stein 3 (Lehrkraft 21.12.)');
+  P2.stars['k1-turm-farbroller'] = 2;
+  C2.openStation(0, ix('k1-turm-lab')); await sleep(150); d2.querySelectorAll('.overlay').forEach(o => o.remove());
   d2.querySelector('[data-a="testok"]').click(); await sleep(100);
   k2(/^Weiter$/).click(); await sleep(100);
   t(!!d2.querySelector('.kd-welt') && /Turm-Land/.test(d2.querySelector('.kd-titel').textContent) && d2.querySelector('[data-kdb="0"]').classList.contains('auf') && /Rennbahn wartet/.test(d2.querySelector('#kd-mira').textContent), '„Weiter“ nach dem letzten Turm-Stein: Turm-Land, Brücke offen, Mira zeigt auf die Rennbahn');
-  // Stein 3 nur im Hellen (Kisten sichtbar, kein „Bereit“), Stein 4 im Dunkeln mit „Bereit“
+  // Stein 3 der Farbroller (gestrichelte Straße), Stein 4 das Labyrinth: erst im Hellen, Kisten sichtbar
+  C2.openStation(0, ix('k1-turm-farbroller')); await sleep(250); [...d2.querySelectorAll('.overlay [data-k]')].forEach(b => b.click()); await sleep(150);
+  t(d2.querySelectorAll('#board .sq.m-strasse').length > 0 && /frisch gestrichen/.test(d2.querySelector('.say').textContent), 'Stein 3: Farbroller mit gestrichelter Straße');
   C2.openStation(0, ix('k1-turm-lab')); await sleep(250); [...d2.querySelectorAll('.overlay [data-k]')].forEach(b => b.click()); await sleep(150);
-  t(!d2.querySelector('.tray [data-a=bereit]') && d2.querySelectorAll('#board .it-wall').length > 0 && /Zieh den Turm zum Ziel/.test(d2.querySelector('.say').textContent) && !/Erst im Hellen/.test(d2.querySelector('.say').textContent), 'Stein 3: Labyrinth im Hellen, Kisten sichtbar, kein „Bereit“');
-  C2.openStation(0, ix('k1-turm-lab2')); await sleep(250); [...d2.querySelectorAll('.overlay [data-k]')].forEach(b => b.click()); await sleep(150);
-  t(!!d2.querySelector('.tray [data-a=bereit]'), 'Stein 4: Labyrinth im Dunkeln mit „Bereit“');
+  t(!d2.querySelector('.tray [data-a=bereit]') && d2.querySelectorAll('#board .it-wall').length > 0 && /Zieh den Turm zum Ziel/.test(d2.querySelector('.say').textContent), 'Stein 4: Labyrinth beginnt im Hellen, Kisten sichtbar');
   C2.openStation(0, ix('k1-laeufer1')); await sleep(150); d2.querySelectorAll('.overlay').forEach(o => o.remove());
   d2.querySelector('[data-a="testok"]').click(); await sleep(100);
   k2(/^Übersicht$/).click(); await sleep(100);

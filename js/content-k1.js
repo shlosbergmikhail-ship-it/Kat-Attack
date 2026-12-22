@@ -32,10 +32,11 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 3, min: 3, max: 5 } },
         { help: 2, gen: { fish: 3, walls: 4, min: 4, max: 6 } } // Wachen erst später, „angreifen“ ist hier noch nicht erklärt (Fable S11)
       ] },
-    { id: 'k1-turm-lab', titel: 'Turm-Labyrinth', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, hell: 3, stufen: [[8, 3, 4], [10, 4, 5], [12, 4, 6]],
-      intro: 'Drei Labyrinthe: Zieh den Turm zum Ziel. Die Kisten stehen im Weg, du brauchst mehrere Züge.' },
-    { id: 'k1-turm-lab2', titel: 'Turm-Labyrinth im Dunkeln', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, bereit: true, stufen: [[6, 2, 3], [9, 3, 4], [12, 3, 5]],
-      intro: 'Jetzt im Dunkeln: Merk dir die Kisten und den Weg. Tippe auf „Bereit“, dann wird es dunkel. Es wird von Mal zu Mal schwerer.' },
+    // Lehrkraft 22.12.: Stein 3 der Farbroller, Stein 4 ein Labyrinth (einfach hell, schwerer hell, dann dunkel)
+    { id: 'k1-turm-farbroller', titel: 'Der Farbroller', gruppe: 'Turm', typ: 'farbroller', figur: 'r',
+      intro: 'Der Turm hat einen Farbroller! Wo er langfährt, wird alles bunt. Mal die gestrichelten Straßen an. Schaffst du es mit wenigen Zügen?' },
+    { id: 'k1-turm-lab', titel: 'Turm-Labyrinth', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, hell: 2, dunkelPflicht: true, bereit: true, stufen: [[8, 3, 4], [12, 4, 6], [9, 3, 4]],
+      intro: 'Drei Labyrinthe: Zieh den Turm zum Ziel. Zweimal im Hellen, beim dritten Mal wird es dunkel. Merk dir dann die Kisten!' },
     { id: 'k1-turm2', bonus: true, titel: 'Turm-Rennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
@@ -89,6 +90,9 @@ window.KAPITEL1 = {
         { help: 1, start: 'e1', fish: ['f2', 'f3', 'e4'] },
         { help: 1, start: 'd4', fish: ['b6', 'c2', 'f3', 'f6'] } // Lehrkraft 21.12.: vier Fische verteilt, ohne Hindernis
       ] },
+    // Lehrkraft 22.12.: Stein 2 „Zum Thron!“ (statt „Das knackt!“), Stein 3 Hindernisse, Stein 4 ein Labyrinth (hell, hell, dunkel)
+    { id: 'k1-koenig-thron', titel: 'Zum Thron!', gruppe: 'König', typ: 'thron', figur: 'k',
+      intro: 'Der König will zu seinem Thron. Aber im Schloss fallen Teller aus dem Schrank! Der König geht immer nur einen Schritt. Die Schatten zeigen, wo die Teller gleich landen.' },
     { id: 'k1-koenig1b', titel: 'König und Hindernisse', gruppe: 'König', typ: 'collect', figur: 'k',
       intro: 'Jetzt stehen Kisten im Weg. Der König geht um sie herum, immer nur ein Feld.',
       runden: [
@@ -97,10 +101,8 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 7, min: 6, max: 8 } } // ohne Wachen (Lehrkraft 11.12.)
       ] },
     // „Sicherer König“ seit 9.12. im Parkplatz (Lehrkraft: Wachen überflüssig; das Thema kommt in K2 „Auch der König schlägt“)
-    { id: 'k1-koenig3', titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, hell: 3, stufen: [[10, 3, 5], [12, 4, 6], [14, 5, 7]],
-      intro: 'Drei Labyrinthe: Zieh den König zum Ziel. Die Kisten stehen im Weg, du brauchst mehrere Züge.' },
-    { id: 'k1-koenig3d', titel: 'Königs-Labyrinth im Dunkeln', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, bereit: true, stufen: [[8, 3, 4], [10, 3, 5], [12, 4, 6]],
-      intro: 'Jetzt im Dunkeln: Merk dir die Kisten und den Weg. Tippe auf „Bereit“, dann wird es dunkel. Es wird von Mal zu Mal schwerer.' },
+    { id: 'k1-koenig3', titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, hell: 2, dunkelPflicht: true, bereit: true, stufen: [[10, 3, 5], [12, 4, 6], [10, 3, 5]],
+      intro: 'Drei Labyrinthe: Zieh den König zum Ziel. Zweimal im Hellen, beim dritten Mal wird es dunkel. Merk dir dann die Kisten!' },
     { id: 'k1-koenig2', bonus: true, titel: 'Königs-Rennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 45, sterne: [1, 2, 3],
       intro: 'Immer nur ein Feld! Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 2, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)

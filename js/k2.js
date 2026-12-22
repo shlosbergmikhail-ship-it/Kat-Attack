@@ -789,7 +789,8 @@
       }, 1700);
     });
     ctx.buttons({ tip: () => { if (busy) return; const m = KG.zuege(V.b, 'w').find(x => x.cap); if (m) { b.arrow(m.from, m.to, 'good', 1800); ctx.say('Hier kann der König sicher schlagen.'); } } });
-    vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
+    if (st.vorfuehrung === false) load(); // Lehrkraft 22.12.: nur Stufe 1 zeigt die Vorführung
+    else vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
   };
 
   // ---------- Kann ich das? (Kapitel 2) ----------

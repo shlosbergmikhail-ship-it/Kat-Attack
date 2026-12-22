@@ -163,7 +163,8 @@
     const typen = shuffle(['b', 'r', 'q', 'n', 'k', 'b', 'n', 'q']);
     ctx.select(() => false);
     function show() {
-      const t = typen[k % typen.length], mitHindernis = k >= st.runden / 2;
+      // Lehrkraft 22.12.: als einzelne Stufe (rundeAb, von) gilt die Runde der alten Station
+      const kk = k + (st.rundeAb || 0), N = st.von || st.runden, t = typen[k % typen.length], mitHindernis = kk >= N / 2;
       const q = Math.floor(Math.random() * 64);
       // Zweite Hälfte wie im Lehrbuch (Fable W9): eine eigene Figur versperrt den Weg, eine schwarze darf geschlagen werden
       let eigene = -1, fremd = -1;
@@ -179,7 +180,7 @@
       b.set({ pieces, items: {}, marks: {} });
       ctx.counter(`${k + 1}/${st.runden}`);
       const zusatz = eigene >= 0 ? ' Die eigene weiße Figur versperrt den Weg, die schwarze darfst du schlagen.' : '';
-      ctx.say((k === 0 ? st.intro + ' ' : '') + `${NAME[t]} auf ${sqName(q)}: Auf wie viele Felder kann ${DER[t]} ziehen?` + (eigene >= 0 && k === Math.ceil(st.runden / 2) ? zusatz : ''));
+      ctx.say((k === 0 ? st.intro + ' ' : '') + `${NAME[t]} auf ${sqName(q)}: Auf wie viele Felder kann ${DER[t]} ziehen?` + (eigene >= 0 && kk === Math.ceil(N / 2) ? zusatz : ''));
       if (st.antippen) { antippen(t, q, ziele, pieces); return; }
       const opts = shuffle([...new Set([n, n + 1, Math.max(1, n - 1), n + 2, Math.max(1, n - 2)])].slice(0, 4));
       if (!opts.includes(n)) opts[0] = n;

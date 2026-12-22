@@ -45,11 +45,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const bonus = K1.stationen.filter(s => s.bonus).map(s => s.id).sort();
     t(bonus.join() === 'k1-dame-rennen,k1-erdbeben,k1-kekse,k1-koenig2,k1-laeufer2,k1-nachbeben,k1-turm2', 'Kapitel 1: die vier Rennen, Brezels Buchstabenkekse, großes Erdbeben und Nachbeben sind Extra-Stationen (Lehrkraft 21.12.)');
     const haupt = K1.stationen.filter(s => !s.bonus).map(s => s.id);
-    t(JSON.stringify(haupt) === JSON.stringify(['k1-turm1', 'k1-turm1b', 'k1-turm-lab', 'k1-turm-lab2', 'k1-laeufer1', 'k1-laeufer1b', 'k1-laeufer-lab', 'k1-laeufer-disco', 'k1-dame1', 'k1-dame1b', 'k1-dame2', 'k1-dame2d', 'k1-koenig1', 'k1-koenig1b', 'k1-koenig3', 'k1-koenig3d', 'k1-springer1', 'k1-springer2', 'k1-springer-parken', 'k1-pferderennen', 'k1-bauer1', 'k1-bauer3', 'k1-aufstellung', 'k1-boss']), 'Hauptweg K1 (21.12.): Turm bis König je Fische, Hindernisse, Labyrinth hell, Labyrinth dunkel; Springer: Fische, Ziele, Parken, Pferderennen');
+    t(JSON.stringify(haupt) === JSON.stringify(['k1-turm1', 'k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab', 'k1-laeufer1', 'k1-laeufer1b', 'k1-laeufer-lab', 'k1-laeufer-disco', 'k1-dame1', 'k1-dame1b', 'k1-dame2', 'k1-dame2d', 'k1-koenig1', 'k1-koenig-thron', 'k1-koenig1b', 'k1-koenig3', 'k1-springer1', 'k1-springer2', 'k1-springer-parken', 'k1-pferderennen', 'k1-bauer1', 'k1-bauer3', 'k1-aufstellung', 'k1-boss']), 'Hauptweg K1 (21.12.): Turm bis König je Fische, Hindernisse, Labyrinth hell, Labyrinth dunkel; Springer: Fische, Ziele, Parken, Pferderennen');
     const typen = K1.stationen.filter(s => s.figur && s.figur !== 'p').map(s => s.figur + ':' + s.typ).join(' ');
     t(['r', 'b', 'q', 'k'].every(f => typen.includes(f + ':collect') && typen.includes(f + ':maze') && typen.includes(f + ':race')) && !typen.includes('n:maze') && !typen.includes('n:race'), 'Turm, Läufer, Dame, König: Fische, Labyrinth, Zeitspiel; Springer ohne Labyrinth und Rennen');
     const ids2 = K2.stationen.map(s => s.id);
-    t(ids2.indexOf('k1-turm3') === ids2.indexOf('k2-schlagen') + 1 && ids2.includes('k1-laeufer3') && ids2.includes('k1-dame3') && ids2.includes('k1-bauer2'), 'Kapitel 2: fleißiger Turm, Läufer, Dame und Bauer stehen jetzt in Kapitel 2');
+    t(ids2.indexOf('k1-turm3') === ids2.indexOf('k2-schlagen-3') + 1 && ids2.includes('k1-laeufer3') && ids2.includes('k1-dame3') && ids2.includes('k1-bauer2'), 'Kapitel 2: fleißiger Turm, Läufer, Dame und Bauer stehen jetzt in Kapitel 2');
     t(K2.stationen.filter(s => s.bonus).map(s => s.id).join() === 'k1-zaehlen', 'In K2 ist seit 11.12. abends alles Pflicht; seit 19.12. nur „Worauf passt die Figur auf?“ als Kür');
   }
   // 3. Karte: Seitenweg

@@ -22,7 +22,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 1.–3. Lehrkraft 21.12.: Im Katzendorf gibt es kein Überspringen mehr. Stein für Stein, die Rennen sind Extra-Stationen.
   P.stars = {}; P.stars['k1-turm1'] = 3; karte();
   t(offen(0, 'k1-turm1b') && !offen(0, 'k1-turm-lab') && !offen(0, 'k1-laeufer1') && !CA.intern.uebersprungen(K1, K1.stationen.findIndex(s => s.id === 'k1-turm1b')), 'Turm mit 3 Sternen: „Turm und Hindernisse“ offen, nichts wird übersprungen, Läufer noch zu');
-  ['k1-turm1b', 'k1-turm-lab', 'k1-turm-lab2'].forEach(id => { P.stars[id] = 1; }); karte();
+  ['k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab'].forEach(id => { P.stars[id] = 1; }); karte();
   t(offen(0, 'k1-laeufer1') && knopf(0, 'k1-turm2').classList.contains('bonus') && knopf(0, 'k1-laeufer1').classList.contains('next'), 'Nach Stein 4: Läufer offen (nächster Schritt), Turm-Rennen ist Extra-Station');
   K1.stationen.forEach(s => { if (/laeufer|dame|koenig|springer1/.test(s.id) && !s.bonus) P.stars[s.id] = 3; }); karte();
   t(!knopf(0, 'k1-springer2').classList.contains('bonus') && offen(0, 'k1-springer2') && !offen(0, 'k1-pferderennen') && !offen(0, 'k1-bauer1'), 'Springer mit 3 Sternen: Springer-Ziele Pflicht, Pferderennen und der Bauer noch zu');
@@ -30,8 +30,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(offen(0, 'k1-bauer1') && knopf(0, 'k1-kekse').classList.contains('bonus'), 'Nach dem Pferderennen ist der Bauer offen, Brezels Buchstabenkekse ist Extra-Station');
   t(offen(0, 'k1-bauer3') && !offen(0, 'k1-aufstellung'), '„Bauer wird Dame“ bleibt Pflicht, auch mit 3 Sternen beim Bauern');
   // 4. Kapitel 2
-  P.stars['k2-schlagen'] = 3; karte();
-  t(offen(1, 'k2-schlagen-laeufer') && knopf(1, 'k1-turm3').classList.contains('bonus'), 'K2: 3 Sterne bei „Der Turm schlägt“ → „Der Läufer schlägt“ offen, fleißiger Turm freiwillig');
+  P.stars['k2-schlagen'] = 3; P.stars['k2-schlagen-2'] = 1; P.stars['k2-schlagen-3'] = 1; karte(); // 22.12.: jede Stufe ein eigener Stein
+  t(offen(1, 'k2-schlagen-laeufer') && knopf(1, 'k1-turm3').classList.contains('bonus') && knopf(1, 'k1-turm3-5').classList.contains('bonus'), 'K2: 3 Sterne bei „Der Turm schlägt“ (Stufen 2 und 3 geschafft) → „Der Läufer schlägt“ offen, fleißiger Turm freiwillig');
   P.stars['k2-schlagen'] = 1; karte();
   t(!offen(1, 'k2-schlagen-laeufer'), 'K2: mit 1 Stern geht es über den fleißigen Turm');
   // 4b. Kapitel 4 (12.12.): gekürzt; Blitz-Runden sind Übungen

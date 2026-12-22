@@ -32,7 +32,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 1. Reihenfolge und Parkplatz
   {
-    t(JSON.stringify(K2.stationen.map(s => s.id)) === JSON.stringify(['k2-schlagen', 'k1-turm3', 'k2-schlagen-laeufer', 'k1-laeufer3', 'k2-schlagen-dame', 'k1-dame3', 'k2-koenig', 'k2-schlagen-springer', 'k2-springer-fleiss', 'k2-aepfel', 'k2-schlagen-bauer', 'k1-bauer2', 'k2-zaehlen-kurz', 'k1-zaehlen', 'k2-boss']) && K2.stationen.filter(s => s.bonus).map(s => s.id).join() === 'k1-zaehlen' && ['k2-werte', 'k2-tausch'].every(id => CA.findStation(id).st && CA.KAPITEL[CA.findStation(id).ci].id === 'k6'), 'Kapitel 2 (11.12. abends): je Figur „… schlägt“ und „Der fleißige …“, alles Pflicht; dann Werte, Tausch, Prüfung');
+    t(JSON.stringify([...new Set(K2.stationen.map(s => s.basis || s.id))]) === JSON.stringify(['k2-schlagen', 'k1-turm3', 'k2-schlagen-laeufer', 'k1-laeufer3', 'k2-schlagen-dame', 'k1-dame3', 'k2-koenig', 'k2-schlagen-springer', 'k2-springer-fleiss', 'k2-aepfel', 'k2-schlagen-bauer', 'k1-bauer2', 'k2-zaehlen-kurz', 'k1-zaehlen', 'k2-boss']) && K2.stationen.filter(s => s.bonus).map(s => s.id).join() === 'k1-zaehlen' && ['k2-werte', 'k2-tausch'].every(id => CA.findStation(id).st && CA.KAPITEL[CA.findStation(id).ci].id === 'k6'), 'Kapitel 2 (11.12. abends): je Figur „… schlägt“ und „Der fleißige …“, alles Pflicht; dann Werte, Tausch, Prüfung');
     const geparkt = PARK.stationen.map(s => s.id);
     t(['k2-angegriffen', 'k2-beschuetzt', 'k2-bedroht', 'k2-angreifen', 'k2-sicher', 'k2-vorsicht1', 'k2-vorsicht2', 'k2-armee1', 'k2-armee2', 'k1-koenig4'].every(id => geparkt.includes(id)) && !K1.stationen.some(s => s.id === 'k1-koenig4'), 'Parkplatz: neun K2-Stationen und „Sicherer König“ aus K1');
     t(PARK.stationen.find(s => s.id === 'k2-vorsicht1').titel === 'Die rasenden Figuren', 'Vorsicht 1 heißt jetzt „Die rasenden Figuren“ (Notiz 7.12.)');
@@ -46,9 +46,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (const st of K2.stationen.filter(s => s.typ === 'schlagfolge')) {
       let gut = 0;
       for (let i = 0; i < 60; i++) {
-        const R = CA.genOpferRunde(st.figur, st.schwarz[i % 3]); if (!R) continue;
+        const R = CA.genOpferRunde(st.figur, st.schwarz[i % st.schwarz.length]); if (!R) continue; // 22.12.: Stufen haben je eine Runde
         const x = Array(64).fill(''); x[idx(R.start)] = R.figur.toUpperCase(); R.schwarz.forEach(([p, q]) => { x[idx(q)] = p; });
-        if (R.schwarz.length === st.schwarz[i % 3] && CA.opferKette(C.toFEN({ b: x, turn: 'w', castle: '', ep: -1, half: 0, full: 1 }))) gut++;
+        if (R.schwarz.length === st.schwarz[i % st.schwarz.length] && CA.opferKette(C.toFEN({ b: x, turn: 'w', castle: '', ep: -1, half: 0, full: 1 }))) gut++;
       }
       t(gut === 60, `${st.titel}: 60 erzeugte Stellungen, jede geht mit Opfern Schlag für Schlag auf, immer genau ein Schlag (${gut}/60)`);
     }
@@ -57,7 +57,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (let i = 0; i < 80 && !/Ungeschickt/.test(sag()); i++) await sleep(200);
     t(/Ungeschickt/.test(sag()), 'Vorführung: Schwarz opfert sich „ungeschickt“');
     for (let i = 0; i < 80 && !/^Runde 1/.test(zaehler()); i++) await sleep(200);
-    t(/^Runde 1\/3/.test(zaehler()), 'Danach Runde 1/3 selbst');
+    t(/^Runde 1\/1/.test(zaehler()), 'Danach selbst (22.12.: Stufe 1 ist eine Runde, Stufen 2 und 3 sind eigene Steine)');
     const lage = () => { const bb = brett(); return Object.assign(C.parseFEN(C.toFEN({ b: bb, turn: 'w', castle: '', ep: -1, half: 0, full: 1 })), { variant: 'army' }); };
     const ohne = C.legalMoves(lage()).find(m => !m.cap);
     zug(ohne.from, ohne.to); await sleep(60);
@@ -71,7 +71,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       zug(caps[0].from, caps[0].to); schritte++; await sleep(1500);
     }
     await sleep(800);
-    t(immerEiner && schritte >= 8, `Jedes Mal genau ein möglicher Schlag, Schwarz hat sich immer sofort geopfert (${schritte} Schläge)`);
+    t(immerEiner && schritte >= 2, `Jedes Mal genau ein möglicher Schlag, Schwarz hat sich immer sofort geopfert (${schritte} Schläge)`);
     t(CA.starsOf('k2-schlagen') === 2, 'Alle 3 Runden geschafft (ein Fehlversuch → 2 Sterne): ' + CA.starsOf('k2-schlagen'));
     await oeffne('k2-schlagen-springer', 300);
     t(!/Beispiel/.test(zaehler()) && brett().includes('N'), 'Der Springer schlägt: ohne lange Vorführung, mit dem Springer');
