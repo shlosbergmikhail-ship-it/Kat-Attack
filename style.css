@@ -821,24 +821,29 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 
 /* ----- Gezeichnetes Katzenzimmer und gezeichnete Kätzchen (Lehrkraft 23.12.) -----
    Der Raum ist immer quadratisch wie das Bild, alle Maße in cqw: So liegen Knöpfe, Orden und Kätzchen auf jedem Gerät richtig. */
-.home.zimmer .raum { container-type: inline-size; display: block; box-sizing: border-box; width: min(100%, max(300px, calc(100vh - 215px))); aspect-ratio: 1; min-height: 0; margin: 0 auto; padding: 0; background: #c99a63 url(bilder/zimmer.jpg?v=2) center / 100% 100%; }
+.home.zimmer .raum { container-type: inline-size; display: block; box-sizing: border-box; width: min(100%, max(300px, calc(100vh - 215px))); aspect-ratio: 1; min-height: 0; margin: 0 auto; padding: 0; background: #c99a63 url(bilder/zimmer.jpg?v=3) center / 100% 100%; }
 .home.zimmer .raum::before { content: none; }
 .home.zimmer .objekt { position: absolute; min-height: 0; margin: 0; padding: 0; display: block; background: none; border: 0; box-shadow: none; border-radius: 3cqw; }
 .home.zimmer .objekt.schrank { left: 1.5%; top: 22.5%; width: 32.5%; height: 57.5%; }
-.home.zimmer .objekt.karte { left: 34%; top: 24.6%; width: 34.4%; height: 33.7%; }
-.wandkarte { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1248 / 948; filter: drop-shadow(0 .6cqw .5cqw rgba(60, 30, 10, .45)); }
+.home.zimmer .objekt.karte { left: 29.3%; top: 7.4%; width: 42%; height: 40%; z-index: 1; }
+/* Schrankecke, Regalecke und Laterne liegen vor der Karte, die dahinter an der Wand hängt */
+.home.zimmer .raum::after { content: ''; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1024 / 432; background: url(bilder/zimmer-vorne.webp?v=1) 0 0 / 100% 100%; pointer-events: none; z-index: 1; }
+.home.zimmer .objekt.schrank, .home.zimmer .objekt.regal-moebel { z-index: 2; } .home.zimmer .mein-kaetzchen { z-index: 3; }
+.wandkarte { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1248 / 948; filter: drop-shadow(0 .6cqw .5cqw rgba(60, 30, 10, .45)); }
 .wandkarte img, .wandkarte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wandkarte .wk-bau.zu { filter: none; opacity: .5; } .wandkarte .wk-glanz { animation: none; }
 .home.zimmer .objekt.regal-moebel { left: 68%; top: 27%; width: 30%; height: 53%; }
 .home.zimmer .objekt:active { transform: none; box-shadow: none; }
-.home.zimmer .objekt.neu { box-shadow: inset 0 0 0 .7cqw rgba(255, 224, 130, .95), inset 0 0 4cqw .5cqw rgba(255, 214, 102, .6); }
+.home.zimmer .objekt.neu:not(.karte) { box-shadow: inset 0 0 0 .7cqw rgba(255, 224, 130, .95), inset 0 0 4cqw .5cqw rgba(255, 214, 102, .6); }
 @media (hover: hover) { .home.zimmer .objekt:hover { filter: none; background: radial-gradient(closest-side, rgba(255, 231, 150, .42), rgba(255, 231, 150, 0)); } }
 .schildchen { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); box-sizing: border-box; width: 98%; padding: .7cqw .4cqw .9cqw; display: flex; flex-direction: column; align-items: center; background: #fff4e0; border: max(2px, .45cqw) solid var(--ink); border-radius: 2cqw; box-shadow: 0 .5cqw 0 var(--ink); line-height: 1.15; }
-.objekt.karte .schildchen { top: auto; bottom: 76.5%; width: max-content; min-width: 70%; max-width: 104%; padding-left: 1.6cqw; padding-right: 1.6cqw; }
+.objekt.karte .schildchen { top: 80%; bottom: auto; width: max-content; min-width: 56%; max-width: 84%; padding-left: 1.6cqw; padding-right: 1.6cqw; }
 .home.zimmer .schildchen b { font-size: clamp(14px, 3.3cqw, 20px); }
 .home.zimmer .schildchen small { font-size: clamp(10px, 2.9cqw, 14px); line-height: 1.15; color: #4a5560; }
 .home.zimmer .neu-mark { top: -3cqw; right: -1cqw; z-index: 3; }
-.home.zimmer .objekt.karte .neu-mark { top: auto; bottom: calc(100% - 5px); right: -1.4cqw; }
+.home.zimmer .objekt.karte .neu-mark { top: -2.4cqw; right: auto; left: -1cqw; }
+@container (max-width: 420px) { .ort-vor { display: none; } }
+.objekt.karte.neu .wandkarte { filter: drop-shadow(0 0 1.2cqw #ffe082) drop-shadow(0 0 2.4cqw #ffd666); }
 .regal-faecher { position: absolute; left: 17.5%; top: 9%; width: 67%; height: 74%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
 .regal-faecher i { align-self: end; justify-self: center; margin-bottom: 1.5cqw; width: 5.4cqw; height: 5.4cqw; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 3.3cqw; line-height: 1; background: rgba(40, 20, 8, .32); }
 .regal-faecher i.da { background: radial-gradient(circle at 35% 30%, #fff, #c9d2da 70%); box-shadow: 0 0 0 .4cqw #5b3a1c, 0 .5cqw .8cqw rgba(0, 0, 0, .45); }
