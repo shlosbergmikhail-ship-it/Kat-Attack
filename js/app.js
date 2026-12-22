@@ -1638,6 +1638,12 @@
       if (pos === M.goal) {
         const warHell = hellPhase();
         k++; busy = true; ctx.say('Ziel erreicht!', 'good');
+        if (warHell && k === st.hell && !nurHell && st.dunkelPflicht) { // Lehrkraft 22.12.: der dunkle Durchgang gehört zum Stein
+          if (!await ctx.wait(900)) return;
+          const w = await ctx.overlay('<h3>Jetzt wird es dunkel!</h3><p>Ein Labyrinth noch, diesmal im Dunkeln. Merk dir die Kisten, dann tippe auf „Bereit“.</p>', ['Ins Dunkle!']);
+          if (!ctx.alive() || w < 0) return;
+          load(); return;
+        }
         if (warHell && k === st.hell && !nurHell) {
           if (!await ctx.wait(900)) return;
           const w = await ctx.overlay('<h3>Weg gefunden!</h3><p>Das Labyrinth ist geschafft. Für den dritten Stern findest du den Weg jetzt im Dunkeln: Merk dir die Kisten, dann wird es dunkel.</p>', ['Ins Dunkle!', 'Fertig']);

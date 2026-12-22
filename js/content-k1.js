@@ -53,10 +53,11 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } },
         { help: 2, gen: { fish: 3, walls: 4, sameColor: true, min: 4, max: 6 } } // Lehrkraft 11.12.: Hindernisse ja, Wachen nein (zu früh)
       ] },
-    { id: 'k1-laeufer-lab', titel: 'Läufer-Labyrinth', gruppe: 'Läufer', typ: 'maze', figur: 'b', anzahl: 3, hell: 3, stufen: [[8, 3, 4], [10, 3, 5], [12, 4, 6]],
-      intro: 'Drei Labyrinthe: Zieh den Läufer zum Ziel. Die Kisten stehen im Weg, du brauchst mehrere Züge.' },
-    { id: 'k1-laeufer-lab2', titel: 'Läufer-Labyrinth im Dunkeln', gruppe: 'Läufer', typ: 'maze', figur: 'b', anzahl: 3, bereit: true, stufen: [[6, 2, 3], [9, 3, 4], [12, 3, 5]],
-      intro: 'Jetzt im Dunkeln: Merk dir die Kisten und den Weg. Tippe auf „Bereit“, dann wird es dunkel. Es wird von Mal zu Mal schwerer.' },
+    // Lehrkraft 22.12.: ein Labyrinth-Stein (einfach hell, anspruchsvoller hell, dann dunkel mit „Bereit“), danach die Katzen-Disco
+    { id: 'k1-laeufer-lab', titel: 'Läufer-Labyrinth', gruppe: 'Läufer', typ: 'maze', figur: 'b', anzahl: 3, hell: 2, dunkelPflicht: true, bereit: true, stufen: [[8, 3, 4], [12, 4, 6], [9, 3, 4]],
+      intro: 'Drei Labyrinthe: Zieh den Läufer zum Ziel. Zweimal im Hellen, beim dritten Mal wird es dunkel. Merk dir dann die Kisten!' },
+    { id: 'k1-laeufer-disco', titel: 'Katzen-Disco', gruppe: 'Läufer', typ: 'disco', figur: 'b', sprecher: 'kruemel',
+      intro: 'Disco im Katzendorf! Zwei Läufer wollen tanzen. Einer bleibt immer auf den hellen Feldern, einer immer auf den dunklen. Welcher kommt zur leuchtenden Tanzfläche?' },
     { id: 'k1-laeufer2', bonus: true, titel: 'Läufer-Rennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
