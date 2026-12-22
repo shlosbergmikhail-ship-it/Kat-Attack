@@ -17,6 +17,8 @@
     puddle: { cls: 'it-puddle', label: 'Pfütze' },
     fels: { cls: 'it-wall it-fels', label: 'Felsbrocken' }, // Nachbeben (Lehrkraft 21.12.)
     stamm: { cls: 'it-wall it-stamm', label: 'Baumstamm' },
+    teller: { cls: 'it-teller', label: 'Teller' }, // Zum Thron (Lehrkraft 22.12.)
+    thron: { cls: 'it-thron', label: 'Thron' },
     apple: { cls: 'it-apple', label: 'Pferdeapfel' },
     appleG: { cls: 'it-apple', label: 'grüner Pferdeapfel' }, // Kapitel 2: Äpfel der schwarzen Springer (Lehrkraft 7.12.)
     target: { cls: 'it-target', label: 'Ziel' }
@@ -30,6 +32,8 @@
     puddle: '<svg viewBox="0 0 40 40"><path d="M7 22c0-7 7-9 13-8s14-1 14 7-8 10-14 9-13 0-13-8z" fill="var(--puddle)" stroke="var(--item-line)" stroke-width="1.2"/><path d="M14 20q4-3 9 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></svg>',
     fels: '<svg viewBox="0 0 40 40"><path d="M6 31l4-11 7-7 9 1 7 8 2 9z" fill="#9A958C" stroke="#4E4A44" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 13l3 8 6 2M10 20l7 3" fill="none" stroke="#6E6A62" stroke-width="1.3"/></svg>',
     stamm: '<svg viewBox="0 0 40 40"><rect x="5" y="15" width="28" height="11" rx="5" fill="#A0693A" stroke="#5A3A1E" stroke-width="1.6"/><ellipse cx="32" cy="20.5" rx="4" ry="5.5" fill="#E2B97E" stroke="#5A3A1E" stroke-width="1.6"/><path d="M32 18.5a2 2 0 1 1-.1 0M10 19h12M13 23h10" fill="none" stroke="#5A3A1E" stroke-width="1.1"/></svg>',
+    teller: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="21" rx="15" ry="12" fill="#fff" stroke="#2F6FB0" stroke-width="2"/><ellipse cx="20" cy="21" rx="9" ry="7" fill="none" stroke="#9CC3E6" stroke-width="1.6"/><path d="M8 17q2-3 5-4M27 13q3 1 5 4" stroke="#2F6FB0" stroke-width="1.2" fill="none"/></svg>',
+    thron: '<svg viewBox="0 0 40 40"><path d="M11 6h18v16H11z" fill="#C0392B" stroke="#5A2A14" stroke-width="1.8"/><path d="M11 6l3-3 3 3 3-3 3 3 3-3 3 3" fill="#F2B33D" stroke="#5A2A14" stroke-width="1.4"/><rect x="8" y="21" width="24" height="7" rx="2" fill="#F2B33D" stroke="#5A2A14" stroke-width="1.8"/><path d="M10 28v8M30 28v8" stroke="#5A2A14" stroke-width="3"/></svg>',
     apple: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="10" fill="var(--apple)" stroke="var(--item-line)" stroke-width="1.5"/><path d="M20 12q2-5 6-6" fill="none" stroke="var(--item-line)" stroke-width="1.5"/><path d="M21 12q5-4 9-1q-4 4-9 1z" fill="#3c9a4a" stroke="var(--item-line)" stroke-width="1"/></svg>',
     appleG: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="10" fill="#7cc242" stroke="var(--item-line)" stroke-width="1.5"/><path d="M20 12q2-5 6-6" fill="none" stroke="var(--item-line)" stroke-width="1.5"/><path d="M21 12q5-4 9-1q-4 4-9 1z" fill="#2f6b34" stroke="var(--item-line)" stroke-width="1"/></svg>',
     target: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="var(--target)" stroke-width="4"/><circle cx="20" cy="20" r="7" fill="none" stroke="var(--target)" stroke-width="4"/><circle cx="20" cy="20" r="2" fill="var(--target)"/></svg>'
