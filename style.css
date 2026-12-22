@@ -778,3 +778,19 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 @keyframes disco-hopp { from { transform: translateY(0) rotate(-12deg); } to { transform: translateY(-12px) rotate(12deg); } }
 .disco-knoepfe { display: flex; justify-content: center; flex-basis: 100%; }
 @media (prefers-reduced-motion: reduce) { .disco-kugel, .disco-kegel, .sq.m-disco::before, .disco-tanz, .disco-tanz::before, .disco-tanz::after, .disco-katze.tanzt, .board-wrap.feier .board { animation: none; } }
+/* Disco füllt sich (Lehrkraft 22.12.): Katzen tanzen auf dem Brett weiter und stehen im Weg */
+.disco-gast { position: absolute; inset: 8%; display: grid; place-items: center; font-size: 7.2cqw; line-height: 1; z-index: 4; pointer-events: none;
+  animation: disco-wackel .9s ease-in-out infinite alternate; text-shadow: 0 2px 0 rgba(0, 0, 0, .15); }
+.disco-gast.unter { inset: auto 0 0 auto; width: 46%; height: 46%; font-size: 3.6cqw; } /* der Läufer steht gerade mitten in der Tanzgruppe */
+.disco-gast.neu { animation: disco-rein .5s cubic-bezier(.3, 1.6, .5, 1) both, disco-wackel .9s ease-in-out .5s infinite alternate; }
+@keyframes disco-wackel { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-6%); } }
+@keyframes disco-rein { from { transform: scale(0) rotate(-180deg); } to { transform: scale(1) rotate(0); } }
+.disco-pult { display: flex; align-items: center; gap: 10px; justify-content: center; flex-basis: 100%; font-weight: 800; }
+.disco-dj { font-size: 34px; animation: disco-wackel .46s ease-in-out infinite alternate; }
+.disco-song { background: #26323b; color: #ffd640; border-radius: 10px; padding: 4px 10px; font-size: 15px; letter-spacing: .5px; }
+.disco-tanz { flex-wrap: wrap; font-size: 28px; }
+.disco-tanz .disco-katze { animation: disco-hopp .6s ease-in-out infinite alternate; }
+.disco-tanz.feiert .disco-katze { animation-duration: .25s; }
+.disco-leer { font-size: 15px; font-weight: 600; color: var(--muted); align-self: center; }
+.board-wrap.finale .disco-gast { animation-duration: .3s; }
+@media (prefers-reduced-motion: reduce) { .disco-gast, .disco-gast.neu, .disco-dj, .disco-tanz .disco-katze { animation: none; } }
