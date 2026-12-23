@@ -40,6 +40,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   { // Lehrkraft 23.12.: Karton, Schrank oder Katzenbaum; beim Antippen und bei jedem Besuch ein anderer Platz
     const wo = () => doc.querySelector('#z-katze').dataset.platz, orte = new Set([wo()]); let immerAnders = true;
     for (let k = 0; k < 40; k++) { const vor = wo(); if (k % 2) CA.showZimmer(); else doc.querySelector('#z-katze').click(); if (wo() === vor) immerAnders = false; orte.add(wo()); }
+    const hal = {}; for (let k = 0; k < 60; k++) { CA.showZimmer(); (hal[wo()] = hal[wo()] || new Set()).add(doc.querySelector('#z-katze').dataset.haltung); }
+    t([...hal.karton].join() === 'sitzt' && [...hal.schrank].join() === 'lang' && hal.baum.has('rolle'), 'Kätzchen: sitzt im Karton, liegt auf dem Schrank, schläft auf dem Katzenbaum');
     t(immerAnders && [...orte].sort().join() === 'baum,karton,schrank', 'Kätzchen: Karton, Schrank und Katzenbaum, jedes Mal ein anderer Platz');
   }
   // 4. Weiterlernen: Ankunftsszene, dann die erste Station

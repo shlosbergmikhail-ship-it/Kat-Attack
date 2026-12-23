@@ -896,3 +896,24 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .kd-bruecke-zeile { margin-top: 3px; text-shadow: 0 0 3px #FFF6E2, 0 0 3px #FFF6E2, 0 0 5px #FFF6E2, 0 0 7px #FFF6E2; color: #3A2110; }
 .kd-name { color: #3A2110; } .kd-name.zu { color: #7A6448; }
 .kd-sterne { color: #FFC83D; text-shadow: -1.5px -1.5px 0 #4A2A14, 1.5px -1.5px 0 #4A2A14, -1.5px 1.5px 0 #4A2A14, 1.5px 1.5px 0 #4A2A14, 0 2.5px 0 #4A2A14; }
+.kd-name.zu { color: #4F3A22; }
+
+/* Haltungen des Kätzchens im Zimmer (Lehrkraft 23.12.: „was halt so Katzen machen“): eingerollt schlafen, ausgestreckt liegen */
+.mein-kaetzchen[data-haltung=rolle] .kz-figur > img { aspect-ratio: 480 / 367; } .mein-kaetzchen[data-haltung=lang] .kz-figur > img { aspect-ratio: 480 / 230; }
+.home.zimmer .mein-kaetzchen[data-haltung=rolle] { left: 49%; bottom: 31.2%; width: 22.5%; transition: none; }
+.home.zimmer .mein-kaetzchen[data-haltung=lang] { left: 10.8%; bottom: 69.6%; width: 21%; transition: none; }
+.home.zimmer .mein-kaetzchen[data-haltung=lang]::before { bottom: 18%; left: 8%; right: 14%; }
+.mein-kaetzchen:is([data-haltung=rolle], [data-haltung=lang]) .kz-figur { transform-origin: 50% 90%; animation: kz-atmen 3.6s ease-in-out infinite; }
+@keyframes kz-atmen { 50% { transform: scale(1.012, 1.035); } }
+.mein-kaetzchen:is([data-haltung=rolle], [data-haltung=lang])::after { content: 'z Z'; position: absolute; left: 44%; top: -16%; font: italic 800 3.2cqw/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #4A2A14, 0 0 3px #4A2A14, 0 1px 2px #4A2A14; animation: kz-zzz 3.6s ease-in-out infinite; pointer-events: none; }
+.mein-kaetzchen[data-haltung=lang]::after { left: 38%; top: -12%; }
+@keyframes kz-zzz { 0% { opacity: 0; transform: translate(-20%, 40%) scale(.7); } 35%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(50%, -70%) scale(1.15); } }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.kopf { left: 22%; bottom: 66%; font-size: 21cqw; transform: translateX(-50%) rotate(-24deg); }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.augen { left: 34%; top: 41%; font-size: 23cqw; transform: translateX(-50%) rotate(-28deg); }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.hals { left: 51%; top: 56%; font-size: 14cqw; }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.pfote { right: 78%; bottom: 2%; font-size: 17cqw; }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.kopf { left: 18%; bottom: 72%; font-size: 17cqw; transform: translateX(-50%) rotate(-14deg); }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.augen { left: 20%; top: 38%; font-size: 17cqw; transform: translateX(-50%) rotate(-16deg); }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.hals { left: 34%; top: 50%; font-size: 11cqw; }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.pfote { right: auto; left: 0; bottom: -8%; font-size: 14cqw; }
+@media (prefers-reduced-motion: reduce) { .mein-kaetzchen .kz-figur, .mein-kaetzchen::after { animation: none !important; } }

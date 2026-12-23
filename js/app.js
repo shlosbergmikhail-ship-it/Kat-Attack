@@ -474,6 +474,12 @@
   const PLAETZE = ['karton', 'schrank', 'baum'];
   let platz = null;
   function katzenPlatz() { const frei = PLAETZE.filter(p => p !== platz); return (platz = frei[Math.floor(Math.random() * frei.length)]); }
+  // Haltung je Platz: im Karton sitzt es, auf dem Schrank liegt es ausgestreckt, auf dem Katzenbaum schläft es eingerollt (oder sitzt)
+  const katzenHaltung = p => p === 'schrank' ? 'lang' : p === 'baum' && Math.random() < .7 ? 'rolle' : 'sitzt';
+  function katzeLegen(k, haltung) {
+    k.dataset.haltung = haltung;
+    k.querySelector('.kz-figur > img').src = `bilder/kaetzchen-${variante().id || 'rot'}${haltung === 'sitzt' ? '.png' : '-' + haltung + '.webp'}?v=1`;
+  }
   function showZimmer() {
     if (!katze()) { showWahl(true); return; }
     const app = seiteLeeren();
@@ -493,8 +499,12 @@
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;
     if (CatAttack.weltkarte) CatAttack.weltkarte.wandkarte();
-    $('#z-katze').addEventListener('click', () => {
-      const k = $('#z-katze'); k.classList.remove('huepft'); void k.offsetWidth; k.dataset.platz = katzenPlatz(); k.classList.add('huepft');
+    const kz = $('#z-katze'); let landung = null;
+    katzeLegen(kz, katzenHaltung(platz));
+    kz.addEventListener('click', () => { // aufwachen, hüpfen, am neuen Platz wieder hinlegen
+      clearTimeout(landung); kz.classList.remove('huepft'); void kz.offsetWidth;
+      katzeLegen(kz, 'sitzt'); kz.dataset.platz = katzenPlatz(); kz.classList.add('huepft');
+      const h = katzenHaltung(platz); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); }, 900);
     });
     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
     $('#z-karte').addEventListener('click', () => showHome({ zoom: true }));
