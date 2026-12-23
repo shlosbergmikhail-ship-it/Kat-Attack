@@ -371,7 +371,7 @@
       const stop = setInterval(() => { if (!alive()) close(); }, 300);
       // Befund C-14: Regieanweisung und Bildname nur im Testmodus; Kinder sehen bis zu den echten Bildern nur den Sprecher.
       function draw() {
-        const gesichter = chId === 'k1' || chId === 'prolog'; // Gesichter vorerst nur in der Begrüßung und in Kapitel 1
+        const gesichter = chId === 'k1' || chId === 'k2' || chId === 'prolog'; // Gesichter vorerst nur in der Begrüßung und in Kapitel 1 und 2
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
@@ -728,10 +728,10 @@
     const sprecher = SPRECHER[st.sprecher || 'mira'] || {};
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
     // Kulisse des Spiels (spiele.css): Kapitel 1 und die Pferdeäpfel in Kapitel 2, alles andere bleibt auf Pergament
-    const kulisse = ci === 0 || st.typ === 'apples2' ? KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse;
+    const kulisse = ci === 0 || st.typ === 'apples2' ? KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse; delete app.dataset.welt;
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : st.bonus ? '+ ' : `${ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
-      <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, ci === 0 && !training)}" title="${sprecher.name}">${window.kopfText(sprecher, ci === 0 && !training)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
+      <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, ci <= 1 && !training)}" title="${sprecher.name}">${window.kopfText(sprecher, ci <= 1 && !training)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button><button class="btn" data-a="wachen" hidden>👁 Wachen-Felder</button></div>`;
     // Lehrkraft 12.12.: Werte-Tafel neben dem Brett (z. B. „Lohnt sich der Tausch?“)
     if (st.wertetafel) app.querySelector('.actions').insertAdjacentHTML('beforeend', `<div class="wertetafel"><b>Was ist wie viel wert?</b><span>${[['P', 1], ['N', 3], ['B', 3], ['R', 5], ['Q', 9]].map(([p, v]) => `<span class="wert"><img src="${window.PIECE_IMG[p]}" alt="">${v}</span>`).join('')}</span></div>`);
@@ -742,7 +742,8 @@
     const handlers = {};
     app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
     let canSelect = () => false, isTarget = () => false, autoFrom = () => -1;
-    const board = Board($('#board'), { canSelect: (sq, pc) => canSelect(sq, pc), isTarget: (a, b) => isTarget(a, b), autoFrom: () => autoFrom() });
+    const welt = ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
+    const board = Board($('#board'), { ...welt, canSelect: (sq, pc) => canSelect(sq, pc), isTarget: (a, b) => isTarget(a, b), autoFrom: () => autoFrom() });
     // Lehrkraft 8.12.: Feldnamen erst ab „Brett und Notation“ (Anfang Kapitel 6). Davor keine Randbeschriftung a–h, 1–8.
     // Maßgeblich ist das Kapitel, in dem die Station steht (auch im Training); st.coords erzwingt sie.
     board.set({ coords: st.coords !== false }); // Lehrkraft 12.12.: Koordinaten von Anfang an sichtbar (Reihen 1/2 Weiß, 7/8 Schwarz, Buchstaben) // Parkplatz: ohne Randbeschriftung wie in K1–K5

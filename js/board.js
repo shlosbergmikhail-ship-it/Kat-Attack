@@ -94,7 +94,12 @@
         d.dataset.sq = name(pc.sq); d.dataset.p = pc.p;
         const c = cell(pc.sq); d.style.left = c.col * 12.5 + '%'; d.style.top = c.row * 12.5 + '%';
       }
-      for (const d of [...pieceLayer.children]) if (!keep.has(d.dataset.id)) d.remove();
+      for (const d of [...pieceLayer.children]) if (!keep.has(d.dataset.id)) {
+        // geschlagen: Auf dem Feld steht jetzt eine andere Figur (die Welt darf darauf reagieren, siehe js/hafen.js)
+        if (opts.geschlagen && state.pieces.some(p => name(p.sq) === d.dataset.sq && (p.p === p.p.toUpperCase()) !== (d.dataset.p === d.dataset.p.toUpperCase()))) opts.geschlagen(d.dataset.p, d.getBoundingClientRect());
+        d.remove();
+      }
+      if (opts.gezeichnet) opts.gezeichnet(state.pieces);
     }
     function render() { el.classList.toggle('dark', !!state.dark); drawSquares(); drawItems(); drawPieces(); }
 
@@ -116,8 +121,10 @@
 
     // ----- Bedienung: Tippen oder Ziehen -----
     let drag = null, active = null; // active: der Finger (Pointer), der gerade bedient; weitere Finger werden ignoriert
+    // Johannes 23.12.: Größe der Feldebene, nicht des Bretts samt Holzrand, sonst landen Tipps nahe der Feldkanten im Nachbarfeld
+    const flaeche = () => { const r = sqLayer.getBoundingClientRect(); return r.width ? r : el.getBoundingClientRect(); };
     const sqFromEvent = e => {
-      const r = el.getBoundingClientRect();
+      const r = flaeche();
       const col = Math.floor((e.clientX - r.left) / r.width * 8), row = Math.floor((e.clientY - r.top) / r.height * 8);
       return col < 0 || col > 7 || row < 0 || row > 7 ? -1 : sqAt(col, row);
     };
@@ -144,7 +151,7 @@
     // Johannes 9.12. (iPad): beim Ziehen leuchtet das Feld, auf dem die Figur beim Loslassen landet
     function zeigeZiel(e) {
       const h = el.querySelector('.drag-hover'); if (!h) return;
-      const r = el.getBoundingClientRect();
+      const r = flaeche();
       const col = Math.floor((e.clientX - r.left) / r.width * 8), row = Math.floor((e.clientY - r.top) / r.height * 8);
       if (!e || col < 0 || col > 7 || row < 0 || row > 7) { h.hidden = true; return; }
       h.hidden = false; h.style.left = col * 12.5 + '%'; h.style.top = row * 12.5 + '%';
