@@ -160,7 +160,9 @@
     zaehlen: '<path d="M8 4h42v36H8z" fill="#FFFDF8" stroke="#4A2A14" stroke-width="2.500"/><path d="M8 13h42M8 22h42M8 31h42M18.500 4v36M29 4v36M39.500 4v36" stroke="#C9B48E" stroke-width="1.500"/><circle cx="24" cy="17.500" r="3.200" fill="#2F8F46"/><circle cx="34" cy="17.500" r="3.200" fill="#2F8F46"/><circle cx="24" cy="26.500" r="3.200" fill="#2F8F46"/><circle cx="13" cy="26.500" r="3.200" fill="#2F8F46"/><circle cx="44" cy="8.500" r="3.200" fill="#2F8F46"/>',
     aepfel: '<circle cx="16" cy="26" r="11" fill="#D2453A"/><path d="M16 15 Q18 8 23 6" stroke="#4A2A14" stroke-width="2.5" fill="none"/><circle cx="40" cy="28" r="11" fill="#7DB04F"/><path d="M40 17 Q42 10 47 8" stroke="#4A2A14" stroke-width="2.5" fill="none"/>'
   };
-  const RAND = { zaehlen: '#9C9468', kekse: '#C58B4A', beben: '#B9874E', nachbeben: '#8C7A64', lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
+  ICON.kick = '<circle cx="29" cy="22" r="18" fill="#FFFDF8" stroke="#2E2A2A" stroke-width="2.5"/><path d="M29 14l7.500 5.500-2.900 8.800h-9.200l-2.900-8.800z" fill="#2E2A2A"/><path d="M29 14V5M36.500 19.500l9-2.500M33.600 28.300l5.500 7.500M24.400 28.300l-5.500 7.500M21.500 19.500l-9-2.500" stroke="#2E2A2A" stroke-width="2.500"/>';
+  ICON.fangen = '<path d="M8 38Q6 10 29 5q23 5 21 33z" fill="#FFFDF8" stroke="#8A5A2B" stroke-width="3"/><path d="M17 10v28M29 5v33M41 10v28M9 20h40M8 30h42" stroke="#C9A878" stroke-width="1.800"/><text x="29" y="35" text-anchor="middle" font-size="30" fill="#2E2A2A">♞\uFE0E</text>';
+  const RAND = { kick: '#58A55C', fangen: '#B9874E', zaehlen: '#9C9468', kekse: '#C58B4A', beben: '#B9874E', nachbeben: '#8C7A64', lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
   function rennbahn(form, w, h, wiese) {
     const asph = '#7C6A5C';
     let aussen, flagge = `translate(${w / 2 - 5} 4)`;
@@ -175,7 +177,7 @@
     } else aussen = `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 3}" ry="${h / 2 - 3}" fill="${asph}" stroke="#4A2A14" stroke-width="3"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 16}" ry="${h / 2 - 16}" fill="none" stroke="#FFFDF8" stroke-width="2.5" stroke-dasharray="10 8"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 30}" ry="${h / 2 - 30}" fill="${wiese}" stroke="#FFFDF8" stroke-width="3"/>`;
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${aussen}<g transform="${flagge}"><rect width="9" height="26" fill="#FFFDF8"/><rect width="4.5" height="6.5" fill="#2E2A2A"/><rect x="4.5" y="6.5" width="4.5" height="6.5" fill="#2E2A2A"/><rect y="13" width="4.5" height="6.5" fill="#2E2A2A"/><rect x="4.5" y="19.5" width="4.5" height="6.5" fill="#2E2A2A"/></g></svg>`;
   }
-  const NAME_ABS = { zaehlen: 'Worauf passt sie auf?', kekse: 'Buchstabenkekse', beben: 'Großes Erdbeben', nachbeben: 'Nachbeben', lab: 'Labyrinth', lab_raute: 'Labyrinth', lab_dunkel: 'Labyrinth', ziel: 'Zielscheiben', aepfel: 'Pferdeäpfel' };
+  const NAME_ABS = { kick: 'Katzenkick', fangen: 'Springer fangen', zaehlen: 'Worauf passt sie auf?', kekse: 'Buchstabenkekse', beben: 'Großes Erdbeben', nachbeben: 'Nachbeben', lab: 'Labyrinth', lab_raute: 'Labyrinth', lab_dunkel: 'Labyrinth', ziel: 'Zielscheiben', aepfel: 'Pferdeäpfel' };
 
   function zustand(id) {
     const n = sterne(id), auf = offen(id), z = ziel(landVon(id)) === id;
@@ -193,7 +195,7 @@
       const bonus = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus · für Gold</span>` : '';
       return `<button type="button" class="${cls} kd-renn${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${rennbahn(A.form, w, h, wiese)}${bonus}<span class="kd-renn-text" style="left:${(w - tw) / 2}px;top:${h / 2 - 30}px;width:${tw}px"><b>Rennbahn</b><small>${zeile}</small></span></button>`;
     }
-    const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus · für Gold</span>` : '';
+    const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
   }
   const SYMBOL = {
@@ -219,7 +221,7 @@
       // Stufen als kleine Punkte über dem Stein: So sieht man, wie weit man bei diesem Stein ist
       if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${x + l * LW - 60}px;top:${y - OBEN - gr / 2 - 21}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}"></i>`).join('')}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
-      if (letzter && Z.n) h += `<span class="kd-sterne" style="left:${x + l * LW - 48}px;top:${T.nr ? y - OBEN - gr / 2 - 26 : y - OBEN + gr / 2 + (erster ? 26 : 4)}px">${STERN(Z.n)}</span>`;
+      if (letzter && Z.n) h += `<span class="kd-sterne" style="left:${x + l * LW - 48}px;top:${T.nr ? y - OBEN - gr / 2 - 26 : y - OBEN + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
     });
     return h;
   }
@@ -228,8 +230,8 @@
     for (let i = 0; i < NL; i++) {
       const y = LAENDER[i].aus - OBEN, x = cfg.bucht ? cfg.schildX : i * LW + LW - 64, auf = brueckeOffen(i);
       const zeile = i === NL - 1 ? (auf ? cfg.weiter.zum : 'nach der Prüfung') : land === i + 1 ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
-      h += `<button type="button" class="kd-bruecke${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Brücke${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - 30}px">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg><span>Brücke</span></button>
+      h += `<button type="button" class="kd-bruecke${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - 30}px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg><span>${cfg.tor || 'Brücke'}</span></button>
         <span class="kd-bruecke-zeile" style="left:${x - 30}px;top:${y + 36}px">${zeile}</span>`;
     }
     return h;
@@ -311,7 +313,7 @@
     const von = opts.von && landVon(opts.von) === land ? stelle(opts.von, true) : null;
     const app = seite();
     app.innerHTML = `<div class="kd">${kopf('Landkarte', ch().titel + ' · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt">${welt()}</div></div></div>
-      <div class="kd-mira"><span class="avatar" style="${window.kopfStil((window.SPRECHER || {})[cfg.sprecher], ci <= 1)}">${esc(window.kopfText((window.SPRECHER || {})[cfg.sprecher], ci <= 1))}</span><div class="kd-blase"><b>${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).name || 'Meisterin Mira')}</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
+      <div class="kd-mira"><span class="avatar" style="${window.kopfStil((window.SPRECHER || {})[cfg.sprecher], ci <= 2)}">${esc(window.kopfText((window.SPRECHER || {})[cfg.sprecher], ci <= 2))}</span><div class="kd-blase"><b>${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).name || 'Meisterin Mira')}</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
     $('#kd-zurueck').addEventListener('click', () => CA.showHome());
     app.querySelector('.kd-welt').addEventListener('click', klick);
     passe(vorher);
@@ -330,7 +332,7 @@
     LAENDER.forEach((L, i) => { h += `<span class="kd-land-name${L.bild ? ' tafel' : ''}" style="left:${i * LW + L.label[0]}px;top:${L.label[1] - OBEN}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
     if (!cfg.bucht) h += `<span class="kd-land-name kd-hafen" style="left:${NL * LW + 30}px;top:20px"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
     LAENDER.forEach((L, i) => { L.abs.forEach(A => { h += abstecher(A, i); }); L.teile.forEach(T => { h += steine(T, i); }); });
-    h += bruecken() + katze();
+    h += (cfg.extra ? cfg.extra() : '') + bruecken() + katze();
     for (let l = 0; l < NL; l++) if (!landOffen(l)) h += `<span class="kd-nebel" style="left:${l * LW + 64}px;width:${l === NL - 1 ? LW + 136 : LW}px"></span>`;
     return h;
   }
@@ -428,6 +430,22 @@
       pruefText: 'Jetzt meine Prüfung! Sechs Bretter, mit jeder Figur einmal schlagen. Wenn du sie schaffst, bekommst du den nächsten Orden.',
       fertigText: 'Du kannst mit allen Figuren schlagen! Über die Brücke geht es weiter.' });
   }
+  // ---------- Kapitel 3: Arena-Karte (Lehrkraft 23.12.2026) ----------
+  // Sandplatz von oben, sechs Steine, zwei Extra-Stationen, rechts das Tor zum Königshof. Auf der Bank oben sitzen die Katzen, die schon zuschauen.
+  const k3 = CA.KAPITEL.findIndex(c => c.id === 'k3');
+  if (k3 >= 0) {
+    const ORT = [[215, 308], [440, 308], [665, 308], [800, 450], [560, 450], [530, 610]], P3 = CA.KAPITEL[k3].stationen.filter(s => !s.bonus);
+    const ARENA = { name: 'Katzenarena', im: 'in der Katzenarena', nom: 'die Katzenarena', sub: 'Hier spielst du deine ersten Partien.', tint: '#F0D3A0', muster: 'keins', strasse: ['#B8743C', '#E6B36C'], label: [345, 172], figur: 'die Figuren', aus: 440, schritte: true,
+      gruppen: [...new Set(CA.KAPITEL[k3].stationen.map(s => s.gruppe))], weg: [[215, 308], [800, 308], [800, 450], [345, 450], [345, 610], [530, 610]],
+      teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined })),
+      abs: [{ id: 'k3-fangen', form: 'fangen', box: [690, 565, 185, 105], wege: [[[690, 468], [760, 565]]] }, { id: 'k3-kick', form: 'kick', box: [140, 480, 165, 105], wege: [[[345, 530], [305, 530]]] }] };
+    CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-karte', tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
+      weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
+      startText: 'Willkommen in der Katzenarena! Noch schaut kaum jemand zu. Tippe auf den leuchtenden Stein und zeig, was du kannst!',
+      pruefText: 'Jetzt spielst du gegen mich! Ein König und acht Bauern für jeden. Gewinnst du, bekommst du den nächsten Orden.',
+      fertigText: 'Was für ein Spiel, die Tribüne tobt! Durch das Tor geht es weiter zum Königshof.' });
+  }
   CA.karten = { 0: CA.katzendorf };
+  if (CA.arenakarte) CA.karten[CA.arenakarte.ci] = CA.arenakarte;
   if (CA.maeusehafen) CA.karten[CA.maeusehafen.ci] = CA.maeusehafen;
 })();

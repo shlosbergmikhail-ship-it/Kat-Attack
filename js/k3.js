@@ -30,7 +30,14 @@
     let games = 0, tips = 0, g = null, tipStage = 0, ri = 0;
     const regeln = st.regeln || (ch && ch.regeln);
     if (regeln) {
-      const k = await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p><p style="font-size:16px;color:var(--muted)">${regeln}</p>`, ['Los geht es!']);
+      // Ganze Regeln nur beim ersten Mal (je Kapitel, bei eigenen Regeln je Station), danach kurz mit „Alle Regeln“
+      const I = CA.intern, key = 'regeln-' + (st.regeln ? st.id : ch.id), kopf = `<h3>${st.titel}</h3><p>${st.intro}</p>`;
+      const ganz = regeln.startsWith('<') ? regeln : `<p style="font-size:16px;color:var(--muted)">${regeln}</p>`;
+      let k;
+      if (I.seen(key)) {
+        k = await ctx.overlay(kopf + (st.regeln ? '' : `<p style="font-size:16px;color:var(--muted)">${ch.regelnKurz || ''}</p>`), ['Los geht es!', 'Alle Regeln']);
+        if (k === 1) k = await ctx.overlay(kopf + ganz, ['Los geht es!']);
+      } else { k = await ctx.overlay(kopf + ganz, ['Los geht es!']); if (k >= 0) I.markSeen(key); }
       if (k < 0 || !ctx.alive()) return;
     }
     let losses = 0, lob7 = false, tippKoenig = false;
