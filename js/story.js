@@ -45,8 +45,8 @@ window.STORY = {
   // Prolog (Drehbuch PRO, Lehrkraft 12.12.): Begrüßung beim allerersten Start, nach der Kätzchenwahl. {hallo} wird zu „Hallo, <Spitzname>! “ bzw. „Hallo! “.
   prolog: {
     start: [
-      { bild: 'pro-1', sprecher: 'mira', motiv: 'Dorfplatz im Katzendorf, am Brunnen hängt das Turnierplakat (ohne Schrift, nur Pokal und Katzen); Mira begrüßt die neue Katze', text: '{hallo}Ich bin Mira. Willst du beim Großen Katzenturnier mitspielen? Wer neu ist, muss elf Orden sammeln.' },
-      { bild: 'pro-2', sprecher: 'baron', motiv: 'Der Baron steht am Turnierplakat und stellt sich überheblich vor', text: 'Jemand Neues? Hervorragend! Ich brauche noch jemanden für den zweiten Platz.' },
+      { bild: 'pro-1', kaetzchen: true, sprecher: 'mira', motiv: 'Dorfplatz im Katzendorf, am Brunnen hängt das Turnierplakat (ohne Schrift, nur Pokal und Katzen); Mira begrüßt die neue Katze', text: '{hallo}Ich bin Mira. Willst du beim Großen Katzenturnier mitspielen? Wer neu ist, muss elf Orden sammeln.' },
+      { bild: 'pro-2', kaetzchen: true, sprecher: 'baron', motiv: 'Der Baron steht am Turnierplakat und stellt sich überheblich vor', text: 'Jemand Neues? Hervorragend! Ich brauche noch jemanden für den zweiten Platz.' },
       { bild: 'pro-3', sprecher: 'mira', motiv: 'Mira lächelt und zeigt Richtung Bäckerei, der Baron stolziert davon', text: 'Das ist Baron von Schnurr. Das sagt er zu allen. Zu mir damals auch.' }
     ]
   },

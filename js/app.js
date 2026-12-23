@@ -371,11 +371,12 @@
       const stop = setInterval(() => { if (!alive()) close(); }, 300);
       // Befund C-14: Regieanweisung und Bildname nur im Testmodus; Kinder sehen bis zu den echten Bildern nur den Sprecher.
       function draw() {
+        const gesichter = chId === 'k1' || chId === 'prolog'; // Gesichter vorerst nur in der Begrüßung und in Kapitel 1
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png?v=dorf1" onerror="this.remove()">${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, chId === 'k1')};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, chId === 'k1')}</span></span>`}</div>
-          <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, chId === 'k1')}">${window.kopfText(sp, chId === 'k1')}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
+          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png?v=dorf1" onerror="this.remove()">${p.kaetzchen ? `<img class="scene-kz" alt="" src="bilder/kaetzchen-${variante().id || 'rot'}.png?v=1">` : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
+          <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, gesichter)}">${window.kopfText(sp, gesichter)}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
         o.querySelector('[data-a=next]').addEventListener('click', () => { stopSpeak(); if (++k < panels.length) draw(); else close(); });
