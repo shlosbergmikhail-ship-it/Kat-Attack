@@ -31,7 +31,7 @@ window.KOMPETENZ = {
   'k1-turm1b': { f: 'Turm', kann: 'Du findest mit dem Turm einen Weg um Kisten herum.' },
   'k1-turm-lab': { f: 'Wege planen', kann: 'Du findest mit dem Turm einen Weg durchs Labyrinth.' },
   'k1-koenig-thron': { f: 'Zum Thron', kann: 'Du gehst mit dem König Schritt für Schritt und schaust vorher, wo es sicher ist.' },
-  'k1-turm-farbroller': { f: 'Farbroller', kann: 'Du weißt: Der Turm fährt über alle Felder zwischen Start und Ziel.' },
+  'k1-turm-farbroller': { f: 'Großputz', kann: 'Du planst mit dem Turm lange Bahnen und kommst mit wenigen Zügen aus.' },
   'k1-laeufer1b': { f: 'Läufer', kann: 'Du findest mit dem Läufer einen Weg um Kisten herum.' },
   'k1-laeufer-lab': { f: 'Wege planen', kann: 'Du findest mit dem Läufer einen Weg durchs Labyrinth.' },
   'k1-laeufer-disco': { f: 'Katzen-Disco', kann: 'Du weißt: Jeder Läufer bleibt immer auf seiner Feldfarbe.' },

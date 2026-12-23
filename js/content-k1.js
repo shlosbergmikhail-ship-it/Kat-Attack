@@ -32,9 +32,10 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 3, walls: 3, min: 3, max: 5 } },
         { help: 2, gen: { fish: 3, walls: 4, min: 4, max: 6 } } // Wachen erst später, „angreifen“ ist hier noch nicht erklärt (Fable S11)
       ] },
-    // Lehrkraft 22.12.: Stein 3 der Farbroller, Stein 4 ein Labyrinth (einfach hell, schwerer hell, dann dunkel)
-    { id: 'k1-turm-farbroller', titel: 'Der Farbroller', gruppe: 'Turm', typ: 'farbroller', figur: 'r',
-      intro: 'Der Turm hat einen Farbroller! Wo er langfährt, wird alles bunt. Mal die gestrichelten Straßen an. Schaffst du es mit wenigen Zügen?' },
+    // Lehrkraft 22.12.: Stein 3 das eigene Spiel, Stein 4 ein Labyrinth (einfach hell, schwerer hell, dann dunkel).
+    // Lehrkraft 23.12.: Der Großputz statt des Farbrollers (die Kennung bleibt, damit gespielte Sterne erhalten bleiben)
+    { id: 'k1-turm-farbroller', titel: 'Der Großputz', gruppe: 'Turm', typ: 'wischmopp', figur: 'r',
+      intro: 'Hier ist alles verstaubt! Der Turm hat einen Wischmopp dabei: Wo er langfährt, wird es sauber. Wische fünf Räume mit möglichst wenigen Zügen!' },
     { id: 'k1-turm-lab', titel: 'Turm-Labyrinth', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, hell: 2, dunkelPflicht: true, bereit: true, stufen: [[8, 3, 4], [12, 4, 6], [9, 3, 4]],
       intro: 'Drei Labyrinthe: Zieh den Turm zum Ziel. Zweimal im Hellen, beim dritten Mal wird es dunkel. Merk dir dann die Kisten!' },
     { id: 'k1-turm2', bonus: true, titel: 'Turm-Rennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
