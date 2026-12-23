@@ -24,13 +24,17 @@
   const ueberLinie = (von, nach) => Math.abs(reihe(von) - reihe(nach)) < 3 && seite(von) && seite(nach) && seite(von) !== seite(nach);
   const zurueck = (von, nach) => ueberLinie(von, nach) && seite(von) === 'vor';
   const insZiel = (von, nach) => ueberLinie(von, nach) && seite(von) === 'nach';
+  // Wie weit bringt ein Sprung das Pferd um den Teich herum? (Winkel um die Mitte, größer als 0 = in Laufrichtung)
+  const VOR = 0.05, winkel = q => Math.atan2(spalte(q) - (C - 1) / 2, (R - 1) / 2 - reihe(q));
+  function vorwaerts(m) { let d = winkel(m.nach) - winkel(m.von); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; }
   // Wie oft muss man von hier noch am Zug sein, bis das Ziel erreicht ist? Eine Karotte kostet nichts, weil man gleich weiterspringt.
-  function abstaende(ballen, karotten = []) {
+  // nurVor: nur Wege, die nie nach hinten führen (so läuft Krümel)
+  function abstaende(ballen, karotten = [], nurVor = false) {
     const d = new Array(N).fill(99), heu = new Set(ballen), kar = new Set(karotten);
     for (let neu = true; neu;) {
       neu = false;
       for (const q of BAHN) { if (heu.has(q)) continue;
-        for (const z of SPRUNG[q]) { if (heu.has(z) || zurueck(q, z)) continue;
+        for (const z of SPRUNG[q]) { if (heu.has(z) || zurueck(q, z) || (nurVor && vorwaerts({ von: q, nach: z }) <= VOR)) continue;
           const v = insZiel(q, z) ? 1 : d[z] + (kar.has(z) ? 0 : 1); if (v < d[q]) { d[q] = v; neu = true; } } }
     }
     return d;
@@ -39,7 +43,7 @@
   // Zufällige Strecke: gleich weit für beide, ohne Karotten mindestens MINDEST Sprünge, Karotten lohnen sich ein wenig
   function start(rnd = Math.random) {
     let gut = null;
-    for (let v = 0; v < 3000; v++) {
+    for (let i = 0; i < 6000; i++) {
       const w = waehle(START, rnd), b = waehle(START.filter(q => q !== w), rnd), frei = BAHN.filter(q => !START.includes(q) && !(q in PFEILE)), ballen = [], karotten = [];
       while (ballen.length < BALLEN) { const q = waehle(frei, rnd); if (!ballen.includes(q)) ballen.push(q); }
       if ([w, b].some(q => SPRUNG[q].filter(z => !zurueck(q, z) && !ballen.includes(z)).length < 2)) continue; // niemand darf gleich am Start festsitzen
@@ -48,7 +52,8 @@
       // Karotten verteilt: Kurve oben, rechte Gerade, Kurve unten
       for (const zone of [q => reihe(q) < 3 && spalte(q) > 1, q => reihe(q) >= 3 && reihe(q) <= 6 && spalte(q) > 4, q => reihe(q) > 6]) karotten.push(waehle(frei.filter(q => zone(q) && !ballen.includes(q)), rnd));
       const d1 = abstaende(ballen, karotten);
-      const s = { w, b, ziel: null, ballen, karotten, turn: 'w', nochmal: false, d: d1 };
+      const v = abstaende(ballen, karotten, true); if (v[b] !== d1[b]) continue; // der schnellste Weg führt immer nach vorn
+      const s = { w, b, ziel: null, ballen, karotten, turn: 'w', nochmal: false, d: d1, v };
       if (d1[w] === d1[b] && d1[w] >= MINDEST - 2) return s;
       gut = gut || (d1[w] === d1[b] ? s : null);
     }
@@ -60,8 +65,8 @@
       .map(nach => ({ von, nach, ziel: !!insZiel(von, nach), karotte: s.karotten.includes(nach) }));
   }
   function ziehe(s, m) {
-    const t = s.turn, n = { ...s, [t]: m.nach, ziel: m.ziel ? t : null, nochmal: m.karotte && !m.ziel };
-    if (m.karotte) { n.karotten = s.karotten.filter(q => q !== m.nach); n.d = abstaende(s.ballen, n.karotten); }
+    const t = s.turn, n = { ...s, [t]: m.nach, ziel: m.ziel ? t : null, pause: t === 'b' ? false : s.pause, nochmal: m.karotte && !m.ziel };
+    if (m.karotte) { n.karotten = s.karotten.filter(q => q !== m.nach); n.d = abstaende(s.ballen, n.karotten); n.v = abstaende(s.ballen, n.karotten, true); }
     if (!n.nochmal) n.turn = anders(t);
     return n;
   }
@@ -69,13 +74,27 @@
   const rest = (s, m) => (m.ziel ? -1 : s.d[m.nach] - (m.karotte ? 1 : 0));
   const sortiert = s => zuege(s).map(m => ({ m, v: rest(s, m) })).sort((a, b) => a.v - b.v);
   const tipp = s => (sortiert(s)[0] || {}).m || null;
-  // Krümel trödelt: je nach Niveau (Siege des Kindes in dieser Sitzung) springt er manchmal einen Umweg.
+  // Krümel läuft nie nach hinten: Er nimmt nur Wege, die durchgehend nach vorn ins Ziel führen (s.v). Er trödelt nur, indem er
+  // einen etwas längeren Weg wählt: oft, wenn er führt, selten, wenn er zurückliegt. So bleibt das Rennen spannend.
+  // Niveau 0 bis 2: steigt mit jedem Sieg des Kindes, sinkt mit jeder Niederlage.
+  const TROEDELN = [[0.65, 0.9, 1], [0.35, 0.65, 0.9], [0.1, 0.35, 0.65]]; // [liegt zurück, gleichauf, führt]
   function krumelZug(s, niveau = 0, rnd = Math.random) {
-    const l = sortiert(s); if (!l.length) return null;
-    if (l[0].m.ziel || rnd() >= [0.45, 0.25, 0.1][Math.min(2, niveau)]) return l[0].m;
-    return waehle(l.filter(x => x.v <= l[0].v + 2), rnd).m;
+    const alle = sortiert(s); if (!alle.length) return null;
+    if (alle[0].m.ziel) return alle[0].m;
+    const l = zuege(s).filter(m => vorwaerts(m) > VOR && s.v[m.nach] < 99).map(m => ({ m, v: s.v[m.nach] - (m.karotte ? 1 : 0) })).sort((a, b) => a.v - b.v);
+    if (!l.length) return null; // der Weg nach vorn ist besetzt: Krümel wartet lieber, als zurückzuspringen
+    const vorsprung = s.d[s[anders(s.turn)]] - s.v[s[s.turn]] + 1, lage = vorsprung < 0 ? 0 : vorsprung === 0 ? 1 : 2;
+    if (rnd() >= TROEDELN[Math.min(2, niveau)][lage]) return l[0].m;
+    const lahm = l.filter(x => x.v > l[0].v && x.v <= l[0].v + (lage ? 2 : 1));
+    return lahm.length ? waehle(lahm, rnd).m : l[0].m;
   }
-  const API = { R, C, BAHN, START, BALLEN, KAROTTEN, start, zuege, ziehe, aussetzen, krumelZug, tipp, abstaende, spalte, reihe, feld };
+  // Auf den ersten beiden Stufen verschnauft Krümel manchmal und lässt eine Runde aus: vor allem, wenn er führt, nie zweimal hintereinander.
+  const PAUSE = [[0, 0.2, 0.55], [0, 0.08, 0.3], [0, 0, 0]];
+  function verschnauft(s, niveau = 0, rnd = Math.random) {
+    const v = s.d[s[anders(s.turn)]] - s.v[s[s.turn]] + 1;
+    return !s.pause && !s.nochmal && s.v[s[s.turn]] < 99 && rnd() < PAUSE[Math.min(2, niveau)][v < 0 ? 0 : v === 0 ? 1 : 2];
+  }
+  const API = { R, C, BAHN, START, BALLEN, KAROTTEN, start, zuege, ziehe, aussetzen, krumelZug, verschnauft, vorwaerts, tipp, abstaende, spalte, reihe, feld };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Pferderennen = API;
 
@@ -86,6 +105,7 @@
   const KAROTTE = '<svg class="pr-karotte" viewBox="0 0 40 40" aria-hidden="true"><path d="M23 13c-1-6 1-9 4-11 0 3 0 5-1 7 3-3 6-4 10-3-2 4-5 6-10 8z" fill="#4FA546" stroke="#2C5E26" stroke-width="1.8" stroke-linejoin="round"/><path d="M27 14c3 4 1 8-3 11L8 37c-3 2-5 0-4-3l9-17c3-6 10-7 14-3z" fill="#FF8A2B" stroke="#8A3C08" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 17l4 3M12 24l4 3M20 26l-3-2" stroke="#C85A10" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const ENTE = '<svg class="pr-ente" viewBox="0 0 40 30" aria-hidden="true"><ellipse cx="20" cy="26" rx="17" ry="2.5" fill="#fff" opacity=".45"/><path d="M6 14c3 3 8 3 12 1 0-2-2-3-2-6a6 6 0 0 1 12 0c0 3 6 5 6 10 0 5-6 7-13 7S6 22 6 14z" fill="#FFD84A" stroke="#6B4615" stroke-width="1.6"/><path d="M27 9l7 1c0 3-4 4-7 2z" fill="#FF8A2B" stroke="#6B4615" stroke-width="1.2"/><circle cx="23.5" cy="8" r="1.3" fill="#3B2A20"/></svg>';
   const ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
+  let niveau = 0; // bleibt bei „Nochmal“ erhalten; ab der zweiten Stufe ohne Hilfspunkte
   CA.TYPES.pferderennen = (ctx, st) => {
     const wrap = document.querySelector('#app .board-wrap'), alt = wrap.querySelector('#board');
     if (alt) alt.hidden = true;
@@ -98,14 +118,15 @@
     bahn.innerHTML = '<div class="pr-brett" aria-label="Rennbahn rund um den Teich">'
       + BAHN.map(q => `<i class="pr-rand" style="${platz(q)}"></i>`).join('') + BAHN.map(q => `<i class="pr-rand innen" style="${platz(q)}"></i>`).join('')
       + BAHN.map(q => `<button type="button" class="pr-f ${(reihe(q) + spalte(q)) % 2 ? 'dunkel' : 'hell'}${START.includes(q) ? ' linie' : ''}" style="${platz(q)}${q in PFEILE ? `;--dreh:${PFEILE[q]}deg` : ''}" data-q="${q}" aria-label="Feld"></button>`).join('')
-      + `<div class="pr-teich" role="status">${ENTE}<i class="pr-kopf w ${KOPF.w}"></i><i class="pr-kopf b ${KOPF.b}"></i></div></div>`;
+      + `<div class="pr-teich" role="status">${ENTE}<i class="pr-kopf w ${KOPF.w}"></i><i class="pr-kopf b ${KOPF.b}"></i></div><button type="button" class="pr-hilfe"></button></div>`;
     wrap.appendChild(bahn);
-    const brett = bahn.querySelector('.pr-brett'), see = bahn.querySelector('.pr-teich'), zelle = {};
+    const brett = bahn.querySelector('.pr-brett'), see = bahn.querySelector('.pr-teich'), hilfe = bahn.querySelector('.pr-hilfe'), zelle = {};
     brett.querySelectorAll('.pr-f').forEach(z => { zelle[z.dataset.q] = z; });
-    let s, busy = false, gewaehlt = false, rennen = 0, siege = 0, spur = null, tippZug = null, erster = true;
+    let s, busy = false, gewaehlt = false, rennen = 0, punkte = true, mitPunkten = false, mitTipp = false, spur = null, tippZug = null, erster = true;
     function draw() {
       const ziele = new Map(), dran = s.turn === 'w' && !busy && !s.ziel;
-      if (dran && gewaehlt) zuege(s).forEach(m => ziele.set(m.nach, m.ziel ? 'goal' : 'dot'));
+      if (dran && gewaehlt && punkte) mitPunkten = true;
+      if (dran && gewaehlt && punkte) zuege(s).forEach(m => ziele.set(m.nach, m.ziel ? 'goal' : 'dot'));
       for (const q of BAHN) {
         const z = zelle[q], t = s.w === q ? 'w' : s.b === q ? 'b' : '';
         z.innerHTML = s.ballen.includes(q) ? HEU : t ? pferd(t) : s.karotten.includes(q) ? KAROTTE : q in PFEILE ? '<i class="pr-pfeil"></i>' : '';
@@ -118,6 +139,7 @@
         if (tippZug && q === tippZug.nach) z.classList.add('tipp');
       }
       see.dataset.dran = s.ziel || s.turn;
+      hilfe.textContent = punkte ? 'Punkte an' : 'Punkte aus'; hilfe.classList.toggle('aus', !punkte); hilfe.setAttribute('aria-pressed', String(punkte));
     }
     // Sprung im Bogen vom alten auf das neue Feld (nur Schmuck; ohne Web Animations steht das Pferd einfach da)
     function sprung(von, nach) {
@@ -132,21 +154,24 @@
       if (!s.ziel) return false;
       busy = true; rennen++; draw();
       if (s.ziel === 'w') {
-        siege++; ctx.say('Gewonnen! Du bist zuerst im Ziel.', 'good');
-        ctx.later(() => ctx.finish(3, 'Gewonnen! Dein Pferd war zuerst einmal um den Teich herum.'), 1300);
+        niveau = Math.min(2, niveau + 1);
+        ctx.say('Gewonnen! Du bist zuerst im Ziel.', 'good');
+        const text = 'Gewonnen! Dein Pferd war zuerst einmal um den Teich herum.' + (mitPunkten ? ' Schaffst du es auch ohne Hilfspunkte? Dafür gibt es drei Sterne!' : mitTipp ? ' Ohne Tipp gibt es drei Sterne!' : ' Und das ganz ohne Hilfe!');
+        ctx.later(() => ctx.finish(mitPunkten || mitTipp ? 2 : 3, text), 1300);
       } else {
-        const knapp = s.d[s.w] <= 2;
+        const knapp = s.d[s.w] <= 2; niveau = Math.max(0, niveau - 1);
         ctx.say('Krümel ist zuerst im Ziel!', 'bad');
-        ctx.later(() => ctx.finish(knapp ? 2 : 1, knapp ? 'Ganz knapp! Krümel war nur ein kleines Stück schneller. Revanche?' : 'Krümel war diesmal schneller. Revanche? Eine Karotte schenkt dir einen Extra-Sprung.'), 1300);
+        ctx.later(() => ctx.finish(1, knapp ? 'Ganz knapp! Krümel war nur ein kleines Stück schneller. Revanche?' : 'Krümel war diesmal schneller. Revanche? Eine Karotte schenkt dir einen Extra-Sprung.'), 1300);
       }
       return true;
     }
     const duBist = text => { busy = false; gewaehlt = true; draw(); ctx.say(text || 'Du bist dran.'); }; // das eigene Pferd ist gleich ausgewählt
     function kruemel(vorher = '') {
       busy = true; draw();
-      if (!zuege(s).length) { s = aussetzen(s); duBist('Krümel kann nicht springen und setzt aus. Du bist dran.'); return; }
+      if (!krumelZug(s, niveau)) { s = aussetzen(s); ctx.later(() => duBist('Krümels Weg ist versperrt. Er wartet, du bist noch einmal dran!'), 430); return; }
+      if (verschnauft(s, niveau)) { s = { ...aussetzen(s), pause: true }; ctx.later(() => duBist('Puh! Krümel verschnauft. Du darfst noch einmal!'), 600); return; }
       ctx.later(() => {
-        const m = krumelZug(s, Math.min(2, siege)); zeige(m, 'kruemel');
+        const m = krumelZug(s, niveau); zeige(m, 'kruemel');
         if (ende()) return;
         if (s.nochmal) { ctx.say('Krümel hat eine Karotte und springt noch einmal!'); ctx.later(() => kruemel('karotte'), 300); return; }
         ctx.later(() => {
@@ -174,19 +199,20 @@
     brett.addEventListener('click', e => {
       const z = e.target.closest('.pr-f'); if (!z || busy || s.turn !== 'w') return;
       const q = +z.dataset.q;
-      if (q === s.w) { gewaehlt = !gewaehlt; tippZug = null; draw(); if (gewaehlt && erster) ctx.say('Jetzt tippe auf ein Feld mit Punkt.'); return; }
+      if (q === s.w) { gewaehlt = !gewaehlt; tippZug = null; draw(); if (gewaehlt && erster) ctx.say(punkte ? 'Jetzt tippe auf ein Feld mit Punkt.' : 'Wohin? Zwei Felder gerade, eines zur Seite!'); return; }
       if (!gewaehlt) { ctx.say('Tippe zuerst dein helles Pferd an.'); return; }
       ziehen(q);
     });
+    hilfe.addEventListener('click', () => { punkte = !punkte; draw(); ctx.say(punkte ? 'Die Hilfspunkte sind an.' : 'Die Hilfspunkte sind aus. Ohne sie gibt es drei Sterne!'); });
     function neu() {
-      ctx.bump(); s = start(); busy = false; gewaehlt = false; spur = null; tippZug = null; erster = true; draw();
-      ctx.say(rennen ? 'Neues Rennen, neue Strecke! Tippe dein Pferd an.' : 'Einmal um den Teich! Tippe dein Pferd an.');
+      ctx.bump(); punkte = niveau === 0; mitPunkten = false; mitTipp = false; s = start(); busy = false; gewaehlt = false; spur = null; tippZug = null; erster = true; draw();
+      ctx.say(niveau ? 'Jetzt ohne Hilfspunkte! Tippe dein Pferd an.' : rennen ? 'Neues Rennen, neue Strecke! Tippe dein Pferd an.' : 'Einmal um den Teich! Tippe dein Pferd an.');
     }
     ctx.buttons({
       restart: neu,
       tip: () => {
         if (busy || s.turn !== 'w') return; const m = tipp(s); if (!m) return;
-        tippZug = m; gewaehlt = true; draw();
+        tippZug = m; mitTipp = true; gewaehlt = true; draw();
         ctx.say(m.ziel ? 'Noch ein Sprung, dann bist du im Ziel!' : m.karotte ? 'Hol dir die Karotte, dann darfst du noch einmal springen!' : 'Das grüne Feld ist ein guter Sprung.');
       }
     });
