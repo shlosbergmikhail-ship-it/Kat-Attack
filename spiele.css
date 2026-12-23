@@ -6,7 +6,7 @@
 [data-kulisse="wiese"] { --kulisse: url(bilder/spiel-wiese.webp); }
 [data-kulisse="baeckerei"] { --kulisse: url(bilder/spiel-baeckerei.webp); --rahmen: #A9ABB0; --rand: #4A4C52; }
 [data-kulisse="stall"] { --kulisse: url(bilder/spiel-stall.webp); --rahmen: #6E8B3D; --rand: #33451A; }
-[data-kulisse="maler"] { --kulisse: url(bilder/spiel-maler.webp); }
+[data-kulisse="putz"] { --kulisse: url(bilder/spiel-putz.webp); }
 [data-kulisse="thron"] { --kulisse: url(bilder/spiel-thron.webp); --rahmen: #D9A62E; --rand: #6B3F0E; }
 [data-kulisse="keller"] { --kulisse: url(bilder/spiel-keller.webp); --rahmen: #6A625C; --rand: #26211E; }
 [data-kulisse="beben"] { --kulisse: url(bilder/spiel-beben.webp); }

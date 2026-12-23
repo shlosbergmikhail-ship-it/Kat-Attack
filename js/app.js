@@ -719,7 +719,7 @@
 
   // ---------- Stationsrahmen ----------
   let current = null; // { token }
-  const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', apples2: 'stall', target: 'stall', farbroller: 'maler', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
+  const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', apples2: 'stall', target: 'stall', wischmopp: 'putz', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const token = {}; current = token;
