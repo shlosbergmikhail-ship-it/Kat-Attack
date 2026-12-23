@@ -19,7 +19,7 @@ window.KOMPETENZ = {
   'k1-erdbeben': { f: 'Großes Erdbeben', kann: 'Du bringst die Figuren mit richtigen Zügen in die Grundstellung zurück.' },
   'k1-nachbeben': { f: 'Nachbeben', kann: 'Du planst, welche Figur zuerst ziehen muss, damit die anderen durchkommen.' },
   'k1-springer-parken': { f: 'Pferde parken', kann: 'Du bringst den Springer mit wenigen Sprüngen auf jedes Feld.' },
-  'k1-pferderennen': { f: 'Pferderennen', kann: 'Du springst mit zwei Springern um die Wette und schickst fremde Pferde zurück in den Stall.' },
+  'k1-pferderennen': { f: 'Pferderennen', kann: 'Du springst mit dem Springer um die Wette und findest schnelle Wege.' },
   'k1-bauer1': { f: 'Bauer', kann: 'Du weißt, wie der Bauer zieht: vorwärts, am Anfang auch zwei Felder.' },
   'k1-bauer2': { f: 'Bauer schlägt schräg', kann: 'Du schlägst mit dem Bauern schräg nach vorn, auch mehrmals hintereinander.' },
   'k1-bauer3': { f: 'Umwandlung', kann: 'Du weißt: Ein Bauer auf der letzten Reihe verwandelt sich.' },
