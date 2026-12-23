@@ -1,6 +1,6 @@
 // ===== Das große Pferderennen (Lehrkraft 21.12.2026, neu 23.12.: Rundkurs um den Teich) =====
 // Stein 4 im Springer-Land: Vertiefung des Springerzugs, ein Rennen gegen Krümel. Eigene Idee, eigene Brettform.
-// Rundkurs: ein Ring aus 10 x 8 Feldern, drei Felder breit, Ecken abgeschrägt, in der Mitte ein Teich. Weder Zahlen noch Buchstaben.
+// Rundkurs: ein Ring aus 12 x 10 Feldern, an den langen Seiten vier Felder breit, Ecken abgeschrägt, in der Mitte ein Teich. Weder Zahlen noch Buchstaben.
 // Jeder hat EIN Pferd. Start und Ziel ist derselbe karierte Streifen; wer zuerst einmal herum ist, gewinnt.
 // Geschlagen wird NICHT (das Schlagen kennen die Kinder hier noch nicht): Ein besetztes Feld ist einfach nicht frei.
 // Auf Heuballen darf niemand landen, darüber springen ist erlaubt. Wer auf einer Karotte landet, frisst sie und springt noch einmal.
@@ -8,15 +8,15 @@
 // Läuft im Browser und in Node (Tests).
 (function (root) {
   'use strict';
-  const R = 10, C = 8, N = R * C, LINIE = 5, BALLEN = 9, KAROTTEN = 3, MINDEST = 10;
+  const R = 12, C = 10, N = R * C, LINIE = 6, BALLEN = 8, KAROTTEN = 3, MINDEST = 10;
   const SPR = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
   const reihe = q => Math.floor(q / C), spalte = q => q % C, feld = (r, c) => r * C + c;
   const anders = t => (t === 'w' ? 'b' : 'w');
-  const teich = (r, c) => r >= 3 && r <= 6 && c >= 3 && c <= 4;
+  const teich = (r, c) => r >= 3 && r <= 8 && c >= 4 && c <= 5;
   const ecke = (r, c) => Math.min(r, R - 1 - r) + Math.min(c, C - 1 - c) < 2;
   const BAHN = []; for (let q = 0; q < N; q++) if (!teich(reihe(q), spalte(q)) && !ecke(reihe(q), spalte(q))) BAHN.push(q);
-  const aufBahn = new Set(BAHN), START = [0, 1, 2].map(c => feld(LINIE, c));
-  const PFEILE = { [feld(3, 1)]: 0, [feld(1, 3)]: 90, [feld(3, 6)]: 180, [feld(6, 6)]: 180, [feld(8, 4)]: 270, [feld(7, 1)]: 0 }; // Laufrichtung; diese Felder bleiben frei von Heu und Karotten
+  const aufBahn = new Set(BAHN), START = [0, 1, 2, 3].map(c => feld(LINIE, c));
+  const PFEILE = { [feld(3, 1)]: 0, [feld(1, 4)]: 90, [feld(3, 8)]: 180, [feld(8, 7)]: 180, [feld(10, 5)]: 270, [feld(9, 2)]: 0 }; // Laufrichtung; diese Felder bleiben frei von Heu und Karotten
   // Seite der Startlinie auf der linken Geraden: 'vor' = schon losgelaufen, 'nach' = kurz vor dem Ziel, '' = woanders
   const seite = q => (spalte(q) >= C / 2 ? '' : reihe(q) <= LINIE ? 'vor' : 'nach');
   const SPRUNG = Array.from({ length: N }, (_, q) => (aufBahn.has(q) ? SPR.map(([a, b]) => [reihe(q) + a, spalte(q) + b])
@@ -27,6 +27,7 @@
   // Wie weit bringt ein Sprung das Pferd um den Teich herum? (Winkel um die Mitte, größer als 0 = in Laufrichtung)
   const VOR = 0.05, winkel = q => Math.atan2(spalte(q) - (C - 1) / 2, (R - 1) / 2 - reihe(q));
   function vorwaerts(m) { let d = winkel(m.nach) - winkel(m.von); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; }
+  const VORN = SPRUNG.map((l, q) => l.filter(z => !zurueck(q, z) && vorwaerts({ von: q, nach: z }) > VOR)), ERLAUBT = SPRUNG.map((l, q) => l.filter(z => !zurueck(q, z)));
   // Wie oft muss man von hier noch am Zug sein, bis das Ziel erreicht ist? Eine Karotte kostet nichts, weil man gleich weiterspringt.
   // nurVor: nur Wege, die nie nach hinten führen (so läuft Krümel)
   function abstaende(ballen, karotten = [], nurVor = false) {
@@ -34,12 +35,14 @@
     for (let neu = true; neu;) {
       neu = false;
       for (const q of BAHN) { if (heu.has(q)) continue;
-        for (const z of SPRUNG[q]) { if (heu.has(z) || zurueck(q, z) || (nurVor && vorwaerts({ von: q, nach: z }) <= VOR)) continue;
+        for (const z of (nurVor ? VORN : ERLAUBT)[q]) { if (heu.has(z)) continue;
           const v = insZiel(q, z) ? 1 : d[z] + (kar.has(z) ? 0 : 1); if (v < d[q]) { d[q] = v; neu = true; } } }
     }
     return d;
   }
   const waehle = (liste, rnd) => liste[Math.floor(rnd() * liste.length)];
+  // Keine Sackgassen: Von jedem freien Feld führt ein Weg, der nie nach hinten geht, bis ins Ziel. Niemand muss umkehren.
+  function sackgasse(ballen) { const v = abstaende(ballen, [], true); return BAHN.some(q => !ballen.includes(q) && v[q] === 99); }
   // Zufällige Strecke: gleich weit für beide, ohne Karotten mindestens MINDEST Sprünge, Karotten lohnen sich ein wenig
   function start(rnd = Math.random) {
     let gut = null;
@@ -48,9 +51,9 @@
       while (ballen.length < BALLEN) { const q = waehle(frei, rnd); if (!ballen.includes(q)) ballen.push(q); }
       if ([w, b].some(q => SPRUNG[q].filter(z => !zurueck(q, z) && !ballen.includes(z)).length < 2)) continue; // niemand darf gleich am Start festsitzen
       const d0 = abstaende(ballen);
-      if (d0[w] !== d0[b] || d0[w] < MINDEST || d0[w] > MINDEST + 3 || frei.some(q => !ballen.includes(q) && d0[q] === 99)) continue;
+      if (d0[w] !== d0[b] || d0[w] < MINDEST || d0[w] > MINDEST + 3 || sackgasse(ballen)) continue;
       // Karotten verteilt: Kurve oben, rechte Gerade, Kurve unten
-      for (const zone of [q => reihe(q) < 3 && spalte(q) > 1, q => reihe(q) >= 3 && reihe(q) <= 6 && spalte(q) > 4, q => reihe(q) > 6]) karotten.push(waehle(frei.filter(q => zone(q) && !ballen.includes(q)), rnd));
+      for (const zone of [q => reihe(q) < 3 && spalte(q) > 2, q => reihe(q) >= 3 && reihe(q) <= 8 && spalte(q) > 5, q => reihe(q) > 8]) karotten.push(waehle(frei.filter(q => zone(q) && !ballen.includes(q)), rnd));
       const d1 = abstaende(ballen, karotten);
       const v = abstaende(ballen, karotten, true); if (v[b] !== d1[b]) continue; // der schnellste Weg führt immer nach vorn
       const s = { w, b, ziel: null, ballen, karotten, turn: 'w', nochmal: false, d: d1, v };
@@ -65,7 +68,7 @@
       .map(nach => ({ von, nach, ziel: !!insZiel(von, nach), karotte: s.karotten.includes(nach) }));
   }
   function ziehe(s, m) {
-    const t = s.turn, n = { ...s, [t]: m.nach, ziel: m.ziel ? t : null, pause: t === 'b' ? false : s.pause, nochmal: m.karotte && !m.ziel };
+    const t = s.turn, n = { ...s, [t]: m.nach, ziel: m.ziel ? t : null, nochmal: m.karotte && !m.ziel };
     if (m.karotte) { n.karotten = s.karotten.filter(q => q !== m.nach); n.d = abstaende(s.ballen, n.karotten); n.v = abstaende(s.ballen, n.karotten, true); }
     if (!n.nochmal) n.turn = anders(t);
     return n;
@@ -88,13 +91,7 @@
     const lahm = l.filter(x => x.v > l[0].v && x.v <= l[0].v + (lage ? 2 : 1));
     return lahm.length ? waehle(lahm, rnd).m : l[0].m;
   }
-  // Auf den ersten beiden Stufen verschnauft Krümel manchmal und lässt eine Runde aus: vor allem, wenn er führt, nie zweimal hintereinander.
-  const PAUSE = [[0, 0.2, 0.55], [0, 0.08, 0.3], [0, 0, 0]];
-  function verschnauft(s, niveau = 0, rnd = Math.random) {
-    const v = s.d[s[anders(s.turn)]] - s.v[s[s.turn]] + 1;
-    return !s.pause && !s.nochmal && s.v[s[s.turn]] < 99 && rnd() < PAUSE[Math.min(2, niveau)][v < 0 ? 0 : v === 0 ? 1 : 2];
-  }
-  const API = { R, C, BAHN, START, BALLEN, KAROTTEN, start, zuege, ziehe, aussetzen, krumelZug, verschnauft, vorwaerts, tipp, abstaende, spalte, reihe, feld };
+  const API = { R, C, BAHN, START, BALLEN, KAROTTEN, start, zuege, ziehe, aussetzen, krumelZug, sackgasse, vorwaerts, tipp, abstaende, spalte, reihe, feld };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Pferderennen = API;
 
@@ -169,7 +166,6 @@
     function kruemel(vorher = '') {
       busy = true; draw();
       if (!krumelZug(s, niveau)) { s = aussetzen(s); ctx.later(() => duBist('Krümels Weg ist versperrt. Er wartet, du bist noch einmal dran!'), 430); return; }
-      if (verschnauft(s, niveau)) { s = { ...aussetzen(s), pause: true }; ctx.later(() => duBist('Puh! Krümel verschnauft. Du darfst noch einmal!'), 600); return; }
       ctx.later(() => {
         const m = krumelZug(s, niveau); zeige(m, 'kruemel');
         if (ende()) return;
