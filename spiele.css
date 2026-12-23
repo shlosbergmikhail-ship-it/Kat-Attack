@@ -86,6 +86,10 @@
 .hb-platsch { position: absolute; left: 50%; top: 45%; } .hb-platsch b { position: absolute; width: 8px; height: 11px; margin: -5px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: #EAF9FF; border: 1.5px solid #2F86B8; animation: hb-tropfen .65s ease-out forwards; }
 .hb-platsch b:nth-child(1) { --x: -26px; --y: -12px; } .hb-platsch b:nth-child(2) { --x: -13px; --y: -24px; } .hb-platsch b:nth-child(3) { --x: 0px; --y: -29px; } .hb-platsch b:nth-child(4) { --x: 13px; --y: -24px; } .hb-platsch b:nth-child(5) { --x: 26px; --y: -12px; }
 @keyframes hb-tropfen { 60% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(.5); opacity: 0; } }
+/* Drei Sterne: Flosse hinter der Ergebniskarte, Seifenblasen davor (nehmen keine Tipps an) */
+.hb-flosse { position: fixed; right: max(0px, calc(50vw - 420px)); bottom: 0; width: min(46vw, 34vh, 300px); pointer-events: none; } .hb-flosse img { display: block; width: 100%; }
+.hb-flosse ~ .card { position: relative; z-index: 1; }
+.hb-blase { position: fixed; z-index: 2; pointer-events: none; background: url(bilder/seifenblase.webp?v=1) center / contain no-repeat; }
 @media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
   [data-welt="hafen"] { --hb: min(calc(100vh - 152px), 60vw, 700px); }
 }
