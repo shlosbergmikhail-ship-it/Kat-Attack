@@ -460,7 +460,10 @@
         }));
       };
       malen();
-      app.querySelectorAll('.kz-btn').forEach(b => b.addEventListener('click', malen));
+      // Lehrkraft 23.12.: Kätzchen und Spitzname gelten im Schrank sofort, wie die Kleidung (sonst saß nach „Zurück“ wieder das alte im Zimmer)
+      const merken = () => { progress.kaetzchen = { variante: wahl, name: $('#kz-name').value.trim().slice(0, 12) }; store.save(progress); };
+      app.querySelectorAll('.kz-btn').forEach(b => b.addEventListener('click', () => { merken(); malen(); }));
+      $('#kz-name').addEventListener('input', merken);
     }
     $('#kz-los').addEventListener('click', async () => {
       progress.kaetzchen = { variante: wahl, name: $('#kz-name').value.trim().slice(0, 12) };
