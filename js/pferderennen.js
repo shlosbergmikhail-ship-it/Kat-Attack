@@ -139,7 +139,7 @@
         if (tippZug && q === tippZug.nach) z.classList.add('tipp');
       }
       see.dataset.dran = s.ziel || s.turn;
-      hilfe.textContent = punkte ? 'Punkte an' : 'Punkte aus'; hilfe.classList.toggle('aus', !punkte); hilfe.setAttribute('aria-pressed', String(punkte));
+      hilfe.innerHTML = `<i></i>${punkte ? 'an' : 'aus'}`; hilfe.setAttribute('aria-label', punkte ? 'Hilfspunkte sind an' : 'Hilfspunkte sind aus'); hilfe.classList.toggle('aus', !punkte); hilfe.setAttribute('aria-pressed', String(punkte));
     }
     // Sprung im Bogen vom alten auf das neue Feld (nur Schmuck; ohne Web Animations steht das Pferd einfach da)
     function sprung(von, nach) {
