@@ -95,3 +95,24 @@
 }
 @media (orientation: landscape) and (max-height: 500px) { [data-welt="hafen"] { --hb: min(calc(100vh - 88px), 60vw); --hr: 12px; } .hafenbecken { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hb-figur, .hb-welle { animation: none; } }
+
+/* ===== Welt der Katzenarena (Kapitel 3, 23.12.): Sandplatz, Holzrahmen und eine Tribüne, die sich füllt ===== */
+[data-kulisse="arena"] { --kulisse: url(bilder/spiel-arena.webp); --rahmen: #B4552F; --rand: #4A2A14; }
+[data-welt="arena"] { --sq-light: #FBEBC8; --sq-dark: #D79A5B; --ab: min(96vw, 57vh, 600px); }
+[data-welt="arena"] .board-wrap { flex-direction: column; align-items: center; padding-left: 0; padding-right: 0; }
+.app.station-view[data-welt="arena"] .board { flex: none; width: var(--ab); margin: 0 auto 9px; }
+.app[data-welt="arena"] .co { color: #5A3010 !important; }
+.ar-tribuene { flex: none; box-sizing: border-box; width: var(--ab); height: 62px; margin: 6px auto 0; padding: 0 8px; border: 3px solid #4A2A14; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 0 #4A2A14;
+  background: linear-gradient(transparent 0 44px, #C98347 44px 50px, #8A4E22 50px 52px, #A99378 52px), linear-gradient(#F3B56B, #F9D9A0); }
+.ar-reihe { display: flex; align-items: flex-end; height: 48px; }
+.ar-katze { flex: 0 1 11.1%; min-width: 0; height: 44px; display: flex; align-items: flex-end; justify-content: center; } .ar-katze img { height: 100%; width: auto; max-width: none; } .ar-katze.links img { transform: scaleX(-1); }
+.ar-tribuene.jubel .ar-katze { animation: ar-huepf .42s ease-out 3; animation-delay: calc(var(--i) * 45ms); }
+@keyframes ar-huepf { 40% { transform: translateY(-9px); } }
+.ar-stand { margin: 10px 0 14px; } .ar-stand p { margin: 6px 0 0; font-weight: 700; }
+.ar-stand .ar-reihe { justify-content: center; height: 46px; border-bottom: 6px solid #C98347; border-radius: 0 0 4px 4px; }
+.ar-katze.neu { animation: ar-rein .7s .5s cubic-bezier(.3, 1.5, .6, 1) both; }
+@keyframes ar-rein { from { transform: translate(60px, -70px) rotate(25deg); opacity: 0; } }
+.ar-konfetti { position: fixed; top: 0; z-index: 2; border-radius: 2px; pointer-events: none; }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="arena"] { --ab: min(calc(100vh - 172px), 58vw, 700px); } }
+@media (orientation: landscape) and (max-height: 500px) { [data-welt="arena"] { --ab: min(calc(100vh - 84px), 58vw); } .ar-tribuene { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ar-tribuene.jubel .ar-katze, .ar-katze.neu { animation: none; } }

@@ -1,0 +1,58 @@
+// ===== Welt der Katzenarena (Kapitel 3, Lehrkraft 23.12.2026) =====
+// Weil der Baron allen den Mut genommen hat, ist die Tribüne leer. Mit jeder geschafften Station setzt sich eine Katze mehr dazu.
+// Schlägt das Kind eine Figur, hüpfen alle vor Freude. Verliert es eine, bleiben sie einfach sitzen: Es lacht nie jemand.
+(function () {
+  'use strict';
+  const ruhig = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
+  const FELL = ['creme', 'rot', 'grau', 'sw'];
+  const katze = i => `<span class="ar-katze${i % 3 === 1 ? ' links' : ''}" style="--i:${i}"><img alt="" src="bilder/rang-${FELL[i % 4]}.webp?v=1"></span>`;
+  const kapitel = () => window.CatAttack.KAPITEL.find(c => c.id === 'k3');
+  // Eine mutige Katze sitzt von Anfang an da; dazu kommt eine je geschaffter Station
+  const plaetze = () => 1 + kapitel().stationen.length;
+  const besucher = () => 1 + kapitel().stationen.filter(s => window.CatAttack.starsOf(s.id) > 0).length;
+  const reihe = n => Array.from({ length: n }, (_, i) => katze(i)).join('');
+
+  function jubel(o) { // drei Sterne: Tatze schaut hinter der Karte hervor, Konfetti fällt (nimmt keine Tipps an)
+    const t = document.createElement('div'); t.className = 'hb-flosse'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<img alt="" src="bilder/tatze-jubelt.webp?v=1">'; o.prepend(t);
+    // Handy: nur so groß, wie unter der Karte Platz ist, damit man ihr Gesicht sieht
+    const frei = window.innerHeight - o.querySelector('.card').getBoundingClientRect().bottom;
+    if (window.innerWidth < 600 && frei > 70) t.style.width = Math.min(frei * 0.86, 220) + 'px';
+    if (ruhig() || !t.animate) return;
+    t.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(-5%)', offset: 0.65 }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
+    t.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-9%)' }, { transform: 'none' }], { duration: 520, delay: 520, iterations: 5, easing: 'ease-in-out' });
+    const B = window.innerWidth, H = window.innerHeight, F = ['#E2574C', '#F2B33D', '#3E8FD0', '#58A55C', '#FFFDF8', '#9A6BC4'];
+    for (let k = 0; k < 46; k++) {
+      const p = document.createElement('i'), g = 7 + k % 4 * 2; p.className = 'ar-konfetti';
+      p.style.cssText = `left:${(k * 61.8) % 100}%;width:${g}px;height:${g * 1.7}px;background:${F[k % 6]}`; o.appendChild(p);
+      const x = ((k * 37) % 90) - 45, a = p.animate([{ transform: 'translate(0, -30px) rotate(0)' }, { transform: `translate(${x}px, ${H * 0.5}px) rotate(${300 + k * 20}deg)`, offset: 0.5 }, { transform: `translate(${-x / 2}px, ${H + 40}px) rotate(${700 + k * 30}deg)` }], { duration: 2300 + (k * 213) % 1700, delay: (k * 97) % 1500, easing: 'linear', fill: 'both' });
+      a.onfinish = a.oncancel = () => p.remove();
+    }
+  }
+
+  window.ARENA = (app, st = {}) => {
+    app.dataset.kulisse = 'arena'; app.dataset.welt = 'arena';
+    const vorher = besucher();
+    const fertig = sterne => {
+      if (!sterne) return;
+      setTimeout(() => {
+        const o = [...document.querySelectorAll('.overlay')].pop(), karte = o && o.querySelector('.card'); if (!karte) return;
+        const n = besucher(), neu = n > vorher, zeile = document.createElement('div'); zeile.className = 'ar-stand';
+        zeile.innerHTML = `<div class="ar-reihe" aria-hidden="true">${reihe(n)}</div><p>${n >= plaetze() ? 'Die Tribüne ist voll!' : neu ? 'Eine neue Katze schaut dir zu!' : `${n} Katzen schauen dir zu.`}</p>`;
+        if (neu && !ruhig()) zeile.querySelector('.ar-katze:last-child').classList.add('neu');
+        karte.insertBefore(zeile, karte.querySelector('.row'));
+        if (sterne === 3) jubel(o);
+      }, 0);
+    };
+    if (st.typ !== 'minigame') return { fertig };
+    const rang = document.createElement('div'); rang.className = 'ar-tribuene'; rang.setAttribute('aria-hidden', 'true');
+    rang.innerHTML = `<div class="ar-reihe">${reihe(vorher)}</div>`; app.querySelector('.board-wrap').appendChild(rang);
+    let uhr = 0;
+    return {
+      fertig,
+      geschlagen(p) {
+        if (p !== p.toLowerCase()) return; // nur wenn das Kind schlägt
+        rang.classList.remove('jubel'); void rang.offsetWidth; rang.classList.add('jubel'); clearTimeout(uhr); uhr = setTimeout(() => rang.classList.remove('jubel'), 1300);
+      }
+    };
+  };
+})();
