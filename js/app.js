@@ -1592,9 +1592,9 @@
         const offen = pferde.filter(p => !oben(p.sq)).length;
         if (offen) { ctx.say(oben(nach) ? `Geparkt! Noch ${offen}.` : '', oben(nach) ? 'good' : ''); return; }
         fertig = true; parkTipp = null;
-        const mehr = spruenge - PARK_OPT, sterneParken = mehr <= 4 ? 3 : mehr <= 12 ? 2 : 1;
+        // Lehrkraft 23.12.: Wer alle Pferde parkt, bekommt immer drei Sterne, egal mit wie vielen Sprüngen oder Tipps (sonst demotiviert es).
         ctx.say('Alle acht Pferde sind geparkt!', 'good');
-        ctx.later(() => ctx.finish(pfeilDeckel(Math.min(sterneZiele, sterneParken), pfeilIn), `${textZiele} Pferde geparkt mit ${spruenge} Sprüngen (es geht mit ${PARK_OPT}).`), 1200);
+        ctx.later(() => ctx.finish(st.nurParken ? 3 : pfeilDeckel(sterneZiele, pfeilIn), `${textZiele} Pferde geparkt mit ${spruenge} Sprüngen.${spruenge <= PARK_OPT ? ' Weniger geht nicht, Rekord!' : ' Stark durchgehalten!'}`), 1200);
       });
       // Tipp: ein Springer, der am schnellsten ein freies Feld oben erreicht, und sein nächster Sprung
       parkTipp = () => {

@@ -243,6 +243,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     doc.querySelectorAll('.overlay').forEach(o => o.remove());
     await oeffne('k1-springer-parken', 300);
     t(N().length === 8 && N().every(f => (f.sq >> 3) === 0) && /^Parke die Pferde/.test(sag()), 'Pferde parken: acht Springer auf Reihe 1, ohne „Zum Schluss“');
+    // absichtlich viele Umwege (40 Sprünge hin und her) und ein Tipp: trotzdem drei Sterne (Lehrkraft 23.12.)
+    doc.querySelector('[data-a="tip"]').click(); await sleep(50);
+    for (let i = 0; i < 20; i++) { tap(1); tap(18); await sleep(10); tap(18); tap(1); await sleep(10); }
     let n = 0;
     while (n < 200 && N().some(f => (f.sq >> 3) !== 7)) {
       const P2 = N(), belegt = new Set(P2.map(f => f.sq)); let best = null;
@@ -255,7 +258,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     await sleep(1500);
     const ov = doc.querySelector('.overlay');
-    t(ov && /Pferde geparkt mit \d+ Sprüngen \(es geht mit 32\)/.test(ov.textContent), 'Alle Pferde geparkt: ' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 140)));
+    t(ov && /Pferde geparkt mit [78]\d Sprüngen/.test(ov.textContent) && CA.starsOf('k1-springer-parken') === 3, 'Alle Pferde geparkt, trotz Umwegen und Tipp drei Sterne: ' + (ov && ov.textContent.replace(/\s+/g, ' ').slice(0, 140)));
     doc.querySelectorAll('.overlay').forEach(o => o.remove());
   }
   // 12. Nachtrag (Johannes): Grundstellung mit Ziehen, keine doppelte Frage bei den Buchstaben, Stellungen erst ohne Bauern
