@@ -860,6 +860,11 @@
         if (ordenNeu && ch.stern) { const n = sternGeschafft(); if (STORY.stern && STORY.stern['orden' + n] && !seen('stern-orden' + n)) { await showScene('stern', 'orden' + n, alive); markSeen('stern-orden' + n); if (!alive()) return; } }
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
         if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk)) { showZimmer(); return; }
+        // Lehrkraft 23.12.: Mehrere Stufen auf einem Stein (Hafenkarte): „Weiter“ führt gleich zur nächsten offenen Stufe, erst danach auf die Karte
+        if (choice === 'Weiter' && st.basis && !st.bonus && imDorf(ci, opts)) {
+          const j = ch.stationen.findIndex((x, k) => k > i && x.basis === st.basis && !starsOf(x.id));
+          if (j >= 0) { openStation(ci, j); return; }
+        }
         // Lehrkraft 21.12.: Im Katzendorf geht es nach jedem Stein zurück auf die Dorfkarte; das Kätzchen läuft zum nächsten Stein
         if (choice === 'Weiter' && imDorf(ci, opts)) { karteVon(ci).zeige(st.id, { von: st.id }); return; }
         if (choice === 'Weiter') {

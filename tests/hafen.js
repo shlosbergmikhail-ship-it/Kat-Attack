@@ -35,6 +35,20 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   c.set({ pieces: [{ id: 1, p: 'R', sq: 8 }, { id: 3, p: 'p', sq: 17 }] }); const zug = B();
   c.set({ pieces: [{ id: 5, p: 'R', sq: 0 }, { id: 6, p: 'p', sq: 8 }, { id: 7, p: 'p', sq: 9 }] });
   t(eins === 1 && zug === 1 && B() === 0 && becken() === 0, 'Geschlagene Figur schwimmt im Becken, neue Aufgabe leert es');
+  // Karte: 14 Steine, alle Pflichtaufgaben erreichbar, Stufen nacheinander
+  const K2 = CA.KAPITEL.find(c => c.id === 'k2'), ci = CA.KAPITEL.indexOf(K2), pflicht = K2.stationen.filter(s => !s.bonus);
+  doc.querySelectorAll('.overlay').forEach(x => x.remove()); P.stars = {}; CA.KAPITEL[0].stationen.forEach(s => { P.stars[s.id] = 3; });
+  CA.KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => { P.seen = P.seen || {}; P.seen[ch.id + '-' + x] = 1; }));
+  CA.maeusehafen.start(); await sleep(100);
+  const T = CA.maeusehafen.LAENDER[0].teile, alle = T.flatMap(x => x.stufen);
+  t(doc.querySelectorAll('.kd-stein').length === 14 && JSON.stringify(alle) === JSON.stringify(pflicht.map(s => s.id)), `Hafenkarte: 14 Steine enthalten alle ${pflicht.length} Pflichtaufgaben in der richtigen Reihenfolge`);
+  const reihe = []; for (let n = 0; n < 60; n++) { const j = doc.querySelector('.kd-stein.jetzt'); if (!j) break; reihe.push(j.dataset.kd); P.stars[j.dataset.kd] = 1; CA.maeusehafen.start(); await sleep(5); }
+  t(JSON.stringify(reihe) === JSON.stringify(alle), 'Der leuchtende Stein führt durch alle Stufen bis zur Prüfung (' + reihe.length + ')');
+  doc.querySelectorAll('.kd-stein')[1].click(); await sleep(50);
+  t(doc.querySelectorAll('[data-stufe]').length === 5, 'Fertiger Stein: Auswahl der fünf Stufen');
+  doc.querySelectorAll('[data-stufe]')[2].click(); await sleep(150);
+  t(/Stufe 3/.test(doc.querySelector('.topbar .title').textContent) && !doc.querySelector('.kd-wahl'), 'Gewählte Stufe öffnet sich');
+  { const fs = require('fs'), B = Object.values(w.STORY.k2).flat().map(x => x.bild); t(B.length === 11 && B.every(b => fs.existsSync(path.join(root, 'bilder', b + '.png'))), 'Alle 11 Szenen von Kapitel 2 haben ein Bild'); }
   t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();

@@ -80,7 +80,9 @@
   const offen = id => CA.kapitelOffen(ci) && I.unlocked(ch(), idx(id));
   const frei = id => I.freiwillig(ch(), idx(id));
   const landVon = id => { const g = (stat(id) || {}).gruppe; const l = LAENDER.findIndex(L => L.gruppen.includes(g)); return l < 0 ? 0 : l; };
-  const ids = l => [...LAENDER[l].teile.map(t => t.id), ...LAENDER[l].abs.map(a => a.id)].sort((a, b) => idx(a) - idx(b));
+  // Ein Stein kann mehrere Stufen haben (T.stufen, Lehrkraft 23.12.: Hafenkarte mit 14 Steinen). T.id ist die Stufe, die gerade dran ist.
+  function stufenStellen() { LAENDER.forEach(L => L.teile.forEach(T => { if (T.stufen) T.id = T.stufen.find(id => !sterne(id)) || T.stufen[0]; })); }
+  const ids = l => [...LAENDER[l].teile.flatMap(t => t.stufen || [t.id]), ...LAENDER[l].abs.map(a => a.id)].sort((a, b) => idx(a) - idx(b));
   const landOffen = l => offen(ids(l)[0]);
   const ziel = l => ids(l).find(id => offen(id) && !sterne(id) && !frei(id)) || null; // nächste Pflichtstation im Land
   const brueckeOffen = l => (l < NL - 1 ? landOffen(l + 1) : CA.kapitelGeschafft(ch()));
@@ -123,9 +125,16 @@
     LAENDER.forEach((L, i) => { s += `<rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="${L.tint}"/><rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="url(#kd-${L.muster})" opacity=".7"/>`;
       // Lehrkraft 23.12.: gemalter Boden (bilder/<bild>.webp, 1000 × 756), sonst Farbe mit Muster
       if (L.bild) s += `<image href="bilder/${L.bild}.webp?v=1" x="${i * LW}" y="0" width="${LW}" height="${H}" preserveAspectRatio="none"/>`; });
-    s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
-    for (let i = 0; i < NL; i++) s += bach(i * LW + LW, H);
+    if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=1" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
+    else { s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
+      for (let i = 0; i < NL; i++) s += bach(i * LW + LW, H); }
     LAENDER.forEach((L, i) => {
+      if (L.steg) { // Holzsteg (Entwurf: Johannes): Schatten, Pfosten, Rand, Bretter; folgt immer dem Weg
+        const e = linie(P(i, L.weg)), w = (c, b, x) => `<path d="${e}" fill="none" stroke="${c}" stroke-width="${b}" stroke-linejoin="round" ${x || ''}/>`;
+        s += `<g transform="translate(5 11)" opacity=".28">${w('#0E3F6B', 50)}</g>` + w('#5A3518', 60, 'stroke-dasharray="11 74" stroke-dashoffset="-30"') + w('#5A3518', 48) + w('#B9834F', 42) + w('#C99663', 42, 'stroke-dasharray="17 19"') + w('#7A4B26', 42, 'stroke-dasharray="2 16"');
+        L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${p[0] + i * LW} ${p[1] - OBEN} L${q[0] + i * LW} ${q[1] - OBEN}`).join(' ')}" fill="none" stroke="#FFF4DC" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
+        return;
+      }
       const [a, b] = L.strasse, d = L.sprung ? sprungWeg(P(i, L.weg)) : linie(P(i, L.weg));
       if (L.bild) s += `<path d="${d}" transform="translate(0 5)" fill="none" stroke="#4A2A14" stroke-opacity=".28" stroke-width="42" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#6B4A2C" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kd-${L.belag || 'pflaster'})" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>`;
       else s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${b}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -194,7 +203,9 @@
     grund: '<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 2h7v7H2zM16 2h7v7h-7zM9 9h7v7H9zM23 9h7v7h-7zM2 16h7v7H2zM16 16h7v7h-7zM9 23h7v7H9zM23 23h7v7h-7z" fill="currentColor"/></svg>'
   };
   function steine(T, l) {
-    const st = stat(T.id), Z = zustand(T.id), demo = !!st.demo;
+    const st = stat(T.id), Z = zustand(T.id), demo = !!st.demo, viele = T.stufen && T.stufen.length > 1;
+    const geschafft = viele ? T.stufen.filter(id => sterne(id)).length : 0, titel = viele ? stat(T.stufen[0]).titel : st.titel;
+    if (viele) Z.n = geschafft === T.stufen.length ? Math.min(...T.stufen.map(sterne)) : 0;
     let h = '';
     T.steine.forEach(([x, y], k) => {
       const gr = T.symbol === 'pruef' ? 96 : 68, erster = k === 0, letzter = k === T.steine.length - 1;
@@ -202,9 +213,11 @@
       const inhalt = ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
         : T.symbol ? SYMBOL[T.symbol] : erster && demo ? SYMBOL.vor : T.krone && letzter ? SYMBOL.krone : `<span>${nr || (demo ? k : k + 1)}</span>`;
       const cls = ['kd-stein', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
-      const aria = erster ? `${T.nr ? 'Stein ' + (T.nr[0] === '▶' ? '0' : T.nr[0]) + ': ' : ''}${st.titel}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
+      const aria = erster ? `${T.nr ? 'Stein ' + (T.nr[0] === '▶' ? '0' : T.nr[0]) + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
       h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="left:${x + l * LW - gr / 2}px;top:${y - OBEN - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
-      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + 10}px">${esc(st.titel)}</span>`;
+      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + 10}px">${esc(titel)}</span>`;
+      // Stufen als kleine Punkte über dem Stein: So sieht man, wie weit man bei diesem Stein ist
+      if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${x + l * LW - 60}px;top:${y - OBEN - gr / 2 - 21}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}"></i>`).join('')}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
       if (letzter && Z.n) h += `<span class="kd-sterne" style="left:${x + l * LW - 48}px;top:${T.nr ? y - OBEN - gr / 2 - 26 : y - OBEN + gr / 2 + (erster ? 26 : 4)}px">${STERN(Z.n)}</span>`;
     });
@@ -213,7 +226,7 @@
   function bruecken() {
     let h = '';
     for (let i = 0; i < NL; i++) {
-      const y = LAENDER[i].aus - OBEN, x = i * LW + LW - 64, auf = brueckeOffen(i);
+      const y = LAENDER[i].aus - OBEN, x = cfg.bucht ? cfg.schildX : i * LW + LW - 64, auf = brueckeOffen(i);
       const zeile = i === NL - 1 ? (auf ? cfg.weiter.zum : 'nach der Prüfung') : land === i + 1 ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
       h += `<button type="button" class="kd-bruecke${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Brücke${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - 30}px">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg><span>Brücke</span></button>
@@ -222,7 +235,7 @@
     return h;
   }
   function stelle(id, ende = false) {
-    const L = LAENDER[landVon(id)], T = L.teile.find(t => t.id === id), A = L.abs.find(a => a.id === id);
+    const L = LAENDER[landVon(id)], T = L.teile.find(t => t.id === id || (t.stufen || []).includes(id)), A = L.abs.find(a => a.id === id);
     if (T) { const [x, y] = T.steine[ende ? T.steine.length - 1 : 0]; return [x, y - (T.symbol === 'pruef' ? 20 : 0)]; }
     if (A) return [A.box[0] + A.box[2] / 2 - 40, A.box[1] + 10];
     return null;
@@ -230,14 +243,14 @@
   function katzenStelle(l) {
     const z = ziel(l), L = LAENDER[l];
     if (z) return stelle(z);
-    if (brueckeOffen(l)) return [LW - 120, L.aus];
+    if (brueckeOffen(l)) return [cfg.bucht ? cfg.schildX - 56 : LW - 120, L.aus];
     const T = L.teile[L.teile.length - 1]; return T.steine[T.steine.length - 1];
   }
   function katze() {
     const l = land, [x, y] = katzenStelle(l);
     // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
     const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
-    return `<span class="kd-katze" aria-hidden="true" style="left:${x + l * LW + 26}px;top:${y - OBEN - 76}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false"></span>`;
+    return `<span class="kd-katze" aria-hidden="true" style="left:${x + l * LW + (cfg.bucht ? 40 : 26)}px;top:${y - OBEN - (cfg.bucht ? 70 : 76)}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false"></span>`;
   }
   function miraText() {
     if (mira) return mira;
@@ -312,9 +325,10 @@
     szene();
   }
   function welt() {
+    stufenStellen();
     let h = boden();
     LAENDER.forEach((L, i) => { h += `<span class="kd-land-name${L.bild ? ' tafel' : ''}" style="left:${i * LW + L.label[0]}px;top:${L.label[1] - OBEN}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
-    h += `<span class="kd-land-name kd-hafen" style="left:${NL * LW + 30}px;top:20px"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
+    if (!cfg.bucht) h += `<span class="kd-land-name kd-hafen" style="left:${NL * LW + 30}px;top:20px"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
     LAENDER.forEach((L, i) => { L.abs.forEach(A => { h += abstecher(A, i); }); L.teile.forEach(T => { h += steine(T, i); }); });
     h += bruecken() + katze();
     for (let l = 0; l < NL; l++) if (!landOffen(l)) h += `<span class="kd-nebel" style="left:${l * LW + 64}px;width:${l === NL - 1 ? LW + 136 : LW}px"></span>`;
@@ -325,7 +339,7 @@
     const app = $('#app'), fenster = app.querySelector('.kd-fenster'), rahmen = app.querySelector('.kd-rahmen'), w = app.querySelector('.kd-welt');
     if (!fenster) return;
     // Sichtbar ist das Land mit einem Rand links und rechts, damit beide Brücken ganz zu sehen sind
-    const RAND = 80, SICHT = LW + 2 * RAND;
+    const RAND = cfg.bucht ? 0 : 80, SICHT = cfg.bucht ? 1080 : LW + 2 * RAND;
     const B = fenster.clientWidth || SICHT, schmal = B < 700, H = (window.innerHeight || 900) - 64 - (schmal ? 190 : 120);
     // Handy hochkant: lieber größer und seitlich wischen, als alles winzig in die Breite zu quetschen
     const s = schmal ? Math.max(0.55, Math.min(0.85, H / (820 - OBEN))) : Math.max(0.55, Math.min(1.15, B / SICHT, H / (820 - OBEN)));
@@ -356,7 +370,15 @@
     if (!offen(id)) return wackle(id, LAENDER[l].abs.some(a => a.id === id) ? 'Dieser Abstecher öffnet sich, wenn du den Weg davor geschafft hast.' : 'Dieser Stein ist noch zu. Erst der leuchtende Stein!');
     const T = LAENDER[l].teile.find(t => t.id === id);
     if (T && !sterne(id) && b !== b.parentNode.querySelector(`.kd-stein[data-kd="${id}"]`)) return wackle(id, T.nr ? 'Fang beim Stein mit dem Pfeil an! Erst siehst du, wie die Figur zieht, dann geht es direkt mit den Fischen weiter.' : 'Fang beim ersten Stein an! Die Station hat mehrere Runden, und jeder Stein ist eine Runde.');
+    if (T && T.stufen && T.stufen.length > 1 && T.stufen.every(x => sterne(x))) return stufenWahl(T);
     CA.openStation(ci, idx(id));
+  }
+  // Alle Stufen geschafft: Welche noch einmal?
+  function stufenWahl(T) {
+    const o = document.createElement('div'); o.className = 'overlay';
+    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(stat(T.stufen[0]).titel)}"><h3>${esc(stat(T.stufen[0]).titel)}</h3><p>Alles geschafft! Welche Stufe willst du noch einmal spielen?</p><div class="kd-wahl">${T.stufen.map((id, k) => `<button class="btn" data-stufe="${id}">Stufe ${k + 1} <span class="stars">${STERN(sterne(id))}</span></button>`).join('')}</div><button class="btn" data-zu="1">Zurück zur Karte</button></div>`;
+    o.addEventListener('click', e => { const b = e.target.closest('[data-stufe],[data-zu]'); if (!b && e.target !== o) return; o.remove(); if (b && b.dataset.stufe) CA.openStation(ci, idx(b.dataset.stufe)); });
+    document.body.appendChild(o); const b = o.querySelector('button'); if (b) b.focus();
   }
   function bruecke(i) {
     if (land === i + 1) return zeigeLand(i, { mira: `Zurück ${LAENDER[i].im}. Hier kannst du alles noch einmal spielen.` });
@@ -384,46 +406,25 @@
   // Beim Springer kommen die Pferdeäpfel mit Schlagen dazu. Am Hafenplatz: Felder zählen, die Extra-Station und die Prüfung.
   const k2 = CA.KAPITEL.findIndex(c => c.id === 'k2');
   if (k2 >= 0) {
-    const LABEL_K2 = [[40, 84], [90, 690], [90, 690], [90, 84], [600, 84], [330, 330], [90, 690]]; // eigener Hafen-Boden folgt noch
-    const kopie = (l, extra) => Object.assign({}, LAENDER_K1[l], { bild: '', label: LABEL_K2[l] }, extra);
-    // Lehrkraft 22.12. („die einzelnen Level aufdröseln“): jede Stufe ein Stein. Die Steine liegen wie im Katzendorf auf den
-    // Ecken und Landepunkten des Weges; nur der erste Stein einer Station trägt ihren Namen, die Stufen stehen als Zahl darauf.
-    const PUNKTE = [
-      [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420], [390, 280], [560, 280], [560, 170]],
-      [[150, 170], [250, 270], [350, 170], [450, 270], [550, 370], [650, 470], [760, 360], [855, 360]],
-      [[150, 360], [270, 240], [450, 240], [570, 120], [750, 120], [870, 240], [870, 375], [870, 510]],
-      [[150, 640], [370, 560], [590, 480]],
-      [[120, 180], [208, 165], [270, 240], [330, 360], [450, 420], [570, 480], [690, 540], [775, 540], [860, 540]],
-      [[150, 680], [150, 520], [150, 360], [300, 150], [425, 150], [550, 150], [675, 150], [800, 150]],
-      [[220, 150], [330, 150], [440, 150], [440, 400]]
-    ];
-    const K2 = CA.KAPITEL[k2].stationen;
-    function stufenSteine(l, gruppen) {
-      const liste = K2.filter(s => gruppen.includes(s.gruppe) && !s.bonus), P = PUNKTE[l];
-      return liste.map((s, i) => {
-        const symbol = s.boss ? 'pruef' : s.typ === 'mower' ? 'fleiss' : s.typ === 'apples2' ? 'aepfel' : s.typ === 'zaehlen' ? 'zaehlen' : undefined;
-        return { id: s.id, steine: [P[i]], nr: s.boss ? undefined : [String(s.stufe || 1)], symbol, name: (s.stufe || 1) > 1 ? false : undefined };
-      });
-    }
-    const LAENDER_K2 = [
-      kopie(0, { name: 'Turm-Kai', im: 'am Turm-Kai', nom: 'der Turm-Kai', sub: 'Der Turm schlägt gerade.', teile: stufenSteine(0, ['Turm']), abs: [] }),
-      kopie(1, { name: 'Läufer-Mole', im: 'an der Läufer-Mole', nom: 'die Läufer-Mole', sub: 'Der Läufer schlägt schräg.', teile: stufenSteine(1, ['Läufer']), abs: [] }),
-      kopie(2, { name: 'Damen-Werft', im: 'auf der Damen-Werft', nom: 'die Damen-Werft', sub: 'Die Dame schlägt gerade und schräg.', teile: stufenSteine(2, ['Dame']), abs: [] }),
-      kopie(3, { name: 'Königs-Leuchtturm', im: 'am Königs-Leuchtturm', nom: 'der Königs-Leuchtturm', sub: 'Auch der König schlägt.', teile: stufenSteine(3, ['König']), abs: [] }),
-      kopie(4, { name: 'Springer-Strand', im: 'am Springer-Strand', nom: 'der Springer-Strand', sub: 'Der Springer schlägt mit einem Sprung.', teile: stufenSteine(4, ['Springer']), abs: [] }),
-      kopie(5, { name: 'Bauern-Dock', im: 'am Bauern-Dock', nom: 'das Bauern-Dock', sub: 'Der Bauer schlägt schräg nach vorn.', teile: stufenSteine(5, ['Bauer']), abs: [] }),
-      kopie(6, { name: 'Hafenplatz', im: 'auf dem Hafenplatz', nom: 'der Hafenplatz', sub: 'Felder zählen und die Prüfung.',
-        gruppen: ['Felder zählen', 'Extra: Felder zählen', 'Prüfung'], teile: stufenSteine(6, ['Felder zählen', 'Prüfung']),
-        abs: [{ id: 'k1-zaehlen', form: 'zaehlen', box: [110, 280, 220, 150], wege: [[[220, 180], [220, 280]]] }] })
-    ];
+    // Lehrkraft 23.12.: eine Karte für den ganzen Hafen nach dem Entwurf von Johannes (Bucht, Steg, 14 Steine). Jeder Stein ist eine
+    // Station; ihre Stufen (seit 22.12. einzelne Aufgaben mit eigenen Sternen) stehen als Punkte darüber und kommen nacheinander dran.
+    const K2 = CA.KAPITEL[k2].stationen, STEINE = [];
+    K2.filter(s => !s.bonus).forEach(s => { const b = s.basis || s.id, t = STEINE.find(x => x.basis === b); if (t) t.stufen.push(s.id); else STEINE.push({ basis: b, s, stufen: [s.id] }); });
+    const WEG = [[90, 225], [770, 225], [770, 390], [90, 390], [90, 555], [770, 555], [770, 715], [440, 715]];
+    // Steine gleichmäßig auf dem Weg verteilen
+    const laengen = WEG.slice(1).map(([x, y], i) => Math.abs(x - WEG[i][0]) + Math.abs(y - WEG[i][1])), ganz = laengen.reduce((a, b) => a + b, 0);
+    const punkt = d => { for (let i = 0; i < laengen.length; i++) { if (d <= laengen[i] + 0.01) { const t = d / laengen[i], [a, b] = [WEG[i], WEG[i + 1]]; return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t)]; } d -= laengen[i]; } return WEG[WEG.length - 1]; };
+    const HAFEN = { name: 'Mäusehafen', im: 'im Mäusehafen', nom: 'der Mäusehafen', sub: 'Hier lernst du mit allen Figuren schlagen.', tint: '#8CC4EA', muster: 'keins', strasse: ['#B8A27E', '#E9D8B4'], label: [40, 84], figur: 'die Figuren', aus: 560, steg: true,
+      gruppen: ['Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Felder zählen', 'Prüfung'], weg: WEG,
+      teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [punkt(ganz * i / (STEINE.length - 1))], nr: t.s.boss ? undefined : [String(i + 1)],
+        symbol: t.s.boss ? 'pruef' : t.s.typ === 'mower' ? 'fleiss' : t.s.typ === 'apples2' ? 'aepfel' : t.s.typ === 'zaehlen' ? 'zaehlen' : undefined })),
+      abs: [{ id: 'k1-zaehlen', form: 'zaehlen', box: [70, 640, 220, 140], wege: [[[440, 715], [292, 708]]] }] };
+    const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];
-    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse',
-      ANKUNFT: ['', 'Der Läufer schlägt schräg, so wie er zieht.', 'Die Dame schlägt gerade und schräg, so wie sie zieht.',
-        'Auch der König kann schlagen. Aber nur Figuren, die nicht beschützt sind!', 'Der Springer schlägt mit seinem Sprung. Was dazwischen steht, ist egal.',
-        'Achtung: Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn.', 'Hier zählst du Felder. Und dann wartet meine Prüfung!'],
+    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', schildX: 925, ANKUNFT: [''],
       weiter: naechstes ? { name: naechstes.name.replace(/^Die |^Der |^Das /, ''), kap: naechstes.titel, zum: 'zur ' + naechstes.name.replace(/^Die /, ''), nom: naechstes.name.charAt(0).toLowerCase() + naechstes.name.slice(1) }
         : { name: 'Landkarte', kap: '', zum: 'zur Landkarte', nom: 'die Landkarte' },
-      startText: 'Ahoi, willkommen im Mäusehafen! Hier lernst du schlagen. Tippe auf den leuchtenden Stein am Turm-Kai.',
+      startText: 'Ahoi, willkommen im Mäusehafen! Hier lernst du schlagen. Tippe auf den leuchtenden Stein.',
       pruefText: 'Jetzt meine Prüfung! Sechs Bretter, mit jeder Figur einmal schlagen. Wenn du sie schaffst, bekommst du den nächsten Orden.',
       fertigText: 'Du kannst mit allen Figuren schlagen! Über die Brücke geht es weiter.' });
   }
