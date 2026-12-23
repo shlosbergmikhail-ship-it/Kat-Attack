@@ -990,3 +990,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .overlay .card, .card { background: #FFF9EA; border-color: #4A2A14; }
 /* Begrüßung: das eben gewählte Kätzchen steht mit im Bild (Lehrkraft 23.12.) */
 .scene-pic img.scene-kz { inset: auto auto 3% 14%; width: auto; height: 47%; object-fit: contain; z-index: 2; filter: drop-shadow(0 4px 3px rgba(60, 30, 10, .45)); }
+
+/* Szenenbilder blenden erst ein, wenn sie ganz geladen sind (kein zeilenweises Aufbauen); der Ersatzkopf zeigt sich nur, wenn es kein Bild gibt */
+.scene-pic .scene-bild { opacity: 0; transition: opacity .22s ease; } .scene-pic .scene-bild.da { opacity: 1; }
+.scene-pic:has(.scene-bild) .scene-ph { visibility: hidden; }

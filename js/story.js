@@ -1,5 +1,5 @@
 // ===== Geschichte: Szenen am Kapitelanfang, vor der Prüfung und am Kapitelende =====
-// Jede Szene: 2–3 Bilder mit Sprechblase. `bild` ist der feste Dateiname (bilder/<bild>.png, später aus Scenario),
+// Jede Szene: 2–3 Bilder mit Sprechblase. `bild` ist der feste Dateiname (bilder/<bild>.webp, später aus Scenario),
 // `motiv` beschreibt das Bild für die Grafikliste. Kein Text im Bild – der Text steht in der Sprechblase.
 // Seit 1.12.2026 roter Faden: das Große Katzenturnier. Jede Kapitelprüfung gibt einen Orden (seit 12.12. Orden statt Stempel).
 // Audit 19.12.: Solange die Bilder fehlen, beschreiben die Texte selbst, was gezeigt wird (kein „Siehst du …?“).
