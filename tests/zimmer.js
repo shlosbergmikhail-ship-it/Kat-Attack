@@ -44,6 +44,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t([...hal.karton].join() === 'sitzt' && [...hal.schrank].join() === 'lang' && hal.baum.has('rolle'), 'Kätzchen: sitzt im Karton, liegt auf dem Schrank, schläft auf dem Katzenbaum');
     t(immerAnders && [...orte].sort().join() === 'baum,karton,schrank', 'Kätzchen: Karton, Schrank und Katzenbaum, jedes Mal ein anderer Platz');
   }
+  { // Lehrkraft 23.12.: Im Zimmer sitzt immer das gewählte Kätzchen, auch nach „Zurück“ statt „Fertig“ im Schrank
+    const vorher = { ...CA.progress().kaetzchen }, bild = () => doc.querySelector('#z-katze .kz-figur > img').getAttribute('src'); let gut = true;
+    for (const v of ['creme', 'sw', 'grau', 'rot']) {
+      CA.showZimmer(); doc.querySelector('#z-schrank').click(); doc.querySelector(`.kz-btn[data-v="${v}"]`).click(); doc.querySelector('#z-zimmer').click();
+      for (let k = 0; k < 8; k++) { if (!bild().includes('kaetzchen-' + v)) gut = false; CA.showZimmer(); }
+    }
+    t(gut, 'Schrank: gewähltes Kätzchen sitzt nach „Zurück“ im Zimmer, an jedem Platz');
+    CA.progress().kaetzchen = vorher; CA.store.save(CA.progress()); CA.showZimmer();
+  }
   // 4. Weiterlernen: Ankunftsszene, dann die erste Station
   doc.querySelector('#z-weiter').click(); await sleep(150);
   t(doc.querySelector('.overlay.scene') && /Katzendorf/.test(doc.querySelector('.overlay.scene').textContent), 'Weiterlernen: zuerst die Ankunft im Katzendorf');
