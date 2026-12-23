@@ -932,7 +932,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .co { color: #5A3315 !important; font-weight: 800; }
 .piece { background-size: 92%; filter: drop-shadow(0 .5cqw .25cqw rgba(50, 22, 6, .45)); }
 .item { padding: .5%; } .item.it-wall { padding: .3%; }
-.sq.m-dot::after { background: radial-gradient(circle at 38% 32%, #fff, #FFF3D6 60%, #E6CFA2); box-shadow: 0 0 0 2.5px #4A2A14; width: 25%; height: 25%; } /* Elfenbein, nicht Gold: Orange heißt in Kapitel 4 „Läufer greift an“ */
+.sq.m-dot::after { background: rgba(255, 246, 226, .45); box-shadow: 0 0 0 2px rgba(74, 42, 20, .45); width: 25%; height: 25%; } /* Elfenbein, nicht Gold: Orange heißt in Kapitel 4 „Läufer greift an“ */
 .sq.m-danger::after { box-shadow: 0 0 0 2px rgba(255, 249, 234, .85); }
 /* Kopfleiste wie Landkarte und Dorfkarte */
 .topbar { background: linear-gradient(#B4602F, #9C4A22); color: #FFF6E2; border-bottom: 4px solid #4A2A14; }
