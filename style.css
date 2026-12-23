@@ -948,3 +948,5 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .btn.weiterlernen { background: linear-gradient(#FFAE55 0 45%, #EE8330); color: #4A2A14; text-shadow: none; }
 .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #4A2A14, inset 0 2px 0 #fff; }
 .overlay .card, .card { background: #FFF9EA; border-color: #4A2A14; }
+/* Begrüßung: das eben gewählte Kätzchen steht mit im Bild (Lehrkraft 23.12.) */
+.scene-pic img.scene-kz { inset: auto auto 3% 14%; width: auto; height: 47%; object-fit: contain; z-index: 2; filter: drop-shadow(0 4px 3px rgba(60, 30, 10, .45)); }
