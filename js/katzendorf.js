@@ -298,7 +298,7 @@
     const von = opts.von && landVon(opts.von) === land ? stelle(opts.von, true) : null;
     const app = seite();
     app.innerHTML = `<div class="kd">${kopf('Landkarte', ch().titel + ' · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt">${welt()}</div></div></div>
-      <div class="kd-mira"><span class="avatar" style="${window.kopfStil((window.SPRECHER || {})[cfg.sprecher], ci === 0)}">${esc(window.kopfText((window.SPRECHER || {})[cfg.sprecher], ci === 0))}</span><div class="kd-blase"><b>${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).name || 'Meisterin Mira')}</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
+      <div class="kd-mira"><span class="avatar" style="${window.kopfStil((window.SPRECHER || {})[cfg.sprecher], ci <= 1)}">${esc(window.kopfText((window.SPRECHER || {})[cfg.sprecher], ci <= 1))}</span><div class="kd-blase"><b>${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).name || 'Meisterin Mira')}</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
     $('#kd-zurueck').addEventListener('click', () => CA.showHome());
     app.querySelector('.kd-welt').addEventListener('click', klick);
     passe(vorher);

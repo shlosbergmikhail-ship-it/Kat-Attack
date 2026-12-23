@@ -64,3 +64,30 @@
   .app[data-kulisse="disco"] .board-wrap { margin-top: 0; }
   .app.station-view[data-kulisse="disco"] .board { width: min(calc(100vh - 112px), 58vw, 680px); margin-top: 20px; }
 }
+
+/* ===== Welt des Mäusehafens (Kapitel 2, 23.12.): Brett, Rahmen und Kapitän Flosse von Johannes; Hafenbecken für geschlagene Figuren =====
+   Der Rahmen liegt außerhalb von .board. --hb: Breite samt Rahmen, --hr: Rahmenbreite (auf dem Handy schmaler, damit die Felder groß bleiben). */
+[data-kulisse="mole"] { --kulisse: url(bilder/spiel-mole.webp); }
+[data-welt="hafen"] { --hb: min(98vw, 58vh, 600px); --hr: 17px; --sq-light: #F7ECD3; --sq-dark: #56A3DC; }
+@media (min-width: 700px) { [data-welt="hafen"] { --hr: calc(var(--hb) * .06); } }
+[data-welt="hafen"] .board-wrap { flex-direction: column; align-items: center; padding-left: 0; padding-right: 0; }
+.app.station-view[data-welt="hafen"] .board { flex: none; width: calc(var(--hb) - 2 * var(--hr)); margin: var(--hr) var(--hr) calc(var(--hr) + 8px); border: 0; border-radius: 2px; outline: 0; background: none; box-shadow: none; overflow: visible; }
+.app[data-welt="hafen"] .board::before { content: ''; position: absolute; left: calc(var(--hr) * -1); top: calc(var(--hr) * -1); right: calc(var(--hr) * -1); bottom: calc(var(--hr) * -1); border: var(--hr) solid transparent; border-image: url(bilder/brett-hafen.webp) 74 / var(--hr) stretch; border-radius: 10px; box-shadow: 0 0 0 3px #4A2A14, 0 6px 0 3px #4A2A14, 0 14px 20px rgba(20, 40, 60, .4); pointer-events: none; }
+.app[data-welt="hafen"] .sq.light { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23D9BE8C' stroke-width='1.6' opacity='.55'%3E%3Cpath d='M0 14Q50 6 100 15T160 12M0 38Q40 46 90 36T160 42M0 66Q60 58 110 68T160 64M0 92Q50 100 100 90T160 95M0 120Q40 112 95 122T160 117M0 146Q60 152 110 143T160 148'/%3E%3C/g%3E%3C/svg%3E"); }
+.app[data-welt="hafen"] .sq.dark { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%233783BD' stroke-width='1.6' opacity='.55'%3E%3Cpath d='M12 0Q20 50 11 100T15 160M40 0Q32 40 42 90T37 160M68 0Q76 60 66 110T70 160M96 0Q88 50 98 100T93 160M122 0Q130 40 120 95T125 160M148 0Q141 60 150 110T145 160'/%3E%3C/g%3E%3C/svg%3E"); }
+.app[data-welt="hafen"] .co { color: #123A5C !important; }
+.hafenbecken { position: relative; flex: none; box-sizing: border-box; margin: 6px auto 0; height: 50px; width: var(--hb); border: 3px solid #4A2A14; border-radius: 16px; overflow: hidden; background: linear-gradient(#D5EEF8 0 22%, #7CC0E6 22%, #4590C6); box-shadow: 0 4px 0 #4A2A14; }
+.hb-figuren { position: absolute; left: 10px; right: 10px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-start; gap: 2px; }
+.hb-figur { position: relative; flex: 0 1 40px; height: 40px; background: center / contain no-repeat; animation: hb-schwimmt 3s ease-in-out infinite; }
+@keyframes hb-schwimmt { 0%, 100% { transform: translateY(2px) rotate(-9deg); } 50% { transform: translateY(-3px) rotate(9deg); } }
+.hb-welle { position: absolute; left: 0; right: 0; bottom: 0; height: 21px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='21'%3E%3Cpath d='M0 7q15-9 30 0t30 0v14H0z' fill='%234590C6' opacity='.88'/%3E%3Cpath d='M0 7q15-9 30 0t30 0' fill='none' stroke='%23E8F8FF' stroke-width='2'/%3E%3C/svg%3E") repeat-x; animation: hb-welle 4s linear infinite; }
+@keyframes hb-welle { to { background-position: 60px 0; } }
+.hb-flug { position: fixed; z-index: 60; pointer-events: none; background: center / 92% no-repeat; }
+.hb-platsch { position: absolute; left: 50%; top: 45%; } .hb-platsch b { position: absolute; width: 8px; height: 11px; margin: -5px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: #EAF9FF; border: 1.5px solid #2F86B8; animation: hb-tropfen .65s ease-out forwards; }
+.hb-platsch b:nth-child(1) { --x: -26px; --y: -12px; } .hb-platsch b:nth-child(2) { --x: -13px; --y: -24px; } .hb-platsch b:nth-child(3) { --x: 0px; --y: -29px; } .hb-platsch b:nth-child(4) { --x: 13px; --y: -24px; } .hb-platsch b:nth-child(5) { --x: 26px; --y: -12px; }
+@keyframes hb-tropfen { 60% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(.5); opacity: 0; } }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
+  [data-welt="hafen"] { --hb: min(calc(100vh - 152px), 60vw, 700px); }
+}
+@media (orientation: landscape) and (max-height: 500px) { [data-welt="hafen"] { --hb: min(calc(100vh - 88px), 60vw); --hr: 12px; } .hafenbecken { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hb-figur, .hb-welle { animation: none; } }
