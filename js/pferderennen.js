@@ -203,7 +203,7 @@
       if (!gewaehlt) { ctx.say('Tippe zuerst dein helles Pferd an.'); return; }
       ziehen(q);
     });
-    hilfe.addEventListener('click', () => { punkte = !punkte; draw(); ctx.say(punkte ? 'Die Hilfspunkte sind an.' : 'Die Hilfspunkte sind aus. Ohne sie gibt es drei Sterne!'); });
+    hilfe.addEventListener('click', () => { punkte = !punkte; draw(); ctx.say(punkte ? 'Die Hilfspunkte sind an.' : mitPunkten ? 'Die Hilfspunkte sind aus. Im nächsten Rennen ganz ohne sie gibt es drei Sterne!' : 'Die Hilfspunkte sind aus. Gewinnst du so, gibt es drei Sterne!'); });
     function neu() {
       ctx.bump(); punkte = niveau === 0; mitPunkten = false; mitTipp = false; s = start(); busy = false; gewaehlt = false; spur = null; tippZug = null; erster = true; draw();
       ctx.say(niveau ? 'Jetzt ohne Hilfspunkte! Tippe dein Pferd an.' : rennen ? 'Neues Rennen, neue Strecke! Tippe dein Pferd an.' : 'Einmal um den Teich! Tippe dein Pferd an.');
