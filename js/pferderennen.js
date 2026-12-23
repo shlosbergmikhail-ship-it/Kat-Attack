@@ -1,7 +1,7 @@
-// ===== Das große Pferderennen (Lehrkraft 21.12.2026) =====
+// ===== Das große Pferderennen (Lehrkraft 21.12.2026, neu 23.12.: kürzer, größer, zwei Pferde) =====
 // Stein 4 im Springer-Land: Vertiefung des Springerzugs, ein Rennen gegen Krümel.
-// Langes Brett wie im Original (chessforfun.nl, Modus „Rennen“, 3 Springer): 16 Felder breit, 8 hoch, keine Zahlen oder Buchstaben.
-// Die Pferde des Kindes starten links im Stall und laufen nach rechts, Krümels Pferde starten rechts und laufen nach links.
+// Eigene Rennbahn: 8 Felder lang, 6 breit, keine Zahlen oder Buchstaben. Auf dem Handy und Tablet hochkant (von unten nach oben),
+// im Querformat liegend (von links nach rechts). Intern läuft die Bahn immer über die Spalten: Stall des Kindes = Spalte 0.
 // Wer die letzte Spalte erreicht, ist im Ziel und verlässt das Brett. Landet ein Pferd auf einem gegnerischen, muss dieses
 // zurück in seinen Stall. Im Stall wird nicht geschlagen. Auf Heuballen darf niemand landen, darüber springen ist erlaubt.
 // Wer nicht ziehen kann, setzt aus. Nach GRENZE Zügen je Seite entscheidet das Zielfoto (mehr Pferde im Ziel, sonst weniger
@@ -9,7 +9,7 @@
 // Läuft im Browser und in Node (Tests).
 (function (root) {
   'use strict';
-  const W = 16, H = 8, N = W * H, ANZAHL = 3, BALLEN = 28, GRENZE = 70;
+  const W = 8, H = 6, N = W * H, ANZAHL = 2, BALLEN = 8, GRENZE = 40;
   const SPR = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
   const spalte = q => q % W, reihe = q => Math.floor(q / W), feld = (r, c) => r * W + c;
   const anders = t => (t === 'w' ? 'b' : 'w');
@@ -26,9 +26,9 @@
     while (Q.length) { const q = Q.shift(); for (const z of SPRUNG[q]) if (!heu.has(z) && d[z] > d[q] + 1) { d[z] = d[q] + 1; Q.push(z); } }
     return d;
   }
-  // Startplätze im Stall: drei verschiedene Reihen; Krümels Pferde spiegelbildlich (punktsymmetrisch)
+  // Startplätze im Stall: zwei verschiedene Reihen, nicht direkt nebeneinander; Krümels Pferde spiegelbildlich (punktsymmetrisch)
   function startplaetze(rnd) {
-    const reihen = []; while (reihen.length < ANZAHL) { const r = Math.floor(rnd() * H); if (!reihen.includes(r)) reihen.push(r); }
+    const reihen = []; while (reihen.length < ANZAHL) { const r = Math.floor(rnd() * H); if (reihen.every(x => Math.abs(x - r) > 1)) reihen.push(r); }
     reihen.sort((a, b) => a - b);
     const w = reihen.map(r => feld(r, 0));
     return { w, b: w.map(q => N - 1 - q).sort((a, b) => a - b) };
@@ -42,7 +42,7 @@
         if (!ballen.includes(q) && !ballen.includes(N - 1 - q) && q !== N - 1 - q) ballen.push(q, N - 1 - q);
       }
       const dw = abstaende('w', ballen), db = abstaende('b', ballen);
-      if (plaetze.w.every(q => dw[q] < 99 && dw[q] <= 12) && plaetze.b.every(q => db[q] < 99)) return ballen;
+      if (plaetze.w.every(q => dw[q] >= 4 && dw[q] <= 6) && plaetze.b.every(q => db[q] < 99)) return ballen;
     }
     return [];
   }
@@ -116,63 +116,89 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Pferderennen = API;
 
-  // ---------- Station: eigenes langes Brett (das 8x8-Brett bleibt versteckt) ----------
+  // ---------- Station: eigene Rennbahn (das 8x8-Brett bleibt versteckt) ----------
   const CA = root.CatAttack; if (!CA) return;
   const IMG = p => (root.PIECE_IMG || {})[p] || '';
-  const HEU = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="9" width="32" height="24" rx="6" fill="#E8C25A" stroke="#7A5A1E" stroke-width="1.8"/><path d="M8 16h24M8 22h24M8 28h24" stroke="#B88A2E" stroke-width="1.4"/><path d="M14 9v24M26 9v24" stroke="#A0522D" stroke-width="2.2"/></svg>';
+  const HEU = '<svg class="pr-heu" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="34.5" rx="15" ry="3" fill="#2F5A22" opacity=".35"/><path d="M10 9h16c6 0 10 5 10 12s-4 12-10 12H10z" fill="#D9A83F" stroke="#6B4615" stroke-width="1.8"/><ellipse cx="12" cy="21" rx="8.5" ry="12" fill="#F2CD6B" stroke="#6B4615" stroke-width="1.8"/><path d="M12 21c-1.5-3 3-4 3 0s-6 5-6-1 7-9 8 0-6 9-8 6" fill="none" stroke="#B5832B" stroke-width="1.4" stroke-linecap="round"/><path d="M24 9.500c4 3 5 6 5 11.500s-1 9-5 12M29 11c3 3 4 6 4 10s-1 7-4 10" fill="none" stroke="#B5832B" stroke-width="1.3"/></svg>';
+  const ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
   CA.TYPES.pferderennen = (ctx, st) => {
     const wrap = document.querySelector('#app .board-wrap'), alt = wrap.querySelector('#board');
     if (alt) alt.hidden = true;
-    const brett = document.createElement('div'); brett.className = 'pr-brett'; brett.setAttribute('aria-label', 'Rennbahn');
-    brett.innerHTML = Array.from({ length: N }, (_, q) => `<button type="button" class="pr-f ${(reihe(q) + spalte(q)) % 2 ? 'dunkel' : 'hell'}${spalte(q) === 0 ? ' stall-w' : spalte(q) === W - 1 ? ' stall-b' : ''}" data-q="${q}" aria-label="Feld"></button>`).join('');
-    wrap.appendChild(brett);
-    const zellen = [...brett.children];
-    let s, busy = false, gewaehlt = -1, gesehen = new Set(), rennen = 0, siege = 0, zurueckGeschickt = 0, spur = null, tippZug = null;
-    const pferde = n => (n ? '🐴'.repeat(n) : '–');
+    const fell = (CA.progress && (CA.progress().kaetzchen || {}).variante) || 'rot';
+    const REITER = { N: `<i class="pr-reiter dk dk-${fell}"></i>`, n: '<i class="pr-reiter pr-kruemel"></i>' };
+    const pferd = p => `<span class="pr-pferd"><img src="${IMG(p)}" alt="${p === 'N' ? 'dein Pferd' : 'Krümels Pferd'}" draggable="false">${REITER[p]}</span>`;
+    const bahn = document.createElement('div'); bahn.className = 'pr-bahn';
+    bahn.innerHTML = '<div class="pr-tafel" role="status"></div><div class="pr-brett" aria-label="Rennbahn">' + Array.from({ length: N }, (_, q) => { const c = spalte(q), r = reihe(q); // hz/hs: Zeile und Spalte hochkant, qz/qs: im Querformat
+      return `<button type="button" class="pr-f ${(r + c) % 2 ? 'dunkel' : 'hell'}${c === 0 ? ' stall' : c === W - 1 ? ' zielband' : ''}" style="--hz:${W - c};--hs:${r + 1};--qz:${r + 1};--qs:${c + 1}" data-q="${q}" aria-label="Feld"></button>`; }).join('') + '</div>';
+    wrap.appendChild(bahn);
+    const brett = bahn.querySelector('.pr-brett'), tafel = bahn.querySelector('.pr-tafel'), zellen = [...brett.children];
+    let s, busy = false, gewaehlt = -1, gesehen = new Set(), rennen = 0, siege = 0, zurueckGeschickt = 0, spur = null, tippZug = null, ankunft = null;
+    const punkte = n => Array.from({ length: ANZAHL }, (_, i) => `<b class="${i < n ? 'da' : ''}">${i < n ? '🏁' : ''}</b>`).join('');
     function draw() {
-      const ziele = new Map();
-      if (s.turn === 'w' && !busy && gewaehlt >= 0) zuege(s).filter(m => m.von === gewaehlt).forEach(m => ziele.set(m.nach, m.schlag ? 'cap' : m.ziel ? 'goal' : 'dot'));
+      const ziele = new Map(), dran = s.turn === 'w' && !busy;
+      if (dran && gewaehlt >= 0) zuege(s).filter(m => m.von === gewaehlt).forEach(m => ziele.set(m.nach, m.schlag ? 'cap' : m.ziel ? 'goal' : 'dot'));
       zellen.forEach((z, q) => {
         const p = s.w.includes(q) ? 'N' : s.b.includes(q) ? 'n' : '';
-        z.innerHTML = s.ballen.includes(q) ? HEU : p ? `<img src="${IMG(p)}" alt="${p === 'N' ? 'dein Pferd' : 'Krümels Pferd'}" draggable="false">` : '';
+        const da = p || (ankunft && ankunft.q === q ? ankunft.p : '');
+        z.innerHTML = s.ballen.includes(q) ? HEU : da ? pferd(da) : '';
         z.dataset.p = p;
-        z.className = z.className.replace(/ (sel|m-\w+|spur-\w+|tipp)\b/g, '');
-        if (q === gewaehlt && s.turn === 'w' && !busy) z.classList.add('sel');
+        z.className = z.className.replace(/ (sel|m-\w+|spur-\w+|tipp|bereit|jubelt)\b/g, '');
+        if (q === gewaehlt && dran) z.classList.add('sel');
+        if (p === 'N' && dran && gewaehlt < 0) z.classList.add('bereit');
+        if (!p && da) z.classList.add('jubelt');
         if (ziele.has(q)) z.classList.add('m-' + ziele.get(q));
         if (spur && (q === spur.von || q === spur.nach)) z.classList.add('spur-' + spur.art);
         if (tippZug && (q === tippZug.von || q === tippZug.nach)) z.classList.add('tipp');
       });
-      ctx.counter(`Im Ziel: du ${pferde(s.ziel.w)} · Krümel ${pferde(s.ziel.b)}`);
+      tafel.innerHTML = `<span class="pr-team${dran ? ' dran' : ''}"><i class="pr-kopf dk dk-${fell}"></i>${punkte(s.ziel.w)}</span><span class="pr-team kr${s.turn === 'b' ? ' dran' : ''}">${punkte(s.ziel.b)}<i class="pr-kopf pr-kruemel"></i></span>`;
+    }
+    // Sprung im Bogen vom alten auf das neue Feld (nur Schmuck; ohne Web Animations steht das Pferd einfach da)
+    function sprung(von, nach, dauer = 420) {
+      const el = zellen[nach].querySelector('.pr-pferd'); if (!el || !el.animate || ruhig()) return;
+      const a = zellen[von].getBoundingClientRect(), b = zellen[nach].getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top, hoch = b.height * 0.75;
+      zellen[nach].classList.add('fliegt');
+      const an = el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x / 2}px, ${y / 2 - hoch}px) scale(1.25)`, offset: 0.5 }, { transform: 'none' }], { duration: dauer, easing: 'ease-in-out' });
+      an.onfinish = an.oncancel = () => zellen[nach].classList.remove('fliegt');
+    }
+    // Zug ausführen und zeigen; ein Pferd im Ziel bleibt kurz auf der Ziellinie stehen, ein geschlagenes springt in den Stall
+    function zeige(m, art, p) {
+      s = ziehe(s, m); spur = { von: m.von, nach: m.nach, art };
+      ankunft = m.ziel ? { q: m.nach, p } : null;
+      draw(); sprung(m.von, m.nach);
+      if (m.schlag && s.zurueck != null) sprung(m.nach, s.zurueck, 650);
+      if (ankunft) { const diese = ankunft; ctx.later(() => { if (ankunft === diese) { ankunft = null; draw(); } }, 1100); }
     }
     function ende() {
       const e = ergebnis(s); if (!e) return false;
       busy = true; rennen++; draw();
       if (e === 'w') {
         siege++;
-        ctx.say('Gewonnen! Alle drei Pferde sind im Ziel.', 'good');
-        ctx.later(() => ctx.finish(3, 'Gewonnen! Alle drei Pferde sind im Ziel.' + (zurueckGeschickt ? ' Und Krümel musste sogar zurück in den Stall.' : '')), 900);
+        ctx.say('Gewonnen! Beide Pferde sind im Ziel.', 'good');
+        ctx.later(() => ctx.finish(3, 'Gewonnen! Beide Pferde sind im Ziel.' + (zurueckGeschickt ? ' Und Krümel musste sogar zurück in den Stall.' : '')), 1200);
       } else if (e === 'remis') {
         ctx.say('Unentschieden! Das Zielfoto zeigt keinen Sieger.');
-        ctx.later(() => ctx.finish(2, 'Unentschieden. Krümel will sofort eine Revanche!'), 900);
+        ctx.later(() => ctx.finish(2, 'Unentschieden. Krümel will sofort eine Revanche!'), 1200);
       } else {
         ctx.say('Krümel ist zuerst im Ziel!', 'bad');
-        ctx.later(() => ctx.finish(1, 'Krümel war diesmal schneller. Revanche? Tipp: Landest du auf seinem Pferd, muss es zurück in den Stall.'), 900);
+        ctx.later(() => ctx.finish(1, 'Krümel war diesmal schneller. Revanche? Tipp: Landest du auf seinem Pferd, muss es zurück in den Stall.'), 1200);
       }
       return true;
     }
     function weiterMitKruemel() {
       if (ende()) return;
       if (!zuege(s, 'b').length) { s = aussetzen(s); ctx.say('Krümel kann nicht springen und setzt aus. Du bist noch einmal dran.'); busy = false; draw(); return; }
-      busy = true; draw();
+      busy = true;
       ctx.later(() => {
         const m = krumelZug(s, Math.min(2, siege), Math.random, gesehen);
         gesehen.add(m.von + '-' + m.nach);
-        s = ziehe(s, m); spur = { von: m.von, nach: m.nach, art: 'kruemel' };
+        zeige(m, 'kruemel', 'n');
         if (ende()) return;
         if (!zuege(s, 'w').length) { s = aussetzen(s); ctx.say('Du kannst nicht springen und setzt aus.', 'bad'); weiterMitKruemel(); return; }
-        busy = false; draw();
-        ctx.say(m.ziel ? 'Krümels Pferd ist im Ziel!' : m.schlag ? 'Autsch! Krümel hat dein Pferd zurück in den Stall geschickt.' : 'Du bist dran.', m.schlag || m.ziel ? 'bad' : '');
-      }, 650);
+        ctx.later(() => {
+          busy = false; draw();
+          ctx.say(m.ziel ? 'Krümels Pferd ist im Ziel!' : m.schlag ? 'Autsch! Krümel hat dein Pferd zurück in den Stall geschickt.' : 'Du bist dran.', m.schlag || m.ziel ? 'bad' : '');
+        }, m.schlag ? 660 : 430);
+      }, 800);
     }
     function ziehen(von, nach) {
       const m = zuege(s).find(x => x.von === von && x.nach === nach);
@@ -182,29 +208,29 @@
           : 'Krümels Pferd steht im Stall. Im Stall wird nicht geschlagen.', 'bad');
         draw(); return; // ein ungültiger Zug kostet keinen Zug
       }
-      s = ziehe(s, m); gewaehlt = -1; tippZug = null; spur = { von: m.von, nach: m.nach, art: 'du' };
+      busy = true; gewaehlt = -1; tippZug = null; zeige(m, 'du', 'N');
       if (m.schlag) { zurueckGeschickt++; ctx.say('Zurück in den Stall, Krümel!', 'good'); }
       else if (m.ziel) ctx.say('Im Ziel!', 'good');
-      else ctx.say('');
+      else ctx.say('Krümel ist dran.');
       weiterMitKruemel();
     }
     brett.addEventListener('click', e => {
       const z = e.target.closest('.pr-f'); if (!z || busy || s.turn !== 'w') return;
       const q = +z.dataset.q;
-      if (s.w.includes(q)) { gewaehlt = gewaehlt === q ? -1 : q; tippZug = null; draw(); return; }
+      if (s.w.includes(q)) { gewaehlt = gewaehlt === q ? -1 : q; tippZug = null; draw(); if (gewaehlt >= 0 && !s.zuege.w) ctx.say('Jetzt tippe auf ein Feld mit Punkt.'); return; }
       if (gewaehlt < 0) { ctx.say('Tippe zuerst eines deiner hellen Pferde an.'); return; }
       ziehen(gewaehlt, q);
     });
     function neu() {
-      ctx.bump(); s = start(); busy = false; gewaehlt = -1; gesehen = new Set(); zurueckGeschickt = 0; spur = null; tippZug = null; draw();
-      ctx.say(rennen ? 'Neues Rennen auf einer neuen Strecke!' : 'Bring alle drei hellen Pferde ganz nach rechts! Tippe ein Pferd an und dann ein Feld mit Punkt.');
+      ctx.bump(); s = start(); busy = false; gewaehlt = -1; gesehen = new Set(); zurueckGeschickt = 0; spur = null; tippZug = null; ankunft = null; draw();
+      ctx.say(rennen ? 'Neues Rennen auf einer neuen Strecke!' : 'Zwei Pferde müssen ins Ziel! Tippe eins an.');
     }
     ctx.buttons({
       restart: neu,
       tip: () => {
         if (busy || s.turn !== 'w') return; const m = tipp(s); if (!m) return;
         tippZug = m; gewaehlt = m.von; draw();
-        ctx.say(m.ziel ? 'Dieses Pferd kommt mit dem nächsten Sprung ins Ziel!' : m.schlag ? 'Spring auf Krümels Pferd, dann muss es zurück in den Stall!' : 'Die grünen Felder zeigen einen guten Sprung. Manchmal lohnt sich ein kleiner Umweg.');
+        ctx.say(m.ziel ? 'Dieses Pferd kommt mit dem nächsten Sprung ins Ziel!' : m.schlag ? 'Spring auf Krümels Pferd, dann muss es zurück in den Stall!' : 'Die grünen Felder zeigen einen guten Sprung.');
       }
     });
     neu();
