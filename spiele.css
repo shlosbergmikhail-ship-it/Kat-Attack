@@ -116,3 +116,5 @@
 @media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="arena"] { --ab: min(calc(100vh - 172px), 58vw, 700px); } }
 @media (orientation: landscape) and (max-height: 500px) { [data-welt="arena"] { --ab: min(calc(100vh - 84px), 58vw); } .ar-tribuene { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ar-tribuene.jubel .ar-katze, .ar-katze.neu { animation: none; } }
+.ar-karte { position: absolute; top: 22px; width: 52px; height: 54px; pointer-events: none; display: flex; justify-content: center; } .ar-karte img { height: 100%; width: auto; filter: drop-shadow(0 3px 2px rgba(60, 30, 10, .4)); }
+.regel-liste { margin: 8px 0 14px; padding-left: 22px; text-align: left; font-size: 16px; color: var(--muted); } .regel-liste li { margin: 4px 0; }

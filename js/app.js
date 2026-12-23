@@ -636,7 +636,7 @@
       if (karteVon(ci)) {
         // Lehrkraft 18.12.: Das Katzendorf hat eine eigene Karte mit Figuren-Ländern; die Liste bleibt aufklappbar (22.12.: auch der Mäusehafen)
         const pos = html.lastIndexOf('<div class="wege');
-        html = html.slice(0, pos) + `<button class="btn primary kd-rein"${ci === 0 ? ' id="kd-rein"' : ''} data-karte="${ci}">${ci === 0 ? '🏡 Ins Katzendorf' : '⚓ In den ' + escHtml(ch.name.replace(/^Der /, ''))}</button><details class="kd-liste"><summary>Alle Stationen als Liste</summary>` + html.slice(pos) + '</details>';
+        html = html.slice(0, pos) + `<button class="btn primary kd-rein"${ci === 0 ? ' id="kd-rein"' : ''} data-karte="${ci}">${ci === 0 ? '🏡 Ins Katzendorf' : /^Die /.test(ch.name) ? '🏟️ In die ' + escHtml(ch.name.replace(/^Die /, '')) : '⚓ In den ' + escHtml(ch.name.replace(/^Der /, ''))}</button><details class="kd-liste"><summary>Alle Stationen als Liste</summary>` + html.slice(pos) + '</details>';
       }
       html += `<div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
     });

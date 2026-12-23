@@ -7,7 +7,9 @@
 // Schätzung, mit Kindern zu prüfen. Nach drei Niederlagen wird er automatisch leichter.
 window.KAPITEL3 = {
   id: 'k3', titel: 'Kapitel 3', name: 'Die Katzenarena', untertitel: 'Mini-Partien',
-  regeln: 'Erst kämpfen wir ohne König. Erreicht ein Bauer die letzte Reihe, verwandelt er sich (du darfst wählen, meistens nimmt man die Dame), und das Spiel geht weiter. Gewonnen hat, wer alle gegnerischen Figuren schlägt. Wer nicht mehr ziehen kann, verliert – das ist eine Regel der Katzenarena. Beim richtigen Schach lernst du später, was passiert, wenn niemand mehr ziehen kann. Und wie im echten Turnier: Wer eine Figur berührt, muss sie auch ziehen (berührt, geführt).',
+  // Lehrkraft 23.12.: Der lange Regeltext kam vor jeder Station. Jetzt ganz nur beim ersten Mal, danach ein Satz (Knopf „Alle Regeln“)
+  regeln: '<ul class="regel-liste"><li>Wir spielen erst einmal ohne König.</li><li>Gewonnen hat, wer alle gegnerischen Figuren schlägt.</li><li>Ein Bauer auf der letzten Reihe verwandelt sich. Du darfst wählen, meistens nimmt man die Dame. Dann geht das Spiel weiter.</li><li>Wer nicht mehr ziehen kann, verliert. Das ist eine Regel der Katzenarena. Im richtigen Schach ist es anders, das lernst du später.</li><li>Berührt, geführt: Wer eine Figur berührt, muss sie auch ziehen.</li></ul>',
+  regelnKurz: 'Schlag alle schwarzen Figuren. Und denk dran: berührt, geführt!',
   stationen: [
     { id: 'k3-bauernschlacht', titel: 'Bauernschlacht', gruppe: 'Bauern gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [

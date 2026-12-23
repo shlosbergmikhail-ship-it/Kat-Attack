@@ -21,6 +21,16 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   const T = app.querySelector('.ar-tribuene'); W.geschlagen('P'); const nein = T.classList.contains('jubel'); W.geschlagen('p'); t(!nein && T.classList.contains('jubel'), 'Jubel nur, wenn das Kind schlägt');
   const B = Object.values(w.STORY.k3).flat().map(x => x.bild); t(B.length === 11 && B.every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Alle 11 Szenen von Kapitel 3 haben ein Bild');
   await auf('k2-koenig' in P.stars ? 'k2-koenig' : 'k1-turm1'); t(!doc.querySelector('#app').dataset.welt, 'Andere Kapitel bleiben, wie sie sind');
+  // Regeltext: ganz nur beim ersten Mal
+  P.seen = { 'k3-start': 1 }; P.stars = {}; await auf('k3-bauernschlacht'); const lang = doc.querySelector('.overlay').textContent; doc.querySelector('.overlay [data-k]').click(); await sleep(50);
+  await auf('k3-damejagd'); const kurz = doc.querySelector('.overlay').textContent; doc.querySelector('.overlay [data-k="1"]').click(); await sleep(50);
+  t(/verwandelt sich/.test(lang) && !/Regel der Katzenarena/.test(kurz) && /Alle Regeln/.test(kurz) && /Regel der Katzenarena/.test(doc.querySelector('.overlay').textContent), 'Regeln: erst ganz, dann ein Satz mit „Alle Regeln“');
+  // Karte: sechs Steine, zwei Extra-Stationen, Weg bis zur Prüfung, Katzen auf der Bank
+  doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.KAPITEL.slice(0, CA.arenakarte.ci).forEach(c => c.stationen.forEach(s => { P.stars[s.id] = 3; })); CA.arenakarte.start(); await sleep(50);
+  t(doc.querySelectorAll('.kd-stein').length === 6 && doc.querySelectorAll('.kd-abs').length === 2 && doc.querySelectorAll('.ar-karte').length === 1, 'Arena-Karte: 6 Steine, 2 Extra-Stationen, eine Katze auf der Bank');
+  const weg = []; for (let n = 0; n < 12; n++) { const j = doc.querySelector('.kd-stein.jetzt'); if (!j) break; weg.push(j.dataset.kd); P.stars[j.dataset.kd] = 2; CA.arenakarte.start(); await sleep(5); }
+  t(JSON.stringify(weg) === JSON.stringify(K.stationen.filter(s => !s.bonus).map(s => s.id)), 'Der leuchtende Stein führt der Reihe nach bis zur Prüfung');
+  t(doc.querySelector('.kd-bruecke').classList.contains('auf') && doc.querySelectorAll('.ar-karte').length === 7, 'Nach der Prüfung ist das Tor offen, sieben Katzen sitzen auf der Bank');
   t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();

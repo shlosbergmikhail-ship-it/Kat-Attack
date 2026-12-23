@@ -12,6 +12,9 @@
   const besucher = () => 1 + kapitel().stationen.filter(s => window.CatAttack.starsOf(s.id) > 0).length;
   const reihe = n => Array.from({ length: n }, (_, i) => katze(i)).join('');
 
+  // Auf der Arena-Karte (js/katzendorf.js) sitzen dieselben Katzen auf der oberen Bank
+  window.ARENA_KARTE = () => Array.from({ length: besucher() }, (_, i) => `<span class="ar-karte" aria-hidden="true" style="left:${290 + i * 60}px"><img alt="" src="bilder/rang-${FELL[i % 4]}.webp?v=1"></span>`).join('');
+
   function jubel(o) { // drei Sterne: Tatze schaut hinter der Karte hervor, Konfetti fällt (nimmt keine Tipps an)
     const t = document.createElement('div'); t.className = 'hb-flosse'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<img alt="" src="bilder/tatze-jubelt.webp?v=1">'; o.prepend(t);
     // Handy: nur so groß, wie unter der Karte Platz ist, damit man ihr Gesicht sieht

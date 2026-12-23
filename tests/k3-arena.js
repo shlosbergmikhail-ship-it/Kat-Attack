@@ -93,7 +93,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Bauernschlacht: Regeln im Fenster, Runde 1/3, eine Runde mit einem starken Spieler gewinnen
   {
     await oeffne('k3-bauernschlacht');
-    t(/verwandelt er sich \(du darfst wählen, meistens nimmt man die Dame\), und das Spiel geht weiter/.test(doc.querySelector('.overlay').textContent), 'Bauernschlacht: Regelfenster erklärt „verwandelt sich (du darfst wählen), Spiel geht weiter“');
+    t(/verwandelt sich\. Du darfst wählen, meistens nimmt man die Dame\. Dann geht das Spiel weiter/.test(doc.querySelector('.overlay').textContent), 'Bauernschlacht: Regelfenster erklärt „verwandelt sich (du darfst wählen), Spiel geht weiter“');
     knopf(/Los geht es/).click(); await sleep(200);
     t(/^Runde 1\/3/.test(doc.querySelector('.counter').textContent) && brett()[idx('c2')] === 'P' && brett()[idx('g7')] === 'p', 'Runde 1/3 mit der ersten Stellung der Lehrkraft');
     let fertig = false;
