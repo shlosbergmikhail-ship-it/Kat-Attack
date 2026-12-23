@@ -133,7 +133,7 @@
       schritt++;
     }, 230);
   }
-  const GAESTE = ['🐱', '😺', '😸', '🐈', '😻', '😹', '🙀', '😼', '🐱', '😺', '😸', '😻'];
+  const GAESTE = ['rot', 'sw', 'creme', 'grau', 'sw', 'rot', 'grau', 'creme', 'rot', 'sw', 'creme', 'grau'].map(k => `<i class="dk dk-${k}"></i>`); // die vier Kätzchen aus dem Zimmer
   const DJ = ['Los geht’s!', 'Nächster Song!', 'Platz da, ich komme!', 'Jetzt was Schnelles! Drei Tanzflächen!', 'Der letzte Song! Gebt alles!'];
 
   // ---------- Station ----------
@@ -150,7 +150,7 @@
     const werAuf = q => (q === s.L ? 'L' : q === s.D ? 'D' : null);
     function leiste(feier = false) {
       const n = s ? s.katzen.length : 0;
-      const e = ctx.tray(`<div class="disco-pult"><span class="disco-dj" aria-hidden="true">🎧🐭</span><span class="disco-song">${s ? `Song ${Math.min(s.song + 1, SONGS.length)} von ${SONGS.length}` : ''}</span></div>`
+      const e = ctx.tray(`<div class="disco-pult"><span class="disco-dj" aria-hidden="true"></span><span class="disco-song">${s ? `Song ${Math.min(s.song + 1, SONGS.length)} von ${SONGS.length}` : ''}</span></div>`
         + `<div class="disco-tanz${feier ? ' feiert' : ''}">${n ? GAESTE.slice(0, n).map((c, i) => `<span class="disco-katze" style="animation-delay:${(i % 4) * 0.12}s">${c}</span>`).join('') : '<span class="disco-leer">Noch tanzt niemand.</span>'}</div>`
         + `<div class="disco-knoepfe"><button class="btn" data-z="musik" style="width:auto;height:auto">${musikAn ? '🎵 Musik an' : '🔇 Musik aus'}</button></div>`);
       e.querySelector('[data-z="musik"]').addEventListener('click', () => { musik(!musikAn); leiste(); });

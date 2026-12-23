@@ -719,6 +719,7 @@
 
   // ---------- Stationsrahmen ----------
   let current = null; // { token }
+  const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', apples2: 'stall', target: 'stall', farbroller: 'maler', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const token = {}; current = token;
@@ -726,6 +727,8 @@
     // Prüfung mehr: jede Prüfung nennt ihre Ortskatze, nur das Finale den Baron.
     const sprecher = SPRECHER[st.sprecher || 'mira'] || {};
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
+    // Kulisse des Spiels (spiele.css): Kapitel 1 und die Pferdeäpfel in Kapitel 2, alles andere bleibt auf Pergament
+    const kulisse = ci === 0 || st.typ === 'apples2' ? KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse;
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : st.bonus ? '+ ' : `${ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, ci === 0 && !training)}" title="${sprecher.name}">${window.kopfText(sprecher, ci === 0 && !training)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>

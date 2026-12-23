@@ -1,0 +1,73 @@
+/* ===== Kulissen für die kleinen Spiele (23.12.2026): jedes Spiel hat seine eigene Welt. Bilder aus Scenario, bilder/spiel-….webp =====
+   app.js setzt data-kulisse beim Öffnen einer Station. Die Feldfarben des Bretts bleiben überall gleich. */
+.app.station-view[data-kulisse] { background: transparent; box-shadow: none; isolation: isolate; min-height: 100vh; }
+.app.station-view[data-kulisse]::before { content: ''; position: fixed; inset: 0; z-index: -1; background: #E9D3A6 var(--kulisse) center bottom / cover no-repeat; pointer-events: none; }
+[data-kulisse="disco"] { --kulisse: url(bilder/spiel-disco.webp); --rahmen: #4B2C6B; --rand: #1E1233; }
+[data-kulisse="wiese"] { --kulisse: url(bilder/spiel-wiese.webp); }
+[data-kulisse="baeckerei"] { --kulisse: url(bilder/spiel-baeckerei.webp); --rahmen: #A9ABB0; --rand: #4A4C52; }
+[data-kulisse="stall"] { --kulisse: url(bilder/spiel-stall.webp); --rahmen: #6E8B3D; --rand: #33451A; }
+[data-kulisse="maler"] { --kulisse: url(bilder/spiel-maler.webp); }
+[data-kulisse="thron"] { --kulisse: url(bilder/spiel-thron.webp); --rahmen: #D9A62E; --rand: #6B3F0E; }
+[data-kulisse="keller"] { --kulisse: url(bilder/spiel-keller.webp); --rahmen: #6A625C; --rand: #26211E; }
+[data-kulisse="beben"] { --kulisse: url(bilder/spiel-beben.webp); }
+[data-kulisse="hafen"] { --kulisse: url(bilder/spiel-hafen.webp); }
+.app[data-kulisse] .board { border-color: var(--rahmen, #7B4A24); background-color: var(--rahmen, #7B4A24); outline-color: var(--rand, #4A2A14); box-shadow: 0 7px 0 2px var(--rand, #4A2A14), 0 14px 22px rgba(30, 15, 5, .5); }
+.app[data-kulisse] .say-row { box-shadow: 0 5px 0 #4A2A14, 0 10px 18px rgba(30, 15, 5, .3); }
+/* Text in der Ablage, der sonst direkt auf der Kulisse läge */
+.app[data-kulisse] .tray { position: relative; }
+
+/* ----- Katzen-Disco: echte Kätzchen, Spiegelkugel, DJ Krümel ----- */
+.disco-kugel { width: 58px; height: 58px; margin-left: -29px; top: -14px; border: 2px solid #1E1233; animation: disco-glanz 2.4s linear infinite;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 50% 50%, transparent 52%, rgba(30, 18, 51, .55) 72%),
+    repeating-linear-gradient(0deg, rgba(30, 18, 51, .5) 0 1.5px, transparent 1.5px 8px),
+    repeating-linear-gradient(90deg, rgba(30, 18, 51, .5) 0 1.5px, transparent 1.5px 8px),
+    linear-gradient(100deg, #ff7cc4, #ffe37a, #7fe6ff, #c79bff, #ff7cc4);
+  background-size: 100% 100%, 100% 100%, 100% 8px, 8px 100%, 200% 100%;
+  box-shadow: 0 0 22px 6px rgba(255, 150, 220, .6), 0 0 46px 14px rgba(110, 220, 255, .3); }
+.disco-kugel::before { top: -24px; height: 24px; background: #1E1233; }
+@keyframes disco-glanz { to { background-position: 0 0, 0 0, 0 0, 8px 0, -200% 0; } }
+.dk { position: relative; display: block; background: var(--dk) center top / 116% auto no-repeat; }
+.dk-rot { --dk: url(bilder/kaetzchen-rot.png); } .dk-grau { --dk: url(bilder/kaetzchen-grau.png); } .dk-sw { --dk: url(bilder/kaetzchen-sw.png); } .dk-creme { --dk: url(bilder/kaetzchen-creme.png); }
+.disco-gast { inset: 3%; }
+.disco-gast .dk { width: 100%; height: 100%; border-radius: 50%; border: 2px solid #1E1233; background-color: #FFE37A; box-shadow: 0 0 0 2px rgba(255, 255, 255, .75), 0 3px 6px rgba(30, 18, 51, .45); box-sizing: border-box; }
+.disco-gast:nth-child(n) .dk-sw { background-color: #7FE6FF; } .disco-gast .dk-creme { background-color: #C79BFF; } .disco-gast .dk-grau { background-color: #FF9BD0; }
+.disco-pult { background: rgba(30, 18, 51, .82); border: 3px solid #1E1233; border-radius: 18px; padding: 5px 14px 5px 6px; flex-basis: auto; }
+.disco-dj { position: relative; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #ffd640; background: #fbf0df url(bilder/kopf-kruemel.png?v=2) center / cover no-repeat; }
+.disco-dj::after { content: '🎧'; position: absolute; left: 50%; top: -17px; transform: translateX(-50%); font-size: 27px; line-height: 1; }
+.disco-song { background: none; font-size: 17px; padding: 0; }
+.disco-tanz { flex-wrap: nowrap; gap: 0; min-height: 74px; align-items: flex-end; padding: 8px 12px 4px; border: 3px solid #1E1233; border-radius: 16px; background: linear-gradient(90deg, #ff3fa499, #3fc4ff99, #ffd64099, #ff3fa499), #2A1746; background-size: 300% 100%, 100% 100%; }
+.disco-tanz .disco-katze { flex: 0 1 46px; min-width: 0; height: 62px; }
+.disco-tanz .dk { width: 46px; height: 62px; margin-left: 50%; transform: translateX(-50%); background-size: contain; background-position: center bottom; filter: drop-shadow(0 2px 2px rgba(30, 18, 51, .6)); }
+.disco-leer { align-self: center; color: #fff; font-size: 17px; font-weight: 800; text-shadow: 0 1px 3px #1E1233; }
+
+/* ----- Buchstabenkekse: gebacken statt flach ----- */
+.bk-keks { filter: drop-shadow(0 2px 1px rgba(60, 28, 8, .5)); }
+.bk-keks svg .kr { fill: #7A4320; } .bk-keks svg .gl { fill: #fff; opacity: .35; } .bk-keks svg .rd { fill: none; stroke: #C98B45; stroke-width: 1.6; opacity: .75; }
+.bk-keks.hell svg .rd { stroke: #D79A00; }
+.bk-teil { box-shadow: 0 4px 0 #4A2A14; background: linear-gradient(#FFFDF6, #F8E6C2); }
+.bk-teil.jetzt { background: linear-gradient(#FFF0A8, #FFD23F); }
+.bk-teil.da { background: linear-gradient(#5BBF7C, #21775C); }
+
+/* ----- Pferderennen: Rasenbahn mit Mähstreifen, Satteldecken in den Farben der Reiter ----- */
+.pr-brett { border-color: #FFF9EA; background: #FFF9EA; border-radius: 14px; outline: 3px solid #4A2A14; outline-offset: -1px; box-shadow: 0 7px 0 2px #4A2A14, 0 14px 22px rgba(30, 15, 5, .45); }
+.pr-f { background-color: #BFE39A; } .pr-f.dunkel { background-color: #9CD07A; }
+.pr-f img { width: 100%; height: 100%; filter: drop-shadow(0 1px 1px rgba(30, 15, 5, .5)); position: relative; z-index: 1; }
+.pr-f[data-p="N"]::before, .pr-f[data-p="n"]::before { content: ''; position: absolute; inset: 4%; border-radius: 50%; background: #FFD23F; box-shadow: inset 0 0 0 1.5px #4A2A14; }
+.pr-f[data-p="n"]::before { background: #E8574A; }
+
+@media (prefers-reduced-motion: reduce) { .disco-kugel { animation: none; } }
+
+/* Feinschliff: Kugel hängt hinter der Sprechblase, DJ und Musikknopf teilen sich eine Zeile, gesperrte Knöpfe bleiben lesbar */
+.app[data-kulisse="disco"] .say-row { position: relative; z-index: 7; }
+.app[data-kulisse="disco"] .board-wrap { margin-top: 20px; }
+.disco-kugel { width: 46px; height: 46px; margin-left: -23px; top: -17px; }
+.disco-tanz { order: 3; }
+.disco-knoepfe { flex-basis: auto; }
+.app[data-kulisse] .btn:disabled { opacity: 1; color: #A08D76; background: #EADFC8; border-color: #A08D76; box-shadow: 0 5px 0 #A08D76; }
+.app[data-kulisse] .tray .btn:disabled { box-shadow: 0 3px 0 #A08D76; }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
+  .app[data-kulisse="disco"] .board-wrap { margin-top: 0; }
+  .app.station-view[data-kulisse="disco"] .board { width: min(calc(100vh - 112px), 58vw, 680px); margin-top: 20px; }
+}
