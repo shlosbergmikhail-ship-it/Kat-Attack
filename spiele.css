@@ -50,13 +50,6 @@
 .bk-teil.jetzt { background: linear-gradient(#FFF0A8, #FFD23F); }
 .bk-teil.da { background: linear-gradient(#5BBF7C, #21775C); }
 
-/* ----- Pferderennen: Rasenbahn mit Mähstreifen, Satteldecken in den Farben der Reiter ----- */
-.pr-brett { border-color: #FFF9EA; background: #FFF9EA; border-radius: 14px; outline: 3px solid #4A2A14; outline-offset: -1px; box-shadow: 0 7px 0 2px #4A2A14, 0 14px 22px rgba(30, 15, 5, .45); }
-.pr-f { background-color: #BFE39A; } .pr-f.dunkel { background-color: #9CD07A; }
-.pr-f img { width: 100%; height: 100%; filter: drop-shadow(0 1px 1px rgba(30, 15, 5, .5)); position: relative; z-index: 1; }
-.pr-f[data-p="N"]::before, .pr-f[data-p="n"]::before { content: ''; position: absolute; inset: 4%; border-radius: 50%; background: #FFD23F; box-shadow: inset 0 0 0 1.5px #4A2A14; }
-.pr-f[data-p="n"]::before { background: #E8574A; }
-
 @media (prefers-reduced-motion: reduce) { .disco-kugel { animation: none; } }
 
 /* Feinschliff: Kugel hängt hinter der Sprechblase, DJ und Musikknopf teilen sich eine Zeile, gesperrte Knöpfe bleiben lesbar */

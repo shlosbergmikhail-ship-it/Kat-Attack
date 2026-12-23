@@ -120,9 +120,9 @@ window.KAPITEL1 = {
       intro: 'Spring auf das Zielfeld. Schaffst du es mit wenigen Sprüngen?' },
     { id: 'k1-springer-parken', titel: 'Pferde parken', gruppe: 'Springer', typ: 'target', figur: 'n', nurParken: true,
       intro: 'Parke die Pferde! Bring alle acht Springer von ganz unten in die oberste Reihe, auf jedes Feld einen.' },
-    { id: 'k1-pferderennen', titel: 'Das große Pferderennen', gruppe: 'Springer', typ: 'pferderennen', coords: false, sprecher: 'kruemel', // Lehrkraft 21.12.: langes Brett wie Owlys Springerrennen (Modus Rennen, 3 Springer), weder Zahlen noch Buchstaben
+    { id: 'k1-pferderennen', titel: 'Das große Pferderennen', gruppe: 'Springer', typ: 'pferderennen', coords: false, sprecher: 'kruemel', // Lehrkraft 23.12.: Rundkurs um den Teich, je ein Pferd, ohne Schlagen (kennen die Kinder hier noch nicht), weder Zahlen noch Buchstaben
       vorSzene: 'pferderennen',
-      intro: 'Meine drei Pferde gegen deine! Wer zuerst alle drüben hat, gewinnt. Deine springen nach rechts, meine nach links. Landest du auf einem meiner Pferde, muss es zurück in den Stall. Über Heuballen darfst du springen, darauf landen nicht.' },
+      intro: 'Einmal um den Teich, immer den Pfeilen nach! Wer zuerst wieder am Start ist, gewinnt. Über Heuballen darfst du springen, darauf landen nicht. Und wer eine Karotte erwischt, springt gleich noch einmal!' },
     // Lehrkraft 21.12. abends: Brezels Buchstabenkekse (js/buchstabenkekse.js, von einem Claude-Kollegen) statt der Pferdeäpfel;
     // die Pferdeäpfel mit Schlagen in Kapitel 2 bleiben
     { id: 'k1-kekse', bonus: true, titel: 'Brezels Buchstabenkekse', gruppe: 'Springer', typ: 'kekse', coords: false, sprecher: 'brezel', vorSzene: 'kekse',

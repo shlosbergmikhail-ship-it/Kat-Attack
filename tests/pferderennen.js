@@ -1,4 +1,4 @@
-// Lehrkraft 21.12.: Das große Pferderennen (Stein 4 im Springer-Land): ein Level gegen Krümel, zwei Springer je Seite.
+// Lehrkraft 21.12.: Das große Pferderennen (Stein 4 im Springer-Land): Rundkurs gegen Krümel, je ein Springer.
 const path = require('path');
 const { JSDOM } = require('jsdom');
 const root = path.join(__dirname, '..');
@@ -8,24 +8,25 @@ const S = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
 (async () => {
   const errors = []; let ok = 0, fail = 0;
   const t = (c, m) => { if (c) { ok++; console.log('OK  ', m); } else { fail++; console.log('FEHL', m); } };
-  // --- Regeln (langes Brett 16 x 8, drei Pferde je Seite)
-  const F = (r, c) => R.feld(r, c), W = R.W;
-  const leer = (w, b, ballen = []) => ({ w, b, ziel: { w: 0, b: 0 }, ballen, turn: 'w', zuege: { w: 0, b: 0 }, d: { w: R.abstaende('w', ballen), b: R.abstaende('b', ballen) } });
-  { const s = R.start(); t(R.W === 16 && R.H === 8 && s.w.length === 3 && s.w.every(q => R.spalte(q) === 0) && s.b.every(q => R.spalte(q) === W - 1) && s.b.every(q => s.w.includes(R.W * R.H - 1 - q))
-      && s.ballen.length === 28 && s.ballen.every(q => s.ballen.includes(R.W * R.H - 1 - q) && R.spalte(q) > 0 && R.spalte(q) < W - 1), 'Start: 16 x 8, je drei Pferde im Stall links und rechts, Heuballen für beide gleich verteilt'); }
-  { const s = leer([F(3, 4)], [F(1, 5)], [F(5, 5)]), m = R.zuege(s);
-    t(m.some(x => x.nach === F(1, 5) && x.schlag) && !m.some(x => x.nach === F(5, 5)), 'Auf Krümels Pferd landen ist erlaubt, auf dem Heuballen nicht');
-    const n = R.ziehe(s, m.find(x => x.nach === F(1, 5)));
-    t(n.b.length === 1 && R.spalte(n.b[0]) === W - 1 && n.w.includes(F(1, 5)) && n.turn === 'b', 'Geschlagenes Pferd muss zurück in den Stall (rechte Spalte)'); }
-  { const s = leer([F(3, 13)], [F(4, 15)]), m = R.zuege(s);
-    t(!m.some(x => x.nach === F(4, 15)) && m.some(x => x.nach === F(2, 15) && x.ziel), 'Im Stall wird nicht geschlagen; die rechte Spalte ist das Ziel');
-    const n = R.ziehe(s, m.find(x => x.nach === F(2, 15)));
-    t(n.ziel.w === 1 && !n.w.length, 'Ein Pferd im Ziel verlässt das Brett'); }
-  { const s = leer([], [F(0, 15)]); s.ziel.w = 3; t(R.ergebnis(s) === 'w', 'Alle drei Pferde im Ziel: gewonnen'); }
-  { const s = leer([F(3, 13)], [F(3, 5)]); s.zuege = { w: R.GRENZE, b: R.GRENZE }; t(R.ergebnis(s) === 'w', 'Zielfoto nach ' + R.GRENZE + ' Zügen: wer weniger Sprünge braucht, gewinnt'); }
-  { let ende = 0, gew = 0;
-    for (let i = 0; i < 200; i++) { let s = R.start(), n = 0; while (!R.ergebnis(s) && n < 2 * R.GRENZE + 2) { if (!R.zuege(s).length) { s = R.aussetzen(s); n++; continue; } s = R.ziehe(s, s.turn === 'w' ? R.tipp(s) : R.krumelZug(s, 0)); n++; } if (R.ergebnis(s)) ende++; if (R.ergebnis(s) === 'w') gew++; }
-    t(ende === 200 && gew >= 190, `Wer den Tipps folgt, gewinnt meistens gegen Krümel (${gew}/200), jedes Rennen endet`); }
+  // --- Regeln (Rundkurs um den Teich, je ein Pferd, ohne Schlagen; Lehrkraft 23.12.)
+  const F = R.feld, stand = (w, b, ballen = [], karotten = []) => ({ w, b, ziel: null, ballen, karotten, turn: 'w', nochmal: false, d: R.abstaende(ballen, karotten), v: R.abstaende(ballen, karotten, true) });
+  { let gut = true; for (let i = 0; i < 60; i++) { const s = R.start(); gut = gut && s && R.START.includes(s.w) && R.START.includes(s.b) && s.w !== s.b && s.d[s.w] === s.d[s.b] && R.abstaende(s.ballen)[s.w] >= 10
+      && s.ballen.length === R.BALLEN && s.karotten.length === R.KAROTTEN && R.zuege(s, 'w').length >= 2 && R.zuege(s, 'b').length >= 2 && !s.karotten.some(q => s.ballen.includes(q)); }
+    t(gut && R.BAHN.length === 96 && !R.sackgasse(R.start().ballen), 'Start: Rundkurs mit 96 Feldern ohne Sackgassen, je ein Pferd auf der Startlinie, für beide gleich weit, mindestens 10 Sprünge'); }
+  { const s = stand(F(3, 1), F(1, 2), [F(2, 3)]), m = R.zuege(s);
+    t(!m.some(x => x.nach === F(1, 2)) && !m.some(x => x.nach === F(2, 3)) && m.length > 0 && m.every(x => !('schlag' in x)), 'Es wird nicht geschlagen: Krümels Feld ist besetzt, der Heuballen auch'); }
+  { const s = stand(F(6, 1), F(6, 0)), m = R.zuege(s);
+    t(m.every(x => R.reihe(x.nach) < 6 && !x.ziel), 'Vom Start geht es nur in Laufrichtung, nicht rückwärts über die Linie'); }
+  { const s = stand(F(7, 1), F(6, 3)), m = R.zuege(s).find(x => x.nach === F(5, 0));
+    t(m && m.ziel && R.ziehe(s, m).ziel === 'w', 'Nach der Runde über die Linie: im Ziel'); }
+  { const s = stand(F(1, 2), F(6, 2), [], [F(2, 4)]), n = R.ziehe(s, R.zuege(s).find(x => x.nach === F(2, 4)));
+    t(n.turn === 'w' && n.nochmal && !n.karotten.length && R.ziehe(n, R.zuege(n)[0]).turn === 'b', 'Karotte: aufgefressen und noch ein Sprung, danach ist Krümel dran'); }
+  { let hinten = 0, n = 0; for (let i = 0; i < 150; i++) { let s = R.start(), k = 0; while (!s.ziel && k++ < 300) { if (!R.zuege(s).length) { s = R.aussetzen(s); continue; }
+      const m = s.turn === 'w' ? R.tipp(s) : R.krumelZug(s, i % 3); if (!m) { s = R.aussetzen(s); continue; } if (s.turn === 'b') { n++; if (!m.ziel && R.vorwaerts(m) < -0.05) hinten++; } s = R.ziehe(s, m); } }
+    t(hinten === 0, `Krümel springt nie nach hinten (${n} Sprünge geprüft)`); }
+  { let ende = 0, gew = 0, kurz = 99;
+    for (let i = 0; i < 200; i++) { let s = R.start(), n = 0, eigene = 0; while (!s.ziel && n++ < 300) { if (!R.zuege(s).length) { s = R.aussetzen(s); continue; } if (s.turn === 'w') eigene++; const m = s.turn === 'w' ? R.tipp(s) : R.krumelZug(s, 0); s = m ? R.ziehe(s, m) : R.aussetzen(s); } if (s.ziel) { ende++; kurz = Math.min(kurz, eigene); } if (s.ziel === 'w') gew++; }
+    t(ende === 200 && gew >= 190 && kurz >= 9, `Wer den Tipps folgt, gewinnt meistens (${gew}/200), nie in weniger als 9 Sprüngen (kürzestes: ${kurz})`); }
   // --- Station im Browser
   const dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html') + '?test=turnier2027',
     beforeParse(w) { w.addEventListener('error', e => errors.push(e.message)); w.HTMLCanvasElement.prototype.getContext = () => null; w.scrollTo = () => {}; w.speechSynthesis = undefined; } });
@@ -43,19 +44,24 @@ const S = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
   const los = doc.querySelector('.overlay [data-k]'); if (los) los.click(); await sleep(300);
   const fig = () => [...doc.querySelectorAll('.pr-brett .pr-f')].filter(e => e.dataset.p).map(e => ({ p: e.dataset.p, sq: +e.dataset.q }));
   const tap = q => doc.querySelector(`.pr-brett .pr-f[data-q="${q}"]`).click();
-  t(doc.querySelector('#board').hidden && doc.querySelectorAll('.pr-brett .pr-f').length === 128 && fig().filter(f => f.p === 'N').length === 3 && fig().filter(f => f.p === 'n').length === 3 && doc.querySelectorAll('.pr-brett svg').length === 28, 'Langes Brett: 16 x 8 Felder, drei helle und drei dunkle Pferde, 28 Heuballen');
-  t(!doc.querySelector('.pr-brett .co') && !/\d/.test(doc.querySelector('.pr-brett').textContent) && !/\d/.test(doc.querySelector('.topbar .counter').textContent), 'Weder Zahlen noch Buchstaben am Brett und in der Anzeige (Lehrkraft 21.12.)');
-  const ballen = [...doc.querySelectorAll('.pr-brett .pr-f')].filter(e => e.querySelector('svg')).map(e => +e.dataset.q);
-  let n = 0, schlag = 0;
-  while (!doc.querySelector('.overlay') && n < 120) {
-    const F = fig(), s = leer(F.filter(f => f.p === 'N').map(f => f.sq), F.filter(f => f.p === 'n').map(f => f.sq), ballen), m = R.tipp(s);
-    if (!m) { await sleep(800); n++; continue; }
-    if (m.schlag) schlag++;
-    tap(m.von); tap(m.nach); await sleep(1100); n++;
+  t(doc.querySelector('#board').hidden && doc.querySelectorAll('.pr-brett .pr-f').length === 96 && fig().length === 2 && doc.querySelectorAll('.pr-heu').length === R.BALLEN && doc.querySelectorAll('.pr-karotte').length === R.KAROTTEN, 'Rundkurs: 96 Felder, ein helles und ein dunkles Pferd, Heuballen und Karotten');
+  t(!doc.querySelector('.pr-brett .co') && !/\d/.test(doc.querySelector('.pr-brett').textContent) && !/\d/.test(doc.querySelector('.pr-teich').textContent), 'Weder Zahlen noch Buchstaben am Brett und in der Anzeige (Lehrkraft 21.12.)');
+  const felder = sel => [...doc.querySelectorAll('.pr-brett .pr-f')].filter(e => e.querySelector(sel)).map(e => +e.dataset.q);
+  let n = 0;
+  while (!doc.querySelector('.overlay') && n < 200) {
+    if (doc.querySelector('.pr-f.bereit')) tap(fig().find(f => f.p === 'N').sq);
+    if (doc.querySelector('.pr-f.sel')) { const F = fig(), s = stand(F.find(f => f.p === 'N').sq, F.find(f => f.p === 'n').sq, felder('.pr-heu'), felder('.pr-karotte')); tap(R.tipp(s).nach); }
+    await sleep(500); n++;
   }
   await sleep(1200);
   const ov = doc.querySelector('.overlay');
-  t(!!ov && CA.starsOf('k1-pferderennen') >= 1 && /Gewonnen|Unentschieden|schneller/.test(ov.textContent), 'Rennen zu Ende, Stein geschafft: ' + (ov ? ov.textContent.replace(/\s+/g, ' ').slice(0, 100) : 'kein Fenster') + ` (${n} Züge, ${schlag}-mal Krümel zurückgeschickt)`);
+  t(!!ov && CA.starsOf('k1-pferderennen') >= 1 && /Gewonnen|Unentschieden|schneller/.test(ov.textContent), 'Rennen zu Ende, Stein geschafft: ' + (ov ? ov.textContent.replace(/\s+/g, ' ').slice(0, 100) : 'kein Fenster'));
+  t(CA.starsOf('k1-pferderennen') === 2, 'Mit Hilfspunkten gewonnen: zwei Sterne');
+  doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.openStation(o.ci, o.i); await sleep(300);
+  { const l = doc.querySelector('.overlay [data-k]'); if (l) l.click(); } await sleep(300);
+  tap(fig().find(f => f.p === 'N').sq);
+  t(!doc.querySelector('.pr-f.m-dot') && doc.querySelector('.pr-hilfe.aus') && doc.querySelector('.pr-f.sel'), 'Nach dem ersten Sieg: nächstes Rennen ohne Hilfspunkte');
+  doc.querySelector('.pr-hilfe').click(); t(!!doc.querySelector('.pr-f.m-dot'), 'Hilfspunkte lassen sich wieder einschalten');
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fail} FEHL`);
   process.exit(fail ? 1 : 0);
