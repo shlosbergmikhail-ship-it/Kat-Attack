@@ -895,3 +895,4 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .kd-bruecke:not(.auf) { filter: saturate(.75); }
 .kd-bruecke-zeile { margin-top: 3px; text-shadow: 0 0 3px #FFF6E2, 0 0 3px #FFF6E2, 0 0 5px #FFF6E2, 0 0 7px #FFF6E2; color: #3A2110; }
 .kd-name { color: #3A2110; } .kd-name.zu { color: #7A6448; }
+.kd-sterne { color: #FFC83D; text-shadow: -1.5px -1.5px 0 #4A2A14, 1.5px -1.5px 0 #4A2A14, -1.5px 1.5px 0 #4A2A14, 1.5px 1.5px 0 #4A2A14, 0 2.5px 0 #4A2A14; }
