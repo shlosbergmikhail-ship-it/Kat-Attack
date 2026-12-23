@@ -363,9 +363,11 @@
     // Fable 20.12. (K3): An den Sternorten spricht der Baron „spät“ (p.spaet), wenn das Kind schon drei Sternorden
     // aus anderen Orten hat. So passt sein Wandel zu jeder Reihenfolge der Sternorte.
     const spaet = STERN.filter(c => c.id !== chId && kapitelGeschafft(c)).length >= 3;
+    // Lehrkraft 23.12.: Bilder ruckelten beim Laden. Jetzt WebP, und alle Bilder einer Szene werden sofort im Voraus geholt.
+    const bildVon = p => `bilder/${p.bild}.webp?v=1`, vorrat = panels.map(p => { const b = new Image(); b.src = bildVon(p); return b; });
     return new Promise(res => {
       let k = 0;
-      const o = document.createElement('div'); o.className = 'overlay scene';
+      const o = document.createElement('div'); o.className = 'overlay scene'; o.vorrat = vorrat;
       document.body.appendChild(o);
       const close = () => { stopSpeak(); o.remove(); clearInterval(stop); res(); };
       const stop = setInterval(() => { if (!alive()) close(); }, 300);
@@ -375,7 +377,7 @@
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png?v=dorf3" onerror="this.remove()">${p.kaetzchen ? `<img class="scene-kz" alt="" src="bilder/kaetzchen-${variante().id || 'rot'}.png?v=1">` : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
+          <div class="scene-pic"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kaetzchen ? `<img class="scene-kz" alt="" src="bilder/kaetzchen-${variante().id || 'rot'}.png?v=1">` : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
           <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, gesichter)}">${window.kopfText(sp, gesichter)}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
