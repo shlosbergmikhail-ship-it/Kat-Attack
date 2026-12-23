@@ -864,7 +864,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 @keyframes kz-huepf { 0% { transform: scale(1.06, .9); } 45% { transform: translateY(-34%) scale(.96, 1.06); } 88% { transform: translateY(0) scale(1.06, .92); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .home.zimmer .mein-kaetzchen { transition: none; } .mein-kaetzchen.huepft .kz-figur { animation: none; } }
 .home.zimmer .namensschild { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); font-size: clamp(13px, 3cqw, 18px); padding: .4cqw 2.4cqw; white-space: nowrap; z-index: 4; }
-.home.zimmer .objekt.schrank .neu-mark { top: calc(44% - 2.6cqw); right: auto; left: 64%; }
+.home.zimmer .objekt.schrank .neu-mark { top: calc(58% - 3px); right: auto; left: 74%; }
 .objekt.regal-moebel .schildchen { left: auto; right: 0; transform: none; width: 80%; }
 .kz-figur { position: relative; display: block; flex-shrink: 0; width: 84px; container-type: inline-size; }
 .kz-figur img { display: block; width: 100%; height: auto; aspect-ratio: 444 / 714; user-select: none; }
