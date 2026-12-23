@@ -76,7 +76,7 @@
 
   // ---------- Station ----------
   const CA = root.CatAttack; if (!CA) return;
-  const KEKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.5c3 0 4 2 6.700 2.700s5-.2 6.800 2 .8 4.400 2 6.800 3 3.300 2.500 6-2.700 3.500-3 6.200.3 5-2 6.800-4.300.6-6.800 1.900S23 37.500 20 37.500s-4-2-6.400-2.700-5 .3-6.900-2-.6-4.300-1.800-6.700S2 23 2 20s2.200-3.600 2.900-6.200-.2-4.900 1.900-6.600 4.400-.7 6.800-1.900S17 2.500 20 2.500z" fill="#f3cf8e" stroke="#7a4a1e" stroke-width="1.800"/></svg>';
+  const KEKS = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.5c3 0 4 2 6.700 2.700s5-.2 6.800 2 .8 4.400 2 6.800 3 3.300 2.500 6-2.700 3.500-3 6.200.3 5-2 6.800-4.300.6-6.800 1.900S23 37.500 20 37.500s-4-2-6.400-2.700-5 .3-6.900-2-.6-4.300-1.800-6.700S2 23 2 20s2.200-3.600 2.900-6.200-.2-4.900 1.900-6.600 4.400-.7 6.800-1.900S17 2.500 20 2.500z" fill="#f3cf8e" stroke="#7a4a1e" stroke-width="1.800"/><circle class="rd" cx="20" cy="20" r="14.200"/><ellipse class="gl" cx="14" cy="9.500" rx="5" ry="2.200" transform="rotate(-24 14 9.500)"/><circle class="kr" cx="8.500" cy="16" r="1.500"/><circle class="kr" cx="31" cy="13" r="1.600"/><circle class="kr" cx="32" cy="26" r="1.400"/><circle class="kr" cx="10" cy="28" r="1.600"/><circle class="kr" cx="21" cy="34" r="1.400"/></svg>';
   const kannVorlesen = () => 'speechSynthesis' in root && typeof SpeechSynthesisUtterance !== 'undefined';
   function sprich(wort) {
     try {
