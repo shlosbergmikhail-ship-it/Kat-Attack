@@ -25,6 +25,10 @@ window.SPRECHER = {
   kruemel: { name: 'Krümel', kurz: 'Kr', farbe: '#d08a3c', bild: 'kopf-kruemel', figur: 'kleine, freche Hafenmaus mit rotem Halstuch aus dem Mäusehafen; lernt von Anfang an mit der neuen Katze Schach und wird dabei immer besser' },
   wolke: { name: 'Turmwächterin Wolke', kurz: 'W', farbe: '#6f7f99', bild: 'kopf-wolke', figur: 'graue, weise Katze mit Laterne und langem Umhang (Mattturm)' }
 };
+// Lehrkraft 22.12.2026: gezeichnete Gesichter statt der Buchstaben, sobald es ein Kopfbild gibt (bilder/kopf-….png). Vorerst nur in Kapitel 1 (`k1`)
+['mira', 'kruemel', 'baron', 'brezel'].forEach(k => { if (window.SPRECHER[k]) window.SPRECHER[k].gesicht = true; });
+window.kopfStil = (sp, k1) => (k1 && sp && sp.gesicht ? `background:#fbf0df url(bilder/${sp.bild}.png?v=2) center/cover no-repeat` : `background:${(sp || {}).farbe || '#777'}`);
+window.kopfText = (sp, k1) => (k1 && sp && sp.gesicht ? '' : (sp || {}).kurz || '');
 window.STORY = {
   // Lehrkraft 20.12.2026 („Die Geschichte muss rund sein“): drei Erzählbögen über das ganze Spiel.
   // 1. Der Baron will nicht, dass jemand gut Schach lernt, damit ihn keiner schlägt (Mira sagt es nach dem Katzendorf).

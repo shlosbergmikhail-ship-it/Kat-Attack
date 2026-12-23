@@ -70,13 +70,25 @@
     if (istObjekt(out.partiebuch) && 'start' in out.partiebuch && !(typeof out.partiebuch.start === 'string' && /^[1-8pnbrqkPNBRQK\/]{15,90} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d+ \d+$/.test(out.partiebuch.start))) delete out.partiebuch.start;
     if ('cafeVorgabe' in out && !istObjekt(out.cafeVorgabe)) delete out.cafeVorgabe;
     if ('titelWahl' in out && !(typeof out.titelWahl === 'string' && /^[a-z0-9]{1,8}$/.test(out.titelWahl))) delete out.titelWahl;
+    stufenUebernehmen(out);
     return out;
+  }
+  // Seit 22.12.2026 ist in Kapitel 2 jede Runde ein eigener Stein (id, id-2, id-3 …). Wer die Station vorher geschafft hat,
+  // hatte alle Runden gespielt: Die Sterne von Stufe 1 gelten einmalig auch für die übrigen Stufen. Jeder gespeicherte Stand
+  // trägt danach `stufenK2`. Das Fischkonto bleibt gleich (die übernommenen Sterne bringen keine neuen Fische).
+  function stufenUebernehmen(d) {
+    if (d.stufenK2) return;
+    const neu = ((window.KAPITEL2 || {}).stationen || []).filter(x => x.basis && x.id !== x.basis);
+    if (neu.some(x => d.stars[x.id])) return; // schon mit einzelnen Stufen gespielt
+    let mehr = 0;
+    neu.forEach(x => { const n = d.stars[x.basis]; if (n) { d.stars[x.id] = n; mehr += n; } });
+    if (mehr) d.ausgegeben = (Number(d.ausgegeben) || 0) + mehr;
   }
   const store = {
     load() { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; } return pruefeStand(d); },
     // Befund D-02 (Dezember 2026): Scheitert das Speichern (Privatmodus, voller Speicher, gesperrter Speicher), merkte
     // das bisher niemand. Jetzt erscheint ein dauerhafter Hinweis für Kind und Lehrkraft.
-    save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
+    save(d) { d.stufenK2 = 1; try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
   };
   function speicherWarnung() {
     if (document.getElementById('speicher-warnung')) return;
@@ -362,8 +374,8 @@
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png" onerror="this.remove()">${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="background:${sp.farbe};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${sp.kurz}</span></span>`}</div>
-          <div class="bubble"><span class="avatar" style="background:${sp.farbe}">${sp.kurz}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
+          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png?v=dorf1" onerror="this.remove()">${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, chId === 'k1')};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, chId === 'k1')}</span></span>`}</div>
+          <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, chId === 'k1')}">${window.kopfText(sp, chId === 'k1')}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
         o.querySelector('[data-a=next]').addEventListener('click', () => { stopSpeak(); if (++k < panels.length) draw(); else close(); });
@@ -407,7 +419,8 @@
   const erinnerungHat = e => { const ci = kapIndex(e.kap); return ci >= 0 && kapitelGeschafft(KAPITEL[ci]); };
   const getragen = () => Object.entries(progress.kleidung || {}).map(([slot, id]) => ERINNERUNGEN.find(e => e.id === id && e.slot === slot)).filter(e => e && erinnerungHat(e));
   const trageHtml = liste => liste.map(e => `<span class="kz-trage ${e.slot}">${e.symbol}</span>`).join('');
-  const fellHtml = (v, cls = '', tragen = '') => `<span class="kz-fell${cls ? ' ' + cls : ''}" style="--fell:${v.farbe}" aria-hidden="true"><span class="kz-augen"><i></i><i></i></span>${tragen}</span>`;
+  // Lehrkraft 23.12.: gezeichnete Kätzchen statt Kopf aus Formen (bilder/kaetzchen-<id>.png, alle im selben Rahmen, damit Hut, Brille und Schal passen)
+  const fellHtml = (v, cls = '', tragen = '') => `<span class="kz-figur${cls ? ' ' + cls : ''}" data-kz="${v.id || 'rot'}" aria-hidden="true"><img src="bilder/kaetzchen-${v.id || 'rot'}.png?v=1" alt="" draggable="false">${tragen}</span>`;
   const schrankNeu = () => ERINNERUNGEN.some(e => erinnerungHat(e) && !(progress.schrankGesehen || []).includes(e.id));
   function anziehen(e, an = true) {
     const k = { ...(progress.kleidung || {}) };
@@ -422,7 +435,7 @@
       <h1>${erst ? 'Wähle dein Kätzchen' : 'Schrank'}</h1>
       <p class="sub">${erst ? 'Mit diesem Kätzchen reist du durchs Katzenland.' : 'Hier ziehst du an, was dir die Katzen auf deiner Reise geschenkt haben. Und du kannst dein Kätzchen und deinen Spitznamen ändern.'}</p>
       ${erst ? '' : `<div class="schrank-vorschau" id="schrank-vorschau"></div><h2 class="schrank-titel">Erinnerungsstücke <small>(${ERINNERUNGEN.filter(erinnerungHat).length} von ${ERINNERUNGEN.length})</small></h2><div class="schrank-faecher" id="schrank-faecher"></div><h2 class="schrank-titel">Kätzchen und Spitzname</h2>`}
-      <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.art}</b><small>${v.name}</small></button>`).join('')}</div>
+      <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.wesen}</b><small>${v.art} · ${v.name}</small></button>`).join('')}</div>
       <label class="kz-label" for="kz-name">Spitzname <small>(freiwillig, höchstens 12 Zeichen)</small></label>
       <input id="kz-name" class="kz-name" maxlength="12" autocomplete="off" placeholder="z. B. Flitzer" value="${escHtml(k.name || '')}">
       <div class="row"><button class="btn primary big" id="kz-los">${erst ? 'Los geht’s!' : 'Fertig'}</button></div></div>`;
@@ -457,6 +470,16 @@
     $('#kz-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#kz-los').click(); });
     window.scrollTo(0, 0);
   }
+  // Lehrkraft 23.12.: Das Kätzchen sitzt bei jedem Besuch woanders: im Karton, auf dem Schrank oder auf dem Katzenbaum
+  const PLAETZE = ['karton', 'schrank', 'baum'];
+  let platz = null;
+  function katzenPlatz() { const frei = PLAETZE.filter(p => p !== platz); return (platz = frei[Math.floor(Math.random() * frei.length)]); }
+  // Haltung je Platz: im Karton sitzt es, auf dem Schrank liegt es ausgestreckt, auf dem Katzenbaum schläft es eingerollt (oder sitzt)
+  const katzenHaltung = p => p === 'schrank' ? 'lang' : p === 'baum' && Math.random() < .7 ? 'rolle' : 'sitzt';
+  function katzeLegen(k, haltung) {
+    k.dataset.haltung = haltung;
+    k.querySelector('.kz-figur > img').src = `bilder/kaetzchen-${variante().id || 'rot'}${haltung === 'sitzt' ? '.png' : '-' + haltung + '.webp'}?v=1`;
+  }
   function showZimmer() {
     if (!katze()) { showWahl(true); return; }
     const app = seiteLeeren();
@@ -467,14 +490,22 @@
     const ziel = n ? `${n.ch.name} · ${n.st.titel}` : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer">
       <div class="zimmer-kopf"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>
-      <div class="raum"><div class="zimmer-fenster" aria-hidden="true"><span>✦</span></div>
-        <button class="objekt${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="obj-icon" aria-hidden="true">👚</span><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="obj-icon" aria-hidden="true">🗺️</span><b>Landkarte</b><small>${n ? 'Nächster Ort: ' + n.ch.name : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt${neuOrden ? ' neu' : ''}" id="z-regal"><span class="obj-icon" aria-hidden="true">🏅</span><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <div class="mein-kaetzchen">${fellHtml(variante(), 'gross', trageHtml(getragen()))}${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}</div>
+      <div class="raum">
+        <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small></span>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="wandkarte" id="z-karte-bild" aria-hidden="true"></span><span class="schildchen"><b>Landkarte</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${o.symbol}</i>` : '<i></i>').join('')}${pokalGewonnen() ? '<i class="pokal-da">🏆</i>' : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small></span>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <img class="karton hinten" src="bilder/karton-hinten.webp?v=1" alt="" draggable="false"><button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button><img class="karton vorn" src="bilder/karton-vorn.webp?v=1" alt="" draggable="false">${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}
       </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;
+    if (CatAttack.weltkarte) CatAttack.weltkarte.wandkarte();
+    const kz = $('#z-katze'); let landung = null;
+    katzeLegen(kz, katzenHaltung(platz));
+    kz.addEventListener('click', () => { // aufwachen, hüpfen, am neuen Platz wieder hinlegen
+      clearTimeout(landung); kz.classList.remove('huepft'); void kz.offsetWidth;
+      katzeLegen(kz, 'sitzt'); kz.dataset.platz = katzenPlatz(); kz.classList.add('huepft');
+      const h = katzenHaltung(platz); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); }, 900);
+    });
     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
     $('#z-karte').addEventListener('click', () => showHome({ zoom: true }));
     $('#z-schrank').addEventListener('click', () => showWahl(false));
@@ -693,7 +724,7 @@
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : st.bonus ? '+ ' : `${ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
-      <div class="say-row"><span class="avatar" style="background:${sprecher.farbe}" title="${sprecher.name}">${sprecher.kurz}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
+      <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, ci === 0 && !training)}" title="${sprecher.name}">${window.kopfText(sprecher, ci === 0 && !training)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button><button class="btn" data-a="wachen" hidden>👁 Wachen-Felder</button></div>`;
     // Lehrkraft 12.12.: Werte-Tafel neben dem Brett (z. B. „Lohnt sich der Tausch?“)
     if (st.wertetafel) app.querySelector('.actions').insertAdjacentHTML('beforeend', `<div class="wertetafel"><b>Was ist wie viel wert?</b><span>${[['P', 1], ['N', 3], ['B', 3], ['R', 5], ['Q', 9]].map(([p, v]) => `<span class="wert"><img src="${window.PIECE_IMG[p]}" alt="">${v}</span>`).join('')}</span></div>`);

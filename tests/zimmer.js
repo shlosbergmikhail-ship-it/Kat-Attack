@@ -37,6 +37,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(['#z-schrank', '#z-karte', '#z-regal', '#z-weiter'].every(s => doc.querySelector(s)) && /Nächster Ort: (Das )?Katzendorf/.test(text()) && /0 von 11 Orden/.test(text()), 'Zimmer: Schrank, Landkarte („Nächster Ort: Katzendorf“), Regal („0 von 11 Orden“), Weiterlernen');
   t(doc.querySelector('.namensschild') && doc.querySelector('.namensschild').textContent === '<b>Flitzer</', 'Namensschild: nur der Spitzname, solange es keinen Orden gibt');
   t(/Katzendorf · Der Turm/.test(doc.querySelector('#z-weiter').textContent), 'Weiterlernen zeigt das Ziel: Katzendorf · Der Turm');
+  { // Lehrkraft 23.12.: Karton, Schrank oder Katzenbaum; beim Antippen und bei jedem Besuch ein anderer Platz
+    const wo = () => doc.querySelector('#z-katze').dataset.platz, orte = new Set([wo()]); let immerAnders = true;
+    for (let k = 0; k < 40; k++) { const vor = wo(); if (k % 2) CA.showZimmer(); else doc.querySelector('#z-katze').click(); if (wo() === vor) immerAnders = false; orte.add(wo()); }
+    const hal = {}; for (let k = 0; k < 60; k++) { CA.showZimmer(); (hal[wo()] = hal[wo()] || new Set()).add(doc.querySelector('#z-katze').dataset.haltung); }
+    t([...hal.karton].join() === 'sitzt' && [...hal.schrank].join() === 'lang' && hal.baum.has('rolle'), 'Kätzchen: sitzt im Karton, liegt auf dem Schrank, schläft auf dem Katzenbaum');
+    t(immerAnders && [...orte].sort().join() === 'baum,karton,schrank', 'Kätzchen: Karton, Schrank und Katzenbaum, jedes Mal ein anderer Platz');
+  }
   // 4. Weiterlernen: Ankunftsszene, dann die erste Station
   doc.querySelector('#z-weiter').click(); await sleep(150);
   t(doc.querySelector('.overlay.scene') && /Katzendorf/.test(doc.querySelector('.overlay.scene').textContent), 'Weiterlernen: zuerst die Ankunft im Katzendorf');

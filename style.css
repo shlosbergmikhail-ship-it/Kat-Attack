@@ -139,7 +139,7 @@ button { font: inherit; cursor: pointer; }
 .speak { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 20px; }
 .scene-card { padding: 14px; max-width: 520px; }
 .scene-pic { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; background: #d9d9d9; overflow: hidden; display: grid; place-items: center; margin-bottom: 12px; }
-.scene-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.scene-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; z-index: 1; }
 .scene-ph { color: #666; font-size: 15px; padding: 16px; line-height: 1.35; }
 .scene-ph small { color: #888; }
 .bubble { display: flex; gap: 10px; align-items: flex-start; text-align: left; background: #f5f5f5; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
@@ -585,7 +585,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .weltkarte { position: relative; overflow: hidden; background: #EAF0D8; margin-bottom: 14px; }
 .wk-flaeche { position: absolute; top: 0; transform-origin: 0 0; color: #4A2A14; }
 .wk-zoom { animation: wk-zoom .7s cubic-bezier(.3, .9, .3, 1) both; }
-@keyframes wk-zoom { 0% { opacity: .3; clip-path: inset(18% 30% 45% 30% round 24px); } 100% { opacity: 1; clip-path: inset(0 0 0 0 round 0); } }
+@keyframes wk-zoom { 0% { opacity: .3; clip-path: inset(18% 30% 45% 30% round 24px); } 100% { opacity: 1; clip-path: inset(-60px -60px -60px -60px round 0); } }
 .wk-boden { position: absolute; left: 0; top: 0; }
 .wk-ort { position: absolute; width: 100px; height: 100px; border-radius: 50%; border: 0; background: transparent; box-shadow: none; padding: 0; z-index: 1; cursor: pointer; }
 /* 2,5D (Lehrkraft 21.12.): Bauwerke auf Inseln in .wk-bauten; der Knopf liegt unsichtbar darüber, das Wappen zeigt das Symbol */
@@ -818,3 +818,133 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .sq.m-klirr { animation: thron-klirr .5s ease-out; }
 @keyframes thron-klirr { 0% { box-shadow: inset 0 0 0 100px rgba(192, 57, 43, .6); } 100% { box-shadow: inset 0 0 0 100px rgba(192, 57, 43, 0); } }
 @media (prefers-reduced-motion: reduce) { .item.it-teller svg, .sq.m-klirr { animation: none; } }
+
+/* ----- Gezeichnetes Katzenzimmer und gezeichnete Kätzchen (Lehrkraft 23.12.) -----
+   Der Raum ist immer quadratisch wie das Bild, alle Maße in cqw: So liegen Knöpfe, Orden und Kätzchen auf jedem Gerät richtig. */
+.home.zimmer .raum { container-type: inline-size; display: block; box-sizing: border-box; width: min(100%, max(300px, calc(100vh - 215px))); aspect-ratio: 1; min-height: 0; margin: 0 auto; padding: 0; background: #c99a63 url(bilder/zimmer.jpg?v=5) center / 100% 100%; }
+.home.zimmer .raum::before { content: none; }
+.home.zimmer .objekt { position: absolute; min-height: 0; margin: 0; padding: 0; display: block; background: none; border: 0; box-shadow: none; border-radius: 3cqw; }
+.home.zimmer .objekt.schrank { left: .4%; top: 24%; width: 20.6%; height: 56%; }
+.home.zimmer .objekt.karte { left: 23%; top: .8%; width: 45%; height: 42%; }
+.wandkarte { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1248 / 948; filter: drop-shadow(0 .6cqw .5cqw rgba(60, 30, 10, .45)); }
+.wandkarte img, .wandkarte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wandkarte .wk-bau.zu { filter: none; opacity: .5; } .wandkarte .wk-glanz { animation: none; }
+.home.zimmer .objekt.regal-moebel { left: 68%; top: 27%; width: 30%; height: 53%; }
+.home.zimmer .objekt:active { transform: none; box-shadow: none; }
+.home.zimmer .objekt.neu:not(.karte) { box-shadow: inset 0 0 0 .7cqw rgba(255, 224, 130, .95), inset 0 0 4cqw .5cqw rgba(255, 214, 102, .6); }
+@media (hover: hover) { .home.zimmer .objekt:hover { filter: none; background: radial-gradient(closest-side, rgba(255, 231, 150, .42), rgba(255, 231, 150, 0)); } }
+.schildchen { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); box-sizing: border-box; width: 98%; padding: .7cqw .4cqw .9cqw; display: flex; flex-direction: column; align-items: center; background: #fff4e0; border: max(2px, .45cqw) solid var(--ink); border-radius: 2cqw; box-shadow: 0 .5cqw 0 var(--ink); line-height: 1.15; }
+.objekt.karte .schildchen { top: 0; bottom: auto; z-index: 1; width: max-content; min-width: 46%; max-width: 84%; padding-left: 1.6cqw; padding-right: 1.6cqw; }
+.home.zimmer .schildchen b { font-size: clamp(14px, 3.3cqw, 20px); }
+.home.zimmer .schildchen small { font-size: clamp(10px, 2.9cqw, 14px); line-height: 1.15; color: #4a5560; }
+.home.zimmer .neu-mark { top: -3cqw; right: -1cqw; z-index: 3; }
+.home.zimmer .objekt.karte .neu-mark { top: 5.4cqw; right: auto; left: -2.4cqw; }
+.objekt.schrank .schildchen { bottom: 42%; left: 1%; transform: none; width: max-content; min-width: 98%; padding-left: .9cqw; padding-right: .9cqw; }
+@container (max-width: 420px) { .ort-vor { display: none; } }
+
+.objekt.karte.neu .wandkarte { filter: drop-shadow(0 0 1.2cqw #ffe082) drop-shadow(0 0 2.4cqw #ffd666); }
+.regal-faecher { position: absolute; left: 29%; top: 9%; width: 56%; height: 74%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
+.regal-faecher i { align-self: end; justify-self: center; margin-bottom: 1.5cqw; width: 5cqw; height: 5cqw; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 3.1cqw; line-height: 1; background: rgba(40, 20, 8, .32); }
+.regal-faecher i.da { background: radial-gradient(circle at 35% 30%, #fff, #c9d2da 70%); box-shadow: 0 0 0 .4cqw #5b3a1c, 0 .5cqw .8cqw rgba(0, 0, 0, .45); }
+.regal-faecher i.da.gold { background: radial-gradient(circle at 35% 30%, #fff3bf, #e5ae2b 70%); }
+.regal-faecher i.pokal-da { background: none; font-size: 5.2cqw; }
+/* Das Kätzchen und seine drei Plätze; im Karton sitzt es zwischen der hinteren und der vorderen Hälfte */
+.zimmer .karton { position: absolute; left: -2.4%; top: 70.6%; width: 29.3%; aspect-ratio: 893 / 814; pointer-events: none; z-index: 2; user-select: none; }
+.zimmer .karton.hinten { filter: drop-shadow(0 .8cqw .8cqw rgba(50, 22, 4, .45)); } .zimmer .karton.vorn { z-index: 4; }
+.home.zimmer .mein-kaetzchen { position: absolute; display: block; margin: 0; padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; transform: translateX(-50%); z-index: 3; cursor: pointer; transition: left .55s ease-in-out, bottom .55s cubic-bezier(.4, 0, .3, 1), width .55s; }
+.home.zimmer .mein-kaetzchen[data-platz=karton] { left: 12.4%; bottom: 6.1%; width: 17%; }
+.home.zimmer .mein-kaetzchen[data-platz=baum] { left: 48.6%; bottom: 32.6%; width: 15.8%; }
+.home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 9.4%; bottom: 72.9%; width: 12.8%; }
+.home.zimmer .mein-kaetzchen:not([data-platz=karton])::before { content: ''; position: absolute; left: -4%; right: -4%; bottom: -3%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 24, 14, .55), rgba(20, 24, 14, 0)); }
+.home.zimmer .mein-kaetzchen .kz-figur { width: 100%; }
+.mein-kaetzchen .kz-figur > img { clip-path: inset(0 0 0 0); transition: clip-path .15s .1s; }
+.mein-kaetzchen[data-platz=karton] .kz-figur > img { clip-path: inset(0 0 34% 0); transition-delay: .4s; }
+.mein-kaetzchen[data-platz=karton] .kz-trage.pfote { bottom: 40%; right: -4%; }
+.mein-kaetzchen.huepft .kz-figur { animation: kz-huepf .6s ease-in-out; }
+@keyframes kz-huepf { 0% { transform: scale(1.06, .9); } 45% { transform: translateY(-34%) scale(.96, 1.06); } 88% { transform: translateY(0) scale(1.06, .92); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .home.zimmer .mein-kaetzchen { transition: none; } .mein-kaetzchen.huepft .kz-figur { animation: none; } }
+.home.zimmer .namensschild { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); font-size: clamp(13px, 3cqw, 18px); padding: .4cqw 2.4cqw; white-space: nowrap; z-index: 4; }
+.home.zimmer .objekt.schrank .neu-mark { top: calc(58% - 3px); right: auto; left: 74%; }
+.objekt.regal-moebel .schildchen { left: auto; right: 0; transform: none; width: 80%; }
+.kz-figur { position: relative; display: block; flex-shrink: 0; width: 84px; container-type: inline-size; }
+.kz-figur img { display: block; width: 100%; height: auto; aspect-ratio: 444 / 714; user-select: none; }
+.kz-figur.gross { width: 150px; }
+.kz-btn { padding: 10px 8px; }
+.kz-figur .kz-trage.kopf { top: auto; bottom: 82.5%; font-size: 50cqw; }
+.kz-figur .kz-trage.augen { top: 19.5%; font-size: 50cqw; }
+.kz-figur .kz-trage.hals { top: 43%; bottom: auto; font-size: 27cqw; }
+.kz-figur .kz-trage.pfote { left: auto; right: -9%; bottom: 7%; font-size: 32cqw; }
+.schrank-vorschau .kz-figur.gross { margin-top: 26px; }
+
+/* ----- Gemalte Landkarte auf Pergament (Lehrkraft 23.12.) ----- */
+.weltkarte { background: #7a4d2b linear-gradient(90deg, rgba(0, 0, 0, .16) 0 2px, transparent 2px 100%) 0 0 / 120px 100%; }
+.wk-pergament { position: absolute; max-width: none; user-select: none; }
+.wk-bau.zu { filter: saturate(.55) brightness(1.08); }
+.wk-schild.zu b { opacity: .85; color: #6b5a40; }
+.wk-schild small { background: rgba(255, 248, 230, .82); border-radius: 8px; padding: 0 6px; }
+.wk-schild.zu small { display: none; }
+.wk-katze { width: 54px; height: 87px; } .kd-katze { width: 54px; height: 87px; margin-top: -29px; }
+.wk-katze img, .kd-katze img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 2px rgba(60, 30, 10, .4)); }
+
+/* ----- Gemalte Dorfkarte (Lehrkraft 23.12.): Tafel mit dem Namen, Holzbrücke über den Bach ----- */
+.kd-land-name.tafel { margin-top: -10px; background: #FFF6E2; border: 3px solid #4A2A14; border-radius: 14px; box-shadow: 0 4px 0 #4A2A14; padding: 7px 12px 8px; }
+.kd-land-name.tafel b { font-size: 26px; } .kd-land-name.tafel small { font-size: 13px; margin-top: 4px; }
+.kd-bruecke, .kd-bruecke.auf { border: 0; border-radius: 6px; background: linear-gradient(#5E3A1C 0 7px, transparent 7px calc(100% - 7px), #5E3A1C calc(100% - 7px)), repeating-linear-gradient(90deg, #4A2A14 0 2px, #B98650 2px 6px, #A87440 6px 15px, #946236 15px 16px); box-shadow: 0 5px 0 #3E2411, 0 8px 6px rgba(40, 20, 5, .35); }
+.kd-bruecke > span { background: #FFF6E2; border: 2px solid #4A2A14; border-radius: 9px; padding: 4px 8px 4px 28px; margin-left: -34px; font-size: 15px; } .kd-bruecke > svg { position: relative; z-index: 1; width: 20px; height: 20px; margin-left: 10px; }
+.kd-bruecke.auf > span { background: #F9CF63; }
+.kd-bruecke:not(.auf) { filter: saturate(.75); }
+.kd-bruecke-zeile { margin-top: 3px; text-shadow: 0 0 3px #FFF6E2, 0 0 3px #FFF6E2, 0 0 5px #FFF6E2, 0 0 7px #FFF6E2; color: #3A2110; }
+.kd-name { color: #3A2110; } .kd-name.zu { color: #7A6448; }
+.kd-sterne { color: #FFC83D; text-shadow: -1.5px -1.5px 0 #4A2A14, 1.5px -1.5px 0 #4A2A14, -1.5px 1.5px 0 #4A2A14, 1.5px 1.5px 0 #4A2A14, 0 2.5px 0 #4A2A14; }
+.kd-name.zu { color: #4F3A22; }
+
+/* Haltungen des Kätzchens im Zimmer (Lehrkraft 23.12.: „was halt so Katzen machen“): eingerollt schlafen, ausgestreckt liegen */
+.mein-kaetzchen[data-haltung=rolle] .kz-figur > img { aspect-ratio: 480 / 367; } .mein-kaetzchen[data-haltung=lang] .kz-figur > img { aspect-ratio: 480 / 230; }
+.home.zimmer .mein-kaetzchen[data-haltung=rolle] { left: 49%; bottom: 31.2%; width: 22.5%; transition: none; }
+.home.zimmer .mein-kaetzchen[data-haltung=lang] { left: 10.8%; bottom: 69.6%; width: 21%; transition: none; }
+.home.zimmer .mein-kaetzchen[data-haltung=lang]::before { bottom: 18%; left: 8%; right: 14%; }
+.mein-kaetzchen:is([data-haltung=rolle], [data-haltung=lang]) .kz-figur { transform-origin: 50% 90%; animation: kz-atmen 3.6s ease-in-out infinite; }
+@keyframes kz-atmen { 50% { transform: scale(1.012, 1.035); } }
+.mein-kaetzchen:is([data-haltung=rolle], [data-haltung=lang])::after { content: 'z Z'; position: absolute; left: 44%; top: -16%; font: italic 800 3.2cqw/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #4A2A14, 0 0 3px #4A2A14, 0 1px 2px #4A2A14; animation: kz-zzz 3.6s ease-in-out infinite; pointer-events: none; }
+.mein-kaetzchen[data-haltung=lang]::after { left: 38%; top: -12%; }
+@keyframes kz-zzz { 0% { opacity: 0; transform: translate(-20%, 40%) scale(.7); } 35%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(50%, -70%) scale(1.15); } }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.kopf { left: 22%; bottom: 66%; font-size: 21cqw; transform: translateX(-50%) rotate(-24deg); }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.augen { left: 34%; top: 41%; font-size: 23cqw; transform: translateX(-50%) rotate(-28deg); }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.hals { left: 51%; top: 56%; font-size: 14cqw; }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.pfote { right: 78%; bottom: 2%; font-size: 17cqw; }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.kopf { left: 18%; bottom: 72%; font-size: 17cqw; transform: translateX(-50%) rotate(-14deg); }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.augen { left: 20%; top: 38%; font-size: 17cqw; transform: translateX(-50%) rotate(-16deg); }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.hals { left: 34%; top: 50%; font-size: 11cqw; }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.pfote { right: auto; left: 0; bottom: -8%; font-size: 14cqw; }
+@media (prefers-reduced-motion: reduce) { .mein-kaetzchen .kz-figur, .mein-kaetzchen::after { animation: none !important; } }
+
+/* ===== Brettstil (Lehrkraft 23.12., Auswahl „Holz“): Holzbrett, Holz- und Pergamentknöpfe, Kopfleiste wie auf den Karten ===== */
+:root { --ink: #4A2A14; --item-line: #4A2A14; --muted: #7A5F45; --accent: #1F8A7D; --panel: #FFF9EA; --bg: #F8E9CB; --line: #C7A67A; --card: #FFFBEF;
+  --sq-light: #F7E4BE; --sq-dark: #C0905D; --sel: rgba(255, 205, 64, .72); --dot: rgba(58, 28, 10, .42); --hint: rgba(46, 150, 74, .5); }
+html, body { background: #F8E9CB; }
+body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3DC, #F3DDB4) fixed; }
+.board { border: 13px solid #7B4A24; border-radius: 16px; outline: 3px solid #4A2A14; outline-offset: -1px; box-shadow: 0 7px 0 2px #4A2A14, 0 14px 18px rgba(74, 42, 20, .35); background: #7B4A24; }
+.board::after { content: ''; position: absolute; inset: 0; border-radius: 3px; box-shadow: inset 0 0 0 2px #4A2A14, inset 0 2px 6px 2px rgba(60, 28, 8, .35); pointer-events: none; z-index: 4; }
+.sq.light, .sq.dark { background-size: 200% 200%; }
+.sq.light { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23D9B97F' stroke-width='1.4' opacity='.55'%3E%3Cpath d='M0 14Q50 6 100 15T160 12M0 38Q40 46 90 36T160 42M0 66Q60 58 110 68T160 64M0 92Q50 100 100 90T160 95M0 120Q40 112 95 122T160 117M0 146Q60 152 110 143T160 148'/%3E%3C/g%3E%3C/svg%3E"); }
+.sq.dark { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%239A6A3C' stroke-width='1.6' opacity='.6'%3E%3Cpath d='M12 0Q20 50 11 100T15 160M40 0Q32 40 42 90T37 160M68 0Q76 60 66 110T70 160M96 0Q88 50 98 100T93 160M122 0Q130 40 120 95T125 160M148 0Q141 60 150 110T145 160'/%3E%3C/g%3E%3C/svg%3E"); }
+.sq:nth-child(3n) { background-position: 40% 70%; } .sq:nth-child(5n) { background-position: 90% 20%; } .sq:nth-child(7n) { background-position: 65% 95%; }
+.co { color: #5A3315 !important; font-weight: 800; }
+.piece { background-size: 92%; filter: drop-shadow(0 .5cqw .25cqw rgba(50, 22, 6, .45)); }
+.item { padding: .5%; } .item.it-wall { padding: .3%; }
+.sq.m-dot::after { background: radial-gradient(circle at 38% 32%, #fff, #FFF3D6 60%, #E6CFA2); box-shadow: 0 0 0 2.5px #4A2A14; width: 25%; height: 25%; } /* Elfenbein, nicht Gold: Orange heißt in Kapitel 4 „Läufer greift an“ */
+.sq.m-danger::after { box-shadow: 0 0 0 2px rgba(255, 249, 234, .85); }
+/* Kopfleiste wie Landkarte und Dorfkarte */
+.topbar { background: linear-gradient(#B4602F, #9C4A22); color: #FFF6E2; border-bottom: 4px solid #4A2A14; }
+.topbar .back { background: #FFF6E2; color: #4A2A14; border: 3px solid #4A2A14; border-radius: 50%; box-shadow: 0 3px 0 #4A2A14; font-weight: 800; }
+.topbar .title { font-size: 19px; }
+.topbar > :not(.back):not(.title) { background: #FFF6E2; color: #4A2A14; border: 2px solid #4A2A14; border-radius: 999px; }
+/* Sprechblase: Pergament */
+.say-row { background: linear-gradient(#FFFBEF, #FCEFD2); border: 3px solid #4A2A14; border-radius: 20px; box-shadow: 0 5px 0 #4A2A14; }
+.bubble { background: #FDF1D6; border: 2px solid #D8B988; }
+/* Knöpfe: Pergament und lackiertes Holz mit Glanzkante */
+.btn { border: 3px solid #4A2A14; border-radius: 16px; background: linear-gradient(#FFFDF6 0 45%, #F8E6C2); color: #4A2A14; font-weight: 800; box-shadow: 0 5px 0 #4A2A14, inset 0 2px 0 #fff; }
+.btn.primary { border: 3px solid #4A2A14; color: #fff; background: linear-gradient(#3DB5A4 0 45%, #1F8A7D); box-shadow: 0 5px 0 #4A2A14, inset 0 2px 0 rgba(255, 255, 255, .5); text-shadow: 0 1px 1px rgba(20, 50, 45, .6); }
+.btn.weiterlernen { background: linear-gradient(#FFAE55 0 45%, #EE8330); color: #4A2A14; text-shadow: none; }
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #4A2A14, inset 0 2px 0 #fff; }
+.overlay .card, .card { background: #FFF9EA; border-color: #4A2A14; }

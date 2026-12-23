@@ -95,7 +95,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!!doc.querySelector('.landkarte') && !doc.querySelector('#app').classList.contains('kd-view'), 'Brücke zum Mäusehafen: zurück auf die Landkarte');
   // Katzenfarbe wie gewählt
   KD.land(0); await sleep(20);
-  t(/--kd-fell:\s*#8b8f98/.test(doc.querySelector('.kd-katze').getAttribute('style')), 'Die Katze auf der Karte hat die Farbe des gewählten Kätzchens');
+  t(/kaetzchen-grau\.png/.test(doc.querySelector('.kd-katze img').getAttribute('src')), 'Auf der Karte steht das gewählte Kätzchen');
   // Station aus dem Training führt nicht auf die Dorfkarte
   CA.openStation(0, 0, { training: false }); await sleep(100); weg();
   doc.querySelector('.topbar .back').click(); await sleep(30);

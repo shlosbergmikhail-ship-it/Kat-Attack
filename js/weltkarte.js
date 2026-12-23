@@ -28,20 +28,18 @@
   // Quer (Tablet, Computer): Fläche 1180 × 880
   const QUER = (() => {
     const S = sternPunkte(560, 575, 185);
-    return { w: 1180, h: 880,
+    return { w: 1180, h: 880, rand: 34, bild: 'quer',
       orte: { k1: [110, 210], k2: [300, 110], k3: [490, 210], k4: [680, 110], k5: [870, 210], k5c: [1060, 180], k5b: [1060, 390], k6: [890, 490], ...S.orte, kl: [900, 780], k10: [1080, 650] },
-      zacken: S.zacken, tor: S.tor, eingang: 'k8', sternText: [170, 470],
-      baeume: [[110, 420], [230, 600], [80, 700], [250, 820], [40, 300], [1140, 560], [1150, 820], [700, 840], [420, 860]],
-      meer: 'M0 0 H1180 V32 Q1060 86 900 54 Q760 28 640 76 Q520 118 400 86 Q300 58 220 86 Q120 118 0 76 Z', meerText: [600, 28] };
+      zacken: S.zacken, tor: S.tor, eingang: 'k8', sternText: [270, 470],
+      meerText: [600, 46] };
   })();
   // Hochkant (Handy): Pflichtweg in Schlangenlinien (drei Orte je Reihe), darunter der Stern, dann Lager und Turnier; 600 × 1520
   const HOCH = (() => {
     // 2,5D (21.12.): alles etwas tiefer, damit die Bauwerke oben nicht anstoßen, und mehr Abstand zum Stern
     const S = sternPunkte(300, 945, 180), orte = { ...S.orte, kl: [300, 1275], k10: [300, 1475] };
     ['k1', 'k2', 'k3', 'k4', 'k5', 'k5c', 'k5b', 'k6'].forEach((id, i) => { const r = Math.floor(i / 3), c = i % 3, cc = r % 2 ? 2 - c : c; orte[id] = [110 + cc * 190, 215 + r * 200 + (c === 1 ? -30 : 0)]; });
-    return { w: 600, h: 1590, orte, zacken: S.zacken, tor: S.tor, eingang: 'k5d', sternText: [470, 700],
-      baeume: [[300, 340], [40, 300], [560, 510], [40, 720], [560, 720], [60, 1245], [540, 1245], [80, 1485], [520, 1505]],
-      meer: 'M0 0 H600 V40 Q500 90 380 60 Q270 34 180 74 Q90 104 0 70 Z', meerText: [300, 30] };
+    return { w: 600, h: 1590, rand: 8, randY: 20, bild: 'hoch', orte, zacken: S.zacken, tor: S.tor, eingang: 'k5d', sternText: [470, 700],
+      meerText: [300, 48] };
   })();
   function kurve(pts) { // weiche Kurve durch alle Orte
     let d = `M${pts[0][0]} ${pts[0][1]}`;
@@ -57,8 +55,8 @@
     const orden = (window.ORDEN || []).some(o => o.kap === ch.id), pokal = ch.id === 'k10';
     return { fertig, offen, jetzt, gold: I.kapitelGold(ch), zeile: fertig ? (pokal ? '🏆 Pokal' : orden ? '✓ Orden' : '✓ geschafft') : jetzt ? 'Hier geht’s weiter' : offen ? 'offen' : '🔒' };
   }
-  const fellFarbe = () => { const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante); return v ? (v.id === 'sw' ? '#2e2a2a' : v.farbe) : '#C66A35'; };
-  const KATZE = f => `<svg width="52" height="52" viewBox="0 0 58 58" aria-hidden="true"><path d="M10 26 L8 6 L24 16 Z M48 26 L50 6 L34 16 Z" fill="${f}" stroke="#4A2A14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="29" cy="32" r="20" fill="${f}" stroke="#4A2A14" stroke-width="2.5"/><ellipse cx="29" cy="40" rx="11" ry="8" fill="#F4D6B8"/><circle cx="22" cy="30" r="3" fill="#2E2A2A"/><circle cx="36" cy="30" r="3" fill="#2E2A2A"/><path d="M27 37 L31 37 L29 40 Z" fill="#8E4520"/></svg>`;
+  // Lehrkraft 23.12.: das gewählte Kätzchen steht gezeichnet auf der Karte
+  const KATZE = () => { const k = CA.progress().kaetzchen, v = (window.KAETZCHEN || []).find(x => k && x.id === k.variante) || { id: 'rot' }; return `<img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">`; };
 
   // ---------- 2,5D (Lehrkraft 21.12.: „Mach mal Karte 2,5D“) ----------
   // Jeder Ort steht als kleines Bauwerk auf einer erhöhten Insel, isometrisch gezeichnet (SVG), bis echte Bilder kommen.
@@ -150,12 +148,15 @@
       + kegel(P, 0, 0, 5, 12, '#F2B33D', 18) + zylinder(P, 0, 0, 5, 4, '#F2B33D', 28) + [[-24, 16], [24, -16], [-24, -16], [24, 16]].map(([x, z], i) => fahne(P, x, z, 18, 16, ['#C2553A', '#3F6F8F', '#4F8A4F', '#8A5AA8'][i])).join(''); }
   };
   const INSEL_FARBE = { k2: '#E8D39E', k6: '#E8D39E', k9: '#8FB070', k5d: '#C9DDA0', kl: '#D7C690', k10: '#C9DDA0' };
+  // Ferne Orte liegen im Nebel (Lehrkraft 23.12.), statt grau zu sein
+  const NEBEL = (x, y) => `<g class="wk-dunst">${[[-34, 4, 58, 26], [32, 10, 60, 27], [0, -22, 60, 26], [0, 14, 78, 26]].map(([dx, dy, rx, ry], i) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="${rx}" ry="${ry}" fill="url(#wk-dunst)" opacity="${[1, 1, .8, 1][i]}"/>`).join('')}</g>`;
   function bauwerkSvg(id, x, y, O) {
     const P = iso(x, y + 24), zeichner = BAUWERK[id];
     const cls = ['wk-bau', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.fertig ? 'fertig' : ''].join(' ');
     let s = `<g class="${cls}" data-bau="${id}">` + (O.jetzt ? `<ellipse class="wk-glanz" cx="${x}" cy="${y + 24}" rx="66" ry="31" fill="none" stroke="#FFD36B" stroke-width="6"/>` : '')
-      + insel(x, y + 24, 58, 27, INSEL_FARBE[id] || '#B7CF8E');
+      + insel(x, y + 24, 58, 27, INSEL_FARBE[id] || '#BFCB72');
     s += zeichner ? zeichner(P) : '';
+    if (!O.offen) s += NEBEL(x, y + 24);
     if (O.fertig) s += fahne(iso(x, y + 24), 30, 14, 0, 30, O.gold ? '#F2B33D' : '#DDE2EA');
     return s + '</g>';
   }
@@ -174,7 +175,6 @@
   const weg = (d, offen = true) => `<path d="${d}" fill="none" stroke="#7A5A36" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 6)"${offen ? '' : ' opacity=".35"'}/>`
     + `<path d="${d}" fill="none" stroke="#C9A46E" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"${offen ? '' : ' opacity=".45"'}/><path d="${d}" fill="none" stroke="#F0DDB4" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`
     + (offen ? `<path d="${d}" fill="none" stroke="#A8542A" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" opacity=".55"/>` : `<path d="${d}" fill="none" stroke="#B9A57E" stroke-width="4" stroke-dasharray="10 10"/>`);
-  const baumBoden = (x, y) => { const P = iso(x, y); return `<ellipse cx="${x + 4}" cy="${y + 3}" rx="15" ry="6" fill="#4A2A14" opacity=".13"/>` + baum(P, 0, 0, 1.05, (x + y) % 3 ? '#7FA762' : '#6C9A55'); };
   function karteHtml(L) {
     const K = CA.KAPITEL, P = id => L.orte[id];
     const pflichtIds = K.filter(c => !c.stern && !['kl', 'k10'].includes(c.id)).map(c => c.id).filter(P);
@@ -186,20 +186,12 @@
     const zackenSvg = ids.map(id => { const g = fertigId(id), pt = L.zacken[id];
       return `<path d="M${pt.map(p => p[0] + ' ' + (p[1] + 9)).join(' L')} Z" fill="${g ? '#B8801A' : '#C9B58E'}" stroke="#4A2A14" stroke-width="1.6" stroke-linejoin="round"/>`
         + `<polygon points="${pt.map(p => p.join(',')).join(' ')}" fill="${g ? '#F2B33D' : '#F7EED9'}" stroke="${g ? '#8E6212' : '#B9A57E'}" stroke-width="3" stroke-linejoin="round"/>`; }).join('');
-    const huegel = [[0.2, 0.62, 170], [0.74, 0.34, 150], [0.5, 0.92, 210], [0.9, 0.8, 140], [0.08, 0.96, 150]];
-    let s = `<svg class="wk-boden" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">
-      <defs><linearGradient id="wk-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EDCF"/><stop offset="1" stop-color="#D5E2B8"/></linearGradient>
-        <linearGradient id="wk-wasser" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB0CF"/><stop offset="1" stop-color="#A9CDE2"/></linearGradient>
-        <pattern id="wk-raute" width="52" height="30" patternUnits="userSpaceOnUse"><path d="M0 15 L26 0 L52 15 L26 30 Z" fill="none" stroke="#9DB27A" stroke-width="1" opacity=".35"/></pattern></defs>
-      <rect width="${L.w}" height="${L.h}" fill="url(#wk-himmel)"/><rect width="${L.w}" height="${L.h}" fill="url(#wk-raute)"/>
-      ${huegel.map(([fx, fy, r]) => `<ellipse cx="${Math.round(fx * L.w)}" cy="${Math.round(fy * L.h)}" rx="${r}" ry="${Math.round(r * 0.42)}" fill="#C8D9A4" opacity=".7"/>`).join('')}
-      <path d="${L.meer}" fill="#5E8DAA" transform="translate(0 9)"/><path d="${L.meer}" fill="url(#wk-wasser)" stroke="#FFFDF8" stroke-width="3" stroke-opacity=".7"/>
-      <text x="${L.meerText[0]}" y="${L.meerText[1]}" font-weight="800" font-size="20" fill="#2F5A78" text-anchor="middle">Großes Katzenmeer</text>
-      ${L.baeume.map(([x, y]) => baumBoden(x, y)).join('')}
+    let s = `<img class="wk-pergament" src="bilder/karte-${L.bild}.webp?v=1" alt="" draggable="false" style="left:${-L.rand}px;top:${-(L.randY || L.rand)}px;width:${L.w + 2 * L.rand}px;height:${L.h + 2 * (L.randY || L.rand)}px"><svg class="wk-boden" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">
+      <text x="${L.meerText[0]}" y="${L.meerText[1]}" font-weight="800" font-size="20" fill="#F6FBF4" stroke="#2B6470" stroke-width="4" paint-order="stroke" text-anchor="middle">Großes Katzenmeer</text>
       ${ziel.length ? weg(kurve([L.tor, ...ziel]), torOffen()) : ''}
       ${letzte && ein ? weg(`M${letzte[0]} ${letzte[1]} L${ein[0]} ${ein[1]}`) : ''}
       <path d="M${stern.map(p => p.join(' ')).join(' L')}" fill="none" stroke="#D8C8A6" stroke-width="6" stroke-linejoin="round"/>${zackenSvg}
-      <text x="${L.sternText[0]}" y="${L.sternText[1]}" font-weight="800" font-size="18" fill="#6B5A40" text-anchor="middle">Stern der fünf Orden</text>
+      <text x="${L.sternText[0]}" y="${L.sternText[1]}" font-weight="800" font-size="18" fill="#5A3A1C" text-anchor="middle">Stern der fünf Orden</text>
       ${weg(d)}</svg>`;
     let katze = null; const n = CA.naechsteStation(), [hat, alle] = ordenZahl(), offen = torOffen();
     // Bauwerke von hinten nach vorn (nach y), damit sich nahe Orte richtig überdecken
@@ -210,7 +202,7 @@
       bauSvg += bauwerkSvg(ch.id, p[0], p[1], ortStand(ci));
     });
     if (!torGezeichnet) bauSvg += torSvg(mx, my, offen);
-    s += `<svg class="wk-bauten" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">${bauSvg}</svg>`;
+    s += `<svg class="wk-bauten" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true"><defs><radialGradient id="wk-dunst"><stop offset="0" stop-color="#FFF9EA" stop-opacity=".8"/><stop offset=".55" stop-color="#FFF9EA" stop-opacity=".5"/><stop offset="1" stop-color="#FFF9EA" stop-opacity="0"/></radialGradient></defs>${bauSvg}</svg>`;
     K.forEach((ch, ci) => {
       const p = P(ch.id); if (!p) return;
       const [x, y] = p, O = ortStand(ci);
@@ -222,7 +214,7 @@
     s += `<button type="button" class="wk-tor${offen ? ' offen' : ''}" id="wk-tor" aria-label="Turniertor: ${offen ? 'offen' : 'zu'}, ${hat} von ${alle} Orden" style="left:${mx - 46}px;top:${my - 46}px"><small>${hat}/${alle}</small></button>`;
     const pokal = K.find(c => c.id === 'k10');
     if (!katze && pokal && CA.kapitelGeschafft(pokal)) katze = P('k10');
-    if (katze) s += `<span class="wk-katze" aria-hidden="true" style="left:${katze[0] + 22}px;top:${katze[1] + 2}px">${KATZE(fellFarbe())}</span>`;
+    if (katze) s += `<span class="wk-katze" aria-hidden="true" style="left:${katze[0] + 26}px;top:${katze[1] - 28}px">${KATZE()}</span>`;
     return s;
   }
   // in den Platzhalter #weltkarte der Landkarte zeichnen (von showHome aufgerufen)
@@ -230,9 +222,9 @@
     const el = $('#weltkarte'); if (!el) return;
     const B = el.clientWidth || 1180, H = Math.max(420, (window.innerHeight || 820) - (el.getBoundingClientRect ? Math.max(0, el.getBoundingClientRect().top) : 64) - 8);
     // Quer passt die ganze Karte auf den Bildschirm; hochkant (Handy) füllt sie die Breite und scrollt senkrecht (Lehrkraft 19.12.)
-    const L = B / H < 0.85 ? HOCH : QUER, s = L === HOCH ? Math.min(B / L.w, 1.25) : Math.min(B / L.w, H / L.h, 1.25);
-    el.style.height = Math.round(L.h * s) + 'px';
-    el.innerHTML = `<div class="wk-flaeche${opts.zoom ? ' wk-zoom' : ''}" style="width:${L.w}px;height:${L.h}px;transform:scale(${s});left:${Math.max(0, (B - L.w * s) / 2)}px">${karteHtml(L)}</div><div class="wk-hinweis" id="wk-hinweis" aria-live="polite" hidden></div>`;
+    const L = B / H < 0.85 ? HOCH : QUER, rx = L.rand, ry = L.randY || L.rand, LW = L.w + 2 * rx, LH = L.h + 2 * ry, s = L === HOCH ? Math.min(B / LW, 1.25) : Math.min(B / LW, H / LH, 1.25);
+    el.style.height = Math.round(LH * s) + 'px';
+    el.innerHTML = `<div class="wk-flaeche${opts.zoom ? ' wk-zoom' : ''}" style="width:${L.w}px;height:${L.h}px;transform:scale(${s});left:${Math.max(0, (B - LW * s) / 2) + rx * s}px;top:${ry * s}px">${karteHtml(L)}</div><div class="wk-hinweis" id="wk-hinweis" aria-live="polite" hidden></div>`;
     el.dataset.lage = L === HOCH ? 'hoch' : 'quer';
     el.querySelectorAll('.wk-ort').forEach(b => b.addEventListener('click', () => ortTippen(+b.dataset.ort, b)));
     const tor = el.querySelector('#wk-tor'); if (tor) tor.addEventListener('click', () => torTippen(tor));
@@ -310,5 +302,18 @@
   let uhr = null;
   window.addEventListener('resize', () => { clearTimeout(uhr); uhr = setTimeout(() => { if ($('#weltkarte')) zeichne(); }, 150); });
 
-  CA.weltkarte = { zeichne, kapitel, ortTippen, torTippen, SYMBOL, QUER, HOCH };
+  // Kleine Ausgabe derselben Karte für die Wand im Zimmer: geschaffte Orte farbig, der nächste mit roter Nadel
+  function miniatur() {
+    const L = QUER, r = L.rand, K = CA.KAPITEL, vb = `viewBox="${-r} ${-r} ${L.w + 2 * r} ${L.h + 2 * r}"`;
+    const t = document.createElement('div'); t.innerHTML = karteHtml(L);
+    t.querySelectorAll('text, .wk-dunst').forEach(x => x.remove());
+    t.querySelectorAll('[data-bau]').forEach(g => { const [x, y] = L.orte[g.dataset.bau]; g.setAttribute('transform', `translate(${x} ${y + 24}) scale(1.35) translate(${-x} ${-y - 24})`); });
+    const n = CA.naechsteStation(), p = n && L.orte[K[n.ci].id];
+    const nadel = p ? `<g class="mini-nadel"><path d="M${p[0]} ${p[1] + 20} V${p[1] - 50}" stroke="#4A2A14" stroke-width="7" stroke-linecap="round"/><circle cx="${p[0]}" cy="${p[1] - 62}" r="27" fill="#D8332B" stroke="#4A2A14" stroke-width="6"/><circle cx="${p[0] - 9}" cy="${p[1] - 71}" r="7" fill="#fff" opacity=".7"/></g>` : '';
+    return `<img src="bilder/karte-quer.webp?v=1" alt="" draggable="false"><svg ${vb} aria-hidden="true">${t.querySelector('.wk-boden').innerHTML}${t.querySelector('.wk-bauten').innerHTML}${nadel}</svg>`;
+  }
+  function wandkarte() { const el = $('#z-karte-bild'); if (el) el.innerHTML = miniatur(); }
+
+  CA.weltkarte = { wandkarte, zeichne, kapitel, ortTippen, torTippen, SYMBOL, QUER, HOCH };
+  wandkarte(); // das Zimmer kann schon stehen, bevor diese Datei geladen ist
 })();

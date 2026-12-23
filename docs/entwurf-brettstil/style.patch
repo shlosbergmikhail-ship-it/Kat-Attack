@@ -1,0 +1,36 @@
+--- style.css	2026-12-23 01:22:12.506276470 +0100
++++ ../entwurf/spiel/style.css	2026-12-23 01:26:44.598937549 +0100
+@@ -917,3 +917,33 @@
+ .mein-kaetzchen[data-haltung=lang] .kz-trage.hals { left: 34%; top: 50%; font-size: 11cqw; }
+ .mein-kaetzchen[data-haltung=lang] .kz-trage.pfote { right: auto; left: 0; bottom: -8%; font-size: 14cqw; }
+ @media (prefers-reduced-motion: reduce) { .mein-kaetzchen .kz-figur, .mein-kaetzchen::after { animation: none !important; } }
++
++/* ===== ENTWURF Brettstil (Lehrkraft 23.12.): Holzbrett, Holz- und Pergamentknöpfe, Kopfleiste wie auf den Karten ===== */
++:root { --ink: #4A2A14; --item-line: #4A2A14; --muted: #7A5F45; --accent: #1F8A7D; --panel: #FFF9EA; --bg: #F8E9CB; --line: #C7A67A;
++  --sq-light: #F7E4BE; --sq-dark: #C0905D; --sel: rgba(255, 205, 64, .72); --dot: rgba(58, 28, 10, .42); --hint: rgba(46, 150, 74, .5); }
++html, body { background: #F8E9CB; }
++.app.station-view { background: radial-gradient(120% 90% at 30% 20%, #FDF3DC, #F3DDB4); }
++.board { border: 13px solid #7B4A24; border-radius: 16px; outline: 3px solid #4A2A14; outline-offset: -1px; box-shadow: 0 7px 0 2px #4A2A14, 0 14px 18px rgba(74, 42, 20, .35); background: #7B4A24; }
++.board::after { content: ''; position: absolute; inset: 0; border-radius: 3px; box-shadow: inset 0 0 0 2px #4A2A14, inset 0 2px 6px 2px rgba(60, 28, 8, .35); pointer-events: none; z-index: 4; }
++.sq.light, .sq.dark { background-size: 200% 200%; }
++.sq.light { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23D9B97F' stroke-width='1.4' opacity='.55'%3E%3Cpath d='M0 14Q50 6 100 15T160 12M0 38Q40 46 90 36T160 42M0 66Q60 58 110 68T160 64M0 92Q50 100 100 90T160 95M0 120Q40 112 95 122T160 117M0 146Q60 152 110 143T160 148'/%3E%3C/g%3E%3C/svg%3E"); }
++.sq.dark { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%239A6A3C' stroke-width='1.6' opacity='.6'%3E%3Cpath d='M12 0Q20 50 11 100T15 160M40 0Q32 40 42 90T37 160M68 0Q76 60 66 110T70 160M96 0Q88 50 98 100T93 160M122 0Q130 40 120 95T125 160M148 0Q141 60 150 110T145 160'/%3E%3C/g%3E%3C/svg%3E"); }
++.sq:nth-child(3n) { background-position: 40% 70%; } .sq:nth-child(5n) { background-position: 90% 20%; } .sq:nth-child(7n) { background-position: 65% 95%; }
++.co { color: #5A3315 !important; font-weight: 800; }
++.piece { background-size: 92%; filter: drop-shadow(0 .5cqw .25cqw rgba(50, 22, 6, .45)); }
++.item { padding: .5%; } .item.it-wall { padding: .3%; }
++.sq.m-dot::after { background: radial-gradient(circle at 38% 32%, #FFE9A8, #F2B33D 60%, #C98516); box-shadow: 0 0 0 2px #4A2A14; width: 26%; height: 26%; }
++/* Kopfleiste wie Landkarte und Dorfkarte */
++.topbar { background: linear-gradient(#B4602F, #9C4A22); color: #FFF6E2; border-bottom: 4px solid #4A2A14; }
++.topbar .back { background: #FFF6E2; color: #4A2A14; border: 3px solid #4A2A14; border-radius: 50%; box-shadow: 0 3px 0 #4A2A14; font-weight: 800; }
++.topbar .title { font-size: 19px; }
++.topbar > :not(.back):not(.title) { background: #FFF6E2; color: #4A2A14; border: 2px solid #4A2A14; border-radius: 999px; }
++/* Sprechblase: Pergament */
++.say-row { background: linear-gradient(#FFFBEF, #FCEFD2); border: 3px solid #4A2A14; border-radius: 20px; box-shadow: 0 5px 0 #4A2A14; }
++.bubble { background: #FDF1D6; border: 2px solid #D8B988; }
++/* Knöpfe: Pergament und lackiertes Holz mit Glanzkante */
++.btn { border: 3px solid #4A2A14; border-radius: 16px; background: linear-gradient(#FFFDF6 0 45%, #F8E6C2); color: #4A2A14; font-weight: 800; box-shadow: 0 5px 0 #4A2A14, inset 0 2px 0 #fff; }
++.btn.primary { border: 3px solid #4A2A14; color: #fff; background: linear-gradient(#3DB5A4 0 45%, #1F8A7D); box-shadow: 0 5px 0 #4A2A14, inset 0 2px 0 rgba(255, 255, 255, .5); text-shadow: 0 1px 1px rgba(20, 50, 45, .6); }
++.btn.weiterlernen { background: linear-gradient(#FFAE55 0 45%, #EE8330); color: #4A2A14; text-shadow: none; }
++.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #4A2A14, inset 0 2px 0 #fff; }
++.overlay .card, .card { background: #FFF9EA; border-color: #4A2A14; }

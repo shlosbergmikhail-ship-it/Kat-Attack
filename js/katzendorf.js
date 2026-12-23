@@ -22,42 +22,42 @@
       { id: ids[2], steine: [p[3]], nr: ['3'], symbol: symbole[1] }, { id: ids[3], steine: [p[4]], nr: ['4'], symbol: symbole[2] }];
   }
   const LAENDER_K1 = [
-    { name: 'Turm-Land', im: 'im Turm-Land', nom: 'das Turm-Land', sub: 'Hier gehen alle Wege gerade.', tint: '#EFE2CC', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [40, 84],
+    { name: 'Turm-Land', im: 'im Turm-Land', nom: 'das Turm-Land', sub: 'Hier gehen alle Wege gerade.', tint: '#EFE2CC', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [330, 84], bild: 'land-turm',
       figur: 'den Turm', gruppen: ['Turm'], aus: 170,
       weg: [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420], [390, 280], [560, 280], [560, 170], [940, 170]],
       // Lehrkraft 22.12.: Stein 3 der Farbroller, Stein 4 ein Labyrinth (hell, hell, dunkel); bewusst andere Reihenfolge als beim Läufer
       teile: steinFolge(['k1-turm1', 'k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab'], [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420]], 'lab', [null, 'roller', 'lab']),
       abs: [{ id: 'k1-turm2', form: 'renn_rechteck', box: [650, 250, 250, 200], wege: [[[700, 170], [715, 252]], [[850, 170], [835, 252]]] }] },
-    { name: 'Läufer-Land', im: 'im Läufer-Land', nom: 'das Läufer-Land', sub: 'Hier gehen alle Wege schräg.', tint: '#ECE8D2', muster: 'schraeg', strasse: ['#B9B08A', '#E2DCB8'], label: [90, 690],
+    { name: 'Läufer-Land', im: 'im Läufer-Land', nom: 'das Läufer-Land', sub: 'Hier gehen alle Wege schräg.', tint: '#ECE8D2', muster: 'schraeg', strasse: ['#B9B08A', '#E2DCB8'], label: [90, 690], bild: 'land-laeufer', belag: 'erde',
       figur: 'den Läufer', gruppen: ['Läufer'], aus: 360,
       weg: [[60, 170], [150, 170], [250, 270], [350, 170], [450, 270], [550, 370], [650, 470], [760, 360], [940, 360]],
       // Lehrkraft 22.12.: Stein 3 ein Labyrinth (hell, hell, dunkel), Stein 4 die Katzen-Disco
       teile: steinFolge(['k1-laeufer1', 'k1-laeufer1b', 'k1-laeufer-lab', 'k1-laeufer-disco'], [[150, 170], [250, 270], [350, 170], [450, 270], [550, 370]], 'lab_raute', [null, 'lab_raute', 'disco']),
       abs: [{ id: 'k1-laeufer2', form: 'renn_raute', box: [720, 110, 200, 200], wege: [[[840, 360], [820, 308]], [[910, 360], [890, 242]]] }] },
-    { name: 'Damen-Land', im: 'im Damen-Land', nom: 'das Damen-Land', sub: 'Gerade und schräg, so weit sie will.', tint: '#F1E2EA', muster: 'stern', strasse: ['#C29AAE', '#EBD3DF'], label: [90, 690],
+    { name: 'Damen-Land', im: 'im Damen-Land', nom: 'das Damen-Land', sub: 'Gerade und schräg, so weit sie will.', tint: '#F1E2EA', muster: 'stern', strasse: ['#C29AAE', '#EBD3DF'], label: [70, 88], bild: 'land-dame', belag: 'marmor',
       figur: 'die Dame', gruppen: ['Dame'], aus: 640,
       weg: [[60, 360], [150, 360], [270, 240], [450, 240], [570, 120], [750, 120], [870, 240], [870, 640], [940, 640]],
       teile: steinFolge(['k1-dame1', 'k1-dame1b', 'k1-dame2', 'k1-dame2d'], [[150, 360], [270, 240], [450, 240], [570, 120], [750, 120]], 'lab'),
       abs: [{ id: 'k1-dame-rennen', form: 'renn_acht', box: [610, 460, 210, 200], wege: [[[870, 500], [818, 515]], [[870, 610], [818, 600]]] }] },
-    { name: 'Königs-Land', im: 'im Königs-Land', nom: 'das Königs-Land', sub: 'Immer nur ein Schritt.', tint: '#E6E4F2', muster: 'punkte', strasse: ['#A7A2C6', '#DCD9EE'], label: [90, 84],
+    { name: 'Königs-Land', im: 'im Königs-Land', nom: 'das Königs-Land', sub: 'Immer nur ein Schritt.', tint: '#E6E4F2', muster: 'punkte', strasse: ['#A7A2C6', '#DCD9EE'], label: [90, 88], bild: 'land-koenig', belag: 'platten',
       figur: 'den König', gruppen: ['König'], aus: 180, schritte: true,
       weg: [[60, 640], [150, 640], [260, 560], [370, 560], [480, 480], [590, 480], [700, 400], [860, 400], [860, 180], [940, 180]],
       // Lehrkraft 22.12.: Stein 2 „Zum Thron!“, Stein 3 Hindernisse, Stein 4 ein Labyrinth (hell, hell, dunkel)
       teile: steinFolge(['k1-koenig1', 'k1-koenig-thron', 'k1-koenig1b', 'k1-koenig3'], [[150, 640], [260, 560], [370, 560], [480, 480], [590, 480]], 'lab', ['thron', null, 'lab']),
       abs: [{ id: 'k1-koenig2', form: 'renn_rund', box: [620, 540, 200, 170], wege: [[[720, 400], [720, 545]], [[800, 400], [790, 550]]] }] },
-    { name: 'Springer-Wiese', im: 'auf der Springer-Wiese', nom: 'die Springer-Wiese', sub: 'Hier wird im L gesprungen.', tint: '#E3EFD8', muster: 'punkte', strasse: ['#9DBB7E', '#D6E7C4'], label: [600, 84],
+    { name: 'Springer-Wiese', im: 'auf der Springer-Wiese', nom: 'die Springer-Wiese', sub: 'Hier wird im L gesprungen.', tint: '#E3EFD8', muster: 'punkte', strasse: ['#9DBB7E', '#D6E7C4'], label: [600, 88], bild: 'land-springer', belag: 'erde',
       figur: 'den Springer', gruppen: ['Springer'], aus: 540, sprung: true,
       weg: [[60, 180], [150, 180], [270, 240], [330, 360], [450, 420], [570, 480], [690, 540], [940, 540]],
       // Lehrkraft 21.12.: ▶0+1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen; Brezels Buchstabenkekse als Extra-Station daneben
       teile: steinFolge(['k1-springer1', 'k1-springer2', 'k1-springer-parken', 'k1-pferderennen'], [[150, 180], [270, 240], [330, 360], [450, 420], [570, 480]], null, ['ziel', 'park', 'renn']),
       abs: [{ id: 'k1-kekse', form: 'kekse', box: [720, 300, 220, 160], wege: [[[770, 540], [790, 458]], [[900, 540], [890, 458]]] }] },
-    { name: 'Bauern-Feld', im: 'auf dem Bauern-Feld', nom: 'das Bauern-Feld', sub: 'Immer nur nach vorn.', tint: '#F3EBC9', muster: 'streifen', strasse: ['#C8B36E', '#EEDFA9'], label: [330, 330],
+    { name: 'Bauern-Feld', im: 'auf dem Bauern-Feld', nom: 'das Bauern-Feld', sub: 'Immer nur nach vorn.', tint: '#F3EBC9', muster: 'streifen', strasse: ['#C8B36E', '#EEDFA9'], label: [260, 300], bild: 'land-bauer', belag: 'erde',
       figur: 'den Bauern', gruppen: ['Bauer'], aus: 150,
       weg: [[60, 540], [100, 540], [100, 680], [150, 680], [150, 150], [940, 150]],
       teile: [{ id: 'k1-bauer1', steine: [[150, 680], [150, 580], [150, 480], [150, 380], [150, 280]] },
         { id: 'k1-bauer3', steine: [[300, 150], [450, 150], [600, 150], [750, 150]], krone: true }],
       abs: [] },
-    { name: 'Dorfplatz', im: 'auf dem Dorfplatz', nom: 'der Dorfplatz', sub: 'Alle Figuren zusammen.', tint: '#F2E6D8', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [90, 690],
+    { name: 'Dorfplatz', im: 'auf dem Dorfplatz', nom: 'der Dorfplatz', sub: 'Alle Figuren zusammen.', tint: '#F2E6D8', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [90, 710], bild: 'land-dorfplatz',
       gruppen: ['Aufstellung', 'Prüfung'], aus: 400,
       weg: [[60, 150], [220, 150], [440, 150], [440, 400], [940, 400]],
       teile: [{ id: 'k1-aufstellung', steine: [[220, 150]], symbol: 'grund' }, { id: 'k1-boss', steine: [[440, 400]], symbol: 'pruef' }],
@@ -99,6 +99,14 @@
     }
     const z = pts[pts.length - 1]; return d + ` L${z[0]} ${z[1] - OBEN}`;
   }
+  // Bach zwischen zwei Ländern: geschwungenes Ufer, Wasser mit Wellen
+  function bach(x, H) {
+    const ufer = (b, w) => { let l = `M${x - b} -10`, r = ''; for (let y = 0; y < H + 60; y += 120) { l += ` Q${x - b - w} ${y + 30} ${x - b} ${y + 60} Q${x - b + w} ${y + 90} ${x - b} ${y + 120}`; }
+      const e = Math.ceil((H + 60) / 120) * 120; r = ` L${x + b} ${e}`; for (let y = e; y > 0; y -= 120) r += ` Q${x + b + w} ${y - 30} ${x + b} ${y - 60} Q${x + b - w} ${y - 90} ${x + b} ${y - 120}`; return l + r + ' Z'; };
+    let s = `<path d="${ufer(46, 9)}" fill="#8FA04A"/><path d="${ufer(40, 9)}" fill="#6B4A2C"/><path d="${ufer(35, 9)}" fill="url(#kd-wasser)"/>`;
+    for (let y = 26, k = 0; y < H; y += 46, k++) s += `<path d="M${x - 20 + (k % 3) * 9} ${y} q7 -5 14 0 t14 0" fill="none" stroke="#E6F5EF" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
+    return s;
+  }
   function boden() {
     const W = LW * NL + 200, H = 820 - OBEN;
     let s = `<svg class="kd-boden" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>
@@ -106,14 +114,22 @@
       <pattern id="kd-schraeg" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 60L60 0M-15 15L15 -15M45 75L75 45" fill="none" stroke="#D3CBA6" stroke-width="1.5"/></pattern>
       <pattern id="kd-stern" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 0V60M0 30H60M0 0L60 60M60 0L0 60" fill="none" stroke="#E2C7D4" stroke-width="1.2"/></pattern>
       <pattern id="kd-punkte" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="3" fill="#C9C5E0"/></pattern>
-      <pattern id="kd-streifen" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M15 0V60M45 0V60" fill="none" stroke="#E2D49E" stroke-width="2"/></pattern></defs>`;
-    LAENDER.forEach((L, i) => { s += `<rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="${L.tint}"/><rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="url(#kd-${L.muster})" opacity=".7"/>`; });
+      <pattern id="kd-streifen" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M15 0V60M45 0V60" fill="none" stroke="#E2D49E" stroke-width="2"/></pattern>
+      <pattern id="kd-pflaster" width="34" height="26" patternUnits="userSpaceOnUse"><rect width="34" height="26" fill="#A58A68"/><g fill="#D9C4A0"><rect x="1" y="1" width="15" height="11" rx="4"/><rect x="18" y="1" width="15" height="11" rx="4" fill="#CDB591"/><rect x="-8" y="14" width="15" height="11" rx="4" fill="#D2BB96"/><rect x="9" y="14" width="16" height="11" rx="4" fill="#E2CFAE"/><rect x="27" y="14" width="15" height="11" rx="4" fill="#D2BB96"/></g></pattern>
+      <pattern id="kd-erde" width="46" height="34" patternUnits="userSpaceOnUse"><rect width="46" height="34" fill="#DDB982"/><g fill="#C69C62"><ellipse cx="9" cy="8" rx="4" ry="2.4"/><ellipse cx="33" cy="5" rx="2.6" ry="1.8"/><ellipse cx="22" cy="19" rx="3.4" ry="2.2"/><ellipse cx="40" cy="25" rx="4" ry="2.4"/><ellipse cx="6" cy="28" rx="2.8" ry="1.8"/></g><g fill="#EFD3A3"><ellipse cx="18" cy="6" rx="3" ry="1.7"/><ellipse cx="35" cy="15" rx="3.6" ry="2"/><ellipse cx="14" cy="26" rx="3" ry="1.7"/></g></pattern>
+      <pattern id="kd-marmor" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#F6E3E3"/><path d="M18 0L36 18L18 36L0 18Z" fill="#E6B7C2" stroke="#C98FA0" stroke-width="1.5"/></pattern>
+      <pattern id="kd-platten" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#9A93B8"/><rect x="2" y="2" width="36" height="36" rx="7" fill="#DEDAEC"/><path d="M8 9h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></pattern>
+      <linearGradient id="kd-wasser" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3F8E95"/><stop offset=".45" stop-color="#68B7B6"/><stop offset="1" stop-color="#3F8E95"/></linearGradient></defs>`;
+    LAENDER.forEach((L, i) => { s += `<rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="${L.tint}"/><rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="url(#kd-${L.muster})" opacity=".7"/>`;
+      // Lehrkraft 23.12.: gemalter Boden (bilder/<bild>.webp, 1000 × 756), sonst Farbe mit Muster
+      if (L.bild) s += `<image href="bilder/${L.bild}.webp?v=1" x="${i * LW}" y="0" width="${LW}" height="${H}" preserveAspectRatio="none"/>`; });
     s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
-    for (let i = 0; i < NL; i++) s += `<rect x="${i * LW + LW - 40}" y="0" width="80" height="${H}" fill="#9FC3D9" opacity=".45"/>`;
+    for (let i = 0; i < NL; i++) s += bach(i * LW + LW, H);
     LAENDER.forEach((L, i) => {
       const [a, b] = L.strasse, d = L.sprung ? sprungWeg(P(i, L.weg)) : linie(P(i, L.weg));
-      s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${b}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`;
-      if (L.schritte) s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="22" stroke-dasharray="3 20"/>`;
+      if (L.bild) s += `<path d="${d}" transform="translate(0 5)" fill="none" stroke="#4A2A14" stroke-opacity=".28" stroke-width="42" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#6B4A2C" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kd-${L.belag || 'pflaster'})" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>`;
+      else s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${b}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (L.schritte && !L.bild) s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="22" stroke-dasharray="3 20"/>`;
       L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${p[0] + i * LW} ${p[1] - OBEN} L${q[0] + i * LW} ${q[1] - OBEN}`).join(' ')}" fill="none" stroke="#9C7A52" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
     });
     return s + '</svg>';
@@ -188,7 +204,7 @@
       const cls = ['kd-stein', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + (T.nr[0] === '▶' ? '0' : T.nr[0]) + ': ' : ''}${st.titel}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
       h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="left:${x + l * LW - gr / 2}px;top:${y - OBEN - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
-      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + 4}px">${esc(st.titel)}</span>`;
+      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + 10}px">${esc(st.titel)}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
       if (letzter && Z.n) h += `<span class="kd-sterne" style="left:${x + l * LW - 48}px;top:${T.nr ? y - OBEN - gr / 2 - 26 : y - OBEN + gr / 2 + (erster ? 26 : 4)}px">${STERN(Z.n)}</span>`;
     });
@@ -219,10 +235,9 @@
   }
   function katze() {
     const l = land, [x, y] = katzenStelle(l);
-    // Fellfarbe wie das gewählte Kätzchen (schwarz-weiß: dunkel mit hellem Gesicht)
-    const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante);
-    const fell = v ? (v.id === 'sw' ? '#2e2a2a' : v.farbe) : '#C66A35';
-    return `<span class="kd-katze" aria-hidden="true" style="--kd-fell:${fell};left:${x + l * LW + 26}px;top:${y - OBEN - 76}px"><svg width="58" height="58" viewBox="0 0 58 58"><path d="M10 26 L8 6 L24 16 Z M48 26 L50 6 L34 16 Z" fill="var(--kd-fell, #C66A35)" stroke="#4A2A14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="29" cy="32" r="20" fill="var(--kd-fell, #C66A35)" stroke="#4A2A14" stroke-width="2.5"/><ellipse cx="29" cy="40" rx="11" ry="8" fill="#F4D6B8"/><circle cx="22" cy="30" r="3" fill="#2E2A2A"/><circle cx="36" cy="30" r="3" fill="#2E2A2A"/><path d="M27 37 L31 37 L29 40 Z" fill="#8E4520"/></svg></span>`;
+    // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
+    const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
+    return `<span class="kd-katze" aria-hidden="true" style="left:${x + l * LW + 26}px;top:${y - OBEN - 76}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false"></span>`;
   }
   function miraText() {
     if (mira) return mira;
@@ -283,7 +298,7 @@
     const von = opts.von && landVon(opts.von) === land ? stelle(opts.von, true) : null;
     const app = seite();
     app.innerHTML = `<div class="kd">${kopf('Landkarte', ch().titel + ' · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt">${welt()}</div></div></div>
-      <div class="kd-mira"><span class="avatar" style="background:${((window.SPRECHER || {})[cfg.sprecher] || {}).farbe || '#6B3FA0'}">${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).kurz || 'M')}</span><div class="kd-blase"><b>${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).name || 'Meisterin Mira')}</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
+      <div class="kd-mira"><span class="avatar" style="${window.kopfStil((window.SPRECHER || {})[cfg.sprecher], ci === 0)}">${esc(window.kopfText((window.SPRECHER || {})[cfg.sprecher], ci === 0))}</span><div class="kd-blase"><b>${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).name || 'Meisterin Mira')}</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
     $('#kd-zurueck').addEventListener('click', () => CA.showHome());
     app.querySelector('.kd-welt').addEventListener('click', klick);
     passe(vorher);
@@ -298,7 +313,7 @@
   }
   function welt() {
     let h = boden();
-    LAENDER.forEach((L, i) => { h += `<span class="kd-land-name" style="left:${i * LW + L.label[0]}px;top:${L.label[1] - OBEN}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
+    LAENDER.forEach((L, i) => { h += `<span class="kd-land-name${L.bild ? ' tafel' : ''}" style="left:${i * LW + L.label[0]}px;top:${L.label[1] - OBEN}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
     h += `<span class="kd-land-name kd-hafen" style="left:${NL * LW + 30}px;top:20px"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
     LAENDER.forEach((L, i) => { L.abs.forEach(A => { h += abstecher(A, i); }); L.teile.forEach(T => { h += steine(T, i); }); });
     h += bruecken() + katze();
@@ -369,7 +384,8 @@
   // Beim Springer kommen die Pferdeäpfel mit Schlagen dazu. Am Hafenplatz: Felder zählen, die Extra-Station und die Prüfung.
   const k2 = CA.KAPITEL.findIndex(c => c.id === 'k2');
   if (k2 >= 0) {
-    const kopie = (l, extra) => Object.assign({}, LAENDER_K1[l], extra);
+    const LABEL_K2 = [[40, 84], [90, 690], [90, 690], [90, 84], [600, 84], [330, 330], [90, 690]]; // eigener Hafen-Boden folgt noch
+    const kopie = (l, extra) => Object.assign({}, LAENDER_K1[l], { bild: '', label: LABEL_K2[l] }, extra);
     // Lehrkraft 22.12. („die einzelnen Level aufdröseln“): jede Stufe ein Stein. Die Steine liegen wie im Katzendorf auf den
     // Ecken und Landepunkten des Weges; nur der erste Stein einer Station trägt ihren Namen, die Stufen stehen als Zahl darauf.
     const PUNKTE = [
