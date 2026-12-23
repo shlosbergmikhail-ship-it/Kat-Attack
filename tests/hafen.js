@@ -49,6 +49,9 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   doc.querySelectorAll('[data-stufe]')[2].click(); await sleep(150);
   t(/Stufe 3/.test(doc.querySelector('.topbar .title').textContent) && !doc.querySelector('.kd-wahl'), 'Gewählte Stufe öffnet sich');
   { const fs = require('fs'), B = Object.values(w.STORY.k2).flat().map(x => x.bild); t(B.length === 11 && B.every(b => fs.existsSync(path.join(root, 'bilder', b + '.png'))), 'Alle 11 Szenen von Kapitel 2 haben ein Bild'); }
+  // Drei Sterne: Flosse erscheint an der Ergebniskarte, bei weniger Sternen nicht
+  { const o = doc.createElement('div'); o.className = 'overlay'; o.innerHTML = '<div class="card"></div>'; doc.body.appendChild(o); W.fertig(2); await sleep(20); const zwei = o.querySelector('.hb-flosse'); W.fertig(3); await sleep(20);
+    t(!zwei && !!o.querySelector('.hb-flosse'), 'Flosse mit Seifenblasen nur bei drei Sternen'); o.remove(); }
   t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();
