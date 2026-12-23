@@ -375,7 +375,7 @@
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png?v=dorf1" onerror="this.remove()">${p.kaetzchen ? `<img class="scene-kz" alt="" src="bilder/kaetzchen-${variante().id || 'rot'}.png?v=1">` : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
+          <div class="scene-pic"><img alt="" src="bilder/${p.bild}.png?v=dorf2" onerror="this.remove()">${p.kaetzchen ? `<img class="scene-kz" alt="" src="bilder/kaetzchen-${variante().id || 'rot'}.png?v=1">` : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
           <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, gesichter)}">${window.kopfText(sp, gesichter)}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
@@ -860,6 +860,11 @@
         if (ordenNeu && ch.stern) { const n = sternGeschafft(); if (STORY.stern && STORY.stern['orden' + n] && !seen('stern-orden' + n)) { await showScene('stern', 'orden' + n, alive); markSeen('stern-orden' + n); if (!alive()) return; } }
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
         if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk)) { showZimmer(); return; }
+        // Lehrkraft 23.12.: Mehrere Stufen auf einem Stein (Hafenkarte): „Weiter“ führt gleich zur nächsten offenen Stufe, erst danach auf die Karte
+        if (choice === 'Weiter' && st.basis && !st.bonus && imDorf(ci, opts)) {
+          const j = ch.stationen.findIndex((x, k) => k > i && x.basis === st.basis && !starsOf(x.id));
+          if (j >= 0) { openStation(ci, j); return; }
+        }
         // Lehrkraft 21.12.: Im Katzendorf geht es nach jedem Stein zurück auf die Dorfkarte; das Kätzchen läuft zum nächsten Stein
         if (choice === 'Weiter' && imDorf(ci, opts)) { karteVon(ci).zeige(st.id, { von: st.id }); return; }
         if (choice === 'Weiter') {

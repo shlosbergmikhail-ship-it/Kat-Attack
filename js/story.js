@@ -64,13 +64,13 @@ window.STORY = {
       { bild: 'k1-rennen-3', sprecher: 'kruemel', motiv: 'Krümel grinst frech und reckt die Pfote in die Luft', text: 'Ich trainiere eben besonders schnell.' }
     ],
     start: [
-      { bild: 'k1-start-1', sprecher: 'mira', motiv: 'Ankunft im Katzendorf: kleine Häuser, überall Katzen an Schachbrettern; Mira zeigt auf das Turnierplakat am Dorfplatz (ohne Schrift)', text: 'Dreimal hab ich das Turnier gewonnen. Hier im Katzendorf holst du deinen ersten Orden.' },
+      { bild: 'k1-start-1', sprecher: 'mira', motiv: 'Ankunft im Katzendorf: Mira hält stolz ihren goldenen Turnierpokal in den Pfoten', text: 'Dreimal hab ich das Turnier gewonnen. Hier im Katzendorf holst du deinen ersten Orden.' },
       { bild: 'k1-start-3', sprecher: 'brezel', motiv: 'Bäckerin Brezel steht vor ihrer Bäckerei neben einem umgekippten Fischkorb, die Fische liegen über ein großes Schachbrett verstreut; im Hintergrund schleicht der Baron davon', text: 'Der Baron hat meinen Korb umgestoßen! Die Fische liegen auf dem Schachbrett. Hilfst du mir?' },
       { bild: 'k1-start-kruemel', sprecher: 'kruemel', motiv: 'Eine kleine Maus mit rotem Halstuch (Krümel) schleppt eifrig einen Fisch zurück zu Brezels Korb', text: 'Ich helf mit! Ich bin Krümel. Darf ich auch Schach lernen? Sonst lassen sie keine Mäuse mitspielen.' },
       { bild: 'k1-start-2', sprecher: 'mira', motiv: 'Mira beugt sich lächelnd zu Krümel hinunter', text: 'Klar, Krümel! Rückst du ein Stück? Dann passt Krümel noch mit ans Brett.' },
       // Lehrkraft 20.12. (Test Kapitel 1): Was Schach ist, steht in der Geschichte, nicht in einer eigenen Station
       { bild: 'k1-start-frage', sprecher: 'kruemel', motiv: 'Krümel kratzt sich am Kopf und schaut auf das große Dorfbrett', text: 'Und was ist Schach überhaupt?' },
-      { bild: 'k1-start-4', sprecher: 'mira', motiv: 'Mira zeigt auf das Dorfbrett: unten weiße, oben schwarze Figuren, in der Mitte je ein König mit Krone', text: 'Weiß und Schwarz ziehen abwechselnd. Ist dein König angegriffen und kein Zug hilft mehr, bist du schachmatt.' }
+      { bild: 'k1-start-4', sprecher: 'mira', motiv: 'Mira hält einen weißen und einen schwarzen König hoch', text: 'Weiß und Schwarz ziehen abwechselnd. Ist dein König angegriffen und kein Zug hilft mehr, bist du schachmatt.' }
     ],
     vorPruefung: [
       { bild: 'k1-baron-1', sprecher: 'baron', motiv: 'Baron von Schnurr (eingebildeter Adelskater, Monokel, Weste) lehnt grinsend an der Bäckerei', text: 'Fische sammeln? Wie niedlich. Seit Mira aufgehört hat, gewinne übrigens ich das Turnier.' },
@@ -79,7 +79,7 @@ window.STORY = {
     ende: [
       { bild: 'k1-dank', sprecher: 'brezel', motiv: 'Bäckerin Brezel überreicht der neuen Katze strahlend einen Orden, daneben der volle Fischkorb', text: 'Alle wieder da! Sogar der kleine Hering. Hier, dein erster Orden. Vorsicht, noch warm!' },
       { bild: 'k1-ende-1', sprecher: 'baron', motiv: 'Der Baron verschränkt beleidigt die Arme und stapft Richtung Hafen davon', text: 'Den hast du auch gefunden? Der war doch hinter der … Wir sehen uns im Mäusehafen!' },
-      { bild: 'k1-ende-2', sprecher: 'mira', motiv: 'Mira schaut dem Baron nach, im Hintergrund der Weg zum Hafen', text: 'Der Baron hat’s eilig. Je mehr Katzen Schach lernen, desto eher schlägt ihn eine. Zum Hafen!' },
+      { bild: 'k1-ende-2', sprecher: 'mira', motiv: 'Mira läuft los und zeigt den Weg zum Hafen', text: 'Der Baron hat’s eilig. Je mehr Katzen Schach lernen, desto eher schlägt ihn eine. Zum Hafen!' },
       { bild: 'k1-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel hüpft aufgeregt voraus und zeigt Richtung Hafen', text: 'Da wohn ich! Kommt, ich kenn eine Abkürzung. Die dauert nur ein bisschen länger.' }
     ]
   },
