@@ -856,7 +856,12 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .home.zimmer .mein-kaetzchen[data-platz=baum] { left: 48.6%; bottom: 32.6%; width: 15.8%; }
 .home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 9.4%; bottom: 72.9%; width: 12.8%; }
 .home.zimmer .mein-kaetzchen:not([data-platz=karton])::before { content: ''; position: absolute; left: -4%; right: -4%; bottom: -3%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 24, 14, .55), rgba(20, 24, 14, 0)); }
-.home.zimmer .mein-kaetzchen .kz-figur { width: 100%; }
+/* Safari (iPhone, iPad): In einem Knopf wird eine Figur mit container-type und width: 100% 0 Pixel breit, das Kätzchen verschwindet.
+   Darum bekommt der Knopf das Seitenverhältnis des Bildes, und die Figur füllt ihn aus (23.12.) */
+.home.zimmer .mein-kaetzchen { aspect-ratio: 444 / 714; }
+.home.zimmer .mein-kaetzchen[data-haltung=rolle] { aspect-ratio: 480 / 367; }
+.home.zimmer .mein-kaetzchen[data-haltung=lang] { aspect-ratio: 480 / 230; }
+.home.zimmer .mein-kaetzchen .kz-figur { position: absolute; left: 0; right: 0; bottom: 0; width: auto; }
 .mein-kaetzchen .kz-figur > img { clip-path: inset(0 0 0 0); transition: clip-path .15s .1s; }
 .mein-kaetzchen[data-platz=karton] .kz-figur > img { clip-path: inset(0 0 34% 0); transition-delay: .4s; }
 .mein-kaetzchen[data-platz=karton] .kz-trage.pfote { bottom: 40%; right: -4%; }
