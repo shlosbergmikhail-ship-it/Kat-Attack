@@ -118,3 +118,27 @@
 @media (prefers-reduced-motion: reduce) { .ar-tribuene.jubel .ar-katze, .ar-katze.neu { animation: none; } }
 .ar-karte { position: absolute; top: 22px; width: 52px; height: 54px; pointer-events: none; display: flex; justify-content: center; } .ar-karte img { height: 100%; width: auto; filter: drop-shadow(0 3px 2px rgba(60, 30, 10, .4)); }
 .regel-liste { margin: 8px 0 14px; padding-left: 22px; text-align: left; font-size: 16px; color: var(--muted); } .regel-liste li { margin: 4px 0; }
+
+/* ===== Welt des Königshofs (Kapitel 4, 24.12.): Thronsaal, Marmorbrett mit Goldrand, elf Wachen darunter ===== */
+[data-kulisse="hof"] { --kulisse: url(bilder/spiel-hof.webp); --rahmen: #5B3A8C; --rand: #33204F; }
+[data-welt="hof"] { --sq-light: #FAF4E8; --sq-dark: #B9AB9F; --ab: min(96vw, 55vh, 600px); }
+/* Marmor in Beige und Grau: Lila, Blau, Orange und Grün sind hier die Farben der Angreifer (Punkte in „Der König in Sicherheit“) */
+[data-welt="hof"] .board-wrap { flex-direction: column; align-items: center; padding-left: 0; padding-right: 0; }
+.app.station-view[data-welt="hof"] .board { flex: none; width: var(--ab); margin: 0 auto 9px; }
+.app[data-welt="hof"] .co { color: #3A2359 !important; }
+.ho-reihe { display: flex; justify-content: center; align-items: flex-end; height: 62px; }
+.ho-wache { flex: 0 1 9%; min-width: 0; height: 60px; display: flex; justify-content: center; align-items: flex-end; } .ho-wache img { height: 100%; width: auto; max-width: none; }
+.ho-wache:not(.stramm) { position: relative; } .ho-wache:not(.stramm) img { height: 80%; transform-origin: 50% 100%; transform: rotate(-11deg); filter: grayscale(.75) brightness(1.08); } .ho-wache:not(.stramm):nth-child(even) img { transform: scaleX(-1) rotate(-13deg); }
+.ho-wache:not(.stramm)::after { content: "?"; position: absolute; top: -3px; left: 58%; font: 800 17px/1 system-ui, sans-serif; color: #B3401F; } .ho-wache:not(.stramm):nth-child(even)::after { left: 12%; }
+.ho-garde { flex: none; box-sizing: border-box; width: var(--ab); height: 76px; margin: 6px auto 0; padding: 4px 6px 5px; border: 3px solid #33204F; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 0 #33204F;
+  background: linear-gradient(transparent 0 57px, #E8B84A 57px 59px, #7B52AB 59px), linear-gradient(#CDB79C, #EBDCC3); }
+.ho-garde.gruss .ho-wache.stramm { animation: ho-gruss .4s ease-out 2; animation-delay: calc(var(--i) * 40ms); }
+@keyframes ho-gruss { 45% { transform: translateY(-7px); } }
+.ho-wache.neu { animation: ho-neu .8s .4s cubic-bezier(.3, 1.6, .6, 1) both; }
+@keyframes ho-neu { from { transform: scale(.6) rotate(-14deg); opacity: .3; } }
+.ar-stand .ho-reihe { border-bottom: 5px solid #7B52AB; border-radius: 0 0 4px 4px; }
+.ho-karte { position: absolute; left: 210px; top: 646px; width: 660px; height: 84px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; } .ho-karte .ho-wache { flex: none; height: 82px; filter: drop-shadow(0 3px 2px rgba(40, 20, 60, .4)); }
+@media (max-width: 600px) and (orientation: portrait) { .ho-garde { height: 56px; padding-top: 2px; background: linear-gradient(transparent 0 41px, #E8B84A 41px 43px, #7B52AB 43px), linear-gradient(#CDB79C, #EBDCC3); } .ho-garde .ho-wache { height: 44px; } .ho-garde .ho-wache:not(.stramm)::after { font-size: 13px; top: -2px; } }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="hof"] { --ab: min(calc(100vh - 188px), 58vw, 700px); } }
+@media (orientation: landscape) and (max-height: 500px) { [data-welt="hof"] { --ab: min(calc(100vh - 84px), 58vw); } .ho-garde { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ho-garde.gruss .ho-wache.stramm, .ho-wache.neu { animation: none; } }

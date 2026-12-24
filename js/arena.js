@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const ruhig = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
+  const handy = () => window.innerWidth < 600 && window.innerHeight > window.innerWidth; // Reihe unter die Knöpfe, damit „Tipp“ und „Neu“ ohne Scrollen erreichbar sind
   const FELL = ['creme', 'rot', 'grau', 'sw'];
   const katze = i => `<span class="ar-katze${i % 3 === 1 ? ' links' : ''}" style="--i:${i}"><img alt="" src="bilder/rang-${FELL[i % 4]}.webp?v=1"></span>`;
   const kapitel = () => window.CatAttack.KAPITEL.find(c => c.id === 'k3');
@@ -48,7 +49,7 @@
     };
     if (st.typ !== 'minigame') return { fertig };
     const rang = document.createElement('div'); rang.className = 'ar-tribuene'; rang.setAttribute('aria-hidden', 'true');
-    rang.innerHTML = `<div class="ar-reihe">${reihe(vorher)}</div>`; app.querySelector('.board-wrap').appendChild(rang);
+    rang.innerHTML = `<div class="ar-reihe">${reihe(vorher)}</div>`; (handy() ? app : app.querySelector('.board-wrap')).appendChild(rang);
     let uhr = 0;
     return {
       fertig,
