@@ -142,3 +142,18 @@
 @media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="hof"] { --ab: min(calc(100vh - 188px), 58vw, 700px); } }
 @media (orientation: landscape) and (max-height: 500px) { [data-welt="hof"] { --ab: min(calc(100vh - 84px), 58vw); } .ho-garde { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ho-garde.gruss .ho-wache.stramm, .ho-wache.neu { animation: none; } }
+
+/* ----- Erdbeben und Nachbeben (Lehrkraft 24.12.): gerissenes Brett, gemalte Trümmer ----- */
+.item.it-truemmer { padding: .25%; } .item.it-truemmer img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 .35cqw .3cqw rgba(50, 22, 6, .5)); }
+.board[data-riss] .item-layer::before, .board.riss2 .item-layer::after { content: ''; position: absolute; inset: 0; background: url(bilder/brett-riss.webp?v=1) center / 100% 100% no-repeat; opacity: .58; clip-path: inset(0 100% 0 0); transition: clip-path .35s ease-out; }
+.board[data-riss="1"] .item-layer::before { clip-path: inset(0 62% 0 0); }
+.board[data-riss="2"] .item-layer::before { clip-path: inset(0 30% 0 0); }
+.board[data-riss="3"] .item-layer::before, .board.riss2 .item-layer::before { clip-path: inset(0); }
+.board.riss2 .item-layer::after { transform: scaleX(-1) rotate(9deg) scale(.86); opacity: .42; }
+.board.riss2[data-riss="1"] .item-layer::after { clip-path: inset(0 62% 0 0); }
+.board.riss2[data-riss="2"] .item-layer::after { clip-path: inset(0 30% 0 0); }
+.board.riss2[data-riss="3"] .item-layer::after { clip-path: inset(0); }
+.board.purzelt .item.it-truemmer { animation: truemmer-fall .62s cubic-bezier(.3, .1, .4, 1) both; }
+.board.purzelt .item.it-truemmer:nth-child(3n+2) { animation-delay: .16s; } .board.purzelt .item.it-truemmer:nth-child(3n) { animation-delay: .34s; }
+@keyframes truemmer-fall { 0% { transform: translateY(-260%) rotate(-28deg); opacity: 0; } 25% { opacity: 1; } 62% { transform: translateY(0) rotate(4deg) scale(1.1, .86); } 80% { transform: translateY(-10%) rotate(-2deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .board.purzelt .item.it-truemmer { animation: none; } .board .item-layer::before, .board .item-layer::after { transition: none; } }
