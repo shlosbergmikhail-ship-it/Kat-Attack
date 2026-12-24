@@ -1076,4 +1076,4 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .fach-symbol .stueck { width: 44px; height: 44px; } .schrank-fach .fach-symbol { height: 44px; }
 .orden-gross.geschenk .stueck { margin: 0 auto; width: 1.25em; height: 1.25em; filter: drop-shadow(0 4px 3px rgba(60, 30, 10, .35)); }
 .kz-figur .kz-trage.st-kette { font-size: 44cqw; top: 38%; clip-path: inset(38% 0 0 0); } .kz-figur .kz-trage.st-fisch { font-size: 36cqw; top: 41%; } .kz-figur .kz-trage.st-schleife, .kz-figur .kz-trage.st-halstuch { font-size: 34cqw; top: 41%; }
-.kz-figur .kz-trage.st-brille { top: 12.5%; font-size: 58cqw; }
+.kz-figur .kz-trage.st-brille { top: 8.5%; font-size: 58cqw; }
