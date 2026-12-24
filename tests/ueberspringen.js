@@ -30,9 +30,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(offen(0, 'k1-bauer1') && knopf(0, 'k1-kekse').classList.contains('bonus'), 'Nach dem Pferderennen ist der Bauer offen, Brezels Buchstabenkekse ist Extra-Station');
   t(offen(0, 'k1-bauer3') && !offen(0, 'k1-aufstellung'), '„Bauer wird Dame“ bleibt Pflicht, auch mit 3 Sternen beim Bauern');
   // 4. Kapitel 2
-  P.stars['k2-schlagen'] = 3; P.stars['k2-schlagen-2'] = 1; P.stars['k2-schlagen-3'] = 1; karte(); // 22.12.: jede Stufe ein eigener Stein
-  t(offen(1, 'k2-schlagen-laeufer') && knopf(1, 'k1-turm3').classList.contains('bonus') && knopf(1, 'k1-turm3-5').classList.contains('bonus'), 'K2: 3 Sterne bei „Der Turm schlägt“ (Stufen 2 und 3 geschafft) → „Der Läufer schlägt“ offen, fleißiger Turm freiwillig');
-  P.stars['k2-schlagen'] = 1; karte();
+  P.stars['k2-schlagen'] = 3; P.stars['k2-schlagen-2'] = 1; P.stars['k2-schlagen-3'] = 1; P.stars['k1-turm3'] = P.stars['k1-turm3-2'] = 1; karte(); // 22.12.: jede Stufe ein eigener Stein
+  t(offen(1, 'k2-schlagen-laeufer') && !knopf(1, 'k1-turm3').classList.contains('bonus') && knopf(1, 'k1-turm3-5').classList.contains('bonus'), 'K2: 3 Sterne bei „Der Turm schlägt“ fleißiger Turm Stufe 1 und 2 trotzdem Pflicht, danach „Der Läufer schlägt“ offen, Stufe 3 bis 5 freiwillig');
+  P.stars['k2-schlagen'] = 1; delete P.stars['k1-turm3-2']; karte();
   t(!offen(1, 'k2-schlagen-laeufer'), 'K2: mit 1 Stern geht es über den fleißigen Turm');
   // 4b. Kapitel 4 (12.12.): gekürzt; Blitz-Runden sind Übungen
   {

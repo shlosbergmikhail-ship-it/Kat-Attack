@@ -45,9 +45,21 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   const reihe = []; for (let n = 0; n < 60; n++) { const j = doc.querySelector('.kd-stein.jetzt'); if (!j) break; reihe.push(j.dataset.kd); P.stars[j.dataset.kd] = 1; CA.maeusehafen.start(); await sleep(5); }
   t(JSON.stringify(reihe) === JSON.stringify(alle), 'Der leuchtende Stein führt durch alle Stufen bis zur Prüfung (' + reihe.length + ')');
   doc.querySelectorAll('.kd-stein')[1].click(); await sleep(50);
-  t(doc.querySelectorAll('[data-stufe]').length === 5, 'Fertiger Stein: Auswahl der fünf Stufen');
-  doc.querySelectorAll('[data-stufe]')[2].click(); await sleep(150);
-  t(/Stufe 3/.test(doc.querySelector('.topbar .title').textContent) && !doc.querySelector('.kd-wahl'), 'Gewählte Stufe öffnet sich');
+  t(doc.querySelectorAll('[data-stufe]').length === 2, 'Fertiger Stein: Auswahl der zwei Pflichtstufen');
+  doc.querySelectorAll('[data-stufe]')[1].click(); await sleep(150);
+  t(/Stufe 2/.test(doc.querySelector('.topbar .title').textContent) && !doc.querySelector('.kd-wahl'), 'Gewählte Stufe öffnet sich');
+  // Schild von Johannes (24.12.): Stufen 3 bis 5 der fleißigen Stationen, erst die Figur wählen
+  CA.maeusehafen.start(); await sleep(50);
+  const schild = () => [...doc.querySelectorAll('.kd-kasten')].find(x => /Matrosen/.test(x.getAttribute('aria-label')));
+  schild().click(); await sleep(50);
+  t(doc.querySelectorAll('[data-figur]').length === 5, 'Schild „Flosses fleißige Matrosen“: Auswahl der fünf Figuren');
+  doc.querySelector('[data-figur="0"]').click(); await sleep(150);
+  t(/fleißige Turm · Stufe 3/.test(doc.querySelector('.topbar .title').textContent), 'Figur gewählt: ihre nächste offene Stufe öffnet sich');
+  ['k1-turm3-3', 'k1-turm3-4', 'k1-turm3-5'].forEach(id => { P.stars[id] = 2; }); CA.maeusehafen.start(); await sleep(50);
+  t(/3 von 15/.test(schild().textContent), 'Schild zählt die geschafften Stufen'); schild().click(); await sleep(50);
+  doc.querySelector('[data-figur="0"]').click(); await sleep(50);
+  t([...doc.querySelectorAll('[data-stufe]')].map(x => x.textContent.match(/Stufe \d/)[0]).join() === 'Stufe 3,Stufe 4,Stufe 5', 'Fertige Figur: Auswahl der Stufen 3 bis 5');
+  doc.querySelectorAll('.overlay').forEach(x => x.remove());
   { const fs = require('fs'), B = Object.values(w.STORY.k2).flat().map(x => x.bild); t(B.length === 11 && B.every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Alle 11 Szenen von Kapitel 2 haben ein Bild'); }
   // Drei Sterne: Flosse erscheint an der Ergebniskarte, bei weniger Sternen nicht
   { const o = doc.createElement('div'); o.className = 'overlay'; o.innerHTML = '<div class="card"></div>'; doc.body.appendChild(o); W.fertig(2); await sleep(20); const zwei = o.querySelector('.hb-flosse'); W.fertig(3); await sleep(20);

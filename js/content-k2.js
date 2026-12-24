@@ -84,6 +84,8 @@ window.KAPITEL2 = {
         if (st.typ === 'mower') s.intro = `Stufe ${i + 1}: ${BAUERN(wert)}. Kein Zug umsonst: Schlag mit jedem Zug einen!`;
         if (st.typ === 'koenigschlag') s.intro = `Stufe ${i + 1}: Welche Figur darf dein König schlagen?`;
       }
+      // 24.12.: „Der fleißige …“: Stufe 1 und 2 sind immer Pflicht, ab Stufe 3 freiwillig (Schild „Die Fleißigen“, js/katzendorf.js)
+      if (st.typ === 'mower') { if (i < 2) s.pflicht = true; else s.bonus = true; }
       raus.push(s);
     });
   });
