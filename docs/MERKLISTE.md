@@ -4,12 +4,12 @@
 Zweig `kaetzchen-k2-k4`. Übernahme erst auf ausdrücklichen Wunsch der Lehrkraft, vorher voller Testlauf.
 - [ ] Das gewählte Kätzchen spielt in Kapitel 2 bis 4 mit (33 Bilder, Ausrufe je Rasse)
 - [ ] Gemalte Geschenke im Schrank, gemalter Steg, Licht und Schatten fürs Kätzchen
+- [ ] „Zum Thron!“: drei Szenenbilder (von der Prüfseite übernommen) mit Kätzchen
+- [ ] Elf gemalte Orden in Silber und Gold, gemalter Pokal
+- [ ] Gesichter für Wolke, Makrele, Pirouette, Komet und Moos; ganze Figuren liegen in `docs/bilder/figuren/`
 
 ## Grafik, noch offen
-- [ ] „Zum Thron!“ (Kapitel 1): drei Szenenbilder `k1-thron-1` bis `-3`, danach das Kätzchen einsetzen
-- [ ] Orden im Regal: elf gemalte Orden statt Zeichen
-- [ ] Gesichter fehlen: Wolke, Makrele, Pirouette, Komet, Moos
-- [ ] Ab Kapitel 5 fehlen alle 109 Szenenbilder; Reihenfolge wie im Spiel, Mattturm zuerst
+- [ ] Ab Kapitel 5 fehlen alle 109 Szenenbilder; Reihenfolge wie im Spiel, Mattturm zuerst (Figuren sind schon gemalt)
 - [ ] Monokel des Barons ist noch die alte Zeichnung
 
 ## Kleinigkeiten

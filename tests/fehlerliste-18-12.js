@@ -77,7 +77,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(/Rettungskünstlerin/.test(CA.namensschild()), 'F5: Vor dem Finale: Ehrentitel vom letzten Orden (seit 19.12. Nebelwald)');
   P.stars['k10-partie'] = 2;
   CA.showRegal(); await sleep(50);
-  t(doc.querySelector('#pokal').classList.contains('on') && /🏆/.test(doc.querySelector('#pokal').textContent) && /Turniersiegerin/.test(doc.querySelector('#pokal').textContent), 'F5: Nach dem Sieg ist der Pokal gefüllt');
+  t(doc.querySelector('#pokal').classList.contains('on') && /orden-pokal/.test(doc.querySelector('#pokal').innerHTML) && /Turniersiegerin/.test(doc.querySelector('#pokal').textContent), 'F5: Nach dem Sieg ist der Pokal gefüllt');
   t(CA.namensschild() === 'Flitzer · Turniersiegerin', 'F5: Namensschild „Flitzer · Turniersiegerin“');
   t(doc.querySelectorAll('.orden').length === 12 && /11 von 11 Orden/.test(doc.body.textContent), 'Regal (19.12.): 11 Orden plus Pokal, alle elf vor dem Finale');
 

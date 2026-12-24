@@ -25,8 +25,8 @@ window.SPRECHER = {
   kruemel: { name: 'Krümel', kurz: 'Kr', farbe: '#d08a3c', bild: 'kopf-kruemel', figur: 'kleine, freche Hafenmaus mit rotem Halstuch aus dem Mäusehafen; lernt von Anfang an mit der neuen Katze Schach und wird dabei immer besser' },
   wolke: { name: 'Turmwächterin Wolke', kurz: 'W', farbe: '#6f7f99', bild: 'kopf-wolke', figur: 'graue, weise Katze mit Laterne und langem Umhang (Mattturm)' }
 };
-// Lehrkraft 22.12.2026: gezeichnete Gesichter statt der Buchstaben, sobald es ein Kopfbild gibt (bilder/kopf-….png). Vorerst nur in Kapitel 1 (`k1`)
-['mira', 'kruemel', 'baron', 'brezel', 'flosse', 'tatze', 'koenigin'].forEach(k => { if (window.SPRECHER[k]) window.SPRECHER[k].gesicht = true; });
+// Lehrkraft 22.12.2026: gezeichnete Gesichter statt der Buchstaben, sobald es ein Kopfbild gibt (bilder/kopf-….png). Seit 24.12. haben alle zwölf Figuren eins
+['mira', 'kruemel', 'baron', 'brezel', 'flosse', 'tatze', 'koenigin', 'wolke', 'makrele', 'pirouette', 'komet', 'moos'].forEach(k => { if (window.SPRECHER[k]) window.SPRECHER[k].gesicht = true; });
 window.kopfStil = (sp, k1) => (k1 && sp && sp.gesicht ? `background:#fbf0df url(bilder/${sp.bild}.png?v=2) center/cover no-repeat` : `background:${(sp || {}).farbe || '#777'}`);
 window.kopfText = (sp, k1) => (k1 && sp && sp.gesicht ? '' : (sp || {}).kurz || '');
 // Lehrkraft 24.12.: Das gewählte Kätzchen spielt in jeder Szene mit. `kz`: Pose (bilder/kz-<kätzchen>-<pose>.webp; „sitzt“ = Auswahlbild), x = linker Rand
@@ -61,11 +61,11 @@ window.STORY = {
       { bild: 'k1-kekse-2', kz: { pose: 'baron', x: 3, sagt: { rot: 'Ha! Erwischt!', grau: 'Uaaah … Kekse?', sw: 'Und die Krümel da?', creme: 'Mit der Pfote?' } }, sprecher: 'baron', motiv: 'Der Baron schaut unschuldig zur Seite, Kekskrümel auf der Weste', text: 'Ich habe das Blech nur begutachtet. Mit der Pfote.' },
       { bild: 'k1-kekse-3', kz: { pose: 'rennt', x: 0 }, sprecher: 'brezel', motiv: 'Brezel zeigt auf ein weißes Schachpferd neben einem leeren Korb', text: 'Na dann, an die Kekse! Spring die Buchstaben der Reihe nach ab. Welches Wort kommt raus?' }
     ],
-    // 24.12.: vor „Zum Thron!“ im Königs-Land. Bilder fehlen noch, bis dahin steht das Gesicht des Sprechers da
+    // 24.12.: vor „Zum Thron!“ im Königs-Land.
     thron: [
-      { bild: 'k1-thron-1', sprecher: 'brezel', motiv: 'Brezel steht mit einer Schüssel unter einer Haube im Schloss, hinter ihr ein leerer Thron und ein hoher Geschirrschrank', text: 'Das Festessen ist fertig! Drei Gänge! Nur der König sitzt noch nicht auf seinem Thron.' },
-      { bild: 'k1-thron-2', sprecher: 'baron', motiv: 'Der Baron liegt oben auf dem Geschirrschrank und schiebt mit der Pfote einen Teller über die Kante, er schaut dabei unschuldig weg', text: 'Was für hübsche Teller hier oben. Ob die wohl runterfallen, wenn ich … Hoppla.' },
-      { bild: 'k1-thron-3', sprecher: 'mira', motiv: 'Mira zeigt auf einen runden Schatten auf dem Schlossboden, neben ihr der weiße König', text: 'Immer nur ein Schritt, Majestät! Und dorthin, wo kein Schatten ist.' }
+      { bild: 'k1-thron-1', kz: { pose: 'staunt', x: 35, h: 38, oben: 1, sagt: { rot: 'Ich halte ihn warm!', grau: 'Ich setz mich so lange hin.', sw: 'Dann holen wir ihn her!', creme: 'Was ist unter der Haube?' } }, sprecher: 'brezel', motiv: 'Brezel steht mit einer Schüssel unter einer Haube im Schloss, hinter ihr ein leerer Thron und ein hoher Geschirrschrank', text: 'Das Festessen ist fertig! Drei Gänge! Nur der König sitzt noch nicht auf seinem Thron.' },
+      { bild: 'k1-thron-2', kz: { pose: 'staunt', x: -5, h: 42, oben: 1, sagt: { rot: 'Pfoten weg!', grau: 'Nicht den Kuchenteller!', sw: 'Das war kein Versehen.', creme: 'Vorsicht da unten!' } }, sprecher: 'baron', motiv: 'Der Baron liegt oben auf dem Geschirrschrank und schiebt mit der Pfote einen Teller über die Kante, er schaut dabei unschuldig weg', text: 'Was für hübsche Teller hier oben. Ob die wohl runterfallen, wenn ich … Hoppla.' },
+      { bild: 'k1-thron-3', kz: { pose: 'sitzt', x: -8, h: 38 }, sprecher: 'mira', motiv: 'Mira zeigt auf einen runden Schatten auf dem Schlossboden, neben ihr der weiße König', text: 'Immer nur ein Schritt, Majestät! Und dorthin, wo kein Schatten ist.' }
     ],
     pferderennen: [
       { bild: 'k1-rennen-1', kz: { pose: 'jubelt', x: -3 }, sprecher: 'kruemel', motiv: 'Krümel sitzt stolz auf einem Schachspringer mit Startnummer, die Beine reichen kaum bis zu den Steigbügeln; Wimpel über einer Rennbahn auf der Springer-Wiese', text: 'Endlich! Das große Pferderennen! Ich habe wochenlang trainiert!' },

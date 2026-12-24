@@ -315,6 +315,9 @@
   const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const katze = () => progress.kaetzchen || null;
   const variante = () => KAETZCHEN.find(v => katze() && v.id === katze().variante) || KAETZCHEN[0] || { art: 'Kater', name: '', farbe: '#999' };
+  // Lehrkraft 24.12.: gemalte Orden (bilder/orden-<kapitel>.webp in Silber, -gold in Gold) und gemalter Pokal
+  const ordenBild = (o, gold) => `<img class="orden-bild" src="bilder/orden-${o.kap}${gold ? '-gold' : ''}.webp?v=1" alt="" draggable="false">`;
+  const POKAL_BILD = '<img class="orden-bild" src="bilder/orden-pokal.webp?v=1" alt="" draggable="false">';
   const ordenTitel = o => o.titel[variante().art === 'Katze' ? 1 : 0];
   const kapIndex = id => KAPITEL.findIndex(ch => ch.id === id);
   const ordenVon = ch => ORDEN.find(o => ch && o.kap === ch.id) || null;
@@ -378,7 +381,7 @@
       const stop = setInterval(() => { if (!alive()) close(); }, 300);
       // Befund C-14: Regieanweisung und Bildname nur im Testmodus; Kinder sehen bis zu den echten Bildern nur den Sprecher.
       function draw() {
-        const gesichter = ['prolog', 'k1', 'k2', 'k3', 'k4'].includes(chId); // Gesichter vorerst nur in der Begrüßung und in Kapitel 1 bis 4
+        const gesichter = true; // seit 24.12. haben alle Figuren ein gemaltes Gesicht
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
@@ -509,7 +512,7 @@
       <div class="raum">
         <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small></span>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <button class="objekt karte${neuOrt ? ' neu' : ''}" id="z-karte"><span class="wandkarte" id="z-karte-bild" aria-hidden="true"></span><span class="schildchen"><b>Landkarte</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${o.symbol}</i>` : '<i></i>').join('')}${pokalGewonnen() ? '<i class="pokal-da">🏆</i>' : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small></span>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${ordenBild(o, ordenGold(o))}</i>` : '<i></i>').join('')}${pokalGewonnen() ? `<i class="pokal-da">${POKAL_BILD}</i>` : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small></span>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <img class="karton hinten" src="bilder/karton-hinten.webp?v=1" alt="" draggable="false"><button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button><img class="karton vorn" src="bilder/karton-vorn.webp?v=1" alt="" draggable="false">${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}
       </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
@@ -553,8 +556,8 @@
     progress.ordenGesehen = hat.map(o => o.kap); store.save(progress);
     app.innerHTML = `<div class="home regal"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>
       <h1>Regal</h1><p class="sub">${hat.length} von ${ORDEN.length} Orden${hat.length > 1 ? ' · Tippe einen Orden an: Sein Titel kann auf dein Namensschild.' : ''}</p>
-      <div class="orden-kasten">${ORDEN.map((o, j) => { const on = ordenHat(o), gold = ordenGold(o); return `<button class="orden${on ? ' on' : ''}${gold ? ' gold' : ''}" data-orden="${j}"><span class="orden-symbol" aria-hidden="true">${on ? o.symbol : ''}</span><b>${o.ort}</b><small>${on ? ordenTitel(o) : 'noch leer'}</small></button>`; }).join('')}</div>
-      <button class="orden pokal${pokal ? ' on gold' : ''}" id="pokal"><span class="orden-symbol" aria-hidden="true">${pokal ? '🏆' : ''}</span><b>Pokal</b><small>${pokal ? POKAL_TITEL[variante().art === 'Katze' ? 1 : 0] : 'Finale gegen den Baron'}</small></button>
+      <div class="orden-kasten">${ORDEN.map((o, j) => { const on = ordenHat(o), gold = ordenGold(o); return `<button class="orden${on ? ' on' : ''}${gold ? ' gold' : ''}" data-orden="${j}"><span class="orden-symbol" aria-hidden="true">${on ? ordenBild(o, gold) : ''}</span><b>${o.ort}</b><small>${on ? ordenTitel(o) : 'noch leer'}</small></button>`; }).join('')}</div>
+      <button class="orden pokal${pokal ? ' on gold' : ''}" id="pokal"><span class="orden-symbol" aria-hidden="true">${pokal ? POKAL_BILD : ''}</span><b>Pokal</b><small>${pokal ? POKAL_TITEL[variante().art === 'Katze' ? 1 : 0] : 'Finale gegen den Baron'}</small></button>
       <div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div></div>`;
     $('#z-zimmer').addEventListener('click', showZimmer);
     $('#druck').addEventListener('click', showDruck);
@@ -564,7 +567,7 @@
     const aufsSchild = id => { progress.titelWahl = id; store.save(progress); showRegal(); };
     $('#pokal').addEventListener('click', async () => {
       const titel = POKAL_TITEL[variante().art === 'Katze' ? 1 : 0], btns = pokal ? schildKnopf('pokal', titel) : ['OK'];
-      const k = await popup(pokal ? '<div class="orden-gross" aria-hidden="true">🏆</div><h3>Der große Pokal</h3><p>Du hast das Finale gegen den Baron gewonnen. Der Pokal des Großen Katzenturniers gehört dir!</p>' + schildHinweis(btns)
+      const k = await popup(pokal ? '<div class="orden-gross" aria-hidden="true">' + POKAL_BILD + '</div><h3>Der große Pokal</h3><p>Du hast das Finale gegen den Baron gewonnen. Der Pokal des Großen Katzenturniers gehört dir!</p>' + schildHinweis(btns)
         : '<h3>Pokal</h3><p>Den Pokal gibt es nur für einen Sieg im Finale gegen den Baron, ganz am Ende beim Großen Katzenturnier.</p>', btns);
       if (btns[k] && btns[k].includes('Namensschild')) aufsSchild('pokal');
     });
@@ -572,7 +575,7 @@
       const o = ORDEN[+x.dataset.orden], ch = KAPITEL[kapIndex(o.kap)], on = ordenHat(o);
       const liste = ch ? `<p class="ch-sub">Das lernst du hier:</p><ul class="tlist">${kannListe(ch).map(k => `<li><span>${k.ok ? '✅' : '⬜'} ${k.kann}</span></li>`).join('')}</ul>` : '';
       const btns = on ? schildKnopf(o.kap, ordenTitel(o)) : ['OK'];
-      popup(on ? `<div class="orden-gross" aria-hidden="true">${o.symbol}</div><h3>${ordenTitel(o)}</h3><p>${o.kann}</p>${schildHinweis(btns)}${goldText(ch)}${liste}`
+      popup(on ? `<div class="orden-gross" aria-hidden="true">${ordenBild(o, ordenGold(o))}</div><h3>${ordenTitel(o)}</h3><p>${o.kann}</p>${schildHinweis(btns)}${goldText(ch)}${liste}`
         : `<h3>${o.ort}</h3><p>Noch leer. Diesen Orden gibt es nach der Prüfung im Kapitel „${ch ? ch.name : o.ort}“.</p>${liste}`, btns)
         .then(k => { if (btns[k] && btns[k].includes('Namensschild')) aufsSchild(o.kap); });
     }));
@@ -743,7 +746,7 @@
     const kulisse = ci === 0 || st.typ === 'apples2' ? KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse; delete app.dataset.welt;
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : st.bonus ? '+ ' : `${ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
-      <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, ci <= 3 && !training)}" title="${sprecher.name}">${window.kopfText(sprecher, ci <= 3 && !training)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
+      <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, true)}" title="${sprecher.name}">${window.kopfText(sprecher, true)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button><button class="btn" data-a="wachen" hidden>👁 Wachen-Felder</button></div>`;
     // Lehrkraft 12.12.: Werte-Tafel neben dem Brett (z. B. „Lohnt sich der Tausch?“)
     if (st.wertetafel) app.querySelector('.actions').insertAdjacentHTML('beforeend', `<div class="wertetafel"><b>Was ist wie viel wert?</b><span>${[['P', 1], ['N', 3], ['B', 3], ['R', 5], ['Q', 9]].map(([p, v]) => `<span class="wert"><img src="${window.PIECE_IMG[p]}" alt="">${v}</span>`).join('')}</span></div>`);
@@ -855,7 +858,7 @@
         if (st.nachSzene && stars > 0 && !seen(ch.id + '-' + st.nachSzene) && choice !== 'Nochmal') { await showScene(ch.id, st.nachSzene, alive); markSeen(ch.id + '-' + st.nachSzene); if (!alive()) return; }
         if (ordenNeu) {
           const o = ordenNeu;
-          await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${o.symbol}</div><p class="ch-sub">Orden ${ordenVom(o)}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.${kapitelGold(ch) ? ' Er ist sogar golden!' : ' Er ist silbern. Golden wird er, wenn du alle Extra-Stationen schaffst und die Prüfung ohne Fehler.'}</p>`, ['Weiter']);
+          await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${ordenBild(o, kapitelGold(ch))}</div><p class="ch-sub">Orden ${ordenVom(o)}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.${kapitelGold(ch) ? ' Er ist sogar golden!' : ' Er ist silbern. Golden wird er, wenn du alle Extra-Stationen schaffst und die Prüfung ohne Fehler.'}</p>`, ['Weiter']);
           if (!alive()) return;
         }
         // Lehrkraft 21.12.: Wer den Ort geschafft hat, bekommt von der Katze des Ortes ein Erinnerungsstück für den Schrank
