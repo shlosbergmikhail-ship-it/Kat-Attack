@@ -170,7 +170,7 @@
   };
   ICON.krone = '<path d="M8 36h42l5-29-14 12L29 2 17 19 3 7z" fill="#F2B33D" stroke="#4A2A14" stroke-width="3" stroke-linejoin="round"/>';
   // Lehrkraft 24.12.: gemalte Heckenlabyrinthe statt der Strichzeichnung (nur auf Steinen)
-  const HECKE = { lab: 'karte-hecke', lab_raute: 'karte-hecke', lab_dunkel: 'karte-hecke-nacht' };
+  const HECKE = { lab: 'karte-hecke', lab_raute: 'karte-hecke', lab_dunkel: 'karte-hecke-nacht', thron: 'karte-thron' };
   ICON.sicher = '<path d="M29 4l15 5v12c0 9-7 15-15 19-8-4-15-10-15-19V9z" fill="#8E6BC0" stroke="#33204F" stroke-width="2.500" stroke-linejoin="round"/><path d="M22 21l5 6 10-11" fill="none" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
   ICON.blitz = '<path d="M33 3L16 24h11l-4 17 19-23H30z" fill="#F2B33D" stroke="#7A4A10" stroke-width="2.500" stroke-linejoin="round"/>';
   ICON.wege = '<path d="M29 40V24M29 24L13 10M29 24l16-14M29 24V8" fill="none" stroke="#33204F" stroke-width="5" stroke-linecap="round"/><g fill="#F2B33D" stroke="#33204F" stroke-width="2"><circle cx="12" cy="9" r="5"/><circle cx="29" cy="7" r="5"/><circle cx="46" cy="9" r="5"/></g>';
