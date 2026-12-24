@@ -7,9 +7,10 @@ Zweig `kaetzchen-k2-k4`. Übernahme erst auf ausdrücklichen Wunsch der Lehrkraf
 - [ ] „Zum Thron!“: drei Szenenbilder (von der Prüfseite übernommen) mit Kätzchen
 - [ ] Elf gemalte Orden in Silber und Gold, gemalter Pokal
 - [ ] Gesichter für Wolke, Makrele, Pirouette, Komet und Moos (zweite Fassung, jede mit eigener Gestalt); ganze Figuren liegen in `docs/bilder/figuren/`
+- [ ] Kapitel 5 Mattturm: alle zehn Szenenbilder mit Kätzchen (Vorlagen `turm-*.jpg`, `wolke-posen.jpg`, `baron-turm.jpg`)
 
 ## Grafik, noch offen
-- [ ] Ab Kapitel 5 fehlen alle 109 Szenenbilder; Reihenfolge wie im Spiel, Mattturm zuerst (Figuren sind schon gemalt)
+- [ ] Nach dem Mattturm fehlen noch 99 Szenenbilder; Reihenfolge wie im Spiel, als Nächstes das Schachcafé
 - [ ] Monokel des Barons ist noch die alte Zeichnung
 
 ## Kleinigkeiten
