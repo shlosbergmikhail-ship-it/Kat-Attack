@@ -170,7 +170,7 @@
   };
   ICON.krone = '<path d="M8 36h42l5-29-14 12L29 2 17 19 3 7z" fill="#F2B33D" stroke="#4A2A14" stroke-width="3" stroke-linejoin="round"/>';
   // Lehrkraft 24.12.: gemalte Heckenlabyrinthe statt der Strichzeichnung (nur auf Steinen)
-  const HECKE = { lab: 'karte-hecke', lab_raute: 'karte-hecke', lab_dunkel: 'karte-hecke-nacht', thron: 'karte-thron' };
+  const HECKE = { lab: 'karte-hecke', lab_raute: 'karte-hecke', lab_dunkel: 'karte-hecke-nacht', thron: 'karte-thron', mopp: 'karte-putz', disco: 'karte-disco', ziel: 'karte-ziel', renn: 'karte-renn' };
   ICON.sicher = '<path d="M29 4l15 5v12c0 9-7 15-15 19-8-4-15-10-15-19V9z" fill="#8E6BC0" stroke="#33204F" stroke-width="2.500" stroke-linejoin="round"/><path d="M22 21l5 6 10-11" fill="none" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
   ICON.blitz = '<path d="M33 3L16 24h11l-4 17 19-23H30z" fill="#F2B33D" stroke="#7A4A10" stroke-width="2.500" stroke-linejoin="round"/>';
   ICON.wege = '<path d="M29 40V24M29 24L13 10M29 24l16-14M29 24V8" fill="none" stroke="#33204F" stroke-width="5" stroke-linecap="round"/><g fill="#F2B33D" stroke="#33204F" stroke-width="2"><circle cx="12" cy="9" r="5"/><circle cx="29" cy="7" r="5"/><circle cx="46" cy="9" r="5"/></g>';
@@ -236,17 +236,17 @@
     T.steine.forEach(([x, y], k) => {
       const gr = T.symbol === 'pruef' ? 96 : 68, erster = k === 0, letzter = k === T.steine.length - 1;
       const nr = T.nr ? T.nr[k] : null;
-      const hecke = HECKE[T.symbol];
+      const hecke = HECKE[T.symbol], klein = hecke && !/^lab|thron/.test(T.symbol);
       const inhalt = hecke ? `<img src="bilder/${hecke}.webp?v=1" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
         : T.symbol ? SYMBOL[T.symbol] : erster && demo ? SYMBOL.vor : T.krone && letzter ? SYMBOL.krone : `<span>${nr || (demo ? k : k + 1)}</span>`;
-      const cls = ['kd-stein', hecke ? 'hecke' : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
+      const cls = ['kd-stein', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + T.nr[0] + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
       h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="left:${x + l * LW - gr / 2}px;top:${y - OBEN - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
       if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + (hecke ? 17 : 10)}px">${esc(titel)}</span>`;
       // Stufen als kleine Punkte über dem Stein: So sieht man, wie weit man bei diesem Stein ist
       if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${x + l * LW - 60}px;top:${y - OBEN - gr / 2 - 21}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}"></i>`).join('')}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
-      if (letzter && Z.n) h += `<span class="kd-sterne" style="z-index:2;left:${x + l * LW - 48}px;top:${T.nr ? Math.max(12, y - OBEN - gr / 2 - (hecke ? 40 : 26)) : y - OBEN + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
+      if (letzter && Z.n) h += `<span class="kd-sterne" style="z-index:2;left:${x + l * LW - 48}px;top:${T.nr ? Math.max(12, y - OBEN - gr / 2 - (klein ? 28 : hecke ? 40 : 26)) : y - OBEN + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
     });
     return h;
   }
