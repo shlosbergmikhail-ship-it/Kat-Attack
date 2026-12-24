@@ -1,0 +1,30 @@
+// Browsertest: Welt des Königshofs (Kapitel 4): Mit jeder geschafften Pflichtstation weiß eine Wache mehr Bescheid
+const path = require('path'), fs = require('fs'), { JSDOM } = require('jsdom');
+const root = path.join(__dirname, '..'), sleep = ms => new Promise(r => setTimeout(r, ms));
+let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') + n); b ? ok++ : fehl++; };
+(async () => {
+  const errors = [];
+  const dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html'),
+    beforeParse(w) { w.addEventListener('error', e => errors.push(e.message)); w.HTMLCanvasElement.prototype.getContext = () => null; w.scrollTo = () => {}; w.speechSynthesis = undefined; } });
+  await new Promise(r => dom.window.addEventListener('load', r)); await sleep(500);
+  const w = dom.window, doc = w.document, CA = w.CatAttack, P = CA.progress(), K = CA.KAPITEL.find(c => c.id === 'k4'), PF = K.stationen.filter(s => !s.bonus); P.kaetzchen = { variante: 'rot', name: 'K' }; P.seen = { 'k4-start': 1, 'k4-vorPruefung': 1 }; P.stars = {};
+  const auf = async id => { doc.querySelectorAll('.overlay').forEach(x => x.remove()); const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(150); };
+  for (const s of K.stationen) { await auf(s.id); if (doc.querySelector('#app').dataset.welt !== 'hof' || doc.querySelectorAll('.ho-garde .ho-wache').length !== PF.length || !doc.querySelector('.board')) t(false, 'Station ohne Hof: ' + s.id); }
+  t(doc.querySelectorAll('.ho-garde .stramm').length === 0, 'Alle Stationen im Königshof; am Anfang sind alle Wachen ratlos');
+  P.stars['k4-ziel'] = 2; P.stars['k4-geben1'] = 3; await auf('k4-koenig');
+  t(doc.querySelectorAll('.ho-garde .stramm').length === 1, 'Eine Pflichtstation geschafft: eine Wache steht stramm (Extras zählen nicht)');
+  const karte = () => { const o = doc.createElement('div'); o.className = 'overlay'; o.innerHTML = '<div class="card"><div class="row"></div></div>'; doc.body.appendChild(o); return o; };
+  const app = doc.createElement('div'); app.innerHTML = '<div class="board-wrap"></div>'; const W = w.HOF(app, K.stationen[1]);
+  let o = karte(); W.fertig(0); await sleep(20); t(!o.querySelector('.ar-stand'), 'Nicht geschafft: keine Zeile über die Wachen'); o.remove();
+  P.stars['k4-koenig'] = 1; o = karte(); W.fertig(1); await sleep(20); t(/Eine Wache mehr/.test(o.textContent) && !o.querySelector('.hb-flosse'), 'Geschafft: eine Wache mehr, ohne Königin'); o.remove();
+  PF.forEach(s => { P.stars[s.id] = 3; }); o = karte(); W.fertig(3); await sleep(20); t(/Alle Wachen/.test(o.textContent) && !!o.querySelector('.hb-flosse'), 'Alles geschafft: alle Wachen, Königin bei drei Sternen'); o.remove();
+  W.gut(); t(app.querySelector('.ho-garde').classList.contains('gruss'), 'Richtiger Zug: Die Wachen salutieren');
+  const B = Object.values(w.STORY.k4).flat().map(x => x.bild); t(B.length === 11 && B.every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Alle 11 Szenen von Kapitel 4 haben ein Bild');
+  P.stars = {}; CA.KAPITEL.slice(0, CA.schlosskarte.ci).forEach(c => c.stationen.forEach(s => { P.stars[s.id] = 3; })); doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.schlosskarte.start(); await sleep(50);
+  t(doc.querySelectorAll('.kd-stein').length === 11 && doc.querySelectorAll('.kd-abs').length === 4 && doc.querySelectorAll('.ho-karte .ho-wache').length === 11, 'Schlosskarte: 11 Steine, 4 Extra-Stationen, 11 Wachen');
+  const weg = []; for (let n = 0; n < 20; n++) { const j = doc.querySelector('.kd-stein.jetzt'); if (!j) break; weg.push(j.dataset.kd); P.stars[j.dataset.kd] = 2; CA.schlosskarte.start(); await sleep(5); }
+  t(JSON.stringify(weg) === JSON.stringify(PF.map(s => s.id)), 'Der leuchtende Stein führt der Reihe nach bis zur Prüfung');
+  t(doc.querySelector('.kd-bruecke').classList.contains('auf') && doc.querySelectorAll('.ho-karte .stramm').length === 11, 'Nach der Prüfung: Tor offen, alle Wachen stramm');
+  t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
+  console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
+})();
