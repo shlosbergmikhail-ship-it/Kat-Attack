@@ -3,7 +3,7 @@
 from PIL import Image, ImageFilter, ImageDraw
 import os, cv2, numpy as np
 B = os.path.join(os.path.dirname(__file__), '..', 'bilder')
-L = {'turm': ((460, 110, 940, 370), (575, 375, 1000, 756)), 'laeufer': ((20, 60, 540, 520), (530, 330, 1000, 756)), 'dame': ((540, 60, 1000, 740), (45, 370, 510, 756)),
+L = {'turm': ((460, 110, 895, 370), (575, 375, 1000, 756)), 'laeufer': ((20, 60, 540, 520), (530, 330, 1000, 756)), 'dame': ((540, 60, 1000, 740), (45, 370, 510, 756)),
      'koenig': ((100, 330, 960, 700), (340, 0, 870, 325)), 'springer': ((520, 60, 980, 600), (30, 340, 500, 745)), 'bauer': ((40, 60, 960, 370), (380, 350, 1000, 756)), 'dorfplatz': ((60, 60, 600, 740), (610, 330, 1000, 756))}
 for name, (boden, haus) in L.items():
     im = Image.open(f'{B}/land-{name}.webp').convert('RGB'); k = im.width / 1000
