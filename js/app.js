@@ -367,7 +367,8 @@
     const bildVon = p => `bilder/${p.bild}.webp?v=1`;
     // Lehrkraft 24.12.: Das gewählte Kätzchen reagiert auf die Szene, jedes nach seinem Wesen (kz in js/story.js)
     const kzId = variante().id || 'rot', kzBild = z => z.pose === 'sitzt' ? `bilder/kaetzchen-${kzId}.png?v=1` : `bilder/kz-${kzId}-${z.pose}.webp?v=1`;
-    const kzHtml = z => `<div class="scene-kz ${z.pose}${z.dreh ? ' dreh' : ''}" style="left:${z.x}%"><img alt="" src="${kzBild(z)}"></div>${z.sagt && z.sagt[kzId] ? `<span class="kz-sagt ${z.pose}${z.dreh ? ' dreh' : ''}" style="max-width:${z.breit || 37}%">${z.sagt[kzId]}</span>` : ''}`;
+    const kzHtml = z => { const h = z.h || 56, art = `${z.pose}${z.dreh ? ' dreh' : ''}`;
+      return `${z.steg ? `<i class="scene-steg${z.dreh ? ' dreh' : ''}"></i>` : ''}<div class="scene-kz ${art}${z.steg ? ' steht' : ''}" style="left:${z.x}%;height:${h}%"><img alt="" src="${kzBild(z)}"></div>${z.sagt && z.sagt[kzId] ? `<span class="kz-sagt ${art}${z.oben ? ' oben' : ''}" style="max-width:${z.breit || 37}%;--h:${z.pose === 'rennt' ? Math.round(h * .77) : h}%">${z.sagt[kzId]}</span>` : ''}`; };
     const vorrat = panels.flatMap(p => p.kz ? [bildVon(p), kzBild(p.kz)] : [bildVon(p)]).map(src => { const b = new Image(); b.src = src; return b; });
     return new Promise(res => {
       let k = 0;

@@ -1051,8 +1051,12 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .scene-kz.sitzt img { height: 92%; top: auto; bottom: 0; } .scene-kz.dreh img { transform: scaleX(-1); }
 .scene-kz.rennt { animation-name: kz-rennt; } .scene-kz.rennt.dreh { animation-name: kz-auftritt; }
 .scene-kz.jubelt img { animation: kz-freut .55s .6s ease-in-out 2; }
-.kz-sagt { position: absolute; left: 2.5%; bottom: calc(56% + 8px); width: max-content; padding: 4px 9px 5px; border: 2px solid #4A2A14; border-radius: 13px; background: #FFFDF6; color: #4A2A14; font-size: 14px; font-weight: 800; line-height: 1.15; text-align: center; z-index: 3; animation: kz-auftritt .35s .55s ease-out both; }
-.kz-sagt.rennt { bottom: calc(43% + 8px); }
+.kz-sagt { position: absolute; left: 2.5%; bottom: calc(var(--h, 56%) + 8px); width: max-content; padding: 4px 9px 5px; border: 2px solid #4A2A14; border-radius: 13px; background: #FFFDF6; color: #4A2A14; font-size: 14px; font-weight: 800; line-height: 1.15; text-align: center; z-index: 3; animation: kz-auftritt .35s .55s ease-out both; }
+.kz-sagt.oben { bottom: auto; top: 4%; }
+/* Hafenszenen auf dem Wasser: ein kleiner Steg, damit das Kätzchen nicht schwebt */
+.scene-steg { position: absolute; left: 0; bottom: 0; width: 33%; height: 8%; z-index: 2; background: repeating-linear-gradient(90deg, #A9713C 0 20px, #6B4120 20px 22px); border: 2px solid #4A2A14; border-width: 2px 3px 0 0; border-radius: 0 5px 0 0; box-shadow: inset 0 -6px 0 #7A4B25; }
+.scene-steg.dreh { left: auto; right: 0; border-width: 2px 0 0 3px; border-radius: 5px 0 0 0; }
+.scene-kz.steht { bottom: 5%; }
 .kz-sagt::after { content: ''; position: absolute; left: 50%; margin-left: -6px; bottom: -8px; width: 11px; height: 11px; background: #FFFDF6; border: solid #4A2A14; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .kz-sagt.dreh { left: auto; right: 2%; }
 @keyframes kz-auftritt { from { transform: translateY(14%) scale(.86); opacity: 0; } }
