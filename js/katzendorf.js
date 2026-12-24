@@ -82,7 +82,7 @@
   const landVon = id => { const g = (stat(id) || {}).gruppe; const l = LAENDER.findIndex(L => L.gruppen.includes(g)); return l < 0 ? 0 : l; };
   // Ein Stein kann mehrere Stufen haben (T.stufen, Lehrkraft 23.12.: Hafenkarte mit 14 Steinen). T.id ist die Stufe, die gerade dran ist.
   function stufenStellen() { LAENDER.forEach(L => L.teile.forEach(T => { if (T.stufen) T.id = T.stufen.find(id => !sterne(id)) || T.stufen[0]; })); }
-  const ids = l => [...LAENDER[l].teile.flatMap(t => t.stufen || [t.id]), ...LAENDER[l].abs.map(a => a.id)].sort((a, b) => idx(a) - idx(b));
+  const ids = l => [...LAENDER[l].teile.flatMap(t => t.stufen || [t.id]), ...LAENDER[l].abs.flatMap(a => (a.wahl ? a.wahl.flatMap(w => w.ids) : [a.id]))].sort((a, b) => idx(a) - idx(b));
   const landOffen = l => offen(ids(l)[0]);
   const ziel = l => ids(l).find(id => offen(id) && !sterne(id) && !frei(id)) || null; // nächste Pflichtstation im Land
   const brueckeOffen = l => (l < NL - 1 ? landOffen(l + 1) : CA.kapitelGeschafft(ch()));
@@ -165,7 +165,7 @@
   ICON.wege = '<path d="M29 40V24M29 24L13 10M29 24l16-14M29 24V8" fill="none" stroke="#33204F" stroke-width="5" stroke-linecap="round"/><g fill="#F2B33D" stroke="#33204F" stroke-width="2"><circle cx="12" cy="9" r="5"/><circle cx="29" cy="7" r="5"/><circle cx="46" cy="9" r="5"/></g>';
   ICON.kick = '<circle cx="29" cy="22" r="18" fill="#FFFDF8" stroke="#2E2A2A" stroke-width="2.5"/><path d="M29 14l7.500 5.500-2.900 8.800h-9.200l-2.900-8.800z" fill="#2E2A2A"/><path d="M29 14V5M36.500 19.500l9-2.500M33.600 28.300l5.500 7.500M24.400 28.300l-5.500 7.500M21.500 19.500l-9-2.500" stroke="#2E2A2A" stroke-width="2.500"/>';
   ICON.fangen = '<path d="M8 38Q6 10 29 5q23 5 21 33z" fill="#FFFDF8" stroke="#8A5A2B" stroke-width="3"/><path d="M17 10v28M29 5v33M41 10v28M9 20h40M8 30h42" stroke="#C9A878" stroke-width="1.800"/><text x="29" y="35" text-anchor="middle" font-size="30" fill="#2E2A2A">♞\uFE0E</text>';
-  const RAND = { sicher: '#8E6BC0', blitz: '#D9962B', wege: '#8E6BC0', kick: '#58A55C', fangen: '#B9874E', zaehlen: '#9C9468', kekse: '#C58B4A', beben: '#B9874E', nachbeben: '#8C7A64', lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
+  const RAND = { fleiss: '#B9874E', sicher: '#8E6BC0', blitz: '#D9962B', wege: '#8E6BC0', kick: '#58A55C', fangen: '#B9874E', zaehlen: '#9C9468', kekse: '#C58B4A', beben: '#B9874E', nachbeben: '#8C7A64', lab: '#B9874E', lab_raute: '#9C9468', lab_dunkel: '#8A6A9A', ziel: '#9DBB7E', aepfel: '#9DBB7E' };
   function rennbahn(form, w, h, wiese) {
     const asph = '#7C6A5C';
     let aussen, flagge = `translate(${w / 2 - 5} 4)`;
@@ -188,10 +188,13 @@
   }
   function abstecher(A, l) {
     const [x, y, w, h] = A.box, Z = zustand(A.id), st = stat(A.id);
-    const zeile = Z.n ? STERN(Z.n) : !Z.auf ? 'noch zu' : Z.frei ? 'freiwillig' : 'für die Brücke';
+    // Schild mit Figurenwahl (A.wahl, 24.12.: „Die Fleißigen“ im Mäusehafen): Sterne erst, wenn alle Stufen geschafft sind
+    const alle = A.wahl ? A.wahl.flatMap(k => k.ids) : null, da = alle ? alle.filter(id => sterne(id)).length : 0;
+    if (alle) Z.n = da === alle.length ? Math.min(...alle.map(sterne)) : 0;
+    const zeile = Z.n ? STERN(Z.n) : !Z.auf ? 'noch zu' : da ? `${da} von ${alle.length} Stufen` : Z.frei ? 'freiwillig' : 'für die Brücke';
     const cls = ['kd-abs', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt ? 'jetzt' : '', wackel === A.id ? 'wackeln' : ''].join(' ');
     const pos = `left:${x + l * LW}px;top:${y - OBEN}px;width:${w}px;height:${h}px`;
-    const titel = `aria-label="${esc(st.titel)}${Z.auf ? '' : ' (noch zu)'}" data-kd="${A.id}"`;
+    const titel = `aria-label="${esc(A.wahl ? A.name : st.titel)}${Z.auf ? '' : ' (noch zu)'}" data-kd="${A.id}"`;
     if (A.form.startsWith('renn')) {
       const wiese = Z.n ? '#C9DE8E' : Z.auf ? '#9CC36B' : '#C7CDB4', tw = Math.min(w - 70, 130);
       // Lehrkraft 21.12.: Stein 5 (Rennen) hebt sich ab: Bonus-Band, Glitzern, solange es offen und noch nicht geschafft ist
@@ -240,7 +243,7 @@
     return h;
   }
   function stelle(id, ende = false) {
-    const L = LAENDER[landVon(id)], T = L.teile.find(t => t.id === id || (t.stufen || []).includes(id)), A = L.abs.find(a => a.id === id);
+    const L = LAENDER[landVon(id)], T = L.teile.find(t => t.id === id || (t.stufen || []).includes(id)), A = L.abs.find(a => a.id === id || (a.wahl || []).some(w => w.ids.includes(id)));
     if (T) { const [x, y] = T.steine[ende ? T.steine.length - 1 : 0]; return [x, y - (T.symbol === 'pruef' ? 20 : 0)]; }
     if (A) return [A.box[0] + A.box[2] / 2 - 40, A.box[1] + 10];
     return null;
@@ -376,14 +379,30 @@
     const T = LAENDER[l].teile.find(t => t.id === id);
     if (T && !sterne(id) && b !== b.parentNode.querySelector(`.kd-stein[data-kd="${id}"]`)) return wackle(id, T.nr ? 'Fang beim Stein mit dem Pfeil an! Erst siehst du, wie die Figur zieht, dann geht es direkt mit den Fischen weiter.' : 'Fang beim ersten Stein an! Die Station hat mehrere Runden, und jeder Stein ist eine Runde.');
     if (T && T.stufen && T.stufen.length > 1 && T.stufen.every(x => sterne(x))) return stufenWahl(T);
+    const W = LAENDER[l].abs.find(a => a.id === id && a.wahl); if (W) return figurenWahl(W);
     CA.openStation(ci, idx(id));
   }
   // Alle Stufen geschafft: Welche noch einmal?
   function stufenWahl(T) {
     const o = document.createElement('div'); o.className = 'overlay';
-    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(stat(T.stufen[0]).titel)}"><h3>${esc(stat(T.stufen[0]).titel)}</h3><p>Alles geschafft! Welche Stufe willst du noch einmal spielen?</p><div class="kd-wahl">${T.stufen.map((id, k) => `<button class="btn" data-stufe="${id}">Stufe ${k + 1} <span class="stars">${STERN(sterne(id))}</span></button>`).join('')}</div><button class="btn" data-zu="1">Zurück zur Karte</button></div>`;
+    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(T.titel || stat(T.stufen[0]).titel)}"><h3>${esc(T.titel || stat(T.stufen[0]).titel)}</h3><p>Alles geschafft! Welche Stufe willst du noch einmal spielen?</p><div class="kd-wahl">${T.stufen.map((id, k) => `<button class="btn" data-stufe="${id}">Stufe ${stat(id).stufe || k + 1} <span class="stars">${STERN(sterne(id))}</span></button>`).join('')}</div><button class="btn" data-zu="1">Zurück zur Karte</button></div>`;
     o.addEventListener('click', e => { const b = e.target.closest('[data-stufe],[data-zu]'); if (!b && e.target !== o) return; o.remove(); if (b && b.dataset.stufe) CA.openStation(ci, idx(b.dataset.stufe)); });
     document.body.appendChild(o); const b = o.querySelector('button'); if (b) b.focus();
+  }
+  // Schild „Die Fleißigen“ (24.12.): erst die Figur wählen, dann geht es mit ihrer nächsten offenen Stufe weiter
+  function figurenWahl(A) {
+    const o = document.createElement('div'); o.className = 'overlay';
+    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(A.name)}"><h3>${esc(A.name)}</h3><p>Mit welcher Figur willst du weiterüben? Mit jeder Stufe wird es schwerer.</p><div class="kd-wahl">${A.wahl.map((w, k) => {
+      const da = w.ids.filter(id => sterne(id)).length, auf = offen(w.ids[0]);
+      return `<button class="btn" data-figur="${k}"${auf ? '' : ' disabled style="opacity:.55"'}>${auf ? '' : '🔒 '}${esc(w.name)} ${da === w.ids.length ? `<span class="stars">${STERN(Math.min(...w.ids.map(sterne)))}</span>` : `<small>${da} von ${w.ids.length}</small>`}</button>`;
+    }).join('')}</div><button class="btn" data-zu="1">Zurück zur Karte</button></div>`;
+    o.addEventListener('click', e => {
+      const b = e.target.closest('[data-figur],[data-zu]'); if (!b && e.target !== o) return;
+      o.remove(); if (!b || !b.dataset.figur) return;
+      const w = A.wahl[+b.dataset.figur], n = w.ids.find(id => !sterne(id));
+      if (n) CA.openStation(ci, idx(n)); else stufenWahl({ stufen: w.ids, titel: `${A.name}: ${w.name}` });
+    });
+    document.body.appendChild(o); const b = o.querySelector('button:not([disabled])'); if (b) b.focus();
   }
   function bruecke(i) {
     if (land === i + 1) return zeigeLand(i, { mira: `Zurück ${LAENDER[i].im}. Hier kannst du alles noch einmal spielen.` });
@@ -415,6 +434,9 @@
     // Station; ihre Stufen (seit 22.12. einzelne Aufgaben mit eigenen Sternen) stehen als Punkte darüber und kommen nacheinander dran.
     const K2 = CA.KAPITEL[k2].stationen, STEINE = [];
     K2.filter(s => !s.bonus).forEach(s => { const b = s.basis || s.id, t = STEINE.find(x => x.basis === b); if (t) t.stufen.push(s.id); else STEINE.push({ basis: b, s, stufen: [s.id] }); });
+    // 24.12.: Die Stufen 3 bis 5 der fleißigen Stationen sind freiwillig und liegen gemeinsam auf dem Schild „Die Fleißigen“
+    const FLEISS = [];
+    K2.filter(s => s.bonus && s.basis).forEach(s => { let w = FLEISS.find(x => x.basis === s.basis); if (!w) FLEISS.push(w = { basis: s.basis, name: s.gruppe, ids: [] }); w.ids.push(s.id); });
     const WEG = [[90, 225], [770, 225], [770, 390], [90, 390], [90, 555], [770, 555], [770, 715], [440, 715]];
     // Steine gleichmäßig auf dem Weg verteilen
     const laengen = WEG.slice(1).map(([x, y], i) => Math.abs(x - WEG[i][0]) + Math.abs(y - WEG[i][1])), ganz = laengen.reduce((a, b) => a + b, 0);
@@ -423,7 +445,8 @@
       gruppen: ['Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Felder zählen', 'Prüfung'], weg: WEG,
       teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [punkt(ganz * i / (STEINE.length - 1))], nr: t.s.boss ? undefined : [String(i + 1)],
         symbol: t.s.boss ? 'pruef' : t.s.typ === 'mower' ? 'fleiss' : t.s.typ === 'apples2' ? 'aepfel' : t.s.typ === 'zaehlen' ? 'zaehlen' : undefined })),
-      abs: [{ id: 'k1-zaehlen', form: 'zaehlen', box: [70, 640, 220, 140], wege: [[[440, 715], [292, 708]]] }] };
+      abs: [{ id: 'k1-zaehlen', form: 'zaehlen', box: [70, 640, 220, 140], wege: [[[440, 715], [292, 708]]] },
+        ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', box: [838, 238, 232, 145], wege: [[[796, 310], [838, 310]]], wahl: FLEISS }] : [])] };
     const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];
     CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', schildX: 925, ANKUNFT: [''],
