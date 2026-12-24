@@ -11,8 +11,7 @@
   const CA = window.CatAttack;
   if (!CA || !CA.intern) return;
   const I = CA.intern, $ = s => document.querySelector(s);
-  const LW = 1000, OBEN = 64; // Koordinaten wie im Prototyp: y von 64 bis 820, ein Land ist 1000 breit
-  const P = (l, pts) => pts.map(([x, y]) => [x + l * LW, y]);
+  // Kapitel 2 bis 4 und Kapitel 1 im Format quer: Koordinaten wie im Prototyp: y von 64 bis 820, ein Land ist 1000 breit
 
   // Lehrkraft 24.12. (Durchgang Kapitel 1): Der ▶-Stein (T.demo) zeigt nur die Vorführung der Station, ohne Sterne; Stein 1 startet
   // gleich mit den Fischen und geht auf, wenn man die Vorführung einmal gesehen hat.
@@ -69,6 +68,33 @@
       abs: [{ id: 'k1-erdbeben', form: 'beben', bild: 'karte-erdbeben', box: [90, 226, 262, 262], wege: [] },
         { id: 'k1-nachbeben', form: 'nachbeben', bild: 'karte-nachbeben', box: [90, 506, 262, 262], wege: [] }] }
   ];
+  // Lehrkraft 24.12.2026 („Responsive Design“, „die Steinbuttons sind zu klein, zu viele Leerflächen“): Kapitel 1 hat drei Formate.
+  // hoch = Handy und Tablet hochkant (die Länder liegen untereinander, die Brücke unten), flach = quer und Laptop, quer = der frühere Aufbau (Grundmaße).
+  // Genommen wird, was die Steine am größten zeigt; gewischt wird nicht mehr. Böden und Gebäude: tools/karten-boden.py. haus = [x, y, Breite]. st = Steine in Reihenfolge der teile.
+  const FORMATE = { quer: { LW: 1000, HH: 756, oben: 64, gr: 68 }, hoch: { LW: 600, HH: 720, oben: 0, gr: 108 }, flach: { LW: 1060, HH: 420, oben: 0, gr: 98 } };
+  const GEO_K1 = {
+    hoch: [
+      { haus: [352, 462, 248], weg: [[100, 125], [500, 125], [500, 305], [300, 305], [300, 720]], st: [[100, 125], [300, 125], [500, 125], [500, 305], [300, 305]], aus: 300, label: [16, 262], abs: [[18, 422, 236, 244, [[[300, 560], [250, 560]]]]] },
+      { haus: [372, 470, 228], weg: [[300, 0], [300, 20], [195, 125], [100, 125], [235, 260], [370, 125], [505, 260], [240, 525], [435, 720]], st: [[100, 125], [235, 260], [370, 125], [505, 260], [370, 395]], aus: 435, label: [16, 372], abs: [[8, 418, 218, 248, [[[262, 548], [215, 590]]]]] },
+      { haus: [345, 452, 250], weg: [[435, 0], [435, 65], [495, 125], [105, 125], [280, 300], [485, 300], [300, 485], [300, 720]], st: [[495, 125], [300, 125], [105, 125], [280, 300], [485, 300]], aus: 300, label: [16, 236], abs: [[22, 358, 220, 308, [[[300, 610], [236, 610]]]]] },
+      { haus: [2, 72, 232], weg: [[300, 0], [300, 125], [490, 125], [490, 295], [300, 295], [300, 355], [110, 355], [110, 560], [170, 620], [170, 720]], st: [[300, 125], [490, 125], [490, 295], [300, 325], [110, 355]], aus: 170, label: [16, 46], abs: [[238, 418, 340, 248, [[[170, 640], [250, 620]]]]] },
+      { haus: [392, 66, 200], weg: [[170, 0], [170, 60], [110, 125], [300, 215], [490, 125], [490, 125], [490, 125]], st: [[110, 125], [300, 215], [490, 305], [300, 395], [110, 485]], aus: 200, label: [330, 58], abs: [[340, 424, 236, 242, [[[172, 612], [348, 612]]]]] },
+      { haus: [262, 118, 338], weg: [[200, 0], [200, 60], [130, 60], [130, 548], [492, 548], [492, 720]], st: [[130, 118], [130, 270], [130, 412], [292, 548], [492, 548]], aus: 492, label: [338, 58], abs: [] },
+      { weg: [[492, 0], [492, 355], [165, 355], [165, 720]], st: [[492, 135], [165, 450]], aus: 165, label: [16, 262], abs: [[40, 58, 280, 250, []], [300, 410, 280, 250, []]] }
+    ],
+    flach: [
+      { haus: [752, 40, 205], weg: [[90, 105], [90, 290], [255, 290], [255, 105], [420, 105], [420, 290], [1000, 290]], st: [[90, 105], [90, 290], [255, 290], [255, 105], [420, 105]], aus: 290, label: [500, 318], abs: [[510, 14, 230, 228, [[[624, 290], [624, 244]]]]] },
+      { haus: [268, 8, 172], weg: [[0, 290], [100, 290], [235, 155], [370, 290], [505, 155], [640, 290], [1000, 290]], st: [[100, 290], [235, 155], [370, 290], [505, 155], [640, 290]], aus: 290, label: [14, 12], abs: [[708, 12, 236, 232, [[[826, 290], [826, 246]]]]] },
+      { haus: [24, 20, 240], weg: [[0, 290], [285, 290], [455, 120], [625, 120], [795, 290], [1000, 290]], st: [[100, 290], [285, 290], [455, 120], [625, 120], [795, 290]], aus: 290, label: [390, 320], abs: [[822, 2, 178, 220, [[[911, 290], [911, 224]]]]] },
+      { haus: [330, 2, 285], weg: [[0, 290], [100, 290], [180, 235], [260, 235], [340, 290], [430, 290], [510, 235], [600, 235], [680, 290], [1000, 290]], st: [[100, 290], [255, 235], [420, 290], [595, 235], [755, 290]], aus: 290, label: [14, 12], abs: [[788, 4, 212, 210, [[[894, 290], [894, 216]]]]] },
+      { haus: [508, 2, 170], weg: [[0, 290], [90, 290], [90, 290], [90, 290]], st: [[90, 290], [240, 215], [390, 140], [505, 290], [655, 215]], aus: 290, label: [14, 12], abs: [[756, 4, 232, 234, [[[872, 290], [872, 240]]]]] },
+      { haus: [560, 2, 370], weg: [[0, 290], [1000, 290]], st: [[95, 290], [270, 290], [445, 290], [620, 290], [795, 290]], aus: 290, label: [14, 12], abs: [] },
+      { haus: [838, 8, 160], weg: [[0, 290], [1000, 290]], st: [[110, 290], [740, 290]], aus: 290, label: [14, 12], abs: [[205, 40, 240, 218, []], [440, 14, 220, 214, []]] }
+    ]
+  };
+  // Springer: der Weg springt von Stein zu Stein
+  GEO_K1.hoch[4].weg = [[170, 0], [110, 125], [300, 215], [490, 305], [300, 395], [110, 485], [200, 665], [200, 720]];
+  GEO_K1.flach[4].weg = [[0, 290], [90, 290], [240, 215], [390, 140], [505, 290], [655, 215], [800, 290], [1000, 290]];
   const ANKUNFT_K1 = ['', 'Hier gehen alle Wege schräg, genau wie der Läufer zieht.', 'Die Dame zieht gerade und schräg, darum gibt es hier beide Wege.',
     'Hier geht man immer nur einen Schritt, wie der König.', 'Hier wird im L gesprungen!', 'Hier geht es nur nach vorn, wie beim Bauern.', 'Jetzt kommen alle Figuren zusammen.'];
 
@@ -77,6 +103,18 @@
   let aktiv = null; // die Karte, die gerade zu sehen ist (für das Anpassen der Größe)
   function karte(cfg) {
   const { ci, LAENDER, ANKUNFT } = cfg, NL = LAENDER.length, api = {};
+  // Format der Karte (siehe FORMATE): px/py rechnen Landkoordinaten in die Welt um; ex, ey = Rand links und oben, wenn mehr Platz ist, als das Land braucht
+  let format = 'quer', LW = 1000, HH = 756, OBEN = 64, GR = cfg.geo ? FORMATE.quer.gr : 68, ex = 0, ey = 0;
+  const UFER = 50; // so viel vom Bach ist an den Rändern zu sehen
+  const hoch = () => format === 'hoch', px = (x, l) => (hoch() ? x + ex : x + l * LW + ex), py = (y, l) => y - OBEN + ey + (hoch() ? l * HH : 0);
+  const P = (l, pts) => pts.map(([x, y]) => [format === 'flach' && (x === 0 || x === 1000) ? (l + x / 1000) * LW : px(x, l), hoch() && (y === 0 || y === 720) ? (l + y / 720) * HH : py(y, l)]); // Wege am Rand reichen immer bis zur Brücke
+  if (cfg.geo) cfg.geo.quer = LAENDER.map(L => ({ weg: L.weg, st: L.teile.map(T => T.steine[0]), aus: L.aus, label: L.label, abs: L.abs.map(A => [...A.box, A.wege]) }));
+  function setzeFormat(f, breite, hoehe) {
+    const F = FORMATE[f]; format = f; HH = Math.max(F.HH, hoehe || 0); ey = (HH - F.HH) / 2; OBEN = F.oben; GR = F.gr;
+    LW = Math.max(F.LW, breite || 0); ex = (LW - (f === 'hoch' ? 600 : 1000)) / 2;
+    cfg.geo[f].forEach((g, l) => { const L = LAENDER[l]; L.weg = g.weg; L.aus = g.aus; L.label = g.label; L.haus = g.haus;
+      L.teile.forEach((T, k) => { T.steine = [g.st[k]]; }); L.abs.forEach((A, k) => { A.box = g.abs[k].slice(0, 4); A.wege = g.abs[k][4]; }); });
+  }
   const ch = () => CA.KAPITEL[ci];
   const idx = id => ch().stationen.findIndex(s => s.id === String(id).replace('demo:', ''));
   const stat = id => ch().stationen[idx(id)];
@@ -100,14 +138,14 @@
   let land = 0, ansicht = 'dorf', mira = '', wackel = null, groesse = null;
 
   // ---------- Zeichnung der Welt (SVG für Boden und Wege, Knöpfe für alles Antippbare) ----------
-  const linie = pts => 'M' + pts.map(([x, y]) => `${x} ${y - OBEN}`).join(' L');
+  const linie = pts => 'M' + pts.map(([x, y]) => `${x} ${y}`).join(' L');
   function sprungWeg(pts) {
-    let d = `M${pts[0][0]} ${pts[0][1] - OBEN} L${pts[1][0]} ${pts[1][1] - OBEN}`;
+    let d = `M${pts[0][0]} ${pts[0][1]} L${pts[1][0]} ${pts[1][1]}`;
     for (let k = 1; k < pts.length - 2; k++) {
       const [x1, y1] = pts[k], [x2, y2] = pts[k + 1];
-      d += ` Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 60 - OBEN} ${x2} ${y2 - OBEN}`;
+      d += ` Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 60} ${x2} ${y2}`;
     }
-    const z = pts[pts.length - 1]; return d + ` L${z[0]} ${z[1] - OBEN}`;
+    const z = pts[pts.length - 1]; return d + ` L${z[0]} ${z[1]}`;
   }
   // Bach zwischen zwei Ländern: geschwungenes Ufer, Wasser mit Wellen
   function bach(x, H) {
@@ -118,8 +156,8 @@
     return s;
   }
   function boden() {
-    const W = LW * NL + 200, H = 820 - OBEN;
-    let s = `<svg class="kd-boden" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>
+    const H = HH, W = hoch() ? LW : LW * NL + 200, HG = hoch() ? HH * NL + 200 : HH;
+    let s = `<svg class="kd-boden" width="${W}" height="${HG}" viewBox="0 0 ${W} ${HG}" aria-hidden="true"><defs>
       <pattern id="kd-gitter" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#DCC7A4" stroke-width="1.5"/></pattern>
       <pattern id="kd-schraeg" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 60L60 0M-15 15L15 -15M45 75L75 45" fill="none" stroke="#D3CBA6" stroke-width="1.5"/></pattern>
       <pattern id="kd-stern" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 0V60M0 30H60M0 0L60 60M60 0L0 60" fill="none" stroke="#E2C7D4" stroke-width="1.2"/></pattern>
@@ -130,24 +168,29 @@
       <pattern id="kd-marmor" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#F6E3E3"/><path d="M18 0L36 18L18 36L0 18Z" fill="#E6B7C2" stroke="#C98FA0" stroke-width="1.5"/></pattern>
       <pattern id="kd-platten" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#9A93B8"/><rect x="2" y="2" width="36" height="36" rx="7" fill="#DEDAEC"/><path d="M8 9h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></pattern>
       <linearGradient id="kd-wasser" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3F8E95"/><stop offset=".45" stop-color="#68B7B6"/><stop offset="1" stop-color="#3F8E95"/></linearGradient></defs>`;
-    LAENDER.forEach((L, i) => { s += `<rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="${L.tint}"/><rect x="${i * LW}" y="0" width="${LW}" height="${H}" fill="url(#kd-${L.muster})" opacity=".7"/>`;
-      // Lehrkraft 23.12.: gemalter Boden (bilder/<bild>.webp, 1000 × 756), sonst Farbe mit Muster
-      if (L.bild) s += `<image href="bilder/${L.bild}.webp?v=1" x="${i * LW}" y="0" width="${LW}" height="${H}" preserveAspectRatio="none"/>`; });
+    LAENDER.forEach((L, i) => { const VOR = i === 0 && cfg.geo && format !== 'quer' ? UFER : 0; // vor dem ersten Land gibt es keinen Bach: der Boden reicht bis an den Rand
+      const X = hoch() ? 0 : i * LW - VOR, Y = hoch() ? i * HH - VOR : 0, LB = hoch() ? LW : LW + VOR, HB = hoch() ? H + VOR : H;
+      s += `<rect x="${X}" y="${Y}" width="${LB}" height="${HB}" fill="${L.tint}"/><rect x="${X}" y="${Y}" width="${LB}" height="${HB}" fill="url(#kd-${L.muster})" opacity=".7"/>`;
+      // Lehrkraft 23.12.: gemalter Boden (bilder/<bild>.webp, 1000 × 756; für hoch und flach eigene Fassungen), sonst Farbe mit Muster
+      if (L.bild) s += `<image href="bilder/${L.bild}${format === 'quer' ? '' : '-boden'}.webp?v=1" x="${X}" y="${Y}" width="${LB}" height="${HB}" preserveAspectRatio="none"/>`;
+      if (L.haus && format !== 'quer') s += `<image href="bilder/${L.bild}-haus.webp?v=1" x="${px(L.haus[0], i)}" y="${py(L.haus[1], i)}" width="${L.haus[2]}" height="${L.haus[2] * 1.05}" preserveAspectRatio="xMinYMin meet"/>`; });
     if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=1" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
+    else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
+      for (let i = 0; i < NL; i++) s += `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
     else { s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) s += bach(i * LW + LW, H); }
     LAENDER.forEach((L, i) => {
       if (L.steg) { // Holzsteg (Entwurf: Johannes): Schatten, Pfosten, Rand, Bretter; folgt immer dem Weg
         const e = linie(P(i, L.weg)), w = (c, b, x) => `<path d="${e}" fill="none" stroke="${c}" stroke-width="${b}" stroke-linejoin="round" ${x || ''}/>`;
         s += `<g transform="translate(5 11)" opacity=".28">${w('#0E3F6B', 50)}</g>` + w('#5A3518', 60, 'stroke-dasharray="11 74" stroke-dashoffset="-30"') + w('#5A3518', 48) + w('#B9834F', 42) + w('#C99663', 42, 'stroke-dasharray="17 19"') + w('#7A4B26', 42, 'stroke-dasharray="2 16"');
-        L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${p[0] + i * LW} ${p[1] - OBEN} L${q[0] + i * LW} ${q[1] - OBEN}`).join(' ')}" fill="none" stroke="#FFF4DC" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
+        L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${px(p[0], i)} ${py(p[1], i)} L${px(q[0], i)} ${py(q[1], i)}`).join(' ')}" fill="none" stroke="#FFF4DC" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
         return;
       }
       const [a, b] = L.strasse, d = L.sprung ? sprungWeg(P(i, L.weg)) : linie(P(i, L.weg));
       if (L.bild) s += `<path d="${d}" transform="translate(0 5)" fill="none" stroke="#4A2A14" stroke-opacity=".28" stroke-width="42" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#6B4A2C" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kd-${L.belag || 'pflaster'})" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>`;
       else s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${b}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`;
       if (L.schritte && !L.bild) s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="22" stroke-dasharray="3 20"/>`;
-      L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${p[0] + i * LW} ${p[1] - OBEN} L${q[0] + i * LW} ${q[1] - OBEN}`).join(' ')}" fill="none" stroke="#9C7A52" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
+      L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${px(p[0], i)} ${py(p[1], i)} L${px(q[0], i)} ${py(q[1], i)}`).join(' ')}" fill="none" stroke="#9C7A52" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
     });
     return s + '</svg>';
   }
@@ -204,7 +247,7 @@
     if (alle) Z.n = da === alle.length ? Math.min(...alle.map(sterne)) : 0;
     const zeile = Z.n ? STERN(Z.n) : !Z.auf ? 'noch zu' : da ? `${da} von ${alle.length} Stufen` : Z.frei ? 'freiwillig' : 'für die Brücke';
     const cls = ['kd-abs', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt ? 'jetzt' : '', wackel === A.id ? 'wackeln' : ''].join(' ');
-    const pos = `left:${x + l * LW}px;top:${y - OBEN}px;width:${w}px;height:${h}px`;
+    const pos = `left:${px(x, l)}px;top:${py(y, l)}px;width:${w}px;height:${h}px`;
     const titel = `aria-label="${esc(A.wahl ? A.name : st.titel)}${Z.auf ? '' : ' (noch zu)'}" data-kd="${A.id}"`;
     if (A.form.startsWith('renn')) {
       const wiese = Z.n ? '#C9DE8E' : Z.auf ? '#9CC36B' : '#C7CDB4', tw = Math.min(w - 70, 130);
@@ -226,6 +269,8 @@
     pruef: '<svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.3l6.6-.8z" fill="currentColor"/></svg>',
     grund: '<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 2h7v7H2zM16 2h7v7h-7zM9 9h7v7H9zM23 9h7v7h-7zM2 16h7v7H2zM16 16h7v7h-7zM9 23h7v7H9zM23 23h7v7h-7z" fill="currentColor"/></svg>'
   };
+  const NB = () => (cfg.geo ? { quer: 170, hoch: 196, flach: 176 }[format] : 160); // Breite der Namen unter den Steinen
+  const namePos = (X, Y, gr, hecke) => `left:${X - NB() / 2}px;top:${Y + gr / 2 + (hecke ? gr / 4 : 10)}px;width:${NB()}px`;
   function steine(T, l) {
     if (T.demo) return vorfuehrStein(T, l);
     const st = stat(T.id), Z = zustand(T.id), demo = !!st.demo && !T.nr, viele = T.stufen && T.stufen.length > 1;
@@ -234,36 +279,36 @@
     if (demoDran(T.id)) { Z.auf = false; Z.jetzt = false; }
     let h = '';
     T.steine.forEach(([x, y], k) => {
-      const gr = T.symbol === 'pruef' ? 96 : 68, erster = k === 0, letzter = k === T.steine.length - 1;
+      const gr = T.symbol === 'pruef' ? Math.round(GR * 1.41) : GR, X = px(x, l), Y = py(y, l), erster = k === 0, letzter = k === T.steine.length - 1;
       const nr = T.nr ? T.nr[k] : null;
       const hecke = HECKE[T.symbol], klein = hecke && !/^lab|thron/.test(T.symbol);
       const inhalt = hecke ? `<img src="bilder/${hecke}.webp?v=1" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
         : T.symbol ? SYMBOL[T.symbol] : erster && demo ? SYMBOL.vor : T.krone && letzter ? SYMBOL.krone : `<span>${nr || (demo ? k : k + 1)}</span>`;
       const cls = ['kd-stein', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + T.nr[0] + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
-      h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="left:${x + l * LW - gr / 2}px;top:${y - OBEN - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
-      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + (hecke ? 17 : 10)}px">${esc(titel)}</span>`;
+      h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="--gr:${gr}px;left:${X - gr / 2}px;top:${Y - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
+      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="${namePos(X, Y, gr, hecke)}">${esc(titel)}</span>`;
       // Stufen als kleine Punkte über dem Stein: So sieht man, wie weit man bei diesem Stein ist
-      if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${x + l * LW - 60}px;top:${y - OBEN - gr / 2 - 21}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}"></i>`).join('')}</span>`;
+      if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${X - 60}px;top:${Y - gr / 2 - 21}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}"></i>`).join('')}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
-      if (letzter && Z.n) h += `<span class="kd-sterne" style="z-index:2;left:${x + l * LW - 48}px;top:${T.nr ? Math.max(12, y - OBEN - gr / 2 - (klein ? 28 : hecke ? 40 : 26)) : y - OBEN + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
+      if (letzter && Z.n) h += `<span class="kd-sterne" style="z-index:2;left:${X - 48}px;top:${T.nr || cfg.geo ? Math.max(4, Y - gr / 2 - (klein ? 28 : hecke ? 40 : 26) * (cfg.geo ? 0.8 : 1)) : Y + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
     });
     return h;
   }
   function vorfuehrStein(T, l) {
     const st = stat(T.id), auf = offen(T.id), da = I.demoGesehen(st), jetzt = auf && !da && ziel(l) === T.id, [x, y] = T.steine[0], id = DEMO + T.id;
     const cls = ['kd-stein', 'vorfuehrung', da ? 'gesehen' : '', auf ? '' : 'zu', jetzt ? 'jetzt' : '', wackel === id ? 'wackeln' : ''].join(' ');
-    return `<button type="button" class="${cls}" data-kd="${id}" aria-label="${esc(`Vorführung: ${st.demoTitel}${da ? ', schon gesehen' : auf ? '' : ' (noch zu)'}`)}" style="left:${x + l * LW - 34}px;top:${y - OBEN - 34}px;width:68px;height:68px">${SYMBOL.vor}</button>`
-      + `<span class="kd-name${auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + 44}px">${esc(st.demoTitel)}</span>`;
+    return `<button type="button" class="${cls}" data-kd="${id}" aria-label="${esc(`Vorführung: ${st.demoTitel}${da ? ', schon gesehen' : auf ? '' : ' (noch zu)'}`)}" style="--gr:${GR}px;left:${px(x, l) - GR / 2}px;top:${py(y, l) - GR / 2}px;width:${GR}px;height:${GR}px">${SYMBOL.vor}</button>`
+      + `<span class="kd-name${auf ? '' : ' zu'}" style="${namePos(px(x, l), py(y, l), GR, false)}">${esc(st.demoTitel)}</span>`;
   }
   function bruecken() {
     let h = '';
     for (let i = 0; i < NL; i++) {
-      const y = LAENDER[i].aus - OBEN, x = cfg.bucht ? cfg.schildX : i * LW + LW - 64, auf = brueckeOffen(i);
+      const H0 = hoch(), y = H0 ? (i + 1) * HH : py(LAENDER[i].aus, i), x = cfg.bucht ? cfg.schildX : H0 ? px(LAENDER[i].aus, i) - 46 : (i + 1) * LW - 64, auf = brueckeOffen(i);
       const zeile = i === NL - 1 ? (auf ? cfg.weiter.zum : 'nach der Prüfung') : land === i + 1 ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
-      h += `<button type="button" class="kd-bruecke${cfg.tor || cfg.bucht ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - 30}px">
+      h += `<button type="button" class="kd-bruecke${cfg.tor || cfg.bucht ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - (H0 ? 62 : 30)}px">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg>${cfg.tor || cfg.bucht ? `<span>${cfg.tor || 'Brücke'}</span>` : ''}</button>
-        <span class="kd-bruecke-zeile" style="left:${x - 30}px;top:${y + 36}px">${zeile}</span>`;
+        <span class="kd-bruecke-zeile" style="${H0 ? (LAENDER[i].aus > 340 ? `left:${x - 202}px;text-align:right` : `left:${x + 106}px`) : `left:${format === 'flach' && land === i ? x - 88 : x - 30}px`};top:${H0 ? y - 14 : y + 36}px">${zeile}</span>`;
     }
     return h;
   }
@@ -277,14 +322,15 @@
   function katzenStelle(l) {
     const z = ziel(l), L = LAENDER[l];
     if (z) return stelle(z);
-    if (brueckeOffen(l)) return [cfg.bucht ? cfg.schildX - 56 : LW - 120, L.aus];
+    if (brueckeOffen(l)) return hoch() ? [L.aus - 10, HH - ey - 40] : format === 'flach' ? [LW - ex - 68, L.aus - 18] : [cfg.bucht ? cfg.schildX - 56 : LW - 120, L.aus];
     const T = L.teile[L.teile.length - 1]; return T.steine[T.steine.length - 1];
   }
+  const katzeX = (x, l, y) => (cfg.bucht ? px(x, l) + 40 : hoch() && x + GR / 2 + 78 > 600 ? px(x, l) - GR / 2 - (y > HH - ey - 60 ? 78 : 34) : px(x, l) + GR / 2 - 8);
   function katze() {
     const l = land, [x, y] = katzenStelle(l);
     // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
     const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
-    return `<span class="kd-katze" aria-hidden="true" style="left:${x + l * LW + (cfg.bucht ? 40 : 26)}px;top:${y - OBEN - (cfg.bucht ? 70 : 76)}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false"></span>`;
+    return `<span class="kd-katze" aria-hidden="true" style="left:${katzeX(x, l, y)}px;top:${py(y, l) - (cfg.bucht ? 70 : GR / 2 + 42)}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false"></span>`;
   }
   function miraText() {
     if (mira) return mira;
@@ -309,6 +355,7 @@
   // ---------- Bildschirme ----------
   function kopf(zurueck, titel) {
     const K = ch(), summe = I.sterneKapitel(K), max = K.stationen.length * 3;
+    titel = titel.replace(/· (.+)$/, '· <span>$1</span>');
     return `<div class="kd-kopf"><button class="btn kd-zurueck" id="kd-zurueck">‹ ${zurueck}</button><div class="kd-titel">${titel}</div><div class="kd-summe">⭐ ${summe} von ${max}</div></div>`;
   }
   async function szene() { const k = ch().id; if (!I.seen(k + '-start')) { await I.showScene(k, 'start'); I.markSeen(k + '-start'); } }
@@ -342,13 +389,13 @@
     const vorher = ansicht === 'land' ? land : null;
     ansicht = 'land'; land = Math.max(0, Math.min(NL - 1, l)); wackel = null; aktiv = api;
     mira = opts.ankunft ? `Willkommen ${LAENDER[land].im}! ${ANKUNFT[land]}` : opts.mira || '';
-    const von = opts.von && landVon(opts.von) === land ? stelle(opts.von, true) : null;
     const app = seite();
     app.innerHTML = `<div class="kd">${kopf('Landkarte', ch().titel + ' · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt">${welt()}</div></div></div>
       <div class="kd-mira"><span class="avatar" style="${window.kopfStil((window.SPRECHER || {})[cfg.sprecher], true)}">${esc(window.kopfText((window.SPRECHER || {})[cfg.sprecher], true))}</span><div class="kd-blase"><b>${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).name || 'Meisterin Mira')}</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
     $('#kd-zurueck').addEventListener('click', () => CA.showHome());
     app.querySelector('.kd-welt').addEventListener('click', klick);
     passe(vorher);
+    const von = opts.von && landVon(opts.von) === land ? stelle(opts.von, true) : null; // erst nach passe(): dann steht das Format fest
     // Lehrkraft 21.12.: Nach einem Stein läuft das Kätzchen sichtbar zum nächsten Stein (oder zur Brücke)
     const k = app.querySelector('.kd-katze'), [nx, ny] = katzenStelle(land);
     if (von && k && k.animate && (von[0] !== nx || von[1] !== ny)) {
@@ -361,32 +408,54 @@
   function welt() {
     stufenStellen();
     let h = boden();
-    LAENDER.forEach((L, i) => { h += `<span class="kd-land-name${L.bild ? ' tafel' : ''}" style="left:${i * LW + L.label[0]}px;top:${L.label[1] - OBEN}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
-    if (!cfg.bucht) h += `<span class="kd-land-name kd-hafen" style="left:${NL * LW + 30}px;top:20px"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
+    LAENDER.forEach((L, i) => { if (format === 'quer' || i === land) h += `<span class="kd-land-name${L.bild ? ' tafel' : ''}" style="left:${px(L.label[0], i)}px;top:${py(L.label[1], i)}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
+    if (!cfg.bucht) h += `<span class="kd-land-name kd-hafen" style="${hoch() ? `left:16px;top:${NL * HH + 60}px` : `left:${NL * LW + 30}px;top:20px`}"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
     LAENDER.forEach((L, i) => { L.abs.forEach(A => { h += abstecher(A, i); }); L.teile.forEach(T => { h += steine(T, i); }); });
     h += (cfg.extra ? cfg.extra() : '') + bruecken() + katze();
-    for (let l = 0; l < NL; l++) if (!landOffen(l)) h += `<span class="kd-nebel" style="left:${l * LW + 64}px;width:${l === NL - 1 ? LW + 136 : LW}px"></span>`;
+    for (let l = 0; l < NL; l++) if (!landOffen(l)) h += `<span class="kd-nebel" style="${hoch() ? `left:0;width:${LW}px;top:${l * HH + 64}px;height:${l === NL - 1 ? HH + 136 : HH}px` : `left:${l * LW + 64}px;width:${l === NL - 1 ? LW + 136 : LW}px;height:${HH}px`}"></span>`;
     return h;
   }
   // Größe: ein Land füllt die Breite (höchstens so hoch, dass Mira darunter passt); auf schmalen Handys wird gescrollt
   function passe(vorher) {
     const app = $('#app'), fenster = app.querySelector('.kd-fenster'), rahmen = app.querySelector('.kd-rahmen'), w = app.querySelector('.kd-welt');
     if (!fenster) return;
+    if (cfg.geo && fenster.clientWidth) return passeGeo(vorher, app, fenster, rahmen, w);
     // Sichtbar ist das Land mit einem Rand links und rechts, damit beide Brücken ganz zu sehen sind
     const RAND = cfg.bucht ? 0 : 80, SICHT = cfg.bucht ? 1080 : LW + 2 * RAND;
     const B = fenster.clientWidth || SICHT, schmal = B < 700, H = (window.innerHeight || 900) - 64 - (schmal ? 190 : 120);
-    // Handy hochkant: lieber größer und seitlich wischen, als alles winzig in die Breite zu quetschen
-    const s = schmal ? Math.max(0.55, Math.min(0.85, H / (820 - OBEN))) : Math.max(0.55, Math.min(1.15, B / SICHT, H / (820 - OBEN)));
+    // Handy hochkant: lieber größer und seitlich wischen, als alles winzig in die Breite zu quetschen (Kapitel 2 bis 4)
+    const s = schmal ? Math.max(0.55, Math.min(0.85, H / HH)) : Math.max(0.55, Math.min(1.15, B / SICHT, H / HH));
     groesse = s;
-    rahmen.style.width = SICHT * s + 'px'; rahmen.style.height = (820 - OBEN) * s + 'px';
+    rahmen.style.width = SICHT * s + 'px'; rahmen.style.height = HH * s + 'px';
     const ziel = l => `translateX(${-(l * LW - RAND) * s}px) scale(${s})`;
+    schiebe(ziel, vorher, w);
+    // Auf schmalen Bildschirmen: zur Katze scrollen
+    const k = app.querySelector('.kd-katze');
+    if (k && SICHT * s > B) fenster.scrollLeft = Math.max(0, (parseFloat(k.style.left) - land * LW + RAND) * s - B / 2);
+  }
+  function schiebe(ziel, vorher, w) {
     if (vorher != null && vorher !== land && w.animate) {
       w.style.transform = ziel(land);
       try { w.animate([{ transform: ziel(vorher) }, { transform: ziel(land) }], { duration: 650, easing: 'ease-in-out' }); } catch (e) { }
     } else w.style.transform = ziel(land);
-    // Auf schmalen Bildschirmen: zur Katze scrollen
-    const k = app.querySelector('.kd-katze');
-    if (k && SICHT * s > B) fenster.scrollLeft = Math.max(0, (parseFloat(k.style.left) - land * LW + RAND) * s - B / 2);
+  }
+  // Kapitel 1: das Format nehmen, in dem die Steine am größten sind; ein Land passt immer ganz ins Fenster
+  function passeGeo(vorher, app, fenster, rahmen, w) {
+    const B = fenster.clientWidth, kopfH = (app.querySelector('.kd-kopf') || {}).offsetHeight || 64, m = app.querySelector('.kd-mira'), niedrig = window.innerHeight < 480;
+    const H = Math.max(220, window.innerHeight - kopfH - (niedrig || !m ? 0 : m.offsetHeight));
+    const wahl = ['hoch', 'flach'].map(f => { const F = FORMATE[f], sb = f === 'hoch' ? F.LW : F.LW + 2 * UFER, sh = f === 'hoch' ? F.HH + 2 * UFER : F.HH; return { f, sb, sh, s: Math.min(1.2, B / sb, H / sh) }; })
+      .sort((a, b) => b.s * FORMATE[b.f].gr - a.s * FORMATE[a.f].gr)[0];
+    const s = wahl.s; groesse = s;
+    // Rest der Fläche mit Boden füllen statt mit leerem Rand
+    const F = FORMATE[wahl.f], H0 = wahl.f === 'hoch', breite = wahl.f === 'quer' ? 0 : Math.round(Math.min(F.LW * 1.5, B / s - (H0 ? 0 : 2 * UFER))), hoehe = wahl.f === 'quer' ? 0 : Math.round(Math.min(F.HH * 1.5, H / s - (H0 ? 2 * UFER : 0)));
+    const neu = [wahl.f, breite, hoehe].join();
+    if (w.dataset.format !== neu) { setzeFormat(wahl.f, breite, hoehe); neuZeichnen(); w.dataset.format = neu; w.className = 'kd-welt f-' + wahl.f; }
+    const sicht = hoch() ? [LW, HH + 2 * UFER] : [LW + 2 * UFER, HH];
+    rahmen.style.width = Math.min(B, sicht[0] * s) + 'px'; rahmen.style.height = sicht[1] * s + 'px';
+    // Vor dem ersten Land gibt es kein Ufer: dort beginnt das Bild am Rand des Landes
+    const ziel = l => (hoch() ? `translate(0px, ${-(l * HH - UFER) * s}px)` : `translate(${-(l * LW - UFER) * s}px, 0px)`) + ` scale(${s})`;
+    fenster.style.background = LAENDER[land].tint; 
+    schiebe(ziel, vorher, w);
   }
   function wackle(id, text) {
     wackel = id; mira = text; neuZeichnen();
@@ -445,10 +514,10 @@
   let zeitgeber = null;
   window.addEventListener('resize', () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(() => { if (aktiv === api && ansicht === 'land' && document.querySelector('.kd-welt')) passe(); }, 150); });
 
-  return Object.assign(api, { dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, zeige, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, ci });
+  return Object.assign(api, { dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, zeige, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, ci });
   }
 
-  CA.katzendorf = karte({ ci: 0, LAENDER: LAENDER_K1, ANKUNFT: ANKUNFT_K1, sprecher: 'mira',
+  CA.katzendorf = karte({ ci: 0, geo: GEO_K1, LAENDER: LAENDER_K1, ANKUNFT: ANKUNFT_K1, sprecher: 'mira',
     weiter: { name: 'Mäusehafen', kap: 'Kapitel 2', zum: 'zum Mäusehafen', nom: 'der Mäusehafen' },
     pruefText: 'Jetzt die Prüfung des Katzendorfs! Wenn du sie schaffst, bekommst du deinen ersten Orden.',
     fertigText: 'Du kennst alle Figuren! Über die Brücke geht es zum Mäusehafen.' });
