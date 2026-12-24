@@ -37,7 +37,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   CA.showZimmer(); doc.querySelectorAll('.overlay').forEach(x => x.remove());
   const ids = CA.KAPITEL[0].stationen.map(s => s.id), i0 = ids.indexOf('k1-koenig1');
   t(ids.slice(i0, i0 + 5).join() === 'k1-koenig1,k1-koenig-thron,k1-koenig1b,k1-koenig3,k1-koenig2' && !ids.includes('k1-koenig3d') && CA.findStation('k1-koenig3').st.hell === 2 && CA.findStation('k1-koenig3').st.dunkelPflicht
-    && w.CatAttack.katzendorf.LAENDER[3].teile.map(x => x.id).join() === 'k1-koenig1,k1-koenig-thron,k1-koenig1b,k1-koenig3',
+    && w.CatAttack.katzendorf.LAENDER[3].teile.filter(x => !x.demo).map(x => x.id).join() === 'k1-koenig1,k1-koenig-thron,k1-koenig1b,k1-koenig3',
     'Königs-Land: ▶1 Fische, 2 Zum Thron, 3 Hindernisse, 4 Labyrinth (hell, hell, dunkel), dann die Rennbahn');
   const o = CA.findStation('k1-koenig-thron'); CA.openStation(o.ci, o.i); await sleep(200);
   const los = doc.querySelector('.overlay [data-k]'); if (los) los.click(); await sleep(300);

@@ -33,10 +33,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   {
     const mitWache = K1.stationen.filter(s => (s.gen && s.gen.wachen) || (Array.isArray(s.runden) && s.runden.some(r => r.wachen || (r.gen && r.gen.wachen)))).map(s => s.id);
     t(mitWache.length === 0, 'Kapitel 1 ohne Wachen' + (mitWache.length ? ': ' + mitWache.join(', ') : ''));
-    const r4 = K1.stationen.find(s => s.id === 'k1-bauer1').runden[3];
+    const r4 = K1.stationen.find(s => s.id === 'k1-bauer-stopp').runden[0];
     await oeffne('k1-bauer1', 200);
     // Runde 4 direkt laden geht nicht von außen; die Spielfunktion zeigt den Stopper: über playBoard mit festen Runden prüfen
-    t(r4.stopper && r4.stopper[0][0] === 'g7', 'Der Bauer, Runde 4: der schwarze Springer steht nur im Weg (keine Wache)');
+    t(r4.stopper && r4.stopper[0][0] === 'g7', 'Bauer und Hindernis: der schwarze Springer steht nur im Weg (keine Wache)');
   }
   // 2. Reihenfolge und Bonus
   {
@@ -45,7 +45,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const bonus = K1.stationen.filter(s => s.bonus).map(s => s.id).sort();
     t(bonus.join() === 'k1-dame-rennen,k1-erdbeben,k1-kekse,k1-koenig2,k1-laeufer2,k1-nachbeben,k1-turm2', 'Kapitel 1: die vier Rennen, Brezels Buchstabenkekse, großes Erdbeben und Nachbeben sind Extra-Stationen (Lehrkraft 21.12.)');
     const haupt = K1.stationen.filter(s => !s.bonus).map(s => s.id);
-    t(JSON.stringify(haupt) === JSON.stringify(['k1-turm1', 'k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab', 'k1-laeufer1', 'k1-laeufer1b', 'k1-laeufer-lab', 'k1-laeufer-disco', 'k1-dame1', 'k1-dame1b', 'k1-dame2', 'k1-dame2d', 'k1-koenig1', 'k1-koenig-thron', 'k1-koenig1b', 'k1-koenig3', 'k1-springer1', 'k1-springer2', 'k1-springer-parken', 'k1-pferderennen', 'k1-bauer1', 'k1-bauer3', 'k1-aufstellung', 'k1-boss']), 'Hauptweg K1 (21.12.): Turm bis König je Fische, Hindernisse, Labyrinth hell, Labyrinth dunkel; Springer: Fische, Ziele, Parken, Pferderennen');
+    t(JSON.stringify(haupt) === JSON.stringify(['k1-turm1', 'k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab', 'k1-laeufer1', 'k1-laeufer1b', 'k1-laeufer-lab', 'k1-laeufer-disco', 'k1-dame1', 'k1-dame1b', 'k1-dame2', 'k1-dame2d', 'k1-koenig1', 'k1-koenig-thron', 'k1-koenig1b', 'k1-koenig3', 'k1-springer1', 'k1-springer2', 'k1-springer-parken', 'k1-pferderennen', 'k1-bauer1', 'k1-bauer-stopp', 'k1-bauer3', 'k1-aufstellung', 'k1-boss']), 'Hauptweg K1 (21.12.): Turm bis König je Fische, Hindernisse, Labyrinth hell, Labyrinth dunkel; Springer: Fische, Ziele, Parken, Pferderennen');
     const typen = K1.stationen.filter(s => s.figur && s.figur !== 'p').map(s => s.figur + ':' + s.typ).join(' ');
     t(['r', 'b', 'q', 'k'].every(f => typen.includes(f + ':collect') && typen.includes(f + ':maze') && typen.includes(f + ':race')) && !typen.includes('n:maze') && !typen.includes('n:race'), 'Turm, Läufer, Dame, König: Fische, Labyrinth, Zeitspiel; Springer ohne Labyrinth und Rennen');
     const ids2 = K2.stationen.map(s => s.id);

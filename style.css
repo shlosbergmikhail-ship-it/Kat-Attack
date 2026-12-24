@@ -1085,3 +1085,16 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .regal-faecher .orden-bild { width: 100%; height: 100%; filter: drop-shadow(0 .4cqw .3cqw rgba(30, 12, 2, .55)); } .regal-faecher i.da.gold .orden-bild { filter: drop-shadow(0 0 .9cqw rgba(255, 214, 90, .9)); }
 /* Szenen ohne Bild: warmer Grund statt Grau, bis das Bild gemalt ist */
 .scene-pic { background: radial-gradient(circle at 50% 45%, #FFF6E0, #E8CB98); }
+/* ----- Karte Kapitel 1 (Lehrkraft 24.12.): Vorführ-Steine, Heckenlabyrinthe, Rekordschild, Brücken ohne Schrift ----- */
+.kd-stein.vorfuehrung.gesehen { background: #FFF6E2; color: #2F8F46; }
+.kd-stein.hecke { background: none; border: 0; box-shadow: none; }
+.kd-stein.hecke img { position: absolute; left: 50%; top: 50%; width: 128px; max-width: none; transform: translate(-50%, -50%); filter: drop-shadow(0 5px 3px rgba(40, 20, 10, .35)); }
+.kd-stein.hecke .kd-nr { right: -10px; bottom: -14px; width: 30px; height: 30px; font-size: 16px; line-height: 24px; z-index: 1; }
+.kd-stein.hecke.zu img { filter: grayscale(.75) brightness(1.08) drop-shadow(0 5px 3px rgba(40, 20, 10, .3)); }
+.kd-stein.hecke.jetzt { box-shadow: 0 0 34px 26px rgba(242, 179, 61, .75); }
+.kd-stein.hecke.fertig .kd-nr { background: #F2B33D; }
+.kd-rekord { position: absolute; right: -6px; top: 6px; display: flex; align-items: center; gap: 4px; white-space: nowrap; background: #C0392B; color: #FFF6E2; border: 3px solid #4A2A14; border-radius: 10px; padding: 2px 10px 3px 7px; font-size: 14px; font-weight: 800; transform: rotate(5deg); box-shadow: 0 3px 0 #4A2A14; }
+.kd-rekord b { font-size: 19px; line-height: 1.1; } .kd-rekord i { font-style: normal; }
+.kd-bruecke.ohne-text > svg { margin: 0; width: 34px; height: 34px; padding: 5px; box-sizing: content-box; background: #FFF6E2; border: 2px solid #4A2A14; border-radius: 50%; }
+.kd-bruecke.ohne-text.auf > svg { background: #F9CF63; }
+.sq.m-ring::after { width: 86%; height: 86%; background: none; box-shadow: inset 0 0 0 4px rgba(255, 246, 226, .95), 0 0 0 2px rgba(74, 42, 20, .55); z-index: 0; }

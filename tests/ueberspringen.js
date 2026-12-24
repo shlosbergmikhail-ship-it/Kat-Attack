@@ -26,7 +26,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(offen(0, 'k1-laeufer1') && knopf(0, 'k1-turm2').classList.contains('bonus') && knopf(0, 'k1-laeufer1').classList.contains('next'), 'Nach Stein 4: Läufer offen (nächster Schritt), Turm-Rennen ist Extra-Station');
   K1.stationen.forEach(s => { if (/laeufer|dame|koenig|springer1/.test(s.id) && !s.bonus) P.stars[s.id] = 3; }); karte();
   t(!knopf(0, 'k1-springer2').classList.contains('bonus') && offen(0, 'k1-springer2') && !offen(0, 'k1-pferderennen') && !offen(0, 'k1-bauer1'), 'Springer mit 3 Sternen: Springer-Ziele Pflicht, Pferderennen und der Bauer noch zu');
-  P.stars['k1-springer2'] = 1; P.stars['k1-springer-parken'] = 1; P.stars['k1-pferderennen'] = 1; P.stars['k1-bauer1'] = 3; karte();
+  P.stars['k1-springer2'] = 1; P.stars['k1-springer-parken'] = 1; P.stars['k1-pferderennen'] = 1; P.stars['k1-bauer1'] = 3; P.stars['k1-bauer-stopp'] = 3; karte();
   t(offen(0, 'k1-bauer1') && knopf(0, 'k1-kekse').classList.contains('bonus'), 'Nach dem Pferderennen ist der Bauer offen, Brezels Buchstabenkekse ist Extra-Station');
   t(offen(0, 'k1-bauer3') && !offen(0, 'k1-aufstellung'), '„Bauer wird Dame“ bleibt Pflicht, auch mit 3 Sternen beim Bauern');
   // 4. Kapitel 2
