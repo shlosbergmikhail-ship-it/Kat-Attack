@@ -1066,6 +1066,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .kd-stein.vorfuehrung.gesehen { background: #FFF6E2; color: #2F8F46; }
 .kd-stein.hecke { background: none; border: 0; box-shadow: none; }
 .kd-stein.hecke img { position: absolute; left: 50%; top: 50%; width: 128px; max-width: none; transform: translate(-50%, -50%); filter: drop-shadow(0 5px 3px rgba(40, 20, 10, .35)); }
+.kd-stein.hecke.klein img { width: 112px; }
 .kd-stein.hecke .kd-nr { right: -10px; bottom: -14px; width: 30px; height: 30px; font-size: 16px; line-height: 24px; z-index: 1; }
 .kd-stein.hecke.zu img { filter: grayscale(.75) brightness(1.08) drop-shadow(0 5px 3px rgba(40, 20, 10, .3)); }
 .kd-stein.hecke.jetzt { box-shadow: 0 0 34px 26px rgba(242, 179, 61, .75); }
