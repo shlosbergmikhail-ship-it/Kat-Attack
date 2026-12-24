@@ -1129,3 +1129,27 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .kd-mira { position: absolute; z-index: 4; top: 4px; left: 158px; right: 140px; width: auto; max-width: none; margin: 0; padding: 0; gap: 8px; align-items: center; }
   .kd-mira .avatar { width: 42px; height: 42px; } .kd-blase { padding: 3px 10px; border-width: 2px; box-shadow: none; } .kd-blase b { display: none; } .kd-blase p { font-size: 13px; line-height: 1.2; margin: 0; }
 }
+
+/* ===== Übergänge (24.12.2026, js/buehne.js) ===== */
+.board.gleitet .piece { transition: left .45s cubic-bezier(.4, 0, .2, 1), top .45s cubic-bezier(.4, 0, .2, 1); }
+.bn-karte { position: fixed; z-index: -1; pointer-events: none; overflow: hidden; background: var(--bg); }
+.bn-karte::after { content: ''; position: absolute; inset: 0; background: rgba(40, 20, 8, .22); animation: bn-dunkel .2s; } @keyframes bn-dunkel { from { opacity: 0; } }
+.bn-ebene { position: fixed; margin: 0; z-index: 40; pointer-events: none; } .bn-ebene.app.station-view { min-height: 0; }
+.bn-ebene.bn-nur-brett { z-index: 41; display: block; background: none; box-shadow: none; } .bn-ebene.bn-nur-brett::before { display: none; }
+.bn-ding { position: fixed; z-index: 45; pointer-events: none; display: block; } .bn-ding svg { display: block; width: 100%; height: 100%; } .bn-karte .bn-ding { z-index: 1; }
+.bn-gold { color: #FFC83D; filter: drop-shadow(0 0 6px rgba(255, 210, 90, .9)); }
+.bn-schein { border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 130, .95), rgba(255, 200, 61, .5) 45%, rgba(255, 200, 61, 0) 70%); }
+.bn-stern { color: #FFC83D; font-style: normal; font-weight: 800; text-align: center; text-shadow: -1.5px -1.5px 0 #4A2A14, 1.5px -1.5px 0 #4A2A14, -1.5px 1.5px 0 #4A2A14, 1.5px 1.5px 0 #4A2A14; }
+.bn-schnipsel { border-radius: 3px; }
+.kd-stein.bn-unfertig { background: #FFFDF8; } .kd-stein.bn-noch-zu, .kd-stein.bn-noch-zu.jetzt { background: #D8CCB8; color: #9A8A74; animation: none; box-shadow: 0 6px 0 #4A2A14; }
+.bn-weg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; } .bn-weg path { fill: none; stroke: #FFD75A; stroke-width: 20; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; filter: drop-shadow(0 0 9px #FFC83D); opacity: 0; }
+.topbar > .counter.bn-zaehler { display: inline-flex; align-items: center; gap: 2px; padding: 3px 10px 3px 7px; } .topbar > .counter.bn-zaehler[hidden] { display: none; }
+.bn-pf { display: block; width: 22px; height: 22px; color: #E6D9C2; opacity: .75; } .bn-pf svg { display: block; } .bn-pf.jetzt { opacity: 1; color: #FFF; } .bn-pf.da { opacity: 1; color: #FFC83D; } .bn-zaehler b { margin-left: 5px; }
+/* Ergebniskarte: Das Brett bleibt zu sehen, „Weiter“ ist der große Knopf */
+.overlay.bn-fest { background: rgba(40, 20, 8, .16); } .bn-fest > .card { position: relative; z-index: 1; margin: auto auto 0; padding: 14px 18px 16px; } .bn-fest.daneben > .card { margin: auto; }
+.bn-fest .card h3 { margin: 0; } .bn-fest .card p { font-size: 17px; margin: 4px 0 10px; } .bn-fest .card .kann { padding: 8px 12px; }
+.bn-fest .big-stars { font-size: 50px; line-height: 1.1; } .bn-fest .big-stars span { display: inline-block; } .bn-fest .big-stars .an { color: #FFC83D; text-shadow: -1.5px -1.5px 0 #4A2A14, 1.5px -1.5px 0 #4A2A14, -1.5px 1.5px 0 #4A2A14, 1.5px 1.5px 0 #4A2A14; }
+.bn-kz { position: absolute; left: 14px; bottom: calc(100% - 14px); width: 62px; z-index: -1; } .bn-kz img { display: block; width: 100%; }
+.bn-knoepfe .btn.primary { flex: 1 0 100%; font-size: 23px; padding: 12px 20px; } .bn-knoepfe .btn.primary::after { content: ''; display: inline-block; width: 15px; height: 15px; margin-left: 12px; border: solid currentColor; border-width: 5px 5px 0 0; transform: rotate(45deg); border-radius: 2px; }
+.bn-fest:not(.daneben) .hb-flosse { bottom: calc(var(--bn-oben, 0px) - 12px); right: 6px; width: min(30vw, 20vh, 220px); } /* Flosse schaut über die Karte, seine Seifenblasen steigen nicht über den Text */
+.bn-fest .hb-blase { z-index: 0; }

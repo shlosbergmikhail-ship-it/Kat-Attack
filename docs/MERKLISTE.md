@@ -11,8 +11,15 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - [x] Schachcafé: alle fünf Szenenbilder mit Kätzchen (Vorlagen `cafe-innen.jpg`, `kruemel-cafe.jpg`)
 - [x] Lange Treppe (6) und Abschluss des Mattturms (3): Szenenbilder mit Kätzchen (Vorlagen `turm-treppe.jpg`, `turm-tuer.jpg`, `turm-leuchtet.jpg`, `kruemel-treppe.jpg`)
 
-## Fertig auf der Prüfseite, noch nicht in `main` (Zweig `karte-relief`)
+## Karte Kapitel 1 (übernommen, PR 129)
+
 - [ ] Dorfkarte Kapitel 1 responsiv: hochkant, quer und Laptop, größere Steine, kein Wischen (`js/katzendorf.js` FORMATE/GEO_K1, `tools/karten-boden.py`), freie Flächen als Terrassen-Relief (Lehrkraft 24.12. aus drei Fassungen gewählt; `tools/karten-relief.py`). Die gemalten Kleinigkeiten liegen als Vorlage in `docs/bilder/figuren/deko-1.jpg` und `deko-2.jpg`
+
+## Pilot Übergänge (Zweig `uebergaenge`, nur Prüfseite)
+
+- `js/buehne.js`: Karte → Brett → Stufen auf demselben Brett → Ergebniskarte → Karte, bisher nur „Der Turm schlägt“ (`PILOT`). Konzept: https://claude.ai/artifact/5WoUYTqeXEFxZzkXPvAjgK
+- Offen: Freigabe der Lehrkraft, Test auf einem echten Schul-iPad, dann die übrigen Schlag-Steine im Mäusehafen, danach die anderen Kapitel
+- Bildschirmaufnahme der Referenz-App kam nicht an (nur der Text)
 
 ## Karten, noch offen
 - [ ] Mäusehafen, Katzenarena und Königshof ebenso responsiv machen (dort muss man auf dem Handy noch wischen, Steine zu klein)

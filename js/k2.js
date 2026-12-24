@@ -435,7 +435,7 @@
     }
     const rest = () => V.b.filter(p => p && !isW(p)).length;
     function load() {
-      const R = st.runden[ri]; V.load(fen(R)); b.clearArrows(); V.draw(); busy = false;
+      const R = st.runden[ri]; V.load(fen(R)); b.clearArrows(); if (ctx.buehne) b.neueAufgabe(); V.draw(); busy = false;
       ctx.counter(`Runde ${ri + 1}/${st.runden.length}`);
       ctx.say(R.text || (ri === 0 ? (st.vorfuehrung === false ? st.intro + ' Schlag eine schwarze Figur!' : 'Jetzt du! Schlag eine schwarze Figur.') : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`));
       ctx.select(q => !busy && isW(V.b[q]), (f, t) => legalMoves(mk(V.b, 'w')).some(m => m.from === f && m.to === t), () => (busy ? -1 : V.b.findIndex(isW)));
@@ -454,7 +454,7 @@
           if (ri < st.runden.length) return load();
           const stars = fehler === 0 ? 3 : fehler <= 2 ? 2 : 1;
           ctx.finish(stars, fehler ? `${fehler} ${fehler === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Alles auf Anhieb geschlagen!');
-        }, 1300);
+        }, ctx.buehne ? 0 : 1300); // mit Übergängen: erst speichern, dann feiern
         return;
       }
       ctx.say(m.cap ? 'Zack! Jetzt ist Schwarz am Zug …' : 'Schwarz ist am Zug …', m.cap ? 'good' : '');
@@ -467,8 +467,10 @@
     });
     // Vorführung (Lehrkraft 8.12.: der Turm schlägt wirklich; 9.12.: mit Zugfolge)
     async function vorfuehrung() {
-      const R = st.runden[0]; V.load(fen(R)); b.clearArrows(); V.draw(); ctx.counter('Beispiel'); ctx.select(() => false);
-      ctx.say(st.intro + ' Schau zu!'); if (!await ctx.wait(3800)) return false;
+      const R = st.runden[0]; V.load(fen(R)); b.clearArrows(); if (ctx.buehne) b.neueAufgabe(); V.draw(); ctx.counter('Beispiel'); ctx.select(() => false);
+      // Mit Übergängen: Die Erklärung stand gerade auf der Karte mit „Los!“, hier genügt ein Satz. Wer den Stein schon kennt, darf überspringen
+      if (ctx.buehne && ctx.buehne.vorherWert) ctx.tray('<button class="btn" data-los="1">Kenne ich schon, los!</button>').querySelector('[data-los]').addEventListener('click', () => { ctx.bump(); ctx.tray(null); load(); });
+      ctx.say(ctx.buehne ? 'Schau zu, wie der Turm schlägt!' : st.intro + ' Schau zu!'); if (!await ctx.wait(ctx.buehne ? 1900 : 3800)) return false;
       const m1 = schlaege()[0]; b.arrow(m1.from, m1.to, 'good', 1400);
       ctx.say(`${cap(DER[V.b[m1.from].toLowerCase()])} schlägt ${DEN[V.b[m1.to].toLowerCase()]}: Er zieht einfach auf ihr Feld.`); if (!await ctx.wait(2600)) return false;
       V.move(m1.from, m1.to); V.draw({ [m1.to]: 'good' }); ctx.say('Zack! Die Figur ist geschlagen und muss vom Brett.', 'good'); if (!await ctx.wait(2400)) return false;
@@ -484,7 +486,7 @@
     }
     ctx.buttons({ tip: () => { if (busy) return; const m = schlaege()[0]; if (m) { b.arrow(m.from, m.to, 'good', 1600); ctx.say('Diese Figur kannst du schlagen.'); } } });
     if (st.vorfuehrung === false) load();
-    else vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
+    else vorfuehrung().then(ok => { if (ok && ctx.alive()) { if (ctx.buehne) ctx.tray(null); load(); } });
   };
 
   // ---------- Prüfung Kapitel 2, neu (Lehrkraft 9.12.2026: „Neue einfache Prüfung“) ----------

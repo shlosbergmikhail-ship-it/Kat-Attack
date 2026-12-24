@@ -605,6 +605,7 @@
   const imDorf = (ci, opts = {}) => !opts.st && !!karteVon(ci);
   // Lehrkraft 18.12.: Aus einer Station geht es zurück auf den Lernpfad ihres Kapitels (Kapitelseite der Landkarte)
   function zurKarte(ci, i, opts = {}) {
+    current = null; // verzögerte Aktionen der verlassenen Station verfallen (sonst sprach die Vorführung ins Leere)
     const W = window.CatAttack && window.CatAttack.weltkarte;
     if (imDorf(ci, opts)) karteVon(ci).zeige(KAPITEL[ci].stationen[i].id);
     else if (W && !opts.st && ci > 0 && ci < KAPITEL.length) W.kapitel(ci);
@@ -754,12 +755,17 @@
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const nurDemo = !training && !opts.st && !!st.demoTitel && (!!opts.vorfuehrung || demoOffen(st)); // ▶-Stein: nur zusehen, keine Sterne
+    // 24.12. (Pilot, js/buehne.js): gemeinsame Übergänge; bleib = Brett und Rahmen der Stufe davor, die stehen bleiben
+    const buehne = window.BUEHNE ? window.BUEHNE.fuer(ci, st, opts, !training && !opts.st && !nurDemo) : null, bleib = (buehne && opts.bleib) || null;
+    if (window.BUEHNE) window.BUEHNE.schnell();
+    const vonKarte = buehne && !bleib ? buehne.vorher() : null;
     const token = {}; current = token;
     // Fehlerliste 18.12. (F4): Sprecher je Station (st.sprecher), sonst Mira. Seit 20.12. (Fable G1) gibt der Baron keine
     // Prüfung mehr: jede Prüfung nennt ihre Ortskatze, nur das Finale den Baron.
     const sprecher = SPRECHER[st.sprecher || 'mira'] || {};
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
     // Kulisse des Spiels (spiele.css): Kapitel 1 und die Pferdeäpfel in Kapitel 2, alles andere bleibt auf Pergament
+    if (!bleib) {
     const kulisse = ci === 0 || st.typ === 'apples2' ? KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse; delete app.dataset.welt;
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : nurDemo ? '▶\uFE0E ' : st.bonus ? '+ ' : stationsNummer(ch, i) ? stationsNummer(ch, i) + '. ' : ''}${nurDemo ? st.demoTitel : st.titel}</div>${TEST && !nurDemo ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
@@ -767,22 +773,27 @@
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button><button class="btn" data-a="wachen" hidden>👁 Wachen-Felder</button></div>`;
     // Lehrkraft 12.12.: Werte-Tafel neben dem Brett (z. B. „Lohnt sich der Tausch?“)
     if (st.wertetafel) app.querySelector('.actions').insertAdjacentHTML('beforeend', `<div class="wertetafel"><b>Was ist wie viel wert?</b><span>${[['P', 1], ['N', 3], ['B', 3], ['R', 5], ['Q', 9]].map(([p, v]) => `<span class="wert"><img src="${window.PIECE_IMG[p]}" alt="">${v}</span>`).join('')}</span></div>`);
-    app.querySelector('.back').addEventListener('click', training ? showHome : () => zurKarte(ci, i, opts));
-    const tok = app.querySelector('[data-a="testok"]'); if (tok) tok.addEventListener('click', () => ctx.finish(3, 'Im Testmodus als geschafft markiert.'));
-    const sb = app.querySelector('.say-row .speak'); if (sb) sb.addEventListener('click', () => speak(app.querySelector('.say').textContent));
+    }
+    const halt = bleib || { regel: {}, handlers: {} }; // was beim Brett bleibt, wenn die nächste Stufe darauf aufbaut
+    halt.zurueck = training ? showHome : buehne ? () => { current = null; buehne.heim('abbruch'); } : () => zurKarte(ci, i, opts);
+    if (!bleib) app.querySelector('.back').addEventListener('click', () => halt.zurueck());
+    if (buehne) app.querySelector('.topbar .title').textContent = buehne.titel;
+    const tok = app.querySelector('[data-a="testok"]'); halt.testok = () => ctx.finish(3, 'Im Testmodus als geschafft markiert.'); if (tok && !bleib) tok.addEventListener('click', () => halt.testok());
+    const sb = app.querySelector('.say-row .speak'); if (sb && !bleib) sb.addEventListener('click', () => speak(app.querySelector('.say').textContent));
     stopSpeak();
-    const handlers = {};
-    app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
-    let canSelect = () => false, isTarget = () => false, autoFrom = () => -1;
-    const welt = ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
-    const board = Board($('#board'), { ...welt, canSelect: (sq, pc) => canSelect(sq, pc), isTarget: (a, b) => isTarget(a, b), autoFrom: () => autoFrom() });
+    const handlers = halt.handlers, regel = halt.regel;
+    if (!bleib) app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
+    Object.assign(regel, { canSelect: () => false, isTarget: () => false, autoFrom: () => -1 });
+    const welt = bleib ? bleib.welt : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
+    const board = bleib ? bleib.board : Board($('#board'), { ...welt, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
+    Object.assign(halt, { welt, board });
     // Lehrkraft 8.12.: Feldnamen erst ab „Brett und Notation“ (Anfang Kapitel 6). Davor keine Randbeschriftung a–h, 1–8.
     // Maßgeblich ist das Kapitel, in dem die Station steht (auch im Training); st.coords erzwingt sie.
     board.set({ coords: st.coords !== false }); // Lehrkraft 12.12.: Koordinaten von Anfang an sichtbar (Reihen 1/2 Weiß, 7/8 Schwarz, Buchstaben) // Parkplatz: ohne Randbeschriftung wie in K1–K5
     const alive = () => current === token;
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
-      st, board, alive, nurDemo, restartStation: () => openStation(ci, i),
+      st, board, alive, nurDemo, buehne, restartStation: () => openStation(ci, i),
       bump() { epoch++; board.clearArrows(); },
       alive() { return alive(); },
       later(fn, ms) { const e = epoch; setTimeout(() => { if (alive() && e === epoch) fn(); }, ms); },
@@ -798,7 +809,10 @@
       hearts(n, max = VERSUCHE) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; e.innerHTML = '🐾'.repeat(Math.max(0, n)) + '<span class="off">' + '🐾'.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Versuche'); e.title = 'Versuche für diese Aufgabe'; },
       // Blitz-Runden: 9 Leben wie eine Katze
       leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.textContent = `🐈 ${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
-      counter(t) { const e = app.querySelector('.counter'); e.hidden = t == null; if (t != null) e.textContent = t; },
+      counter(t) {
+        const e = app.querySelector('.counter'), pf = !!buehne && t != null && t !== 'Beispiel'; e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
+        if (pf) { e.innerHTML = buehne.zaehler(); e.setAttribute('aria-label', buehne.zaehlerText); } else if (t != null) { e.textContent = t; e.removeAttribute('aria-label'); }
+      },
       timer(t, low) { const e = app.querySelector('.timer'); e.hidden = t == null; if (t != null) { e.textContent = t; e.classList.toggle('low', !!low); } },
       buttons(h) {
         for (const a of ['tip', 'demo', 'restart', 'wachen']) { handlers[a] = h[a] || null; const b = app.querySelector(`[data-a="${a}"]`); b.hidden = !h[a]; b.classList.remove('pulse'); }
@@ -806,11 +820,11 @@
       showBoard(on) { app.querySelector('.board-wrap').hidden = !on; },
       pulse(a, on = true) { app.querySelector(`[data-a="${a}"]`).classList.toggle('pulse', on); },
       tray(html) { const e = app.querySelector('.tray'); e.hidden = html == null; e.innerHTML = html || ''; return e; },
-      select(fn, target, auto) { canSelect = fn; isTarget = target || (() => false); autoFrom = auto || (() => -1); },
+      select(fn, target, auto) { regel.canSelect = fn; regel.isTarget = target || (() => false); regel.autoFrom = auto || (() => -1); },
       shake() { const e = $('#board'); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); },
-      overlay(html, btns) {
+      overlay(html, btns, cls = '') {
         return new Promise(res => {
-          const o = document.createElement('div'); o.className = 'overlay';
+          const o = document.createElement('div'); o.className = 'overlay' + (cls ? ' ' + cls : '');
           o.innerHTML = `<div class="card">${html}<div class="row">${btns.map((b, k) => `<button class="btn${k === 0 ? ' primary' : ''}" data-k="${k}">${b}</button>`).join('')}</div></div>`;
           document.body.appendChild(o);
           const stop = setInterval(() => { if (!alive()) { o.remove(); clearInterval(stop); res(-1); } }, 300);
@@ -840,7 +854,7 @@
         const ordenNeu = st.boss && stars > 0 && !starsOf(st.id) && ordenVon(ch); // erste bestandene Prüfung eines Ortes mit Orden
         if (stars > 0) setStars(st.id, stars);
         logResult(st.id, stars, false);
-        if (welt.fertig) welt.fertig(stars);
+        if (welt.fertig && !buehne) welt.fertig(stars);
         // Optionale Trainingsspiele bleiben für die Revanche in derselben Station.
         if (st.ohneGold && extra.spiel) {
           const spiel = extra.spiel;
@@ -855,6 +869,7 @@
         const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
         const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
+        const naechsteStufe = () => (st.basis && imDorf(ci, opts) ? ch.stationen.findIndex((x, k) => k > i && x.basis === st.basis && !!x.bonus === !!st.bonus && !starsOf(x.id)) : -1);
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
         const frei = ch.stationen.map((x, j) => j).filter(j => j > i && uebersprungen(ch, j) && gruppenStart(ch, j) === i && !starsOf(ch.stationen[j].id));
@@ -864,8 +879,20 @@
         const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! ${nochPflicht ? '' : 'Du darfst gleich weiter zur nächsten Figur. '}${namen} ${frei.length > 1 ? 'sind' : 'ist'} jetzt ${frei.length > 1 ? 'Extra-Stationen' : 'eine Extra-Station'}: Du kannst ${frei.length > 1 ? 'sie' : 'sie'} auch später spielen. Für den goldenen Orden ${frei.length > 1 ? 'gehören sie' : 'gehört sie'} dazu.</p>` : '';
         const goldNeu = stars > 0 && kapitelGold(ch) && !progress['gold-' + ch.id] && (progress['gold-' + ch.id] = 1, store.save(progress), true);
         const goldHtml = goldNeu ? `<p class="kann gold-text">🏆 Gold! Alle Extra-Stationen und eine fehlerfreie Prüfung.${ordenVon(ch) ? ' Dein Orden im Regal ist jetzt golden.' : ''}</p>` : '';
-        const k = await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
+        // Pilot (js/buehne.js): Alles ist gespeichert. Gibt es nichts zu lesen, geht es auf demselben Brett zur nächsten Stufe weiter;
+        // die Ergebniskarte kommt erst, wenn der ganze Stein geschafft ist.
+        const buehneAn = buehne && stars > 0; let fest = null;
+        if (buehneAn) {
+          await buehne.teil(); if (!alive()) return;
+          const j = naechsteStufe();
+          if (j >= 0 && !sprung && !goldHtml && !extra.html) { openStation(ci, j, { bleib: halt }); return; }
+          fest = ctx.overlay(buehne.festHtml(stars, text, kannHtml(ch.stationen.find(x => x.id === st.basis) || st, stars), (extra.html || '') + sprung + goldHtml), btns, 'bn-fest');
+          buehne.fest([...document.querySelectorAll('.bn-fest')].pop());
+          if (welt.fertig && !buehne.vorherWert) welt.fertig(buehne.wert());
+        }
+        const k = fest ? await fest : await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
         const choice = btns[k];
+        if (fest && !alive()) return;
         if (choice === 'Mit Mira üben') { startTraining(nach, 'Nachtraining', { ci, i }); return; }
         // Befund C-18: Erst die Ergebniskarte mit den Sternen, dann die Abschlussszene. Danach geht es zur Übersicht;
         // die Ankunft im nächsten Ort kommt, wenn das Kind dort die erste Station öffnet (nicht gleich hinterher).
@@ -895,11 +922,14 @@
         if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk)) { showZimmer(); return; }
         // Lehrkraft 23.12.: Mehrere Stufen auf einem Stein (Hafenkarte): „Weiter“ führt gleich zur nächsten offenen Stufe, erst danach auf die Karte
         if (choice === 'Weiter' && st.basis && imDorf(ci, opts)) { // 24.12.: Pflichtstufen führen nicht in die freiwilligen Stufen und umgekehrt
-          const j = ch.stationen.findIndex((x, k) => k > i && x.basis === st.basis && !!x.bonus === !!st.bonus && !starsOf(x.id));
+          const j = naechsteStufe();
           if (j >= 0) { openStation(ci, j); return; }
         }
+        if (buehneAn && choice !== 'Nochmal') { current = null; buehne.heim(buehne.neu() ? 'neu' : 'gleich'); return; }
+        // Nochmal: die schwächste Stufe des Steins; sind alle gleich gut, die gerade gespielte
+        if (buehneAn) { const w = Math.min(...buehne.alle.map(starsOf)), s = starsOf(st.id) > w ? buehne.alle.find(id => starsOf(id) === w) : st.id; openStation(ci, ch.stationen.findIndex(x => x.id === s)); return; }
         // Lehrkraft 21.12.: Im Katzendorf geht es nach jedem Stein zurück auf die Dorfkarte; das Kätzchen läuft zum nächsten Stein
-        if (choice === 'Weiter' && imDorf(ci, opts)) { karteVon(ci).zeige(st.id, { von: st.id }); return; }
+        if (choice === 'Weiter' && imDorf(ci, opts)) { current = null; karteVon(ci).zeige(st.id, { von: st.id }); return; }
         if (choice === 'Weiter') {
           // Johannes 14.12.: „Weiter“ führt vom Hauptweg nie in freiwillige Stationen, und aus einer freiwilligen Station
           // nicht zurück auf den Hauptweg, sondern zur nächsten freiwilligen Station oder auf die Karte
@@ -919,10 +949,12 @@
       }
     };
     ctx.buttons({});
-    if (!nurDemo) ctx.say(st.intro);
+    if (!nurDemo && !bleib) ctx.say(buehne && INTRO_FENSTER(st) ? 'Gleich geht es los!' : st.intro); // die Erklärung steht gleich auf der Karte mit „Los!“
+    const offen = buehne && !bleib ? buehne.auf(vonKarte) : null;
     const run = TYPES[st.typ];
     if (!run) { ctx.say('Diese Station gibt es noch nicht.'); return; }
     (async () => {
+      if (offen) { await offen; if (!alive()) return; }
       // Ankunft im Ort: bei der ersten Station, die das Kind dort öffnet (nicht nur bei der ersten in der Liste; die kann Kür sein)
       if (!training && !seen(ch.id + '-start')) { await showScene(ch.id, 'start', alive); markSeen(ch.id + '-start'); }
       if (!training && st.boss && !seen(ch.id + '-vorPruefung')) { await showScene(ch.id, 'vorPruefung', alive); markSeen(ch.id + '-vorPruefung'); }

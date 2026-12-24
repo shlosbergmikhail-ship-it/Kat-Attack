@@ -48,7 +48,7 @@
     const listeners = {};
     const emit = (ev, ...a) => (listeners[ev] || []).forEach(f => f(...a));
     let state = { pieces: [], items: {}, water: new Set(), marks: {}, coords: true, flipped: false, labels: {}, lens: null };
-    let selected = -1;
+    let selected = -1, wechsel = false, auftritt = null;
     el.classList.add('board');
     el.innerHTML = '<div class="sq-layer"></div><div class="item-layer"></div><svg class="arrow-layer" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="piece-layer"></div><div class="drag-hover" hidden></div>';
     const sqLayer = el.querySelector('.sq-layer'), itemLayer = el.querySelector('.item-layer'),
@@ -85,12 +85,24 @@
       itemLayer.innerHTML = Object.entries(state.items).map(([sq, kind]) =>
         `<span class="item ${ITEM[kind].cls}" style="${pos(+sq)}" data-sq="${name(+sq)}" data-kind="${kind}" title="${ITEM[kind].label}">${SVG[kind]}</span>`).join('');
     }
+    // Neue Aufgabe auf demselben Brett (24.12., js/buehne.js): Gleiche Figuren bekommen die neue Kennung und gleiten hin,
+    // alle anderen verschwinden, neue landen leicht versetzt. Verrät nichts: Reihenfolge nach Feldern, alle gleich.
+    function uebernimm(neue) {
+      const frei = [...pieceLayer.children]; frei.forEach((d, i) => { d.dataset.id = 'alt' + i; });
+      for (const pc of neue) { const i = frei.findIndex(d => d.dataset.p === pc.p); if (i >= 0) frei.splice(i, 1)[0].dataset.id = pc.id; }
+      auftritt = { n: 0, ab: pieceLayer.children.length ? 220 : 0 };
+      el.classList.add('gleitet'); setTimeout(() => el.classList.remove('gleitet'), 600);
+    }
+    function lande(d) {
+      let ruhig = true; try { ruhig = !d.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+      if (!ruhig) d.animate([{ transform: 'translateY(-26%) scale(.2)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 320, delay: auftritt.ab + 70 * auftritt.n++, easing: 'ease-out', fill: 'backwards' });
+    }
     function drawPieces() {
       const keep = new Set();
       for (const pc of state.pieces) {
         keep.add(String(pc.id));
         let d = pieceLayer.querySelector(`[data-id="${pc.id}"]`);
-        if (!d) { d = document.createElement('div'); d.dataset.id = pc.id; pieceLayer.appendChild(d); }
+        if (!d) { d = document.createElement('div'); d.dataset.id = pc.id; pieceLayer.appendChild(d); if (auftritt) lande(d); }
         const white = pc.p === pc.p.toUpperCase();
         d.className = 'piece ' + (white ? 'pw' : 'pb') + (pc.sq === selected ? ' sel' : '');
         const img = window.PIECE_IMG && PIECE_IMG[pc.p];
@@ -101,9 +113,10 @@
       }
       for (const d of [...pieceLayer.children]) if (!keep.has(d.dataset.id)) {
         // geschlagen: Auf dem Feld steht jetzt eine andere Figur (die Welt darf darauf reagieren, siehe js/hafen.js)
-        if (opts.geschlagen && state.pieces.some(p => name(p.sq) === d.dataset.sq && (p.p === p.p.toUpperCase()) !== (d.dataset.p === d.dataset.p.toUpperCase()))) opts.geschlagen(d.dataset.p, d.getBoundingClientRect());
+        if (!auftritt && opts.geschlagen && state.pieces.some(p => name(p.sq) === d.dataset.sq && (p.p === p.p.toUpperCase()) !== (d.dataset.p === d.dataset.p.toUpperCase()))) opts.geschlagen(d.dataset.p, d.getBoundingClientRect());
         d.remove();
       }
+      auftritt = null;
       if (opts.gezeichnet) opts.gezeichnet(state.pieces);
     }
     function render() { el.classList.toggle('dark', !!state.dark); drawSquares(); drawItems(); drawPieces(); }
@@ -200,6 +213,7 @@
       set(patch) {
         state = { ...state, ...patch };
         el.classList.toggle('gedreht', !!state.flipped); // Schwarz unten
+        if (wechsel && patch.pieces) { wechsel = false; uebernimm(patch.pieces); }
         if (patch.water && !(patch.water instanceof Set)) state.water = new Set(patch.water);
         render();
       },
@@ -207,6 +221,7 @@
       get selected() { return selected; },
       select(sq) { selected = sq; render(); },
       arrow, clearArrows,
+      neueAufgabe() { wechsel = true; }, // der nächste set({ pieces }) ist eine neue Aufgabe
       flash(sq, kind = 'bad', ms = 700) { state.marks = { ...state.marks, [sq]: ((state.marks[sq] || '') + ' ' + kind).trim() }; render(); setTimeout(() => { const m = { ...state.marks }; m[sq] = (m[sq] || '').split(' ').filter(x => x !== kind).join(' '); if (!m[sq]) delete m[sq]; state.marks = m; render(); }, ms); },
       on(ev, fn) { listeners[ev] = [fn]; return this; }, // genau ein Empfänger pro Ereignis (neue Runde ersetzt die alte)
       name

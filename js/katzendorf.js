@@ -415,7 +415,7 @@
     const von = opts.von && landVon(opts.von) === land ? stelle(opts.von, true) : null; // erst nach passe(): dann steht das Format fest
     // Lehrkraft 21.12.: Nach einem Stein läuft das Kätzchen sichtbar zum nächsten Stein (oder zur Brücke)
     const k = app.querySelector('.kd-katze'), [nx, ny] = katzenStelle(land);
-    if (von && k && k.animate && (von[0] !== nx || von[1] !== ny)) {
+    if (von && !opts.still && k && k.animate && (von[0] !== nx || von[1] !== ny)) {
       const dx = von[0] - nx, dy = von[1] - ny;
       try { k.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: `translate(${dx / 2}px, ${dy / 2 - 34}px)`, offset: 0.5 }, { transform: 'translate(0, 0)' }], { duration: 1100, easing: 'ease-in-out', delay: 250, fill: 'backwards' }); } catch (e) { }
     }
@@ -527,11 +527,41 @@
   }
   // Aufruf von außen: Karte beim Land einer Station zeigen
   function zeige(id, opts = {}) { zeigeLand(landVon(id), opts); }
+  // ---------- für die Übergänge (js/buehne.js, 24.12.) ----------
+  const teil = id => LAENDER[landVon(id)].teile.find(t => !t.demo && (t.id === id || (t.stufen || []).includes(id)));
+  const steinEl = id => { const T = teil(id); return T ? document.querySelector(`#app .kd-stein[data-kd="${T.id}"]`) : null; };
+  const steinNr = id => { const T = teil(id); return T && T.nr ? T.nr[0] : ''; };
+  // Stück des gemalten Wegs zwischen zwei Steinen, in Kartenpunkten; null, wenn einer nicht am Weg liegt
+  function wegZwischen(a, b) {
+    const l = landVon(a), A = teil(a), B = teil(b); if (!A || !B || landVon(b) !== l || LAENDER[l].sprung) return null;
+    const W = P(l, LAENDER[l].weg), ort = ([x, y]) => {
+      let best = null, vor = 0;
+      W.slice(1).forEach(([x2, y2], i) => {
+        const [x1, y1] = W[i], dx = x2 - x1, dy = y2 - y1, n = Math.hypot(dx, dy) || 1, q = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (n * n))), p = [x1 + dx * q, y1 + dy * q], ab = Math.hypot(p[0] - x, p[1] - y);
+        if (!best || ab < best.ab) best = { ab, p, i, d: vor + n * q }; vor += n;
+      });
+      return best;
+    };
+    const s = ort(P(l, A.steine.slice(-1))[0]), e = ort(P(l, B.steine)[0]), vorwaerts = s.d <= e.d, [u, v] = vorwaerts ? [s, e] : [e, s];
+    const pts = [u.p, ...W.slice(u.i + 1, v.i + 1), v.p]; return vorwaerts ? pts : pts.reverse();
+  }
+  // Das Kätzchen hüpft auf dem Weg vom gespielten Stein zu seinem Platz; Rückgabe: Dauer in ms (0 = es sitzt schon dort)
+  function laufe(k, vonId, L, warte) {
+    const z = ziel(land), a = stelle(vonId, true), e = katzenStelle(land); if (!k || !a || (a[0] === e[0] && a[1] === e[1])) return 0;
+    const weg = z ? wegZwischen(vonId, z) : null, len = weg ? weg.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - weg[i][0], p[1] - weg[i][1]), 0) : 0, nah = weg && len < 700, bilder = [];
+    if (nah) {
+      const [ex, ey] = weg[weg.length - 1], n = Math.max(2, Math.round(len / 75));
+      const bei = d => { for (let i = 1; i < weg.length; i++) { const [p, q] = [weg[i - 1], weg[i]], s = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d <= s || i === weg.length - 1) { const t = s ? Math.min(1, d / s) : 0; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; } d -= s; } return weg[0]; };
+      for (let j = 0; j <= 2 * n; j++) { const [x, y] = bei(len * j / (2 * n)); bilder.push({ transform: `translate(${x - ex}px, ${y - ey - (j % 2 ? 20 : 0)}px)`, easing: j % 2 ? 'ease-in' : 'ease-out' }); }
+    } else { const dx = px(a[0], land) - px(e[0], land), dy = py(a[1], land) - py(e[1], land); bilder.push({ transform: `translate(${dx}px, ${dy}px)` }, { transform: `translate(${dx / 2}px, ${dy / 2 - 34}px)` }, { transform: 'none' }); }
+    const dauer = nah ? Math.min(800, 260 + len * 1.7) : 800;
+    L.spiel(k, bilder, { delay: warte, duration: dauer, easing: 'linear' }); return dauer;
+  }
   const anderesLand = (a, b) => landVon(a) !== landVon(b);
   let zeitgeber = null;
   window.addEventListener('resize', () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(() => { if (aktiv === api && ansicht === 'land' && document.querySelector('.kd-welt')) passe(); }, 150); });
 
-  return Object.assign(api, { dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, zeige, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, masse: f => { setzeFormat(f); return LAENDER.map((L, l) => ({ R: belegt(l).map(([x, y, b, h]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0), b, h]), W: P(l, L.weg).map(([x, y]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0)]), LW, HH })); }, ci });
+  return Object.assign(api, { dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, zeige, steinEl, steinNr, wegZwischen, laufe, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, masse: f => { setzeFormat(f); return LAENDER.map((L, l) => ({ R: belegt(l).map(([x, y, b, h]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0), b, h]), W: P(l, L.weg).map(([x, y]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0)]), LW, HH })); }, ci });
   }
 
   CA.katzendorf = karte({ ci: 0, geo: GEO_K1, LAENDER: LAENDER_K1, ANKUNFT: ANKUNFT_K1, sprecher: 'mira',
