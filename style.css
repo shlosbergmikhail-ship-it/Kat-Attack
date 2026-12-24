@@ -1054,9 +1054,9 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .kz-sagt { position: absolute; left: 2.5%; bottom: calc(var(--h, 56%) + 8px); width: max-content; padding: 4px 9px 5px; border: 2px solid #4A2A14; border-radius: 13px; background: #FFFDF6; color: #4A2A14; font-size: 14px; font-weight: 800; line-height: 1.15; text-align: center; z-index: 3; animation: kz-auftritt .35s .55s ease-out both; }
 .kz-sagt.oben { bottom: auto; top: 4%; }
 /* Hafenszenen auf dem Wasser: ein kleiner Steg, damit das Kätzchen nicht schwebt */
-.scene-steg { position: absolute; left: 0; bottom: 0; width: 33%; height: 8%; z-index: 2; background: repeating-linear-gradient(90deg, #A9713C 0 20px, #6B4120 20px 22px); border: 2px solid #4A2A14; border-width: 2px 3px 0 0; border-radius: 0 5px 0 0; box-shadow: inset 0 -6px 0 #7A4B25; }
-.scene-steg.dreh { left: auto; right: 0; border-width: 2px 0 0 3px; border-radius: 5px 0 0 0; }
-.scene-kz.steht { bottom: 5%; }
+.scene-steg { position: absolute; left: -4%; bottom: -3%; width: 45%; aspect-ratio: 480 / 239; z-index: 2; background: url(bilder/steg.webp?v=1) center / 100% 100% no-repeat; -webkit-mask-image: linear-gradient(#000 78%, transparent 97%); mask-image: linear-gradient(#000 78%, transparent 97%); }
+.scene-steg.dreh { left: auto; right: -4%; transform: scaleX(-1); }
+.scene-kz.steht { bottom: 9%; }
 .kz-sagt::after { content: ''; position: absolute; left: 50%; margin-left: -6px; bottom: -8px; width: 11px; height: 11px; background: #FFFDF6; border: solid #4A2A14; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .kz-sagt.dreh { left: auto; right: 2%; }
 @keyframes kz-auftritt { from { transform: translateY(14%) scale(.86); opacity: 0; } }
@@ -1065,3 +1065,15 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 @media (prefers-reduced-motion: reduce) { .scene-kz, .scene-kz img, .kz-sagt { animation: none !important; } }
 .kz-btn .kz-zug { font-style: italic; }
 @media (max-height: 520px) { .kz-sagt { font-size: 11px; padding: 2px 7px 3px; } }
+
+/* ----- Feinschliff (Lehrkraft 24.12., „Du kannst optimieren grafisch“): Licht der Szene und Bodenschatten fürs Kätzchen, gemalte Geschenke ----- */
+.scene-kz::before { content: ''; position: absolute; left: 16%; right: 16%; bottom: -2%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(38, 18, 6, .55), rgba(38, 18, 6, 0)); }
+.scene-kz.jubelt::before { left: 26%; right: 26%; bottom: -3%; opacity: .7; } .scene-kz.rennt::before { left: 8%; right: 8%; }
+.scene-pic .scene-kz img { filter: var(--licht, none); }
+[data-licht=dorf] { --licht: sepia(.08) saturate(1.05); } [data-licht=hafen] { --licht: sepia(.16) saturate(1.08) brightness(.97); } [data-licht=arena] { --licht: sepia(.2) brightness(.9) saturate(1.06); } [data-licht=saal] { --licht: sepia(.18) saturate(1.1) brightness(.96); }
+[data-licht=nacht] { --licht: brightness(.68) saturate(.85) drop-shadow(2px -1px 2px rgba(255, 196, 96, .75)); }
+.stueck, .kz-figur .kz-trage .stueck { position: static; display: block; aspect-ratio: 1; clip-path: none; width: 1em; height: 1em; object-fit: contain; user-select: none; }
+.fach-symbol .stueck { width: 44px; height: 44px; } .schrank-fach .fach-symbol { height: 44px; }
+.orden-gross.geschenk .stueck { margin: 0 auto; width: 1.25em; height: 1.25em; filter: drop-shadow(0 4px 3px rgba(60, 30, 10, .35)); }
+.kz-figur .kz-trage.st-kette { font-size: 44cqw; top: 38%; clip-path: inset(38% 0 0 0); } .kz-figur .kz-trage.st-fisch { font-size: 36cqw; top: 41%; } .kz-figur .kz-trage.st-schleife, .kz-figur .kz-trage.st-halstuch { font-size: 34cqw; top: 41%; }
+.kz-figur .kz-trage.st-brille { top: 12.5%; font-size: 58cqw; }

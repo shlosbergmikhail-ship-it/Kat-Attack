@@ -382,7 +382,7 @@
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kz ? kzHtml(p.kz) : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
+          <div class="scene-pic" data-licht="${p.bild === 'k4-ende-2' ? 'nacht' : { k2: 'hafen', k3: 'arena', k4: 'saal' }[chId] || 'dorf'}"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kz ? kzHtml(p.kz) : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
           <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, gesichter)}">${window.kopfText(sp, gesichter)}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
@@ -426,7 +426,9 @@
   function seiteLeeren() { current = null; stopSpeak(); trainingRun = null; const app = $('#app'); app.classList.remove('station-view', 'kd-view', 'wk-view'); return app; }
   const erinnerungHat = e => { const ci = kapIndex(e.kap); return ci >= 0 && kapitelGeschafft(KAPITEL[ci]); };
   const getragen = () => Object.entries(progress.kleidung || {}).map(([slot, id]) => ERINNERUNGEN.find(e => e.id === id && e.slot === slot)).filter(e => e && erinnerungHat(e));
-  const trageHtml = liste => liste.map(e => `<span class="kz-trage ${e.slot}">${e.symbol}</span>`).join('');
+  // Lehrkraft 24.12.: gemalte Geschenke statt Emojis (bilder/stueck-<id>.webp); das Monokel bleibt gezeichnet, es sitzt genau auf dem Auge
+  const stueckBild = e => e.id === 'monokel' ? e.symbol : `<img class="stueck" src="bilder/stueck-${e.id}.webp?v=1" alt="" draggable="false">`;
+  const trageHtml = liste => liste.map(e => `<span class="kz-trage ${e.slot} st-${e.id}">${stueckBild(e)}</span>`).join('');
   // Lehrkraft 23.12.: gezeichnete Kätzchen statt Kopf aus Formen (bilder/kaetzchen-<id>.png, alle im selben Rahmen, damit Hut, Brille und Schal passen)
   const fellHtml = (v, cls = '', tragen = '') => `<span class="kz-figur${cls ? ' ' + cls : ''}" data-kz="${v.id || 'rot'}" aria-hidden="true"><img src="bilder/kaetzchen-${v.id || 'rot'}.png?v=1" alt="" draggable="false">${tragen}</span>`;
   const schrankNeu = () => ERINNERUNGEN.some(e => erinnerungHat(e) && !(progress.schrankGesehen || []).includes(e.id));
@@ -463,7 +465,7 @@
         const fehlt = ERINNERUNGEN.filter(e => !erinnerungHat(e)).sort((x, y) => kapIndex(x.kap) - kapIndex(y.kap)), rest = fehlt.length - 1;
         $('#schrank-faecher').innerHTML = ERINNERUNGEN.filter(erinnerungHat).map(e => {
           const an = tr.includes(e);
-          return `<button class="schrank-fach${an ? ' an' : ''}" data-e="${e.id}" aria-pressed="${an}"><span class="fach-symbol" aria-hidden="true">${e.symbol}</span><b>${e.name}</b><small>${PLATZ[e.slot]}${an ? ' · trägst du' : ''}</small>${neu.has(e.id) ? '<span class="neu-mark">Neu!</span>' : ''}</button>`;
+          return `<button class="schrank-fach${an ? ' an' : ''}" data-e="${e.id}" aria-pressed="${an}"><span class="fach-symbol" aria-hidden="true">${stueckBild(e)}</span><b>${e.name}</b><small>${PLATZ[e.slot]}${an ? ' · trägst du' : ''}</small>${neu.has(e.id) ? '<span class="neu-mark">Neu!</span>' : ''}</button>`;
         }).join('') + (fehlt.length ? `<div class="schrank-fach leer"><span class="fach-symbol" aria-hidden="true">?</span><small>${habe ? 'Das nächste Geschenk kommt' : 'Hier ist noch Platz! Dein erstes Geschenk kommt'} ${fehlt[0].woher}.${rest > 0 ? ` Danach ${rest === 1 ? 'wartet noch eins' : `warten noch ${rest}`}.` : ''}</small></div>` : '');
         app.querySelectorAll('.schrank-fach[data-e]').forEach(b => b.addEventListener('click', () => {
           const e = ERINNERUNGEN.find(x => x.id === b.dataset.e); anziehen(e, b.getAttribute('aria-pressed') !== 'true'); malen();
@@ -860,7 +862,7 @@
         const geschenk = st.boss && stars > 0 && choice !== 'Nochmal' && kapitelGeschafft(ch) && ERINNERUNGEN.find(e => e.kap === ch.id && !seen('geschenk-' + e.id));
         if (geschenk) {
           const sp = (window.SPRECHER || {})[geschenk.von] || {};
-          const g = await ctx.overlay(`<div class="orden-gross geschenk" aria-hidden="true">${geschenk.symbol}</div><p class="ch-sub">Ein Geschenk von ${escHtml(sp.name || '')}</p><h3>${geschenk.name}</h3><p>„${geschenk.satz}“</p><p class="ch-sub">Du findest es im Schrank in deinem Zimmer.</p>`, ['Gleich anziehen', 'In den Schrank']);
+          const g = await ctx.overlay(`<div class="orden-gross geschenk" aria-hidden="true">${stueckBild(geschenk)}</div><p class="ch-sub">Ein Geschenk von ${escHtml(sp.name || '')}</p><h3>${geschenk.name}</h3><p>„${geschenk.satz}“</p><p class="ch-sub">Du findest es im Schrank in deinem Zimmer.</p>`, ['Gleich anziehen', 'In den Schrank']);
           markSeen('geschenk-' + geschenk.id);
           if (g === 0) anziehen(geschenk);
           if (!alive()) return;

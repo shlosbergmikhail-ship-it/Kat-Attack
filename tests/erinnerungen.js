@@ -27,7 +27,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const fach = id => doc.querySelector(`.schrank-fach[data-e="${id}"]`);
   t(/2 von 15/.test(doc.querySelector('.schrank-titel').textContent) && !!fach('brezel') && !!fach('muetze') && fach('brezel').querySelector('.neu-mark'), 'Schrank: Glücksbrezel und Matrosenmütze, beide „Neu!“');
   fach('muetze').click(); await sleep(30);
-  t(P.kleidung.kopf === 'muetze' && fach('muetze').getAttribute('aria-pressed') === 'true' && /🧢/.test(doc.querySelector('#schrank-vorschau .kz-trage.kopf').textContent), 'Antippen: Das Kätzchen trägt die Matrosenmütze');
+  t(P.kleidung.kopf === 'muetze' && fach('muetze').getAttribute('aria-pressed') === 'true' && /stueck-muetze/.test(doc.querySelector('#schrank-vorschau .kz-trage.kopf').innerHTML), 'Antippen: Das Kätzchen trägt die Matrosenmütze');
   fach('brezel').click(); await sleep(30); fach('muetze').click(); await sleep(30);
   t(!P.kleidung.kopf && P.kleidung.pfote === 'brezel', 'Nochmal antippen zieht aus; die Brezel kommt in die Pfote');
   doc.querySelector('#z-zimmer').click(); await sleep(50); weg();
