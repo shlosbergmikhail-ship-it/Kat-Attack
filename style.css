@@ -859,7 +859,31 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .sq.m-schatten::before { content: ''; position: absolute; left: 18%; right: 18%; top: 36%; bottom: 30%; border-radius: 50%; background: rgba(38, 50, 59, .38); filter: blur(1.5px); pointer-events: none; z-index: 2; }
 .sq.m-klirr { animation: thron-klirr .5s ease-out; }
 @keyframes thron-klirr { 0% { box-shadow: inset 0 0 0 100px rgba(192, 57, 43, .6); } 100% { box-shadow: inset 0 0 0 100px rgba(192, 57, 43, 0); } }
-@media (prefers-reduced-motion: reduce) { .item.it-teller svg, .sq.m-klirr { animation: none; } }
+/* 24.12.: Auf dem Schrank kippeln die nächsten Teller, der Baron rennt daran entlang und stößt sie herunter. Je Gang liegt etwas anderes darauf */
+.app.station-view > .board-wrap:has(.thron-baron) { position: relative; padding-top: 62px; }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { .app.station-view:has(.thron-baron) .board { width: min(calc(100vh - 152px), 60vw, 700px); } }
+.thron-baron { --spalte: 3; position: absolute; left: 0; right: 0; top: 0; height: 70px; pointer-events: none; z-index: 6; }
+.thron-baron img, .thron-baron i, .thron-baron b, .tb-lauf, .tb-blase { position: absolute; }
+.tb-lauf { left: calc(100% * (var(--spalte) + .5) / 8); top: 0; width: 0; height: 100%; z-index: 2; }
+.thron-baron::before { content: ''; position: absolute; left: -6px; right: -6px; top: 34px; height: 26px; border-bottom: 9px solid #7A4320; background: radial-gradient(ellipse 34% 11px at 50% 100%, #fff 0 62%, #7FA6C9 64% 84%, #4A2A14 86% 100%, transparent 101%) 6px 0 / calc((100% - 12px) / 8) 100% repeat-x; box-sizing: border-box; }
+.thron-baron img { height: 70px; width: auto; max-width: none; top: 0; left: 0; transform: translateX(-50%); filter: drop-shadow(0 2px 2px rgba(40, 20, 10, .4)); }
+.thron-baron i { width: 17px; height: 20px; top: 56px; left: -36px; border: 2px solid #4A2A14; border-radius: 9px 9px 10px 10px; background: #fff; box-sizing: border-box; }
+.thron-baron b { width: 40px; height: 24px; top: 46px; margin-left: -20px; background: url(bilder/teller.webp?v=1) 0 0 / 300% 100% no-repeat; z-index: 3; transform-origin: 50% 90%; animation: tb-kipp .5s ease-in-out infinite alternate; }
+@keyframes tb-kipp { from { transform: translateY(0) rotate(-7deg); } to { transform: translateY(4px) rotate(11deg); } }
+.thron-baron b[hidden] { display: none; }
+.thron-baron i + i { left: 18px; }
+.thron-baron.schubst i { animation: tb-schubs .24s ease-out 2; }
+@keyframes tb-schubs { 40% { transform: translateY(13px) rotate(-14deg); } }
+.tb-blase { top: 4px; max-width: 220px; padding: 5px 11px; border: 2.5px solid #4A2A14; border-radius: 13px; background: #FFFDF6; color: #4A2A14; font-size: 15px; line-height: 1.2; font-weight: 700; box-shadow: 0 3px 0 #4A2A14; left: calc(100% * (var(--spalte) + .5) / 8 + 46px); }
+.tb-blase[hidden] { display: none; }
+.thron-baron.rechts .tb-blase { left: auto; right: calc(100% * (7.5 - var(--spalte)) / 8 + 46px); }
+.item.it-teller svg, .item.it-thron svg { visibility: hidden; }
+.item.it-teller::after, .item.it-thron::after { content: ''; position: absolute; inset: 0; background: url(bilder/teller.webp?v=1) 0 0 / 300% 100% no-repeat; }
+.item.it-teller::after { inset: 4%; filter: drop-shadow(0 2px 2px rgba(40, 20, 10, .35)); animation: thron-wackel 1s ease-in-out infinite alternate; }
+.item.it-thron::after { inset: -6% 0 0; background: url(bilder/thron.webp?v=1) center bottom / contain no-repeat; }
+[data-menue="1"] .item.it-teller::after, [data-menue="1"] .thron-baron b { background-position: 50% 0; }
+[data-menue="2"] .item.it-teller::after, [data-menue="2"] .thron-baron b { background-position: 100% 0; }
+@media (prefers-reduced-motion: reduce) { .item.it-teller svg, .item.it-teller::after, .sq.m-klirr, .thron-baron.schubst i, .thron-baron b { animation: none; } }
 
 /* ----- Gezeichnetes Katzenzimmer und gezeichnete Kätzchen (Lehrkraft 23.12.) -----
    Der Raum ist immer quadratisch wie das Bild, alle Maße in cqw: So liegen Knöpfe, Orden und Kätzchen auf jedem Gerät richtig. */
