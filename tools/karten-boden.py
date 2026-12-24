@@ -8,7 +8,7 @@ L = {'turm': ((460, 110, 940, 370), (575, 375, 1000, 756)), 'laeufer': ((20, 60,
 for name, (boden, haus) in L.items():
     im = Image.open(f'{B}/land-{name}.webp').convert('RGB'); k = im.width / 1000
     c = lambda r: im.crop([round(v * k) for v in r])
-    c(boden).resize((800, 640), Image.LANCZOS).save(f'{B}/land-{name}-boden.webp', quality=82)
+    c(boden).resize((800, 640), Image.LANCZOS).save(f'{B}/../docs/bilder/figuren/land-{name}-boden.webp', quality=82)
     p = c(haus); e = 36; m = Image.new('L', p.size, 0)
     ImageDraw.Draw(m).rounded_rectangle((e, 4 if haus[1] == 0 else e, p.width - e, p.height - e), e, fill=255)
     # nur das Gebäude mit seinem Schatten behalten, nicht den alten Boden drumherum

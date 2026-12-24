@@ -8,7 +8,7 @@ def hell(im, f): return np.clip(im.astype(np.float32) * np.array(f, np.float32),
 KANTE = {'turm': (92, 132, 176), 'laeufer': (52, 112, 118), 'dame': (150, 150, 205), 'koenig': (165, 138, 132), 'springer': (62, 142, 128), 'bauer': (58, 112, 172), 'dorfplatz': (100, 142, 182)}
 def relief(l, f, stufen=(17, 36, 58), tiefe=8):
     m = M[f][l]; w, h = round(m['LW'] * S), round(m['HH'] * S); rng = np.random.default_rng(l * 7 + (3 if f == 'flach' else 0))
-    grund = cv2.resize(cv2.imread(f'{W}/bilder/land-{N[l]}-boden.webp'), (w, h), interpolation=cv2.INTER_CUBIC)
+    grund = cv2.resize(cv2.imread(f'{W}/docs/bilder/figuren/land-{N[l]}-boden.webp'), (w, h), interpolation=cv2.INTER_CUBIC)
     # belegt = 0, frei = 255
     frei = np.full((h, w), 255, np.uint8)
     for x, y, b, k in m['R']: # rund statt eckig, damit die Terrassen weich um alles herumlaufen
@@ -35,21 +35,7 @@ def relief(l, f, stufen=(17, 36, 58), tiefe=8):
         rand = np.clip(a - cv2.erode(a, np.ones((round(3.4 * S),) * 2, np.uint8)), 0, 1); oben = np.clip(a - cv2.warpAffine(a, np.float32([[1, 0, 3 * S], [0, 1, 3 * S]]), (w, h)), 0, 1)[..., None]
         out = out * (1 - oben * .38) + 255 * oben * .38 * np.array([.8, .97, 1.]); linie = np.clip(cv2.dilate(a, np.ones((3, 3), np.uint8)) - a, 0, 1)[..., None]; out *= 1 - linie * .22
     return out.clip(0, 255).astype(np.uint8)
-# Zweite Fassung „Wellen“: gemalte sanfte Geländekanten (docs/bilder/figuren/relief-wellen.jpg); nur Licht und Schatten davon, gefärbt mit dem Boden des Landes
-def wellen(l, f):
-    m = M[f][l]; w, h = round(m['LW'] * S), round(m['HH'] * S); q = cv2.imread(f'{W}/docs/bilder/figuren/relief-wellen.jpg').astype(np.float32)
-    g = cv2.GaussianBlur(q @ np.array([.114, .587, .299], np.float32), (0, 0), .8); g = g / cv2.GaussianBlur(g, (0, 0), 170)
-    if f == 'hoch': g = [g, g[:, ::-1], g[::-1, ::-1][::-1, ::-1], g[:, ::-1], g, g[:, ::-1], g][l]; b = [0, 0, 40, 60, 120, 30, 90][l]; g = g[b:b + 1100, b // 3:b // 3 + 916]
-    else: y = [560, 150, 330, 620, 60, 420, 240][l]; g = g[y:y + 420, :1010]; g = g[:, ::-1] if l % 2 else g
-    g = cv2.resize(np.ascontiguousarray(g), (w, h), interpolation=cv2.INTER_CUBIC)
-    grund = cv2.resize(cv2.imread(f'{W}/bilder/land-{N[l]}-boden.webp'), (w, h), interpolation=cv2.INTER_CUBIC).astype(np.float32)
-    grund = cv2.GaussianBlur(grund, (0, 0), 9) * .75 + grund * .25 # Streifen und Flecken im Boden beruhigen
-    dunkel = np.clip(1 - g, 0, .6)[..., None]; licht = np.clip(g - 1, 0, .4)[..., None]
-    ton = np.array(KANTE[N[l]], np.float32) * .8
-    out = grund * (1 - dunkel * 1.05) + ton * dunkel * 1.05; out = out + (255 - out) * licht * .95
-    return out.clip(0, 255).astype(np.uint8)
 if __name__ == '__main__':
     for f in ('hoch', 'flach'):
         for l in range(7):
             cv2.imwrite(f'{W}/bilder/land-{N[l]}-relief-{f}.webp', relief(l, f), [cv2.IMWRITE_WEBP_QUALITY, 84])
-            cv2.imwrite(f'{W}/bilder/land-{N[l]}-wellen-{f}.webp', wellen(l, f), [cv2.IMWRITE_WEBP_QUALITY, 84])
