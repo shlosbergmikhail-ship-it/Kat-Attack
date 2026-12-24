@@ -30,16 +30,26 @@
 @keyframes disco-glanz { to { background-position: 0 0, 0 0, 0 0, 8px 0, -200% 0; } }
 .dk { position: relative; display: block; background: var(--dk) center top / 116% auto no-repeat; }
 .dk-rot { --dk: url(bilder/kaetzchen-rot.png); } .dk-grau { --dk: url(bilder/kaetzchen-grau.png); } .dk-sw { --dk: url(bilder/kaetzchen-sw.png); } .dk-creme { --dk: url(bilder/kaetzchen-creme.png); }
-.disco-gast { inset: 3%; }
-.disco-gast .dk { width: 100%; height: 100%; border-radius: 50%; border: 2px solid #1E1233; background-color: #FFE37A; box-shadow: 0 0 0 2px rgba(255, 255, 255, .75), 0 3px 6px rgba(30, 18, 51, .45); box-sizing: border-box; }
-.disco-gast:nth-child(n) .dk-sw { background-color: #7FE6FF; } .disco-gast .dk-creme { background-color: #C79BFF; } .disco-gast .dk-grau { background-color: #FF9BD0; }
+/* Lehrkraft 24.12.: Die Kätzchen tanzen wirklich. Acht Figuren je Kätzchen in einem Streifen, --b ist die Figur, js/disco.js schaltet sie im Takt */
+.tanz { background-size: 800% 100%; background-position: calc(var(--b, 0) * 100% / 7) 0; background-repeat: no-repeat; }
+.dk.tanz { background-color: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.dk-rot.tanz { background-image: url(bilder/tanz-rot.webp?v=1); } .dk-grau.tanz { background-image: url(bilder/tanz-grau.webp?v=1); } .dk-sw.tanz { background-image: url(bilder/tanz-sw.webp?v=1); } .dk-creme.tanz { background-image: url(bilder/tanz-creme.webp?v=1); }
+.takt-a .tanz { animation: takt-a .23s ease-out both; } .takt-b .tanz { animation: takt-b .23s ease-out both; }
+@keyframes takt-a { from { transform: var(--steht, none) scale(1.1, .88); } 55% { transform: var(--steht, none) scale(.96, 1.06); } to { transform: var(--steht, none); } }
+@keyframes takt-b { from { transform: var(--steht, none) scale(1.1, .88); } 55% { transform: var(--steht, none) scale(.96, 1.06); } to { transform: var(--steht, none); } }
+.disco-gast { inset: 5%; border-radius: 22%; border: 2px solid #1E1233; box-sizing: border-box; animation: none; background: radial-gradient(circle at 50% 70%, #FFF3B8, #FFC93C); box-shadow: 0 0 9px 2px rgba(255, 201, 60, .75); }
+.disco-gast:has(.dk-sw) { background: radial-gradient(circle at 50% 70%, #D9F8FF, #45C8F0); box-shadow: 0 0 9px 2px rgba(69, 200, 240, .75); }
+.disco-gast:has(.dk-creme) { background: radial-gradient(circle at 50% 70%, #EBDDFF, #A66BF0); box-shadow: 0 0 9px 2px rgba(166, 107, 240, .75); }
+.disco-gast:has(.dk-grau) { background: radial-gradient(circle at 50% 70%, #FFE0F0, #FF74B8); box-shadow: 0 0 9px 2px rgba(255, 116, 184, .75); }
+.disco-gast .dk { position: absolute; left: 50%; bottom: 3%; width: 116%; height: auto; aspect-ratio: 210 / 220; --steht: translateX(-50%); transform: var(--steht); transform-origin: 50% 100%; filter: drop-shadow(0 2px 1px rgba(30, 18, 51, .45)); }
+.disco-gast.neu { animation: disco-rein .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 .disco-pult { background: rgba(30, 18, 51, .82); border: 3px solid #1E1233; border-radius: 18px; padding: 5px 14px 5px 6px; flex-basis: auto; }
-.disco-dj { position: relative; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #ffd640; background: #fbf0df url(bilder/kopf-kruemel.png?v=2) center / cover no-repeat; }
-.disco-dj::after { content: '🎧'; position: absolute; left: 50%; top: -17px; transform: translateX(-50%); font-size: 27px; line-height: 1; }
+.disco-dj { width: 84px; height: 81px; margin: 0; background-image: url(bilder/tanz-dj.webp?v=1); background-size: 400% 100%; background-position: calc(var(--b, 0) * 100% / 3) 0; animation: none; transform-origin: 50% 100%; }
 .disco-song { background: none; font-size: 17px; padding: 0; }
-.disco-tanz { flex-wrap: nowrap; gap: 0; min-height: 74px; align-items: flex-end; padding: 8px 12px 4px; border: 3px solid #1E1233; border-radius: 16px; background: linear-gradient(90deg, #ff3fa499, #3fc4ff99, #ffd64099, #ff3fa499), #2A1746; background-size: 300% 100%, 100% 100%; }
-.disco-tanz .disco-katze { flex: 0 1 46px; min-width: 0; height: 62px; }
-.disco-tanz .dk { width: 46px; height: 62px; margin-left: 50%; transform: translateX(-50%); background-size: contain; background-position: center bottom; filter: drop-shadow(0 2px 2px rgba(30, 18, 51, .6)); }
+.disco-tanz { flex-wrap: nowrap; gap: 0; min-height: 96px; align-items: flex-end; padding: 8px 12px 4px; border: 3px solid #1E1233; border-radius: 16px; background: linear-gradient(90deg, #ff3fa499, #3fc4ff99, #ffd64099, #ff3fa499), #2A1746; background-size: 300% 100%, 100% 100%; }
+.disco-tanz .disco-katze { flex: 0 1 74px; min-width: 0; height: 80px; animation: none; }
+.disco-tanz .dk { width: 76px; height: 80px; margin-left: 50%; --steht: translateX(-50%); transform: var(--steht); transform-origin: 50% 100%; filter: drop-shadow(0 2px 2px rgba(30, 18, 51, .6)); }
+.disco-tanz .disco-katze:nth-child(even) { translate: 0 -5px; } .disco-tanz .disco-katze:nth-child(odd) { z-index: 1; }
 .disco-leer { align-self: center; color: #fff; font-size: 17px; font-weight: 800; text-shadow: 0 1px 3px #1E1233; }
 
 /* ----- Buchstabenkekse: gebacken statt flach ----- */
@@ -57,7 +67,7 @@
 .app[data-kulisse="disco"] .board-wrap { margin-top: 20px; }
 .disco-kugel { width: 46px; height: 46px; margin-left: -23px; top: -17px; }
 .disco-tanz { order: 3; }
-.disco-knoepfe { flex-basis: auto; }
+.disco-knoepfe { flex-basis: auto; align-self: center; }
 .app[data-kulisse] .btn:disabled { opacity: 1; color: #A08D76; background: #EADFC8; border-color: #A08D76; box-shadow: 0 5px 0 #A08D76; }
 .app[data-kulisse] .tray .btn:disabled { box-shadow: 0 3px 0 #A08D76; }
 @media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
@@ -157,3 +167,5 @@
 .board.purzelt .item.it-truemmer:nth-child(3n+2) { animation-delay: .16s; } .board.purzelt .item.it-truemmer:nth-child(3n) { animation-delay: .34s; }
 @keyframes truemmer-fall { 0% { transform: translateY(-260%) rotate(-28deg); opacity: 0; } 25% { opacity: 1; } 62% { transform: translateY(0) rotate(4deg) scale(1.1, .86); } 80% { transform: translateY(-10%) rotate(-2deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .board.purzelt .item.it-truemmer { animation: none; } .board .item-layer::before, .board .item-layer::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .takt-a .tanz, .takt-b .tanz, .disco-gast.neu { animation: none; } }
+@media (max-width: 600px) { .app[data-kulisse="disco"] .tray { gap: 6px; } .disco-pult { padding: 2px 10px 0 4px; gap: 7px; } .disco-song { font-size: 15px; white-space: nowrap; } .disco-knoepfe .btn { padding: 8px 10px; font-size: 15px; white-space: nowrap; } .disco-tanz { min-height: 88px; padding: 4px 8px 2px; } }

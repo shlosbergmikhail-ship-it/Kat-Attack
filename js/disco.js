@@ -123,17 +123,33 @@
   const hmm = () => { ton(220, 0.18, 'sine', 0.07); ton(196, 0.25, 'sine', 0.06, 0.12); };
   const BASSE = [[110, 110, 165, 110, 147, 110, 165, 196], [98, 98, 147, 98, 131, 98, 147, 175], [123, 123, 185, 123, 165, 123, 185, 220]];
   let bass = BASSE[0];
-  function musik(an, merken = true) {
-    if (merken) { musikAn = an; try { localStorage.setItem('kat-disco-musik', an ? 'an' : 'aus'); } catch (e) { /* egal */ } }
-    if (takt) { clearInterval(takt); takt = null; }
-    if (!an || !audio()) return;
-    takt = setInterval(() => { // ruhiger Disco-Takt: Bass auf jedem Achtel, Klick auf den Zählzeiten, leise
+  // Lehrkraft 24.12.: Alle tanzen im Takt. Ein Zeitgeber für Musik und Tanz: auf jeden Schlag die nächste der acht Tanzfiguren
+  // (bilder/tanz-<kätzchen>.webp), auf den achten springen alle gemeinsam. Ohne Musik wird leise weitergetanzt.
+  let klingt = false, schlag = 0;
+  const ruhig = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function tanzen() {
+    if (ruhig()) return;
+    schlag++;
+    document.querySelectorAll('.tanz').forEach(e => e.style.setProperty('--b', schlag % (+e.dataset.n || 8)));
+    const app = document.querySelector('#app'); if (app) { app.classList.toggle('takt-a', schlag % 2 === 0); app.classList.toggle('takt-b', schlag % 2 === 1); }
+  }
+  function tick() {
+    if (klingt) { // ruhiger Disco-Takt: Bass auf jedem Achtel, Klick auf den Zählzeiten, leise
       ton(bass[schritt % 8], 0.16, 'triangle', 0.035);
       if (schritt % 2 === 0) ton(70, 0.09, 'sine', 0.06); else ton(3000, 0.03, 'square', 0.006);
-      schritt++;
-    }, 230);
+    }
+    if (schritt % 2 === 0 || document.querySelector('.disco-wrap.finale')) tanzen(); // im Finale doppelt so schnell
+    schritt++;
   }
-  const GAESTE = ['rot', 'sw', 'creme', 'grau', 'sw', 'rot', 'grau', 'creme', 'rot', 'sw', 'creme', 'grau'].map(k => `<i class="dk dk-${k}"></i>`); // die vier Kätzchen aus dem Zimmer
+  function musik(an) {
+    musikAn = an; try { localStorage.setItem('kat-disco-musik', an ? 'an' : 'aus'); } catch (e) { /* egal */ }
+    klingt = an && !!audio();
+  }
+  const party = () => { if (!takt) takt = setInterval(tick, 230); };
+  const schluss = () => { clearInterval(takt); takt = null; klingt = false; const app = document.querySelector('#app'); if (app) app.classList.remove('takt-a', 'takt-b'); };
+  // die vier Kätzchen aus dem Zimmer, das eigene zuerst
+  const ALLE = ['rot', 'sw', 'creme', 'grau'];
+  const gast = i => { const k = root.CatAttack.progress().kaetzchen, e = Math.max(0, ALLE.indexOf(k && k.variante)); return `<i class="dk dk-${ALLE[(e + i + Math.floor(i / 4)) % 4]} tanz" style="--b:${schlag % 8}"></i>`; };
   const DJ = ['Los geht’s!', 'Nächster Song!', 'Platz da, ich komme!', 'Jetzt was Schnelles! Drei Tanzflächen!', 'Der letzte Song! Gebt alles!'];
 
   // ---------- Station ----------
@@ -146,19 +162,19 @@
     deko.innerHTML = '<div class="disco-kugel"></div>';
     wrap.prepend(deko);
     // Musik endet, sobald die Station verlassen wird (die Einstellung an/aus bleibt gemerkt)
-    const wache = setInterval(() => { if (!ctx.alive()) { clearInterval(wache); musik(false, false); } }, 500);
+    const wache = setInterval(() => { if (!ctx.alive()) { clearInterval(wache); schluss(); } }, 500);
     const werAuf = q => (q === s.L ? 'L' : q === s.D ? 'D' : null);
     function leiste(feier = false) {
       const n = s ? s.katzen.length : 0;
-      const e = ctx.tray(`<div class="disco-pult"><span class="disco-dj" aria-hidden="true"></span><span class="disco-song">${s ? `Song ${Math.min(s.song + 1, SONGS.length)} von ${SONGS.length}` : ''}</span></div>`
-        + `<div class="disco-tanz${feier ? ' feiert' : ''}">${n ? GAESTE.slice(0, n).map((c, i) => `<span class="disco-katze" style="animation-delay:${(i % 4) * 0.12}s">${c}</span>`).join('') : '<span class="disco-leer">Noch tanzt niemand.</span>'}</div>`
+      const e = ctx.tray(`<div class="disco-pult"><span class="disco-dj tanz" data-n="4" style="--b:${schlag % 4}" aria-hidden="true"></span><span class="disco-song">${s ? `Song ${Math.min(s.song + 1, SONGS.length)} von ${SONGS.length}` : ''}</span></div>`
+        + `<div class="disco-tanz${feier ? ' feiert' : ''}">${n ? Array.from({ length: n }, (_, i) => `<span class="disco-katze">${gast(i)}</span>`).join('') : '<span class="disco-leer">Noch tanzt niemand.</span>'}</div>`
         + `<div class="disco-knoepfe"><button class="btn" data-z="musik" style="width:auto;height:auto">${musikAn ? '🎵 Musik an' : '🔇 Musik aus'}</button></div>`);
       e.querySelector('[data-z="musik"]').addEventListener('click', () => { musik(!musikAn); leiste(); });
     }
     function draw() {
       const marks = {}, labels = {};
       s.offen.forEach(q => { marks[q] = 'disco'; });
-      s.katzen.forEach((q, i) => { labels[q] = `<span class="disco-gast${q === s.L || q === s.D ? ' unter' : ''}${q === huepf ? ' neu' : ''}" style="animation-delay:${(i % 3) * 0.15}s">${GAESTE[i]}</span>`; });
+      s.katzen.forEach((q, i) => { labels[q] = `<span class="disco-gast${q === s.L || q === s.D ? ' unter' : ''}${q === huepf ? ' neu' : ''}">${gast(i)}</span>`; });
       if (sel >= 0 && !busy) { const wer = werAuf(sel); if (wer) ziele(sel, blocker(s, wer)).forEach(q => { if (!s.offen.includes(q)) marks[q] = 'dot'; }); }
       b.set({ pieces: [{ id: 1, p: 'B', sq: s.L }, { id: 2, p: 'B', sq: s.D }], marks, labels });
       b.select(busy ? -1 : sel);
@@ -198,7 +214,7 @@
       else if (r.flaecheErreicht) ctx.say(['Eine Katze tanzt mit!', 'Noch eine Tänzerin!', 'Die Disco füllt sich!'][s.katzen.length % 3], 'good');
       else ctx.say('Guter Zwischenstopp!');
     });
-    function neu() { s = start(); fehler = 0; tipp = false; sel = -1; huepf = -1; bass = BASSE[0]; }
+    function neu() { wrap.classList.remove('finale'); s = start(); fehler = 0; tipp = false; sel = -1; huepf = -1; bass = BASSE[0]; }
     ctx.buttons({
       restart: () => { ctx.bump(); neu(); busy = false; draw(); leiste(); ctx.say('Neue Party! Welcher Läufer tanzt zuerst?'); },
       tip: () => {
@@ -211,6 +227,7 @@
       }
     });
     if (musikAn) musik(true);
+    party();
     neu(); busy = true; draw(); leiste();
     ctx.say('Ich tanze übrigens auch schräg.');
     ctx.later(() => { busy = false; draw(); ctx.say('DJ Krümel legt auf! Bring die Läufer zu den leuchtenden Tanzflächen. Dort tanzt dann eine Katze mit.'); }, 1600);

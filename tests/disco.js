@@ -64,6 +64,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(mitKatze, 'Die Katzen bleiben auf dem Brett, die Tanzfläche füllt sich');
   await sleep(3000);
   const ov = doc.querySelector('.overlay');
+  { // Lehrkraft 24.12.: Die Kätzchen tanzen im Takt (acht Figuren je Kätzchen), DJ Krümel legt auf
+    const k = [...doc.querySelectorAll('.disco-tanz .dk.tanz')], vor = k[0] && k[0].style.getPropertyValue('--b'); await sleep(520);
+    t(k.length === 12 && !!doc.querySelector('.disco-dj.tanz') && k[0].style.getPropertyValue('--b') !== vor && ['rot', 'grau', 'sw', 'creme', 'dj'].every(x => require('fs').existsSync(path.join(root, `bilder/tanz-${x}.webp`))), 'Zwölf Kätzchen wechseln im Takt die Tanzfigur');
+  }
   t(!!ov && CA.starsOf('k1-laeufer-disco') === 2 && /Fehltritt/.test(ov.textContent) && /auf seiner Farbe/.test(ov.textContent), 'Party geschafft, ein Fehltritt: 2 Sterne – ' + (ov ? ov.textContent.replace(/\s+/g, ' ').slice(0, 100) : 'kein Fenster'));
   // --- Labyrinth-Stein: zweimal hell, dann gehört der dunkle Durchgang dazu (Lehrkraft 22.12.)
   doc.querySelectorAll('.overlay').forEach(x => x.remove());
