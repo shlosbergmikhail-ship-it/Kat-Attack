@@ -757,7 +757,7 @@
       alive() { return alive(); },
       later(fn, ms) { const e = epoch; setTimeout(() => { if (alive() && e === epoch) fn(); }, ms); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
-      say(t, kind = '') { const e = app.querySelector('.say'); e.textContent = t; e.className = 'say' + (kind ? ' ' + kind : ''); if (kind === 'good' && welt.gut) welt.gut(); },
+      say(t, kind = '') { const e = app.querySelector('.say'); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); if (kind === 'good' && welt.gut) welt.gut(); },
       // Prüfung: ✓ / ✗ je Aufgabe statt Herzen
       score(results, n) {
         const e = app.querySelector('.hearts'); e.hidden = false;

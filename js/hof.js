@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const ruhig = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
+  const handy = () => window.innerWidth < 600 && window.innerHeight > window.innerWidth; // Reihe unter die Knöpfe, damit „Tipp“ und „Neu“ ohne Scrollen erreichbar sind
   const pflicht = () => window.CatAttack.KAPITEL.find(c => c.id === 'k4').stationen.filter(s => !s.bonus);
   const stramm = () => pflicht().filter(s => window.CatAttack.starsOf(s.id) > 0).length;
   const wache = (i, gut) => `<span class="ho-wache${gut ? ' stramm' : ''}" style="--i:${i}"><img alt="" src="bilder/wache-${gut ? 'stramm' : 'ratlos'}.webp?v=1"></span>`;
@@ -31,7 +32,7 @@
   window.HOF = (app, st = {}) => {
     app.dataset.kulisse = 'hof'; app.dataset.welt = 'hof';
     const vorher = stramm(), rang = document.createElement('div'); let uhr = 0;
-    rang.className = 'ho-reihe ho-garde'; rang.setAttribute('aria-hidden', 'true'); rang.innerHTML = reihe(vorher); app.querySelector('.board-wrap').appendChild(rang);
+    rang.className = 'ho-reihe ho-garde'; rang.setAttribute('aria-hidden', 'true'); rang.innerHTML = reihe(vorher); (handy() ? app : app.querySelector('.board-wrap')).appendChild(rang);
     return {
       gut() { rang.classList.remove('gruss'); void rang.offsetWidth; rang.classList.add('gruss'); clearTimeout(uhr); uhr = setTimeout(() => rang.classList.remove('gruss'), 1100); },
       fertig(sterne) {

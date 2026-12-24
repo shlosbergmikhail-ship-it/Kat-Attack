@@ -138,6 +138,7 @@
 @keyframes ho-neu { from { transform: scale(.6) rotate(-14deg); opacity: .3; } }
 .ar-stand .ho-reihe { border-bottom: 5px solid #7B52AB; border-radius: 0 0 4px 4px; }
 .ho-karte { position: absolute; left: 210px; top: 646px; width: 660px; height: 84px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; } .ho-karte .ho-wache { flex: none; height: 82px; filter: drop-shadow(0 3px 2px rgba(40, 20, 60, .4)); }
+@media (max-width: 600px) and (orientation: portrait) { .ho-garde { height: 56px; padding-top: 2px; background: linear-gradient(transparent 0 41px, #E8B84A 41px 43px, #7B52AB 43px), linear-gradient(#CDB79C, #EBDCC3); } .ho-garde .ho-wache { height: 44px; } .ho-garde .ho-wache:not(.stramm)::after { font-size: 13px; top: -2px; } }
 @media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="hof"] { --ab: min(calc(100vh - 188px), 58vw, 700px); } }
 @media (orientation: landscape) and (max-height: 500px) { [data-welt="hof"] { --ab: min(calc(100vh - 84px), 58vw); } .ho-garde { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ho-garde.gruss .ho-wache.stramm, .ho-wache.neu { animation: none; } }

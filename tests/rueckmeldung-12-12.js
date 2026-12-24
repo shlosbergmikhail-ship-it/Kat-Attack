@@ -87,7 +87,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 6. Fischduell der Könige: wer gierig sammelt, gewinnt alle Runden
   await oeffne('k4-fischduell', 300);
-  t(/Fischduell/.test(sag()) && doc.querySelectorAll('#board [data-kind="fish"]').length === 5, 'Fischduell: fünf Fische, Einführung');
+  t(/Sammle mehr Fische/.test(sag()) && doc.querySelectorAll('#board [data-kind="fish"]').length === 5, 'Fischduell: fünf Fische, Einführung');
   {
     const dist = (a, c) => Math.max(Math.abs((a & 7) - (c & 7)), Math.abs((a >> 3) - (c >> 3)));
     const schritte = q => { const o = []; for (let df = -1; df <= 1; df++) for (let dr = -1; dr <= 1; dr++) { const f = (q & 7) + df, r = (q >> 3) + dr; if ((df || dr) && f >= 0 && f < 8 && r >= 0 && r < 8) o.push(r * 8 + f); } return o; };
