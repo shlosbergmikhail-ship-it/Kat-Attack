@@ -19,7 +19,7 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 
 - `js/buehne.js`: Karte → Brett → Stufen auf demselben Brett → Ergebniskarte → Karte, bisher nur „Der Turm schlägt“ (`PILOT`). Konzept: https://claude.ai/artifact/5WoUYTqeXEFxZzkXPvAjgK
 - Offen: Freigabe der Lehrkraft, Test auf einem echten Schul-iPad, dann die übrigen Schlag-Steine im Mäusehafen, danach die anderen Kapitel
-- Bildschirmaufnahme der Referenz-App kam nicht an (nur der Text)
+- 25.12.: Referenzaufnahme ausgewertet; daraus Pfotenspur beim Ziehen, goldener Blitz beim Schlagen, alte Figuren schrumpfen weg. Offen: automatisch weiter oder Pfeil zwischen den Stufen
 
 ## Karten, noch offen
 - [ ] Mäusehafen, Katzenarena und Königshof ebenso responsiv machen (dort muss man auf dem Handy noch wischen, Steine zu klein)

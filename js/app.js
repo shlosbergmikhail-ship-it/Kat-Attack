@@ -785,7 +785,7 @@
     if (!bleib) app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
     Object.assign(regel, { canSelect: () => false, isTarget: () => false, autoFrom: () => -1 });
     const welt = bleib ? bleib.welt : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
-    const board = bleib ? bleib.board : Board($('#board'), { ...welt, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
+    const board = bleib ? bleib.board : Board($('#board'), { ...welt, zug: buehne ? window.BUEHNE.spur : null, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
     Object.assign(halt, { welt, board });
     // Lehrkraft 8.12.: Feldnamen erst ab „Brett und Notation“ (Anfang Kapitel 6). Davor keine Randbeschriftung a–h, 1–8.
     // Maßgeblich ist das Kapitel, in dem die Station steht (auch im Training); st.coords erzwingt sie.

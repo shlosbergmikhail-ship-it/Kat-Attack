@@ -88,14 +88,14 @@
     // Neue Aufgabe auf demselben Brett (24.12., js/buehne.js): Gleiche Figuren bekommen die neue Kennung und gleiten hin,
     // alle anderen verschwinden, neue landen leicht versetzt. Verrät nichts: Reihenfolge nach Feldern, alle gleich.
     function uebernimm(neue) {
-      const frei = [...pieceLayer.children]; frei.forEach((d, i) => { d.dataset.id = 'alt' + i; });
+      const frei = [...pieceLayer.children].filter(d => !d.classList.contains('geht')); frei.forEach((d, i) => { d.dataset.id = 'alt' + i; });
       for (const pc of neue) { const i = frei.findIndex(d => d.dataset.p === pc.p); if (i >= 0) frei.splice(i, 1)[0].dataset.id = pc.id; }
       auftritt = { n: 0, ab: pieceLayer.children.length ? 220 : 0 };
       el.classList.add('gleitet'); setTimeout(() => el.classList.remove('gleitet'), 600);
     }
+    const bewegt = d => { try { return !!d.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
     function lande(d) {
-      let ruhig = true; try { ruhig = !d.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
-      if (!ruhig) d.animate([{ transform: 'translateY(-26%) scale(.2)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 320, delay: auftritt.ab + 70 * auftritt.n++, easing: 'ease-out', fill: 'backwards' });
+      if (bewegt(d)) d.animate([{ transform: 'translateY(-26%) scale(.2)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 320, delay: auftritt.ab + 70 * auftritt.n++, easing: 'ease-out', fill: 'backwards' });
     }
     function drawPieces() {
       const keep = new Set();
@@ -105,16 +105,20 @@
         if (!d) { d = document.createElement('div'); d.dataset.id = pc.id; pieceLayer.appendChild(d); if (auftritt) lande(d); }
         const white = pc.p === pc.p.toUpperCase();
         d.className = 'piece ' + (white ? 'pw' : 'pb') + (pc.sq === selected ? ' sel' : '');
+        // eigener Zug (nicht der Aufbau einer neuen Aufgabe): die Welt darf eine Spur zeigen (js/buehne.js)
+        const vonFeld = d.dataset.sq;
+        if (opts.zug && !auftritt && vonFeld && vonFeld !== name(pc.sq)) opts.zug(el, cell((vonFeld.charCodeAt(0) - 97) + 8 * (vonFeld[1] - 1)), cell(pc.sq), white, [...pieceLayer.children].some(x => x !== d && x.dataset.sq === name(pc.sq)));
         const img = window.PIECE_IMG && PIECE_IMG[pc.p];
         if (img) d.style.backgroundImage = `url("${img}")`; else d.textContent = GLYPH[pc.p.toLowerCase()];
         d.setAttribute('aria-label', (white ? 'weiß ' : 'schwarz ') + ({ k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' })[pc.p.toLowerCase()] + ' auf ' + name(pc.sq));
         d.dataset.sq = name(pc.sq); d.dataset.p = pc.p;
         const c = cell(pc.sq); d.style.left = c.col * 12.5 + '%'; d.style.top = c.row * 12.5 + '%';
       }
-      for (const d of [...pieceLayer.children]) if (!keep.has(d.dataset.id)) {
+      for (const d of [...pieceLayer.children]) if (!keep.has(d.dataset.id) && !d.classList.contains('geht')) {
         // geschlagen: Auf dem Feld steht jetzt eine andere Figur (die Welt darf darauf reagieren, siehe js/hafen.js)
         if (!auftritt && opts.geschlagen && state.pieces.some(p => name(p.sq) === d.dataset.sq && (p.p === p.p.toUpperCase()) !== (d.dataset.p === d.dataset.p.toUpperCase()))) opts.geschlagen(d.dataset.p, d.getBoundingClientRect());
-        d.remove();
+        if (auftritt && bewegt(d)) { delete d.dataset.p; d.dataset.id = 'weg' + Math.random(); d.classList.add('geht'); const a = d.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = a.oncancel = () => d.remove(); } // alte Aufgabe schrumpft weg
+        else d.remove();
       }
       auftritt = null;
       if (opts.gezeichnet) opts.gezeichnet(state.pieces);

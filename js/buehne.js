@@ -36,6 +36,18 @@
   let sperre = false;
   ['pointerdown', 'click'].forEach(ev => document.addEventListener(ev, e => { if (!sperre) return; e.preventDefault(); e.stopPropagation(); if (ev === 'click') { sperre = false; schnell(); } }, true));
 
+  // Eigene Figur zieht: goldene Pfoten laufen ihr nach und verblassen; beim Schlagen blitzt das Feld kurz auf (nach der Referenz 25.12.)
+  function spur(brett, a, b, weiss, schlag) {
+    if (!weiss || ruhig()) return;
+    const dx = b.col - a.col, dy = b.row - a.row, n = Math.max(2, Math.round(Math.hypot(dx, dy) / 0.62)), w = Math.atan2(dy, dx), dreh = w * 180 / Math.PI + 90;
+    const setz = (cls, x, y, g, bilder, o) => { const e = document.createElement('i'); e.className = 'bn-spur ' + cls; e.setAttribute('aria-hidden', 'true'); if (!/blitz/.test(cls)) e.innerHTML = PFOTE; e.style.cssText = `left:${(x + 0.5 - g / 2) * 12.5}%;top:${(y + 0.5 - g / 2) * 12.5}%;width:${g * 12.5}%;height:${g * 12.5}%`; brett.appendChild(e); const an = e.animate(bilder, Object.assign({ fill: 'both' }, o)); an.onfinish = an.oncancel = () => e.remove(); };
+    for (let j = 0; j < n; j++) {
+      const t = j / n, s = j % 2 ? 0.13 : -0.13, r = `rotate(${dreh}deg)`;
+      setz('', a.col + dx * t - Math.sin(w) * s, a.row + dy * t + Math.cos(w) * s, 0.36, [{ opacity: 0, transform: r + ' scale(.4)' }, { opacity: 0.95, transform: r, offset: 0.2 }, { opacity: 0.8, transform: r, offset: 0.55 }, { opacity: 0, transform: r + ' scale(.7)' }], { delay: 30 + 230 * t, duration: 720 });
+    }
+    if (schlag) setz('blitz', b.col, b.row, 1.7, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.15)' }], { delay: 190, duration: 420, easing: 'ease-out' });
+  }
+
   // ---------- je Station ----------
   function fuer(ci, st, opts, normal) {
     const karte = (CA().karten || {})[ci];
@@ -182,5 +194,5 @@
     };
     return B;
   }
-  window.BUEHNE = { fuer, schnell, PILOT, laeuft: () => !!lauf };
+  window.BUEHNE = { fuer, spur, schnell, PILOT, laeuft: () => !!lauf };
 })();
