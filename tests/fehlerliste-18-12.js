@@ -24,7 +24,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (const type of ['pointerdown', 'pointerup']) { const e = new w.MouseEvent(type, { bubbles: true, clientX: col * 100 + 50, clientY: row * 100 + 50 }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); }
   }
   const zieh = async (a, b, ms = 150) => { tap(idx(a)); tap(idx(b)); await sleep(ms); };
-  const avatar = () => doc.querySelector('.say-row .avatar').textContent;
+  const avatar = () => (doc.querySelector('.say-row .avatar').getAttribute('style').match(/kopf-(\w+)\.png/) || [])[1]; // seit 24.12. gemalte Gesichter statt Buchstaben
 
   // F1: Todeskuss – ein anderes Matt wird gelobt, ein bloßes Schach bekommt eine eigene Antwort
   await oeffne('k5-todeskuss');
@@ -59,13 +59,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // F4: Im Café steht Krümels Bild, bei Prüfungen die Katze des Ortes (seit Fable G1, 20.12.)
   await oeffne('kc-partie', 300);
-  t(avatar() === 'Kr', 'F4: Café-Partie zeigt Krümel (' + avatar() + ')');
+  t(avatar() === 'kruemel', 'F4: Café-Partie zeigt Krümel (' + avatar() + ')');
   await oeffne('kc-platz', 200);
-  t(avatar() === 'Kr', 'F4: „Nimm Platz!“ zeigt Krümel');
+  t(avatar() === 'kruemel', 'F4: „Nimm Platz!“ zeigt Krümel');
   await oeffne('k5-boss', 200);
-  t(avatar() === 'W', 'F4: Prüfung des Mattturms zeigt Turmwächterin Wolke, nicht mehr den Baron (Fable G1)');
+  t(avatar() === 'wolke', 'F4: Prüfung des Mattturms zeigt Turmwächterin Wolke, nicht mehr den Baron (Fable G1)');
   await oeffne('k5-flucht', 200);
-  t(avatar() === 'M', 'F4: normale Station zeigt Mira');
+  t(avatar() === 'mira', 'F4: normale Station zeigt Mira');
 
   // F5: Pokal und Ehrentitel nach dem Turniersieg
   doc.querySelectorAll('.overlay').forEach(o => o.remove());
@@ -77,7 +77,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(/Rettungskünstlerin/.test(CA.namensschild()), 'F5: Vor dem Finale: Ehrentitel vom letzten Orden (seit 19.12. Nebelwald)');
   P.stars['k10-partie'] = 2;
   CA.showRegal(); await sleep(50);
-  t(doc.querySelector('#pokal').classList.contains('on') && /🏆/.test(doc.querySelector('#pokal').textContent) && /Turniersiegerin/.test(doc.querySelector('#pokal').textContent), 'F5: Nach dem Sieg ist der Pokal gefüllt');
+  t(doc.querySelector('#pokal').classList.contains('on') && /orden-pokal/.test(doc.querySelector('#pokal').innerHTML) && /Turniersiegerin/.test(doc.querySelector('#pokal').textContent), 'F5: Nach dem Sieg ist der Pokal gefüllt');
   t(CA.namensschild() === 'Flitzer · Turniersiegerin', 'F5: Namensschild „Flitzer · Turniersiegerin“');
   t(doc.querySelectorAll('.orden').length === 12 && /11 von 11 Orden/.test(doc.body.textContent), 'Regal (19.12.): 11 Orden plus Pokal, alle elf vor dem Finale');
 
