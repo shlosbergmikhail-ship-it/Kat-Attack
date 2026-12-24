@@ -1,52 +1,58 @@
 // ===== Zum Thron! (Lehrkraft 22.12.2026, Idee aus einem Teller-Spiel, umgedreht) =====
 // Das eigene Spiel des Königs im Katzendorf (Stein 2 im Königs-Land, statt „Das knackt!“).
-// Der König will vom unteren Rand zu seinem Thron am oberen Rand. Im Schloss fallen Teller aus dem Schrank:
-// Nach jedem Königsschritt rutscht jeder Teller eine Reihe nach unten, oben kommen neue dazu.
+// Der König will vom unteren Rand zu seinem Thron am oberen Rand. Oben auf dem Schrank läuft der Baron und schubst Teller herunter.
+// Lehrkraft 24.12.: Der Baron schubst zufällige Teller, er verfolgt den König nicht. Aber alles ist einen Zug vorher zu sehen:
+// Die nächsten Teller kippeln schon über der Kante (s.wurf). Nach jedem Königsschritt rutscht jeder Teller eine Reihe nach unten,
+// der Baron rennt über den Schrank und stößt genau die kippelnden Teller herunter, und die nächsten fangen an zu kippeln.
 // Ein Schatten zeigt, wo jeder Teller gleich landet. Der König geht immer nur einen Schritt, in jede Richtung.
 // Trifft ihn ein Teller (er landet auf dem König oder der König läuft in einen Teller), klirrt es und der König
 // geht einen Schritt zurück. Keine Uhr, keine weitere Strafe; Treffer zählen nur für die Sterne.
-// Drei Gänge zum Thron, mit immer mehr Tellern. Es gibt immer einen sicheren Schritt.
+// Drei Gänge mit bis zu zwei, bis zu drei und bis zu vier Tellern je Schritt. Es gibt immer einen sicheren Weg zum Thron.
 // Regeln laufen im Browser und in Node (Tests).
 (function (root) {
   'use strict';
   const KOE = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-  const GAENGE = [{ neu: 1 }, { neu: 2 }, { neu: 3 }]; // neue Teller je Schritt
+  const GAENGE = [{ von: 1, bis: 2 }, { von: 1, bis: 3 }, { von: 2, bis: 4 }]; // Teller je Schritt, jedes Mal ausgelost
   const schritte = q => KOE.map(([df, dr]) => [(q & 7) + df, (q >> 3) + dr]).filter(([f, r]) => f >= 0 && f < 8 && r >= 0 && r < 8).map(([f, r]) => r * 8 + f);
-  const schatten = teller => teller.map(q => q - 8).filter(q => q >= 0); // wo die Teller nach dem nächsten Schritt landen
+  // die Felder in der obersten Reihe, auf denen gleich ein kippelnder Teller landet
+  const kippelt = s => (s.wurf || []).map(f => 56 + f);
+  const schatten = s => s.teller.map(q => q - 8).filter(q => q >= 0).concat(kippelt(s)); // wo nach dem nächsten Schritt Teller landen
   // sicher: dort steht jetzt kein Teller, und dort landet auch keiner
-  const sicher = (s, q) => !s.teller.includes(q) && !schatten(s.teller).includes(q);
+  const sicher = (s, q) => !s.teller.includes(q) && !schatten(s).includes(q);
   const sichereSchritte = s => schritte(s.koenig).filter(q => sicher(s, q));
-  function start(gang, rnd = Math.random) {
-    const thron = 56 + Math.floor(rnd() * 8), koenig = Math.floor(rnd() * 8);
-    let s = { gang, thron, koenig, teller: [], treffer: 0 };
-    for (let i = 0; i < 3; i++) s = nachfuellen(fallen(s), rnd); // schon ein paar Teller unterwegs
-    return auffangen(s).s;
-  }
-  const fallen = s => ({ ...s, teller: s.teller.map(q => q - 8).filter(q => q >= 0) });
-  // oben neue Teller: nie auf dem Thron, und der König behält immer mindestens einen sicheren Schritt
-  function nachfuellen(s, rnd = Math.random) {
-    const frei = [56, 57, 58, 59, 60, 61, 62, 63].filter(q => q !== s.thron && !s.teller.includes(q));
-    let t = s, n = GAENGE[s.gang].neu;
-    while (n-- > 0 && frei.length) {
-      const q = frei.splice(Math.floor(rnd() * frei.length), 1)[0], probe = { ...t, teller: t.teller.concat(q) };
-      if (sichereSchritte(probe).length && !probe.teller.includes(probe.koenig) || probe.koenig === probe.thron) t = probe;
+  // die nächsten kippelnden Teller: zufällig, nie über dem Thron, nie zweimal nacheinander dieselbe Spalte (sonst entstünde eine Wand),
+  // und es bleibt immer ein sicherer Weg bis zum Thron offen, höchstens drei Schritte länger als der direkte
+  function kippeln(s, rnd = Math.random) {
+    const frei = [0, 1, 2, 3, 4, 5, 6, 7].filter(f => f !== (s.thron & 7) && !s.teller.includes(56 + f));
+    const { von, bis } = GAENGE[s.gang], zahl = von + Math.floor(rnd() * (bis - von + 1));
+    const umweg = Math.max(0, 3 - Math.floor((s.zug || 0) / 4)); // je länger ein Gang dauert, desto direkter bleibt der Weg
+    let t = { ...s, wurf: [] };
+    while (t.wurf.length < zahl && frei.length) {
+      const probe = { ...t, wurf: t.wurf.concat(frei.splice(Math.floor(rnd() * frei.length), 1)[0]) };
+      const w = weg(probe); if (w && w.lang <= abstand(s.koenig, s.thron) + umweg) t = probe;
     }
     return t;
   }
-  // gibt es (selten) keinen sicheren Schritt, fängt Mira Teller auf: den Teller, der den besten freien Schritt versperrt
-  const abst = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 3) - (b >> 3)));
-  function auffangen(s) {
-    let t = s, n = 0;
-    while (!sichereSchritte(t).length && n < 8) {
-      const ziel = schritte(t.koenig).sort((a, b) => abst(a, t.thron) - abst(b, t.thron))[0];
-      t = { ...t, teller: t.teller.filter(q => q !== ziel && q !== ziel + 8) }; n++;
-    }
-    return { s: t, gefangen: n > 0 };
+  const fallen = s => ({ ...s, teller: s.teller.map(q => q - 8).filter(q => q >= 0).concat(kippelt(s)), wurf: [] });
+  function start(gang, rnd = Math.random) {
+    // Lehrkraft 24.12.: immer quer über das Brett, mindestens fünf Spalten; sonst könnte der König einfach geradeaus hochgehen
+    const paare = [[0, 5], [0, 6], [0, 7], [1, 6], [1, 7], [2, 7]], [x, y] = paare[Math.floor(rnd() * paare.length)], links = rnd() < 0.5;
+    const thron = 56 + (links ? x : y);
+    let s = { gang, thron, koenig: links ? y : x, teller: [], wurf: [], treffer: 0 };
+    for (let i = 0; i < 4; i++) s = kippeln(fallen(s), rnd); // schon ein paar Teller unterwegs
+    return auffangen(s).s;
   }
-  // ein Königsschritt: erst geht der König, dann fallen die Teller, dann kommen oben neue dazu
+  // gibt es (selten) keinen sicheren Schritt, fängt Mira Teller auf: den Teller, der den besten freien Schritt versperrt
+  const abstand = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 3) - (b >> 3)));
+  function auffangen(s) {
+    if (sichereSchritte(s).length) return { s, gefangen: false };
+    const unter = kippelt(s), ziel = schritte(s.koenig).filter(q => !unter.includes(q)).sort((a, b) => abstand(a, s.thron) - abstand(b, s.thron))[0];
+    return { s: { ...s, teller: s.teller.filter(q => q !== ziel && q !== ziel + 8) }, gefangen: true };
+  }
+  // ein Königsschritt: erst geht der König, dann fallen die Teller (auch die kippelnden), dann kippeln die nächsten
   function gehe(s, nach, rnd = Math.random) {
     const von = s.koenig;
-    let t = { ...s, koenig: nach }, getroffen = false;
+    let t = { ...s, koenig: nach, zug: (s.zug || 0) + 1 }, getroffen = false;
     if (t.teller.includes(nach)) { getroffen = true; t = { ...t, teller: t.teller.filter(q => q !== nach) }; } // in einen Teller gelaufen
     if (nach === t.thron && !getroffen) return { s: t, getroffen, amThron: true };
     t = fallen(t);
@@ -55,19 +61,25 @@
       const zurueck = t.koenig - 8 >= 0 && !t.teller.includes(t.koenig - 8) ? t.koenig - 8 : t.koenig === nach ? von : t.koenig;
       t = { ...t, koenig: zurueck, treffer: t.treffer + 1 };
     }
-    const a = auffangen(nachfuellen(t, rnd));
+    const a = auffangen(kippeln(t, rnd));
     return { s: a.s, getroffen, amThron: false, gefangen: a.gefangen };
   }
-  // Tipp: ein sicherer Schritt, der dem Thron am nächsten kommt
-  const abstand = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 3) - (b >> 3)));
-  function tipp(s) {
-    const z = schritte(s.koenig);
-    if (z.includes(s.thron)) return s.thron;
-    const ok = z.filter(q => sicher(s, q)).sort((a, b) => abstand(a, s.thron) - abstand(b, s.thron) || Math.abs((a & 7) - (s.thron & 7)) - Math.abs((b & 7) - (s.thron & 7)));
-    return ok.length ? ok[0] : null;
+  // Rechnet voraus, wie die sichtbaren Teller fallen: der kürzeste sichere Weg zum Thron (erster Schritt und Länge), sonst null.
+  // Neue Teller sind Zufall und fehlen in der Rechnung; nach jedem Schritt wird neu gerechnet.
+  function weg(s) {
+    const nah = (a, b) => abstand(a, s.thron) - abstand(b, s.thron) || Math.abs((a & 7) - (s.thron & 7)) - Math.abs((b & 7) - (s.thron & 7));
+    let rand = sichereSchritte(s).sort(nah).map(q => ({ q, erst: q })), t = s;
+    for (let n = 0; n < 16 && rand.length; n++) {
+      const da = rand.find(x => x.q === s.thron); if (da) return { erst: da.erst, lang: n + 1 };
+      t = fallen(t); const neu = new Map();
+      for (const { q, erst } of rand) for (const z of sichereSchritte({ ...t, koenig: q })) if (!neu.has(z)) neu.set(z, { q: z, erst });
+      rand = [...neu.values()];
+    }
+    return null;
   }
+  const tipp = s => { const w = weg(s); return w ? w.erst : sichereSchritte(s)[0] ?? null; };
   const sterne = (treffer, tipp) => Math.min(tipp ? 2 : 3, treffer === 0 ? 3 : treffer <= 2 ? 2 : 1);
-  const API = { GAENGE, auffangen, schritte, schatten, sicher, sichereSchritte, start, fallen, nachfuellen, gehe, tipp, sterne };
+  const API = { GAENGE, auffangen, schritte, kippelt, schatten, sicher, sichereSchritte, start, fallen, kippeln, gehe, tipp, sterne };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Thron = API;
 
@@ -81,7 +93,29 @@
     o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dauer + 0.02);
   }
   const tapp = () => ton(330, 0.06, 'triangle', 0.05);
-  const klirr = () => [2400, 3100, 1900, 2700].forEach((f, i) => ton(f, 0.07, 'square', 0.025, i * 0.035));
+  // Porzellan: ein kurzer Anschlag (Rauschen) und dazu krumme Obertöne, die schnell verklingen, wie bei einem echten Teller
+  function rauschen(a, t, dauer, hoehe, laut) {
+    const n = Math.ceil(a.sampleRate * dauer), puffer = a.createBuffer(1, n, a.sampleRate), d = puffer.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    const q = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    q.buffer = puffer; f.type = 'highpass'; f.frequency.value = hoehe; g.gain.value = laut; q.connect(f); f.connect(g); g.connect(a.destination); q.start(t);
+  }
+  function porzellan(a, t, hoehe, laut, lang) {
+    [[1, 1, 1], [2.32, 0.6, 0.6], [3.87, 0.35, 0.35], [5.61, 0.2, 0.2]].forEach(([m, l, d]) => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.frequency.value = hoehe * m; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(laut * l, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + lang * d + 0.01);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + lang * d + 0.03);
+    });
+    rauschen(a, t, 0.025, 3000, laut * 1.2);
+  }
+  // Der Baron stößt Teller um: ein Klirren je Teller, während er daran entlangrennt
+  const klirren = zahl => { const a = audio(); if (a) for (let i = 0; i < zahl; i++) porzellan(a, a.currentTime + 0.05 + i * 0.11 + Math.random() * 0.03, 1250 + Math.random() * 650, 0.07, 0.3); };
+  // Ein Teller trifft den König: Er zerspringt, und die Scherben klimpern nach
+  const klirr = () => {
+    const a = audio(); if (!a) return; const t = a.currentTime + 0.02;
+    rauschen(a, t, 0.28, 2200, 0.18); porzellan(a, t, 900, 0.12, 0.35);
+    for (let i = 0; i < 9; i++) porzellan(a, t + 0.05 + i * 0.05 + Math.random() * 0.04, 1800 + Math.random() * 2200, 0.06 * (1 - i / 12), 0.16);
+  };
   const fanfare = () => [392, 523, 659, 784, 1047].forEach((f, i) => ton(f, i === 4 ? 0.45 : 0.16, 'triangle', 0.09, i * 0.12));
 
   // ---------- Station ----------
@@ -89,39 +123,76 @@
   CA.TYPES.thron = (ctx, st) => {
     const b = ctx.board;
     let s, gang = 0, treffer = 0, busy = true, tippGenutzt = false;
+    // 24.12.: Auf dem Schrank kippeln die nächsten Teller. Beim nächsten Schritt rennt der Baron daran entlang und stößt sie herunter.
+    // Die drei Gänge sind ein Menü (data-menue: Teller je Gang, style.css).
+    const MENUE = ['Vorspeise', 'Hauptgang', 'Nachtisch'];
+    const AUSREDEN = ['Das war ich nicht. Das war die Schwerkraft.', 'Ich habe ihn nur begutachtet. Mit der Pfote.', 'Der Teller wollte sowieso gehen.'];
+    const wrap = document.querySelector('.board-wrap'), baron = document.createElement('div');
+    baron.className = 'thron-baron'; baron.setAttribute('aria-hidden', 'true');
+    baron.innerHTML = '<span class="tb-blase" hidden></span><span class="tb-lauf"><img alt="" src="bilder/baron-lugt.webp?v=1" draggable="false"><i></i><i></i></span>' + '<b hidden></b>'.repeat(8);
+    if (wrap) wrap.appendChild(baron);
+    // über den acht Spalten des Bretts, auch nach dem Drehen des Geräts
+    function anlegen() {
+      const e = document.getElementById('board'); if (!baron.isConnected || !e) { root.removeEventListener('resize', anlegen); return; }
+      const c = root.getComputedStyle(e), l = parseFloat(c.borderLeftWidth) || 0;
+      Object.assign(baron.style, { left: e.offsetLeft + l + 'px', width: e.clientWidth + 'px', top: e.offsetTop - 58 + 'px', right: 'auto' });
+    }
+    anlegen(); root.addEventListener('resize', anlegen);
+    let blaseBis = 0;
+    function baronSagt(text) {
+      const e = baron.firstChild, bis = ++blaseBis; e.textContent = text; e.hidden = false;
+      ctx.later(() => { if (bis === blaseBis) e.hidden = true; }, 2600);
+    }
+    // rennt an den Tellern entlang, die er gerade umstößt (spalten), und bleibt am Ende stehen; danach kippeln die nächsten
+    let platz = 3;
+    const lauf = baron.querySelector('.tb-lauf'), ort = f => (f + 0.5) * 12.5 + '%';
+    function baronZeigen(spalten = []) {
+      if (spalten.length) {
+        const lo = Math.min(...spalten), hi = Math.max(...spalten), nah = Math.abs(platz - lo) <= Math.abs(platz - hi) ? lo : hi, fern = nah === lo ? hi : lo;
+        const ruhig = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (lauf.animate && !ruhig) lauf.animate([{ left: ort(platz) }, { left: ort(nah), offset: 0.4 }, { left: ort(fern) }], { duration: 480, easing: 'ease-in-out' });
+        platz = fern;
+      }
+      baron.style.setProperty('--spalte', platz); baron.classList.toggle('rechts', platz > 3);
+      baron.dataset.wurf = s.wurf.join();
+      baron.querySelectorAll('b').forEach((e, f) => { e.style.left = ort(f); e.hidden = !s.wurf.includes(f); });
+      baron.classList.remove('schubst'); void baron.offsetWidth;
+      if (spalten.length) baron.classList.add('schubst');
+    }
     function draw(klirrFeld = -1) {
       const items = { [s.thron]: 'thron' }, marks = {};
       s.teller.forEach(q => { items[q] = 'teller'; });
-      schatten(s.teller).forEach(q => { if (q !== s.koenig) marks[q] = 'schatten'; });
+      schatten(s).forEach(q => { if (q !== s.koenig) marks[q] = 'schatten'; });
       if (!busy) schritte(s.koenig).forEach(q => { if (!marks[q] && !s.teller.includes(q)) marks[q] = 'dot'; });
       if (klirrFeld >= 0) marks[klirrFeld] = ((marks[klirrFeld] || '') + ' klirr').trim();
       b.set({ pieces: [{ id: 1, p: 'K', sq: s.koenig }], items, marks });
       b.select(-1);
-      ctx.counter(`Gang ${gang + 1}/${GAENGE.length} · 💥 ${treffer}`);
+      if (wrap) wrap.dataset.menue = gang;
+      ctx.counter(`${MENUE[gang]} ${gang + 1}/${GAENGE.length} · 💥 ${treffer}`);
     }
     function beginnen() {
-      ctx.bump(); s = start(gang); busy = false; draw();
-      ctx.say(gang === 0 ? 'Achtung, Geschirr von oben! Bring den König zu seinem Thron. Die Schatten zeigen, wo die Teller gleich landen.'
-        : gang === 1 ? 'Der zweite Gang zum Thron. Jetzt fallen mehr Teller!' : 'Der letzte Gang. Es scheppert überall! Schritt für Schritt …');
+      ctx.bump(); s = start(gang); busy = false; draw(); baron.firstChild.hidden = true; baronZeigen();
+      ctx.say(gang === 0 ? 'Die Vorspeise! Achtung, Geschirr von oben! Was oben kippelt, schubst der Baron gleich herunter. Bring den König zum Thron, immer dorthin, wo kein Schatten ist!'
+        : gang === 1 ? 'Der Hauptgang! Jetzt stößt der Baron bis zu drei Teller auf einmal um.' : 'Der Nachtisch! Bis zu vier Teller auf einmal. Schritt für Schritt …');
     }
     ctx.select(q => !busy && q === s.koenig, (von, nach) => schritte(von).includes(nach), () => (busy ? -1 : s.koenig));
     b.on('select', () => draw());
     b.on('move', (von, nach) => {
       if (busy) return;
       if (!schritte(von).includes(nach)) { ctx.shake(); ctx.say('Der König geht immer nur einen Schritt, aber in jede Richtung.', 'bad'); draw(); return; }
-      const r = gehe(s, nach); s = r.s;
+      const wurf = s.wurf, r = gehe(s, nach); s = r.s;
       if (r.amThron) {
         busy = true; draw(); fanfare();
         gang++;
-        if (gang < GAENGE.length) { ctx.say(['Der König sitzt auf dem Thron! Gleich geht es noch einmal los.', 'Wieder auf dem Thron! Einmal noch.'][gang - 1], 'good'); ctx.later(beginnen, 1800); return; }
-        ctx.say('Dreimal auf dem Thron! Der König ist sehr zufrieden.', 'good');
+        if (gang < GAENGE.length) { ctx.say(['Der König sitzt, die Vorspeise ist serviert! Gleich kommt der Hauptgang.', 'Der Hauptgang ist serviert! Jetzt fehlt nur noch der Nachtisch.'][gang - 1], 'good'); ctx.later(beginnen, 1800); return; }
+        ctx.say('Alle drei Gänge serviert! Brezel bringt dem König noch einen Extra-Fisch. Und der Baron muss abspülen.', 'good');
         const n = sterne(treffer, tippGenutzt);
         ctx.later(() => ctx.finish(n, treffer === 0 ? 'Dreimal zum Thron, und kein einziger Teller hat den König getroffen!'
           : `Dreimal zum Thron, ${treffer === 1 ? 'ein Teller hat' : treffer + ' Teller haben'} den König erwischt. Schau beim nächsten Mal auf die Schatten!`), 1700);
         return;
       }
-      if (r.getroffen) { treffer++; klirr(); ctx.shake(); draw(s.koenig); ctx.say('Klirr! Ein Teller hat den König erwischt. Er geht einen Schritt zurück. Achte auf die Schatten!', 'bad'); return; }
-      tapp(); draw();
+      if (r.getroffen) { treffer++; klirr(); ctx.shake(); draw(s.koenig); baronZeigen(wurf); baronSagt(AUSREDEN[(treffer - 1) % AUSREDEN.length]); ctx.say('Klirr! Ein Teller hat den König erwischt. Er geht einen Schritt zurück. Achte auf die Schatten!', 'bad'); return; }
+      tapp(); draw(); baronZeigen(wurf); klirren(wurf.length);
       if (r.gefangen) { ctx.say('Hoppla! Mira fängt einen Teller auf, damit der König weiterkommt.'); return; }
       ctx.say(Math.max(Math.abs((s.koenig & 7) - (s.thron & 7)), Math.abs((s.koenig >> 3) - (s.thron >> 3))) === 1 ? 'Nur noch ein Schritt bis zum Thron!' : '');
     });

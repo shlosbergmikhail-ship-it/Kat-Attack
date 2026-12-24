@@ -32,7 +32,7 @@ for (const p of bilder) {
 for (const e of ERINNERUNGEN) pruefe(e.id, e.von, e.satz);
 assert.equal(stimmen.size, Object.keys(SPRECHER).length);
 assert.match(STORY.prolog.start[0].text, /^\{hallo\}/);
-assert.deepEqual([szenen.length, ids.size, bilder.filter(p => p.spaet).length, ERINNERUNGEN.length], [51, 163, 7, 15]);
+assert.deepEqual([szenen.length, ids.size, bilder.filter(p => p.spaet).length, ERINNERUNGEN.length], [52, 166, 7, 15]);
 console.log('OK', stimmen.size, 'Stimmen, 51 Szenen, 163 Bild-IDs, 7 Alternativen, 15 Geschenke');
 
 // Auch ein Remis erlaubt eine neue Partie. Es ist aber keine Niederlage.
