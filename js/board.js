@@ -17,6 +17,9 @@
     puddle: { cls: 'it-puddle', label: 'Pfütze' },
     fels: { cls: 'it-wall it-fels', label: 'Felsbrocken' }, // Nachbeben (Lehrkraft 21.12.)
     stamm: { cls: 'it-wall it-stamm', label: 'Baumstamm' },
+    // Gemalte Trümmer im Nachbeben (Lehrkraft 24.12.), Bilder in SVG weiter unten
+    trFels: { cls: 'it-wall it-truemmer', label: 'Felsbrocken' }, trKiste: { cls: 'it-wall it-truemmer', label: 'zerbrochene Kiste' }, trStamm: { cls: 'it-wall it-truemmer', label: 'Baumstamm' },
+    trPfuetze: { cls: 'it-wall it-truemmer', label: 'Pfütze' }, trTopf: { cls: 'it-wall it-truemmer', label: 'Blumentopf' }, trZiegel: { cls: 'it-wall it-truemmer', label: 'Dachziegel' },
     teller: { cls: 'it-teller', label: 'Teller' }, // Zum Thron (Lehrkraft 22.12.)
     thron: { cls: 'it-thron', label: 'Thron' },
     apple: { cls: 'it-apple', label: 'Pferdeapfel' },
@@ -38,6 +41,8 @@
     appleG: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="10" fill="#7cc242" stroke="var(--item-line)" stroke-width="1.5"/><path d="M20 12q2-5 6-6" fill="none" stroke="var(--item-line)" stroke-width="1.5"/><path d="M21 12q5-4 9-1q-4 4-9 1z" fill="#2f6b34" stroke="var(--item-line)" stroke-width="1"/></svg>',
     target: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#FFF9EA" stroke="#4A2A14" stroke-width="1.5"/><circle cx="20" cy="20" r="13" fill="none" stroke="var(--target)" stroke-width="4"/><circle cx="20" cy="20" r="6" fill="none" stroke="var(--target)" stroke-width="3.5"/><circle cx="20" cy="20" r="2" fill="var(--target)"/></svg>'
   };
+
+  ['Fels', 'Kiste', 'Stamm', 'Pfuetze', 'Topf', 'Ziegel'].forEach(n => { SVG['tr' + n] = `<img src="bilder/truemmer-${n.toLowerCase()}.webp?v=1" alt="" draggable="false" decoding="sync">`; });
 
   function Board(el, opts = {}) {
     const listeners = {};

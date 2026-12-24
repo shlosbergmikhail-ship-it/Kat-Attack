@@ -11,7 +11,7 @@
   'use strict';
   const HOME = { R: [0, 7], N: [1, 6], B: [2, 5], Q: [3], K: [4] };
   const GRUND = 'RNBQKBNR'.split('');
-  const ART = ['fels', 'puddle', 'stamm', 'wall']; // Felsbrocken, Pfütze, Baumstamm, Kiste
+  const ART = ['trFels', 'trPfuetze', 'trStamm', 'trKiste', 'trTopf', 'trZiegel']; // gemalte Trümmer (Lehrkraft 24.12.): Felsbrocken, Pfütze, Baumstamm, Kiste, Blumentopf, Dachziegel
   const on = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8;
   const RICHT = { R: [[1, 0], [-1, 0], [0, 1], [0, -1]], B: [[1, 1], [1, -1], [-1, 1], [-1, -1]] };
   RICHT.Q = RICHT.R.concat(RICHT.B);
@@ -55,11 +55,11 @@
   function aufgabe(stufe = 2, rnd = Math.random) {
     const anzahl = stufe >= 3 ? 9 : 0, [lo, hi] = stufe >= 3 ? [16, 26] : [14, 22];
     for (let v = 0; v < 400; v++) {
-      const hindernisse = [], arten = {};
+      const hindernisse = [], arten = {}, versatz = Math.floor(rnd() * ART.length);
       for (const q of mischen([...Array(56).keys()].map(i => i + 8), rnd)) {
         if (hindernisse.length >= anzahl) break;
         if ((q >> 3) === 1 && hindernisse.filter(h => (h >> 3) === 1).length >= 2) continue; // Reihe 2 nicht zumauern
-        hindernisse.push(q); arten[q] = ART[Math.floor(rnd() * ART.length)];
+        hindernisse.push(q); arten[q] = ART[(hindernisse.length - 1 + versatz) % ART.length]; // reihum, damit alle Sorten vorkommen
       }
       const ballen = new Set(hindernisse);
       let fig = GRUND.map((p, j) => ({ id: 600 + j, p, sq: j })), weg = [];
@@ -91,6 +91,8 @@
   CA.TYPES.erdbeben = (ctx, st) => {
     const b = ctx.board, stufe = st.stufe || 2;
     let A, fig, zuege, verlauf, sel = -1, busy = true, hilfe = true, tippGenutzt = false;
+    // Risse im Brett (Lehrkraft 24.12.): Beim großen Beben reißt es Stoß für Stoß auf, im Nachbeben kommt ein zweiter Riss dazu
+    const brett = document.querySelector('#board'), riss = n => { if (brett) { brett.dataset.riss = n; brett.classList.toggle('riss2', stufe >= 3); } };
     const besetztOhne = i => new Set([...A.hindernisse, ...fig.filter((_, j) => j !== i).map(x => x.sq)]);
     function draw() {
       const items = {}; A.hindernisse.forEach(q => { items[q] = A.arten[q]; });
@@ -116,17 +118,18 @@
     async function beginnen(aufg, gleich = false) {
       ctx.bump(); busy = true; A = aufg; zuege = 0; verlauf = []; sel = -1; tippGenutzt = false;
       if (gleich) {
-        fig = A.figuren.map(x => ({ ...x })); busy = false; draw(); leiste();
+        fig = A.figuren.map(x => ({ ...x })); busy = false; riss(3); draw(); leiste();
         ctx.say(`Dieselbe Aufgabe noch einmal${letzte[st.id] && letzte[st.id].zuege ? `. Letztes Mal: ${letzte[st.id].zuege} Züge. Schaffst du es mit weniger?` : '.'}`);
         return;
       }
-      fig = GRUND.map((p, j) => ({ id: 600 + j, p, sq: j })); A = { ...A, hindernisse: [], arten: {} }; draw(); leiste();
+      fig = GRUND.map((p, j) => ({ id: 600 + j, p, sq: j })); A = { ...A, hindernisse: [], arten: {} }; riss(0); draw(); leiste();
       ctx.say(stufe >= 3 ? 'Achtung … das Nachbeben kommt!' : 'Achtung … ein großes Erdbeben!', 'bad');
-      for (let i = 0; i < 3; i++) { ctx.shake(); if (!await ctx.wait(420)) return; }
+      for (let i = 0; i < 3; i++) { ctx.shake(); riss(i + 1); if (!await ctx.wait(420)) return; }
       A = aufg; fig = A.figuren.map(x => ({ ...x })); busy = false; draw(); leiste();
+      if (brett && A.hindernisse.length) { brett.classList.add('purzelt'); ctx.later(() => brett.classList.remove('purzelt'), 1300); }
       ctx.say(stufe >= 3
-        ? 'Alles durcheinander, und überall liegen Hindernisse! Nur der Springer kann darüber springen. Bring alle Figuren mit richtigen Zügen zurück in die Grundstellung.'
-        : 'Alle Figuren sind über das Brett gepurzelt! Bring sie mit richtigen Zügen zurück in die Grundstellung. Du entscheidest, welche Figur zuerst zieht.');
+        ? 'Alles durcheinander, und überall liegen Hindernisse! Nur der Springer kann darüber springen. Die Risse stören nicht. Bring alle Figuren mit richtigen Zügen zurück in die Grundstellung.'
+        : 'Alle Figuren sind über das Brett gepurzelt! Bring sie mit richtigen Zügen zurück in die Grundstellung. Du entscheidest, welche Figur zuerst zieht. Über den Riss darfst du ziehen.');
     }
     function neu() { const a = aufgabe(stufe); letzte[st.id] = { a, zuege: 0 }; beginnen(a); }
     ctx.select(q => !busy && fig.some(x => x.sq === q), (von, nach) => { const i = fig.findIndex(x => x.sq === von); return i >= 0 && ziele(fig[i].p, von, besetztOhne(i)).includes(nach); });

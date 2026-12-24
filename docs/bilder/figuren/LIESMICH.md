@@ -5,3 +5,5 @@ Die fertigen Szenen (Figur vor `katzendorf-leer.jpg`) liegen in `bilder/k1-….p
 Die Gesichter erscheinen vorerst nur in Kapitel 1.
 
 Das Katzenzimmer (`zimmer.png`, frühere Fassung `zimmer-sofa.jpg`) und die vier Kätzchen zur Auswahl (`kaetzchen-….jpg`) liegen fertig in `bilder/zimmer.jpg` und `bilder/kaetzchen-….png`, alle Kätzchen im selben Rahmen.
+
+Sechs Posen je Kätzchen für Begrüßung und Kapitel 1 (`kaetzchen-…-posen.jpg`, 24.12.): ausgeschnitten als `bilder/kz-<kätzchen>-<pose>.webp` (winkt, baron, staunt, fisch, jubelt, rennt).

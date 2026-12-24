@@ -364,7 +364,11 @@
     // aus anderen Orten hat. So passt sein Wandel zu jeder Reihenfolge der Sternorte.
     const spaet = STERN.filter(c => c.id !== chId && kapitelGeschafft(c)).length >= 3;
     // Lehrkraft 23.12.: Bilder ruckelten beim Laden. Jetzt WebP, und alle Bilder einer Szene werden sofort im Voraus geholt.
-    const bildVon = p => `bilder/${p.bild}.webp?v=1`, vorrat = panels.map(p => { const b = new Image(); b.src = bildVon(p); return b; });
+    const bildVon = p => `bilder/${p.bild}.webp?v=1`;
+    // Lehrkraft 24.12.: Das gewählte Kätzchen reagiert auf die Szene, jedes nach seinem Wesen (kz in js/story.js)
+    const kzId = variante().id || 'rot', kzBild = z => z.pose === 'sitzt' ? `bilder/kaetzchen-${kzId}.png?v=1` : `bilder/kz-${kzId}-${z.pose}.webp?v=1`;
+    const kzHtml = z => `<div class="scene-kz ${z.pose}${z.dreh ? ' dreh' : ''}" style="left:${z.x}%"><img alt="" src="${kzBild(z)}"></div>${z.sagt && z.sagt[kzId] ? `<span class="kz-sagt ${z.pose}${z.dreh ? ' dreh' : ''}" style="max-width:${z.breit || 37}%">${z.sagt[kzId]}</span>` : ''}`;
+    const vorrat = panels.flatMap(p => p.kz ? [bildVon(p), kzBild(p.kz)] : [bildVon(p)]).map(src => { const b = new Image(); b.src = src; return b; });
     return new Promise(res => {
       let k = 0;
       const o = document.createElement('div'); o.className = 'overlay scene'; o.vorrat = vorrat;
@@ -377,7 +381,7 @@
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kaetzchen ? `<img class="scene-kz" alt="" src="bilder/kaetzchen-${variante().id || 'rot'}.png?v=1">` : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
+          <div class="scene-pic"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kz ? kzHtml(p.kz) : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
           <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, gesichter)}">${window.kopfText(sp, gesichter)}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
@@ -434,13 +438,15 @@
     const app = seiteLeeren();
     const k = katze() || { variante: (KAETZCHEN[0] || {}).id, name: '' };
     let wahl = k.variante;
-    app.innerHTML = `<div class="home wahl">${erst ? '' : '<button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>'}
+    // Lehrkraft 24.12.: Schrank geordnet: oben die Kätzchen, darunter der Spitzname, dann die Erinnerungsstücke (ohne Geschenke nur eine kurze Zeile)
+    const habe = ERINNERUNGEN.filter(erinnerungHat).length;
+    app.innerHTML = `<div class="home wahl${erst ? '' : ' im-schrank'}">${erst ? '' : '<button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>'}
       <h1>${erst ? 'Wähle dein Kätzchen' : 'Schrank'}</h1>
-      <p class="sub">${erst ? 'Mit diesem Kätzchen reist du durchs Katzenland.' : 'Hier ziehst du an, was dir die Katzen auf deiner Reise geschenkt haben. Und du kannst dein Kätzchen und deinen Spitznamen ändern.'}</p>
-      ${erst ? '' : `<div class="schrank-vorschau" id="schrank-vorschau"></div><h2 class="schrank-titel">Erinnerungsstücke <small>(${ERINNERUNGEN.filter(erinnerungHat).length} von ${ERINNERUNGEN.length})</small></h2><div class="schrank-faecher" id="schrank-faecher"></div><h2 class="schrank-titel">Kätzchen und Spitzname</h2>`}
-      <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.wesen}</b><small>${v.art} · ${v.name}</small></button>`).join('')}</div>
+      <p class="sub">${erst ? 'Mit diesem Kätzchen reist du durchs Katzenland.' : habe ? 'Such dir dein Kätzchen aus und zieh ihm an, was du geschenkt bekommen hast.' : 'Such dir dein Kätzchen und deinen Spitznamen aus.'}</p>
+      <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.wesen}</b><small>${v.rasse}</small><small class="kz-zug">${v.zug}</small></button>`).join('')}</div>
       <label class="kz-label" for="kz-name">Spitzname <small>(freiwillig, höchstens 12 Zeichen)</small></label>
       <input id="kz-name" class="kz-name" maxlength="12" autocomplete="off" placeholder="z. B. Flitzer" value="${escHtml(k.name || '')}">
+      ${erst ? '' : `<h2 class="schrank-titel">Erinnerungsstücke <small>(${habe} von ${ERINNERUNGEN.length})</small></h2><div class="schrank-anprobe${habe ? '' : ' nix'}">${habe ? '<div class="schrank-vorschau" id="schrank-vorschau"></div>' : ''}<div class="schrank-faecher" id="schrank-faecher"></div></div>`}
       <div class="row"><button class="btn primary big" id="kz-los">${erst ? 'Los geht’s!' : 'Fertig'}</button></div></div>`;
     app.querySelectorAll('.kz-btn').forEach(b => b.addEventListener('click', () => {
       wahl = b.dataset.v; app.querySelectorAll('.kz-btn').forEach(x => x.setAttribute('aria-checked', String(x === b)));
@@ -451,12 +457,13 @@
       progress.schrankGesehen = ERINNERUNGEN.filter(erinnerungHat).map(e => e.id); store.save(progress);
       const malen = () => {
         const tr = getragen(), v = KAETZCHEN.find(x => x.id === wahl) || variante();
-        $('#schrank-vorschau').innerHTML = fellHtml(v, 'gross', trageHtml(tr)) + `<small>${tr.length ? tr.map(e => e.name).join(' · ') : 'Tippe ein Erinnerungsstück an, um es anzuziehen.'}</small>`;
-        $('#schrank-faecher').innerHTML = ERINNERUNGEN.map(e => {
-          const hat = erinnerungHat(e), an = hat && tr.includes(e);
-          return hat ? `<button class="schrank-fach${an ? ' an' : ''}" data-e="${e.id}" aria-pressed="${an}"><span class="fach-symbol" aria-hidden="true">${e.symbol}</span><b>${e.name}</b><small>${PLATZ[e.slot]}${an ? ' · trägst du' : ''}</small>${neu.has(e.id) ? '<span class="neu-mark">Neu!</span>' : ''}</button>`
-            : `<div class="schrank-fach leer"><span class="fach-symbol" aria-hidden="true">?</span><small>${e.woher}</small></div>`;
-        }).join('');
+        if (habe) $('#schrank-vorschau').innerHTML = fellHtml(v, 'gross', trageHtml(tr)) + `<small>${tr.length ? tr.map(e => e.name).join(' · ') : 'Tippe ein Stück an, um es anzuziehen.'}</small>`;
+        // nur das nächste Geschenk steht als leeres Fach da, die übrigen als Zahl
+        const fehlt = ERINNERUNGEN.filter(e => !erinnerungHat(e)).sort((x, y) => kapIndex(x.kap) - kapIndex(y.kap)), rest = fehlt.length - 1;
+        $('#schrank-faecher').innerHTML = ERINNERUNGEN.filter(erinnerungHat).map(e => {
+          const an = tr.includes(e);
+          return `<button class="schrank-fach${an ? ' an' : ''}" data-e="${e.id}" aria-pressed="${an}"><span class="fach-symbol" aria-hidden="true">${e.symbol}</span><b>${e.name}</b><small>${PLATZ[e.slot]}${an ? ' · trägst du' : ''}</small>${neu.has(e.id) ? '<span class="neu-mark">Neu!</span>' : ''}</button>`;
+        }).join('') + (fehlt.length ? `<div class="schrank-fach leer"><span class="fach-symbol" aria-hidden="true">?</span><small>${habe ? 'Das nächste Geschenk kommt' : 'Hier ist noch Platz! Dein erstes Geschenk kommt'} ${fehlt[0].woher}.${rest > 0 ? ` Danach ${rest === 1 ? 'wartet noch eins' : `warten noch ${rest}`}.` : ''}</small></div>` : '');
         app.querySelectorAll('.schrank-fach[data-e]').forEach(b => b.addEventListener('click', () => {
           const e = ERINNERUNGEN.find(x => x.id === b.dataset.e); anziehen(e, b.getAttribute('aria-pressed') !== 'true'); malen();
         }));
@@ -2127,6 +2134,6 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   showZimmer();
 })();
