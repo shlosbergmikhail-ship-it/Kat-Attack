@@ -22,6 +22,7 @@ window.KOMPETENZ = {
   'k1-pferderennen': { f: 'Pferderennen', kann: 'Du springst mit dem Springer um die Wette und findest schnelle Wege.' },
   'k1-bauer1': { f: 'Bauer', kann: 'Du weißt, wie der Bauer zieht: vorwärts, am Anfang auch zwei Felder.' },
   'k1-bauer2': { f: 'Bauer schlägt schräg', kann: 'Du schlägst mit dem Bauern schräg nach vorn, auch mehrmals hintereinander.' },
+  'k1-bauer-stopp': { f: 'Bauer blockiert', kann: 'Du weißt: Steht etwas vor dem Bauern, kommt er nicht weiter.' },
   'k1-bauer3': { f: 'Umwandlung', kann: 'Du weißt: Ein Bauer auf der letzten Reihe verwandelt sich.' },
   'k1-aufstellung': { f: 'Grundstellung', kann: 'Du kannst die Grundstellung aufbauen.' },
   'k1-zaehlen': { f: 'Felder zählen', kann: 'Du zählst genau, auf wie viele Felder eine Figur ziehen kann.' },

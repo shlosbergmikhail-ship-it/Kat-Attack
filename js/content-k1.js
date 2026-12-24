@@ -15,7 +15,7 @@
 window.KAPITEL1 = {
   id: 'k1', titel: 'Kapitel 1', name: 'Das Katzendorf', untertitel: 'Die Figuren ziehen',
   stationen: [
-    { id: 'k1-turm1', titel: 'Der Turm', gruppe: 'Turm', typ: 'collect', figur: 'r', demo: true,
+    { id: 'k1-turm1', titel: 'Turm und Fische', demoTitel: 'Der Turm', kurz: 'Sammle alle Fische! Der Turm zieht gerade, so weit er will.', gruppe: 'Turm', typ: 'collect', figur: 'r', demo: true,
       intro: 'Der Turm zieht gerade: vor, zurück und zur Seite, so weit er will.',
       runden: [
         { help: 1, start: 'b2', fish: ['b6'] },
@@ -41,7 +41,7 @@ window.KAPITEL1 = {
     { id: 'k1-turm2', bonus: true, titel: 'Lorenrennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
-    { id: 'k1-laeufer1', titel: 'Der Läufer', gruppe: 'Läufer', typ: 'collect', figur: 'b', demo: true,
+    { id: 'k1-laeufer1', titel: 'Läufer und Fische', demoTitel: 'Der Läufer', kurz: 'Sammle alle Fische! Der Läufer zieht schräg, so weit er will.', gruppe: 'Läufer', typ: 'collect', figur: 'b', demo: true,
       intro: 'Der Läufer zieht schräg, so weit er will. Er bleibt immer auf seiner Farbe.',
       runden: [
         { help: 1, start: 'c1', fish: ['f4'] },
@@ -63,7 +63,7 @@ window.KAPITEL1 = {
     { id: 'k1-laeufer2', bonus: true, titel: 'Seilbahnrennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
-    { id: 'k1-dame1', titel: 'Die Dame', gruppe: 'Dame', typ: 'collect', figur: 'q', demo: true,
+    { id: 'k1-dame1', titel: 'Dame und Fische', demoTitel: 'Die Dame', kurz: 'Sammle alle Fische! Die Dame zieht gerade und schräg, so weit sie will.', gruppe: 'Dame', typ: 'collect', figur: 'q', demo: true,
       intro: 'Die Dame kennst du eigentlich schon: Sie zieht wie der Turm und wie der Läufer zusammen, also gerade und schräg, so weit sie will. Deshalb ist sie die stärkste Figur.',
       runden: [
         { help: 1, start: 'd1', fish: ['h5'] },
@@ -84,7 +84,7 @@ window.KAPITEL1 = {
     { id: 'k1-dame-rennen', bonus: true, titel: 'Karussellrennen', gruppe: 'Dame', typ: 'race', figur: 'q', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 4, min: 3, max: 5 } },
-    { id: 'k1-koenig1', titel: 'Der König', gruppe: 'König', typ: 'collect', figur: 'k', demo: true,
+    { id: 'k1-koenig1', titel: 'König und Fische', demoTitel: 'Der König', kurz: 'Sammle alle Fische! Der König geht immer nur ein Feld, in jede Richtung.', gruppe: 'König', typ: 'collect', figur: 'k', demo: true,
       intro: 'Der König zieht nur ein Feld weit, aber in jede Richtung.',
       runden: [
         { help: 1, start: 'e1', fish: ['e2'] },
@@ -107,7 +107,7 @@ window.KAPITEL1 = {
     { id: 'k1-koenig2', bonus: true, titel: 'Schneckenrennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 45, sterne: [1, 2, 3],
       intro: 'Immer nur ein Feld! Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 2, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
-    { id: 'k1-springer1', titel: 'Der Springer', gruppe: 'Springer', typ: 'collect', figur: 'n', demo: true,
+    { id: 'k1-springer1', titel: 'Springer und Fische', demoTitel: 'Der Springer', kurz: 'Sammle alle Fische! Der Springer springt wie ein L.', gruppe: 'Springer', typ: 'collect', figur: 'n', demo: true,
       intro: 'Der Springer springt wie ein L: zwei Felder gerade, dann eins zur Seite. Er springt über alles drüber.',
       runden: [
         { help: 1, start: 'b1', fish: ['c3'] },
@@ -127,18 +127,23 @@ window.KAPITEL1 = {
     // die Pferdeäpfel mit Schlagen in Kapitel 2 bleiben
     { id: 'k1-kekse', bonus: true, titel: 'Brezels Buchstabenkekse', gruppe: 'Springer', typ: 'kekse', coords: false, sprecher: 'brezel', vorSzene: 'kekse',
       intro: 'Hopp, der erste Keks! Sammle die Buchstaben mit deinem Pferd in der richtigen Reihenfolge. Zu weit weg? Du darfst auch auf andere Felder springen.' },
-    { id: 'k1-bauer1', titel: 'Der Bauer', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: true,
+    { id: 'k1-bauer1', titel: 'Bauer und Fische', demoTitel: 'Der Bauer', kurz: 'Sammle alle Fische! Der Bauer geht nur vorwärts, am Anfang auch zwei Felder.', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: true,
       intro: 'Der Bauer geht nur vorwärts, ein Feld. Steht er noch auf seinem Startfeld, darf er auch zwei Felder gehen. Zurück geht der Bauer niemals.',
       runden: [
         { help: 1, start: 'e2', fish: ['e4'] },
         { help: 1, start: 'd2', fish: ['d3', 'd5'] },
-        { help: 2, start: 'b3', fish: ['b5', 'b7'] },
-        { help: 2, start: 'g2', fish: ['g4', 'g6'], stopper: [['g7', 'n']], vorfuehrung: 'zweiBauern' } // Lehrkraft 6.12.: Figur statt Kiste, vorher zwei weiße Bauern; seit 11.12. steht sie nur im Weg (keine Wache)
+        { help: 2, start: 'b3', fish: ['b5', 'b7'] }
+      ] },
+    // Lehrkraft 24.12. (Durchgang Kapitel 1): Die Vorführung „Bauern blockieren sich“ ist ein eigener Stein, danach die frühere Runde 4 des Bauern
+    { id: 'k1-bauer-stopp', titel: 'Bauer und Hindernis', demoTitel: 'Bauern blockieren sich', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: 'zweiBauern',
+      intro: 'Sammle alle Fische! Oben steht ein schwarzer Springer im Weg. An ihm kommt der Bauer geradeaus nicht vorbei.',
+      runden: [
+        { help: 2, start: 'g2', fish: ['g4', 'g6'], stopper: [['g7', 'n']] } // Lehrkraft 6.12.: Figur statt Kiste; sie steht nur im Weg (keine Wache)
       ] },
     // Seit dem Testbericht keine Mischung mehr: Fische sammelt man in beliebiger Reihenfolge, Mäuse fängt man
     // wie beim Rasenmäher mit jedem Zug, eine nach der anderen.,
     { id: 'k1-bauer3', titel: 'Bauer wird Dame', gruppe: 'Bauer', typ: 'collect', figur: 'p', umwandlungWahl: true, zielreihe: true, // Lehrkraft 9.12.: Auswahl mit Tipp, letzte Reihe hervorgehoben
-      intro: 'Kommt der Bauer auf die letzte Reihe, verwandelt er sich: in eine Dame, einen Turm, einen Läufer oder einen Springer. Du darfst aussuchen. Meistens nimmt man die Dame, denn sie ist die stärkste Figur. Ein schwarzer Bauer verwandelt sich ganz unten.', // gekürzt 12.12. (vorher 69 Wörter, „immer zur Dame“ stimmte seit der Auswahl nicht mehr)
+      intro: 'Kommt der Bauer ganz oben an, verwandelt er sich! Du darfst aussuchen, in welche Figur. Die Dame ist die stärkste.', // Lehrkraft 24.12.: gekürzt, keine eigene Vorführung
       runden: [
         { help: 1, start: 'g6', fish: ['g8'] },
         { help: 1, start: 'b6', fish: ['b8', 'f4'] },

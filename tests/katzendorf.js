@@ -22,13 +22,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   t(!!KD && KD.LAENDER.length === 7, 'Sieben Länder: Turm, Läufer, Dame, König, Springer, Bauer, Dorfplatz');
   // Jede Station von Kapitel 1 steht genau einmal auf der Karte
-  { const alle = KD.LAENDER.flatMap(L => [...L.teile.map(x => x.id), ...L.abs.map(x => x.id)]).sort();
+  { const alle = KD.LAENDER.flatMap(L => [...L.teile.filter(x => !x.demo).map(x => x.id), ...L.abs.map(x => x.id)]).sort();
     const k1 = CA.KAPITEL[0].stationen.map(s => s.id).sort();
     t(JSON.stringify(alle) === JSON.stringify(k1), 'Alle Stationen von Kapitel 1 stehen genau einmal auf der Karte (' + alle.length + ')'); }
   // Steine = Runden der Figuren-Station (mit Vorführung ein Stein mehr)
   // Lehrkraft 21.12.: Turm, Läufer, Dame, König je Steine 0–4 (0+1 eine Station), Rennen als Extra-Station daneben
-  { const T0 = KD.LAENDER[0].teile;
-    t(KD.LAENDER.slice(0, 4).every(L => L.teile.length === 4 && L.teile.map(x => x.nr.join('')).join(',') === '▶1,2,3,4' && L.abs.length === 1 && CA.findStation(L.abs[0].id).st.bonus && CA.findStation(L.abs[0].id).st.typ === 'race')
+  { const ohne = L => L.teile.filter(x => !x.demo), T0 = ohne(KD.LAENDER[0]);
+    t(KD.LAENDER.slice(0, 4).every(L => ohne(L).length === 4 && L.teile[0].demo && L.teile.map(x => x.nr.join('')).join(',') === '▶,1,2,3,4' && L.abs.length === 1 && CA.findStation(L.abs[0].id).st.bonus && CA.findStation(L.abs[0].id).st.typ === 'race')
       && T0.map(x => x.id).join() === 'k1-turm1,k1-turm1b,k1-turm-farbroller,k1-turm-lab', 'Turm, Läufer, Dame, König: Steine ▶1, 2, 3, 4 und die Rennbahn als Extra-Station');
     const st = id => CA.findStation(id).st;
     t(st('k1-turm1').runden.length === 3 && st('k1-turm1').runden[2].fish.length === 4 && !st('k1-turm1').runden[2].walls && st('k1-turm1b').runden.length === 3 && st('k1-turm1b').runden.every(r => r.walls || (r.gen && r.gen.walls))
@@ -37,14 +37,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // Lehrkraft 21.12.: Springer ▶0+1 Fische (4 Runden, ohne Hindernisse), 2 Ziele, 3 Parken, 4 Pferderennen; Pferdeäpfel Bonus
     // Lehrkraft 22.12.: Läufer ▶1 Fische, 2 Hindernisse, 3 Labyrinth (hell, hell, dunkel), 4 Katzen-Disco
     const LL = KD.LAENDER[1];
-    t(LL.teile.map(x => x.id).join() === 'k1-laeufer1,k1-laeufer1b,k1-laeufer-lab,k1-laeufer-disco' && LL.teile[3].symbol === 'disco'
+    t(ohne(LL).map(x => x.id).join() === 'k1-laeufer1,k1-laeufer1b,k1-laeufer-lab,k1-laeufer-disco' && ohne(LL)[3].symbol === 'disco'
       && st('k1-laeufer-lab').hell === 2 && st('k1-laeufer-lab').anzahl === 3 && st('k1-laeufer-lab').dunkelPflicht && st('k1-laeufer-disco').typ === 'disco' && !st('k1-laeufer-disco').bonus,
       'Läufer: Stein 3 ein Labyrinth (zweimal hell, einmal dunkel), Stein 4 die Katzen-Disco');
     const S4 = KD.LAENDER[4];
-    t(S4.teile.map(x => x.id).join() === 'k1-springer1,k1-springer2,k1-springer-parken,k1-pferderennen' && S4.teile.map(x => x.nr.join('')).join(',') === '▶1,2,3,4'
+    t(ohne(S4).map(x => x.id).join() === 'k1-springer1,k1-springer2,k1-springer-parken,k1-pferderennen' && S4.teile.map(x => x.nr.join('')).join(',') === '▶,1,2,3,4'
       && S4.abs.length === 1 && S4.abs[0].id === 'k1-kekse' && st('k1-kekse').bonus && st('k1-kekse').typ === 'kekse' && st('k1-pferderennen').typ === 'pferderennen' && st('k1-springer-parken').nurParken
       && st('k1-springer1').runden.length === 4 && st('k1-springer1').runden.every(r => !r.walls) && !st('k1-springer2').parken,
-      'Springer: Steine ▶1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen; Brezels Buchstabenkekse als Bonus daneben'); }
+      'Springer: Steine ▶1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen; Brezels Buchstabenkekse als Bonus daneben');
+    // Lehrkraft 24.12.: Bauern-Feld mit fünf Steinen, zwei davon Vorführungen
+    const B = KD.LAENDER[5]; t(B.teile.map(x => (x.demo ? '▶' : x.nr[0]) + x.id).join() === '▶k1-bauer1,1k1-bauer1,▶k1-bauer-stopp,2k1-bauer-stopp,3k1-bauer3', 'Bauern-Feld: ▶ Bauer, 1 Fische, ▶ blockieren, 2 Hindernis, 3 Bauer wird Dame');
+    const nr = id => { const o = CA.findStation(id); return CA.intern.stationsNummer(CA.KAPITEL[0], o.i); };
+    t(KD.LAENDER.every(L => L.teile.every(x => x.demo || !x.nr || String(nr(x.id)) === x.nr[0])) && nr('k1-turm2') === '' && nr('k1-boss') === '', 'Die Nummer im Titel ist immer die Zahl auf dem Stein, Extra-Stationen haben keine'); }
 
   // Landkarte: Knopf „Ins Katzendorf“, Liste aufklappbar
   CA.showHome(); await sleep(50);
@@ -54,21 +58,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!doc.querySelector('.kd-kachel') && !!doc.querySelector('.kd-welt') && /‹ Landkarte/.test(doc.querySelector('#kd-zurueck').textContent), 'Ins Katzendorf: direkt ins aktuelle Land (ohne Kachel-Seite), „‹ Landkarte“ führt zurück');
   t(doc.querySelector('#app').classList.contains('kd-view'), 'Dorfkarte: breite Ansicht');
   t(/Turm-Land/.test(doc.querySelector('.kd-titel').textContent) && /Willkommen im Turm-Land/.test(mira()), 'Turm-Land: Mira begrüßt und zeigt auf den leuchtenden Stein');
-  t(stein('k1-turm1').classList.contains('jetzt') && !!stein('k1-turm1').querySelector('svg') && /Der Turm/.test(doc.querySelector('.kd-name').textContent), 'Erster Stein leuchtet, hat ▶ und heißt „Der Turm“');
+  t(stein('demo:k1-turm1').classList.contains('jetzt') && !!stein('demo:k1-turm1').querySelector('svg') && stein('k1-turm1').classList.contains('zu') && /Der Turm/.test(doc.querySelector('.kd-name').textContent), 'Erster Stein leuchtet, hat ▶ und heißt „Der Turm“');
   t(stein('k1-turm-farbroller').classList.contains('zu') && stein('k1-turm-lab').classList.contains('zu') && abs('k1-turm2').classList.contains('bonus') && /Bonus/.test(abs('k1-turm2').textContent), 'Großputz und Labyrinth noch zu, Rennbahn mit Bonus-Band');
   t(doc.querySelectorAll('.kd-nebel').length === 6, 'Die anderen sechs Länder liegen im Nebel');
-  stein('k1-turm1', 1).click(); await sleep(30);
-  t(/Fang beim Stein mit dem Pfeil an/.test(mira()), 'Stein 1 vor Stein 0: Mira sagt „Fang beim Stein mit dem Pfeil an!“');
+  stein('k1-turm1').click(); await sleep(30);
+  t(/zuerst den Stein mit dem Pfeil/.test(mira()), 'Stein 1 vor der Vorführung: Mira schickt zum Stein mit dem Pfeil');
   stein('k1-turm-farbroller').click(); await sleep(30);
   t(/noch zu/.test(mira()), 'Späterer Stein: noch zu');
   abs('k1-turm2').click(); await sleep(30);
   t(/öffnet sich/.test(mira()), 'Gesperrter Abstecher: Hinweis statt Station');
   doc.querySelector('[data-kdb="0"]').click(); await sleep(30);
   t(!!doc.querySelector('.kd-welt') && /Brücke öffnet sich/.test(mira()), 'Brücke zu: Hinweis');
-  stein('k1-turm1').click(); await sleep(150); weg();
-  t(/Der Turm/.test(doc.querySelector('.topbar .title').textContent), 'Erster Stein öffnet die Station „Der Turm“');
+  stein('demo:k1-turm1').click(); await sleep(150); weg();
+  t(/▶.*Der Turm/.test(doc.querySelector('.topbar .title').textContent), 'Erster Stein öffnet die Station „Der Turm“');
   doc.querySelector('.topbar .back').click(); await sleep(50);
   t(/Turm-Land/.test(doc.querySelector('.kd-titel').textContent), 'Zurück aus der Station: wieder im Turm-Land');
+
+  P.seen['demo-r'] = 1; KD.land(0); await sleep(30);
+  t(stein('demo:k1-turm1').classList.contains('gesehen') && stein('k1-turm1').classList.contains('jetzt') && /Turm und Fische/.test(mira()), 'Vorführung gesehen: Stein 1 leuchtet');
 
   // Stein für Stein: auch mit 3 Sternen gibt es kein Überspringen mehr (Lehrkraft 21.12.)
   P.stars['k1-turm1'] = 3; KD.land(0); await sleep(30);
@@ -93,6 +100,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(doc.querySelector('[data-kdb="6"]').classList.contains('auf') && /Mäusehafen/.test(mira()), 'Prüfung geschafft: Brücke zum Mäusehafen offen');
   doc.querySelector('[data-kdb="6"]').click(); await sleep(50);
   t(!!doc.querySelector('.landkarte') && !doc.querySelector('#app').classList.contains('kd-view'), 'Brücke zum Mäusehafen: zurück auf die Landkarte');
+  // Lehrkraft 24.12.: Rekordschild erst nach dem Rennen, Hecken auf den Labyrinth-Steinen, Brücken ohne Schrift
+  { KD.land(0); const vor = !doc.querySelector('.kd-rekord'); P.rekorde = { 'k1-turm2': 7 }; KD.land(0); await sleep(20);
+    t(vor && /Rekord\s*7/.test(abs('k1-turm2').textContent) && /karte-hecke\.webp/.test(stein('k1-turm-lab').innerHTML) && /karte-hecke-nacht/.test(stein('k1-dame2d').innerHTML) && !/Brücke/.test(doc.querySelector('[data-kdb="0"]').textContent), 'Rekordschild am Rennen, Heckenlabyrinthe, Brücke ohne Textfeld'); }
   // Katzenfarbe wie gewählt
   KD.land(0); await sleep(20);
   t(/kaetzchen-grau\.png/.test(doc.querySelector('.kd-katze img').getAttribute('src')), 'Auf der Karte steht das gewählte Kätzchen');

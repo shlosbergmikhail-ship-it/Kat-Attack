@@ -79,7 +79,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const b1 = CA.findStation('k1-brett1').st.intro;
     t(/Straße/.test(b1) && /Hausnummer/.test(b1) && /a1 ist immer dunkel/.test(b1) && /links unten/.test(b1) && /Reihen 1 und 2/.test(b1), 'Felder finden: Adressen-Bild, a1 dunkel links unten, Weiß auf den Reihen 1 und 2');
     t(/niemals/.test(K1.stationen[pos('k1-bauer1')].intro), 'Der Bauer: „Zurück geht der Bauer niemals.“');
-    t(/schwarzer Bauer verwandelt sich ganz unten/.test(K1.stationen[pos('k1-bauer3')].intro), 'Bauer wird Dame: auch der schwarze Bauer verwandelt sich (ganz unten)');
+    t(/verwandelt er sich/.test(K1.stationen[pos('k1-bauer3')].intro) && K1.stationen[pos('k1-bauer3')].intro.split(' ').length <= 24, 'Bauer wird Dame: kurzer Text ohne eigenes Fenster (Lehrkraft 24.12.)');
   }
   // 3b. Randbeschriftung von Anfang an (Lehrkraft 12.12.; vorher erst ab Kapitel 6)
   {
@@ -134,23 +134,28 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   // 6. Der Bauer: Runde 4 mit schwarzer Figur, davor die Vorführung mit zwei weißen Bauern
   {
-    const r4 = K1.stationen.find(s => s.id === 'k1-bauer1').runden[3];
-    t(!r4.walls && !r4.wachen && r4.stopper && r4.stopper[0][1] === 'n' && r4.vorfuehrung === 'zweiBauern', 'Der Bauer, Runde 4: schwarzer Springer steht nur im Weg (keine Wache, 11.12.), Vorführung davor');
+    const S4 = K1.stationen.find(s => s.id === 'k1-bauer-stopp'), r4 = S4.runden[0];
+    t(!r4.walls && !r4.wachen && r4.stopper && r4.stopper[0][1] === 'n' && S4.demo === 'zweiBauern', 'Bauer und Hindernis: schwarzer Springer steht nur im Weg (keine Wache, 11.12.), Vorführung davor');
+    CA.progress().seen['demo-p'] = 1; delete CA.progress().seen['demo-zweiBauern'];
     await oeffne('k1-bauer1', 100);
     const ziehe = async (a, b) => { tap(idx(a)); tap(idx(b)); await sleep(60); };
-    for (let i = 0; i < 100 && !/Runde 1\/4/.test(doc.querySelector('.counter').textContent); i++) await sleep(150); // Vorführung der Gangart
+    for (let i = 0; i < 100 && !/Runde 1\/3/.test(doc.querySelector('.counter').textContent); i++) await sleep(150); // Vorführung der Gangart
     await sleep(200);
     await ziehe('e2', 'e4'); await sleep(1000);
     await ziehe('d2', 'd3'); await ziehe('d3', 'd4'); await ziehe('d4', 'd5'); await sleep(1000);
-    await ziehe('b3', 'b4'); await ziehe('b4', 'b5'); await ziehe('b5', 'b6'); await ziehe('b6', 'b7'); await sleep(1100);
+    await ziehe('b3', 'b4'); await ziehe('b4', 'b5'); await ziehe('b5', 'b6'); await ziehe('b6', 'b7'); await sleep(1300);
+    t(CA.starsOf('k1-bauer1') >= 2, 'Bauer und Fische: drei Runden geschafft');
+    const FI = CA.findStation('k1-bauer-stopp'); doc.querySelectorAll('.overlay').forEach(o => o.remove()); delete CA.progress().stars['k1-bauer-stopp']; CA.openStation(FI.ci, FI.i, { vorfuehrung: true }); await sleep(500);
+    t(/Bauern blockieren sich/.test(doc.querySelector('.topbar .title').textContent) && !/\d\./.test(doc.querySelector('.topbar .title').textContent), 'Vorführung „Bauern blockieren sich“ ohne Nummer');
     const zwei = figuren().filter(f => f.p === 'P').length === 2;
     t(zwei && /Zwei weiße Bauern/.test(sag()), 'Vorführung: zwei weiße Bauern hintereinander');
-    for (let i = 0; i < 120 && !/Runde 4\/4/.test(doc.querySelector('.counter').textContent); i++) await sleep(150);
-    await sleep(200);
+    for (let i = 0; i < 140 && !doc.querySelector('.overlay'); i++) await sleep(150);
+    t(/Stein 2/.test((doc.querySelector('.overlay') || {}).textContent || '') && !CA.starsOf('k1-bauer-stopp'), 'Nach der Vorführung: „Auf Stein 2 wartet …“, keine Sterne');
+    await oeffne('k1-bauer-stopp', 400);
     const F = figuren();
-    t(F.some(f => f.p === 'n' && f.sq === idx('g7')) && F.some(f => f.p === 'P' && f.sq === idx('g2')), 'Runde 4: Bauer auf g2, schwarzer Springer auf g7');
+    t(F.some(f => f.p === 'n' && f.sq === idx('g7')) && F.some(f => f.p === 'P' && f.sq === idx('g2')), 'Bauer und Hindernis: Bauer auf g2, schwarzer Springer auf g7');
     await ziehe('g2', 'g4'); await ziehe('g4', 'g5'); await ziehe('g5', 'g6'); await sleep(1300);
-    t(doc.querySelector('.overlay') && CA.starsOf('k1-bauer1') >= 2, 'Der Bauer geschafft (' + CA.starsOf('k1-bauer1') + ' Sterne)');
+    t(doc.querySelector('.overlay') && CA.starsOf('k1-bauer-stopp') >= 2, 'Bauer und Hindernis geschafft (' + CA.starsOf('k1-bauer-stopp') + ' Sterne)');
     doc.querySelectorAll('.overlay').forEach(o => o.remove());
   }
   // 7. Die Grundstellung: alles weggefegt, erst prüfen am Ende, dann Erdbeben auf Zeit

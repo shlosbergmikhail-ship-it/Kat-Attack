@@ -119,10 +119,9 @@
     wrap.appendChild(bahn);
     const brett = bahn.querySelector('.pr-brett'), see = bahn.querySelector('.pr-teich'), hilfe = bahn.querySelector('.pr-hilfe'), zelle = {};
     brett.querySelectorAll('.pr-f').forEach(z => { zelle[z.dataset.q] = z; });
-    let s, busy = false, gewaehlt = false, rennen = 0, punkte = true, mitPunkten = false, mitTipp = false, spur = null, tippZug = null, erster = true;
+    let s, busy = false, gewaehlt = false, rennen = 0, punkte = true, mitPunkten = false, mitTipp = false, spur = null, tippZug = null;
     function draw() {
       const ziele = new Map(), dran = s.turn === 'w' && !busy && !s.ziel;
-      if (dran && gewaehlt && punkte) mitPunkten = true;
       if (dran && gewaehlt && punkte) zuege(s).forEach(m => ziele.set(m.nach, m.ziel ? 'goal' : 'dot'));
       for (const q of BAHN) {
         const z = zelle[q], t = s.w === q ? 'w' : s.b === q ? 'b' : '';
@@ -184,7 +183,8 @@
           : nach === s.b ? 'Hier steht Krümels Pferd. Such dir ein freies Feld!' : 'Falsche Richtung! Lauf den Pfeilen nach.', 'bad');
         draw(); return; // ein ungültiger Zug kostet keinen Zug
       }
-      busy = true; gewaehlt = false; tippZug = null; erster = false; zeige(m, 'du');
+      if (punkte) mitPunkten = true; // zählt erst, wenn mit Hilfspunkten gezogen wird (das Pferd ist immer schon ausgewählt)
+      busy = true; gewaehlt = false; tippZug = null; zeige(m, 'du');
       if (ende()) return;
       if (s.nochmal) {
         if (!zuege(s).length) { s = aussetzen(s); kruemel(); return; }
@@ -195,14 +195,13 @@
     brett.addEventListener('click', e => {
       const z = e.target.closest('.pr-f'); if (!z || busy || s.turn !== 'w') return;
       const q = +z.dataset.q;
-      if (q === s.w) { gewaehlt = !gewaehlt; tippZug = null; draw(); if (gewaehlt && erster) ctx.say(punkte ? 'Jetzt tippe auf ein Feld mit Punkt.' : 'Wohin? Zwei Felder gerade, eines zur Seite!'); return; }
-      if (!gewaehlt) { ctx.say('Tippe zuerst dein helles Pferd an.'); return; }
+      if (q === s.w) { ctx.say(punkte ? 'Tippe auf ein Feld mit Punkt.' : 'Wohin? Zwei Felder gerade, eines zur Seite!'); return; } // Lehrkraft 24.12.: nur ein Pferd, also immer ausgewählt
       ziehen(q);
     });
     hilfe.addEventListener('click', () => { punkte = !punkte; draw(); ctx.say(punkte ? 'Die Hilfspunkte sind an.' : mitPunkten ? 'Die Hilfspunkte sind aus. Im nächsten Rennen ganz ohne sie gibt es drei Sterne!' : 'Die Hilfspunkte sind aus. Gewinnst du so, gibt es drei Sterne!'); });
     function neu() {
-      ctx.bump(); punkte = niveau === 0; mitPunkten = false; mitTipp = false; s = start(); busy = false; gewaehlt = false; spur = null; tippZug = null; erster = true; draw();
-      ctx.say(niveau ? 'Jetzt ohne Hilfspunkte! Tippe dein Pferd an.' : rennen ? 'Neues Rennen, neue Strecke! Tippe dein Pferd an.' : 'Einmal um den Teich! Tippe dein Pferd an.');
+      ctx.bump(); punkte = niveau === 0; mitPunkten = false; mitTipp = false; s = start(); busy = false; gewaehlt = true; spur = null; tippZug = null; draw();
+      ctx.say(niveau ? 'Jetzt ohne Hilfspunkte! Wohin springst du?' : rennen ? 'Neues Rennen, neue Strecke! Wohin springst du?' : 'Einmal um den Teich! Tippe auf ein Feld mit Punkt.');
     }
     ctx.buttons({
       restart: neu,

@@ -70,7 +70,7 @@
     if (istObjekt(out.partiebuch) && 'start' in out.partiebuch && !(typeof out.partiebuch.start === 'string' && /^[1-8pnbrqkPNBRQK\/]{15,90} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d+ \d+$/.test(out.partiebuch.start))) delete out.partiebuch.start;
     if ('cafeVorgabe' in out && !istObjekt(out.cafeVorgabe)) delete out.cafeVorgabe;
     if ('titelWahl' in out && !(typeof out.titelWahl === 'string' && /^[a-z0-9]{1,8}$/.test(out.titelWahl))) delete out.titelWahl;
-    stufenUebernehmen(out);
+    stufenUebernehmen(out); bauerUebernehmen(out);
     return out;
   }
   // Seit 22.12.2026 ist in Kapitel 2 jede Runde ein eigener Stein (id, id-2, id-3 …). Wer die Station vorher geschafft hat,
@@ -84,11 +84,17 @@
     neu.forEach(x => { const n = d.stars[x.basis]; if (n) { d.stars[x.id] = n; mehr += n; } });
     if (mehr) d.ausgegeben = (Number(d.ausgegeben) || 0) + mehr;
   }
+  // Seit 24.12.2026 ist die vierte Runde des Bauern ein eigener Stein („Bauer und Hindernis“). Wer den Bauern vorher geschafft hat,
+  // hat sie gespielt und behält die Sterne dafür. Das Fischkonto bleibt gleich.
+  function bauerUebernehmen(d) {
+    const n = d.stars['k1-bauer1']; if (d.bauerK1 || !n || d.stars['k1-bauer-stopp']) return;
+    d.stars['k1-bauer-stopp'] = n; d.ausgegeben = (Number(d.ausgegeben) || 0) + n;
+  }
   const store = {
     load() { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; } return pruefeStand(d); },
     // Befund D-02 (Dezember 2026): Scheitert das Speichern (Privatmodus, voller Speicher, gesperrter Speicher), merkte
     // das bisher niemand. Jetzt erscheint ein dauerhafter Hinweis für Kind und Lehrkraft.
-    save(d) { d.stufenK2 = 1; try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
+    save(d) { d.stufenK2 = 1; d.bauerK1 = 1; try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
   };
   function speicherWarnung() {
     if (document.getElementById('speicher-warnung')) return;
@@ -356,6 +362,16 @@
 
   // ---------- Szenen der Geschichte (Bilder mit Sprechblase) ----------
   const seen = key => (progress.seen || {})[key];
+  // st.demoTitel: Name des ▶-Steins. (In Kapitel 5 heißt `demo` etwas anderes, dort bleibt alles, wie es ist.)
+  // Lehrkraft 24.12.: In Kapitel 1 ist die Vorführung (▶) ein eigener Stein ohne Sterne. Die Station danach geht erst auf, wenn man sie einmal gesehen hat.
+  const demoKey = st => 'demo-' + (st.demo === true ? st.figur : st.demo);
+  const demoOffen = st => !!st.demoTitel && !ALLE_FREI && !starsOf(st.id) && !seen(demoKey(st));
+  // Nummer im Titel: in Kapitel 1 je Gebiet neu und gleich der Zahl auf dem Stein, in den anderen Kapiteln laufend; Extra-Stationen ohne Nummer
+  function stationsNummer(ch, i) {
+    const st = ch.stationen[i]; if (st.bonus) return '';
+    if (ch.id !== 'k1') return ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length;
+    return st.boss || st.gruppe === 'Aufstellung' ? '' : ch.stationen.slice(0, i + 1).filter(x => !x.bonus && x.gruppe === st.gruppe).length;
+  }
   function markSeen(key) { progress.seen = progress.seen || {}; if (!progress.seen[key]) { progress.seen[key] = 1; store.save(progress); } }
   function showScene(chId, part, alive = () => true) {
     const panels = (window.STORY && STORY[chId] && STORY[chId][part]) || [];
@@ -500,7 +516,7 @@
     const neuOrden = hat.some(o => !(progress.ordenGesehen || []).includes(o.kap));
     const neuOrt = !!n && n.ci > (progress.karteGesehen || 0);
     const schild = namensschild();
-    const ziel = n ? `${n.ch.name} · ${n.st.titel}` : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
+    const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer">
       <div class="zimmer-kopf"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>
       <div class="raum">
@@ -622,7 +638,7 @@
       html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ch.id] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Gold: Extra-Stationen und fehlerfreie Prüfung">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Gold!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;
       // Lehrkraft 11.12.: Bonus-Stationen stehen am Seitenweg neben dem Hauptweg, je Gruppe
-      let nextMarked = false, nr = 0; const gruppen = [];
+      let nextMarked = false; const gruppen = [];
       const mitFreizeitspiel = ch.stationen.some(s => s.ohneGold);
       ch.stationen.forEach((st, i) => {
         if (!gruppen.length || gruppen[gruppen.length - 1].name !== st.gruppe) gruppen.push({ name: st.gruppe, haupt: [], seite: [] });
@@ -630,7 +646,7 @@
         const frei = uebersprungen(ch, i);
         const isNext = open && !n && !st.bonus && !frei && !nextMarked; if (isNext) nextMarked = true;
         gruppen[gruppen.length - 1][st.bonus ? 'seite' : 'haupt'].push(`<button class="st-btn${n ? ' done' : ''}${open ? '' : ' locked'}${isNext ? ' next' : ''}${st.boss ? ' boss' : ''}${st.bonus || frei ? ' bonus' : ''}" data-ch="${ci}" data-i="${i}" ${open ? '' : 'aria-disabled="true"'}>
-          <span class="num">${open ? (st.bonus ? '+' : ++nr) : (st.bonus || ++nr, '🔒')}</span><span>${st.titel}${st.bonus ? `<br><small style="color:var(--muted)">${st.ohneGold ? 'Freies Spiel' : mitFreizeitspiel ? 'für Gold' : 'Bonus'}</small>` : frei && !n ? '<br><small style="color:var(--muted)">freiwillig</small>' : ''}</span>${starHtml(n)}</button>`);
+          <span class="num">${open ? (st.bonus ? '+' : stationsNummer(ch, i) || '★') : '🔒'}</span><span>${st.titel}${st.bonus ? `<br><small style="color:var(--muted)">${st.ohneGold ? 'Freies Spiel' : mitFreizeitspiel ? 'für Gold' : 'Bonus'}</small>` : frei && !n ? '<br><small style="color:var(--muted)">freiwillig</small>' : ''}</span>${starHtml(n)}</button>`);
       });
       // Lehrkraft 14.12. (nur optisch): links der Hauptweg, alle freiwilligen Stationen rechts daneben, damit man den
       // Hauptlernpfad auf einen Blick sieht. Auf schmalen Handys steht der Seitenweg unter dem Hauptweg.
@@ -731,6 +747,7 @@
   const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', apples2: 'stall', target: 'stall', wischmopp: 'putz', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
+    const nurDemo = !training && !opts.st && !!st.demoTitel && (!!opts.vorfuehrung || demoOffen(st)); // ▶-Stein: nur zusehen, keine Sterne
     const token = {}; current = token;
     // Fehlerliste 18.12. (F4): Sprecher je Station (st.sprecher), sonst Mira. Seit 20.12. (Fable G1) gibt der Baron keine
     // Prüfung mehr: jede Prüfung nennt ihre Ortskatze, nur das Finale den Baron.
@@ -738,7 +755,7 @@
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
     // Kulisse des Spiels (spiele.css): Kapitel 1 und die Pferdeäpfel in Kapitel 2, alles andere bleibt auf Pergament
     const kulisse = ci === 0 || st.typ === 'apples2' ? KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse; delete app.dataset.welt;
-    app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : st.bonus ? '+ ' : `${ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length}. `}${st.titel}</div>${TEST ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
+    app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : nurDemo ? '▶\uFE0E ' : st.bonus ? '+ ' : stationsNummer(ch, i) ? stationsNummer(ch, i) + '. ' : ''}${nurDemo ? st.demoTitel : st.titel}</div>${TEST && !nurDemo ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, ci <= 3 && !training)}" title="${sprecher.name}">${window.kopfText(sprecher, ci <= 3 && !training)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
       <div class="actions"><button class="btn" data-a="tip">Tipp</button><button class="btn" data-a="demo">Zeig es mir</button><button class="btn" data-a="restart">Neu</button><button class="btn" data-a="wachen" hidden>👁 Wachen-Felder</button></div>`;
@@ -759,7 +776,7 @@
     const alive = () => current === token;
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
-      st, board, alive, restartStation: () => openStation(ci, i),
+      st, board, alive, nurDemo, restartStation: () => openStation(ci, i),
       bump() { epoch++; board.clearArrows(); },
       alive() { return alive(); },
       later(fn, ms) { const e = epoch; setTimeout(() => { if (alive() && e === epoch) fn(); }, ms); },
@@ -896,7 +913,7 @@
       }
     };
     ctx.buttons({});
-    ctx.say(st.intro);
+    if (!nurDemo) ctx.say(st.intro);
     const run = TYPES[st.typ];
     if (!run) { ctx.say('Diese Station gibt es noch nicht.'); return; }
     (async () => {
@@ -911,8 +928,19 @@
         if (!alive() || k < 0) return;
         ctx.mitHilfe = k === 0;
       }
+      if (nurDemo) {
+        if (!alive()) return;
+        zeigDemo(ctx, st, async () => {
+          const k = await ctx.overlay(`<h3>${st.demoTitel}</h3><p>Jetzt bist du dran! Auf Stein ${stationsNummer(ch, i)} wartet „${st.titel}“ auf dich.</p>`, ['Weiter', 'Nochmal ansehen']);
+          if (!alive() || k < 0) return;
+          if (k === 1) openStation(ci, i, { vorfuehrung: true });
+          else if (imDorf(ci)) karteVon(ci).zeige(st.id, { von: 'demo:' + st.id });
+          else openStation(ci, i);
+        });
+        return;
+      }
       // Längere Erklärungen stehen in einem Fenster mit „Los!“, damit sie nicht nach zwei Sekunden verschwinden (Fable W2)
-      if (alive() && st.intro && INTRO_FENSTER(st) && !st.automat) {
+      if (alive() && st.intro && INTRO_FENSTER(st) && !st.automat && !st.demoTitel) {
         const teile = introTeile(st.intro);
         if (teile.length < 2) await ctx.overlay(`<h3>${st.titel}</h3><p class="einfuehrung">${st.intro}</p>`, ['Los!']);
         else await introSeiten(st.titel, teile, alive);
@@ -1063,7 +1091,7 @@
       const marks = {};
       if (wachenFelder && st.guards.size) guarded(st.walls, st.mice, st.guards).forEach(q => { if (q !== st.pos) marks[q] = 'wache'; });
       if (showDots) {
-        for (const t of targets(st.type, st.pos, w())) marks[t] = st.mice.has(t) ? 'cap' : 'dot';
+        for (const t of targets(st.type, st.pos, w())) marks[t] = st.mice.has(t) ? 'cap' : st.fish.has(t) ? 'dot ring' : 'dot'; // Lehrkraft 24.12.: um einen Fisch ein Ring, der Punkt verdeckte ihn
         // erreichbar, aber bewacht: roter Punkt
         if (st.guards.size) { const bad = guarded(st.walls, st.mice, st.guards); for (const t of soloMoves(st.type, st.pos, blockers(st.walls, st.guards), st.mice)) if (bad.has(t)) marks[t] = 'danger'; }
       }
@@ -1103,6 +1131,23 @@
       if (errors >= 2) ctx.pulse('tip');
       b.select(st.pos);
     }
+    // Das erste Hindernis auf dem Weg nach `to`, wenn die Figur ohne Hindernisse dorthin ziehen könnte; sonst -1
+    function imWeg(from, to) {
+      if (!st.walls.size || !(st.type === 'p' && to === from + 8 && st.walls.has(to)) && !soloMoves(st.type, from, new Set(), st.mice).includes(to)) return -1;
+      if (st.type === 'n' || st.type === 'k') return st.walls.has(to) ? to : -1;
+      const df = Math.sign((to & 7) - (from & 7)), dr = Math.sign((to >> 3) - (from >> 3));
+      for (let q = from + dr * 8 + df; ; q += dr * 8 + df) { if (st.walls.has(q)) return q; if (q === to) return -1; }
+    }
+    function kisteImWeg(from, to, q) {
+      errors++; ctx.shake(); b.flash(q, 'bad');
+      const figur = st.stopper.has(q), wer = DER[st.type], Wer = wer[0].toUpperCase() + wer.slice(1);
+      ctx.say(figur ? `Da steht eine Figur im Weg. ${Wer} kommt nicht an ihr vorbei.`
+        : st.type === 'n' ? 'Hoppla, da steht eine Kiste! Der Springer darf über Kisten springen, aber nicht darauf landen.'
+        : q === to ? `Hoppla, da steht eine Kiste! Dort kann ${wer} nicht hin. Such einen Weg drumherum.` : `Halt, eine Kiste! ${Wer} kommt nicht darüber. Such einen Weg drumherum.`, 'bad');
+      if (help === 2 && !showDots) { showDots = true; draw(); b.flash(q, 'bad'); }
+      if (errors >= 2) ctx.pulse('tip');
+      b.select(st.pos);
+    }
     b.on('select', sq => { if (sq < 0 && !finished) b.select(st.pos); });
     b.on('tap', sq => onMove(st.pos, sq));
     b.on('move', onMove);
@@ -1120,6 +1165,8 @@
         }
         const g = st.guards.size && soloMoves(st.type, st.pos, blockers(st.walls, st.guards), st.mice).includes(to) ? watcher(to) : -1;
         if (g >= 0) { errors++; ctx.shake(); b.arrow(g, to, 'bad', 2000); ctx.say(st.guards.get(g) === 'k' && st.type === 'k' ? 'Halt! Die Könige treffen sich nie. Direkt neben dem schwarzen König darf dein König nicht stehen.' : 'Vorsicht! Der rote Pfeil zeigt: Eine Wache passt auf dieses Feld auf. Dort würde sie dich schlagen.', 'bad'); b.flash(to, 'bad'); b.select(st.pos); if (errors >= 2) ctx.pulse('tip'); return; }
+        // Lehrkraft 24.12.: Eine Kiste (oder Figur) im Weg ist kein falscher Zug der Figur, also sagt Mira auch etwas anderes
+        const im = imWeg(from, to); if (im >= 0) return kisteImWeg(from, to, im);
         return bad(from, to);
       }
       b.clearArrows(); tipLevel = 0; ctx.pulse('tip', false);
@@ -1202,6 +1249,16 @@
       zuege: [['e4', 'Von seinem Startfeld darf er zwei Felder gehen …'], ['e5', '… danach nur noch eins.']],
       stopp: { wall: 'e6', text: 'Steht etwas vor ihm, kommt er nicht vorbei.' } }
   };
+  // Vorführung einer Station: die Gangart der Figur (demo: true) oder eine eigene aus VORFUEHRUNG (demo: 'zweiBauern')
+  async function zeigDemo(ctx, st, after) {
+    if (st.demo === true) return demoPiece(ctx, st.figur, after);
+    if (ctx._demo) return;
+    ctx._demo = true;
+    let da = false;
+    try { await VORFUEHRUNG[st.demo](ctx, () => { da = true; }); } finally { ctx._demo = false; }
+    if (da) markSeen(demoKey(st));
+    if (ctx.alive()) after();
+  }
   async function demoPiece(ctx, type, after) {
     if (ctx._demo) return;
     ctx._demo = true;
@@ -1257,14 +1314,14 @@
       b.arrow(pos, S(V.stopp.wall), 'bad', 2600);
       r = await warte(4200); if (r === 'weg') return ende(); if (!r) return;
     }
-    ctx.say('Jetzt du!', 'good'); markSeen('demo-' + type);
+    if (!ctx.nurDemo) ctx.say('Jetzt du!', 'good'); markSeen('demo-' + type);
     r = await warte(900); if (r === false) return;
     return ende();
   }
 
   // Vorführungen vor einzelnen Runden einer Sammelstation
   const VORFUEHRUNG = {
-    async zweiBauern(ctx) {
+    async zweiBauern(ctx, gesehen = () => {}) {
       const b = ctx.board;
       b.on('move', () => {}); b.on('tap', () => {}); b.on('select', () => {}); ctx.select(() => false); b.select(-1);
       const zeige = pcs => b.set({ pieces: pcs.map(([p, q], j) => ({ id: 700 + j, p, sq: S(q) })), items: {}, marks: {} });
@@ -1279,7 +1336,7 @@
       zeige([['P', 'e3'], ['P', 'e4'], ['n', 'e5']]);
       ctx.say('Auch vor einer schwarzen Figur bleibt der Bauer stecken: Geradeaus kommt er nicht vorbei.');
       b.arrow(S('e4'), S('e5'), 'bad', 2600); if (!await ctx.wait(3400)) return;
-      ctx.say('Jetzt du!', 'good'); await ctx.wait(700);
+      gesehen(); if (!ctx.nurDemo) { ctx.say('Jetzt du!', 'good'); await ctx.wait(700); }
     },
     // Kapitel 2, Figuren schlagen (Lehrkraft 8.12.: „Hier will ich, dass der Turm tatsächlich den Springer schlägt.
     // Also eine vollwertige Demonstration.“) – dieselbe Stellung wie Runde 1
@@ -1426,16 +1483,16 @@
         else {
           // Lehrkraft 20.12. (Test Kapitel 1): drei Sterne nur ohne unerlaubten Zug; sonst hätte man mit Raten die Übungen übersprungen
           const avg = results.reduce((a, c) => a + c, 0) / results.length, sterne = Math.max(1, Math.round(avg));
-          ctx.finish(fehler ? Math.min(sterne, 2) : sterne, `${rounds.length} Runden geschafft.` + (fehler && sterne === 3 ? ' Drei Sterne gibt es, wenn du ohne unerlaubten Zug durchkommst.' : ''));
+          ctx.finish(fehler ? Math.min(sterne, 2) : sterne, (rounds.length === 1 ? 'Geschafft!' : `${rounds.length} Runden geschafft.`) + (fehler && sterne === 3 ? ' Drei Sterne gibt es, wenn du ohne unerlaubten Zug durchkommst.' : ''));
         }
       }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; }, umwandlungWahl: !!st.umwandlungWahl, zielreihe: !!st.zielreihe });
       knoepfe(R.guards && R.guards.length);
     }
     let zeichnen = null;
-    const knoepfe = mitWachen => ctx.buttons({ tip: () => game && game.tip(), restart: () => game && game.reset(), demo: st.demo ? () => game && demoPiece(ctx, type, () => game.resume()) : null,
+    const knoepfe = mitWachen => ctx.buttons({ tip: () => game && game.tip(), restart: () => game && game.reset(), demo: st.demo ? () => game && zeigDemo(ctx, st, () => game.resume()) : null,
       wachen: mitWachen ? () => { wachenFelder = !wachenFelder; zeichnen && zeichnen(); ctx.say(wachenFelder ? 'Die roten Felder bewachen die schwarzen Figuren.' : 'Wachen-Felder ausgeblendet. Pass selbst auf!'); } : null });
     knoepfe(false);
-    if (st.demo) demoPiece(ctx, type, round); else round();
+    round(); // die Vorführung (st.demo) ist seit 24.12. ein eigener Stein davor
   };
 
   // Zeitrennen: so viele Bretter wie möglich in der Zeit
@@ -2134,6 +2191,6 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   showZimmer();
 })();

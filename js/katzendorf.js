@@ -14,11 +14,12 @@
   const LW = 1000, OBEN = 64; // Koordinaten wie im Prototyp: y von 64 bis 820, ein Land ist 1000 breit
   const P = (l, pts) => pts.map(([x, y]) => [x + l * LW, y]);
 
-  // Lehrkraft 21.12.: Bei Turm, Läufer, Dame und König ist jeder Stein eine eigene Station: Stein 0 (Vorführung) und 1 (Fische)
-  // gehören zusammen, 2 = Fische mit Hindernissen, 3 = Labyrinth im Hellen, 4 = Labyrinth im Dunkeln. Das Rennen (Stein 5) ist eine
+  // Lehrkraft 24.12. (Durchgang Kapitel 1): Der ▶-Stein (T.demo) zeigt nur die Vorführung der Station, ohne Sterne; Stein 1 startet
+  // gleich mit den Fischen und geht auf, wenn man die Vorführung einmal gesehen hat.
+  // Lehrkraft 21.12.: Bei Turm, Läufer, Dame und König ist jeder Stein eine eigene Station: 1 = Fische, 2 = Fische mit Hindernissen, 3 = Labyrinth im Hellen, 4 = Labyrinth im Dunkeln. Das Rennen (Stein 5) ist eine
   // Extra-Station neben dem Weg und hebt sich als Rennbahn mit Bonus-Band ab. Nach jedem Stein geht es zurück auf die Karte.
   function steinFolge(ids, p, lab, symbole = [null, lab, 'lab_dunkel']) {
-    return [{ id: ids[0], steine: [p[0], p[1]], nr: ['▶', '1'] }, { id: ids[1], steine: [p[2]], nr: ['2'], symbol: symbole[0] || undefined },
+    return [{ id: ids[0], demo: true, steine: [p[0]], nr: ['▶'] }, { id: ids[0], steine: [p[1]], nr: ['1'] }, { id: ids[1], steine: [p[2]], nr: ['2'], symbol: symbole[0] || undefined },
       { id: ids[2], steine: [p[3]], nr: ['3'], symbol: symbole[1] }, { id: ids[3], steine: [p[4]], nr: ['4'], symbol: symbole[2] }];
   }
   const LAENDER_K1 = [
@@ -55,8 +56,10 @@
     { name: 'Bauern-Feld', im: 'auf dem Bauern-Feld', nom: 'das Bauern-Feld', sub: 'Immer nur nach vorn.', tint: '#F3EBC9', muster: 'streifen', strasse: ['#C8B36E', '#EEDFA9'], label: [260, 300], bild: 'land-bauer', belag: 'erde',
       figur: 'den Bauern', gruppen: ['Bauer'], aus: 150,
       weg: [[60, 540], [100, 540], [100, 680], [150, 680], [150, 150], [940, 150]],
-      teile: [{ id: 'k1-bauer1', steine: [[150, 680], [150, 580], [150, 480], [150, 380], [150, 280]] },
-        { id: 'k1-bauer3', steine: [[300, 150], [450, 150], [600, 150], [750, 150]], krone: true }],
+      // Lehrkraft 24.12.: fünf Steine: ▶ Bauer, 1 Fische, ▶ blockieren, 2 Hindernis, 3 Bauer wird Dame
+      teile: [{ id: 'k1-bauer1', demo: true, steine: [[150, 680]], nr: ['▶'] }, { id: 'k1-bauer1', steine: [[150, 520]], nr: ['1'] },
+        { id: 'k1-bauer-stopp', demo: true, steine: [[150, 350]], nr: ['▶'] }, { id: 'k1-bauer-stopp', steine: [[330, 150]], nr: ['2'] },
+        { id: 'k1-bauer3', steine: [[600, 150]], nr: ['3'], symbol: 'krone' }],
       abs: [] },
     { name: 'Dorfplatz', im: 'auf dem Dorfplatz', nom: 'der Dorfplatz', sub: 'Alle Figuren zusammen.', tint: '#F2E6D8', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [490, 88], bild: 'land-dorfplatz',
       gruppen: ['Aufstellung', 'Prüfung'], aus: 400,
@@ -75,15 +78,19 @@
   function karte(cfg) {
   const { ci, LAENDER, ANKUNFT } = cfg, NL = LAENDER.length, api = {};
   const ch = () => CA.KAPITEL[ci];
-  const idx = id => ch().stationen.findIndex(s => s.id === id);
+  const idx = id => ch().stationen.findIndex(s => s.id === String(id).replace('demo:', ''));
   const stat = id => ch().stationen[idx(id)];
   const sterne = id => CA.starsOf(id);
   const offen = id => CA.kapitelOffen(ci) && I.unlocked(ch(), idx(id));
   const frei = id => I.freiwillig(ch(), idx(id));
-  const landVon = id => { const g = (stat(id) || {}).gruppe; const l = LAENDER.findIndex(L => L.gruppen.includes(g)); return l < 0 ? 0 : l; };
+  const landVon = id0 => { const id = ohneDemo(id0), g = (stat(id) || {}).gruppe; const l = LAENDER.findIndex(L => L.gruppen.includes(g)); return l < 0 ? 0 : l; };
   // Ein Stein kann mehrere Stufen haben (T.stufen, Lehrkraft 23.12.: Hafenkarte mit 14 Steinen). T.id ist die Stufe, die gerade dran ist.
   function stufenStellen() { LAENDER.forEach(L => L.teile.forEach(T => { if (T.stufen) T.id = T.stufen.find(id => !sterne(id)) || T.stufen[0]; })); }
-  const ids = l => [...LAENDER[l].teile.flatMap(t => t.stufen || [t.id]), ...LAENDER[l].abs.flatMap(a => (a.wahl ? a.wahl.flatMap(w => w.ids) : [a.id]))].sort((a, b) => idx(a) - idx(b));
+  // Vorführ-Steine (T.demo): data-kd="demo:<Station>"; gesehen = ohne Sterne erledigt
+  const DEMO = 'demo:', ohneDemo = id => String(id).replace(DEMO, ''), istDemo = id => String(id).startsWith(DEMO);
+  const demoStein = id => LAENDER.flatMap(L => L.teile).find(t => t.demo && t.id === ohneDemo(id));
+  const demoDran = id => !!demoStein(id) && I.demoOffen(stat(id)); // die Vorführung davor fehlt noch
+  const ids = l => [...LAENDER[l].teile.filter(t => !t.demo).flatMap(t => t.stufen || [t.id]), ...LAENDER[l].abs.flatMap(a => (a.wahl ? a.wahl.flatMap(w => w.ids) : [a.id]))].sort((a, b) => idx(a) - idx(b));
   const landOffen = l => offen(ids(l)[0]);
   const ziel = l => ids(l).find(id => offen(id) && !sterne(id) && !frei(id)) || null; // nächste Pflichtstation im Land
   const brueckeOffen = l => (l < NL - 1 ? landOffen(l + 1) : CA.kapitelGeschafft(ch()));
@@ -161,6 +168,9 @@
     zaehlen: '<path d="M8 4h42v36H8z" fill="#FFFDF8" stroke="#4A2A14" stroke-width="2.500"/><path d="M8 13h42M8 22h42M8 31h42M18.500 4v36M29 4v36M39.500 4v36" stroke="#C9B48E" stroke-width="1.500"/><circle cx="24" cy="17.500" r="3.200" fill="#2F8F46"/><circle cx="34" cy="17.500" r="3.200" fill="#2F8F46"/><circle cx="24" cy="26.500" r="3.200" fill="#2F8F46"/><circle cx="13" cy="26.500" r="3.200" fill="#2F8F46"/><circle cx="44" cy="8.500" r="3.200" fill="#2F8F46"/>',
     aepfel: '<circle cx="16" cy="26" r="11" fill="#D2453A"/><path d="M16 15 Q18 8 23 6" stroke="#4A2A14" stroke-width="2.5" fill="none"/><circle cx="40" cy="28" r="11" fill="#7DB04F"/><path d="M40 17 Q42 10 47 8" stroke="#4A2A14" stroke-width="2.5" fill="none"/>'
   };
+  ICON.krone = '<path d="M8 36h42l5-29-14 12L29 2 17 19 3 7z" fill="#F2B33D" stroke="#4A2A14" stroke-width="3" stroke-linejoin="round"/>';
+  // Lehrkraft 24.12.: gemalte Heckenlabyrinthe statt der Strichzeichnung (nur auf Steinen)
+  const HECKE = { lab: 'karte-hecke', lab_raute: 'karte-hecke', lab_dunkel: 'karte-hecke-nacht' };
   ICON.sicher = '<path d="M29 4l15 5v12c0 9-7 15-15 19-8-4-15-10-15-19V9z" fill="#8E6BC0" stroke="#33204F" stroke-width="2.500" stroke-linejoin="round"/><path d="M22 21l5 6 10-11" fill="none" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
   ICON.blitz = '<path d="M33 3L16 24h11l-4 17 19-23H30z" fill="#F2B33D" stroke="#7A4A10" stroke-width="2.500" stroke-linejoin="round"/>';
   ICON.wege = '<path d="M29 40V24M29 24L13 10M29 24l16-14M29 24V8" fill="none" stroke="#33204F" stroke-width="5" stroke-linecap="round"/><g fill="#F2B33D" stroke="#33204F" stroke-width="2"><circle cx="12" cy="9" r="5"/><circle cx="29" cy="7" r="5"/><circle cx="46" cy="9" r="5"/></g>';
@@ -181,7 +191,7 @@
     } else aussen = `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 3}" ry="${h / 2 - 3}" fill="${asph}" stroke="#4A2A14" stroke-width="3"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 16}" ry="${h / 2 - 16}" fill="none" stroke="#FFFDF8" stroke-width="2.5" stroke-dasharray="10 8"/><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 30}" ry="${h / 2 - 30}" fill="${wiese}" stroke="#FFFDF8" stroke-width="3"/>`;
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${aussen}<g transform="${flagge}"><rect width="9" height="26" fill="#FFFDF8"/><rect width="4.5" height="6.5" fill="#2E2A2A"/><rect x="4.5" y="6.5" width="4.5" height="6.5" fill="#2E2A2A"/><rect y="13" width="4.5" height="6.5" fill="#2E2A2A"/><rect x="4.5" y="19.5" width="4.5" height="6.5" fill="#2E2A2A"/></g></svg>`;
   }
-  const NAME_ABS = { kick: 'Katzenkick', fangen: 'Springer fangen', zaehlen: 'Worauf passt sie auf?', kekse: 'Buchstabenkekse', beben: 'Großes Erdbeben', nachbeben: 'Nachbeben', lab: 'Labyrinth', lab_raute: 'Labyrinth', lab_dunkel: 'Labyrinth', ziel: 'Zielscheiben', aepfel: 'Pferdeäpfel' };
+  const NAME_ABS = { kick: 'Katzenkick', fangen: 'Springer fangen', zaehlen: 'Worauf passt sie auf?', kekse: 'Buchstabenkekse', beben: 'Das große Erdbeben', nachbeben: 'Das Nachbeben', lab: 'Labyrinth', lab_raute: 'Labyrinth', lab_dunkel: 'Labyrinth', ziel: 'Zielscheiben', aepfel: 'Pferdeäpfel' };
 
   function zustand(id) {
     const n = sterne(id), auf = offen(id), z = ziel(landVon(id)) === id;
@@ -202,8 +212,11 @@
       const bonus = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus · für Gold</span>` : '';
       return `<button type="button" class="${cls} kd-renn${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${rennbahn(A.form, w, h, wiese)}${bonus}<span class="kd-renn-text" style="left:${(w - tw) / 2}px;top:${h / 2 - 30}px;width:${tw}px"><b>Rennbahn</b><small>${zeile}</small></span></button>`;
     }
+    // Lehrkraft 24.12.: Wer ein Rennen gespielt hat, sieht hier den eigenen Rekord (leer gesammelte Bretter, wie im Rennen)
+    const rek = st.typ === 'race' ? (CA.progress().rekorde || {})[A.id] || 0 : 0;
+    const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
-    if (A.bild) return `<button type="button" class="${cls} kd-haus${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=1" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span></button>`;
+    if (A.bild) return `<button type="button" class="${cls} kd-haus${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=1" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
   }
@@ -214,39 +227,49 @@
     grund: '<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 2h7v7H2zM16 2h7v7h-7zM9 9h7v7H9zM23 9h7v7h-7zM2 16h7v7H2zM16 16h7v7h-7zM9 23h7v7H9zM23 23h7v7h-7z" fill="currentColor"/></svg>'
   };
   function steine(T, l) {
-    const st = stat(T.id), Z = zustand(T.id), demo = !!st.demo, viele = T.stufen && T.stufen.length > 1;
+    if (T.demo) return vorfuehrStein(T, l);
+    const st = stat(T.id), Z = zustand(T.id), demo = !!st.demo && !T.nr, viele = T.stufen && T.stufen.length > 1;
     const geschafft = viele ? T.stufen.filter(id => sterne(id)).length : 0, titel = viele ? stat(T.stufen[0]).titel : st.titel;
     if (viele) Z.n = geschafft === T.stufen.length ? Math.min(...T.stufen.map(sterne)) : 0;
+    if (demoDran(T.id)) { Z.auf = false; Z.jetzt = false; }
     let h = '';
     T.steine.forEach(([x, y], k) => {
       const gr = T.symbol === 'pruef' ? 96 : 68, erster = k === 0, letzter = k === T.steine.length - 1;
       const nr = T.nr ? T.nr[k] : null;
-      const inhalt = ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
+      const hecke = HECKE[T.symbol];
+      const inhalt = hecke ? `<img src="bilder/${hecke}.webp?v=1" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
         : T.symbol ? SYMBOL[T.symbol] : erster && demo ? SYMBOL.vor : T.krone && letzter ? SYMBOL.krone : `<span>${nr || (demo ? k : k + 1)}</span>`;
-      const cls = ['kd-stein', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
-      const aria = erster ? `${T.nr ? 'Stein ' + (T.nr[0] === '▶' ? '0' : T.nr[0]) + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
+      const cls = ['kd-stein', hecke ? 'hecke' : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
+      const aria = erster ? `${T.nr ? 'Stein ' + T.nr[0] + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
       h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="left:${x + l * LW - gr / 2}px;top:${y - OBEN - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
-      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + 10}px">${esc(titel)}</span>`;
+      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + gr / 2 + (hecke ? 17 : 10)}px">${esc(titel)}</span>`;
       // Stufen als kleine Punkte über dem Stein: So sieht man, wie weit man bei diesem Stein ist
       if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${x + l * LW - 60}px;top:${y - OBEN - gr / 2 - 21}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}"></i>`).join('')}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
-      if (letzter && Z.n) h += `<span class="kd-sterne" style="left:${x + l * LW - 48}px;top:${T.nr ? y - OBEN - gr / 2 - 26 : y - OBEN + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
+      if (letzter && Z.n) h += `<span class="kd-sterne" style="left:${x + l * LW - 48}px;top:${T.nr ? Math.max(1, y - OBEN - gr / 2 - (hecke ? 40 : 26)) : y - OBEN + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
     });
     return h;
+  }
+  function vorfuehrStein(T, l) {
+    const st = stat(T.id), auf = offen(T.id), da = I.demoGesehen(st), jetzt = auf && !da && ziel(l) === T.id, [x, y] = T.steine[0], id = DEMO + T.id;
+    const cls = ['kd-stein', 'vorfuehrung', da ? 'gesehen' : '', auf ? '' : 'zu', jetzt ? 'jetzt' : '', wackel === id ? 'wackeln' : ''].join(' ');
+    return `<button type="button" class="${cls}" data-kd="${id}" aria-label="${esc(`Vorführung: ${st.demoTitel}${da ? ', schon gesehen' : auf ? '' : ' (noch zu)'}`)}" style="left:${x + l * LW - 34}px;top:${y - OBEN - 34}px;width:68px;height:68px">${SYMBOL.vor}</button>`
+      + `<span class="kd-name${auf ? '' : ' zu'}" style="left:${x + l * LW - 80}px;top:${y - OBEN + 44}px">${esc(st.demoTitel)}</span>`;
   }
   function bruecken() {
     let h = '';
     for (let i = 0; i < NL; i++) {
       const y = LAENDER[i].aus - OBEN, x = cfg.bucht ? cfg.schildX : i * LW + LW - 64, auf = brueckeOffen(i);
       const zeile = i === NL - 1 ? (auf ? cfg.weiter.zum : 'nach der Prüfung') : land === i + 1 ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
-      h += `<button type="button" class="kd-bruecke${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - 30}px">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg><span>${cfg.tor || 'Brücke'}</span></button>
+      h += `<button type="button" class="kd-bruecke${cfg.tor || cfg.bucht ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - 30}px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg>${cfg.tor || cfg.bucht ? `<span>${cfg.tor || 'Brücke'}</span>` : ''}</button>
         <span class="kd-bruecke-zeile" style="left:${x - 30}px;top:${y + 36}px">${zeile}</span>`;
     }
     return h;
   }
-  function stelle(id, ende = false) {
-    const L = LAENDER[landVon(id)], T = L.teile.find(t => t.id === id || (t.stufen || []).includes(id)), A = L.abs.find(a => a.id === id || (a.wahl || []).some(w => w.ids.includes(id)));
+  function stelle(id0, ende = false) {
+    const id = ohneDemo(id0), D = demoStein(id); if (D && (istDemo(id0) || !ende && demoDran(id))) return D.steine[0];
+    const L = LAENDER[landVon(id)], T = L.teile.find(t => !t.demo && (t.id === id || (t.stufen || []).includes(id))), A = L.abs.find(a => a.id === id || (a.wahl || []).some(w => w.ids.includes(id)));
     if (T) { const [x, y] = T.steine[ende ? T.steine.length - 1 : 0]; return [x, y - (T.symbol === 'pruef' ? 20 : 0)]; }
     if (A) return [A.box[0] + A.box[2] / 2 - 40, A.box[1] + 10];
     return null;
@@ -270,8 +293,8 @@
       const st = stat(z);
       if (st.boss) return cfg.pruefText;
       if (st.typ === 'setup') return 'Alle Figuren kommen auf den Dorfplatz. Stell sie an ihren richtigen Platz!';
-      const T = L.teile.find(t => t.id === z);
-      if (T && T === L.teile[0] && st.demo && !sterne(z)) return `Willkommen ${L.im}! Tippe auf den leuchtenden Stein. Ich zeige dir zuerst, wie ${L.figur.replace(/^den /, 'der ')} zieht. Dann sammelst du Fische.`;
+      const T = L.teile.find(t => !t.demo && t.id === z);
+      if (demoDran(z)) return st.demo === true ? `Willkommen ${L.im}! Tippe auf den leuchtenden Stein mit dem Pfeil. Ich zeige dir, wie ${L.figur.replace(/^den /, 'der ')} zieht.` : `Jetzt zeige ich dir noch etwas: „${st.demoTitel}“. Tippe auf den leuchtenden Stein!`;
       if (T && cfg.startText && l === 0 && T === L.teile[0] && !sterne(z)) return cfg.startText;
       if (T) return `Weiter geht es beim leuchtenden Stein: „${st.titel}“.`;
       const erste = L.teile[0].id;
@@ -376,11 +399,13 @@
   function klick(e) {
     const b = e.target.closest('[data-kd],[data-kdb]'); if (!b) return;
     if (b.dataset.kdb != null) return bruecke(+b.dataset.kdb);
-    const id = b.dataset.kd, l = landVon(id);
-    if (!landOffen(l)) return wackle(id, 'Dieses Land liegt noch im Nebel. Erst über die Brücke!');
-    if (!offen(id)) return wackle(id, LAENDER[l].abs.some(a => a.id === id) ? 'Dieser Abstecher öffnet sich, wenn du den Weg davor geschafft hast.' : 'Dieser Stein ist noch zu. Erst der leuchtende Stein!');
-    const T = LAENDER[l].teile.find(t => t.id === id);
-    if (T && !sterne(id) && b !== b.parentNode.querySelector(`.kd-stein[data-kd="${id}"]`)) return wackle(id, T.nr ? 'Fang beim Stein mit dem Pfeil an! Erst siehst du, wie die Figur zieht, dann geht es direkt mit den Fischen weiter.' : 'Fang beim ersten Stein an! Die Station hat mehrere Runden, und jeder Stein ist eine Runde.');
+    const kd = b.dataset.kd, id = ohneDemo(kd), l = landVon(id);
+    if (!landOffen(l)) return wackle(kd, 'Dieses Land liegt noch im Nebel. Erst über die Brücke!');
+    if (!offen(id)) return wackle(kd, LAENDER[l].abs.some(a => a.id === id) ? 'Dieser Abstecher öffnet sich, wenn du den Weg davor geschafft hast.' : 'Dieser Stein ist noch zu. Erst der leuchtende Stein!');
+    if (istDemo(kd)) return CA.openStation(ci, idx(id), { vorfuehrung: true });
+    if (demoDran(id)) return wackle(id, `Schau dir zuerst den Stein mit dem Pfeil an: „${stat(id).demoTitel}“.`);
+    const T = LAENDER[l].teile.find(t => !t.demo && t.id === id);
+    if (T && !sterne(id) && b !== b.parentNode.querySelector(`.kd-stein[data-kd="${id}"]`)) return wackle(id, 'Fang beim ersten Stein an! Die Station hat mehrere Runden, und jeder Stein ist eine Runde.');
     if (T && T.stufen && T.stufen.length > 1 && T.stufen.every(x => sterne(x))) return stufenWahl(T);
     const W = LAENDER[l].abs.find(a => a.id === id && a.wahl); if (W) return figurenWahl(W);
     CA.openStation(ci, idx(id));
