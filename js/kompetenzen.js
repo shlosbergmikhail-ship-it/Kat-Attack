@@ -274,11 +274,12 @@ window.ERINNERUNGEN = [
 ];
 window.ERINNERUNG_PLATZ = { kopf: 'Kopf', augen: 'Augen', hals: 'Hals', pfote: 'Pfote' };
 
+// Lehrkraft 24.12.: Jedes Kätzchen hat eine Rasse; ihr Wesen (zug) bestimmt, wie es in der Geschichte reagiert (kz in js/story.js)
 window.KAETZCHEN = [
-  { id: 'rot', art: 'Kater', name: 'rotbraun', wesen: 'Der Draufgänger', farbe: '#c66a35' },
-  { id: 'grau', art: 'Kater', name: 'grau', wesen: 'Der Gemütliche', farbe: '#8b8f98' },
-  { id: 'sw', art: 'Katze', name: 'schwarz-weiß', wesen: 'Die Schlaue', farbe: 'linear-gradient(90deg, #2e2a2a 50%, #f6f1ea 50%)' },
-  { id: 'creme', art: 'Katze', name: 'creme', wesen: 'Die Neugierige', farbe: '#e9d0a6' }
+  { id: 'rot', art: 'Kater', name: 'rotbraun', rasse: 'Toyger', zug: 'mutig und verspielt', wesen: 'Der Draufgänger', farbe: '#c66a35' },
+  { id: 'grau', art: 'Kater', name: 'grau', rasse: 'Britisch Kurzhaar', zug: 'ruhig und naschhaft', wesen: 'Der Gemütliche', farbe: '#8b8f98' },
+  { id: 'sw', art: 'Katze', name: 'schwarz-weiß', rasse: 'Orientalisch Kurzhaar', zug: 'klug und gesprächig', wesen: 'Die Schlaue', farbe: 'linear-gradient(90deg, #2e2a2a 50%, #f6f1ea 50%)' },
+  { id: 'creme', art: 'Katze', name: 'creme', rasse: 'Heilige Birma', zug: 'sanft und neugierig', wesen: 'Die Neugierige', farbe: '#e9d0a6' }
 ];
 
 // Lehrkraft 22.12.: Die Stufen einer aufgeteilten Station (Kapitel 2, `basis`) üben dieselbe Fähigkeit wie Stufe 1

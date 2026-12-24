@@ -996,7 +996,6 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #4A2A14, inset 0 2px 0 #fff; }
 .overlay .card, .card { background: #FFF9EA; border-color: #4A2A14; }
 /* Begrüßung: das eben gewählte Kätzchen steht mit im Bild (Lehrkraft 23.12.) */
-.scene-pic img.scene-kz { inset: auto auto 3% 14%; width: auto; height: 47%; object-fit: contain; z-index: 2; filter: drop-shadow(0 4px 3px rgba(60, 30, 10, .45)); }
 
 /* Szenenbilder blenden erst ein, wenn sie ganz geladen sind (kein zeilenweises Aufbauen); der Ersatzkopf zeigt sich nur, wenn es kein Bild gibt */
 .scene-pic .scene-bild { opacity: 0; transition: opacity .22s ease; } .scene-pic .scene-bild.da { opacity: 1; }
@@ -1021,3 +1020,20 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .im-schrank .schrank-vorschau .kz-figur.gross { width: 96px; }
   .im-schrank .schrank-faecher { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .im-schrank .schrank-fach .neu-mark { right: -3px; }
 }
+
+/* ----- Das gewählte Kätzchen spielt in der Geschichte mit (Lehrkraft 24.12.): eigene Posen und kurze Ausrufe ----- */
+.scene-kz { position: absolute; bottom: 2%; height: 56%; aspect-ratio: 320 / 340; z-index: 2; animation: kz-auftritt .5s .15s cubic-bezier(.3, 1.4, .5, 1) both; }
+.scene-pic .scene-kz img { inset: 0; object-fit: contain; object-position: center bottom; z-index: 0; filter: drop-shadow(0 4px 3px rgba(60, 30, 10, .4)); }
+.scene-kz.sitzt img { height: 92%; top: auto; bottom: 0; } .scene-kz.dreh img { transform: scaleX(-1); }
+.scene-kz.rennt { animation-name: kz-rennt; } .scene-kz.rennt.dreh { animation-name: kz-auftritt; }
+.scene-kz.jubelt img { animation: kz-freut .55s .6s ease-in-out 2; }
+.kz-sagt { position: absolute; left: 2.5%; bottom: calc(56% + 8px); width: max-content; padding: 4px 9px 5px; border: 2px solid #4A2A14; border-radius: 13px; background: #FFFDF6; color: #4A2A14; font-size: 14px; font-weight: 800; line-height: 1.15; text-align: center; z-index: 3; animation: kz-auftritt .35s .55s ease-out both; }
+.kz-sagt.rennt { bottom: calc(43% + 8px); }
+.kz-sagt::after { content: ''; position: absolute; left: 50%; margin-left: -6px; bottom: -8px; width: 11px; height: 11px; background: #FFFDF6; border: solid #4A2A14; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.kz-sagt.dreh { left: auto; right: 2%; }
+@keyframes kz-auftritt { from { transform: translateY(14%) scale(.86); opacity: 0; } }
+@keyframes kz-rennt { from { transform: translateX(-70%); opacity: 0; } }
+@keyframes kz-freut { 50% { translate: 0 -7%; } }
+@media (prefers-reduced-motion: reduce) { .scene-kz, .scene-kz img, .kz-sagt { animation: none !important; } }
+.kz-btn .kz-zug { font-style: italic; }
+@media (max-height: 520px) { .kz-sagt { font-size: 11px; padding: 2px 7px 3px; } }
