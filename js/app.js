@@ -434,13 +434,15 @@
     const app = seiteLeeren();
     const k = katze() || { variante: (KAETZCHEN[0] || {}).id, name: '' };
     let wahl = k.variante;
-    app.innerHTML = `<div class="home wahl">${erst ? '' : '<button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>'}
+    // Lehrkraft 24.12.: Schrank geordnet: oben die Kätzchen, darunter der Spitzname, dann die Erinnerungsstücke (ohne Geschenke nur eine kurze Zeile)
+    const habe = ERINNERUNGEN.filter(erinnerungHat).length;
+    app.innerHTML = `<div class="home wahl${erst ? '' : ' im-schrank'}">${erst ? '' : '<button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>'}
       <h1>${erst ? 'Wähle dein Kätzchen' : 'Schrank'}</h1>
-      <p class="sub">${erst ? 'Mit diesem Kätzchen reist du durchs Katzenland.' : 'Hier ziehst du an, was dir die Katzen auf deiner Reise geschenkt haben. Und du kannst dein Kätzchen und deinen Spitznamen ändern.'}</p>
-      ${erst ? '' : `<div class="schrank-vorschau" id="schrank-vorschau"></div><h2 class="schrank-titel">Erinnerungsstücke <small>(${ERINNERUNGEN.filter(erinnerungHat).length} von ${ERINNERUNGEN.length})</small></h2><div class="schrank-faecher" id="schrank-faecher"></div><h2 class="schrank-titel">Kätzchen und Spitzname</h2>`}
+      <p class="sub">${erst ? 'Mit diesem Kätzchen reist du durchs Katzenland.' : habe ? 'Such dir dein Kätzchen aus und zieh ihm an, was du geschenkt bekommen hast.' : 'Such dir dein Kätzchen und deinen Spitznamen aus.'}</p>
       <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.wesen}</b><small>${v.art} · ${v.name}</small></button>`).join('')}</div>
       <label class="kz-label" for="kz-name">Spitzname <small>(freiwillig, höchstens 12 Zeichen)</small></label>
       <input id="kz-name" class="kz-name" maxlength="12" autocomplete="off" placeholder="z. B. Flitzer" value="${escHtml(k.name || '')}">
+      ${erst ? '' : `<h2 class="schrank-titel">Erinnerungsstücke <small>(${habe} von ${ERINNERUNGEN.length})</small></h2><div class="schrank-anprobe${habe ? '' : ' nix'}">${habe ? '<div class="schrank-vorschau" id="schrank-vorschau"></div>' : ''}<div class="schrank-faecher" id="schrank-faecher"></div></div>`}
       <div class="row"><button class="btn primary big" id="kz-los">${erst ? 'Los geht’s!' : 'Fertig'}</button></div></div>`;
     app.querySelectorAll('.kz-btn').forEach(b => b.addEventListener('click', () => {
       wahl = b.dataset.v; app.querySelectorAll('.kz-btn').forEach(x => x.setAttribute('aria-checked', String(x === b)));
@@ -451,12 +453,13 @@
       progress.schrankGesehen = ERINNERUNGEN.filter(erinnerungHat).map(e => e.id); store.save(progress);
       const malen = () => {
         const tr = getragen(), v = KAETZCHEN.find(x => x.id === wahl) || variante();
-        $('#schrank-vorschau').innerHTML = fellHtml(v, 'gross', trageHtml(tr)) + `<small>${tr.length ? tr.map(e => e.name).join(' · ') : 'Tippe ein Erinnerungsstück an, um es anzuziehen.'}</small>`;
-        $('#schrank-faecher').innerHTML = ERINNERUNGEN.map(e => {
-          const hat = erinnerungHat(e), an = hat && tr.includes(e);
-          return hat ? `<button class="schrank-fach${an ? ' an' : ''}" data-e="${e.id}" aria-pressed="${an}"><span class="fach-symbol" aria-hidden="true">${e.symbol}</span><b>${e.name}</b><small>${PLATZ[e.slot]}${an ? ' · trägst du' : ''}</small>${neu.has(e.id) ? '<span class="neu-mark">Neu!</span>' : ''}</button>`
-            : `<div class="schrank-fach leer"><span class="fach-symbol" aria-hidden="true">?</span><small>${e.woher}</small></div>`;
-        }).join('');
+        if (habe) $('#schrank-vorschau').innerHTML = fellHtml(v, 'gross', trageHtml(tr)) + `<small>${tr.length ? tr.map(e => e.name).join(' · ') : 'Tippe ein Stück an, um es anzuziehen.'}</small>`;
+        // nur das nächste Geschenk steht als leeres Fach da, die übrigen als Zahl
+        const fehlt = ERINNERUNGEN.filter(e => !erinnerungHat(e)).sort((x, y) => kapIndex(x.kap) - kapIndex(y.kap)), rest = fehlt.length - 1;
+        $('#schrank-faecher').innerHTML = ERINNERUNGEN.filter(erinnerungHat).map(e => {
+          const an = tr.includes(e);
+          return `<button class="schrank-fach${an ? ' an' : ''}" data-e="${e.id}" aria-pressed="${an}"><span class="fach-symbol" aria-hidden="true">${e.symbol}</span><b>${e.name}</b><small>${PLATZ[e.slot]}${an ? ' · trägst du' : ''}</small>${neu.has(e.id) ? '<span class="neu-mark">Neu!</span>' : ''}</button>`;
+        }).join('') + (fehlt.length ? `<div class="schrank-fach leer"><span class="fach-symbol" aria-hidden="true">?</span><small>${habe ? 'Das nächste Geschenk kommt' : 'Hier ist noch Platz! Dein erstes Geschenk kommt'} ${fehlt[0].woher}.${rest > 0 ? ` Danach ${rest === 1 ? 'wartet noch eins' : `warten noch ${rest}`}.` : ''}</small></div>` : '');
         app.querySelectorAll('.schrank-fach[data-e]').forEach(b => b.addEventListener('click', () => {
           const e = ERINNERUNGEN.find(x => x.id === b.dataset.e); anziehen(e, b.getAttribute('aria-pressed') !== 'true'); malen();
         }));
