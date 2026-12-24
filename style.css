@@ -1001,3 +1001,23 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 /* Szenenbilder blenden erst ein, wenn sie ganz geladen sind (kein zeilenweises Aufbauen); der Ersatzkopf zeigt sich nur, wenn es kein Bild gibt */
 .scene-pic .scene-bild { opacity: 0; transition: opacity .22s ease; } .scene-pic .scene-bild.da { opacity: 1; }
 .scene-pic:has(.scene-bild) .scene-ph { visibility: hidden; }
+
+/* ----- Schrank geordnet (Lehrkraft 24.12.): Kätzchen in einer Reihe, Spitzname, dann Erinnerungsstücke ----- */
+.im-schrank .kz-wahl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.im-schrank .kz-btn { justify-content: flex-start; padding: 10px 4px 8px; }
+.im-schrank .kz-btn .kz-figur { width: min(74px, 80%); }
+.im-schrank .kz-btn b { line-height: 1.15; }
+.im-schrank .kz-name { margin-bottom: 4px; }
+.schrank-anprobe { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 20px; }
+.schrank-anprobe.nix { display: block; }
+.im-schrank .schrank-vorschau { gap: 8px; padding: 14px 0 0; align-self: start; position: sticky; top: 8px; }
+.im-schrank .schrank-vorschau .kz-figur.gross { width: 120px; }
+.im-schrank .schrank-fach.leer { grid-column: 1 / -1; flex-direction: row; gap: 12px; padding: 8px 14px; opacity: 1; border-color: var(--muted); }
+.im-schrank .schrank-fach.leer small { font-size: 14px; text-align: left; line-height: 1.3; }
+@media (max-width: 600px) {
+  .im-schrank .kz-wahl { gap: 7px; }
+  .im-schrank .kz-btn { padding-left: 1px; padding-right: 1px; } .im-schrank .kz-btn b { font-size: clamp(10.5px, 3.05vw, 13px); letter-spacing: -.02em; } .im-schrank .kz-btn small { display: none; }
+  .schrank-anprobe { grid-template-columns: 116px minmax(0, 1fr); gap: 10px; }
+  .im-schrank .schrank-vorschau .kz-figur.gross { width: 96px; }
+  .im-schrank .schrank-faecher { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .im-schrank .schrank-fach .neu-mark { right: -3px; }
+}
