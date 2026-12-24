@@ -180,24 +180,24 @@ window.STORY = {
   },
   k5t: {
     start: [
-      { bild: 'k5t-start-1', sprecher: 'kruemel', motiv: 'Krümel sitzt auf der untersten Stufe einer langen Steintreppe, die hinten zu Wolkes Turm hinaufführt (oben leuchtet die Laterne), zwei Türme neben sich', text: 'Wenn der König in der Mitte steht … können die Türme ihn abwechselnd an den Rand schieben?' },
-      { bild: 'k5t-start-2', sprecher: 'mira', motiv: 'Mira zeigt die Treppe hinauf, oben ein kleiner König', text: 'Genau. Einer sperrt den Rückweg. Der andere gibt Schach. Dann tauschen die Türme die Rollen.' }
+      { bild: 'k5t-start-1', kz: { pose: 'staunt', x: -6, h: 46, oben: 1, sagt: { rot: 'Probier’s doch aus!', grau: 'Klingt anstrengend.', sw: 'Eine kluge Idee!', creme: 'Der arme König …' } }, sprecher: 'kruemel', motiv: 'Krümel sitzt auf der untersten Stufe einer langen Steintreppe, die hinten zu Wolkes Turm hinaufführt (oben leuchtet die Laterne), zwei Türme neben sich', text: 'Wenn der König in der Mitte steht … können die Türme ihn abwechselnd an den Rand schieben?' },
+      { bild: 'k5t-start-2', kz: { pose: 'winkt', x: -5, h: 48, oben: 1, sagt: { rot: 'Zack, zack, Treppe!', grau: 'Erst der, dann der.', sw: 'Wie ein Tanz!', creme: 'Da oben steht er!' } }, sprecher: 'mira', motiv: 'Mira zeigt die Treppe hinauf, oben ein kleiner König', text: 'Genau. Einer sperrt den Rückweg. Der andere gibt Schach. Dann tauschen die Türme die Rollen.' }
     ],
     vorPruefung: [
-      { bild: 'k5t-baron-1', sprecher: 'baron', motiv: 'Der Baron steht oben auf der langen Steintreppe, die Arme verschränkt, und schaut auf die neue Katze herab', spaet: 'Zwei Türme … Das hat mir meine Lehrerin als Erstes gezeigt. Mal sehen, ob du’s auch kannst.', text: 'Zwei Türme und eine Treppe? Der König läuft euch doch einfach davon!' },
-      { bild: 'k5t-mira-1', sprecher: 'mira', motiv: 'Mira stellt zwei Türme und zwei Könige auf ein Brett am Fuß der Treppe', text: 'Jetzt baust du die ganze Treppe allein. Pass auf beide Türme auf!' }
+      { bild: 'k5t-baron-1', kz: { pose: 'baron', x: -5, h: 54, oben: 1, sagt: { rot: 'Von wegen!', grau: 'Läuft er nicht.', sw: 'Warten Sie es ab.', creme: 'Er guckt so streng …' } }, sprecher: 'baron', motiv: 'Der Baron steht oben auf der langen Steintreppe, die Arme verschränkt, und schaut auf die neue Katze herab', spaet: 'Zwei Türme … Das hat mir meine Lehrerin als Erstes gezeigt. Mal sehen, ob du’s auch kannst.', text: 'Zwei Türme und eine Treppe? Der König läuft euch doch einfach davon!' },
+      { bild: 'k5t-mira-1', kz: { pose: 'winkt', x: -5, h: 48, oben: 1, sagt: { rot: 'Ganz allein? Klar!', grau: 'Ich schau erst mal.', sw: 'Beide Türme. Verstanden.', creme: 'Du schaffst das!' } }, sprecher: 'mira', motiv: 'Mira stellt zwei Türme und zwei Könige auf ein Brett am Fuß der Treppe', text: 'Jetzt baust du die ganze Treppe allein. Pass auf beide Türme auf!' }
     ],
     ende: [
-      { bild: 'k5t-dank', sprecher: 'wolke', motiv: 'Turmwächterin Wolke steht oben an der Treppe vor ihrer Turmtür und überreicht der neuen Katze einen Orden mit einer kleinen Treppe darauf; Mira und Krümel klatschen', text: 'Von hier oben seh ich jede Stufe. Die letzte war deine beste. Hier ist dein Orden!' },
-      { bild: 'k5t-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel reibt sich den Kopf und lacht', text: 'Ich bin zweimal von der Treppe gefallen. Aber jetzt kann ich es auch!' }
+      { bild: 'k5t-dank', kz: { pose: 'jubelt', x: -4, h: 54, oben: 1, sagt: { rot: 'Alle Stufen geschafft!', grau: 'Endlich oben.', sw: 'Welch eine Aussicht!', creme: 'Danke, Wolke!' } }, sprecher: 'wolke', motiv: 'Turmwächterin Wolke steht oben an der Treppe vor ihrer Turmtür und überreicht der neuen Katze einen Orden mit einer kleinen Treppe darauf; Mira und Krümel klatschen', text: 'Von hier oben seh ich jede Stufe. Die letzte war deine beste. Hier ist dein Orden!' },
+      { bild: 'k5t-ende-kruemel', kz: { pose: 'staunt', x: -5, h: 52, oben: 1, sagt: { rot: 'Nur zweimal?', grau: 'Autsch.', sw: 'Eine stattliche Beule.', creme: 'Soll ich pusten?' } }, sprecher: 'kruemel', motiv: 'Krümel reibt sich den Kopf und lacht', text: 'Ich bin zweimal von der Treppe gefallen. Aber jetzt kann ich es auch!' }
     ]
   },
   k5b: {
     // Fable 20.12. (K1): Abschluss nach der Prüfung des Mattturms II, ohne Orden
     ende: [
-      { bild: 'k5b-ende-1', sprecher: 'wolke', motiv: 'Turmwächterin Wolke oben im Mattturm, aus jedem Fenster jeder Etage leuchtet Licht', text: 'Jetzt leuchtet der ganze Mattturm. Bis ins letzte Fenster!' },
-      { bild: 'k5b-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel zählt an seinen Pfoten ab, hinter ihm drei kleine Bretter mit Mattbildern', text: 'Grundreihe, Todeskuss, Treppe. Zeig mir noch eins! Ich sag dir, welches es ist.' },
-      { bild: 'k5b-ende-2', sprecher: 'mira', motiv: 'Mira zeigt vom Turm hinunter auf einen bunten Markt am Hafen', text: 'Und was ist ein Turm wert? Das finden wir auf dem Fischmarkt raus.' }
+      { bild: 'k5b-ende-1', kz: { pose: 'jubelt', x: -4, h: 54, oben: 1, sagt: { rot: 'Alles leuchtet!', grau: 'Fast zu hell zum Schlafen.', sw: 'Ein Meisterwerk!', creme: 'Oh, wie schön!' } }, sprecher: 'wolke', motiv: 'Turmwächterin Wolke oben im Mattturm, aus jedem Fenster jeder Etage leuchtet Licht', text: 'Jetzt leuchtet der ganze Mattturm. Bis ins letzte Fenster!' },
+      { bild: 'k5b-ende-kruemel', kz: { pose: 'winkt', x: -5, h: 48, oben: 1, sagt: { rot: 'Noch eins! Noch eins!', grau: 'Ich kenne sie alle.', sw: 'Sehr gut gemerkt!', creme: 'Bist du schlau!' } }, sprecher: 'kruemel', motiv: 'Krümel zählt an seinen Pfoten ab, hinter ihm drei kleine Bretter mit Mattbildern', text: 'Grundreihe, Todeskuss, Treppe. Zeig mir noch eins! Ich sag dir, welches es ist.' },
+      { bild: 'k5b-ende-2', kz: { pose: 'rennt', x: -6, h: 42, oben: 1, sagt: { rot: 'Auf zum Fischmarkt!', grau: 'Fisch? Bin wach!', sw: 'Was mag der kosten?', creme: 'So viele Lichter!' } }, sprecher: 'mira', motiv: 'Mira zeigt vom Turm hinunter auf einen bunten Markt am Hafen', text: 'Und was ist ein Turm wert? Das finden wir auf dem Fischmarkt raus.' }
     ]
   },
   k5d: {

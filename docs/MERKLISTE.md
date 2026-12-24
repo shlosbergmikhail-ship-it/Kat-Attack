@@ -9,9 +9,10 @@ Zweig `kaetzchen-k2-k4`. Übernahme erst auf ausdrücklichen Wunsch der Lehrkraf
 - [ ] Gesichter für Wolke, Makrele, Pirouette, Komet und Moos (zweite Fassung, jede mit eigener Gestalt); ganze Figuren liegen in `docs/bilder/figuren/`
 - [ ] Kapitel 5 Mattturm: alle zehn Szenenbilder mit Kätzchen (Vorlagen `turm-*.jpg`, `wolke-posen.jpg`, `baron-turm.jpg`)
 - [ ] Schachcafé: alle fünf Szenenbilder mit Kätzchen (Vorlagen `cafe-innen.jpg`, `kruemel-cafe.jpg`)
+- [ ] Lange Treppe (6) und Abschluss des Mattturms (3): Szenenbilder mit Kätzchen (Vorlagen `turm-treppe.jpg`, `turm-tuer.jpg`, `turm-leuchtet.jpg`, `kruemel-treppe.jpg`)
 
 ## Grafik, noch offen
-- [ ] Nach Mattturm und Schachcafé fehlen noch 94 Szenenbilder; als Nächstes die lange Treppe (`k5t`, 6 Bilder) und das Ende des Mattturms (`k5b`, 3 Bilder)
+- [ ] Es fehlen noch 85 Szenenbilder; als Nächstes das Damenschloss (`k5d`, 9 Bilder), dann der Fischmarkt (`k6`)
 - [ ] Monokel des Barons ist noch die alte Zeichnung
 
 ## Kleinigkeiten
