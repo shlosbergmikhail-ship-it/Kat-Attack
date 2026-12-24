@@ -74,13 +74,13 @@
   const FORMATE = { quer: { LW: 1000, HH: 756, oben: 64, gr: 68 }, hoch: { LW: 600, HH: 720, oben: 0, gr: 108 }, flach: { LW: 1060, HH: 420, oben: 0, gr: 98 } };
   const GEO_K1 = {
     hoch: [
-      { haus: [352, 462, 248], weg: [[100, 125], [500, 125], [500, 305], [300, 305], [300, 720]], st: [[100, 125], [300, 125], [500, 125], [500, 305], [300, 305]], aus: 300, label: [16, 262], abs: [[18, 422, 236, 244, [[[300, 560], [250, 560]]]]] },
+      { haus: [352, 462, 248], weg: [[100, 125], [500, 125], [500, 318], [300, 318], [300, 720]], st: [[100, 125], [300, 125], [500, 125], [500, 318], [300, 318]], aus: 300, label: [16, 262], abs: [[18, 422, 236, 244, [[[300, 560], [250, 560]]]]] },
       { haus: [372, 470, 228], weg: [[300, 0], [300, 20], [195, 125], [100, 125], [235, 260], [370, 125], [505, 260], [240, 525], [435, 720]], st: [[100, 125], [235, 260], [370, 125], [505, 260], [370, 395]], aus: 435, label: [16, 372], abs: [[8, 418, 218, 248, [[[262, 548], [215, 590]]]]] },
       { haus: [345, 452, 250], weg: [[435, 0], [435, 65], [495, 125], [105, 125], [280, 300], [485, 300], [300, 485], [300, 720]], st: [[495, 125], [300, 125], [105, 125], [280, 300], [485, 300]], aus: 300, label: [16, 236], abs: [[22, 358, 220, 308, [[[300, 610], [236, 610]]]]] },
       { haus: [2, 72, 232], weg: [[300, 0], [300, 125], [490, 125], [490, 295], [300, 295], [300, 355], [110, 355], [110, 560], [170, 620], [170, 720]], st: [[300, 125], [490, 125], [490, 295], [300, 325], [110, 355]], aus: 170, label: [16, 46], abs: [[238, 418, 340, 248, [[[170, 640], [250, 620]]]]] },
-      { haus: [392, 66, 200], weg: [[170, 0], [170, 60], [110, 125], [300, 215], [490, 125], [490, 125], [490, 125]], st: [[110, 125], [300, 215], [490, 305], [300, 395], [110, 485]], aus: 200, label: [330, 58], abs: [[340, 424, 236, 242, [[[172, 612], [348, 612]]]]] },
-      { haus: [262, 118, 338], weg: [[200, 0], [200, 60], [130, 60], [130, 548], [492, 548], [492, 720]], st: [[130, 118], [130, 270], [130, 412], [292, 548], [492, 548]], aus: 492, label: [338, 58], abs: [] },
-      { weg: [[492, 0], [492, 355], [165, 355], [165, 720]], st: [[492, 135], [165, 450]], aus: 165, label: [16, 262], abs: [[40, 58, 280, 250, []], [300, 410, 280, 250, []]] }
+      { haus: [392, 66, 200], weg: [[170, 0], [170, 60], [110, 125], [300, 215], [490, 125], [490, 125], [490, 125]], st: [[110, 125], [300, 215], [490, 308], [300, 412], [110, 500]], aus: 200, label: [330, 58], abs: [[340, 424, 236, 242, [[[172, 612], [348, 612]]]]] },
+      { haus: [262, 118, 338], weg: [[200, 0], [200, 62], [102, 62], [102, 534], [470, 534], [470, 720]], st: [[102, 108], [102, 258], [102, 400], [282, 534], [470, 534]], nb: { 4: 112 }, aus: 470, label: [338, 58], abs: [] },
+      { weg: [[470, 0], [470, 355], [165, 355], [165, 720]], st: [[470, 135], [165, 450]], aus: 165, label: [16, 262], abs: [[40, 58, 280, 250, []], [300, 410, 280, 250, []]] }
     ],
     flach: [
       { haus: [752, 40, 205], weg: [[90, 105], [90, 290], [255, 290], [255, 105], [420, 105], [420, 290], [1000, 290]], st: [[90, 105], [90, 290], [255, 290], [255, 105], [420, 105]], aus: 290, label: [500, 318], abs: [[510, 14, 230, 228, [[[624, 290], [624, 244]]]]] },
@@ -93,8 +93,14 @@
     ]
   };
   // Springer: der Weg springt von Stein zu Stein
-  GEO_K1.hoch[4].weg = [[170, 0], [110, 125], [300, 215], [490, 305], [300, 395], [110, 485], [200, 665], [200, 720]];
+  GEO_K1.hoch[4].weg = [[170, 0], [110, 125], [300, 215], [490, 308], [300, 412], [110, 500], [200, 665], [200, 720]];
   GEO_K1.flach[4].weg = [[0, 290], [90, 290], [240, 215], [390, 140], [505, 290], [655, 215], [800, 290], [1000, 290]];
+  // Lehrkraft 24.12. („grüne Fläche monoton, attraktiver, aber nicht überladen“): gemalte Kleinigkeiten je Land (bilder/deko-*.webp, tools/deko.py)
+  // [Breite, Breite durch Höhe]; wohin sie kommen, rechnet deko() aus: nur auf freie Stellen, nie auf Wege, Steine oder Namen
+  const DEKO = { mohn: [92, 1.36], margeriten: [60, 1.15], busch: [74, 1.11], fass: [74, 1.00], baum: [88, 0.79], steine: [88, 1.65], korb: [62, 0.87], stumpf: [74, 1.13], lavendel: [74, 1.06], gras: [62, 0.85], mauer: [104, 1.61], blumen: [86, 1.33],
+    geranien: [66, 0.94], laterne: [38, 0.52], rosen: [76, 1.07], brunnen: [80, 1.06], heu: [76, 1.08], sonnen: [84, 0.99], kuerbis: [76, 1.48], karre: [84, 1.17], zaun: [92, 1.23], fahne: [54, 0.71], kisten: [76, 0.98], kugel: [54, 0.64] };
+  const DEKO_K1 = [['baum', 'mauer', 'steine', 'geranien', 'laterne', 'gras', 'busch', 'margeriten'], ['fass', 'baum', 'mohn', 'korb', 'lavendel', 'margeriten', 'stumpf', 'gras'], ['rosen', 'kugel', 'lavendel', 'brunnen', 'margeriten', 'geranien', 'mohn', 'busch'],
+    ['fahne', 'kugel', 'brunnen', 'margeriten', 'laterne', 'busch', 'steine', 'lavendel'], ['baum', 'heu', 'margeriten', 'zaun', 'blumen', 'stumpf', 'mohn', 'gras'], ['sonnen', 'heu', 'kuerbis', 'karre', 'gras', 'blumen', 'baum', 'mohn'], ['karre', 'laterne', 'kisten', 'baum', 'geranien', 'brunnen', 'kugel', 'margeriten']];
   const ANKUNFT_K1 = ['', 'Hier gehen alle Wege schräg, genau wie der Läufer zieht.', 'Die Dame zieht gerade und schräg, darum gibt es hier beide Wege.',
     'Hier geht man immer nur einen Schritt, wie der König.', 'Hier wird im L gesprungen!', 'Hier geht es nur nach vorn, wie beim Bauern.', 'Jetzt kommen alle Figuren zusammen.'];
 
@@ -113,7 +119,7 @@
     const F = FORMATE[f]; format = f; HH = Math.max(F.HH, hoehe || 0); ey = (HH - F.HH) / 2; OBEN = F.oben; GR = F.gr;
     LW = Math.max(F.LW, breite || 0); ex = (LW - (f === 'hoch' ? 600 : 1000)) / 2;
     cfg.geo[f].forEach((g, l) => { const L = LAENDER[l]; L.weg = g.weg; L.aus = g.aus; L.label = g.label; L.haus = g.haus;
-      L.teile.forEach((T, k) => { T.steine = [g.st[k]]; }); L.abs.forEach((A, k) => { A.box = g.abs[k].slice(0, 4); A.wege = g.abs[k][4]; }); });
+      L.teile.forEach((T, k) => { T.steine = [g.st[k]]; T.nb = (g.nb || {})[k]; }); L.abs.forEach((A, k) => { A.box = g.abs[k].slice(0, 4); A.wege = g.abs[k][4]; }); });
   }
   const ch = () => CA.KAPITEL[ci];
   const idx = id => ch().stationen.findIndex(s => s.id === String(id).replace('demo:', ''));
@@ -155,6 +161,56 @@
     for (let y = 26, k = 0; y < H; y += 46, k++) s += `<path d="M${x - 20 + (k % 3) * 9} ${y} q7 -5 14 0 t14 0" fill="none" stroke="#E6F5EF" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
     return s;
   }
+  // Was in einem Land schon belegt ist, als Rechtecke [x, y, b, h] in Weltkoordinaten: Steine mit Sternen, Namen, Abstecher, Gebäude, Schild
+  function belegt(l, ohne) {
+    const L = LAENDER[l], R = [];
+    L.teile.forEach((T, k) => { const [x, y] = T.steine[0], g = T.symbol === 'pruef' ? GR * 1.41 : HECKE[T.symbol] ? GR * 1.5 : GR, X = px(x, l), Y = py(y, l), t = T.demo ? stat(T.id).demoTitel : stat(T.id).titel, zwei = t.length > 17 || !!T.nb, nb = Math.min(T.nb || NB(), t.length * (hoch() ? 11 : 10));
+      if (!(ohne && ohne[0] === x && ohne[1] === y)) R.push([X - g / 2, Y - GR / 2, g, GR + 12]);
+      R.push([X - nb / 2, Y + GR / 2 + 12, nb, (zwei ? 50 : 28) + (HECKE[T.symbol] ? 14 : 0)]); if (!T.demo) R.push([X - 42, Y - GR / 2 - 28, 84, 26]); });
+    L.abs.forEach(A => R.push([px(A.box[0], l), py(A.box[1], l), A.box[2], A.box[3]]));
+    if (L.haus) R.push([px(L.haus[0], l), py(L.haus[1], l), L.haus[2], L.haus[2] * .9]);
+    if (!hoch()) R.push([px(L.label[0], l), py(L.label[1], l) - 10, 210, 70], [(l + 1) * LW - 170, py(L.aus, l) - 40, 170, 105]);
+    return R;
+  }
+  const dekoFertig = {}, dekoOrte = {};
+  // Hochkant wird immer im Grundmaß gerechnet und dann verschoben: So steht jedes Bäumchen jedes Mal am selben Platz
+  function deko(l) {
+    if (!hoch()) return dekoRechnen(l, [format, LW, HH, l].join());
+    const alt = [LW, HH, ex, ey]; LW = 600; HH = 720; ex = ey = 0; const s = dekoRechnen(l, 'hoch,' + l); [LW, HH, ex, ey] = alt;
+    dekoOrte[[format, LW, HH, l].join()] = dekoOrte['hoch,' + l].map(([x, y, b, h]) => [x + ex, y + ey + l * (HH - 720), b, h]);
+    return `<g transform="translate(${ex} ${ey + l * (HH - 720)})">${s}</g>`;
+  }
+  function dekoRechnen(l, key) {
+    if (dekoFertig[key]) return dekoFertig[key];
+    const X0 = hoch() ? 0 : l * LW, Y0 = hoch() ? l * HH : 0, R = belegt(l), W = P(l, LAENDER[l].weg), da = [], rand = 58;
+    if (LAENDER[l].sprung) for (let i = W.length - 3; i >= 1; i--) { const [x1, y1] = W[i], [x2, y2] = W[i + 1], c = [(x1 + x2) / 2, Math.min(y1, y2) - 60]; W.splice(i + 1, 0, ...[.2, .4, .6, .8].map(t => [(1 - t) ** 2 * x1 + 2 * t * (1 - t) * c[0] + t * t * x2, (1 - t) ** 2 * y1 + 2 * t * (1 - t) * c[1] + t * t * y2])); }
+    LAENDER[l].abs.forEach(A => A.wege.forEach(([p, q]) => W.push(null, [px(p[0], l), py(p[1], l)], [px(q[0], l), py(q[1], l)])));
+    const vomWeg = (x, y) => { let m = 1e9; for (let i = 1; i < W.length; i++) { const a = W[i - 1], b = W[i]; if (!a || !b) continue; const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)); } return m; };
+    let z = l * 977 + 13; const zufall = () => (z = (z * 16807) % 2147483647) / 2147483647;
+    // auf großen Flächen etwas mehr, aber nie überladen
+    const anzahl = hoch() ? 7 : Math.max(7, Math.min(12, Math.round(LW * HH / 80000)));
+    for (let n = 0; n < anzahl; n++) {
+      const name = DEKO_K1[l][n % DEKO_K1[l].length], [b, v] = DEKO[name], h = b / v; let best = null;
+      const xa = X0 + (hoch() ? 8 : l ? rand : 4 - UFER), xe = X0 + LW - (hoch() ? 8 : rand) - b, ya = Y0 + (hoch() ? (l ? rand : 6 - UFER) : 6), ye = Y0 + HH - (hoch() ? rand : 6) - h;
+      for (let x = xa; x <= xe; x += 13) for (let y = ya; y <= ye; y += 13) {
+        if (R.some(q => x < q[0] + q[2] + 7 && x + b + 7 > q[0] && y < q[1] + q[3] + 5 && y + h + 5 > q[1])) continue;
+        const mx = x + b / 2, my = y + h / 2; if (vomWeg(mx, my) < 24 + Math.max(b, h) / 2) continue;
+        const frei = Math.min(260, ...da.map(d => Math.hypot(d[0] - mx, d[1] - my))), g = frei + zufall() * 70; if (!best || g > best[0]) best = [g, x, y, mx, my, frei];
+      }
+      if (best && best[5] > 85) { da.push([best[3], best[4]]); R.push([best[1], best[2], b, h]); da[da.length - 1].bild = [name, Math.round(best[1]), Math.round(best[2]), b, Math.round(h)]; }
+    }
+    // weiche helle und dunkle Stellen im Boden, dazu Grasbüschel und Blümchen
+    let s = ''; for (let k = 0; k < 9; k++) s += `<ellipse cx="${Math.round(X0 + zufall() * LW)}" cy="${Math.round(Y0 + zufall() * HH)}" rx="${Math.round(90 + zufall() * 110)}" ry="${Math.round(45 + zufall() * 55)}" fill="url(#kd-${k % 2 ? 'hell' : 'schatten'})"/>`;
+    const farben = [['#fff', '#F2B33D'], ['#fff', '#F2B33D'], ['#F7D6E2', '#B8406A'], ['#EFE9FF', '#7A5FC0'], ['#fff', '#F2B33D'], ['#FFE9A8', '#C0562B'], ['#fff', '#D2453A']][l];
+    for (let k = 0; k < anzahl * 5; k++) {
+      const x = Math.round(X0 + 14 + zufall() * (LW - 28)), y = Math.round(Y0 + (hoch() ? 60 : 12) + zufall() * (HH - (hoch() ? 120 : 24)));
+      if ((!hoch() && (x < X0 + 60 || x > X0 + LW - 60)) || vomWeg(x, y) < 32 || R.some(q => x > q[0] - 9 && x < q[0] + q[2] + 9 && y > q[1] - 9 && y < q[1] + q[3] + 9)) continue;
+      s += k % 3 ? `<path d="M${x - 7} ${y}q1 -8 -3 -12M${x - 2} ${y}q0 -10 1 -16M${x + 3} ${y}q1 -8 6 -11" fill="none" stroke="#4A5A1E" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>`
+        : `<g transform="translate(${x} ${y})" stroke="#6B4A2C" stroke-opacity=".5" stroke-width=".8"><g fill="${farben[0]}"><circle cy="-4.200" r="3.100"/><circle cx="4" cy="-1.300" r="3.100"/><circle cx="2.500" cy="3.400" r="3.100"/><circle cx="-2.500" cy="3.400" r="3.100"/><circle cx="-4" cy="-1.300" r="3.100"/></g><circle r="2.400" fill="${farben[1]}"/></g>`;
+    }
+    da.sort((a, b) => a.bild[2] + a.bild[4] - b.bild[2] - b.bild[4]).forEach(({ bild: [n, x, y, b, h] }) => { s += `<ellipse cx="${x + b / 2}" cy="${y + h - 3}" rx="${b * .46}" ry="${Math.max(5, b * .1)}" fill="#3A2A10" opacity=".2"/><image href="bilder/deko-${n}.webp?v=1" x="${x}" y="${y}" width="${b}" height="${h}"/>`; });
+    dekoOrte[key] = da.map(d => d.bild.slice(1)); return (dekoFertig[key] = s);
+  }
   function boden() {
     const H = HH, W = hoch() ? LW : LW * NL + 200, HG = hoch() ? HH * NL + 200 : HH;
     let s = `<svg class="kd-boden" width="${W}" height="${HG}" viewBox="0 0 ${W} ${HG}" aria-hidden="true"><defs>
@@ -167,12 +223,14 @@
       <pattern id="kd-erde" width="46" height="34" patternUnits="userSpaceOnUse"><rect width="46" height="34" fill="#DDB982"/><g fill="#C69C62"><ellipse cx="9" cy="8" rx="4" ry="2.4"/><ellipse cx="33" cy="5" rx="2.6" ry="1.8"/><ellipse cx="22" cy="19" rx="3.4" ry="2.2"/><ellipse cx="40" cy="25" rx="4" ry="2.4"/><ellipse cx="6" cy="28" rx="2.8" ry="1.8"/></g><g fill="#EFD3A3"><ellipse cx="18" cy="6" rx="3" ry="1.7"/><ellipse cx="35" cy="15" rx="3.6" ry="2"/><ellipse cx="14" cy="26" rx="3" ry="1.7"/></g></pattern>
       <pattern id="kd-marmor" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#F6E3E3"/><path d="M18 0L36 18L18 36L0 18Z" fill="#E6B7C2" stroke="#C98FA0" stroke-width="1.5"/></pattern>
       <pattern id="kd-platten" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#9A93B8"/><rect x="2" y="2" width="36" height="36" rx="7" fill="#DEDAEC"/><path d="M8 9h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></pattern>
+      <radialGradient id="kd-hell"><stop offset="0" stop-color="#FFF6C8" stop-opacity=".34"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient><radialGradient id="kd-schatten"><stop offset="0" stop-color="#5A5A18" stop-opacity=".2"/><stop offset="1" stop-color="#5A5A18" stop-opacity="0"/></radialGradient>
       <linearGradient id="kd-wasser" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3F8E95"/><stop offset=".45" stop-color="#68B7B6"/><stop offset="1" stop-color="#3F8E95"/></linearGradient></defs>`;
     LAENDER.forEach((L, i) => { const VOR = i === 0 && cfg.geo && format !== 'quer' ? UFER : 0; // vor dem ersten Land gibt es keinen Bach: der Boden reicht bis an den Rand
       const X = hoch() ? 0 : i * LW - VOR, Y = hoch() ? i * HH - VOR : 0, LB = hoch() ? LW : LW + VOR, HB = hoch() ? H + VOR : H;
       s += `<rect x="${X}" y="${Y}" width="${LB}" height="${HB}" fill="${L.tint}"/><rect x="${X}" y="${Y}" width="${LB}" height="${HB}" fill="url(#kd-${L.muster})" opacity=".7"/>`;
       // Lehrkraft 23.12.: gemalter Boden (bilder/<bild>.webp, 1000 × 756; für hoch und flach eigene Fassungen), sonst Farbe mit Muster
       if (L.bild) s += `<image href="bilder/${L.bild}${format === 'quer' ? '' : '-boden'}.webp?v=1" x="${X}" y="${Y}" width="${LB}" height="${HB}" preserveAspectRatio="none"/>`;
+      if (cfg.geo && format !== 'quer') s += deko(i);
       if (L.haus && format !== 'quer') s += `<image href="bilder/${L.bild}-haus.webp?v=1" x="${px(L.haus[0], i)}" y="${py(L.haus[1], i)}" width="${L.haus[2]}" height="${L.haus[2] * 1.05}" preserveAspectRatio="xMinYMin meet"/>`; });
     if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=1" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
@@ -270,7 +328,7 @@
     grund: '<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 2h7v7H2zM16 2h7v7h-7zM9 9h7v7H9zM23 9h7v7h-7zM2 16h7v7H2zM16 16h7v7h-7zM9 23h7v7H9zM23 23h7v7h-7z" fill="currentColor"/></svg>'
   };
   const NB = () => (cfg.geo ? { quer: 170, hoch: 196, flach: 176 }[format] : 160); // Breite der Namen unter den Steinen
-  const namePos = (X, Y, gr, hecke) => `left:${X - NB() / 2}px;top:${Y + gr / 2 + (hecke ? gr / 4 : 10)}px;width:${NB()}px`;
+  const namePos = (X, Y, gr, hecke, nb = NB()) => `left:${X - nb / 2}px;top:${Y + gr / 2 + (hecke ? gr / 4 : cfg.geo ? 15 : 10)}px;width:${nb}px`;
   function steine(T, l) {
     if (T.demo) return vorfuehrStein(T, l);
     const st = stat(T.id), Z = zustand(T.id), demo = !!st.demo && !T.nr, viele = T.stufen && T.stufen.length > 1;
@@ -287,7 +345,7 @@
       const cls = ['kd-stein', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + T.nr[0] + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
       h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="--gr:${gr}px;left:${X - gr / 2}px;top:${Y - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
-      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="${namePos(X, Y, gr, hecke)}">${esc(titel)}</span>`;
+      if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="${namePos(X, Y, gr, hecke, T.nb)}">${esc(titel)}</span>`;
       // Stufen als kleine Punkte über dem Stein: So sieht man, wie weit man bei diesem Stein ist
       if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${X - 60}px;top:${Y - gr / 2 - 21}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}"></i>`).join('')}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
@@ -325,12 +383,19 @@
     if (brueckeOffen(l)) return hoch() ? [L.aus - 10, HH - ey - 40] : format === 'flach' ? [LW - ex - 68, L.aus - 18] : [cfg.bucht ? cfg.schildX - 56 : LW - 120, L.aus];
     const T = L.teile[L.teile.length - 1]; return T.steine[T.steine.length - 1];
   }
-  const katzeX = (x, l, y) => (cfg.bucht ? px(x, l) + 40 : hoch() && x + GR / 2 + 78 > 600 ? px(x, l) - GR / 2 - (y > HH - ey - 60 ? 78 : 34) : px(x, l) + GR / 2 - 8);
+  // Das Kätzchen setzt sich neben seinen Stein, und zwar dorthin, wo es am wenigsten verdeckt
+  function katzenPlatz([x, y], l) {
+    const X = px(x, l), Y = py(y, l); if (cfg.bucht) return [X + 40, Y - 70]; if (!hoch() && format !== 'flach') return [X + 26, Y - 76];
+    const g = GR / 2, R = belegt(l, [x, y]).map(q => [...q, q[3] < 80 && q[2] < 200 ? 4 : 1]), xa = hoch() ? 4 : l * LW - 40, xe = hoch() ? LW - 4 : (l + 1) * LW + 46; deko(l); R.push(...dekoOrte[[format, LW, HH, l].join()].map(q => [...q, .3]));
+    if (hoch()) R.push([px(LAENDER[l].aus, l) - 46, (l + 1) * HH - 62, 92, 124], [0, (l + 1) * HH - 46, LW, 200, .5], [0, l * HH - 60, LW, 100, .5]);
+    return [[g - 8, -g - 42], [-g - 56, -g - 42], [g + 4, -48], [-g - 70, -48], [g - 4, -6], [-g - 60, -6], [-33, -g - 92]].map(([a, b], i) => { const kx = X + a, ky = Y + b, voll = R.reduce((m, q) => m + Math.max(0, Math.min(kx + 60, q[0] + q[2]) - Math.max(kx + 6, q[0])) * Math.max(0, Math.min(ky + 104, q[1] + q[3]) - Math.max(ky - 4, q[1])) * (q[4] || 1), 0);
+      return [voll + (kx < xa || kx + 66 > xe ? 9e5 : 0) + i * 60, kx, ky]; }).sort((p, q) => p[0] - q[0])[0].slice(1);
+  }
   function katze() {
-    const l = land, [x, y] = katzenStelle(l);
+    const l = land, [x, y] = katzenPlatz(katzenStelle(l), l);
     // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
     const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
-    return `<span class="kd-katze" aria-hidden="true" style="left:${katzeX(x, l, y)}px;top:${py(y, l) - (cfg.bucht ? 70 : GR / 2 + 42)}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false"></span>`;
+    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false"></span>`;
   }
   function miraText() {
     if (mira) return mira;

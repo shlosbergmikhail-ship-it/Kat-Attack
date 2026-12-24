@@ -12,7 +12,7 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - [x] Lange Treppe (6) und Abschluss des Mattturms (3): Szenenbilder mit Kätzchen (Vorlagen `turm-treppe.jpg`, `turm-tuer.jpg`, `turm-leuchtet.jpg`, `kruemel-treppe.jpg`)
 
 ## Fertig auf der Prüfseite, noch nicht in `main` (Zweig `karte-hochkant`)
-- [ ] Dorfkarte Kapitel 1 responsiv: hochkant, quer und Laptop, größere Steine, kein Wischen (`js/katzendorf.js` FORMATE/GEO_K1, `tools/karten-boden.py`)
+- [ ] Dorfkarte Kapitel 1 responsiv: hochkant, quer und Laptop, größere Steine, kein Wischen (`js/katzendorf.js` FORMATE/GEO_K1, `tools/karten-boden.py`), dazu gemalte Kleinigkeiten je Land (`bilder/deko-*`, `tools/deko.py`)
 
 ## Karten, noch offen
 - [ ] Mäusehafen, Katzenarena und Königshof ebenso responsiv machen (dort muss man auf dem Handy noch wischen, Steine zu klein)

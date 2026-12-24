@@ -1114,7 +1114,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .kd-welt[class*=f-] .kd-stein .kd-nr { width: calc(var(--gr) * .38); height: calc(var(--gr) * .38); line-height: calc(var(--gr) * .38 - 6px); font-size: calc(var(--gr) * .21); }
 .kd-welt[class*=f-] .kd-sterne { font-size: 26px; width: 96px; }
 .kd-welt[class*=f-] .kd-name { font-size: 17px; line-height: 1.1; text-shadow: 0 0 3px #FFF6E2, 0 0 3px #FFF6E2, 0 0 5px #FFF6E2, 0 0 7px #FFF6E2; }
-.kd-welt.f-hoch .kd-name { font-size: 21px; } .kd-welt.f-flach .kd-name { font-size: 19px; }
+.kd-welt[class*=f-] .kd-name { z-index: 1; } .kd-welt.f-hoch .kd-name { font-size: 21px; } .kd-welt.f-flach .kd-name { font-size: 19px; }
 .kd-welt.f-hoch .kd-haus-schild b { font-size: 21px; } .kd-welt.f-hoch .kd-haus-schild small { font-size: 17px; }
 .kd-welt.f-flach .kd-haus-schild b { font-size: 18px; } .kd-welt.f-flach .kd-haus-schild small { font-size: 15px; }
 .kd-welt[class*=f-] .kd-katze { width: 66px; height: 106px; }
