@@ -97,8 +97,8 @@
   GEO_K1.flach[4].weg = [[0, 290], [90, 290], [240, 215], [390, 140], [505, 290], [655, 215], [800, 290], [1000, 290]];
   // Lehrkraft 24.12. („grüne Fläche monoton, attraktiver, aber nicht überladen“): gemalte Kleinigkeiten je Land (bilder/deko-*.webp, tools/deko.py)
   // [Breite, Breite durch Höhe]; wohin sie kommen, rechnet deko() aus: nur auf freie Stellen, nie auf Wege, Steine oder Namen
-  const DEKO = { mohn: [92, 1.36], margeriten: [60, 1.15], busch: [74, 1.11], fass: [74, 1.00], baum: [88, 0.79], steine: [88, 1.65], korb: [62, 0.87], stumpf: [74, 1.13], lavendel: [74, 1.06], gras: [62, 0.85], mauer: [104, 1.61], blumen: [86, 1.33],
-    geranien: [66, 0.94], laterne: [38, 0.52], rosen: [76, 1.07], brunnen: [80, 1.06], heu: [76, 1.08], sonnen: [84, 0.99], kuerbis: [76, 1.48], karre: [84, 1.17], zaun: [92, 1.23], fahne: [54, 0.71], kisten: [76, 0.98], kugel: [54, 0.64] };
+  const DEKO = { mohn: [92, 1.47], margeriten: [60, 1.15], busch: [74, 1.11], fass: [74, 1.00], baum: [88, 0.79], steine: [88, 1.65], korb: [62, 0.87], stumpf: [74, 1.19], lavendel: [74, 1.06], gras: [62, 0.85], mauer: [104, 1.72], blumen: [86, 1.35],
+    geranien: [66, 0.94], laterne: [38, 0.52], rosen: [76, 1.07], brunnen: [80, 1.06], heu: [76, 1.08], sonnen: [84, 0.99], kuerbis: [76, 1.48], karre: [84, 1.18], zaun: [92, 1.23], fahne: [54, 0.71], kisten: [76, 0.98], kugel: [54, 0.64] };
   const DEKO_K1 = [['baum', 'mauer', 'steine', 'geranien', 'laterne', 'gras', 'busch', 'margeriten'], ['fass', 'baum', 'mohn', 'korb', 'lavendel', 'margeriten', 'stumpf', 'gras'], ['rosen', 'kugel', 'lavendel', 'brunnen', 'margeriten', 'geranien', 'mohn', 'busch'],
     ['fahne', 'kugel', 'brunnen', 'margeriten', 'laterne', 'busch', 'steine', 'lavendel'], ['baum', 'heu', 'margeriten', 'zaun', 'blumen', 'stumpf', 'mohn', 'gras'], ['sonnen', 'heu', 'kuerbis', 'karre', 'gras', 'blumen', 'baum', 'mohn'], ['karre', 'laterne', 'kisten', 'baum', 'geranien', 'brunnen', 'kugel', 'margeriten']];
   const ANKUNFT_K1 = ['', 'Hier gehen alle Wege schräg, genau wie der Läufer zieht.', 'Die Dame zieht gerade und schräg, darum gibt es hier beide Wege.',
@@ -169,7 +169,7 @@
     const L = LAENDER[l], R = [];
     L.teile.forEach((T, k) => { const [x, y] = T.steine[0], g = T.symbol === 'pruef' ? GR * 1.41 : HECKE[T.symbol] ? GR * 1.5 : GR, X = px(x, l), Y = py(y, l), t = T.demo ? stat(T.id).demoTitel : stat(T.id).titel, zwei = t.length > 17 || !!T.nb, nb = Math.min(T.nb || NB(), t.length * (hoch() ? 11 : 10));
       if (!(ohne && ohne[0] === x && ohne[1] === y)) R.push([X - g / 2, Y - GR / 2, g, GR + 12]);
-      R.push([X - nb / 2, Y + GR / 2 + 12, nb, (zwei ? 50 : 28) + (HECKE[T.symbol] ? 14 : 0)]); if (!T.demo) R.push([X - 42, Y - GR / 2 - 28, 84, 26]); });
+      R.push([X - nb / 2, Y + GR / 2 + 12, nb, (zwei ? 50 : 28) + (HECKE[T.symbol] ? 14 : 0)]); if (!T.demo && !(ohne && !sterne(T.id))) R.push([X - 42, Y - GR / 2 - 28, 84, 26]); });
     L.abs.forEach(A => R.push([px(A.box[0], l), py(A.box[1], l), A.box[2], A.box[3]]));
     if (L.haus) R.push([px(L.haus[0], l), py(L.haus[1], l), L.haus[2], L.haus[2] * .9]);
     if (!hoch()) R.push([px(L.label[0], l), py(L.label[1], l) - 10, 210, 70], [(l + 1) * LW - 170, py(L.aus, l) - 40, 170, 105]);
@@ -211,7 +211,7 @@
       s += k % 3 ? `<path d="M${x - 7} ${y}q1 -8 -3 -12M${x - 2} ${y}q0 -10 1 -16M${x + 3} ${y}q1 -8 6 -11" fill="none" stroke="#4A5A1E" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>`
         : `<g transform="translate(${x} ${y})" stroke="#6B4A2C" stroke-opacity=".5" stroke-width=".8"><g fill="${farben[0]}"><circle cy="-4.200" r="3.100"/><circle cx="4" cy="-1.300" r="3.100"/><circle cx="2.500" cy="3.400" r="3.100"/><circle cx="-2.500" cy="3.400" r="3.100"/><circle cx="-4" cy="-1.300" r="3.100"/></g><circle r="2.400" fill="${farben[1]}"/></g>`;
     }
-    da.sort((a, b) => a.bild[2] + a.bild[4] - b.bild[2] - b.bild[4]).forEach(({ bild: [n, x, y, b, h] }) => { s += `<ellipse cx="${x + b / 2}" cy="${y + h - 3}" rx="${b * .46}" ry="${Math.max(5, b * .1)}" fill="#3A2A10" opacity=".2"/><image href="bilder/deko-${n}.webp?v=1" x="${x}" y="${y}" width="${b}" height="${h}"/>`; });
+    da.sort((a, b) => a.bild[2] + a.bild[4] - b.bild[2] - b.bild[4]).forEach(({ bild: [n, x, y, b, h] }) => { s += `<ellipse cx="${x + b / 2}" cy="${y + h - 3}" rx="${b * .46}" ry="${Math.max(5, b * .1)}" fill="#3A2A10" opacity=".2"/><image href="bilder/deko-${n}.webp?v=2" x="${x}" y="${y}" width="${b}" height="${h}"/>`; });
     dekoOrte[key] = da.map(d => d.bild.slice(1)); return (dekoFertig[key] = s);
   }
   function boden() {
