@@ -58,6 +58,12 @@ window.STORY = {
       { bild: 'k1-kekse-2', sprecher: 'baron', motiv: 'Der Baron schaut unschuldig zur Seite, Kekskrümel auf der Weste', text: 'Ich habe das Blech nur begutachtet. Mit der Pfote.' },
       { bild: 'k1-kekse-3', sprecher: 'brezel', motiv: 'Brezel zeigt auf ein weißes Schachpferd neben einem leeren Korb', text: 'Na dann, an die Kekse! Spring die Buchstaben der Reihe nach ab. Welches Wort kommt raus?' }
     ],
+    // 24.12.: vor „Zum Thron!“ im Königs-Land. Bilder fehlen noch, bis dahin steht das Gesicht des Sprechers da
+    thron: [
+      { bild: 'k1-thron-1', sprecher: 'brezel', motiv: 'Brezel steht mit einer Schüssel unter einer Haube im Schloss, hinter ihr ein leerer Thron und ein hoher Geschirrschrank', text: 'Das Festessen ist fertig! Drei Gänge! Nur der König sitzt noch nicht auf seinem Thron.' },
+      { bild: 'k1-thron-2', sprecher: 'baron', motiv: 'Der Baron liegt oben auf dem Geschirrschrank und schiebt mit der Pfote einen Teller über die Kante, er schaut dabei unschuldig weg', text: 'Was für hübsche Teller hier oben. Ob die wohl runterfallen, wenn ich … Hoppla.' },
+      { bild: 'k1-thron-3', sprecher: 'mira', motiv: 'Mira zeigt auf einen runden Schatten auf dem Schlossboden, neben ihr der weiße König', text: 'Immer nur ein Schritt, Majestät! Und dorthin, wo kein Schatten ist.' }
+    ],
     pferderennen: [
       { bild: 'k1-rennen-1', sprecher: 'kruemel', motiv: 'Krümel sitzt stolz auf einem Schachspringer mit Startnummer, die Beine reichen kaum bis zu den Steigbügeln; Wimpel über einer Rennbahn auf der Springer-Wiese', text: 'Endlich! Das große Pferderennen! Ich habe wochenlang trainiert!' },
       { bild: 'k1-rennen-2', sprecher: 'mira', motiv: 'Mira hebt schmunzelnd eine Augenbraue', text: 'Du hast doch gestern erst erfahren, dass es heute stattfindet.' },

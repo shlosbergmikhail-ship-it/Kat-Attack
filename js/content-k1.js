@@ -92,8 +92,8 @@ window.KAPITEL1 = {
         { help: 1, start: 'd4', fish: ['b6', 'c2', 'f3', 'f6'] } // Lehrkraft 21.12.: vier Fische verteilt, ohne Hindernis
       ] },
     // Lehrkraft 22.12.: Stein 2 „Zum Thron!“ (statt „Das knackt!“), Stein 3 Hindernisse, Stein 4 ein Labyrinth (hell, hell, dunkel)
-    { id: 'k1-koenig-thron', titel: 'Zum Thron!', gruppe: 'König', typ: 'thron', figur: 'k',
-      intro: 'Der König will zu seinem Thron. Aber im Schloss fallen Teller aus dem Schrank! Der König geht immer nur einen Schritt. Die Schatten zeigen, wo die Teller gleich landen.' },
+    { id: 'k1-koenig-thron', titel: 'Zum Thron!', gruppe: 'König', typ: 'thron', figur: 'k', vorSzene: 'thron',
+      intro: 'Der König will zu seinem Thron. Aber der Baron schubst die Teller vom Schrank! Der König geht immer nur einen Schritt. Die Schatten zeigen, wo die Teller gleich landen.' },
     { id: 'k1-koenig1b', titel: 'König und Hindernisse', gruppe: 'König', typ: 'collect', figur: 'k',
       intro: 'Jetzt stehen Kisten im Weg. Der König geht um sie herum, immer nur ein Feld.',
       runden: [
