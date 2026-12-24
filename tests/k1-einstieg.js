@@ -38,22 +38,23 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 2. Vorführungen: mindestens 12 Sekunden, Name zuerst, Kiste bzw. Sprung
   for (const [id, name, extra] of [['k1-turm1', 'Das ist der Turm', /Kiste/], ['k1-springer1', 'Das ist der Springer', /springt er über alles/], ['k1-bauer1', 'Das ist der Bauer', /kommt er nicht vorbei/], ['k1-koenig1', 'wichtigste Figur', /Immer nur eins/]]) {
-    await oeffne(id, 150);
+    doc.querySelectorAll('.overlay').forEach(o => o.remove()); await oeffne(id, 150);
     const t0 = Date.now(), texte = new Set();
-    while (Date.now() - t0 < 25000 && !/Jetzt du/.test(sag())) { texte.add(sag()); await sleep(100); }
+    while (Date.now() - t0 < 25000 && !doc.querySelector('.overlay')) { texte.add(sag()); await sleep(100); }
     const dauer = (Date.now() - t0 + 150) / 1000, alle = [...texte].join(' ');
     t(dauer >= 12 && alle.includes(name) && extra.test(alle), `Vorführung ${id}: ${dauer.toFixed(1)} s, „${name}“ zuerst, ${extra}`);
   }
   // Beim zweiten Mal darf man die Vorführung überspringen
-  { await oeffne('k1-turm1', 300);
+  { doc.querySelectorAll('.overlay').forEach(o => o.remove()); CA.openStation(0, 0, { vorfuehrung: true }); await sleep(300);
     const weg = doc.querySelector('.tray [data-demo-weg]');
     t(!!weg, 'Zweite Vorführung: Knopf „Überspringen“');
     if (weg) weg.click(); await sleep(300);
-    t(!doc.querySelector('.tray [data-demo-weg]') && /Turm zieht gerade/.test(sag()), 'Nach „Überspringen“ beginnt die erste Runde'); }
+    t(!doc.querySelector('.tray [data-demo-weg]') && /Stein 1 wartet „Turm und Fische“/.test(doc.querySelector('.overlay').textContent) && !CA.starsOf('k1-turm1'), 'Nach „Überspringen“: „Jetzt bist du dran! Auf Stein 1 …“, keine Sterne');
+    await oeffne('k1-turm1', 300); t(/^1\. Turm und Fische/.test(doc.querySelector('.topbar .title').textContent) && /Turm zieht gerade/.test(sag()) && !!doc.querySelector('[data-kind="fish"]'), 'Stein 1 beginnt gleich mit den Fischen'); }
 
   // 3. Springer: ein unerlaubter Zug → L-Hinweis, höchstens 2 Sterne
   { await oeffne('k1-springer1', 300);
-    const weg = doc.querySelector('.tray [data-demo-weg]'); if (weg) weg.click(); else { while (!/Jetzt du/.test(sag())) await sleep(100); }
+    const weg = doc.querySelector('.tray [data-demo-weg]'); if (weg) weg.click();
     await sleep(1200);
     let unerlaubt = false, runden = 0;
     while (!CA.starsOf('k1-springer1') && runden < 10) {
