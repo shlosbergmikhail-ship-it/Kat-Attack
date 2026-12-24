@@ -246,7 +246,7 @@
       // Stufen als kleine Punkte über dem Stein: So sieht man, wie weit man bei diesem Stein ist
       if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${x + l * LW - 60}px;top:${y - OBEN - gr / 2 - 21}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}"></i>`).join('')}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
-      if (letzter && Z.n) h += `<span class="kd-sterne" style="left:${x + l * LW - 48}px;top:${T.nr ? Math.max(1, y - OBEN - gr / 2 - (hecke ? 40 : 26)) : y - OBEN + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
+      if (letzter && Z.n) h += `<span class="kd-sterne" style="left:${x + l * LW - 48}px;top:${T.nr ? Math.max(12, y - OBEN - gr / 2 - (hecke ? 40 : 26)) : y - OBEN + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
     });
     return h;
   }
