@@ -609,7 +609,7 @@
     if (starsOf('kc-partie') > 0) html += `<section class="frei"><button class="btn primary" id="freispiel">♟️ Freie Partie gegen Krümel</button>${kapitelGeschafft(KAPITEL[kapIdx('k6')]) ? ' <button class="btn primary" id="freispiel-mira">♟️ Training mit Mira</button>' : ''}</section>`;
     const plan = trainingsplan();
     if (plan.some(x => x.grund !== 'Aktuelles Lernziel')) {
-      html += `<section class="training"><div class="say-row"><span class="avatar" style="background:${(SPRECHER.mira || {}).farbe}">M</span><div><b>Miras Trainingsplatz</b><br><span class="ch-sub">${plan.length} kurze ${plan.length === 1 ? 'Übung' : 'Übungen'} · etwa ${plan.length * 2} Minuten</span></div></div>
+      html += `<section class="training"><div class="say-row"><span class="avatar" style="${window.kopfStil(SPRECHER.mira, true)}"></span><div><b>Miras Trainingsplatz</b><br><span class="ch-sub">${plan.length} kurze ${plan.length === 1 ? 'Übung' : 'Übungen'} · etwa ${plan.length * 2} Minuten</span></div></div>
         <ul class="tlist">${plan.map(x => `<li><span>${KOMP[x.st.id].f}</span><small>${x.grund}</small></li>`).join('')}</ul>
         <button class="btn primary" id="train">Training starten</button></section>`;
     }
