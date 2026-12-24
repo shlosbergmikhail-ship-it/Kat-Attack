@@ -27,43 +27,44 @@
       weg: [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420], [390, 280], [560, 280], [560, 170], [940, 170]],
       // Lehrkraft 22.12.: Stein 3 der Großputz (seit 23.12., vorher Farbroller), Stein 4 ein Labyrinth (hell, hell, dunkel); bewusst andere Reihenfolge als beim Läufer
       teile: steinFolge(['k1-turm1', 'k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab'], [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420]], 'lab', [null, 'mopp', 'lab']),
-      abs: [{ id: 'k1-turm2', form: 'renn_rechteck', box: [650, 250, 250, 200], wege: [[[700, 170], [715, 252]], [[850, 170], [835, 252]]] }] },
+      abs: [{ id: 'k1-turm2', form: 'bild', bild: 'karte-lorenbahn', name: 'Lorenrennen', box: [612, 196, 262, 276], wege: [[[700, 170], [700, 262]]] }] },
     { name: 'Läufer-Land', im: 'im Läufer-Land', nom: 'das Läufer-Land', sub: 'Hier gehen alle Wege schräg.', tint: '#ECE8D2', muster: 'schraeg', strasse: ['#B9B08A', '#E2DCB8'], label: [90, 690], bild: 'land-laeufer', belag: 'erde',
       figur: 'den Läufer', gruppen: ['Läufer'], aus: 360,
       weg: [[60, 170], [150, 170], [250, 270], [350, 170], [450, 270], [550, 370], [650, 470], [760, 360], [940, 360]],
       // Lehrkraft 22.12.: Stein 3 ein Labyrinth (hell, hell, dunkel), Stein 4 die Katzen-Disco
       teile: steinFolge(['k1-laeufer1', 'k1-laeufer1b', 'k1-laeufer-lab', 'k1-laeufer-disco'], [[150, 170], [250, 270], [350, 170], [450, 270], [550, 370]], 'lab_raute', [null, 'lab_raute', 'disco']),
-      abs: [{ id: 'k1-laeufer2', form: 'renn_raute', box: [720, 110, 200, 200], wege: [[[840, 360], [820, 308]], [[910, 360], [890, 242]]] }] },
+      abs: [{ id: 'k1-laeufer2', form: 'bild', bild: 'karte-seilbahn', name: 'Seilbahnrennen', box: [690, 68, 215, 268], wege: [[[908, 360], [880, 290]]] }] },
     { name: 'Damen-Land', im: 'im Damen-Land', nom: 'das Damen-Land', sub: 'Gerade und schräg, so weit sie will.', tint: '#F1E2EA', muster: 'stern', strasse: ['#C29AAE', '#EBD3DF'], label: [70, 88], bild: 'land-dame', belag: 'marmor',
       figur: 'die Dame', gruppen: ['Dame'], aus: 640,
       weg: [[60, 360], [150, 360], [270, 240], [450, 240], [570, 120], [750, 120], [870, 240], [870, 640], [940, 640]],
       teile: steinFolge(['k1-dame1', 'k1-dame1b', 'k1-dame2', 'k1-dame2d'], [[150, 360], [270, 240], [450, 240], [570, 120], [750, 120]], 'lab'),
-      abs: [{ id: 'k1-dame-rennen', form: 'renn_acht', box: [610, 460, 210, 200], wege: [[[870, 500], [818, 515]], [[870, 610], [818, 600]]] }] },
+      abs: [{ id: 'k1-dame-rennen', form: 'bild', bild: 'karte-karussell', name: 'Karussellrennen', box: [595, 372, 215, 356], wege: [[[870, 560], [806, 560]]] }] },
     { name: 'Königs-Land', im: 'im Königs-Land', nom: 'das Königs-Land', sub: 'Immer nur ein Schritt.', tint: '#E6E4F2', muster: 'punkte', strasse: ['#A7A2C6', '#DCD9EE'], label: [90, 88], bild: 'land-koenig', belag: 'platten',
       figur: 'den König', gruppen: ['König'], aus: 180, schritte: true,
       weg: [[60, 640], [150, 640], [260, 560], [370, 560], [480, 480], [590, 480], [700, 400], [860, 400], [860, 180], [940, 180]],
       // Lehrkraft 22.12.: Stein 2 „Zum Thron!“, Stein 3 Hindernisse, Stein 4 ein Labyrinth (hell, hell, dunkel)
       teile: steinFolge(['k1-koenig1', 'k1-koenig-thron', 'k1-koenig1b', 'k1-koenig3'], [[150, 640], [260, 560], [370, 560], [480, 480], [590, 480]], 'lab', ['thron', null, 'lab']),
-      abs: [{ id: 'k1-koenig2', form: 'renn_rund', box: [620, 540, 200, 170], wege: [[[720, 400], [720, 545]], [[800, 400], [790, 550]]] }] },
+      abs: [{ id: 'k1-koenig2', form: 'bild', bild: 'karte-schnecke', name: 'Schneckenrennen', box: [655, 462, 290, 330], wege: [[[780, 400], [780, 520]]] }] },
     { name: 'Springer-Wiese', im: 'auf der Springer-Wiese', nom: 'die Springer-Wiese', sub: 'Hier wird im L gesprungen.', tint: '#E3EFD8', muster: 'punkte', strasse: ['#9DBB7E', '#D6E7C4'], label: [600, 88], bild: 'land-springer', belag: 'erde',
       figur: 'den Springer', gruppen: ['Springer'], aus: 540, sprung: true,
       weg: [[60, 180], [150, 180], [270, 240], [330, 360], [450, 420], [570, 480], [690, 540], [940, 540]],
       // Lehrkraft 21.12.: ▶0+1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen; Brezels Buchstabenkekse als Extra-Station daneben
       teile: steinFolge(['k1-springer1', 'k1-springer2', 'k1-springer-parken', 'k1-pferderennen'], [[150, 180], [270, 240], [330, 360], [450, 420], [570, 480]], null, ['ziel', 'park', 'renn']),
-      abs: [{ id: 'k1-kekse', form: 'kekse', box: [720, 300, 220, 160], wege: [[[770, 540], [790, 458]], [[900, 540], [890, 458]]] }] },
+      // Lehrkraft 24.12.: Brezels Backhaus als gezeichnetes Gebäude statt Kasten (A.bild); antippen öffnet die Buchstabenkekse
+      abs: [{ id: 'k1-kekse', form: 'kekse', bild: 'karte-backhaus', box: [678, 160, 240, 334], wege: [[[798, 540], [798, 494]]] }] },
     { name: 'Bauern-Feld', im: 'auf dem Bauern-Feld', nom: 'das Bauern-Feld', sub: 'Immer nur nach vorn.', tint: '#F3EBC9', muster: 'streifen', strasse: ['#C8B36E', '#EEDFA9'], label: [260, 300], bild: 'land-bauer', belag: 'erde',
       figur: 'den Bauern', gruppen: ['Bauer'], aus: 150,
       weg: [[60, 540], [100, 540], [100, 680], [150, 680], [150, 150], [940, 150]],
       teile: [{ id: 'k1-bauer1', steine: [[150, 680], [150, 580], [150, 480], [150, 380], [150, 280]] },
         { id: 'k1-bauer3', steine: [[300, 150], [450, 150], [600, 150], [750, 150]], krone: true }],
       abs: [] },
-    { name: 'Dorfplatz', im: 'auf dem Dorfplatz', nom: 'der Dorfplatz', sub: 'Alle Figuren zusammen.', tint: '#F2E6D8', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [90, 710], bild: 'land-dorfplatz',
+    { name: 'Dorfplatz', im: 'auf dem Dorfplatz', nom: 'der Dorfplatz', sub: 'Alle Figuren zusammen.', tint: '#F2E6D8', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [490, 88], bild: 'land-dorfplatz',
       gruppen: ['Aufstellung', 'Prüfung'], aus: 400,
       weg: [[60, 150], [220, 150], [440, 150], [440, 400], [940, 400]],
       teile: [{ id: 'k1-aufstellung', steine: [[220, 150]], symbol: 'grund' }, { id: 'k1-boss', steine: [[440, 400]], symbol: 'pruef' }],
       // Lehrkraft 21.12.: großes Erdbeben und Nachbeben als Extra-Stationen neben der Grundstellung
-      abs: [{ id: 'k1-erdbeben', form: 'beben', box: [110, 280, 220, 150], wege: [[[220, 180], [220, 280]]] },
-        { id: 'k1-nachbeben', form: 'nachbeben', box: [110, 520, 220, 150], wege: [[[220, 430], [220, 520]]] }] }
+      abs: [{ id: 'k1-erdbeben', form: 'beben', bild: 'karte-erdbeben', box: [90, 226, 262, 262], wege: [] },
+        { id: 'k1-nachbeben', form: 'nachbeben', bild: 'karte-nachbeben', box: [90, 506, 262, 262], wege: [] }] }
   ];
   const ANKUNFT_K1 = ['', 'Hier gehen alle Wege schräg, genau wie der Läufer zieht.', 'Die Dame zieht gerade und schräg, darum gibt es hier beide Wege.',
     'Hier geht man immer nur einen Schritt, wie der König.', 'Hier wird im L gesprungen!', 'Hier geht es nur nach vorn, wie beim Bauern.', 'Jetzt kommen alle Figuren zusammen.'];
@@ -201,6 +202,8 @@
       const bonus = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus · für Gold</span>` : '';
       return `<button type="button" class="${cls} kd-renn${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${rennbahn(A.form, w, h, wiese)}${bonus}<span class="kd-renn-text" style="left:${(w - tw) / 2}px;top:${h / 2 - 30}px;width:${tw}px"><b>Rennbahn</b><small>${zeile}</small></span></button>`;
     }
+    // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
+    if (A.bild) return `<button type="button" class="${cls} kd-haus${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=1" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span></button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
   }
@@ -272,11 +275,11 @@
       if (T && cfg.startText && l === 0 && T === L.teile[0] && !sterne(z)) return cfg.startText;
       if (T) return `Weiter geht es beim leuchtenden Stein: „${st.titel}“.`;
       const erste = L.teile[0].id;
-      return `Jetzt kommt ${st.typ === 'kekse' ? 'Brezels Keksblech' : st.titel === 'Pferdeäpfel' ? 'die Pferdeäpfel-Wiese' : st.titel.includes('Rennen') ? 'die Rennbahn' : st.titel.includes('Ziele') ? 'die Zielscheibe' : 'das Labyrinth'}. Danach geht die Brücke auf.`;
+      return `Jetzt kommt ${st.typ === 'kekse' ? 'Brezels Keksblech' : st.titel === 'Pferdeäpfel' ? 'die Pferdeäpfel-Wiese' : st.typ === 'race' ? 'das Rennen' : st.titel.includes('Ziele') ? 'die Zielscheibe' : 'das Labyrinth'}. Danach geht die Brücke auf.`;
     }
     const offeneFrei = ids(l).filter(id => offen(id) && !sterne(id) && frei(id)).map(id => stat(id).titel);
     if (l === NL - 1 && CA.kapitelGeschafft(ch())) return cfg.fertigText;
-    if (brueckeOffen(l)) return `Geschafft! Die Brücke ist offen. Drüben wartet ${LAENDER[l + 1] ? LAENDER[l + 1].nom : cfg.weiter.nom}.` + (offeneFrei.length ? (LAENDER[l].abs.some(a => offeneFrei.includes(stat(a.id).titel) && stat(a.id).typ === 'race') ? ' Und die Rennbahn wartet auf dich! Sie ist eine Extra-Station: freiwillig, aber für den goldenen Orden gehört sie dazu.' : ' Die Abstecher mit Pfotenspuren kannst du auch noch besuchen. Sie sind Extra-Stationen: freiwillig, aber für den goldenen Orden gehören sie dazu.') : '');
+    if (brueckeOffen(l)) return `Geschafft! Die Brücke ist offen. Drüben wartet ${LAENDER[l + 1] ? LAENDER[l + 1].nom : cfg.weiter.nom}.` + (offeneFrei.length ? (LAENDER[l].abs.some(a => offeneFrei.includes(stat(a.id).titel) && stat(a.id).typ === 'race') ? ' Und das Rennen wartet auf dich! Es ist eine Extra-Station: freiwillig, aber für den goldenen Orden gehört es dazu.' : ' Die Abstecher mit Pfotenspuren kannst du auch noch besuchen. Sie sind Extra-Stationen: freiwillig, aber für den goldenen Orden gehören sie dazu.') : '');
     return 'Dieses Land liegt noch im Nebel. Erst über die Brücke davor!';
   }
 

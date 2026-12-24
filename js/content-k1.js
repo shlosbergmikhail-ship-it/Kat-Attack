@@ -38,7 +38,7 @@ window.KAPITEL1 = {
       intro: 'Hier ist alles verstaubt! Der Turm hat einen Wischmopp dabei: Wo er langfährt, wird es sauber. Wische fünf Räume mit möglichst wenigen Zügen!' },
     { id: 'k1-turm-lab', titel: 'Turm-Labyrinth', gruppe: 'Turm', typ: 'maze', figur: 'r', anzahl: 3, hell: 2, dunkelPflicht: true, bereit: true, stufen: [[8, 3, 4], [12, 4, 6], [9, 3, 4]],
       intro: 'Drei Labyrinthe: Zieh den Turm zum Ziel. Zweimal im Hellen, beim dritten Mal wird es dunkel. Merk dir dann die Kisten!' },
-    { id: 'k1-turm2', bonus: true, titel: 'Turm-Rennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
+    { id: 'k1-turm2', bonus: true, titel: 'Lorenrennen', gruppe: 'Turm', typ: 'race', figur: 'r', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
     { id: 'k1-laeufer1', titel: 'Der Läufer', gruppe: 'Läufer', typ: 'collect', figur: 'b', demo: true,
@@ -60,7 +60,7 @@ window.KAPITEL1 = {
       intro: 'Drei Labyrinthe: Zieh den Läufer zum Ziel. Zweimal im Hellen, beim dritten Mal wird es dunkel. Merk dir dann die Kisten!' },
     { id: 'k1-laeufer-disco', titel: 'Katzen-Disco', gruppe: 'Läufer', typ: 'disco', figur: 'b', sprecher: 'kruemel',
       intro: 'Disco im Katzendorf! Zwei Läufer wollen tanzen. Einer bleibt immer auf den hellen Feldern, einer immer auf den dunklen. Welcher kommt zur leuchtenden Tanzfläche?' },
-    { id: 'k1-laeufer2', bonus: true, titel: 'Läufer-Rennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 45, sterne: [1, 2, 3],
+    { id: 'k1-laeufer2', bonus: true, titel: 'Seilbahnrennen', gruppe: 'Läufer', typ: 'race', figur: 'b', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 3, sameColor: true, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
     { id: 'k1-dame1', titel: 'Die Dame', gruppe: 'Dame', typ: 'collect', figur: 'q', demo: true,
@@ -81,7 +81,7 @@ window.KAPITEL1 = {
       intro: 'Drei Labyrinthe: Zieh die Dame zum Ziel. Die Kisten stehen im Weg, du brauchst mehrere Züge.' },
     { id: 'k1-dame2d', titel: 'Damen-Labyrinth im Dunkeln', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 3, bereit: true, stufen: [[8, 2, 2], [11, 2, 3], [14, 3, 3]],
       intro: 'Jetzt im Dunkeln: Merk dir die Kisten und den Weg. Tippe auf „Bereit“, dann wird es dunkel. Es wird von Mal zu Mal schwerer.' },
-    { id: 'k1-dame-rennen', bonus: true, titel: 'Damen-Rennen', gruppe: 'Dame', typ: 'race', figur: 'q', zeit: 45, sterne: [1, 2, 3],
+    { id: 'k1-dame-rennen', bonus: true, titel: 'Karussellrennen', gruppe: 'Dame', typ: 'race', figur: 'q', zeit: 45, sterne: [1, 2, 3],
       intro: 'Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 3, walls: 4, min: 3, max: 5 } },
     { id: 'k1-koenig1', titel: 'Der König', gruppe: 'König', typ: 'collect', figur: 'k', demo: true,
@@ -104,7 +104,7 @@ window.KAPITEL1 = {
     // „Sicherer König“ seit 9.12. im Parkplatz (Lehrkraft: Wachen überflüssig; das Thema kommt in K2 „Auch der König schlägt“)
     { id: 'k1-koenig3', titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, hell: 2, dunkelPflicht: true, bereit: true, stufen: [[10, 3, 5], [12, 4, 6], [10, 3, 5]],
       intro: 'Drei Labyrinthe: Zieh den König zum Ziel. Zweimal im Hellen, beim dritten Mal wird es dunkel. Merk dir dann die Kisten!' },
-    { id: 'k1-koenig2', bonus: true, titel: 'Königs-Rennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 45, sterne: [1, 2, 3],
+    { id: 'k1-koenig2', bonus: true, titel: 'Schneckenrennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 45, sterne: [1, 2, 3],
       intro: 'Immer nur ein Feld! Sammle in 45 Sekunden so viele Fische wie möglich.',
       gen: { fish: 2, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
     { id: 'k1-springer1', titel: 'Der Springer', gruppe: 'Springer', typ: 'collect', figur: 'n', demo: true,

@@ -69,7 +69,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(doc.querySelectorAll('section.chapter')[0].classList.contains('gold'), 'Zwei Sterne in einer Pflichtstation: Kapitel bleibt golden (Gold hängt an Kür und Prüfung)');
   // Lehrkraft 20.12. (Test Kapitel 1): eine übersprungene Übung ist eine Extra-Station und fehlt für Gold
   delete P.stars['k1-turm2']; karte();
-  t(!doc.querySelectorAll('section.chapter')[0].classList.contains('gold') && /Für Gold fehlt noch: die Extra-Stationen \(„Turm-Rennen“\)/.test(CA.intern.goldText(K1)), 'Übersprungenes Turm-Rennen fehlt für Gold: „Für Gold fehlt noch: die Extra-Stationen („Turm-Rennen“)“');
+  t(!doc.querySelectorAll('section.chapter')[0].classList.contains('gold') && /Für Gold fehlt noch: die Extra-Stationen \(„Lorenrennen“\)/.test(CA.intern.goldText(K1)), 'Übersprungenes Turm-Rennen fehlt für Gold: „Für Gold fehlt noch: die Extra-Stationen („Lorenrennen“)“');
   P.stars['k1-turm2'] = 1; karte();
   t(doc.querySelectorAll('section.chapter')[0].classList.contains('gold'), 'Turm-Rennen gespielt (1 Stern genügt): wieder golden');
   P.stars['k1-boss'] = 2; karte();
