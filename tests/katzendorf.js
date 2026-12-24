@@ -76,7 +76,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   P.stars['k1-turm1b'] = 2; P.stars['k1-turm-farbroller'] = 2; KD.land(0); await sleep(30);
   t(stein('k1-turm-lab').classList.contains('jetzt') && !doc.querySelector('[data-kdb="0"]').classList.contains('auf') && /noch zu/.test(abs('k1-turm2').textContent), 'Stein 4 (Labyrinth) leuchtet: Pflicht, Brücke noch zu, Rennbahn noch zu');
   P.stars['k1-turm-lab'] = 1; KD.land(0); await sleep(30);
-  t(/freiwillig/.test(abs('k1-turm2').textContent) && abs('k1-turm2').classList.contains('lockt') && doc.querySelector('[data-kdb="0"]').classList.contains('auf') && /Rennbahn wartet/.test(mira()), 'Alle Steine geschafft: Brücke offen, Rennbahn glitzert (freiwillig, für Gold)');
+  t(/freiwillig/.test(abs('k1-turm2').textContent) && abs('k1-turm2').classList.contains('lockt') && doc.querySelector('[data-kdb="0"]').classList.contains('auf') && /Rennen wartet/.test(mira()), 'Alle Steine geschafft: Brücke offen, Rennbahn glitzert (freiwillig, für Gold)');
   doc.querySelector('[data-kdb="0"]').click(); await sleep(50);
   t(/Läufer-Land/.test(doc.querySelector('.kd-titel').textContent) && /Willkommen im Läufer-Land/.test(mira()) && doc.querySelectorAll('.kd-nebel').length === 5, 'Über die Brücke: Läufer-Land, Mira begrüßt, ein Land weniger im Nebel');
   doc.querySelector('[data-kdb="0"]').click(); await sleep(50);
@@ -123,7 +123,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   C2.openStation(0, ix('k1-turm-lab')); await sleep(150); d2.querySelectorAll('.overlay').forEach(o => o.remove());
   d2.querySelector('[data-a="testok"]').click(); await sleep(100);
   k2(/^Weiter$/).click(); await sleep(100);
-  t(!!d2.querySelector('.kd-welt') && /Turm-Land/.test(d2.querySelector('.kd-titel').textContent) && d2.querySelector('[data-kdb="0"]').classList.contains('auf') && /Rennbahn wartet/.test(d2.querySelector('#kd-mira').textContent), '„Weiter“ nach dem letzten Turm-Stein: Turm-Land, Brücke offen, Mira zeigt auf die Rennbahn');
+  t(!!d2.querySelector('.kd-welt') && /Turm-Land/.test(d2.querySelector('.kd-titel').textContent) && d2.querySelector('[data-kdb="0"]').classList.contains('auf') && /Rennen wartet/.test(d2.querySelector('#kd-mira').textContent), '„Weiter“ nach dem letzten Turm-Stein: Turm-Land, Brücke offen, Mira zeigt auf die Rennbahn');
   // Stein 3 der Großputz (staubiger Flur), Stein 4 das Labyrinth: erst im Hellen, Kisten sichtbar
   C2.openStation(0, ix('k1-turm-farbroller')); await sleep(250); [...d2.querySelectorAll('.overlay [data-k]')].forEach(b => b.click()); await sleep(150);
   t(d2.querySelectorAll('#board .sq.m-staub').length > 0 && /Alles verstaubt/.test(d2.querySelector('.say').textContent), 'Stein 3: Großputz im staubigen Flur');

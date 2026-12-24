@@ -50,17 +50,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(['r', 'b', 'q', 'k'].every(f => typen.includes(f + ':collect') && typen.includes(f + ':maze') && typen.includes(f + ':race')) && !typen.includes('n:maze') && !typen.includes('n:race'), 'Turm, Läufer, Dame, König: Fische, Labyrinth, Zeitspiel; Springer ohne Labyrinth und Rennen');
     const ids2 = K2.stationen.map(s => s.id);
     t(ids2.indexOf('k1-turm3') === ids2.indexOf('k2-schlagen-3') + 1 && ids2.includes('k1-laeufer3') && ids2.includes('k1-dame3') && ids2.includes('k1-bauer2'), 'Kapitel 2: fleißiger Turm, Läufer, Dame und Bauer stehen jetzt in Kapitel 2');
-    t(K2.stationen.filter(s => s.bonus).map(s => s.id).join() === 'k1-zaehlen', 'In K2 ist seit 11.12. abends alles Pflicht; seit 19.12. nur „Worauf passt die Figur auf?“ als Kür');
+    const FLEISSIG = ['k1-turm3', 'k1-laeufer3', 'k1-dame3', 'k2-springer-fleiss', 'k1-bauer2'];
+    t(K2.stationen.filter(s => s.bonus).map(s => s.id).join() === [...FLEISSIG.flatMap(id => [3, 4, 5].map(n => id + '-' + n)), 'k1-zaehlen'].join(), 'K2: freiwillig sind nur „Worauf passt die Figur auf?“ und seit 24.12. die Stufen 3 bis 5 der fleißigen Stationen');
   }
   // 3. Karte: Seitenweg
   {
     CA.showHome(); await sleep(100);
     const kap1 = doc.querySelectorAll('section.chapter')[0];
     const seite = [...kap1.querySelectorAll('.seitenweg .st-btn')].map(b => b.textContent);
-    t(seite.length === 7 && seite.filter(x => /Rennen/.test(x)).length === 4 && seite.some(x => /Buchstabenkekse/.test(x)) && seite.some(x => /Nachbeben/.test(x)) && kap1.querySelectorAll('.seitenweg .st-btn:not(.bonus)').length === 0, 'Liste K1: im Seitenweg die vier Rennen, die Buchstabenkekse und die zwei Erdbeben (Extra-Stationen)');
+    t(seite.length === 7 && seite.filter(x => /rennen/i.test(x)).length === 4 && seite.some(x => /Buchstabenkekse/.test(x)) && seite.some(x => /Nachbeben/.test(x)) && kap1.querySelectorAll('.seitenweg .st-btn:not(.bonus)').length === 0, 'Liste K1: im Seitenweg die vier Rennen, die Buchstabenkekse und die zwei Erdbeben (Extra-Stationen)');
     t(kap1.querySelectorAll('.hauptweg .st-btn.bonus').length === 0, 'Im Hauptweg stehen keine Bonus-Stationen');
     const kap2 = doc.querySelectorAll('section.chapter')[1];
-    t([...kap2.querySelectorAll('.seitenweg .st-btn')].length === 1 && /Worauf passt die Figur auf/.test(kap2.querySelector('.seitenweg').textContent), 'Karte K2: am Rand nur die Kür „Worauf passt die Figur auf?“ (19.12.)');
+    t([...kap2.querySelectorAll('.seitenweg .st-btn')].length === 16 && /Worauf passt die Figur auf/.test(kap2.querySelector('.seitenweg').textContent), 'Karte K2: am Rand „Worauf passt die Figur auf?“ und 15 freiwillige Stufen der fleißigen Stationen (24.12.)');
   }
   // 3b. Neue Labyrinthe und Zeitspiele lassen sich öffnen
   for (const [id, f] of [['k1-turm-lab', 'R'], ['k1-laeufer-lab', 'B'], ['k1-dame-rennen', 'Q']]) {
