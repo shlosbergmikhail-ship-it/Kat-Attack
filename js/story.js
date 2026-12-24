@@ -169,13 +169,13 @@ window.STORY = {
   },
   k5c: {
     start: [
-      { bild: 'k5c-start-1', sprecher: 'kruemel', motiv: 'Krümel winkt vor einem gemütlichen Schachcafé, Lichterkette über der Tür', text: 'Im Schachcafé hab ich uns einen Platz freigehalten. Komm, ich rück ein Stück!' },
-      { bild: 'k5c-start-2', sprecher: 'kruemel', motiv: 'Im Café sitzen Katzen an kleinen Tischen und spielen Schach; ein freier Tisch mit zwei Stühlen und aufgebautem Brett', text: 'Du hast Weiß. Ich hab Schwarz. Und einen eigenen Stuhl!' },
-      { bild: 'k5c-start-3', sprecher: 'kruemel', motiv: 'Krümel klettert auf seinen Stuhl, stapelt ein Kissen darunter und schiebt das Brett zurecht', text: 'Mit Kissen. Sonst seh ich nur die Bauern.' }
+      { bild: 'k5c-start-1', kz: { pose: 'rennt', x: -6, h: 44, oben: 1, sagt: { rot: 'Erster am Tisch!', grau: 'Hoffentlich mit Sofa.', sw: 'Oh, wie einladend!', creme: 'Sind da viele Katzen?' } }, sprecher: 'kruemel', motiv: 'Krümel winkt vor einem gemütlichen Schachcafé, Lichterkette über der Tür', text: 'Im Schachcafé hab ich uns einen Platz freigehalten. Komm, ich rück ein Stück!' },
+      { bild: 'k5c-start-2', kz: { pose: 'winkt', x: -5, h: 48, oben: 1, sagt: { rot: 'Weiß fängt an! Ich!', grau: 'Bequemer Platz.', sw: 'Möge der Bessere gewinnen.', creme: 'Ich bin ganz aufgeregt!' } }, sprecher: 'kruemel', motiv: 'Im Café sitzen Katzen an kleinen Tischen und spielen Schach; Krümel sitzt vorn an seinem Tisch mit aufgebautem Brett', text: 'Du hast Weiß. Ich hab Schwarz. Und einen eigenen Stuhl!' },
+      { bild: 'k5c-start-3', kz: { pose: 'staunt', x: -4, h: 52, oben: 1, sagt: { rot: 'Krümel? Bist du da drin?', grau: 'So eins will ich auch.', sw: 'Vorsicht, die Tassen!', creme: 'Fall nicht runter!' } }, sprecher: 'kruemel', motiv: 'Krümel steht auf seinem Hocker und stemmt ein Kissen, das größer ist als er', text: 'Mit Kissen. Sonst seh ich nur die Bauern.' }
     ],
     ende: [
-      { bild: 'k5c-ende-1', sprecher: 'kruemel', motiv: 'Krümel und die neue Katze geben sich am Brett die Pfote', text: 'Unsere erste ganze Partie! Für die nächste weißt du ja, wo ich sitze.' },
-      { bild: 'k5c-ende-2', sprecher: 'mira', motiv: 'Mira steht in der Café-Tür und lächelt', text: 'Zurück zum Mattturm. Diesmal schauen wir, welche Mattbilder du schon auf den ersten Blick erkennst.' }
+      { bild: 'k5c-ende-1', kz: { pose: 'jubelt', x: -5, h: 56, oben: 1, sagt: { rot: 'Noch mal! Noch mal!', grau: 'Gutes Spiel, Kleiner.', sw: 'Danke für die Partie!', creme: 'Das war so schön!' } }, sprecher: 'kruemel', motiv: 'Krümel und die neue Katze geben sich am Brett die Pfote', text: 'Unsere erste ganze Partie! Für die nächste weißt du ja, wo ich sitze.' },
+      { bild: 'k5c-ende-2', kz: { pose: 'winkt', x: -5, h: 46, oben: 1, sagt: { rot: 'Los, zum Turm!', grau: 'Schon wieder Treppen …', sw: 'Ich bin bereit.', creme: 'Tschüss, Café!' } }, sprecher: 'mira', motiv: 'Mira steht vor dem Café und zeigt zurück zum Mattturm', text: 'Zurück zum Mattturm. Diesmal schauen wir, welche Mattbilder du schon auf den ersten Blick erkennst.' }
     ]
   },
   k5t: {

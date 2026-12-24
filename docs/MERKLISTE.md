@@ -8,9 +8,10 @@ Zweig `kaetzchen-k2-k4`. Übernahme erst auf ausdrücklichen Wunsch der Lehrkraf
 - [ ] Elf gemalte Orden in Silber und Gold, gemalter Pokal
 - [ ] Gesichter für Wolke, Makrele, Pirouette, Komet und Moos (zweite Fassung, jede mit eigener Gestalt); ganze Figuren liegen in `docs/bilder/figuren/`
 - [ ] Kapitel 5 Mattturm: alle zehn Szenenbilder mit Kätzchen (Vorlagen `turm-*.jpg`, `wolke-posen.jpg`, `baron-turm.jpg`)
+- [ ] Schachcafé: alle fünf Szenenbilder mit Kätzchen (Vorlagen `cafe-innen.jpg`, `kruemel-cafe.jpg`)
 
 ## Grafik, noch offen
-- [ ] Nach dem Mattturm fehlen noch 99 Szenenbilder; Reihenfolge wie im Spiel, als Nächstes das Schachcafé
+- [ ] Nach Mattturm und Schachcafé fehlen noch 94 Szenenbilder; als Nächstes die lange Treppe (`k5t`, 6 Bilder) und das Ende des Mattturms (`k5b`, 3 Bilder)
 - [ ] Monokel des Barons ist noch die alte Zeichnung
 
 ## Kleinigkeiten
