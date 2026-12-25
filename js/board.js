@@ -123,6 +123,13 @@
       const a = d.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = a.oncancel = () => d.remove();
     }
     const bewegt = d => { try { return !!d.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+    const gleiten = new WeakMap();
+    function gleite(d, x, y, ms) { // x, y: Abstand zum alten Feld in Prozent der Figurengröße
+      const vorher = gleiten.get(d); if (vorher) { gleiten.delete(d); vorher.cancel(); }
+      if (!ms || !isFinite(x) || !isFinite(y) || !bewegt(d)) return;
+      const a = d.animate([{ transform: `translate(${x}%, ${y}%)` }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.45, .05, .3, 1)' });
+      gleiten.set(d, a); a.onfinish = () => { if (gleiten.get(d) === a) gleiten.delete(d); };
+    }
     function lande(d, ab = auftritt.ab + 55 * auftritt.n++) {
       if (bewegt(d)) d.animate([{ transform: 'translateY(-26%) scale(.2)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 320, delay: ab, easing: 'ease-out', fill: 'backwards' });
     }
@@ -139,17 +146,21 @@
         }
         d.className = 'piece ' + (white ? 'pw' : 'pb') + (pc.sq === selected ? ' sel' : '');
         // eigener Zug (nicht der Aufbau einer neuen Aufgabe): die Welt darf eine Spur zeigen (js/buehne.js)
-        const vonFeld = d.dataset.sq;
+        const vonFeld = d.dataset.sq; let dauer = gezogen ? 0 : 250;
         if (opts.zug && !auftritt && vonFeld && vonFeld !== name(pc.sq)) {
           const ms = !bewegt(d) || gezogen ? 0 : zugdauer(vonFeld, name(pc.sq)); unterwegs = Math.max(unterwegs, ms);
-          d.style.transition = ms ? `left ${ms}ms cubic-bezier(.45, .05, .3, 1), top ${ms}ms cubic-bezier(.45, .05, .3, 1)` : 'none';
+          dauer = ms;
           opts.zug(el, cell((vonFeld.charCodeAt(0) - 97) + 8 * (vonFeld[1] - 1)), cell(pc.sq), white, [...pieceLayer.children].some(x => x !== d && x.dataset.sq === name(pc.sq)), ms);
         }
         const img = window.PIECE_IMG && PIECE_IMG[pc.p];
         if (img) d.style.backgroundImage = `url("${img}")`; else d.textContent = GLYPH[pc.p.toLowerCase()];
         d.setAttribute('aria-label', (white ? 'weiß ' : 'schwarz ') + ({ k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' })[pc.p.toLowerCase()] + ' auf ' + name(pc.sq));
         d.dataset.sq = name(pc.sq); d.dataset.p = pc.p;
-        const c = cell(pc.sq); d.style.left = c.col * 12.5 + '%'; d.style.top = c.row * 12.5 + '%';
+        // Johannes 25.12. (iPad): Die Figur steht immer sofort fest auf ihrem neuen Feld, das Gleiten liegt nur als Effekt darüber. Früher
+        // rutschte sie über left/top; auf dem iPad blieb sie dabei sichtbar stehen, obwohl das Spiel sie längst auf dem neuen Feld hatte.
+        const c = cell(pc.sq), alt = [parseFloat(d.style.left), parseFloat(d.style.top)], neu = [c.col * 12.5, c.row * 12.5];
+        d.style.left = neu[0] + '%'; d.style.top = neu[1] + '%';
+        if (alt[0] !== neu[0] || alt[1] !== neu[1]) gleite(d, (alt[0] - neu[0]) * 8, (alt[1] - neu[1]) * 8, dauer);
       }
       for (const d of [...pieceLayer.children]) if (!keep.has(d.dataset.id) && !d.classList.contains('geht')) {
         // geschlagen: Auf dem Feld steht jetzt eine andere Figur (die Welt darf darauf reagieren, siehe js/hafen.js)
