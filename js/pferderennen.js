@@ -107,14 +107,14 @@
     if (alt) alt.hidden = true;
     const fell = (CA.progress && (CA.progress().kaetzchen || {}).variante) || 'rot';
     const KOPF = { w: `dk dk-${fell}`, b: 'pr-kruemel' };
-    const blick = { w: false, b: true }; // true = Bild gespiegelt; die Pferde schauen dorthin, wohin sie gesprungen sind
-    const pferd = t => `<span class="pr-pferd ${t}${blick[t] ? ' um' : ''}">${t === 'w' ? bild('schimmel', 'pr-tier', 'dein Pferd') : bild('rappe', 'pr-tier', 'Krümels Pferd')}<i class="pr-reiter ${KOPF[t]}"></i></span>`;
+    const blick = { w: false, b: false }; // true = Bild gespiegelt; die Pferde schauen dorthin, wohin sie gesprungen sind
+    const pferd = t => `<span class="pr-pferd ${t}${blick[t] ? ' um' : ''}">${t === 'w' ? bild('springer-hell', 'pr-tier', 'dein Pferd') : bild('springer-dunkel', 'pr-tier', 'Krümels Pferd')}<i class="pr-reiter ${KOPF[t]}"></i></span>`;
     // hz/hs: Zeile und Spalte hochkant; qz/qs: im Querformat (Rundkurs um 90 Grad gedreht)
     const platz = q => `--hz:${reihe(q) + 1};--hs:${spalte(q) + 1};--qz:${spalte(q) + 1};--qs:${R - reihe(q)}`;
     const bahn = document.createElement('div'); bahn.className = 'pr-bahn';
     bahn.innerHTML = '<div class="pr-brett" aria-label="Rennbahn rund um den Teich">'
       + BAHN.map(q => `<i class="pr-rand" style="${platz(q)}"></i>`).join('') + BAHN.map(q => `<i class="pr-rand innen" style="${platz(q)}"></i>`).join('')
-      + BAHN.map(q => `<button type="button" class="pr-f ${(reihe(q) + spalte(q)) % 2 ? 'dunkel' : 'hell'}${START.includes(q) ? ' linie' : ''}" style="${platz(q)}${q in PFEILE ? `;--dreh:${PFEILE[q]}deg` : ''}" data-q="${q}" aria-label="Feld"></button>`).join('')
+      + BAHN.map(q => `<button type="button" class="pr-f ${(reihe(q) + spalte(q)) % 2 ? 'dunkel' : 'hell'}${START.includes(q) ? ' linie' : ''}" style="${platz(q)}${START.includes(q) ? `;--platz:${START.indexOf(q)}` : ''}${q in PFEILE ? `;--dreh:${PFEILE[q]}deg` : ''}" data-q="${q}" aria-label="Feld"></button>`).join('')
       + `<div class="pr-teich" role="status">${['w', 'b'].map(t => `<span class="pr-stand ${t}"><i class="pr-kopf ${KOPF[t]}"></i>${bild('kranz', 'pr-kranz')}</span>`).join(bild('brunnen', 'pr-brunnen'))}</div><button type="button" class="pr-hilfe"></button></div>`;
     wrap.appendChild(bahn);
     const brett = bahn.querySelector('.pr-brett'), see = bahn.querySelector('.pr-teich'), hilfe = bahn.querySelector('.pr-hilfe'), zelle = {}, stand = { w: bahn.querySelector('.pr-stand.w'), b: bahn.querySelector('.pr-stand.b') };
@@ -149,7 +149,7 @@
       an.onfinish = an.oncancel = () => zelle[nach].classList.remove('fliegt');
     }
     function zeige(m, art) {
-      const t = s.turn, dx = zelle[m.nach].getBoundingClientRect().left - zelle[m.von].getBoundingClientRect().left; if (Math.abs(dx) > 1) blick[t] = t === 'w' ? dx < 0 : dx > 0;
+      const t = s.turn, dx = zelle[m.nach].getBoundingClientRect().left - zelle[m.von].getBoundingClientRect().left; if (Math.abs(dx) > 1) blick[t] = dx > 0;
       s = ziehe(s, m); spur = { von: m.von, nach: m.nach, art }; draw(); sprung(m.von, m.nach); }
     function ende() {
       if (!s.ziel) return false;
@@ -205,7 +205,7 @@
     });
     hilfe.addEventListener('click', () => { punkte = !punkte; draw(); ctx.say(punkte ? 'Die Hilfspunkte sind an.' : mitPunkten ? 'Die Hilfspunkte sind aus. Im nächsten Rennen ganz ohne sie gibt es drei Sterne!' : 'Die Hilfspunkte sind aus. Gewinnst du so, gibt es drei Sterne!'); });
     function neu() {
-      ctx.bump(); punkte = niveau === 0; mitPunkten = false; mitTipp = false; s = start(); weit = s.d[s.w]; blick.w = false; blick.b = true; busy = false; gewaehlt = true; spur = null; tippZug = null; draw();
+      ctx.bump(); punkte = niveau === 0; mitPunkten = false; mitTipp = false; s = start(); weit = s.d[s.w]; blick.w = false; blick.b = false; busy = false; gewaehlt = true; spur = null; tippZug = null; draw();
       ctx.say(niveau ? 'Jetzt ohne Hilfspunkte! Wohin springst du?' : rennen ? 'Neues Rennen, neue Strecke! Wohin springst du?' : 'Einmal um den Teich! Tippe auf ein Feld mit Punkt.');
     }
     ctx.buttons({
@@ -213,7 +213,7 @@
       tip: () => {
         if (busy || s.turn !== 'w') return; const m = tipp(s); if (!m) return;
         tippZug = m; mitTipp = true; gewaehlt = true; draw();
-        ctx.say(m.ziel ? 'Noch ein Sprung, dann bist du im Ziel!' : m.karotte ? 'Hol dir die Karotte, dann darfst du noch einmal springen!' : 'Das grüne Feld ist ein guter Sprung.');
+        ctx.say(m.ziel ? 'Noch ein Sprung, dann bist du im Ziel!' : m.karotte ? 'Hol dir die Karotte, dann darfst du noch einmal springen!' : 'Das leuchtende Feld ist ein guter Sprung.');
       }
     });
     neu();

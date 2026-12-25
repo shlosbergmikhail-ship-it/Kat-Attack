@@ -257,3 +257,6 @@ Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_or6zZLFU1zaPLToT4CXdd3NG`
 
 **40. Seerosenteich von oben (Pferderennen)**  
 Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_9YUkB52GUKNFoEL7vk7Yf9EG`. Datei: `docs/bilder/figuren/rennen-teich.jpg`.
+
+**41. Turnierteppich als Start und Ziel (Pferderennen)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_x8TjZZWmmo8nzFH1GXJTTrh5`. Datei: `docs/bilder/figuren/rennen-teppich.jpg`. Schimmel und Rappe aus Bild 39 werden nicht verwendet.
