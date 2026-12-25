@@ -80,8 +80,8 @@
       { haus: [2, 72, 232], weg: [[300, 0], [300, 125], [490, 125], [490, 295], [300, 295], [300, 355], [110, 355], [110, 488], [170, 488], [170, 720]], st: [[300, 125], [490, 125], [490, 312], [300, 325], [110, 355]], aus: 170, label: [16, 46], abs: [[288, 400, 304, 232, [[[170, 520], [292, 520]]]]] },
       { haus: [392, 66, 200], weg: [[170, 0], [110, 125], [300, 215], [490, 308], [278, 418], [110, 492], [300, 532], [300, 720]], st: [[110, 125], [300, 215], [490, 308], [278, 418], [110, 492]], aus: 300, label: [330, 58], abs: [[404, 440, 194, 212, [[[300, 530], [404, 530]]]]] },
       { haus: [262, 90, 338], weg: [[300, 0], [300, 62], [102, 62], [102, 440], [470, 440], [470, 720]], st: [[102, 84], [102, 262], [98, 440], [260, 440], [410, 440]], nb: { 3: 128, 4: 128 }, aus: 470, label: [338, 58], abs: [] },
-      { weg: [[470, 0], [470, 452], [165, 452], [165, 720]], st: [[470, 164], [165, 496]], aus: 165, label: [16, 262], abs: [[34, 42, 250, 226, []], [326, 450, 254, 228, []]],
-        extra: [['ort-rathaus', 44, 262, 192], ['ort-brunnen', 428, 290, 136], ['ort-baron', 226, 244, 198], ['ort-stand-gruen', 4, 592, 98]] }
+      { weg: [[470, 0], [470, 452], [165, 452], [165, 720]], st: [[470, 164], [165, 496]], aus: 165, label: [16, 262], abs: [[34, 42, 250, 226, []], [222, 240, 206, 192, []]],
+        extra: [['ort-rathaus', 44, 262, 192], ['ort-brunnen', 428, 290, 136], ['ort-stand-gruen', 4, 592, 98], ['ort-baron', 334, 474, 226]] }
     ],
     flach: [
       { haus: [654, -4, 160], weg: [[90, 105], [90, 290], [265, 290], [265, 105], [465, 105], [465, 324], [1000, 324]], st: [[90, 105], [90, 290], [265, 290], [265, 105], [465, 105]], aus: 290, label: [500, 352], abs: [[508, 40, 200, 220, [[[608, 324], [608, 262]]]]] },
@@ -90,8 +90,8 @@
       { haus: [262, 0, 260], weg: [[0, 290], [120, 290], [185, 240], [300, 240], [350, 290], [440, 290], [490, 240], [600, 240], [645, 290], [1000, 290]], st: [[95, 290], [245, 240], [395, 290], [545, 240], [690, 290]], aus: 290, label: [14, 12], abs: [[628, -8, 180, 192, [[[776, 290], [776, 190]]]]] },
       { haus: [14, 0, 170], weg: [[0, 290], [90, 290], [235, 215], [380, 140], [490, 290], [630, 215], [760, 290], [1000, 290]], st: [[90, 290], [235, 215], [380, 140], [490, 290], [630, 215]], aus: 290, label: [574, 338], abs: [[654, -14, 170, 184, [[[760, 290], [760, 174]]]]] },
       { haus: [300, 2, 410], weg: [[0, 290], [1000, 290]], st: [[90, 290], [229, 290], [408, 290], [566, 290], [712, 290]], aus: 290, label: [14, 12], abs: [] },
-      { haus: [838, 8, 160], weg: [[0, 290], [1000, 290]], st: [[100, 290], [738, 290]], aus: 290, label: [14, 12], abs: [[186, 24, 216, 200, []], [408, 14, 216, 200, []]],
-        extra: [['ort-rathaus', 640, 34, 196], ['ort-stand-rot', 200, 308, 112], ['ort-brunnen', 326, 236, 130], ['ort-baron', 470, 236, 204]] }
+      { haus: [838, 8, 160], weg: [[0, 290], [1000, 290]], st: [[100, 290], [648, 290]], aus: 290, label: [14, 12], abs: [[186, 24, 216, 200, []], [408, 14, 216, 200, []]],
+        extra: [['ort-rathaus', 628, 26, 190], ['ort-stand-rot', 200, 308, 112], ['ort-brunnen', 334, 236, 130], ['ort-stand-gruen', 462, 314, 96], ['ort-baron', 728, 240, 206]] }
     ]
   };
   const ANKUNFT_K1 = ['', 'Hier gehen alle Wege schräg, genau wie der Läufer zieht.', 'Die Dame zieht gerade und schräg, darum gibt es hier beide Wege.',
@@ -197,7 +197,7 @@
     const H0 = hoch(), G = H0 ? (i + 1) * HH : (i + 1) * LW; let d;
     if (H0) { d = `M0 ${G}`; for (let t = 0; t <= LW + 12; t += 12) d += ` L${t} ${grenze(i, t) + 14}`; d += ` L${LW + 12} ${G} Z`; }
     else { const { oben, unten } = mauerlauf(i), K = [...glatt(oben), ...glatt(unten)].map(([x, y]) => [x, y + 10]); d = `M${G} -200 L` + K.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L') + ` L${G} ${HH + 200} Z`; }
-    const bild = l => `<image href="bilder/${LAENDER[l].bild}-relief-${format}.webp?v=8" x="${H0 ? 0 : l * LW}" y="${H0 ? l * HH : 0}" width="${LW}" height="${HH}" preserveAspectRatio="none" transform="${H0 ? `translate(0 ${2 * G}) scale(1 -1)` : `translate(${2 * G} 0) scale(-1 1)`}"/>`;
+    const bild = l => `<image href="bilder/${LAENDER[l].bild}-relief-${format}.webp?v=9" x="${H0 ? 0 : l * LW}" y="${H0 ? l * HH : 0}" width="${LW}" height="${HH}" preserveAspectRatio="none" transform="${H0 ? `translate(0 ${2 * G}) scale(1 -1)` : `translate(${2 * G} 0) scale(-1 1)`}"/>`;
     return `<clipPath id="kd-saum${i}"><path d="${d}"/></clipPath><g clip-path="url(#kd-saum${i})">${bild(i)}${bild(i + 1)}</g>`; // links der Kante liegt das nächste Land, rechts davon dieses
   }
   function glatt(pts) { // weiche Kurve durch die Punkte
@@ -291,8 +291,8 @@
       // Lehrkraft 23.12.: gemalter Boden (bilder/<bild>.webp, 1000 × 756). Seit 24.12. für hoch und flach mit Relief: Terrassen, die sich um Weg und Steine legen (tools/karten-relief.py; wer Steine verschiebt, muss es neu laufen lassen), sonst Farbe mit Muster
       if (L.bild) s += `<image href="bilder/${L.bild}${format === 'quer' ? '' : '-relief-' + format}.webp?v=7" x="${X}" y="${Y}" width="${LB}" height="${HB}" preserveAspectRatio="none"/>`;
       if (L.haus && format !== 'quer') s += `<image href="bilder/${L.bild}-haus.webp?v=3" x="${px(L.haus[0], i)}" y="${py(L.haus[1], i)}" width="${L.haus[2]}" height="${L.haus[2] * 1.05}" preserveAspectRatio="xMinYMin meet"/>`; });
-    // Der Baron spielt auf dem Dorfplatz gegen sich selbst, bis die Prüfung geschafft ist; danach ist er weg (er stürmt in der Geschichte davon) und sein König liegt auf dem Brett. Gebäude ohne Knopf stehen auf dem Weg (Marktplatz, 25.12.): [Bild, x, y, Breite], hinten zuerst; gezeichnet wird nach den Wegen
-    const markt = LAENDER.map((L, i) => (L.extra || []).map(([n0, x, y, b]) => [n0 === 'ort-baron' && sterne('k1-boss') ? 'ort-baron-weg' : n0, x, y, b]).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
+    // Der Baron sitzt am Ende des Dorfplatzes neben der Brücke und spielt gegen sich selbst, auch nach der Prüfung (Lehrkraft 25.12.). Gebäude ohne Knopf stehen auf dem Weg (Marktplatz, 25.12.): [Bild, x, y, Breite], hinten zuerst; gezeichnet wird nach den Wegen
+    const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
     LAENDER.forEach((L, i) => { if (torHier(i)) s += landsaum(i); });
     let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
     if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=1" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
