@@ -11,6 +11,20 @@
 [data-kulisse="keller"] { --kulisse: url(bilder/spiel-keller.webp); --rahmen: #6A625C; --rand: #26211E; }
 [data-kulisse="beben"] { --kulisse: url(bilder/spiel-beben.webp); }
 [data-kulisse="hafen"] { --kulisse: url(bilder/spiel-hafen.webp); }
+[data-kulisse="lorenbahn"] { --kulisse: url(bilder/spiel-lorenbahn.webp); }
+[data-kulisse="seilbahn"] { --kulisse: url(bilder/spiel-seilbahn.webp); --rahmen: #5F7F3A; --rand: #2F431B; }
+[data-kulisse="karussell"] { --kulisse: url(bilder/spiel-karussell.webp); --rahmen: #8A2B3C; --rand: #45121C; }
+[data-kulisse="schneckengarten"] { --kulisse: url(bilder/spiel-schneckengarten.webp); --rahmen: #75579B; --rand: #3A2852; }
+[data-kulisse="dorfplatz"] { --kulisse: url(bilder/spiel-dorfplatz.webp); }
+[data-kulisse="pruefung"] { --kulisse: url(bilder/spiel-pruefung.webp); --rahmen: #A8322F; --rand: #4F1212; }
+@media (max-aspect-ratio: 1/1) { .app.station-view[data-kulisse="lorenbahn"]::before { background-position: 84% bottom; } .app.station-view[data-kulisse="seilbahn"]::before { background-position: 92% bottom; } .app.station-view[data-kulisse="karussell"]::before { background-position: 82% bottom; } .app.station-view[data-kulisse="schneckengarten"]::before { background-position: 76% bottom; } }
+@media (min-aspect-ratio: 1/1) { /* fürs Querformat eigene Bilder: die hohen wurden riesig und unscharf (25.12.) */
+  [data-kulisse="hafen"] { --kulisse: url(bilder/spiel-hafen-quer.webp); }
+  [data-kulisse="keller"] { --kulisse: url(bilder/spiel-keller-quer.webp); }
+  [data-kulisse="stall"] { --kulisse: url(bilder/spiel-stall-quer.webp); }
+  [data-kulisse="putz"] { --kulisse: url(bilder/spiel-putz-quer.webp); }
+  [data-kulisse="baeckerei"] { --kulisse: url(bilder/spiel-baeckerei-quer.webp); }
+}
 .app[data-kulisse] .board { border-color: var(--rahmen, #7B4A24); background-color: var(--rahmen, #7B4A24); outline-color: var(--rand, #4A2A14); box-shadow: 0 7px 0 2px var(--rand, #4A2A14), 0 14px 22px rgba(30, 15, 5, .5); }
 .app[data-kulisse] .say-row { box-shadow: 0 5px 0 #4A2A14, 0 10px 18px rgba(30, 15, 5, .3); }
 /* Text in der Ablage, der sonst direkt auf der Kulisse läge */
@@ -54,8 +68,6 @@
 
 /* ----- Buchstabenkekse: gebacken statt flach ----- */
 .bk-keks { filter: drop-shadow(0 2px 1px rgba(60, 28, 8, .5)); }
-.bk-keks svg .kr { fill: #7A4320; } .bk-keks svg .gl { fill: #fff; opacity: .35; } .bk-keks svg .rd { fill: none; stroke: #C98B45; stroke-width: 1.6; opacity: .75; }
-.bk-keks.hell svg .rd { stroke: #D79A00; }
 .bk-teil { box-shadow: 0 4px 0 #4A2A14; background: linear-gradient(#FFFDF6, #F8E6C2); }
 .bk-teil.jetzt { background: linear-gradient(#FFF0A8, #FFD23F); }
 .bk-teil.da { background: linear-gradient(#5BBF7C, #21775C); }

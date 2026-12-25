@@ -85,7 +85,7 @@
 
   // ---------- Station ----------
   const CA = root.CatAttack; if (!CA) return;
-  const MOPP = '<svg class="mp-mopp" viewBox="0 0 40 40" aria-hidden="true"><path d="M33 3L19 25" stroke="#4A2A14" stroke-width="5.5" stroke-linecap="round"/><path d="M33 3L19 25" stroke="#E2A24B" stroke-width="2.6" stroke-linecap="round"/><path d="M13 22l11 6-2 4-12-6z" fill="#2A9D8F" stroke="#4A2A14" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 26l12 6c0 4-2 6-4 5-1 2-4 2-5 0-2 1-4 0-4-2-3 0-4-2-3-4s2-4 4-5z" fill="#FFFDF6" stroke="#4A2A14" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  const MOPP = '<img class="mp-mopp" src="bilder/ding-mopp.webp?v=1" alt="" draggable="false">';
   const zug = n => `${n} ${n === 1 ? 'Zug' : 'Züge'}`, zuegen = n => `${n} ${n === 1 ? 'Zug' : 'Zügen'}`;
   CA.TYPES.wischmopp = (ctx, st) => {
     const b = ctx.board;

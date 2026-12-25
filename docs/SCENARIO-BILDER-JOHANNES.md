@@ -260,3 +260,39 @@ Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_9YUkB52GUKNFoEL7vk7Yf9EG`
 
 **41. Turnierteppich als Start und Ziel (Pferderennen)**  
 Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_x8TjZZWmmo8nzFH1GXJTTrh5`. Datei: `docs/bilder/figuren/rennen-teppich.jpg`. Schimmel und Rappe aus Bild 39 werden nicht verwendet.
+
+**42. Bildbogen Spieldinge (Fisch, Kiste, Ziel, Staub, Mopp, Kekse, Stroh)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_UbsvASbU3X5ozMNCuyVQZV3d`. Datei: `docs/bilder/figuren/spiel-dinge.jpg`.
+
+**43. Kulisse Lorenbahn**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_wXpp9JwZ67y5Lw4hnRZZYRpL`. Datei: `docs/bilder/figuren/kulisse-lorenbahn.jpg`.
+
+**44. Kulisse Seilbahn**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_MfRpJZHJgjw2AQ7jNUA9Lgp9`. Datei: `docs/bilder/figuren/kulisse-seilbahn.jpg`.
+
+**45. Kulisse Karussell**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_hJyHk6eZRrsUhmPUqry5JSiM`. Datei: `docs/bilder/figuren/kulisse-karussell.jpg`.
+
+**46. Kulisse Schneckengarten**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_Mf5vCx7Ce2BW8NGnsyHRKwQK`. Datei: `docs/bilder/figuren/kulisse-schneckengarten.jpg`.
+
+**47. Kulisse Dorfplatz (Grundstellung)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_kmBdp28pcPYkEPk7pTKtXXvt`. Datei: `docs/bilder/figuren/kulisse-dorfplatz.jpg`.
+
+**48. Kulisse Prüfungsbühne**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_GrwhR1MoMeEBVtSuaYEenpNE`. Datei: `docs/bilder/figuren/kulisse-pruefung.jpg`.
+
+**49. Kulisse Steg am See, quer**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_3Hz4ksHWmUf1KFFaDLgFdWTP`. Datei: `docs/bilder/figuren/kulisse-hafen-quer.jpg`.
+
+**50. Kulisse Keller, quer**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_pqmsHVUC26sRzjBR5hvfv4K8`. Datei: `docs/bilder/figuren/kulisse-keller-quer.jpg`.
+
+**51. Kulisse Stall, quer**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_nTredqF81F1TRXWPKdMHj2o6`. Datei: `docs/bilder/figuren/kulisse-stall-quer.jpg`.
+
+**52. Kulisse Putzkammer, quer**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_KdofxeS7i16QyAR5m1dwSRkS`. Datei: `docs/bilder/figuren/kulisse-putz-quer.jpg`.
+
+**53. Kulisse Backstube, quer**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_QAunQdUyp55EVs5Mm2nxV5V1`. Datei: `docs/bilder/figuren/kulisse-baeckerei-quer.jpg`.
