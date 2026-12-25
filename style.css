@@ -1237,3 +1237,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .app[data-kulisse] .sq.m-goal { box-shadow: inset 0 0 0 .5cqw #F2C14B, inset 0 0 0 .75cqw rgba(74, 42, 20, .6); }
 .app .sq.m-park { background-image: url(bilder/ding-stroh.webp?v=1); background-size: 96% 96%; background-position: center; background-repeat: no-repeat; }
 .zaehler-fisch { height: 1.35em; width: auto; vertical-align: -.35em; margin-right: 2px; }
+/* 26.12.: Das Kätzchen beschnuppert den nächsten Stein und tippt ihn mit der Tatze an (js/katzendorf.js neugier) */
+.kd-katze .kd-tatze { position: absolute; left: calc(50% - 32px); bottom: 0; width: 96px; height: 100px; transform-origin: 32px 100%; visibility: hidden; }
+.kd-katze .kd-tatze img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; transform-origin: 32% 98%; }
+.kd-katze.schnuppert > img, .kd-katze.tatzt > img { visibility: hidden; } .kd-katze.schnuppert .kd-tatze img:first-child, .kd-katze.tatzt .kd-tatze img:last-child { visibility: visible; }

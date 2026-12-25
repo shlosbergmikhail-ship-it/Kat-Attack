@@ -479,7 +479,39 @@
     const l = land, [x, y] = katzenPlatz(katzenStelle(l), l);
     // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
     const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
-    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false"></span>`;
+    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}</span>`;
+  }
+  // Lehrkraft 26.12.: Das Kätzchen ist neugierig auf den nächsten Stein: erst beschnuppern, dann dreimal mit der Tatze antippen und zurückhüpfen.
+  // Es wartet, bis auf der Karte alles ruhig ist, hält nichts auf und macht es höchstens viermal, damit es nicht ablenkt.
+  let neugierNr = 0;
+  function neugier() {
+    const nr = ++neugierNr, z = cfg.wappen && ziel(land); let ruhe = false; try { ruhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { ruhe = true; }
+    if (!z || ruhe || !Element.prototype.animate) return;
+    const da = () => nr === neugierNr && aktiv === api && ansicht === 'land' && !!document.querySelector('#app .kd-katze'), warte = ms => new Promise(w => setTimeout(w, ms));
+    const still = k => !document.hidden && !document.querySelector('.overlay, .bn-ebene, .bn-noch-zu, .bn-stern, .bn-unfertig') && !geht && !k.getAnimations().length && !k.closest('.kd-welt').getAnimations().length;
+    (async () => {
+      await warte(700);
+      for (let mal = 0; mal < 4; mal++) {
+        while (da() && !still(document.querySelector('#app .kd-katze'))) await warte(300);
+        await warte(350); if (!da()) return;
+        const k = document.querySelector('#app .kd-katze'), stein = steinEl(demoDran(z) ? DEMO + z : z), t = k.querySelector('.kd-tatze'); if (!stein || !t) return;
+        if (!still(k)) { mal--; continue; }
+        const a = k.getBoundingClientRect(), b = stein.getBoundingClientRect(), g = groesse || 1, weit = (b.left + b.width / 2 - a.left - a.width / 2) / g, nach = weit < 0 ? -1 : 1;
+        const vor = Math.max(-12, Math.min(34, Math.abs(weit) - 0.3 * b.width / g - 58)), hin = d => `translateX(${d * nach}px) scaleX(${nach})`, [nase, pfote] = t.children;
+        const spiel = (el, bilder, ms) => { const x = el.animate(bilder, { duration: ms, easing: 'ease-in-out' }); return warte(ms); };
+        t.style.transform = hin(vor); k.classList.add('schnuppert');
+        t.animate([{ transform: hin(vor - 16) }, { transform: hin(vor) }], { duration: 260, easing: 'ease-out' });
+        await spiel(nase, [0, 5, 1, 6, 2, 5, 0].map((x, i) => ({ transform: `translateX(${x}px) rotate(${i % 2 ? 1.5 : 0}deg)` })), 1050);
+        for (let i = 0; i < 3 && da() && k.isConnected; i++) {
+          k.classList.replace('schnuppert', 'tatzt');
+          setTimeout(() => { if (stein.isConnected) stein.animate([{ transform: 'none' }, { transform: `translateX(${3 * nach}px) rotate(${2.5 * nach}deg)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }); }, 90);
+          await spiel(pfote, [{ transform: 'rotate(-7deg)' }, { transform: 'rotate(9deg) translateX(3px)', offset: 0.45 }, { transform: 'rotate(-5deg)' }], i === 1 ? 320 : 230);
+        }
+        k.classList.remove('schnuppert', 'tatzt'); t.style.transform = '';
+        if (k.isConnected && !k.getAnimations().length) k.firstElementChild.animate([{ transform: `translateX(${vor * nach / 2}px)` }, { transform: `translate(${-5 * nach}px, -12px)`, offset: 0.45 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+        await warte(9000);
+      }
+    })();
   }
   function miraText() {
     if (mira) return mira;
@@ -552,7 +584,7 @@
       try { k.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: `translate(${dx / 2}px, ${dy / 2 - 34}px)`, offset: 0.5 }, { transform: 'translate(0, 0)' }], { duration: 1100, easing: 'ease-in-out', delay: 250, fill: 'backwards' }); } catch (e) { }
     }
     window.scrollTo(0, 0); sprich(miraText());
-    szene();
+    szene(); neugier();
   }
   function welt() {
     stufenStellen();
