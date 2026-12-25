@@ -31,6 +31,7 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - [x] Rückmeldung Johannes 25.12. („immer das gleiche Tor“, „der Baron am Schluss fehlt“), Zweig `k1-tore-bunt`: Dach, Mauer, Dachschmuck und Pflanzen passen zum Land dahinter; Baron im roten Sessel auf dem Dorfplatz (`ort-baron`), nach bestandener Prüfung leerer Sessel (`ort-baron-weg`). Text und Geschichte unverändert
 - [ ] Freigabe, dann mergen. Offen: Ton-Schalter im Spiel (Torklänge sind im Spiel noch aus)
 - [x] Erledigt: Baron auf der Liege am Dorfplatz (spielt gegen sich selbst); die Sätze „Der war doch hinter der …“ und Miras Begründung bleiben
+- [ ] Pferderennen edler (Lehrkraft 25.12., „die Ente ist zu billig“), Zweig `pferderennen-edel`: gemalte Pferde, Sandbahn, Seerosenteich mit Brunnen, goldener Ring = Fortschritt der Runde, Siegerkranz, Staub beim Landen (`tools/rennbahn-bilder.py`). Regeln, Texte und Sterne unverändert. Freigabe, dann mergen
 - [ ] Dann Praxistest mit Kindern, vorher keine weiteren großen Ideen für Kapitel 1
 
 ## Kapitel 1: Zugbrücke, Fischkorb, Schachfelder (Lehrkraft 25.12., übernommen)

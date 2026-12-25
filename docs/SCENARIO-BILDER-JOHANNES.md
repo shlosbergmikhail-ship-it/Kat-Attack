@@ -251,3 +251,9 @@ Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_TwPmTR5wHaRMZn4nc5p356CR`
 
 **38. Leerer Sessel mit umgefallenem König (Dorfplatz)**  
 Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_9wgHghcaQs8DNy646gxJjqFK`, Vorlage Bild 37. Datei: `docs/bilder/figuren/stationen-baron-weg.jpg`.
+
+**39. Bildbogen Pferderennen (Kapitel 1)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_or6zZLFU1zaPLToT4CXdd3NG`. Schimmel, Rappe, Heuballen, Karotten, Brunnen, Zielflaggen, Siegerkranz, Hürde (nicht verwendet). Datei: `docs/bilder/figuren/rennen-figuren.jpg`.
+
+**40. Seerosenteich von oben (Pferderennen)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_9YUkB52GUKNFoEL7vk7Yf9EG`. Datei: `docs/bilder/figuren/rennen-teich.jpg`.
