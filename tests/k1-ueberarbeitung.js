@@ -209,7 +209,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (const z of ziele) { tap(z); await sleep(3); }
     doc.querySelector('.tray [data-a="fertig"]').click(); await sleep(50);
     t(new RegExp(`Richtig, alle ${ziele.length} Felder`).test(sag()), 'Alle Felder angetippt: ' + sag());
-    await sleep(2000); t(!!doc.querySelector('.bn-weiter') && /Richtig/.test(sag()), 'Die Lösung bleibt stehen, bis das Kind auf „Weiter“ tippt'); doc.querySelector('.bn-weiter').click(); await sleep(100);
+    await sleep(2000); t(!!doc.querySelector('.bn-weiter') && /Richtig/.test(sag()), 'Die Lösung bleibt stehen, bis das Kind auf „Weiter“ tippt'); doc.querySelector('.bn-weiter').click(); await sleep(1200);
     const G = figuren()[0]; tap(w.soloMoves(G.p.toLowerCase(), G.sq, new w.Set(), new w.Set())[0]);
     doc.querySelector('.tray [data-a="fertig"]').click(); await sleep(50);
     t(/vergessen/.test(sag()) && doc.querySelectorAll('#board .m-hint').length > 0, 'Felder vergessen: gelb markiert: ' + sag());
