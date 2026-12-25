@@ -1,0 +1,27 @@
+{
+  "mira": {
+    "name": "Meisterin Mira",
+    "anweisung": "Natürliches Hochdeutsch, klares deutsches Hörspiel für Grundschulkinder. Reife, warme Altstimme. Geduldig und souverän, mit trockenem Humor. Sprich auf Augenhöhe mit einem einzelnen Kind.",
+    "vorlage": "Das ist der Turm. Er zieht gerade, so weit er will. Schau genau hin. Jetzt bist du dran!"
+  },
+  "kruemel": {
+    "name": "Krümel",
+    "anweisung": "Natürliches Hochdeutsch, klares deutsches Hörspiel für Grundschulkinder. Helle, flinke, jugendlich klingende Mäusestimme einer erwachsenen Sprecherperson. Neugierig, keck, lebhaft. Keine schrille Fistelstimme.",
+    "vorlage": "Endlich! Das große Pferderennen! Ich habe wochenlang trainiert! Ich trainiere eben besonders schnell."
+  },
+  "brezel": {
+    "name": "Bäckerin Brezel",
+    "anweisung": "Natürliches Hochdeutsch, klares deutsches Hörspiel für Grundschulkinder. Erwachsene, herzliche Frauenstimme, voller Klang, bodenständig. Lebendig und von Wärme getragen, mit einem hörbaren Lächeln.",
+    "vorlage": "Das Festessen ist fertig! Drei Gänge! Nur der König sitzt noch nicht auf seinem Thron."
+  },
+  "baron": {
+    "name": "Baron von Schnurr",
+    "anweisung": "Natürliches Hochdeutsch, klares deutsches Hörspiel für Grundschulkinder. Erwachsener Bariton. Elegant, selbstverliebt und theatralisch. Er hält sich für unwiderstehlich. Witze mit ernster Miene, nie bedrohlich.",
+    "vorlage": "Jemand Neues? Hervorragend! Ich brauche noch jemanden für den zweiten Platz."
+  },
+  "katze": {
+    "name": "Spielerkätzchen",
+    "anweisung": "Natürliches Hochdeutsch, klares deutsches Hörspiel für Grundschulkinder. Eine eigene helle, junge Abenteuerstimme, natürlich und neugierig, weicher und ruhiger als Krümel. Von einer erwachsenen Person gespielt.",
+    "vorlage": "Klar, ich bin dabei! Mein erster Orden! Wer zuerst da ist!"
+  }
+}

@@ -26,7 +26,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   P.kaetzchen = { variante: 'rot', name: 'Kralle' }; P.seen = { 'prolog-start': 1 }; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung'].forEach(x => { P.seen[ch.id + '-' + x] = 1; }));
   CA.showZimmer(); doc.querySelectorAll('.overlay').forEach(x => x.remove());
   const o = CA.findStation('k1-kekse'), K1 = CA.KAPITEL[0];
-  t(o && o.st.bonus && o.st.typ === 'kekse' && !K1.stationen.some(s => s.typ === 'apples') && CA.findStation('k2-aepfel').st.typ === 'apples2' && /Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel/.test(CA.findStation('k2-aepfel').st.intro),
+  t(o && o.st.bonus && o.st.typ === 'kekse' && !K1.stationen.some(s => s.typ === 'apples') && CA.findStation('k2-aepfel').st.typ === 'apples2' && /Wo einer losspringt, bleibt ein Pferdeapfel liegen/.test(CA.findStation('k2-aepfel').st.intro),
     'Springer-Land: Buchstabenkekse statt Pferdeäpfel; die Pferdeäpfel mit Schlagen in Kapitel 2 bleiben und erklären die Regeln selbst');
   CA.openStation(o.ci, o.i); await sleep(200);
   const sz = doc.querySelector('.overlay.scene');

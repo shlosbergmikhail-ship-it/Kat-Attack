@@ -54,10 +54,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     await oeffne('k2-schlagen', 300);
     t(/Beispiel/.test(zaehler()) && brett().includes('R'), 'Der Turm schlägt: Vorführung mit dem Turm');
-    for (let i = 0; i < 80 && !/Ungeschickt/.test(sag()); i++) await sleep(200);
-    t(/Ungeschickt/.test(sag()), 'Vorführung: Schwarz opfert sich „ungeschickt“');
-    for (let i = 0; i < 80 && !/^Runde 1/.test(zaehler()); i++) await sleep(200);
-    t(/^Runde 1\/1/.test(zaehler()), 'Danach selbst (22.12.: Stufe 1 ist eine Runde, Stufen 2 und 3 sind eigene Steine)');
+    // 25.12.: gesprochene Vorführung mit fester Stellung; jede Sprechblase hat eine ID, der Text ist der gesprochene Text
+    const folge = [], S = w.STIMME, spruch = () => doc.querySelector('.say').dataset.spruch;
+    for (let i = 0; i < 600 && !/1\/3/.test(zaehler()); i++) { const x = spruch(); if (x && folge[folge.length - 1] !== x) { folge.push(x); if (sag() !== S.text(x)) folge.push('TEXT!'); } await sleep(40); }
+    t(folge.join() === [1, 2, 3, 4, 5, 6, 7].map(i => 'k2-schlagen-demo-' + i).join(), 'Vorführung: sieben Sprechblasen mit fester ID in der richtigen Reihenfolge: ' + folge.join());
+    const M = S.marken('k2-schlagen-demo-3', 3000); S.AUFNAHME['k2-schlagen-demo-3'] = { datei: 'x.mp3', marken: { los: 777 } };
+    t(M.los > 500 && M.los < 2000 && S.marken('k2-schlagen-demo-3', 3000).los === 777 && !/[{}]/.test(S.text('k2-schlagen-demo-3')), 'Marken: erst geschätzt, mit Aufnahme genau; im Text nicht zu sehen'); delete S.AUFNAHME['k2-schlagen-demo-3'];
+    for (let i = 0; i < 80 && !/1\/3/.test(zaehler()); i++) await sleep(200);
+    t(/^1\/3$/.test(zaehler().trim()), 'Danach selbst: Stufe 1 von 3 (24.12., Pilot der Übergänge: Pfoten statt „Runde 1/1“)');
+    const dasBrett = doc.querySelector('#board');
     const lage = () => { const bb = brett(); return Object.assign(C.parseFEN(C.toFEN({ b: bb, turn: 'w', castle: '', ep: -1, half: 0, full: 1 })), { variant: 'army' }); };
     const ohne = C.legalMoves(lage()).find(m => !m.cap);
     zug(ohne.from, ohne.to); await sleep(60);
@@ -72,7 +77,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     await sleep(800);
     t(immerEiner && schritte >= 2, `Jedes Mal genau ein möglicher Schlag, Schwarz hat sich immer sofort geopfert (${schritte} Schläge)`);
-    t(CA.starsOf('k2-schlagen') === 2, 'Alle 3 Runden geschafft (ein Fehlversuch → 2 Sterne): ' + CA.starsOf('k2-schlagen'));
+    t(CA.starsOf('k2-schlagen') === 2, 'Stufe 1 geschafft (ein Fehlversuch → 2 Sterne): ' + CA.starsOf('k2-schlagen'));
+    // 24.12.: Pilot der Übergänge (js/buehne.js): alle Stufen auf demselben Brett, jede behält ihre eigenen Sterne
+    t(CA.starsOf('k2-schlagen-2') === 3 && CA.starsOf('k2-schlagen-3') === 3 && doc.querySelector('#board') === dasBrett, 'Stufen 2 und 3 auf demselben Brett, eigene Sterne je Stufe');
+    const fest = doc.querySelector('.bn-fest');
+    t(!!fest && doc.querySelectorAll('.overlay').length === 1 && fest.querySelectorAll('.an').length === 2 && /Stufe 1 noch einmal/.test(fest.textContent) && ['Weiter', 'Nochmal', 'Übersicht'].every(x => knopf(new RegExp('^' + x))), 'Eine Ergebniskarte am Ende des Steins: zwei Sterne, Hinweis auf Stufe 1, drei Knöpfe');
+    const vorher = JSON.stringify(CA.progress().stars); knopf(/^Weiter/).click(); await sleep(200);
+    t(!!doc.querySelector('.kd-stein.jetzt[data-kd="k1-turm3"]') && !doc.querySelector('.overlay, .bn-ebene, .bn-ding') && JSON.stringify(CA.progress().stars) === vorher, 'Weiter: Hafenkarte, der nächste Stein leuchtet, nichts bleibt liegen');
+    await oeffne('k2-schlagen-2', 200); doc.querySelector('.back').click(); await sleep(200);
+    t(!!doc.querySelector('.kd-stein') && JSON.stringify(CA.progress().stars) === vorher, 'Zurück aus der Stufe: Karte, keine neuen Sterne');
     await oeffne('k2-schlagen-springer', 300);
     t(!/Beispiel/.test(zaehler()) && brett().includes('N'), 'Der Springer schlägt: ohne lange Vorführung, mit dem Springer');
     await oeffne('k2-springer-fleiss', 300);

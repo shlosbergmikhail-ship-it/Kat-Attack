@@ -127,12 +127,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   P2.stars['k1-turm1'] = 2;
   C2.openStation(0, ix('k1-turm1b')); await sleep(150); d2.querySelectorAll('.overlay').forEach(o => o.remove());
   d2.querySelector('[data-a="testok"]').click(); await sleep(100);
-  k2(/^Weiter$/).click(); await sleep(100);
+  for (let n = 0; n < 60 && !k2(/^Weiter$/); n++) await sleep(100);
+  k2(/^Weiter$/).click(); for (let n = 0; n < 60 && (!d2.querySelector('.kd-welt') || w2.BUEHNE.laeuft()); n++) await sleep(100);
   t(!!d2.querySelector('.kd-welt') && /Turm-Land/.test(d2.querySelector('.kd-titel').textContent) && d2.querySelector('.kd-stein.jetzt[data-kd="k1-turm-farbroller"]'), '„Weiter“ nach Stein 2: zurück auf die Karte, das Kätzchen steht am leuchtenden Stein 3 (Lehrkraft 21.12.)');
   P2.stars['k1-turm-farbroller'] = 2;
   C2.openStation(0, ix('k1-turm-lab')); await sleep(150); d2.querySelectorAll('.overlay').forEach(o => o.remove());
   d2.querySelector('[data-a="testok"]').click(); await sleep(100);
-  k2(/^Weiter$/).click(); await sleep(100);
+  for (let n = 0; n < 60 && !k2(/^Weiter$/); n++) await sleep(100);
+  k2(/^Weiter$/).click(); for (let n = 0; n < 60 && (!d2.querySelector('.kd-welt') || w2.BUEHNE.laeuft()); n++) await sleep(100);
   t(!!d2.querySelector('.kd-welt') && /Turm-Land/.test(d2.querySelector('.kd-titel').textContent) && d2.querySelector('[data-kdb="0"]').classList.contains('auf') && /Rennen wartet/.test(d2.querySelector('#kd-mira').textContent), '„Weiter“ nach dem letzten Turm-Stein: Turm-Land, Brücke offen, Mira zeigt auf die Rennbahn');
   // Stein 3 der Großputz (staubiger Flur), Stein 4 das Labyrinth: erst im Hellen, Kisten sichtbar
   C2.openStation(0, ix('k1-turm-farbroller')); await sleep(250); [...d2.querySelectorAll('.overlay [data-k]')].forEach(b => b.click()); await sleep(150);
@@ -141,7 +143,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!d2.querySelector('.tray [data-a=bereit]') && d2.querySelectorAll('#board .it-wall').length > 0 && /Zieh den Turm zum Ziel/.test(d2.querySelector('.say').textContent), 'Stein 4: Labyrinth beginnt im Hellen, Kisten sichtbar');
   C2.openStation(0, ix('k1-laeufer1')); await sleep(150); d2.querySelectorAll('.overlay').forEach(o => o.remove());
   d2.querySelector('[data-a="testok"]').click(); await sleep(100);
-  k2(/^Übersicht$/).click(); await sleep(100);
+  for (let n = 0; n < 60 && !k2(/^Übersicht$/); n++) await sleep(100);
+  k2(/^Übersicht$/).click(); for (let n = 0; n < 60 && (!d2.querySelector('.kd-welt') || w2.BUEHNE.laeuft()); n++) await sleep(100);
   t(!!d2.querySelector('.kd-welt') && /Läufer-Land/.test(d2.querySelector('.kd-titel').textContent), '„Übersicht“ nach einer Kapitel-1-Station: Dorfkarte');
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));

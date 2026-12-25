@@ -108,10 +108,10 @@
         + `<button class="btn" data-z="neu" ${busy ? 'disabled' : ''} style="width:auto;height:auto">↺ Raum neu wischen</button>`);
       e.querySelector('[data-z="neu"]').addEventListener('click', () => { if (!busy) beginnen(L, true); });
     }
-    const START = ['Hatschi! Alles verstaubt! Fahr mit dem Turm über den Staub. Wo er langfährt, wischt er alles sauber.',
+    const START = ['Hatschi! Alles verstaubt! Wisch mit dem Turm über jedes staubige Feld.',
       'Jetzt die Kammer. Der Rekord liegt bei 5 Zügen. Schaffst du das auch?',
       'Der lange Saal! Überleg zuerst: Wischst du besser in langen oder in kurzen Bahnen?',
-      'Im Kistenkeller stehen Kisten im Weg. Der Turm muss außen herum.',
+      'Ab in den Keller! Wisch um die Kisten herum.',
       'Und jetzt das ganze Brett! Such dir einen klugen Weg, bevor du losfährst.'];
     function beginnen(raum, gleich = false) {
       ctx.bump(); L = raum; turm = mopp = L.start; sauber = new Set([turm]); frisch = new Set(); zuege = 0; busy = false; blank = false;

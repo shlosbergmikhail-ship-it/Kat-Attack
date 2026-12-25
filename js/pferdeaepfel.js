@@ -66,7 +66,7 @@
       else {
         niederlagen++;
         ctx.say(s.w.length ? 'Deine Springer können nicht mehr springen. Schwarz gewinnt.' : 'Beide Springer geschlagen. Schwarz gewinnt.', 'bad');
-        ctx.later(async () => { const k = await ctx.overlay('<h3>Noch mal?</h3><p>Tipp: Stell deine Springer nicht dorthin, wo ein schwarzer Springer hinspringen kann. Und schlag, wenn es geht!</p>', ['Noch mal', 'Übersicht']); if (k === 0) neu(); else if (k === 1) CA.showHome(); }, 900);
+        ctx.later(async () => { const k = await ctx.overlay('<h3>Noch mal?</h3><p>Tipp: Stell deine Springer nicht dorthin, wo ein schwarzer Springer hinspringen kann. Und schlag, wenn es geht!</p>', ['Noch mal', 'Übersicht']); if (k === 0) neu(); else if (k === 1) (ctx.heim || CA.showHome)(); }, 900); // zurück auf die Hafenkarte, nicht auf die Weltkarte
       }
       return true;
     }

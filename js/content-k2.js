@@ -12,51 +12,51 @@ window.KAPITEL2 = {
     // Runde 4 (Dame) mit mehr Figuren, die nach und nach in Reichweite ziehen.
     // Lehrkraft 11.12. (abends): dasselbe Prinzip wie in Kapitel 1 – je Figur erst „… schlägt“, dann „Der fleißige …“.
     // Beim Einführen opfert sich nach jedem Schlag sofort eine schwarze Figur: Jeder Schlag ist genau ein Zug.
-    { id: 'k2-schlagen', titel: 'Der Turm schlägt', gruppe: 'Turm', typ: 'schlagfolge', figur: 'r', schwarz: [2, 3, 3],
-      intro: 'Jetzt wird geschlagen! Du schlägst, indem du auf das Feld der schwarzen Figur ziehst. Die Figur muss vom Brett. Erst ziehst du, dann zieht Schwarz.' },
+    { id: 'k2-schlagen', titel: 'Der Turm schlägt', gruppe: 'Turm', typ: 'schlagfolge', figur: 'r', schwarz: [2, 3, 3], sprechdemo: true,
+      intro: 'Schlag eine schwarze Figur! Zieh auf ihr Feld.' },
     { id: 'k1-turm3', titel: 'Der fleißige Turm', gruppe: 'Turm', typ: 'mower', figur: 'r', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
-      intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
+      intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst! Überleg dir zuerst die Reihenfolge.' },
     { id: 'k2-schlagen-laeufer', titel: 'Der Läufer schlägt', gruppe: 'Läufer', typ: 'schlagfolge', figur: 'b', schwarz: [2, 3, 3], vorfuehrung: false,
-      intro: 'Der Läufer schlägt schräg, so wie er zieht. Nach jedem Schlag zieht Schwarz und stellt sich ungeschickt hin.' },
+      intro: 'Der Läufer schlägt, wie er zieht: schräg. Schlag eine schwarze Figur!' },
     { id: 'k1-laeufer3', titel: 'Der fleißige Läufer', gruppe: 'Läufer', typ: 'mower', figur: 'b', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
-      intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
+      intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst! Überleg dir zuerst die Reihenfolge.' },
     { id: 'k2-schlagen-dame', titel: 'Die Dame schlägt', gruppe: 'Dame', typ: 'schlagfolge', figur: 'q', schwarz: [3, 3, 4], vorfuehrung: false,
-      intro: 'Die Dame schlägt gerade und schräg, so wie sie zieht. Nach jedem Schlag zieht Schwarz und stellt sich ungeschickt hin.' },
+      intro: 'Die Dame schlägt gerade und schräg. Schlag eine schwarze Figur!' },
     { id: 'k1-dame3', titel: 'Die fleißige Dame', gruppe: 'Dame', typ: 'mower', figur: 'q', bauern: true, maeuse: [4, 5, 5, 6, 6], help: 3,
-      intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
+      intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst! Überleg dir zuerst die Reihenfolge.' },
     { id: 'k2-koenig', titel: 'Auch der König schlägt', gruppe: 'König', typ: 'koenigschlag',
       aufgaben: ['6k1/5ppp/8/8/8/8/5PPP/4bK2 w - - 0 1', '8/5ppp/3k4/8/2pK4/8/5PPP/8 w - - 0 1', '8/2k5/8/2Pn4/2K5/8/8/8 w - - 0 1'],
-      intro: 'Auch der König kann schlagen! Aber er darf nur Figuren schlagen, die nicht beschützt sind. Und er darf nie auf ein Feld ziehen, das angegriffen wird.' },
+      intro: 'Auch der König darf schlagen. Aber nur Figuren, die niemand beschützt!' },
     { id: 'k2-schlagen-springer', titel: 'Der Springer schlägt', gruppe: 'Springer', typ: 'schlagfolge', figur: 'n', schwarz: [2, 3, 3], vorfuehrung: false,
-      intro: 'Der Springer schlägt mit seinem Sprung: Er landet auf der schwarzen Figur. Was dazwischen steht, ist egal.' },
+      intro: 'Der Springer landet auf der schwarzen Figur. Was dazwischen steht, ist egal. Schlag eine schwarze Figur!' },
     { id: 'k2-springer-fleiss', titel: 'Der fleißige Springer', gruppe: 'Springer', typ: 'mower', figur: 'n', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
-      intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
+      intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst! Überleg dir zuerst die Reihenfolge.' },
     { id: 'k2-aepfel', titel: 'Pferdeäpfel mit Schlagen', gruppe: 'Springer', typ: 'apples2', stufe: 1,
-      intro: 'Jeder hat zwei Springer. Jedes Feld, das ein Springer verlässt, bekommt einen Pferdeapfel. Und es darf geschlagen werden! Die weißen Pferde lassen rote Äpfel fallen, die schwarzen grüne. Auf Pferdeäpfel darf keiner springen. Wer nicht mehr springen kann oder keinen Springer mehr hat, verliert.',
+      intro: 'Jeder hat zwei Springer. Wo einer losspringt, bleibt ein Pferdeapfel liegen. Auf Äpfel darf keiner springen! Schlagen ist erlaubt. Wer nicht mehr springen kann oder keinen Springer mehr hat, verliert.',
       auftrag: 'Du bist Weiß. Tippe einen Springer an und spring los!' },
     { id: 'k2-schlagen-bauer', titel: 'Der Bauer schlägt', gruppe: 'Bauer', typ: 'schlagfolge', figur: 'p', schwarz: [1, 2, 2], vorfuehrung: false,
-      intro: 'Achtung: Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld weit.' },
+      intro: 'Achtung! Geradeaus zieht der Bauer nur. Er schlägt schräg nach vorn, ein Feld weit.' },
     { id: 'k1-bauer2', titel: 'Der fleißige Bauer', gruppe: 'Bauer', typ: 'mower', figur: 'p', bauern: true, maeuse: [1, 2, 3, 3, 4], help: 1,
-      intro: 'Der Bauer zieht geradeaus, aber er schlägt schräg nach vorn, ein Feld. Schlag mit jedem Zug einen schwarzen Bauern, einen nach dem anderen!' },
+      intro: 'Schräg nach vorn, ein Feld! So schlägt dein Bauer. Schlag mit jedem Zug einen schwarzen Bauern.' },
     // Audit 19.12.: kurze Pflichtübung zum Bauerndiplom (Nr. 1); die längere Station bleibt Kür
     { id: 'k2-zaehlen-kurz', titel: 'Felder zählen', gruppe: 'Felder zählen', typ: 'zaehlen', runden: 3, antippen: true,
       intro: 'Tippe alle Felder an, auf die deine Figur ziehen kann. Auch die am Rand! Tippe dann auf „Fertig“.' },
     // Lehrkraft 19.12.: Felder zählen (Bauerndiplom Nr. 1) als Kür im Mäusehafen; Wiederholung im Turnierlager
     { id: 'k1-zaehlen', bonus: true, titel: 'Worauf passt die Figur auf?', gruppe: 'Extra: Felder zählen', typ: 'zaehlen', runden: 6,
       antippen: true,
-      intro: 'Deine Figur passt auf viele Felder auf. Im Schach sagt man, sie kontrolliert diese Felder. Tippe alle Felder an, auf die sie ziehen kann. Dann drück auf „Fertig“.' },
+      intro: 'Deine Figur passt auf Felder auf. Im Schach heißt das: Sie kontrolliert sie. Tippe alle Felder an, auf die sie ziehen kann!' },
     // Neue Prüfung (Lehrkraft 9.12.: „Neue einfache Prüfung“): drei „Lohnt sich?“, drei „Finde den Schlag“. 5 von 6.
     // Lehrkraft 12.12. (abends): Werte und Tausch sind zum Fischmarkt gewandert; die Prüfung fragt nur noch das Schlagen ab.
     // Je Figur eine Stellung mit Königen: Genau ein Schlag ist möglich, die geschlagene Figur ist ungeschützt (tools: siehe Notiz).
     { id: 'k2-boss', sprecher: 'flosse', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'pruefung2', boss: true,
-      intro: 'Sechs Aufgaben ohne Tipps: Mit jeder Figur einmal schlagen. Mit 5 richtigen hast du bestanden.',
+      intro: 'Sechs Bretter, sechs Figuren, keine Tipps! Mit fünf richtigen hast du bestanden.',
       aufgaben: [
-        { art: 'schlag', fen: 'K7/7p/8/2r5/6b1/3k4/6R1/8 w - - 0 1', gut: ['g2g4'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem Turm schlägst du den Läufer.' },
-        { art: 'schlag', fen: '8/8/8/2r5/4K3/4B3/8/k3n3 w - - 0 1', gut: ['e3c5'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem Läufer schlägst du den Turm.' },
-        { art: 'schlag', fen: 'k7/2r5/8/8/6b1/K7/5N2/8 w - - 0 1', gut: ['f2g4'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem Springer schlägst du den Läufer.' },
-        { art: 'schlag', fen: 'r7/8/8/8/7K/8/5Q1p/1k6 w - - 0 1', gut: ['f2h2'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit der Dame schlägst du den Bauern.' },
-        { art: 'schlag', fen: '2k5/8/8/2K5/8/4n3/5P2/4n3 w - - 0 1', gut: ['f2e3'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem Bauern schlägst du den Springer.' },
-        { art: 'schlag', fen: '8/8/1p6/5k2/3r4/2K5/8/8 w - - 0 1', gut: ['c3d4'], text: 'Eine schwarze Figur kannst du schlagen. Finde sie und schlag sie!', warum: 'Mit dem König schlägst du den Turm.' },
+        { art: 'schlag', fen: 'K7/7p/8/2r5/6b1/3k4/6R1/8 w - - 0 1', gut: ['g2g4'], text: 'Nur eine Figur kannst du schlagen. Finde sie!', warum: 'Mit dem Turm schlägst du den Läufer.' },
+        { art: 'schlag', fen: '8/8/8/2r5/4K3/4B3/8/k3n3 w - - 0 1', gut: ['e3c5'], text: 'Nur eine Figur kannst du schlagen. Finde sie!', warum: 'Mit dem Läufer schlägst du den Turm.' },
+        { art: 'schlag', fen: 'k7/2r5/8/8/6b1/K7/5N2/8 w - - 0 1', gut: ['f2g4'], text: 'Nur eine Figur kannst du schlagen. Finde sie!', warum: 'Mit dem Springer schlägst du den Läufer.' },
+        { art: 'schlag', fen: 'r7/8/8/8/7K/8/5Q1p/1k6 w - - 0 1', gut: ['f2h2'], text: 'Nur eine Figur kannst du schlagen. Finde sie!', warum: 'Mit der Dame schlägst du den Bauern.' },
+        { art: 'schlag', fen: '2k5/8/8/2K5/8/4n3/5P2/4n3 w - - 0 1', gut: ['f2e3'], text: 'Nur eine Figur kannst du schlagen. Finde sie!', warum: 'Mit dem Bauern schlägst du den Springer.' },
+        { art: 'schlag', fen: '8/8/1p6/5k2/3r4/2K5/8/8 w - - 0 1', gut: ['c3d4'], text: 'Nur eine Figur kannst du schlagen. Finde sie!', warum: 'Mit dem König schlägst du den Turm.' },
       ] }
   ]
 };
@@ -68,8 +68,7 @@ window.KAPITEL2 = {
 (function () {
   const K = window.KAPITEL2, raus = [];
   const ART = { schlagfolge: 'schwarz', mower: 'maeuse', koenigschlag: 'aufgaben' };
-  const BAUERN = n => (n === 1 ? 'ein schwarzer Bauer' : n + ' schwarze Bauern');
-  const FIGUREN = n => (n === 1 ? 'eine schwarze Figur' : n + ' schwarze Figuren');
+  const ZAHL = ['', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs']; // Zahlen als Wort: so werden sie auch gesprochen
   K.stationen.forEach(st => {
     const feld = ART[st.typ] || (st.id === 'k2-zaehlen-kurz' ? 'runden' : null);
     const liste = feld === 'runden' ? Array.from({ length: st.runden }, (_, i) => i) : feld ? st[feld] : null;
@@ -80,9 +79,9 @@ window.KAPITEL2 = {
       if (i > 0) {
         s.id = st.id + '-' + (i + 1); s.titel = st.titel + ' · Stufe ' + (i + 1);
         if (st.typ === 'schlagfolge' || st.typ === 'koenigschlag') s.vorfuehrung = false;
-        if (st.typ === 'schlagfolge') s.intro = `Stufe ${i + 1}: Jetzt sind es ${FIGUREN(wert)}.`;
-        if (st.typ === 'mower') s.intro = `Stufe ${i + 1}: ${BAUERN(wert)}. Kein Zug umsonst: Schlag mit jedem Zug einen!`;
-        if (st.typ === 'koenigschlag') s.intro = `Stufe ${i + 1}: Welche Figur darf dein König schlagen?`;
+        if (st.typ === 'schlagfolge') s.intro = `Stufe ${i + 1}! ${ZAHL[wert]} schwarze Figuren. Schlag sie alle!`;
+        if (st.typ === 'mower') s.intro = `Stufe ${i + 1}! ${ZAHL[wert]} schwarze Bauern. Kein Zug umsonst!`;
+        if (st.typ === 'koenigschlag') s.intro = `Stufe ${i + 1}! Welche Figur darf dein König schlagen?`;
       }
       // 24.12.: „Der fleißige …“: Stufe 1 und 2 sind immer Pflicht, ab Stufe 3 freiwillig (Schild „Die Fleißigen“, js/katzendorf.js)
       if (st.typ === 'mower') { if (i < 2) s.pflicht = true; else s.bonus = true; }
