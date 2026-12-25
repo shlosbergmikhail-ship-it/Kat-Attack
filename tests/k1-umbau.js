@@ -89,7 +89,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   {
     await oeffne('k1-bauer2', 300);
     const S0 = stuecke();
-    t(S0.some(x => x.p === 'P') && S0.some(x => x.p === 'p') && /Schräg nach vorn.*So schlägt dein Bauer/.test(sag() + K2.stationen.find(s => s.id === 'k1-bauer2').intro), 'Der Bauer schlägt schräg: weißer Bauer gegen schwarze Bauern');
+    t(S0.some(x => x.p === 'P') && S0.some(x => x.p === 'p') && /Schräg nach vorn.*Schlag den schwarzen Bauern/.test(sag() + K2.stationen.find(s => s.id === 'k1-bauer2').intro), 'Der Bauer schlägt schräg: weißer Bauer gegen schwarze Bauern');
   }
   // 6. Prüfung K1: Bauer nur geradeaus
   {

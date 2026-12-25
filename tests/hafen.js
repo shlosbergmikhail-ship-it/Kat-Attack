@@ -44,7 +44,7 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   t(doc.querySelectorAll('.kd-stein').length === 14 && JSON.stringify(alle) === JSON.stringify(pflicht.map(s => s.id)), `Hafenkarte: 14 Steine enthalten alle ${pflicht.length} Pflichtaufgaben in der richtigen Reihenfolge`);
   const reihe = []; for (let n = 0; n < 60; n++) { const j = doc.querySelector('.kd-stein.jetzt'); if (!j) break; reihe.push(j.dataset.kd); P.stars[j.dataset.kd] = 1; CA.maeusehafen.start(); await sleep(5); }
   t(JSON.stringify(reihe) === JSON.stringify(alle), 'Der leuchtende Stein führt durch alle Stufen bis zur Prüfung (' + reihe.length + ')');
-  doc.querySelectorAll('.kd-stein')[1].click(); await sleep(50);
+  doc.querySelectorAll('.kd-stein')[2].click(); await sleep(50);
   t(doc.querySelectorAll('[data-stufe]').length === 2, 'Fertiger Stein: Auswahl der zwei Pflichtstufen');
   doc.querySelectorAll('[data-stufe]')[1].click(); await sleep(150);
   t(/^Stufe 2 von 2$/.test(doc.querySelector('.counter').getAttribute('aria-label')) && /fleißige Turm$/.test(doc.querySelector('.topbar .title').textContent) && !doc.querySelector('.kd-wahl'), 'Gewählte Stufe öffnet sich');

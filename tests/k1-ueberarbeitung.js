@@ -212,7 +212,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(2000); t(!!doc.querySelector('.bn-weiter') && /Richtig/.test(sag()), 'Die Lösung bleibt stehen, bis das Kind auf „Weiter“ tippt'); doc.querySelector('.bn-weiter').click(); await sleep(1200);
     const G = figuren()[0]; tap(w.soloMoves(G.p.toLowerCase(), G.sq, new w.Set(), new w.Set())[0]);
     doc.querySelector('.tray [data-a="fertig"]').click(); await sleep(50);
-    t(/vergessen/.test(sag()) && doc.querySelectorAll('#board .m-hint').length > 0, 'Felder vergessen: gelb markiert: ' + sag());
+    t(/^Fast geschafft!/.test(sag()) && doc.querySelectorAll('#board .m-fehlt').length > 0, 'Felder vergessen: gelb markiert: ' + sag());
   }
   // 9. Figuren-Buchstaben: Merkhilfe
   {

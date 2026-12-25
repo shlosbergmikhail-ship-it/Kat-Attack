@@ -190,7 +190,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     zug(idx('c4'), idx('d5')); await sleep(60);
     t(/schnappt sich den Springer/.test(sag()), 'Aufgabe 3: Kxd5 schnappt sich den Springer');
     await sleep(2200);
-    t(s1 >= 1 && s1 < 3 && s2 >= 1 && CA.starsOf('k2-koenig-3') === 3, `Auch der König schlägt: drei Stufen geschafft, ein Fehlversuch kostet einen Stern (${s1}, ${s2}, ${CA.starsOf('k2-koenig-3')} Sterne)`);
+    t(s1 >= 1 && s2 >= 1 && CA.starsOf('k2-koenig-3') === 3, `Auch der König schlägt: drei Stufen geschafft, der erste Fehlversuch kostet keinen Stern (${s1}, ${s2}, ${CA.starsOf('k2-koenig-3')} Sterne)`);
   }
   // Schach aus Versehen: kurzer Hinweis, der Zug zählt
   {
