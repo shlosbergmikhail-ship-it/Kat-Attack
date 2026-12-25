@@ -182,7 +182,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const s1 = CA.starsOf('k2-koenig');
     // Lehrkraft 22.12.: Aufgabe 2 und 3 sind eigene Stufen (eigene Steine), ohne Vorführung
     await oeffne('k2-koenig-2', 300);
-    t(/^1\/1/.test(doc.querySelector('.counter').textContent) && brett()[idx('d4')] === 'K', 'Stufe 2: sofort die zweite Stellung, ohne Vorführung');
+    t(/^2\/3/.test(doc.querySelector('.counter').textContent.trim()) && brett()[idx('d4')] === 'K', 'Stufe 2: sofort die zweite Stellung, ohne Vorführung');
     zug(idx('d4'), idx('c5')); await sleep(1800);
     zug(idx('d4'), idx('c4')); await sleep(2200);
     const s2 = CA.starsOf('k2-koenig-2');

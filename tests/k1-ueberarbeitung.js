@@ -205,11 +205,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await oeffne('k1-zaehlen', 300);
     const F = figuren(), fig = F[0], typ = fig.p.toLowerCase();
     const ziele = w.soloMoves(typ, fig.sq, new w.Set(), new w.Set());
-    t(doc.querySelector('.tray [data-a="fertig"]') && /passt auf viele Felder auf/.test(sag()) && /kontrolliert/.test(sag()) && doc.querySelector('.topbar .title').textContent.includes('Worauf passt die Figur auf?'), 'Worauf passt die Figur auf? Felder antippen, „kontrolliert“ erklärt');
+    t(doc.querySelector('.tray [data-a="fertig"]') && /Tippe alle Felder an/.test(sag()) && /kontrolliert/.test(CA.findStation('k1-zaehlen').st.intro) && /* 25.12.: Die Erklärung steht auf der Karte mit „Los!“ */ doc.querySelector('.topbar .title').textContent.includes('Worauf passt die Figur auf?'), 'Worauf passt die Figur auf? Felder antippen, „kontrolliert“ erklärt');
     for (const z of ziele) { tap(z); await sleep(3); }
     doc.querySelector('.tray [data-a="fertig"]').click(); await sleep(50);
     t(new RegExp(`Richtig, alle ${ziele.length} Felder`).test(sag()), 'Alle Felder angetippt: ' + sag());
-    await sleep(2000);
+    await sleep(2000); t(!!doc.querySelector('.bn-weiter') && /Richtig/.test(sag()), 'Die Lösung bleibt stehen, bis das Kind auf „Weiter“ tippt'); doc.querySelector('.bn-weiter').click(); await sleep(100);
     const G = figuren()[0]; tap(w.soloMoves(G.p.toLowerCase(), G.sq, new w.Set(), new w.Set())[0]);
     doc.querySelector('.tray [data-a="fertig"]').click(); await sleep(50);
     t(/vergessen/.test(sag()) && doc.querySelectorAll('#board .m-hint').length > 0, 'Felder vergessen: gelb markiert: ' + sag());

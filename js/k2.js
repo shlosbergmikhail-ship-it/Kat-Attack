@@ -435,9 +435,9 @@
     }
     const rest = () => V.b.filter(p => p && !isW(p)).length;
     function load() {
-      const R = st.runden[ri]; V.load(fen(R)); b.clearArrows(); if (ctx.buehne) b.neueAufgabe(); V.draw(); busy = false;
+      const R = st.runden[ri]; V.load(fen(R)); b.clearArrows(); if (ctx.buehne) { b.neueAufgabe(); knoepfe(); } V.draw(); busy = false;
       ctx.counter(`Runde ${ri + 1}/${st.runden.length}`);
-      ctx.say(R.text || (ri === 0 ? (st.vorfuehrung === false ? st.intro + ' Schlag eine schwarze Figur!' : 'Jetzt du! Schlag eine schwarze Figur.') : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`));
+      ctx.say(R.text || (ri === 0 ? (st.vorfuehrung === false ? st.intro + ' Schlag eine schwarze Figur!' : mitDemo ? 'Schlag eine schwarze Figur: Zieh auf ihr Feld.' : 'Jetzt du! Schlag eine schwarze Figur.') : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`));
       ctx.select(q => !busy && isW(V.b[q]), (f, t) => legalMoves(mk(V.b, 'w')).some(m => m.from === f && m.to === t), () => (busy ? -1 : V.b.findIndex(isW)));
     }
     const DEM = { r: 'dem Turm', b: 'dem Läufer', n: 'dem Springer', q: 'der Dame', p: 'dem Bauern', k: 'dem König' };
@@ -466,11 +466,27 @@
       }, 900);
     });
     // Vorführung (Lehrkraft 8.12.: der Turm schlägt wirklich; 9.12.: mit Zugfolge)
+    // Gesprochene Vorführung (25.12., Sprecherdrehbuch in docs/): feste Stellung, damit eine Aufnahme immer passt. Der Turm schlägt
+    // erst senkrecht, dann waagerecht. Jede Bewegung hängt an ihrer Sprechblase, nicht an festen Zeiten.
+    async function sprechdemo() {
+      const zug = async (a, z, gut) => { V.move(sqi(a), sqi(z)); V.draw(gut ? { [sqi(z)]: 'good' } : {}); return ctx.wait(420); };
+      V.load('6n1/8/3b4/8/8/8/3R4/8 w - - 0 1'); b.clearArrows(); b.neueAufgabe(); V.draw(); ctx.counter('Beispiel'); ctx.select(() => false); ctx.buttons({});
+      return await ctx.sprich('k2-turm.1')
+        && await ctx.sprich('k2-turm.2', { bei: { turm: () => b.flash(sqi('d2'), 'hint', 1100) } })
+        && await ctx.sprich('k2-turm.3', { bei: { los: () => b.arrow(sqi('d2'), sqi('d6'), 'good', 1500) }, danach: 0 })
+        && await zug('d2', 'd6', true) && await ctx.sprich('k2-turm.4')
+        && await ctx.sprich('alle.schwarz-dran', { danach: 60 }) && await zug('g8', 'f6')
+        && await ctx.sprich('k2-turm.5', { bei: { los: () => b.arrow(sqi('d6'), sqi('f6'), 'good', 1700) }, danach: 60 })
+        && await zug('d6', 'f6', true) && await ctx.sprich('alle.jetzt-du');
+    }
+    function zeigDemo(nochmal) {
+      busy = true;
+      if (nochmal || ctx.buehne.vorherWert) ctx.tray('<button class="btn" data-los="1">Überspringen</button>').querySelector('[data-los]').addEventListener('click', () => { ctx.bump(); ctx.tray(null); load(); });
+      sprechdemo().then(ok => { if (ok && ctx.alive()) { ctx.tray(null); load(); } });
+    }
     async function vorfuehrung() {
-      const R = st.runden[0]; V.load(fen(R)); b.clearArrows(); if (ctx.buehne) b.neueAufgabe(); V.draw(); ctx.counter('Beispiel'); ctx.select(() => false);
-      // Mit Übergängen: Die Erklärung stand gerade auf der Karte mit „Los!“, hier genügt ein Satz. Wer den Stein schon kennt, darf überspringen
-      if (ctx.buehne && ctx.buehne.vorherWert) ctx.tray('<button class="btn" data-los="1">Kenne ich schon, los!</button>').querySelector('[data-los]').addEventListener('click', () => { ctx.bump(); ctx.tray(null); load(); });
-      ctx.say(ctx.buehne ? 'Schau zu, wie der Turm schlägt!' : st.intro + ' Schau zu!'); if (!await ctx.wait(ctx.buehne ? 1900 : 3800)) return false;
+      const R = st.runden[0]; V.load(fen(R)); b.clearArrows(); V.draw(); ctx.counter('Beispiel'); ctx.select(() => false);
+      ctx.say(st.intro + ' Schau zu!'); if (!await ctx.wait(3800)) return false;
       const m1 = schlaege()[0]; b.arrow(m1.from, m1.to, 'good', 1400);
       ctx.say(`${cap(DER[V.b[m1.from].toLowerCase()])} schlägt ${DEN[V.b[m1.to].toLowerCase()]}: Er zieht einfach auf ihr Feld.`); if (!await ctx.wait(2600)) return false;
       V.move(m1.from, m1.to); V.draw({ [m1.to]: 'good' }); ctx.say('Zack! Die Figur ist geschlagen und muss vom Brett.', 'good'); if (!await ctx.wait(2400)) return false;
@@ -484,9 +500,12 @@
       }
       ctx.say('Weiß zieht, dann Schwarz, dann wieder Weiß. Jetzt du!', 'good'); return ctx.wait(2200);
     }
-    ctx.buttons({ tip: () => { if (busy) return; const m = schlaege()[0]; if (m) { b.arrow(m.from, m.to, 'good', 1600); ctx.say('Diese Figur kannst du schlagen.'); } } });
+    const mitDemo = ctx.buehne && st.sprechdemo;
+    const knoepfe = () => ctx.buttons({ tip: () => { if (busy) return; const m = schlaege()[0]; if (m) { b.arrow(m.from, m.to, 'good', 1600); ctx.say('Diese Figur kannst du schlagen.'); } }, demo: mitDemo ? () => { if (busy) return; ctx.bump(); zeigDemo(true); } : null });
+    knoepfe();
     if (st.vorfuehrung === false) load();
-    else vorfuehrung().then(ok => { if (ok && ctx.alive()) { if (ctx.buehne) ctx.tray(null); load(); } });
+    else if (mitDemo) zeigDemo(false);
+    else vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
   };
 
   // ---------- Prüfung Kapitel 2, neu (Lehrkraft 9.12.2026: „Neue einfache Prüfung“) ----------
@@ -727,11 +746,13 @@
   ];
   TYPES.koenigschlag = (ctx, st) => {
     const V = view(ctx), b = ctx.board;
-    let k = 0, verboten = 0, busy = true, P;
+    let k = 0, verboten = 0, busy = true, P, gezeigt = false;
     ctx.hearts(null);
     const NAME_AKK = { p: 'den Bauern', n: 'den Springer', b: 'den Läufer', r: 'den Turm', q: 'die Dame' };
     async function vorfuehrung() {
       ctx.select(() => false); ctx.counter('Beispiel');
+      if (ctx.buehne && (gezeigt || ctx.buehne.vorherWert)) ctx.tray('<button class="btn" data-los="1">Überspringen</button>').querySelector('[data-los]').addEventListener('click', () => { ctx.bump(); ctx.tray(null); load(); });
+      gezeigt = true;
       for (const B of KOENIG_VORFUEHRUNG) {
         V.load(B.fen); b.clearArrows(); V.draw(); ctx.say(B.text);
         if (!await ctx.wait(3600)) return false;
@@ -757,7 +778,7 @@
       return ctx.wait(1400);
     }
     function load() {
-      P = st.aufgaben[k]; V.load(P); b.clearArrows(); V.draw(); busy = false;
+      P = st.aufgaben[k]; V.load(P); b.clearArrows(); if (ctx.buehne) { b.neueAufgabe(); ctx.tray(null); } V.draw(); busy = false;
       ctx.counter(`${k + 1}/${st.aufgaben.length}`);
       ctx.say(k === 0 ? 'Welche Figur kann sich dein König schnappen? Zieh ihn dorthin.' : 'Welche Figur kann sich der König hier schnappen?');
       const wk = V.b.indexOf('K');
@@ -788,9 +809,10 @@
         if (k < st.aufgaben.length) return load();
         const stars = verboten === 0 ? 3 : verboten <= 2 ? 2 : 1;
         ctx.finish(stars, verboten ? `${verboten} ${verboten === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Alles auf Anhieb richtig!');
-      }, 1700);
+      }, ctx.buehne ? 0 : 1700);
     });
-    ctx.buttons({ tip: () => { if (busy) return; const m = KG.zuege(V.b, 'w').find(x => x.cap); if (m) { b.arrow(m.from, m.to, 'good', 1800); ctx.say('Hier kann der König sicher schlagen.'); } } });
+    ctx.buttons({ tip: () => { if (busy) return; const m = KG.zuege(V.b, 'w').find(x => x.cap); if (m) { b.arrow(m.from, m.to, 'good', 1800); ctx.say('Hier kann der König sicher schlagen.'); } },
+      demo: ctx.buehne ? () => { if (busy) return; busy = true; ctx.bump(); vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); }); } : null });
     if (st.vorfuehrung === false) load(); // Lehrkraft 22.12.: nur Stufe 1 zeigt die Vorführung
     else vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
   };

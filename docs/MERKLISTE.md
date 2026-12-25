@@ -17,9 +17,11 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 
 ## Pilot Übergänge (Zweig `uebergaenge`, nur Prüfseite)
 
-- `js/buehne.js`: Karte → Brett → Stufen auf demselben Brett → Ergebniskarte → Karte, bisher nur „Der Turm schlägt“ (`PILOT`). Konzept: https://claude.ai/artifact/5WoUYTqeXEFxZzkXPvAjgK
-- Offen: Freigabe der Lehrkraft, Test auf einem echten Schul-iPad, dann die übrigen Schlag-Steine im Mäusehafen, danach die anderen Kapitel
-- 25.12.: Referenzaufnahme ausgewertet; daraus Pfotenspur beim Ziehen, goldener Blitz beim Schlagen, alte Figuren schrumpfen weg. Offen: automatisch weiter oder Pfeil zwischen den Stufen
+- `js/buehne.js`: Karte → Brett → Stufen auf demselben Brett → Ergebniskarte → Karte; läuft im ganzen Mäusehafen außer der Prüfung (`AN`). Konzept: https://claude.ai/artifact/5WoUYTqeXEFxZzkXPvAjgK
+- Regeln (Lehrkraft 25.12.): Figuren gleiten nur bei richtigen Zügen, sonst schrumpfen und neu aufspringen (gilt im ganzen Spiel, `js/board.js`). Automatisch weiter nur, wenn es nichts zu lesen gibt; nach einem Stern Merksatz mit Weiter-Pfeil. Erst Sterne, dann Kätzchen
+- `FEST` in `js/buehne.js`: Feier je Kapitel (Mäusehafen Seifenblasen; Konfetti, Kronen, Turmspitzen, Dampf, Sternschnuppen, Glühwürmchen liegen bereit)
+- Sprache: `js/stimme.js` (feste ID je Sprechblase, Marken, Dauer aus der Aufnahme). Drehbuch „Der Turm schlägt“: https://claude.ai/artifact/5f9tVgF51GD2iXtF8QjsLo. Noch keine Aufnahmen; die übrigen Texte sind noch nicht auf gesprochene Sprache umgestellt
+- Offen: Freigabe der Lehrkraft, Test auf einem echten Schul-iPad, danach Katzendorf, Arena und Königshof
 
 ## Karten, noch offen
 - [ ] Mäusehafen, Katzenarena und Königshof ebenso responsiv machen (dort muss man auf dem Handy noch wischen, Steine zu klein)

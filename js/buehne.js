@@ -8,7 +8,8 @@
 // Technik: Web Animations API. Kann der Browser sie nicht oder ist „weniger Bewegung“ eingestellt, steht sofort das Endbild da.
 (function () {
   'use strict';
-  const PILOT = ['k2-schlagen']; // Stationen (basis), die schon mit Übergängen laufen
+  // Welche Stationen schon mit Übergängen laufen: der Mäusehafen ohne die Prüfung (die behält ihre Szenen)
+  const AN = { k2: st => !st.boss };
   const CA = () => window.CatAttack;
   const ruhig = () => { try { return !Element.prototype.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
   const PFOTE = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor" stroke="#4A2A14" stroke-width="2.2"><path d="M20 19c6 0 11 5.500 11 10.500 0 4-3 6-6 5.500-2-.4-3-.8-5-.8s-3 .4-5 .8c-3 .5-6-1.500-6-5.500C9 24.500 14 19 20 19z"/><ellipse cx="7.500" cy="17.500" rx="4" ry="5.200" transform="rotate(-24 7.500 17.500)"/><ellipse cx="15.500" cy="10" rx="4.200" ry="5.800" transform="rotate(-7 15.500 10)"/><ellipse cx="24.500" cy="10" rx="4.200" ry="5.800" transform="rotate(7 24.500 10)"/><ellipse cx="32.500" cy="17.500" rx="4" ry="5.200" transform="rotate(24 32.500 17.500)"/></g></svg>';
@@ -48,17 +49,57 @@
     if (schlag) setz('blitz', b.col, b.row, 1.7, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.15)' }], { delay: 190, duration: 420, easing: 'ease-out' });
   }
 
+  // Längster Satz über dem Brett je Spielart: So viel Platz bleibt von Anfang an frei, damit das Brett nie springt
+  const LANG = { sonst: 'Schlag mit dem Springer eine schwarze Figur. Danach zieht Schwarz.', koenigschlag: 'Aber diesen Bauern darf er nicht schlagen: Der andere Bauer beschützt ihn (roter Pfeil). Dort würde der König angegriffen, und das ist verboten.',
+    zaehlen: 'Springer auf d4: Tippe alle Felder an, auf die der Springer ziehen kann. Die weiße Figur steht im Weg, die schwarze darfst du schlagen.' };
+
+  // ---------- Fest: Jedes Kapitel feiert auf seine Art (Lehrkraft 25.12.) ----------
+  // teile = was fliegt, bahn = wie es fliegt. Ein neues Kapitel braucht nur eine Zeile; ohne Eintrag gilt „sonst“.
+  // Ortskatzen und Zuschauer (Flosse, Tribüne, Wachen) kommen aus der Welt des Kapitels (welt.fertig) dazu.
+  const S = (vb, x) => `<svg viewBox="0 0 ${vb}" aria-hidden="true">${x}</svg>`;
+  const TEIL = {
+    pfote: { html: PFOTE, g: 30, cls: 'bn-gold' }, fisch: { html: FISCH, g: 32 }, schnipsel: { g: 12, cls: 'bn-schnipsel', bunt: true },
+    blase: { g: 44, cls: 'bn-blase' }, tropfen: { html: S('20 26', '<path d="M10 1Q18 12 18 17a8 8 0 0 1-16 0Q2 12 10 1z" fill="#BFE8FA" stroke="#2F86B8" stroke-width="2"/>'), g: 15 },
+    krone: { html: S('40 32', '<path d="M4 28h32l3-20-10 8-9-14-9 14L1 8z" fill="#FFC83D" stroke="#4A2A14" stroke-width="2.200" stroke-linejoin="round"/>'), g: 28 },
+    funkel: { html: S('24 24', '<path d="M12 1l2.600 8.400L23 12l-8.400 2.600L12 23l-2.600-8.400L1 12l8.400-2.600z" fill="#FFE58A" stroke="#B9821B" stroke-width="1"/>'), g: 22 },
+    turm: { html: S('30 40', '<path d="M4 4h5v4h4V4h4v4h4V4h5v9l-4 3v14l4 6H4l4-6V16l-4-3z" fill="#EFE3CE" stroke="#4A2A14" stroke-width="2" stroke-linejoin="round"/>'), g: 28 },
+    dampf: { html: S('30 40', '<path d="M15 37q-9-7 0-14t0-14q-4-4 0-7" fill="none" stroke="#4A2A14" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/><path d="M15 37q-9-7 0-14t0-14q-4-4 0-7" fill="none" stroke="#FFF9EA" stroke-width="5" stroke-linecap="round"/>'), g: 30 },
+    schnuppe: { html: S('60 24', '<path d="M2 21Q26 17 44 9" fill="none" stroke="#FFE58A" stroke-width="4" stroke-linecap="round" opacity=".75"/><path d="M48 1l2.500 5 5.500.8-4 3.900 1 5.500-5-2.600-5 2.600 1-5.500-4-3.900 5.500-.8z" fill="#FFC83D" stroke="#4A2A14" stroke-width="1.500"/>'), g: 46 },
+    glimm: { g: 18, cls: 'bn-glimm' }
+  };
+  const FEST = {
+    k1: { teile: ['pfote', 'fisch'], bahn: 'wurf' }, k2: { teile: ['blase', 'blase', 'tropfen'], bahn: 'steigt' }, k3: { teile: ['schnipsel', 'schnipsel', 'schnipsel', 'pfote'], bahn: 'wurf' },
+    k4: { teile: ['krone', 'funkel', 'funkel'], bahn: 'wurf' }, k5: { teile: ['turm', 'funkel', 'funkel'], bahn: 'wurf' }, k5b: { teile: ['turm', 'funkel'], bahn: 'wurf' }, k5c: { teile: ['dampf'], bahn: 'steigt' },
+    k8: { teile: ['schnuppe', 'funkel'], bahn: 'zieht' }, k9: { teile: ['glimm'], bahn: 'schwebt' }, sonst: { teile: ['pfote', 'schnipsel'], bahn: 'wurf' }
+  };
+  const BAHN = { // x = seitliche Streuung (-70 bis 70), h = Höhe
+    wurf: (x, h) => [[{ transform: 'scale(0)', opacity: 1 }, { transform: `translate(${x * 0.6}px, ${-h}px) rotate(${x * 2}deg)`, opacity: 1, offset: 0.4, easing: 'ease-in' }, { transform: `translate(${x}px, 90px) rotate(${x * 5}deg)`, opacity: 0 }], 1150],
+    steigt: (x, h) => [[{ transform: 'scale(.2)', opacity: 0 }, { transform: `translate(${x * 0.3}px, ${-h * 0.5}px)`, opacity: 1, offset: 0.3 }, { transform: `translate(${-x * 0.2}px, ${-h * 1.3}px)`, opacity: 1, offset: 0.75 }, { transform: `translate(${x * 0.5}px, ${-h * 2}px) scale(1.15)`, opacity: 0 }], 1900],
+    zieht: (x, h) => [[{ transform: `translate(${-160 + x}px, ${-h * 0.4}px)`, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: `translate(${150 + x}px, ${-h * 1.6}px)`, opacity: 0 }], 900],
+    schwebt: (x, h) => [[{ transform: 'scale(.3)', opacity: 0 }, { transform: `translate(${x * 0.8}px, ${-h}px)`, opacity: 1, offset: 0.3 }, { transform: `translate(${x * 0.2}px, ${-h * 1.4}px)`, opacity: 0.35, offset: 0.55 }, { transform: `translate(${x * 1.4}px, ${-h * 1.1}px)`, opacity: 1, offset: 0.8 }, { transform: `translate(${x}px, ${-h * 1.7}px)`, opacity: 0 }], 2100]
+  };
+  function feiern(L, kap, c, anzahl, eltern) { // c = Rechteck, aus dem es kommt
+    const F = FEST[kap] || FEST.sonst, farbe = ['#F2B33D', '#3DB5A4', '#D2453A', '#56A3DC'];
+    for (let j = 0; j < anzahl; j++) {
+      const T = TEIL[F.teile[j % F.teile.length]], g = T.g * (0.75 + ((j * 5) % 4) * 0.17), d = L.ding(T.cls || '', T.html || '', quadrat([c.left + c.width * (0.12 + 0.76 * ((j * 7) % anzahl) / anzahl), c.top + 20], g), eltern);
+      if (T.bunt) d.style.background = farbe[j % 4];
+      const [bilder, dauer] = BAHN[F.bahn](((j * 53) % 140) - 70, 90 + (j * 37) % 130);
+      L.spiel(d, bilder, { delay: 260 + (j % 5) * 80, duration: dauer, easing: 'ease-out', fill: 'both' });
+    }
+  }
+
   // ---------- je Station ----------
   function fuer(ci, st, opts, normal) {
     const karte = (CA().karten || {})[ci];
-    if (!normal || !karte || !PILOT.includes(st.basis || st.id)) return null;
+    if (!normal || !karte || !(AN[CA().KAPITEL[ci].id] || (() => false))(st)) return null;
     const alle = CA().KAPITEL[ci].stationen.filter(x => (x.basis || x.id) === (st.basis || st.id) && !!x.bonus === !!st.bonus).map(x => x.id);
     const k = alle.indexOf(st.id), app = document.querySelector('#app');
     const wert = () => { const s = alle.map(CA().starsOf); return s.every(Boolean) ? Math.min(...s) : 0; }; // so viele Sterne zeigt der Stein auf der Karte
     const B = { ci, id: st.id, alle, k, karte, vorherWert: wert(), wert };
     const pfoten = () => app.querySelectorAll('.bn-pf');
-    B.titel = `${(karte.steinNr(st.id) ? karte.steinNr(st.id) + '. ' : '')}${CA().KAPITEL[ci].stationen.find(x => x.id === alle[0]).titel}`;
-    B.zaehler = () => `${alle.map((id, j) => `<i class="bn-pf${CA().starsOf(id) ? ' da' : ''}${j === k ? ' jetzt' : ''}">${PFOTE}</i>`).join('')}<b>${k + 1}/${alle.length}</b>`;
+    const nr = id => CA().KAPITEL[ci].stationen.find(x => x.id === id).stufe || alle.indexOf(id) + 1;
+    B.titel = `${st.bonus ? '+ ' : ''}${(karte.steinNr(st.id) ? karte.steinNr(st.id) + '. ' : '')}${CA().KAPITEL[ci].stationen.find(x => x.id === alle[0]).titel.replace(/ · Stufe \d+$/, '')}`;
+    B.zaehler = () => `${alle.map((id, j) => `<i class="bn-pf${CA().starsOf(id) ? ' da' : ''}${j === k ? ' jetzt' : ''}">${PFOTE}</i>`).join('')}${st.bonus ? '' : `<b>${k + 1}/${alle.length}</b>`}`;
     B.zaehlerText = `Stufe ${k + 1} von ${alle.length}`;
 
     // 1. Karte -> Brett: vor dem Neuzeichnen die Karte festhalten, danach das Brett aus dem Stein wachsen lassen
@@ -75,7 +116,8 @@
     B.auf = v => {
       window.scrollTo(0, 0);
       const say = app.querySelector('.say'), zeile = app.querySelector('.say-row'), t = say.textContent; // Platz für den längsten Satz: Das Brett springt nie
-      say.textContent = 'Ungeschickt! Jetzt steht die schwarze Figur so, dass Weiß sie schlagen kann.'; const h = zeile.offsetHeight; say.textContent = t; if (h) zeile.style.minHeight = h + 'px';
+      let h = 0; [LANG[st.typ] || LANG.sonst, st.typ === 'schlagfolge' && !st.sprechdemo ? st.intro + ' Schlag eine schwarze Figur!' : t].forEach(x => { say.textContent = x; h = Math.max(h, zeile.offsetHeight); });
+      say.textContent = t; if (h) zeile.style.minHeight = h + 'px';
       app.classList.add('bn-an');
       const L = ablauf(); if (!v || ruhig()) return Promise.resolve();
       app.appendChild(v.bild); L.weg.push(v.bild); const f = v.bild.querySelector('.kd-fenster'); if (f) f.scrollLeft = v.sx;
@@ -105,9 +147,9 @@
     // 3. Stein geschafft
     B.neu = () => wert() > B.vorherWert;
     B.festHtml = (stars, text, kann, mehr) => {
-      const erst = !B.vorherWert && wert() > 0, n = erst ? wert() : stars, je = alle.map(CA().starsOf), schwach = je.map((s, j) => (s < 3 ? j + 1 : 0)).filter(Boolean);
+      const erst = !B.vorherWert && wert() > 0, n = erst ? wert() : stars, je = alle.map(CA().starsOf), schwach = je.map((s, j) => (s < 3 ? nr(alle[j]) : 0)).filter(Boolean);
       const v = (CA().progress().kaetzchen || {}).variante || 'rot';
-      const satz = erst ? (n === 3 ? `Alle ${alle.length} Stufen ohne Fehler!` : `Alle ${alle.length} Stufen geschafft! Für drei Sterne spiel Stufe ${schwach.join(' und ')} noch einmal.`) : `Stufe ${k + 1}: ${text || ''}`;
+      const stufen = alle.length === 2 ? 'Beide Stufen' : `Alle ${alle.length} Stufen`, satz = alle.length < 2 ? text || '' : erst ? (n === 3 ? `${stufen} ohne Fehler!` : `${stufen} geschafft! Für drei Sterne spiel Stufe ${schwach.length > 1 ? schwach.slice(0, -1).join(', ') + ' und ' + schwach[schwach.length - 1] : schwach[0]} noch einmal.`) : `Stufe ${nr(st.id)}: ${text || ''}`;
       return `<span class="bn-kz" aria-hidden="true"><img src="bilder/kaetzchen-${v}.png?v=1" alt=""></span><h3>${n === 3 ? 'Super!' : n === 2 ? 'Gut gemacht!' : 'Geschafft!'}</h3><div class="big-stars" aria-label="${n} von 3 Sternen">${[1, 2, 3].map(j => `<span class="${j > n ? 'off' : 'an'}">★</span>`).join('')}</div><p>${satz}</p>${kann}${mehr}`;
     };
     B.fest = o => {
@@ -129,14 +171,8 @@
       an.forEach((e, j) => L.spiel(e, [{ transform: 'scale(0) rotate(-60deg)' }, { transform: 'scale(1.35)', offset: 0.6 }, { transform: 'none' }], { delay: 220 + j * 170, duration: 340 }));
       L.spiel(o.querySelector('.bn-kz'), [{ transform: 'translateY(60px)' }, { transform: 'translateY(-18px)', offset: 0.3 }, { transform: 'none', offset: 0.5 }, { transform: 'translateY(-14px)', offset: 0.7 }, { transform: 'none' }], { delay: 200, duration: 900 });
       if (B.vorherWert) return L.nach(1200, () => L.ende()); // Wiederholung: Sterne und Kätzchen, aber kein großes Fest
-      const c = karteEl.getBoundingClientRect(), n = 8 + an.length * 4, farbe = ['#F2B33D', '#3DB5A4', '#D2453A', '#56A3DC'];
-      for (let j = 0; j < n; j++) {
-        const art = j % 4, g = art === 0 ? 30 : art === 1 ? 32 : 12, d = L.ding(art === 0 ? 'bn-gold' : art === 1 ? '' : 'bn-schnipsel', art === 0 ? PFOTE : art === 1 ? FISCH : '', quadrat([c.left + c.width * (0.15 + 0.7 * ((j * 7) % n) / n), c.top + 20], g), o);
-        if (art > 1) d.style.background = farbe[j % 4];
-        const dx = ((j * 53) % 140) - 70, h = 90 + (j * 37) % 130;
-        L.spiel(d, [{ transform: 'scale(0)', opacity: 1 }, { transform: `translate(${dx * 0.6}px, ${-h}px) rotate(${dx * 2}deg)`, opacity: 1, offset: 0.4, easing: 'ease-in' }, { transform: `translate(${dx}px, ${90}px) rotate(${dx * 5}deg)`, opacity: 0 }], { delay: 260 + (j % 5) * 60, duration: 1150, fill: 'both' });
-      }
-      L.nach(1800, () => L.ende());
+      feiern(L, CA().KAPITEL[ci].id, karteEl.getBoundingClientRect(), 6 + an.length * 4, o);
+      L.nach(2800, () => L.ende());
     };
 
     // 4. Zurück auf die Karte: art = 'neu' (Sterne dazugewonnen), 'gleich' (Wiederholung) oder 'abbruch'
@@ -165,22 +201,26 @@
       L.spiel(stein, [{ transform: 'none' }, { transform: 'scale(.88)', offset: 0.3 }, { transform: 'scale(1.12)', offset: 0.65 }, { transform: 'none' }], { delay: kurz - 40, duration: 260 });
       sperre = true; const frei = () => { sperre = false; };
       if (art === 'abbruch') { L.nach(kurz, frei); return L.nach(kurz + 260, () => L.ende()); }
-      let t = kurz + 60; const zielId = karte.ziel(karte.landVon(st.id)), zielEl = zielId && zielId !== st.id ? karte.steinEl(zielId) : null, erst = art === 'neu' && !B.vorherWert;
+      let t = kurz + 60; const zielId = karte.ziel(karte.landVon(st.id)), zielEl = zielId && zielId !== st.id ? karte.steinEl(zielId) : null, erst = art === 'neu' && !B.vorherWert && !st.bonus;
       const sterne = stein.nextElementSibling && [...app.querySelectorAll('.kd-sterne')].map(e => [e, Math.hypot(mitte(e.getBoundingClientRect())[0] - mitte(sr)[0], mitte(e.getBoundingClientRect())[1] - mitte(sr)[1])]).sort((p, q) => p[1] - q[1])[0];
-      if (art === 'neu' && sterne) {
+      const abzweig = stein.classList.contains('kd-abs'); // Schild am Wegrand: leuchtet nur, seine Sterne stehen im Schild
+      if (art === 'neu' && sterne && !abzweig) {
         // Die Sterne verlassen die Ergebniskarte und landen auf dem Stein; erst dann sieht er fertig aus
         const s = sterne[0], n = B.wert(), b = s.getBoundingClientRect(), g = Math.max(16, b.height * 0.8);
         s.style.visibility = 'hidden'; if (erst) stein.classList.add('bn-unfertig'); if (erst && zielEl) zielEl.classList.add('bn-noch-zu');
         for (let j = 0; j < n; j++) {
           const start = orte[j] || r, zu = quadrat([mitte(b)[0] + (j - (n - 1) / 2) * g * 0.95, mitte(b)[1]], g), d = L.ding('bn-stern', '★', zu); d.style.fontSize = g + 'px'; d.style.lineHeight = g + 'px';
           const [x, y] = [mitte(start)[0] - mitte(zu)[0], mitte(start)[1] - mitte(zu)[1]], gross = Math.min(3, (start.width || g) / g);
-          L.spiel(d, [{ transform: `translate(${x}px, ${y}px) scale(${gross})` }, { transform: `translate(${x * 0.45}px, ${y * 0.5 - 30}px) scale(${(gross + 1) / 2 + 0.2}) rotate(200deg)`, offset: 0.55 }, { transform: 'rotate(360deg)' }], { delay: 60 + j * 90, duration: 560, easing: 'ease-in-out', fill: 'both' });
+          L.spiel(d, [{ transform: `translate(${x}px, ${y}px) scale(${gross})` }, { transform: `translate(${x * 0.45}px, ${y * 0.5 - 30}px) scale(${(gross + 1) / 2 + 0.2}) rotate(200deg)`, offset: 0.55 }, { transform: 'rotate(360deg)' }], { delay: 60 + j * 150, duration: 580, easing: 'ease-in-out', fill: 'both' });
         }
-        t = 60 + (n - 1) * 90 + 570;
+        t = 60 + (n - 1) * 150 + 590;
+        for (let j = 0; j < n; j++) L.spiel(stein, [{ transform: 'none' }, { transform: 'scale(1.09)' }, { transform: 'none' }], { delay: 60 + j * 150 + 560, duration: 140, fill: 'none' }); // jeder Stern kommt spürbar an
         L.nach(t, () => { s.style.visibility = ''; stein.classList.remove('bn-unfertig'); app.isConnected && document.querySelectorAll('.bn-stern').forEach(e => e.remove()); });
         const sch = L.ding('bn-schein', '', quadrat(mitte(sr), sr.width * 2.6)); L.spiel(sch, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, offset: 0.4 }, { opacity: 0, transform: 'scale(1.2)' }], { delay: t - 40, duration: 520, fill: 'both' });
       }
       L.nach(t, frei);
+      // Lehrkraft 25.12.: zwei Belohnungen nacheinander. Erst leuchtet der Stein mit seinen Sternen in Ruhe, dann geht der Weg auf und das Kätzchen läuft los
+      const ruhe = art === 'neu' ? 420 : 0; t += ruhe;
       const weg = zielId && zielId !== st.id ? karte.wegZwischen(st.id, zielId) : null;
       if (erst && weg) { // der neue Weg leuchtet
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'bn-weg'); svg.setAttribute('aria-hidden', 'true'); svg.innerHTML = `<path pathLength="1" d="M${weg.map(p => p.join(' ')).join('L')}"/>`;
@@ -194,5 +234,5 @@
     };
     return B;
   }
-  window.BUEHNE = { fuer, spur, schnell, PILOT, laeuft: () => !!lauf };
+  window.BUEHNE = { fuer, spur, feiern, schnell, AN, FEST, laeuft: () => !!lauf };
 })();

@@ -125,7 +125,7 @@
       fig = GRUND.map((p, j) => ({ id: 600 + j, p, sq: j })); A = { ...A, hindernisse: [], arten: {} }; riss(0); draw(); leiste();
       ctx.say(stufe >= 3 ? 'Achtung … das Nachbeben kommt!' : 'Achtung … ein großes Erdbeben!', 'bad');
       for (let i = 0; i < 3; i++) { ctx.shake(); riss(i + 1); if (!await ctx.wait(420)) return; }
-      A = aufg; fig = A.figuren.map(x => ({ ...x })); busy = false; draw(); leiste();
+      A = aufg; fig = A.figuren.map(x => ({ ...x })); busy = false; b.purzelt(); draw(); leiste();
       if (brett && A.hindernisse.length) { brett.classList.add('purzelt'); ctx.later(() => brett.classList.remove('purzelt'), 1300); }
       ctx.say(stufe >= 3
         ? 'Alles durcheinander, und überall liegen Hindernisse! Nur der Springer kann darüber springen. Die Risse stören nicht. Bring alle Figuren mit richtigen Zügen zurück in die Grundstellung.'

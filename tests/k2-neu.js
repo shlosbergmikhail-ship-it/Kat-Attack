@@ -54,8 +54,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     await oeffne('k2-schlagen', 300);
     t(/Beispiel/.test(zaehler()) && brett().includes('R'), 'Der Turm schlägt: Vorführung mit dem Turm');
-    for (let i = 0; i < 80 && !/Ungeschickt/.test(sag()); i++) await sleep(200);
-    t(/Ungeschickt/.test(sag()), 'Vorführung: Schwarz opfert sich „ungeschickt“');
+    // 25.12.: gesprochene Vorführung mit fester Stellung; jede Sprechblase hat eine ID, der Text ist der gesprochene Text
+    const folge = [], S = w.STIMME, spruch = () => doc.querySelector('.say').dataset.spruch;
+    for (let i = 0; i < 600 && !/1\/3/.test(zaehler()); i++) { const x = spruch(); if (x && folge[folge.length - 1] !== x) { folge.push(x); if (sag() !== S.text(x)) folge.push('TEXT!'); } await sleep(40); }
+    t(folge.join() === 'k2-turm.1,k2-turm.2,k2-turm.3,k2-turm.4,alle.schwarz-dran,k2-turm.5,alle.jetzt-du', 'Vorführung: sieben Sprechblasen mit fester ID in der richtigen Reihenfolge: ' + folge.join());
+    const M = S.marken('k2-turm.3', 3000); S.AUFNAHME['k2-turm.3'] = { datei: 'x.mp3', marken: { los: 777 } };
+    t(M.los > 500 && M.los < 2000 && S.marken('k2-turm.3', 3000).los === 777 && !/[{}]/.test(Object.keys(S.TEXTE).map(S.text).join('')), 'Marken: erst geschätzt, mit Aufnahme genau; im Text nicht zu sehen'); delete S.AUFNAHME['k2-turm.3'];
     for (let i = 0; i < 80 && !/1\/3/.test(zaehler()); i++) await sleep(200);
     t(/^1\/3$/.test(zaehler().trim()), 'Danach selbst: Stufe 1 von 3 (24.12., Pilot der Übergänge: Pfoten statt „Runde 1/1“)');
     const dasBrett = doc.querySelector('#board');

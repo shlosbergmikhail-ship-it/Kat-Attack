@@ -12,7 +12,7 @@ window.KAPITEL2 = {
     // Runde 4 (Dame) mit mehr Figuren, die nach und nach in Reichweite ziehen.
     // Lehrkraft 11.12. (abends): dasselbe Prinzip wie in Kapitel 1 – je Figur erst „… schlägt“, dann „Der fleißige …“.
     // Beim Einführen opfert sich nach jedem Schlag sofort eine schwarze Figur: Jeder Schlag ist genau ein Zug.
-    { id: 'k2-schlagen', titel: 'Der Turm schlägt', gruppe: 'Turm', typ: 'schlagfolge', figur: 'r', schwarz: [2, 3, 3],
+    { id: 'k2-schlagen', titel: 'Der Turm schlägt', gruppe: 'Turm', typ: 'schlagfolge', figur: 'r', schwarz: [2, 3, 3], sprechdemo: true,
       intro: 'Jetzt wird geschlagen! Du schlägst, indem du auf das Feld der schwarzen Figur ziehst. Die Figur muss vom Brett. Erst ziehst du, dann zieht Schwarz.' },
     { id: 'k1-turm3', titel: 'Der fleißige Turm', gruppe: 'Turm', typ: 'mower', figur: 'r', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
       intro: 'Kein Zug umsonst: Mit jedem Zug musst du einen schwarzen Bauern schlagen. Überleg dir vorher die Reihenfolge, sonst stehst du am Ende ohne Bauern da!' },
@@ -85,6 +85,7 @@ window.KAPITEL2 = {
         if (st.typ === 'koenigschlag') s.intro = `Stufe ${i + 1}: Welche Figur darf dein König schlagen?`;
       }
       // 24.12.: „Der fleißige …“: Stufe 1 und 2 sind immer Pflicht, ab Stufe 3 freiwillig (Schild „Die Fleißigen“, js/katzendorf.js)
+      if (st.typ === 'mower' && i === 0) s.kurz = 'Schlag mit jedem Zug einen schwarzen Bauern!'; // die Erklärung steht auf der Karte mit „Los!“
       if (st.typ === 'mower') { if (i < 2) s.pflicht = true; else s.bonus = true; }
       raus.push(s);
     });

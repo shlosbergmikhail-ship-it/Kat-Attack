@@ -47,14 +47,14 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   doc.querySelectorAll('.kd-stein')[1].click(); await sleep(50);
   t(doc.querySelectorAll('[data-stufe]').length === 2, 'Fertiger Stein: Auswahl der zwei Pflichtstufen');
   doc.querySelectorAll('[data-stufe]')[1].click(); await sleep(150);
-  t(/Stufe 2/.test(doc.querySelector('.topbar .title').textContent) && !doc.querySelector('.kd-wahl'), 'Gewählte Stufe öffnet sich');
+  t(/^Stufe 2 von 2$/.test(doc.querySelector('.counter').getAttribute('aria-label')) && /fleißige Turm$/.test(doc.querySelector('.topbar .title').textContent) && !doc.querySelector('.kd-wahl'), 'Gewählte Stufe öffnet sich');
   // Schild von Johannes (24.12.): Stufen 3 bis 5 der fleißigen Stationen, erst die Figur wählen
   CA.maeusehafen.start(); await sleep(50);
   const schild = () => [...doc.querySelectorAll('.kd-kasten')].find(x => /Matrosen/.test(x.getAttribute('aria-label')));
   schild().click(); await sleep(50);
   t(doc.querySelectorAll('[data-figur]').length === 5, 'Schild „Flosses fleißige Matrosen“: Auswahl der fünf Figuren');
   doc.querySelector('[data-figur="0"]').click(); await sleep(150);
-  t(/fleißige Turm · Stufe 3/.test(doc.querySelector('.topbar .title').textContent), 'Figur gewählt: ihre nächste offene Stufe öffnet sich');
+  t(/fleißige Turm$/.test(doc.querySelector('.topbar .title').textContent) && /^Stufe 3/.test(doc.querySelector('.say').textContent), 'Figur gewählt: ihre nächste offene Stufe öffnet sich');
   ['k1-turm3-3', 'k1-turm3-4', 'k1-turm3-5'].forEach(id => { P.stars[id] = 2; }); CA.maeusehafen.start(); await sleep(50);
   t(/3 von 15/.test(schild().textContent), 'Schild zählt die geschafften Stufen'); schild().click(); await sleep(50);
   doc.querySelector('[data-figur="0"]').click(); await sleep(50);

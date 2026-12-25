@@ -529,7 +529,7 @@
   function zeige(id, opts = {}) { zeigeLand(landVon(id), opts); }
   // ---------- für die Übergänge (js/buehne.js, 24.12.) ----------
   const teil = id => LAENDER[landVon(id)].teile.find(t => !t.demo && (t.id === id || (t.stufen || []).includes(id)));
-  const steinEl = id => { const T = teil(id); return T ? document.querySelector(`#app .kd-stein[data-kd="${T.id}"]`) : null; };
+  const steinEl = id => { const T = teil(id) || LAENDER[landVon(id)].abs.find(a => a.id === id || (a.wahl || []).some(w => w.ids.includes(id))); return T ? document.querySelector(`#app .kd-stein[data-kd="${T.id}"], #app .kd-abs[data-kd="${T.id}"]`) : null; };
   const steinNr = id => { const T = teil(id); return T && T.nr ? T.nr[0] : ''; };
   // Stück des gemalten Wegs zwischen zwei Steinen, in Kartenpunkten; null, wenn einer nicht am Weg liegt
   function wegZwischen(a, b) {

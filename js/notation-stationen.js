@@ -209,12 +209,15 @@
         const m = {}; ziele.forEach(z => m[z] = gewaehlt.has(z) ? 'good' : 'hint'); zuviel.forEach(z => m[z] = 'bad');
         zeichne(m);
         ctx.say(ok ? `Richtig, alle ${ziele.length} Felder!${pieces.length > 1 ? '' : ` ${cap(DER[t])} kontrolliert ${ziele.length} Felder.`}` : `Es sind ${ziele.length} Felder.${vergessen.length ? ` Gelb: ${vergessen.length} vergessen.` : ''}${zuviel.length ? ` Rot: ${zuviel.length} zu viel.` : ''}`, ok ? 'good' : 'bad');
-        k++; ctx.later(() => { if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, ok ? 1800 : 3400);
+        k++; const weiter = () => { if (k < st.runden) { if (ctx.buehne) b.neueAufgabe(); show(); } else ctx.finish(...CA.quizResult(errors, st.runden)); };
+        if (ctx.buehne) ctx.pfeil().then(da => da && weiter()); // hier gibt es etwas anzuschauen: Das Kind tippt selbst weiter
+        else ctx.later(weiter, ok ? 1800 : 3400);
       }
       zeichne(); knopfZeile();
       // Lehrkraft 6.12.: ohne Hindernisse „aufpassen/kontrollieren“; mit eigener und schwarzer Figur bleibt es bei „ziehen“
       const mitFiguren = pieces.length > 1;
-      ctx.say((k === 0 ? `${st.intro} Los geht es mit: ${NAME[t]} auf ${sqName(q)}.` : mitFiguren ? `${NAME[t]} auf ${sqName(q)}: Auf welche Felder kann ${DER[t]} ziehen? Tippe sie alle an.` : `${NAME[t]} auf ${sqName(q)}: Auf welche Felder passt ${DER[t]} auf?`) + (mitFiguren && k === Math.ceil(st.runden / 2) ? ' Jetzt stehen noch andere Figuren da: Die eigene weiße Figur versperrt den Weg, dorthin kann sie nicht ziehen, aber sie beschützt sie. Die schwarze darf sie schlagen.' : ''));
+      if (ctx.buehne) ctx.say(`${NAME[t]} auf ${sqName(q)}: Tippe alle Felder an, auf die ${DER[t]} ziehen kann.${mitFiguren ? ' Die weiße Figur steht im Weg, die schwarze darfst du schlagen.' : ''}`);
+      else ctx.say((k === 0 ? `${st.intro} Los geht es mit: ${NAME[t]} auf ${sqName(q)}.` : mitFiguren ? `${NAME[t]} auf ${sqName(q)}: Auf welche Felder kann ${DER[t]} ziehen? Tippe sie alle an.` : `${NAME[t]} auf ${sqName(q)}: Auf welche Felder passt ${DER[t]} auf?`) + (mitFiguren && k === Math.ceil(st.runden / 2) ? ' Jetzt stehen noch andere Figuren da: Die eigene weiße Figur versperrt den Weg, dorthin kann sie nicht ziehen, aber sie beschützt sie. Die schwarze darf sie schlagen.' : ''));
     }
     ctx.buttons({});
     show();

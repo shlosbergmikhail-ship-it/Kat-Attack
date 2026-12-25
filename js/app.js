@@ -605,6 +605,7 @@
   const imDorf = (ci, opts = {}) => !opts.st && !!karteVon(ci);
   // Lehrkraft 18.12.: Aus einer Station geht es zurück auf den Lernpfad ihres Kapitels (Kapitelseite der Landkarte)
   function zurKarte(ci, i, opts = {}) {
+    if (window.STIMME) window.STIMME.still();
     current = null; // verzögerte Aktionen der verlassenen Station verfallen (sonst sprach die Vorführung ins Leere)
     const W = window.CatAttack && window.CatAttack.weltkarte;
     if (imDorf(ci, opts)) karteVon(ci).zeige(KAPITEL[ci].stationen[i].id);
@@ -760,6 +761,7 @@
     if (window.BUEHNE) window.BUEHNE.schnell();
     const vonKarte = buehne && !bleib ? buehne.vorher() : null;
     const token = {}; current = token;
+    if (window.STIMME) window.STIMME.still();
     // Fehlerliste 18.12. (F4): Sprecher je Station (st.sprecher), sonst Mira. Seit 20.12. (Fable G1) gibt der Baron keine
     // Prüfung mehr: jede Prüfung nennt ihre Ortskatze, nur das Finale den Baron.
     const sprecher = SPRECHER[st.sprecher || 'mira'] || {};
@@ -775,7 +777,7 @@
     if (st.wertetafel) app.querySelector('.actions').insertAdjacentHTML('beforeend', `<div class="wertetafel"><b>Was ist wie viel wert?</b><span>${[['P', 1], ['N', 3], ['B', 3], ['R', 5], ['Q', 9]].map(([p, v]) => `<span class="wert"><img src="${window.PIECE_IMG[p]}" alt="">${v}</span>`).join('')}</span></div>`);
     }
     const halt = bleib || { regel: {}, handlers: {} }; // was beim Brett bleibt, wenn die nächste Stufe darauf aufbaut
-    halt.zurueck = training ? showHome : buehne ? () => { current = null; buehne.heim('abbruch'); } : () => zurKarte(ci, i, opts);
+    halt.zurueck = training ? showHome : buehne ? () => { current = null; if (window.STIMME) window.STIMME.still(); buehne.heim('abbruch'); } : () => zurKarte(ci, i, opts);
     if (!bleib) app.querySelector('.back').addEventListener('click', () => halt.zurueck());
     if (buehne) app.querySelector('.topbar .title').textContent = buehne.titel;
     const tok = app.querySelector('[data-a="testok"]'); halt.testok = () => ctx.finish(3, 'Im Testmodus als geschafft markiert.'); if (tok && !bleib) tok.addEventListener('click', () => halt.testok());
@@ -787,6 +789,7 @@
     const welt = bleib ? bleib.welt : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
     const board = bleib ? bleib.board : Board($('#board'), { ...welt, zug: buehne ? window.BUEHNE.spur : null, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
     Object.assign(halt, { welt, board });
+    if (buehne) board.neueAufgabe();
     // Lehrkraft 8.12.: Feldnamen erst ab „Brett und Notation“ (Anfang Kapitel 6). Davor keine Randbeschriftung a–h, 1–8.
     // Maßgeblich ist das Kapitel, in dem die Station steht (auch im Training); st.coords erzwingt sie.
     board.set({ coords: st.coords !== false }); // Lehrkraft 12.12.: Koordinaten von Anfang an sichtbar (Reihen 1/2 Weiß, 7/8 Schwarz, Buchstaben) // Parkplatz: ohne Randbeschriftung wie in K1–K5
@@ -794,11 +797,22 @@
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
       st, board, alive, nurDemo, buehne, restartStation: () => openStation(ci, i),
-      bump() { epoch++; board.clearArrows(); },
+      bump() { epoch++; board.clearArrows(); if (window.STIMME) window.STIMME.still(); },
+      heim() { halt.zurueck(); }, // zurück auf die Karte, von der das Kind kam
+      // Sprechblase mit fester ID (js/stimme.js). bei = { marke: fn }: Bewegungen im Takt der Sprache. Ergebnis wie ctx.wait: false, wenn die Station inzwischen weg ist
+      sprich(id, { bei = {}, danach = 220 } = {}) {
+        const S = window.STIMME, e = epoch; ctx.say(S.text(id), S.TEXTE[id].art || ''); app.querySelector('.say').dataset.spruch = id;
+        return new Promise(res => S.starte(id, dauer => {
+          if (!alive() || e !== epoch) return res(false);
+          const m = S.marken(id, dauer); Object.keys(bei).forEach(k => ctx.later(bei[k], m[k] || 0)); setTimeout(() => res(alive() && e === epoch), dauer + danach);
+        }));
+      },
+      // Weiter-Pfeil unter dem Brett: wenn es etwas zu lesen oder anzuschauen gibt, bestimmt das Kind das Tempo
+      pfeil() { return new Promise(res => { const e = epoch, b = ctx.tray('<button class="btn primary bn-weiter">Weiter</button>').querySelector('button'); b.addEventListener('click', () => { if (e !== epoch || !alive()) return res(false); ctx.tray(null); res(true); }, { once: true }); }); },
       alive() { return alive(); },
       later(fn, ms) { const e = epoch; setTimeout(() => { if (alive() && e === epoch) fn(); }, ms); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
-      say(t, kind = '') { const e = app.querySelector('.say'); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); if (kind === 'good' && welt.gut) welt.gut(); },
+      say(t, kind = '') { const e = app.querySelector('.say'); delete e.dataset.spruch; e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); if (kind === 'good' && welt.gut) welt.gut(); },
       // Prüfung: ✓ / ✗ je Aufgabe statt Herzen
       score(results, n) {
         const e = app.querySelector('.hearts'); e.hidden = false;
@@ -806,11 +820,11 @@
         e.setAttribute('aria-label', `${results.filter(r => r.ok).length} richtig`);
       },
       // Versuche (seit dem Testbericht): drei Pfoten pro Aufgabe, bei jeder neuen Aufgabe wieder voll
-      hearts(n, max = VERSUCHE) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; e.innerHTML = '🐾'.repeat(Math.max(0, n)) + '<span class="off">' + '🐾'.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Versuche'); e.title = 'Versuche für diese Aufgabe'; },
+      hearts(n, max = VERSUCHE) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; const z = buehne ? '♥' : '🐾'; /* Pfoten zeigen dort die Stufen */ e.classList.toggle('bn-herzen', !!buehne); e.innerHTML = z.repeat(Math.max(0, n)) + '<span class="off">' + z.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Versuche'); e.title = 'Versuche für diese Aufgabe'; },
       // Blitz-Runden: 9 Leben wie eine Katze
       leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.textContent = `🐈 ${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
       counter(t) {
-        const e = app.querySelector('.counter'), pf = !!buehne && t != null && t !== 'Beispiel'; e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
+        const e = app.querySelector('.counter'), pf = !!buehne && buehne.alle.length > 1 && t != null && t !== 'Beispiel'; e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
         if (pf) { e.innerHTML = buehne.zaehler(); e.setAttribute('aria-label', buehne.zaehlerText); } else if (t != null) { e.textContent = t; e.removeAttribute('aria-label'); }
       },
       timer(t, low) { const e = app.querySelector('.timer'); e.hidden = t == null; if (t != null) { e.textContent = t; e.classList.toggle('low', !!low); } },
@@ -871,10 +885,11 @@
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
         const naechsteStufe = () => (st.basis && imDorf(ci, opts) ? ch.stationen.findIndex((x, k) => k > i && x.basis === st.basis && !!x.bonus === !!st.bonus && !starsOf(x.id)) : -1);
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
+        const i0 = buehne ? ch.stationen.findIndex(x => x.id === buehne.alle[0]) : i; // mit Übergängen kommt der Hinweis gesammelt am Ende des Steins
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
-        const frei = ch.stationen.map((x, j) => j).filter(j => j > i && uebersprungen(ch, j) && gruppenStart(ch, j) === i && !starsOf(ch.stationen[j].id));
+        const frei = ch.stationen.map((x, j) => j).filter(j => j > i && uebersprungen(ch, j) && gruppenStart(ch, j) === i0 && !starsOf(ch.stationen[j].id));
         // Lehrkraft 20.12. (Test Kapitel 1): pro Figur bleibt eine Übung Pflicht (`pflicht: true`); nur die übrigen werden Extra-Stationen
-        const nochPflicht = ch.stationen.some((x, j) => j > i && gruppenStart(ch, j) === i && !x.bonus && !uebersprungen(ch, j) && !starsOf(x.id));
+        const nochPflicht = ch.stationen.some((x, j) => j > i && gruppenStart(ch, j) === i0 && !x.bonus && !uebersprungen(ch, j) && !starsOf(x.id));
         const namen = (n => n.length > 1 ? n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1] : n[0])(frei.map(j => '„' + ch.stationen[j].titel + '“'));
         const sprung = frei.length ? `<p class="kann">⭐ Drei Sterne! ${nochPflicht ? '' : 'Du darfst gleich weiter zur nächsten Figur. '}${namen} ${frei.length > 1 ? 'sind' : 'ist'} jetzt ${frei.length > 1 ? 'Extra-Stationen' : 'eine Extra-Station'}: Du kannst ${frei.length > 1 ? 'sie' : 'sie'} auch später spielen. Für den goldenen Orden ${frei.length > 1 ? 'gehören sie' : 'gehört sie'} dazu.</p>` : '';
         const goldNeu = stars > 0 && kapitelGold(ch) && !progress['gold-' + ch.id] && (progress['gold-' + ch.id] = 1, store.save(progress), true);
@@ -885,7 +900,11 @@
         if (buehneAn) {
           await buehne.teil(); if (!alive()) return;
           const j = naechsteStufe();
-          if (j >= 0 && !sprung && !goldHtml && !extra.html) { openStation(ci, j, { bleib: halt }); return; }
+          if (j >= 0 && !goldHtml && !extra.html) {
+            // Nach mehreren Fehlern (ein Stern) eine kurze Pause: ein Merksatz, dann tippt das Kind selbst weiter
+            if (stars === 1 && window.STIMME && window.STIMME.TEXTE['pause.' + (st.figur || 'k')]) { ctx.sprich('pause.' + (st.figur || 'k')); if (!await ctx.pfeil()) return; }
+            openStation(ci, j, { bleib: halt }); return;
+          }
           fest = ctx.overlay(buehne.festHtml(stars, text, kannHtml(ch.stationen.find(x => x.id === st.basis) || st, stars), (extra.html || '') + sprung + goldHtml), btns, 'bn-fest');
           buehne.fest([...document.querySelectorAll('.bn-fest')].pop());
           if (welt.fertig && !buehne.vorherWert) welt.fertig(buehne.wert());
@@ -949,7 +968,7 @@
       }
     };
     ctx.buttons({});
-    if (!nurDemo && !bleib) ctx.say(buehne && INTRO_FENSTER(st) ? 'Gleich geht es los!' : st.intro); // die Erklärung steht gleich auf der Karte mit „Los!“
+    if (!nurDemo && !bleib) ctx.say(buehne && (st.sprechdemo || INTRO_FENSTER(st)) ? 'Gleich geht es los!' : st.intro); // die Erklärung steht gleich auf der Karte mit „Los!“
     const offen = buehne && !bleib ? buehne.auf(vonKarte) : null;
     const run = TYPES[st.typ];
     if (!run) { ctx.say('Diese Station gibt es noch nicht.'); return; }
@@ -978,12 +997,13 @@
         return;
       }
       // Längere Erklärungen stehen in einem Fenster mit „Los!“, damit sie nicht nach zwei Sekunden verschwinden (Fable W2)
-      if (alive() && st.intro && INTRO_FENSTER(st) && !st.automat && !st.demoTitel) {
+      if (alive() && st.intro && INTRO_FENSTER(st) && !st.automat && !st.demoTitel && !(buehne && st.sprechdemo) && !(bleib && bleib.intro === st.intro)) {
         const teile = introTeile(st.intro);
         if (teile.length < 2) await ctx.overlay(`<h3>${st.titel}</h3><p class="einfuehrung">${st.intro}</p>`, ['Los!']);
         else await introSeiten(st.titel, teile, alive);
         if (!alive()) return;
       }
+      halt.intro = st.intro;
       if (alive()) run(ctx, st);
     })();
   }

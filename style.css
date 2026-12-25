@@ -1131,7 +1131,6 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 }
 
 /* ===== Übergänge (24.12.2026, js/buehne.js) ===== */
-.board.gleitet .piece { transition: left .45s cubic-bezier(.4, 0, .2, 1), top .45s cubic-bezier(.4, 0, .2, 1); }
 .bn-karte { position: fixed; z-index: -1; pointer-events: none; overflow: hidden; background: var(--bg); }
 .bn-karte::after { content: ''; position: absolute; inset: 0; background: rgba(40, 20, 8, .22); animation: bn-dunkel .2s; } @keyframes bn-dunkel { from { opacity: 0; } }
 .bn-ebene { position: fixed; margin: 0; z-index: 40; pointer-events: none; } .bn-ebene.app.station-view { min-height: 0; }
@@ -1155,3 +1154,12 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .bn-fest .hb-blase { z-index: 0; }
 .bn-spur { position: absolute; z-index: 2; pointer-events: none; color: #FFC83D; } .bn-spur svg { display: block; width: 100%; height: 100%; }
 .bn-spur.blitz { background: radial-gradient(circle, rgba(255, 246, 190, .95), rgba(255, 214, 80, .75) 35%, rgba(255, 200, 61, 0) 68%); }
+/* Stationstitel nie abschneiden: auf schmalen Geräten zwei Zeilen (Lehrkraft 25.12.) */
+@media (max-width: 640px) { .topbar .title { white-space: normal; font-size: 16.5px; line-height: 1.12; text-wrap: balance; } .topbar { gap: 7px; } }
+.topbar > .hearts.bn-herzen { letter-spacing: 0; color: #D2453A; font-size: 17px; padding: 3px 8px; } .hearts.bn-herzen .off { color: #D9C9AE; opacity: 1; filter: none; }
+@media (max-width: 460px) { .topbar:has(.bn-herzen:not([hidden])) .bn-zaehler b { display: none; } .topbar:has(.bn-herzen:not([hidden])) .bn-pf { width: 19px; height: 19px; } }
+@media (max-width: 640px) { .bn-an .say { font-size: 16.5px; line-height: 1.3; } }
+.btn.bn-weiter { width: auto; font-size: 21px; padding: 11px 24px; } .bn-weiter::after { content: ''; display: inline-block; width: 13px; height: 13px; margin-left: 11px; border: solid currentColor; border-width: 5px 5px 0 0; transform: rotate(45deg); border-radius: 2px; }
+@media (orientation: portrait) { .btn.bn-weiter { position: fixed; left: 14px; bottom: 12px; z-index: 6; } }
+.bn-blase { background: url(bilder/seifenblase.webp?v=1) center / contain no-repeat; } .bn-glimm { border-radius: 50%; background: radial-gradient(circle, #FFFBD0 0 18%, rgba(214, 240, 90, .9) 32%, rgba(190, 230, 60, 0) 70%); }
+.tray .btn[data-los] { width: auto; height: auto; padding: 9px 18px; font-size: 17px; }
