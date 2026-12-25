@@ -1,5 +1,6 @@
 // Dorfkarte für Kapitel 1 (Lehrkraft 18.12.2026): Figuren-Länder mit Wegen in der Gangart der Figur, Abstecher,
 // Brücken, Nebel. Pflicht und freiwillig kommen unverändert aus der App (Überspringen für Starke).
+const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 const root = path.join(__dirname, '..');
@@ -58,7 +59,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!doc.querySelector('.kd-kachel') && !!doc.querySelector('.kd-welt') && /‹ Landkarte/.test(doc.querySelector('#kd-zurueck').textContent), 'Ins Katzendorf: direkt ins aktuelle Land (ohne Kachel-Seite), „‹ Landkarte“ führt zurück');
   t(doc.querySelector('#app').classList.contains('kd-view'), 'Dorfkarte: breite Ansicht');
   t(/Turm-Land/.test(doc.querySelector('.kd-titel').textContent) && /Willkommen im Turm-Land/.test(mira()), 'Turm-Land: Mira begrüßt und zeigt auf den leuchtenden Stein');
-  t(stein('demo:k1-turm1').classList.contains('jetzt') && !!stein('demo:k1-turm1').querySelector('svg') && stein('k1-turm1').classList.contains('zu') && /Der Turm/.test(doc.querySelector('.kd-name').textContent), 'Erster Stein leuchtet, hat ▶ und heißt „Der Turm“');
+  t(stein('demo:k1-turm1').classList.contains('jetzt') && !!stein('demo:k1-turm1').querySelector('img[src*="vorfuehrung"]') && stein('k1-turm1').classList.contains('zu') && /Der Turm/.test(doc.querySelector('.kd-name').textContent), 'Erster Stein leuchtet, hat ▶ und heißt „Der Turm“');
   t(stein('k1-turm-farbroller').classList.contains('zu') && stein('k1-turm-lab').classList.contains('zu') && abs('k1-turm2').classList.contains('bonus') && /Bonus/.test(abs('k1-turm2').textContent), 'Großputz und Labyrinth noch zu, Rennbahn mit Bonus-Band');
   t(doc.querySelectorAll('.kd-nebel').length === 6, 'Die anderen sechs Länder liegen im Nebel');
   stein('k1-turm1').click(); await sleep(30);
@@ -113,6 +114,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   CA.openStation(1, 0); await sleep(100); weg();
   doc.querySelector('.topbar .back').click(); await sleep(30);
   t(!!doc.querySelector('.kd-welt') && /Kapitel 2 · Mäusehafen/.test(doc.querySelector('.kd-titel').textContent), 'Zurück aus Kapitel 2: Hafenkarte des Mäusehafens (Lehrkraft 22.12.)');
+
+  // 25.12.: gemalte Stationssteine im Turm-Land (Musterland), umschaltbar; Spielstand bleibt gleich
+  { const S = w.STATIONSBILDER, K = CA.katzendorf, stand = JSON.stringify(CA.progress()), T = ['demo:k1-turm1', 'k1-turm1', 'k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab'];
+    K.land(0); const e = id => doc.querySelector(`.kd-stein[data-kd="${id}"]`);
+    t(T.every(id => e(id).classList.contains('ort') && e(id).querySelector('img').getAttribute('src').includes(S.bilder[id].bild) && fs.existsSync(path.join(root, 'bilder', S.bilder[id].bild + '.webp'))), 'Turm-Land: alle fünf Steine zeigen ihr Bild, jede Datei ist da');
+    t(T.every(id => parseFloat(e(id).style.width) === parseFloat(e(id).style.getPropertyValue('--gr'))) && T.slice(1).every((id, i) => e(id).querySelector('.kd-nr').textContent === String(i + 1)), 'Berührungsfläche so groß wie früher, Nummern 1 bis 4 als Plakette');
+    t(!e('k1-laeufer1').classList.contains('ort') && !!e('k1-laeufer1').querySelector('span'), 'Die anderen Länder sind noch unverändert');
+    S.an = false; K.male(); t(!doc.querySelector('.kd-stein.ort'), 'Umschalter: vorher wieder die runden Steine'); S.an = true; K.male();
+    t(JSON.stringify(CA.progress()) === stand, 'Umschalten ändert keinen Spielstand'); }
 
   w.close();
 

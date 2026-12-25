@@ -134,6 +134,9 @@
   const brueckeOffen = l => (l < NL - 1 ? landOffen(l + 1) : CA.kapitelGeschafft(ch()));
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const STERN = n => '★'.repeat(n);
+  // Gemalter Stationsstein (js/stationsbilder.js, 25.12.): Maße in Kartenpunkten; null = runder Stein wie bisher
+  const NEU = l => { const S = window.STATIONSBILDER; return !!(S && S.an && cfg.geo && S.laender.includes(LAENDER[l].name)); };
+  const ort = (T, l) => { const O = NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]; return O ? { bild: O.bild, b: O.breite * GR, h: O.breite * O.seite * GR } : null; };
 
   let land = 0, ansicht = 'dorf', mira = '', wackel = null, groesse = null;
 
@@ -158,9 +161,9 @@
   // Was in einem Land schon belegt ist, als Rechtecke [x, y, b, h] in Weltkoordinaten: Steine mit Sternen, Namen, Abstecher, Gebäude, Schild
   function belegt(l, ohne) {
     const L = LAENDER[l], R = [];
-    L.teile.forEach((T, k) => { const [x, y] = T.steine[0], g = T.symbol === 'pruef' ? GR * 1.41 : HECKE[T.symbol] ? GR * 1.5 : GR, X = px(x, l), Y = py(y, l), t = T.demo ? stat(T.id).demoTitel : stat(T.id).titel, zwei = t.length > 17 || !!T.nb, nb = Math.min(T.nb || NB(), t.length * (hoch() ? 11 : 10));
-      if (!(ohne && ohne[0] === x && ohne[1] === y)) R.push([X - g / 2, Y - GR / 2, g, GR + 12]);
-      R.push([X - nb / 2, Y + GR / 2 + 12, nb, (zwei ? 50 : 28) + (HECKE[T.symbol] ? 14 : 0)]); if (!T.demo && !(ohne && !sterne(T.id))) R.push([X - 42, Y - GR / 2 - 28, 84, 26]); });
+    L.teile.forEach((T, k) => { const O = ort(T, l), [x, y] = T.steine[0], g = O ? O.b : T.symbol === 'pruef' ? GR * 1.41 : HECKE[T.symbol] ? GR * 1.5 : GR, X = px(x, l), Y = py(y, l), t = T.demo ? stat(T.id).demoTitel : stat(T.id).titel, zwei = t.length > 17 || !!T.nb, nb = Math.min(T.nb || NB(), t.length * (hoch() ? 11 : 10));
+      if (O || !(ohne && ohne[0] === x && ohne[1] === y)) R.push(O ? [X - g / 2, Y + GR / 2 - O.h, g, O.h + 12] : [X - g / 2, Y - GR / 2, g, GR + 12]);
+      R.push([X - nb / 2, Y + GR / 2 + 12, nb, (zwei ? 50 : 28) + (HECKE[T.symbol] && !O ? 14 : 0)]); if (!T.demo && !(ohne && !sterne(T.id))) R.push([X - 42, Y + GR / 2 - (O ? O.h : GR) - 28, 84, 26]); });
     L.abs.forEach(A => R.push([px(A.box[0], l), py(A.box[1], l), A.box[2], A.box[3]]));
     if (L.haus) R.push([px(L.haus[0], l), py(L.haus[1], l), L.haus[2], L.haus[2] * .9]);
     if (!hoch()) R.push([px(L.label[0], l), py(L.label[1], l) - 10, 210, 70], [(l + 1) * LW - 170, py(L.aus, l) - 40, 170, 105]);
@@ -271,7 +274,7 @@
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
     if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
-    if (A.bild) return `<button type="button" class="${cls} kd-haus${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=1" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
+    if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=1" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
   }
@@ -293,24 +296,26 @@
     T.steine.forEach(([x, y], k) => {
       const gr = T.symbol === 'pruef' ? Math.round(GR * 1.41) : GR, X = px(x, l), Y = py(y, l), erster = k === 0, letzter = k === T.steine.length - 1;
       const nr = T.nr ? T.nr[k] : null;
-      const hecke = HECKE[T.symbol], klein = hecke && !/^lab|thron/.test(T.symbol);
-      const inhalt = hecke ? `<img src="bilder/${hecke}.webp?v=1" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
+      const O = ort(T, l), hecke = !O && HECKE[T.symbol], klein = hecke && !/^lab|thron/.test(T.symbol);
+      const inhalt = O ? ortBild(O) + (nr ? `<small class="kd-nr">${nr}</small>` : '') : hecke ? `<img src="bilder/${hecke}.webp?v=1" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
         : T.symbol ? SYMBOL[T.symbol] : erster && demo ? SYMBOL.vor : T.krone && letzter ? SYMBOL.krone : `<span>${nr || (demo ? k : k + 1)}</span>`;
-      const cls = ['kd-stein', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
+      const cls = ['kd-stein', O ? 'ort' : '', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + T.nr[0] + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
       h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="--gr:${gr}px;left:${X - gr / 2}px;top:${Y - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
       if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="${namePos(X, Y, gr, hecke, T.nb)}">${esc(titel)}</span>`;
       // Stufen als kleine Punkte über dem Stein: So sieht man, wie weit man bei diesem Stein ist
       if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${X - 60}px;top:${Y - gr / 2 - 21}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}"></i>`).join('')}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
-      if (letzter && Z.n) h += `<span class="kd-sterne" style="z-index:2;left:${X - 48}px;top:${T.nr || cfg.geo ? Math.max(4, Y - gr / 2 - (klein ? 28 : hecke ? 40 : 26) * (cfg.geo ? 0.8 : 1)) : Y + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
+      if (letzter && Z.n) h += `<span class="kd-sterne${O ? ' ort' : ''}" style="z-index:2;left:${X - 48}px;top:${O ? Y + gr / 2 - O.h - 24 : T.nr || cfg.geo ? Math.max(4, Y - gr / 2 - (klein ? 28 : hecke ? 40 : 26) * (cfg.geo ? 0.8 : 1)) : Y + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
     });
     return h;
   }
+  const ortBild = O => `<img src="bilder/${O.bild}.webp?v=${window.STATIONSBILDER.stand}" alt="" draggable="false" style="width:${O.b}px;height:${O.h}px">`;
   function vorfuehrStein(T, l) {
+    const O = ort(T, l);
     const st = stat(T.id), auf = offen(T.id), da = I.demoGesehen(st), jetzt = auf && !da && ziel(l) === T.id, [x, y] = T.steine[0], id = DEMO + T.id;
-    const cls = ['kd-stein', 'vorfuehrung', da ? 'gesehen' : '', auf ? '' : 'zu', jetzt ? 'jetzt' : '', wackel === id ? 'wackeln' : ''].join(' ');
-    return `<button type="button" class="${cls}" data-kd="${id}" aria-label="${esc(`Vorführung: ${st.demoTitel}${da ? ', schon gesehen' : auf ? '' : ' (noch zu)'}`)}" style="--gr:${GR}px;left:${px(x, l) - GR / 2}px;top:${py(y, l) - GR / 2}px;width:${GR}px;height:${GR}px">${SYMBOL.vor}</button>`
+    const cls = ['kd-stein', 'vorfuehrung', O ? 'ort' : '', da ? 'gesehen' : '', auf ? '' : 'zu', jetzt ? 'jetzt' : '', wackel === id ? 'wackeln' : ''].join(' ');
+    return `<button type="button" class="${cls}" data-kd="${id}" aria-label="${esc(`Vorführung: ${st.demoTitel}${da ? ', schon gesehen' : auf ? '' : ' (noch zu)'}`)}" style="--gr:${GR}px;left:${px(x, l) - GR / 2}px;top:${py(y, l) - GR / 2}px;width:${GR}px;height:${GR}px">${O ? ortBild(O) + (da ? '<small class="kd-nr da">✓</small>' : '') : SYMBOL.vor}</button>`
       + `<span class="kd-name${auf ? '' : ' zu'}" style="${namePos(px(x, l), py(y, l), GR, false)}">${esc(st.demoTitel)}</span>`;
   }
   function bruecken() {
@@ -569,7 +574,7 @@
   let zeitgeber = null;
   window.addEventListener('resize', () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(() => { if (aktiv === api && ansicht === 'land' && document.querySelector('.kd-welt')) passe(); }, 150); });
 
-  return Object.assign(api, { dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, schiff, zeige, steinEl, steinNr, zielStein: l => { const z = ziel(l); return z ? (demoDran(z) ? DEMO + z : z) : null; }, wegZwischen, laufe, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, masse: f => { setzeFormat(f); return LAENDER.map((L, l) => ({ R: belegt(l).map(([x, y, b, h]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0), b, h]), W: P(l, L.weg).map(([x, y]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0)]), LW, HH })); }, ci });
+  return Object.assign(api, { male: neuZeichnen, dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, schiff, zeige, steinEl, steinNr, zielStein: l => { const z = ziel(l); return z ? (demoDran(z) ? DEMO + z : z) : null; }, wegZwischen, laufe, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, masse: f => { setzeFormat(f); return LAENDER.map((L, l) => ({ R: belegt(l).map(([x, y, b, h]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0), b, h]), W: P(l, L.weg).map(([x, y]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0)]), LW, HH })); }, ci });
   }
 
   CA.katzendorf = karte({ ci: 0, geo: GEO_K1, LAENDER: LAENDER_K1, ANKUNFT: ANKUNFT_K1, sprecher: 'mira',

@@ -1163,3 +1163,16 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 @media (orientation: portrait) { .btn.bn-weiter { position: fixed; left: 14px; bottom: 12px; z-index: 6; } }
 .bn-blase { background: url(bilder/seifenblase.webp?v=1) center / contain no-repeat; } .bn-glimm { border-radius: 50%; background: radial-gradient(circle, #FFFBD0 0 18%, rgba(214, 240, 90, .9) 32%, rgba(190, 230, 60, 0) 70%); }
 .tray .btn[data-los] { width: auto; height: auto; padding: 9px 18px; font-size: 17px; }
+
+/* Gemalte Stationssteine (25.12., js/stationsbilder.js): kein Kreis mehr dahinter. Der Knopf selbst bleibt so groß wie der frühere Stein, damit Kinder ihn gut treffen */
+.kd-welt[class*=f-] .kd-stein.ort, .kd-welt[class*=f-] .kd-stein.ort:is(.jetzt, .fertig, .zu, .bn-unfertig, .bn-noch-zu) { background: none; border: 0; box-shadow: none; }
+.kd-stein.ort::before { content: ''; position: absolute; left: 50%; bottom: -5%; width: 84%; height: 24%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(50, 28, 10, .5), rgba(50, 28, 10, .28) 55%, transparent); }
+.kd-stein.ort img { position: absolute; left: 50%; bottom: 0; max-width: none; transform: translateX(-50%); }
+.kd-welt[class*=f-] .kd-stein.ort .kd-nr { right: -3%; bottom: -5%; width: 32px; height: 32px; line-height: 26px; font-size: 18px; z-index: 1; }
+.kd-stein.ort.fertig .kd-nr { background: #F2B33D; } .kd-stein.ort .kd-nr.da { background: #2F8F46; color: #fff; } .kd-stein.ort.zu .kd-nr { background: #E6DBC8; color: #6B5A40; }
+.kd-stein.ort.jetzt::after { content: ''; position: absolute; inset: -22%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 216, 92, .95), rgba(255, 206, 70, .6) 55%, transparent); }
+.kd-stein.ort.jetzt img { filter: drop-shadow(0 0 5px rgba(255, 214, 90, .95)); }
+.kd-stein.ort:is(.zu, .bn-noch-zu) img { filter: grayscale(.85) brightness(1.06) contrast(.88); opacity: .88; }
+.kd-stein.ort.bn-noch-zu::after { display: none; }
+.kd-welt[class*=f-] .kd-sterne.ort { font-size: 23.5px; }
+.kd-haus.ort img { transform: scale(.9); transform-origin: 50% 100%; }

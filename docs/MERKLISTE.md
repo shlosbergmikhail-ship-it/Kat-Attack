@@ -27,6 +27,14 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - [ ] Übergänge für Katzenarena und Königshof, Prüfungen und Ordensverleihung
 - [ ] Test auf einem echten Schul-iPad
 
+## Gemalte Stationssteine (Zweig `stationssteine`, nur Prüfseite, Auftrag Lehrkraft und Johannes 25.12.)
+
+- Musterland Turm-Land: Steine als Bild ohne Kreis, Nummer als Plakette, 22/25/12/10 % kleiner, Berührungsfläche wie früher. Einstellungen in `js/stationsbilder.js`, Zeichnung in `js/katzendorf.js` (`ort`)
+- Vorläufige Bilder zeichnet `tools/stationsbilder.py` (SVG in `docs/bilder/stationen`). Alle Motive: `docs/STATIONSBILDER.md`
+- Prüfseite: „Vorher / Nachher“ und Beispielstände (`tools/pruefseite/steine-umschalter.js`)
+- [ ] Freigabe des Turm-Lands, danach die übrigen sechs Länder
+- [ ] Endgültige Bilder aus Scenario (macht die Lehrkraft mit Johannes)
+
 ## Karten, noch offen
 - [ ] Mäusehafen, Katzenarena und Königshof ebenso responsiv machen (dort muss man auf dem Handy noch wischen, Steine zu klein)
 
