@@ -229,6 +229,7 @@
       L.spiel(stein, [{ transform: 'none' }, { transform: 'scale(.88)', offset: 0.3 }, { transform: 'scale(1.12)', offset: 0.65 }, { transform: 'none' }], { delay: kurz - 40, duration: 260 });
       sperre = true; const frei = () => { sperre = false; };
       if (art === 'abbruch') { L.nach(kurz, frei); return L.nach(kurz + 260, () => L.ende()); }
+      const tor = art === 'neu' && !B.vorherWert && karte.torFlug && karte.torFlug(st.id); // Stadttor: Platte fliegt, sobald die Sterne da sind
       let t = kurz + 60; const zielId = karte.zielStein(karte.landVon(st.id)), zielEl = zielId && zielId !== marke ? karte.steinEl(zielId) : null, erst = (art === 'neu' && !B.vorherWert && !st.bonus) || (art === 'demo' && zielId === st.id);
       const sterne = stein.nextElementSibling && [...app.querySelectorAll('.kd-sterne')].map(e => [e, Math.hypot(mitte(e.getBoundingClientRect())[0] - mitte(sr)[0], mitte(e.getBoundingClientRect())[1] - mitte(sr)[1])]).sort((p, q) => p[1] - q[1])[0];
       const abzweig = stein.classList.contains('kd-abs'); // Schild am Wegrand: leuchtet nur, seine Sterne stehen im Schild
@@ -246,7 +247,7 @@
         L.nach(t, () => { s.style.visibility = ''; stein.classList.remove('bn-unfertig'); app.isConnected && document.querySelectorAll('.bn-stern').forEach(e => e.remove()); });
         const sch = L.ding('bn-schein', '', quadrat(mitte(sr), sr.width * 2.6)); L.spiel(sch, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, offset: 0.4 }, { opacity: 0, transform: 'scale(1.2)' }], { delay: t - 40, duration: 520, fill: 'both' });
       }
-      L.nach(t, frei);
+      L.nach(t, frei); if (tor) L.nach(t + 60, tor);
       // Lehrkraft 25.12.: zwei Belohnungen nacheinander. Erst leuchtet der Stein mit seinen Sternen in Ruhe, dann geht der Weg auf und das Kätzchen läuft los
       const ruhe = art === 'neu' ? 420 : 0; if (art === 'demo' && zielEl) zielEl.classList.add('bn-noch-zu'); t += ruhe;
       const weg = zielId && zielId !== marke ? karte.wegZwischen(marke, zielId) : null;
