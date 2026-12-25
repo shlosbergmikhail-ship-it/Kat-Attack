@@ -12,7 +12,7 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   const K2 = CA.KAPITEL.find(c => c.id === 'k2'), FIG = ['k1-turm3', 'k1-laeufer3', 'k1-dame3', 'k2-springer-fleiss', 'k1-bauer2'];
   const stand = (...n) => { doc.querySelectorAll('.overlay').forEach(x => x.remove()); P.stars = {}; [...CA.KAPITEL[0].stationen, ...K2.stationen.filter(s => !s.bonus)].forEach(s => { P.stars[s.id] = 2; }); FIG.forEach((f, i) => { for (let j = 0; j < n[i]; j++) P.stars[`${f}-${3 + j}`] = 2; }); CA.maeusehafen.start(); };
   const teile = () => $$('.sf-boot .sf-schiff > img').map(x => x.getAttribute('src').match(/bilder\/([\w-]+)/)[1]);
-  const auf = () => $('.kd-schiff').click();
+  const auf = () => { $('.kd-schiff').click(); $('.sf-fenster').remove(); $('.kd-schiff').click(); }; // zweimal: Beim ersten Blick wächst Neues nach und nach
   for (const f of fs.readFileSync(path.join(root, 'js/schiff.js'), 'utf8').match(/img\('([\w-]+)'/g)) { const n = f.slice(5, -1), alle = fs.readdirSync(path.join(root, 'bilder')); if (!alle.some(x => x.startsWith(n))) t(false, 'Bild fehlt: ' + n); }
   stand(0, 0, 0, 0, 0); auf();
   t(teile().join() === 'flosse-pfeife,schiff-rumpf' && $$('.sf-boot .sf-dreck path').length === 4, 'Am Anfang: nur der Rumpf mit Flosse und Schmutz');
