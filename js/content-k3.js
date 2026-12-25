@@ -11,11 +11,12 @@ window.KAPITEL3 = {
   regeln: '<ul class="regel-liste"><li>Wir spielen erst einmal ohne König.</li><li>Gewonnen hat, wer alle gegnerischen Figuren schlägt.</li><li>Ein Bauer auf der letzten Reihe verwandelt sich. Du darfst wählen, meistens nimmt man die Dame. Dann geht das Spiel weiter.</li><li>Wer nicht mehr ziehen kann, verliert. Das ist eine Regel der Katzenarena. Im richtigen Schach ist es anders, das lernst du später.</li><li>Berührt, geführt: Wer eine Figur berührt, muss sie auch ziehen.</li></ul>',
   regelnKurz: 'Schlag alle schwarzen Figuren. Und denk dran: berührt, geführt!',
   stationen: [
+    // Lehrkraft 25.12.: neue Stellungen für Bauernschlacht, Springer/Läufer und Könige (docs/MERKLISTE.md); Dame und Türme unverändert
     { id: 'k3-bauernschlacht', titel: 'Bauernschlacht', gruppe: 'Bauern gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [
-        { fen: '8/2p1p1p1/8/8/8/8/2PPPP2/8 w - - 0 1', zufall: 0.35 },
-        { fen: '8/p3p1p1/1p1p4/8/8/7P/P1PPPP2/8 w - - 0 1', zufall: 0.3, intro: 'Etwas schwerer, dieselbe Aufgabe: Hol dir eine Dame und schlag alle Bauern.' },
-        { fen: '8/ppppp1pp/8/8/8/8/PPPPPPPP/8 w - - 0 1', zufall: 0.3, intro: 'Jetzt fast alle Bauern. Dieselbe Aufgabe!' }
+        { fen: '8/1p1p1p2/8/8/8/8/1PPPPPP1/8 w - - 0 1', zufall: 0.35 },
+        { fen: '8/1p1pp1p1/8/8/8/3P3P/PP1PPP2/8 w - - 0 1', zufall: 0.3, intro: 'Etwas schwerer, dieselbe Aufgabe: Hol dir eine Dame und schlag alle Bauern.' },
+        { fen: '8/1pppppp1/8/8/8/8/PPPPPPPP/8 w - - 0 1', zufall: 0.3, intro: 'Jetzt sind es noch mehr Bauern. Dieselbe Aufgabe!' }
       ],
       intro: 'Bauern gegen Bauern. Bring einen Bauern auf die letzte Reihe, dort verwandelt er sich, am besten in eine Dame. Dann schlag mit ihr alle schwarzen Bauern!',
       tipp: 'Lass deine Bauern zusammen laufen: Ein Bauer beschützt den Bauern, der schräg vor ihm steht.' },
@@ -30,18 +31,18 @@ window.KAPITEL3 = {
       runden: [{ fen: '8/pppppppp/8/8/8/8/8/R6R w - - 0 1', zufall: 0.65 }],
       intro: 'Zwei Türme gegen acht Bauern. Auf einer Reihe oder Linie schützen sich die Türme gegenseitig, wenn nichts dazwischensteht.',
       tipp: 'Stell einen Turm hinter die Bauern. Von dort schlägt er sie, ohne geschlagen zu werden.' },
-    { id: 'k3-springer', titel: 'Springer und Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
+    { id: 'k3-springer', titel: 'Springer, Läufer, Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [
-        { fen: '8/p1p1pppp/8/8/8/1PP1P2P/N4PP1/8 w - - 0 1', zufall: 0.3 },
-        { fen: '8/p1p1pp1p/3p3p/8/6P1/2P1P2P/N2P2P1/8 w - - 0 1', zufall: 0.3, intro: 'Noch einmal Springer und Bauern, jetzt gegen sieben Bauern.' }
+        { fen: '8/1pp2pp1/8/p6p/8/B4N2/PPPPPPPP/8 w - - 0 1', zufall: 0.3 },
+        { fen: '8/1pp2pp1/8/B6p/8/5N2/PPPPPPPP/8 w - - 0 1', zufall: 0.3, intro: 'Noch einmal, aber dein Läufer steht jetzt schon weiter vorn. Pass gut auf ihn auf!' }
       ],
-      intro: 'Dein Springer hilft deinen Bauern. Hol dir eine Dame und schlag alle schwarzen Bauern!',
+      intro: 'Dein Springer und dein Läufer helfen deinen Bauern. Hol dir eine Dame und schlag alle schwarzen Bauern!',
       tipp: 'Bevor du ziehst: Kann Schwarz eine Figur von dir schlagen, die nicht beschützt ist?' },
     { id: 'k3-koenige', koenigTipp: true, titel: 'Könige und Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 180,
-      runden: [{ fen: '4k3/ppp2ppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1', zufall: 0.3 }],
+      runden: [{ fen: '4k3/1pp2pp1/8/p6p/4K3/8/PPPPPPPP/8 w - - 0 1', zufall: 0.3 }],
       regeln: 'Jetzt sind die Könige dabei! Der König darf nie auf ein Feld ziehen, das angegriffen wird, und nie eine beschützte Figur schlagen. Wird dein König angegriffen, musst du ihn sofort retten. Kann er sich nicht mehr retten, ist die Partie zu Ende. Mehr dazu lernst du am Königshof und im Mattturm. Sonst gewinnt, wer alle gegnerischen Bauern schlägt. Ein Bauer auf der letzten Reihe verwandelt sich.',
       intro: 'Könige und Bauern. Auch dein König kann mitkämpfen und Bauern schnappen!',
-      tipp: 'Dein König ist hier eine starke Figur: Schick ihn nach vorn zu den Bauern, aber nie auf ein angegriffenes Feld.' },
+      tipp: 'Dein König ist hier eine starke Figur und steht schon vorn: Lauf mit ihm zu den Bauern, aber nie auf ein angegriffenes Feld.' },
     { id: 'k3-fangen', bonus: true, titel: 'Springer fangen', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', maxZuege: 80,
       runden: [{ fen: '2n5/8/8/8/8/8/8/R3Q2R w - - 0 1', zufall: 0 }],
       intro: 'Zwei Türme und die Dame gegen einen schwarzen Springer. Fang ihn! Aber pass auf: Er schlägt jede Figur, die nicht beschützt ist.',

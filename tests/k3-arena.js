@@ -54,6 +54,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const fens = K3.stationen.filter(s => s.typ === 'minigame').flatMap(s => (s.runden || [{ fen: s.fen }]).map(r => r.fen));
   t(fens.length === 11 && fens.every(f => { const b = C.parseFEN(f).b; return b.filter(Boolean).length >= 2; }), '11 Stellungen (aus den Lichess-Adressen der Lehrkraft) lassen sich lesen');
 
+  { // Lehrkraft 25.12.: neue Stellungen; Dame und Türme bleiben
+    const f = id => { const s = K3.stationen.find(x => x.id === id); return s.runden.map(r => r.fen.split(' ')[0]).join(' '); };
+    t(f('k3-bauernschlacht') === '8/1p1p1p2/8/8/8/8/1PPPPPP1/8 8/1p1pp1p1/8/8/8/3P3P/PP1PPP2/8 8/1pppppp1/8/8/8/8/PPPPPPPP/8', 'Bauernschlacht: drei neue Stellungen');
+    t(f('k3-springer') === '8/1pp2pp1/8/p6p/8/B4N2/PPPPPPPP/8 8/1pp2pp1/8/B6p/8/5N2/PPPPPPPP/8' && f('k3-koenige') === '4k3/1pp2pp1/8/p6p/4K3/8/PPPPPPPP/8', 'Springer, Läufer, Bauern und Könige: neue Stellungen');
+    t(f('k3-damejagd') === '8/pp1pp1pp/8/8/8/8/8/4Q3 8/pppppppp/8/8/8/8/8/4Q3' && f('k3-tuerme') === '8/pppppppp/8/8/8/8/8/R6R', 'Dame und Türme: unverändert');
+  }
+
   // Alter Spielstand: Das freie Spiel ist weder Voraussetzung für die Prüfung noch für Gold.
   {
     const vorher = { ...P.stars };
@@ -95,7 +102,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await oeffne('k3-bauernschlacht');
     t(/verwandelt sich\. Du darfst wählen, meistens nimmt man die Dame\. Dann geht das Spiel weiter/.test(doc.querySelector('.overlay').textContent), 'Bauernschlacht: Regelfenster erklärt „verwandelt sich (du darfst wählen), Spiel geht weiter“');
     knopf(/Los geht es/).click(); await sleep(200);
-    t(/^Runde 1\/3/.test(doc.querySelector('.counter').textContent) && brett()[idx('c2')] === 'P' && brett()[idx('g7')] === 'p', 'Runde 1/3 mit der ersten Stellung der Lehrkraft');
+    t(/^Runde 1\/3/.test(doc.querySelector('.counter').textContent) && brett()[idx('c2')] === 'P' && brett()[idx('f7')] === 'p' && !brett()[idx('g7')], 'Runde 1/3 mit der ersten Stellung der Lehrkraft');
     let fertig = false;
     for (let z = 0; z < 120 && !fertig; z++) {
       for (let i = 0; i < 40 && (/überlegt/.test(sag()) || doc.querySelector('.overlay')); i++) { if (doc.querySelector('.overlay')) { fertig = true; break; } await sleep(100); }
@@ -118,7 +125,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await oeffne('k3-koenige');
     t(/Kann er sich nicht mehr retten, ist die Partie zu Ende/.test(doc.querySelector('.overlay').textContent) && /alle gegnerischen Bauern/.test(doc.querySelector('.overlay').textContent), 'Könige und Bauern: eigene Regeln (König retten, sonst alle Bauern schlagen; Fable D5)');
     knopf(/Los geht es/).click(); await sleep(200);
-    t(brett()[idx('e1')] === 'K' && brett()[idx('e8')] === 'k', 'Stellung mit beiden Königen');
+    t(brett()[idx('e4')] === 'K' && brett()[idx('e8')] === 'k', 'Stellung mit beiden Königen');
   }
   // Prüfung (8.12., Vorschlag 1): Könige und alle Bauern gegen den Baron
   {
