@@ -184,7 +184,7 @@
       const von = s.w, m = zuege(s).find(x => x.nach === nach);
       if (!m) {
         ctx.shake();
-        ctx.say(!SPRUNG[von].includes(nach) ? 'Zwei Felder gerade, eines zur Seite!' : s.ballen.includes(nach) ? 'Über den Heuballen darfst du springen. Darauf landen darfst du nicht.'
+        ctx.say(!SPRUNG[von].includes(nach) ? 'Zwei Felder gerade, eines zur Seite!' : s.ballen.includes(nach) ? 'Über Heuballen springen ja, darauf landen nein.'
           : nach === s.b ? 'Hier steht mein Pferd. Such dir ein freies Feld!' : 'Falsche Richtung! Lauf den Pfeilen nach.', 'bad');
         draw(); return; // ein ungültiger Zug kostet keinen Zug
       }
@@ -203,7 +203,7 @@
       if (q === s.w) { ctx.say(punkte ? 'Tippe auf ein Feld mit Punkt.' : 'Wohin? Zwei Felder gerade, eines zur Seite!'); return; } // Lehrkraft 24.12.: nur ein Pferd, also immer ausgewählt
       ziehen(q);
     });
-    hilfe.addEventListener('click', () => { punkte = !punkte; draw(); ctx.say(punkte ? 'Die Hilfspunkte sind an.' : mitPunkten ? 'Die Hilfspunkte sind aus. Im nächsten Rennen ganz ohne sie gibt es drei Sterne!' : 'Die Hilfspunkte sind aus. Gewinnst du so, gibt es drei Sterne!'); });
+    hilfe.addEventListener('click', () => { punkte = !punkte; draw(); ctx.say(punkte ? 'Die Hilfspunkte sind an.' : mitPunkten ? 'Hilfspunkte aus! Im nächsten Rennen gibt es dafür drei Sterne.' : 'Hilfspunkte aus! Gewinnst du so, gibt es drei Sterne.'); });
     function neu() {
       ctx.bump(); punkte = niveau === 0; mitPunkten = false; mitTipp = false; s = start(); weit = s.d[s.w]; blick.w = false; blick.b = false; busy = false; gewaehlt = true; spur = null; tippZug = null; draw();
       ctx.say(niveau ? 'Jetzt ohne Hilfspunkte! Wohin springst du?' : rennen ? 'Neues Rennen, neue Strecke! Wohin springst du?' : 'Einmal um den Teich! Tippe auf ein Feld mit Punkt.');
@@ -213,7 +213,7 @@
       tip: () => {
         if (busy || s.turn !== 'w') return; const m = tipp(s); if (!m) return;
         tippZug = m; mitTipp = true; gewaehlt = true; draw();
-        ctx.say(m.ziel ? 'Noch ein Sprung, dann bist du im Ziel!' : m.karotte ? 'Hol dir die Karotte, dann darfst du noch einmal springen!' : 'Das leuchtende Feld ist ein guter Sprung.');
+        ctx.say(m.ziel ? 'Noch ein Sprung, dann bist du im Ziel!' : m.karotte ? 'Hol dir die Karotte! Dann springst du noch einmal.' : 'Das leuchtende Feld ist ein guter Sprung.');
       }
     });
     neu();

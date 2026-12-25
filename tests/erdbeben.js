@@ -57,7 +57,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // „Nochmal“ bringt dieselbe Aufgabe
     const noch = [...ov.querySelectorAll('button')].find(b => /Nochmal/.test(b.textContent));
     if (noch) { noch.click(); await sleep(400); const l2 = doc.querySelector('.overlay [data-k]'); if (l2) l2.click(); await sleep(400); }
-    t(w.Erdbeben.aktuell() === A && /Dieselbe Aufgabe noch einmal\. Letztes Mal: \d+ Züge/.test(sag()), '„Nochmal“: dieselbe Aufgabe, mit der Zugzahl vom letzten Mal');
+    t(w.Erdbeben.aktuell() === A && /Noch einmal! Schaffst du es mit weniger Zügen/.test(sag()), '„Nochmal“: dieselbe Aufgabe');
     doc.querySelector('[data-a="restart"]').click(); await sleep(1800);
     t(w.Erdbeben.aktuell() !== A, '„Neu“: eine neue Aufgabe');
     doc.querySelectorAll('.overlay').forEach(x => x.remove());

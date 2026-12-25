@@ -173,19 +173,19 @@
     function beginnen() {
       ctx.bump(); s = start(gang); busy = false; draw(); baron.firstChild.hidden = true; baronZeigen();
       ctx.say(gang === 0 ? 'Die Vorspeise! Achtung, Geschirr von oben! Meide die Schatten.'
-        : gang === 1 ? 'Der Hauptgang! Jetzt stößt der Baron bis zu drei Teller auf einmal um.' : 'Der Nachtisch! Bis zu vier Teller auf einmal. Schritt für Schritt …');
+        : gang === 1 ? 'Der Hauptgang! Jetzt fliegen bis zu drei Teller auf einmal.' : 'Der Nachtisch! Bis zu vier Teller auf einmal. Schritt für Schritt …');
     }
     ctx.select(q => !busy && q === s.koenig, (von, nach) => schritte(von).includes(nach), () => (busy ? -1 : s.koenig));
     b.on('select', () => draw());
     b.on('move', (von, nach) => {
       if (busy) return;
-      if (!schritte(von).includes(nach)) { ctx.shake(); ctx.say('Der König geht immer nur einen Schritt, aber in jede Richtung.', 'bad'); draw(); return; }
+      if (!schritte(von).includes(nach)) { ctx.shake(); ctx.say('Der König geht immer nur einen Schritt.', 'bad'); draw(); return; }
       const wurf = s.wurf, r = gehe(s, nach); s = r.s;
       if (r.amThron) {
         busy = true; draw(); fanfare();
         gang++;
-        if (gang < GAENGE.length) { ctx.say(['Der König sitzt, die Vorspeise ist serviert! Gleich kommt der Hauptgang.', 'Der Hauptgang ist serviert! Jetzt fehlt nur noch der Nachtisch.'][gang - 1], 'good'); ctx.later(beginnen, 1800); return; }
-        ctx.say('Alle drei Gänge serviert! Brezel bringt dem König noch einen Extra-Fisch. Und der Baron muss abspülen.', 'good');
+        if (gang < GAENGE.length) { ctx.say(['Die Vorspeise ist serviert! Gleich kommt der Hauptgang.', 'Der Hauptgang ist serviert! Jetzt fehlt nur noch der Nachtisch.'][gang - 1], 'good'); ctx.later(beginnen, 1800); return; }
+        ctx.say('Alle drei Gänge serviert! Und der Baron muss abspülen.', 'good');
         const n = sterne(treffer, tippGenutzt);
         ctx.later(() => ctx.finish(n, treffer === 0 ? 'Dreimal zum Thron, und kein einziger Teller hat den König getroffen!'
           : `Dreimal zum Thron, ${treffer === 1 ? 'ein Teller hat' : treffer + ' Teller haben'} den König erwischt. Schau beim nächsten Mal auf die Schatten!`), 1700);
@@ -198,7 +198,7 @@
     });
     ctx.buttons({
       restart: () => { gang = 0; treffer = 0; tippGenutzt = false; beginnen(); },
-      tip: () => { if (busy) return; const z = tipp(s); if (z == null) return; tippGenutzt = true; b.arrow(s.koenig, z, 'good', 2200); ctx.say('Dieser Schritt ist sicher: Dort steht kein Teller, und dort landet auch keiner.'); }
+      tip: () => { if (busy) return; const z = tipp(s); if (z == null) return; tippGenutzt = true; b.arrow(s.koenig, z, 'good', 2200); ctx.say('Dieser Schritt ist sicher. Hier landet kein Teller.'); }
     });
     beginnen();
   };

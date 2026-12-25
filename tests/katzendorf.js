@@ -69,18 +69,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   abs('k1-turm2').click(); await sleep(30);
   t(/öffnet sich/.test(mira()), 'Gesperrter Abstecher: Hinweis statt Station');
   doc.querySelector('[data-kdb="0"]').click(); await sleep(30);
-  t(!!doc.querySelector('.kd-welt') && mira() === 'Dir fehlen noch vier Stationen. Dann geht das Tor auf!', 'Brücke zu: Hinweis');
+  t(!!doc.querySelector('.kd-welt') && mira() === 'Noch vier Stationen, dann geht das Tor auf!', 'Brücke zu: Hinweis');
   stein('demo:k1-turm1').click(); await sleep(150); weg();
   t(/▶.*Der Turm/.test(doc.querySelector('.topbar .title').textContent), 'Erster Stein öffnet die Station „Der Turm“');
   doc.querySelector('.topbar .back').click(); await sleep(50);
   t(/Turm-Land/.test(doc.querySelector('.kd-titel').textContent), 'Zurück aus der Station: wieder im Turm-Land');
 
   P.seen['demo-r'] = 1; KD.land(0); await sleep(30);
-  t(stein('demo:k1-turm1').classList.contains('gesehen') && stein('k1-turm1').classList.contains('jetzt') && /Turm und Fische/.test(mira()), 'Vorführung gesehen: Stein 1 leuchtet');
+  t(stein('demo:k1-turm1').classList.contains('gesehen') && stein('k1-turm1').classList.contains('jetzt') && /leuchtenden Stein/.test(mira()), 'Vorführung gesehen: Stein 1 leuchtet');
 
   // Stein für Stein: auch mit 3 Sternen gibt es kein Überspringen mehr (Lehrkraft 21.12.)
   P.stars['k1-turm1'] = 3; KD.land(0); await sleep(30);
-  t(stein('k1-turm1').classList.contains('fertig') && stein('k1-turm1b').classList.contains('jetzt') && /Turm und Hindernisse/.test(mira()) && /★★★/.test(doc.querySelector('.kd-sterne').textContent), 'Stein 0+1 geschafft (3 Sterne): Stein 2 leuchtet, nichts wird übersprungen');
+  t(stein('k1-turm1').classList.contains('fertig') && stein('k1-turm1b').classList.contains('jetzt') && /leuchtenden Stein/.test(mira()) && /★★★/.test(doc.querySelector('.kd-sterne').textContent), 'Stein 0+1 geschafft (3 Sterne): Stein 2 leuchtet, nichts wird übersprungen');
   P.stars['k1-turm1b'] = 2; P.stars['k1-turm-farbroller'] = 2; KD.land(0); await sleep(30);
   t(stein('k1-turm-lab').classList.contains('jetzt') && !doc.querySelector('[data-kdb="0"]').classList.contains('auf') && /noch zu/.test(abs('k1-turm2').textContent), 'Stein 4 (Labyrinth) leuchtet: Pflicht, Brücke noch zu, Rennbahn noch zu');
   P.stars['k1-turm-lab'] = 1; KD.land(0); await sleep(30);

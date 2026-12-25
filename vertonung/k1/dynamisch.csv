@@ -1,60 +1,29 @@
 ﻿Fundstelle;Rolle;Ausdruck aus dem Spiel – nicht vorlesen
-app.js:1134;mira;rule + ' Die Punkte zeigen, wohin es geht.'
-app.js:1135;mira;rule + ' Jetzt helfen dir die Punkte.'
 app.js:1136;mira;rule
-app.js:1150;mira;`Da steht eine Figur im Weg. ${Wer} kommt nicht an ihr vorbei.`
-app.js:1150;mira;`Hoppla, da steht eine Kiste! Dort kann ${wer} nicht hin. Such einen Weg drumherum.`
-app.js:1150;mira;`Halt, eine Kiste! ${Wer} kommt nicht darüber. Such einen Weg drumherum.`
-app.js:1208;mira;`Perfekt: ${moves} ${moves === 1 ? 'Zug' : 'Züge'}, kürzer geht es nicht!`
-app.js:1208;mira;`Geschafft in ${moves} Zügen! Es geht sogar mit ${R.opt} ${R.opt === 1 ? 'Zug' : 'Zügen'}.`
 app.js:1215;mira;opts.text || ''
 app.js:1218;mira;msg + ` Noch ${left()}.`
 app.js:1218;mira;opts.text || ''
-app.js:1225;mira;`Die Punkte zeigen, wohin ${DER[st.type]} ziehen kann.`
 app.js:1229;mira;opts.text || ''
 app.js:1230;mira;opts.text || ''
 app.js:1484;mira;st.intro
 app.js:1484;mira;st.auftrag || 'Sammle alle Fische.'
-app.js:1620;mira;`Spring auf das Zielfeld. Es geht mit ${opt} ${opt === 1 ? 'Sprung' : 'Sprüngen'}.`
 app.js:1628;mira;`So springt ${DER[type]} nicht.`
-app.js:1635;mira;`Treffer! Aber ${weg}: Dein Springer wollte wohl noch die Aussicht genießen.`
-app.js:1635;mira;`Treffer! ${weg}: Dein Springer schnauft ganz schön. Mit ${opt} wäre es gegangen.`
-app.js:1635;mira;`Puh, ${weg}! Das war ja eine Weltreise. Mit ${opt} Sprüngen geht es auch.`
-app.js:1644;mira;`Schon ${moves} ${moves === 1 ? 'Sprung' : 'Sprünge'}, geplant waren ${opt}. Jetzt wird es ein Umweg.`
-app.js:1659;mira;(st.nurParken ? '' : 'Zum Schluss: ') + 'Parke die Pferde! Bring alle acht Springer ohne Hilfspunkte in die oberste Reihe. Wer oben ankommt, bleibt dort.'
-app.js:1672;mira;`Geparkt! Noch ${offen}.`
 app.js:1719;mira;text
-app.js:1732;mira;"`${nurHell ? """" : ""Erst im Hellen: ""}Zieh ${({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer' })[type]} zum Ziel. Die Kisten stehen im Weg. Es geht in ${M.moves} Zügen.`"
 app.js:1745;mira;`So zieht ${DER[type]} nicht.`
 app.js:2002;mira;`Wohin gehört ${x.dataset.t === 'P' ? 'ein Bauer' : DER[x.dataset.t.toLowerCase()]}?`
-app.js:2055;mira;`${F.length === 1 ? 'Eine Figur steht' : F.length + ' Figuren stehen'} noch falsch, die roten Felder zeigen sie. ${HINT[typen[0]]}` + (typen.length > 1 ? ` Und: ${HINT[typen[1]]}` : '')
-app.js:2060;mira;'Alles richtig! ' + LOB.R + ' ' + LOB.Q + ' Und Schwarz stellt sich genau gegenüber auf.'
 app.js:2109;mira;HINT[t]
 app.js:2170;brezel;T.text
 app.js:2173;brezel;text
 app.js:2193;brezel;st.intro
 app.js:2194;brezel;T.text
-disco.js:199;kruemel;`Dieser Läufer bleibt immer auf ${hell(von) ? 'hellen' : 'dunklen'} Feldern.${s.offen.includes(nach) ? ' Hier tanzt der andere!' : ''}`
 disco.js:211;kruemel;DJ[s.song] || DJ[1]
 disco.js:214;kruemel;['Eine Katze tanzt mit!', 'Noch eine Tänzerin!', 'Die Disco füllt sich!'][s.katzen.length % 3]
-disco.js:226;kruemel;`Die Tanzfläche ist ${hell(best.q) ? 'hell' : 'dunkel'}. Also tanzt der Läufer, der auf ${hell(best.q) ? 'Hell' : 'Dunkel'} bleibt.${best.w > 1 ? ' Mit einem Zwischenstopp!' : ''}`
-thron.js:187;mira;['Der König sitzt, die Vorspeise ist serviert! Gleich kommt der Hauptgang.', 'Der Hauptgang ist serviert! Jetzt fehlt nur noch der Nachtisch.'][gang - 1]
-erdbeben.js:122;mira;`Dieselbe Aufgabe noch einmal${letzte[st.id] && letzte[st.id].zuege ? `. Letztes Mal: ${letzte[st.id].zuege} Züge. Schaffst du es mit weniger?` : '.'}`
-erdbeben.js:143;mira;`Da liegt ein Hindernis. ${fig[i].p === 'N' ? 'Der Springer springt darüber, aber er kann nicht darauf landen.' : 'Nur der Springer kann darüber springen.'}`
-erdbeben.js:143;mira;`So zieht ${DER[fig[i].p]} nicht – oder etwas ist im Weg.`
-erdbeben.js:153;mira;`${DER[fig[i].p][0].toUpperCase() + DER[fig[i].p].slice(1)} ist zu Hause! Noch ${offen === 1 ? 'eine Figur' : offen + ' Figuren'}.`
-wischmopp.js:119;mira;`Neuer Versuch: ${L.name}. Der Rekord liegt bei ${zuegen(L.best)}.`
 wischmopp.js:119;mira;START[nr]
-wischmopp.js:141;mira;`Fast blitzblank! Noch ${n === 1 ? 'ein staubiges Feld' : 'zwei staubige Felder'}.`
-wischmopp.js:141;mira;`Noch ${n} staubige Felder.`
-wischmopp.js:146;mira;`Blitzblank! ${zug(zuege)}, das ist der Rekord!`
-wischmopp.js:146;mira;`Blitzblank, mit ${zuegen(zuege)}! Der Rekord liegt bei ${zuegen(L.best)}.${lang}`
 pferderennen.js:18;kruemel;[0, 1, 2, 3].map(c => feld(LINIE, c))
 pferderennen.js:164;kruemel;text || 'Du bist dran.'
 buchstabenkekse.js:108;brezel;`Das Wort heißt ${s.wort}. Jetzt kommt das ${gesucht()}.`
 buchstabenkekse.js:121;brezel;`${runde === 1 && !punkte ? 'Jetzt ohne Punkte! ' : ''}Sammle ${s.wort}. Fang mit dem ${gesucht()} an!`
 buchstabenkekse.js:141;brezel;`${s.wort}! Das Wort ist fertig.`
-buchstabenkekse.js:156;brezel;'So springt das Pferd nicht. Zwei Felder gerade, eines zur Seite!' + (fehl > 1 && !punkte ? (runde === 1 ? ' „Sprünge zeigen“ hilft dir.' : ' „Tipp“ hilft dir.') : '')
 buchstabenkekse.js:160;brezel;`Das ${c}! Jetzt kommt das ${gesucht()}.`
 buchstabenkekse.js:160;brezel;`Das ${c} stimmt! Welcher Buchstabe kommt jetzt?`
 buchstabenkekse.js:163;brezel;`Guter Zwischensprung! Du suchst noch ${ziel}.`

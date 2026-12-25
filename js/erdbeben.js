@@ -119,7 +119,7 @@
       ctx.bump(); busy = true; A = aufg; zuege = 0; verlauf = []; sel = -1; tippGenutzt = false;
       if (gleich) {
         fig = A.figuren.map(x => ({ ...x })); busy = false; riss(3); draw(); leiste();
-        ctx.say(`Dieselbe Aufgabe noch einmal${letzte[st.id] && letzte[st.id].zuege ? `. Letztes Mal: ${letzte[st.id].zuege} Züge. Schaffst du es mit weniger?` : '.'}`);
+        ctx.say('Noch einmal! Schaffst du es mit weniger Zügen?');
         return;
       }
       fig = GRUND.map((p, j) => ({ id: 600 + j, p, sq: j })); A = { ...A, hindernisse: [], arten: {} }; riss(0); draw(); leiste();
@@ -129,7 +129,7 @@
       if (brett && A.hindernisse.length) { brett.classList.add('purzelt'); ctx.later(() => brett.classList.remove('purzelt'), 1300); }
       ctx.say(stufe >= 3
         ? 'Über Risse darf jede Figur ziehen. Wer muss zuerst Platz machen?'
-        : 'Welche Figur ziehst du zuerst nach Hause? Über den Riss darfst du ziehen.');
+        : 'Welche Figur ziehst du zuerst nach Hause?');
     }
     function neu() { const a = aufgabe(stufe); letzte[st.id] = { a, zuege: 0 }; beginnen(a); }
     ctx.select(q => !busy && fig.some(x => x.sq === q), (von, nach) => { const i = fig.findIndex(x => x.sq === von); return i >= 0 && ziele(fig[i].p, von, besetztOhne(i)).includes(nach); });
@@ -140,8 +140,8 @@
       if (!ziele(fig[i].p, von, besetztOhne(i)).includes(nach)) {
         ctx.shake();
         const hind = A.hindernisse.includes(nach), eigen = fig.some(x => x.sq === nach);
-        ctx.say(hind ? `Da liegt ein Hindernis. ${fig[i].p === 'N' ? 'Der Springer springt darüber, aber er kann nicht darauf landen.' : 'Nur der Springer kann darüber springen.'}`
-          : eigen ? 'Da steht schon eine eigene Figur.' : `So zieht ${DER[fig[i].p]} nicht – oder etwas ist im Weg.`, 'bad');
+        ctx.say(hind ? (fig[i].p === 'N' ? 'Hoppla! Darüber springen ja, darauf landen nein.' : 'Halt! Darüber kommt nur der Springer.')
+          : eigen ? 'Da steht schon eine eigene Figur.' : ziele(fig[i].p, von, new Set()).includes(nach) ? 'Halt! Da ist etwas im Weg.' : `So zieht ${DER[fig[i].p]} nicht.`, 'bad');
         sel = von; draw(); return;
       }
       fig = fig.map((x, j) => (j === i ? { ...x, sq: nach } : x)); verlauf.push({ von, nach }); zuege++; sel = -1; b.clearArrows();
@@ -149,8 +149,7 @@
       if (daheim) b.flash(nach, 'good', 500);
       draw(); leiste();
       if (geloest(fig)) return fertig();
-      const offen = fig.filter(x => !istDaheim(x)).length;
-      ctx.say(daheim ? `${DER[fig[i].p][0].toUpperCase() + DER[fig[i].p].slice(1)} ist zu Hause! Noch ${offen === 1 ? 'eine Figur' : offen + ' Figuren'}.` : '', daheim ? 'good' : '');
+      ctx.say(daheim ? `${DER[fig[i].p][0].toUpperCase() + DER[fig[i].p].slice(1)} ist zu Hause!` : '', daheim ? 'good' : '');
     });
     function fertig() {
       busy = true; sel = -1; draw(); leiste();
@@ -177,7 +176,7 @@
       });
       tippGenutzt = true;
       if (best) { b.arrow(best.von, best.nach, 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
-      else ctx.say('Gerade kommt keine Figur direkt nach Hause. Zieh zuerst eine Figur zur Seite, die im Weg steht.');
+      else ctx.say('Keine kommt direkt nach Hause. Zieh zuerst eine aus dem Weg!');
     }
     root.Erdbeben.aktuell = () => A; // für die Tests: Aufgabe samt Verstreuungs-Zügen
     ctx.buttons({ tip: tipp, restart: neu });

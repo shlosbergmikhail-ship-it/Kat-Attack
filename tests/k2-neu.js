@@ -144,7 +144,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(200);
     t(doc.querySelectorAll('#board .m-zone').length >= 7, 'Bauer wird Dame: letzte Reihe leicht hervorgehoben');
     zug(idx('g6'), idx('g7')); await sleep(60); zug(idx('g7'), idx('g8')); await sleep(80);
-    t(/Tipp: Nimm die Dame, sie ist die stärkste Figur/.test(sag()) && !!knopf(/^Springer$/), 'Auf der letzten Reihe: Auswahl Dame/Turm/Läufer/Springer mit dem Tipp');
+    t(/Die Dame ist am stärksten/.test(sag()) && !!knopf(/^Springer$/), 'Auf der letzten Reihe: Auswahl Dame/Turm/Läufer/Springer mit dem Tipp');
     knopf(/^Dame$/).click(); await sleep(100);
     t(/Perfekt|Geschafft|Gute Wahl/.test(sag()), 'Dame gewählt, weiter: ' + sag().slice(0, 40));
   }

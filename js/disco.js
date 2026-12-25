@@ -196,8 +196,8 @@
       if (!erlaubt(s, wer, nach)) {
         fehler++; hmm(); ctx.shake();
         const katze = s.katzen.includes(nach);
-        ctx.say(hell(nach) !== hell(von) ? `Dieser Läufer bleibt immer auf ${hell(von) ? 'hellen' : 'dunklen'} Feldern.${s.offen.includes(nach) ? ' Hier tanzt der andere!' : ''}`
-          : katze ? 'Da tanzt schon eine Katze. Such dir einen Weg drumherum!' : 'Der Läufer zieht nur schräg, und niemand darf im Weg stehen.', 'bad');
+        ctx.say(hell(nach) !== hell(von) ? `Dieser Läufer tanzt nur auf ${hell(von) ? 'hellen' : 'dunklen'} Feldern!`
+          : katze ? 'Da tanzt schon eine Katze. Such dir einen Weg drumherum!' : 'Schau, der Läufer zieht nur schräg!', 'bad');
         sel = von; draw(); return;
       }
       const r = ziehe(s, wer, nach); sel = -1; b.clearArrows();
@@ -223,13 +223,20 @@
         for (const q of s.offen) { const wer = werFuer(q), B = blocker(s, wer), w = weite(s[wer], q, B); if (w < Infinity && (!best || w < best.w)) best = { wer, q, w, nach: ersterZug(s[wer], q, B) }; }
         if (!best) return;
         b.arrow(s[best.wer], best.nach, 'good', 2500);
-        ctx.say(`Die Tanzfläche ist ${hell(best.q) ? 'hell' : 'dunkel'}. Also tanzt der Läufer, der auf ${hell(best.q) ? 'Hell' : 'Dunkel'} bleibt.${best.w > 1 ? ' Mit einem Zwischenstopp!' : ''}`);
+        ctx.say(best.w > 1 ? 'Schau, erst ein Zwischenstopp!' : `Die Tanzfläche ist ${hell(best.q) ? 'hell' : 'dunkel'}. Schau, wer hinkommt!`);
       }
     });
     if (musikAn) musik(true);
     party();
     neu(); busy = true; draw(); leiste();
-    ctx.say('Ich tanze übrigens auch schräg.');
-    ctx.later(() => { busy = false; draw(); ctx.say('DJ Krümel legt auf! Bring die Läufer zu den leuchtenden Tanzflächen!'); }, 1600);
+    // Lehrkraft 25.12.: „Schau, was der Läufer macht“ – beim ersten Besuch zeigen Pfeile, dass jeder Läufer auf seiner Farbe bleibt
+    const auf = () => { b.clearArrows(); busy = false; draw(); ctx.say('DJ Krümel legt auf! Wer tanzt zuerst?'); };
+    const zeig = (wer, text, dann) => {
+      const von = s[wer], ms = Math.max(1700, window.STIMME ? window.STIMME.dauer(text) : 0), weit = {};
+      ziele(von, blocker(s, wer)).forEach(q => { const dx = (q & 7) - (von & 7), r = Math.sign(dx) + ',' + Math.sign(q - von); if (!weit[r] || Math.abs(dx) > weit[r][1]) weit[r] = [q, Math.abs(dx)]; });
+      b.clearArrows(); Object.values(weit).forEach(([q]) => b.arrow(von, q, 'good', ms)); ctx.say(text); ctx.later(dann, ms);
+    };
+    if ((CA.progress().stars || {})[st.id]) { ctx.say('Ich tanze übrigens auch schräg.'); ctx.later(auf, 1600); }
+    else { const [h, d] = hell(s.L) ? ['L', 'D'] : ['D', 'L']; zeig(h, 'Schau! Einer tanzt nur auf hellen Feldern …', () => zeig(d, '… und einer nur auf dunklen.', auf)); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

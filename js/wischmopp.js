@@ -109,14 +109,14 @@
       e.querySelector('[data-z="neu"]').addEventListener('click', () => { if (!busy) beginnen(L, true); });
     }
     const START = ['Hatschi! Alles verstaubt! Wisch mit dem Turm über jedes staubige Feld.',
-      'Jetzt die Kammer. Der Rekord liegt bei 5 Zügen. Schaffst du das auch?',
-      'Der lange Saal! Überleg zuerst: Wischst du besser in langen oder in kurzen Bahnen?',
+      'Jetzt die Kammer! Schaffst du den Rekord?',
+      'Der lange Saal! Lieber lange oder kurze Bahnen?',
       'Ab in den Keller! Wisch um die Kisten herum.',
-      'Und jetzt das ganze Brett! Such dir einen klugen Weg, bevor du losfährst.'];
+      'Und jetzt das ganze Brett! Schau dir erst den Weg an.'];
     function beginnen(raum, gleich = false) {
       ctx.bump(); L = raum; turm = mopp = L.start; sauber = new Set([turm]); frisch = new Set(); zuege = 0; busy = false; blank = false;
       draw(); leiste();
-      ctx.say(gleich ? `Neuer Versuch: ${L.name}. Der Rekord liegt bei ${zuegen(L.best)}.` : START[nr]);
+      ctx.say(gleich ? 'Noch einmal! Schaffst du den Rekord?' : START[nr]);
     }
     const naechster = () => beginnen(legen(RAEUME[nr]));
     ctx.select(q => !busy && q === turm, (von, nach) => !!strecke(von, nach, L.kisten), () => (busy ? -1 : turm));
@@ -125,7 +125,7 @@
       if (busy) return;
       const weg = strecke(von, nach, L.kisten);
       if (!weg) {
-        ctx.shake(); ctx.say(strecke(von, nach) ? 'Da steht eine Kiste im Weg. Über Kisten kann der Turm nicht fahren.' : 'Der Turm fährt nur gerade: nach oben, unten, links oder rechts.', 'bad');
+        ctx.shake(); ctx.say(strecke(von, nach) ? 'Eine Kiste! Der Turm muss außen herum.' : 'Der Turm fährt nur gerade.', 'bad');
         draw(); return;
       }
       busy = true; zuege++; turm = nach; frisch = new Set(); b.clearArrows();
@@ -138,12 +138,12 @@
       }
       const n = offen();
       if (n) { busy = false; if (nr < 2) frisch = new Set(); draw(); // Hilfspunkte und Seifenblasen teilen sich das Feld
-        ctx.say(n <= 2 ? `Fast blitzblank! Noch ${n === 1 ? 'ein staubiges Feld' : 'zwei staubige Felder'}.` : `Noch ${n} staubige Felder.`); return; }
+        ctx.say(n <= 2 ? 'Fast blitzblank!' : ''); return; }
       // Raum fertig
       blank = true; frisch = new Set(); draw(); jubel();
       zuViel += Math.max(0, zuege - L.best); gesamt += zuege;
-      const lang = nr === 2 && zuege > L.best ? ' Tipp: Lange Bahnen sparen Züge.' : '';
-      ctx.say(zuege <= L.best ? `Blitzblank! ${zug(zuege)}, das ist der Rekord!` : `Blitzblank, mit ${zuegen(zuege)}! Der Rekord liegt bei ${zuegen(L.best)}.${lang}`, 'good');
+      const lang = nr === 2 && zuege > L.best ? 'Blitzblank! Tipp: Lange Bahnen sparen Züge.' : '';
+      ctx.say(zuege <= L.best ? 'Blitzblank! Das ist der Rekord!' : lang || 'Blitzblank! Schaffst du es noch kürzer?', 'good');
       nr++;
       leiste();
       if (nr < RAEUME.length) { ctx.later(naechster, lang ? 2800 : 1900); return; }

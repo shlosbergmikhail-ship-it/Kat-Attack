@@ -17,7 +17,7 @@ let ok = 0, fehl = 0; const t = (b, x) => { b ? ok++ : fehl++; console.log((b ? 
       if (frei(CA.KAPITEL[0], S.indexOf(s))) continue;
       const n = G.filter(g => !P.stars[g.id] && !frei(CA.KAPITEL[0], S.indexOf(g))).length;
       K.land(l); w.document.querySelector(`[data-kdb="${l}"]`).click(); const m = w.document.querySelector('#kd-mira').textContent; saetze.add(m);
-      if (!(n < vorher && (n === 1 ? m.startsWith('Dir fehlt nur noch ') : m === `Dir fehlen noch ${['', '', 'zwei', 'drei', 'vier'][n]} Stationen. Dann geht das Tor auf!`))) t(false, `${L.name}, noch ${n}: ${m}`);
+      if (!(n < vorher && (n === 1 ? m.startsWith('Nur noch ') : m === `Noch ${['', '', 'zwei', 'drei', 'vier'][n]} Stationen, dann geht das Tor auf!`))) t(false, `${L.name}, noch ${n}: ${m}`);
       vorher = n; P.stars[s.id] = s === G[0] ? erst : 2;
     }
     t(K.brueckeOffen(l), `${L.name} (${erst} Sterne am Anfang): danach ist das Tor offen`);
@@ -28,7 +28,7 @@ let ok = 0, fehl = 0; const t = (b, x) => { b ? ok++ : fehl++; console.log((b ? 
   const br = () => w.document.querySelector('[data-kdb="0"]'); t(!br().classList.contains('auf'), 'Turm-Land offen: Brücke gesperrt');
   t(['laeufer', 'dame', 'koenig', 'springer', 'bauer', 'dorfplatz'].every(n => require('fs').existsSync(path.join(root, `bilder/wappen-${n}.webp`))) && K.knapp && !CA.hafen?.knapp, 'Jedes der sechs Tore hat sein Wappen');
   t(['links', 'rechts', 'hoch'].every(n => require('fs').existsSync(path.join(root, `bilder/bruecke-${n}.webp`))), 'Bilder der Zugbrücke sind da');
-  t(saetze.has('Dir fehlt nur noch das Turm-Labyrinth. Dann geht das Tor auf!'), 'nur noch das Labyrinth: mit Namen');
+  t(saetze.has('Nur noch das Turm-Labyrinth, dann geht das Tor auf!'), 'nur noch das Labyrinth: mit Namen');
   t(/^⭐ \d+ von 96$/.test(w.document.querySelector('.kd-summe').textContent), 'Sternenzähler');
   t(['laeufer', 'dame', 'koenig', 'springer', 'bauer', 'dorfplatz'].every(n => ['rahmen', 'schraeg', 'schmuck', 'pflanze'].every(k => require('fs').existsSync(path.join(root, `bilder/tor-${k}-${n}.webp`)))) && require('fs').existsSync(path.join(root, 'bilder/ort-baron.webp')), 'Jedes Tor hat eigene Bilder, der Baron ist da');
   t(!errors.length, 'keine Skriptfehler ' + errors.join());

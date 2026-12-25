@@ -37,7 +37,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   P.kaetzchen = { variante: 'rot', name: 'Kralle' }; P.seen = { 'prolog-start': 1 }; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung'].forEach(x => { P.seen[ch.id + '-' + x] = 1; }));
   CA.showZimmer(); doc.querySelectorAll('.overlay').forEach(x => x.remove());
   const o = CA.findStation('k1-laeufer-disco'); CA.openStation(o.ci, o.i); await sleep(200);
-  const los = doc.querySelector('.overlay [data-k]'); if (los) los.click(); await sleep(1900);
+  const los = doc.querySelector('.overlay [data-k]'); if (los) los.click(); await sleep(400);
+  t(/nur auf hellen Feldern/.test(doc.querySelector('.say').textContent) && doc.querySelectorAll('#board .arrow').length >= 1, 'Erster Besuch: Pfeile zeigen, dass ein Läufer auf Hell bleibt (Lehrkraft 25.12.: zeigen statt erklären)'); await sleep(7000);
   const S = n => (n.charCodeAt(1) - 49) * 8 + (n.charCodeAt(0) - 97);
   const tap = q => { const el = doc.querySelector('#board'); el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 800 });
     for (const type of ['pointerdown', 'pointerup']) { const e = new w.MouseEvent(type, { bubbles: true, clientX: (q & 7) * 100 + 50, clientY: (7 - (q >> 3)) * 100 + 50 }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); } };
@@ -51,7 +52,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     'Disco: Discokugel, DJ-Pult „Song 1 von 5“, Musikknopf, keine Uhr');
   { const L = lage(), f = L.offen[0], falsch = D.hell(f) ? L.D : L.L;
     tap(falsch); tap(f); await sleep(50);
-    t(/bleibt immer auf/.test(sag()) && lage().offen.length === 2 && !lage().katzen.length, 'Falscher Läufer: Erklärung zur Farbe, kein Zug, keine Strafe außer dem Stern'); }
+    t(/tanzt nur auf (hellen|dunklen) Feldern!/.test(sag()) && lage().offen.length === 2 && !lage().katzen.length, 'Falscher Läufer: Erklärung zur Farbe, kein Zug, keine Strafe außer dem Stern'); }
   let n = 0, mitKatze = false;
   while (!doc.querySelector('.overlay') && n < 120) {
     const L = lage(); if (!L.offen.length) { await sleep(300); n++; continue; }
