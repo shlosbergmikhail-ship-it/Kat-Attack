@@ -1,0 +1,19 @@
+/* Nachtwache im Leuchtturm (Johannes 25.12.2026), gehört zu js/nachtwache.js */
+[data-kulisse="nacht"] { --kulisse: url(bilder/spiel-mole.webp); }
+.app.station-view[data-kulisse="nacht"]::before { background-image: linear-gradient(rgba(12, 20, 62, .72), rgba(16, 26, 70, .58)), var(--kulisse); }
+.sq.m-nacht::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(14, 24, 74, .66); }
+.sq.m-licht::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle, rgba(255, 246, 170, .95), rgba(255, 214, 74, .78)); animation: nw-an .22s ease-out both; }
+.sq.m-w1::before { animation-delay: .05s; } .sq.m-w2::before { animation-delay: .11s; } .sq.m-w3::before { animation-delay: .17s; } .sq.m-w4::before { animation-delay: .23s; } .sq.m-w5::before { animation-delay: .29s; } .sq.m-w6::before { animation-delay: .35s; } .sq.m-w7::before { animation-delay: .41s; }
+@keyframes nw-an { from { opacity: 0; } to { opacity: 1; } }
+.sq.m-wink::after { content: ''; position: absolute; inset: 9%; z-index: 2; border: 4px dashed #FFE27A; border-radius: 12px; pointer-events: none; animation: nw-wink 1s ease-in-out infinite alternate; }
+@keyframes nw-wink { to { opacity: .35; } }
+.app[data-kulisse="nacht"] .item-layer { filter: brightness(.92) saturate(.9); }
+.app[data-kulisse="nacht"] .co { color: #C9D8F5 !important; z-index: 3; } .app[data-kulisse="nacht"] .m-licht .co { color: #123A5C !important; }
+.nw-dieb { position: absolute; left: 4%; top: 3%; width: 92%; height: 94%; object-fit: contain; filter: brightness(1.12) drop-shadow(0 0 2px #E4ECFF) drop-shadow(0 0 5px rgba(200, 218, 255, .7)); animation: nw-schleich 1.7s ease-in-out infinite; }
+@keyframes nw-schleich { 50% { transform: translateX(5%) rotate(3deg); } }
+.nw-dieb.ertappt { filter: none; animation: nw-schreck .45s ease-out; } @keyframes nw-schreck { 40% { transform: translateY(-16%) scale(1.12); } }
+.nw-dieb.kichert { animation: nw-kicher .28s ease-in-out 6; } @keyframes nw-kicher { 50% { transform: translateY(-6%) rotate(-4deg); } }
+.nw-dieb.flieht { transition: transform .6s ease-in, opacity .6s; transform: translateX(170%) rotate(14deg); opacity: 0; animation: none; }
+.nw-wahl { display: flex; gap: 8px; justify-content: center; } .tray button.nw-figur { display: flex; align-items: center; gap: 6px; width: auto; height: auto; padding: 5px 12px; } .nw-figur img { width: 34px; height: 34px; } .tray button.nw-figur.an { border-color: #D4A017; box-shadow: 0 0 0 4px rgba(242, 179, 61, .55); }
+.app[data-kulisse="nacht"] .tray { display: flex; flex-direction: column; align-items: center; gap: 10px; flex-wrap: nowrap; } .tray button.nw-licht { display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; padding: 10px 24px; font-size: 20px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .nw-dieb, .nw-dieb.kichert, .nw-dieb.ertappt, .sq.m-licht::before, .sq.m-wink::after { animation: none; } }

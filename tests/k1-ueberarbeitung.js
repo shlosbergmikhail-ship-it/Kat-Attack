@@ -67,7 +67,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const ids = K1.stationen.map(s => s.id), pos = id => ids.indexOf(id);
     // seit 8.12.2026: Brett, Feldnamen und Notation am Anfang von Kapitel 6 (Gruppe „Brett und Notation“)
     const K6 = CA.KAPITEL.find(c => c.id === 'k6'), ids6 = K6.stationen.map(s => s.id);
-    const block = ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k2-kontrolle', 'k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'];
+    const block = ['k1-brett1', 'k1-brett2', 'k2-kontrolle', 'k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'];
     // seit 14.12.2026 (Lehrkraft, Lernpfad-Umbau): Feldnamen, Notation, Rochade und en passant im Turnierlager (Kapitel 13),
     // Feldkontrolle (Worauf passt die Figur auf?, Das Feld erobern) als freiwilliges Aufwärmen in der Zirkuswiese
     // seit 19.12.2026 (Paket 4): „Worauf passt die Figur auf?“ als Kür im Mäusehafen
@@ -202,14 +202,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   // 8. Wie viele Felder: antippen statt zählen
   {
-    await oeffne('k1-zaehlen', 300);
+    await oeffne('k2-zaehlen-kurz', 300); // 25.12.: „Worauf passt die Figur auf?“ liegt im Parkplatz, gleicher Spieltyp
     const F = figuren(), fig = F[0], typ = fig.p.toLowerCase();
     const ziele = w.soloMoves(typ, fig.sq, new w.Set(), new w.Set());
-    t(doc.querySelector('.tray [data-a="fertig"]') && /Tippe alle Felder an/.test(sag()) && /kontrolliert/.test(CA.findStation('k1-zaehlen').st.intro) && /* 25.12.: Die Erklärung steht auf der Karte mit „Los!“ */ doc.querySelector('.topbar .title').textContent.includes('Worauf passt die Figur auf?'), 'Worauf passt die Figur auf? Felder antippen, „kontrolliert“ erklärt');
+    t(doc.querySelector('.tray [data-a="fertig"]') && /Tippe alle Felder an/.test(sag()) && /kontrolliert/.test(CA.findStation('k1-zaehlen').st.intro) && /* 25.12.: Die Erklärung steht auf der Karte mit „Los!“ */ doc.querySelector('.topbar .title').textContent.includes('Felder zählen'), 'Felder zählen: antippen, „kontrolliert“ erklärt');
     for (const z of ziele) { tap(z); await sleep(3); }
     doc.querySelector('.tray [data-a="fertig"]').click(); await sleep(50);
     t(new RegExp(`Richtig, alle ${ziele.length} Felder`).test(sag()), 'Alle Felder angetippt: ' + sag());
-    await sleep(2000); t(!!doc.querySelector('.bn-weiter') && /Richtig/.test(sag()), 'Die Lösung bleibt stehen, bis das Kind auf „Weiter“ tippt'); doc.querySelector('.bn-weiter').click(); await sleep(100);
+    await sleep(2000); t(!!doc.querySelector('.bn-weiter') && /Richtig/.test(sag()), 'Die Lösung bleibt stehen, bis das Kind auf „Weiter“ tippt'); doc.querySelector('.bn-weiter').click(); await sleep(1200);
     const G = figuren()[0]; tap(w.soloMoves(G.p.toLowerCase(), G.sq, new w.Set(), new w.Set())[0]);
     doc.querySelector('.tray [data-a="fertig"]').click(); await sleep(50);
     t(/vergessen/.test(sag()) && doc.querySelectorAll('#board .m-hint').length > 0, 'Felder vergessen: gelb markiert: ' + sag());

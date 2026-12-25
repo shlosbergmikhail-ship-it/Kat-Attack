@@ -1,0 +1,54 @@
+// ===== Flosses Schiff (Johannes 25.12.2026) =====
+// Bonus im Mäusehafen „Flosses fleißige Matrosen“: 15 freiwillige Stufen (5 Figuren mal 3). Jede geschaffte Stufe baut ein Stück an
+// Flosses Schiff. Gezeigt wird nur, was schon in den Sternen steht: Hier wird nichts gespeichert.
+//   SCHIFF.bild(n)    das Schiff in seinem Bauzustand (Karte und Fenster), n = { turm: 0..3, laeufer: …, dame: …, springer: …, bauer: … }
+//   SCHIFF.zeige(o)   Fenster mit Schiff und Matrosen. o = { name, figuren: [{ name, da, von, auf, sterne }], waehle(k), zu() }
+(function () {
+  'use strict';
+  const ART = [['turm', 'R', 'Mast'], ['laeufer', 'B', 'Segel'], ['dame', 'Q', 'Steuerrad'], ['springer', 'N', 'Ladung'], ['bauer', 'P', 'Putzen']];
+  const SATZ = {
+    turm: ['Hau ruck! Der Mast wächst.', 'Noch ein Stück, dann steht der Mast!', 'Der Mast steht!'],
+    laeufer: ['Das Segel geht hoch!', 'Weiter so! Das halbe Segel hängt.', 'Das Segel ist oben!'],
+    dame: ['Das Steuerrad ist da!', 'Jetzt hat das Steuerrad auch Speichen.', 'Das Steuerrad ist fertig!'],
+    springer: ['Die erste Kiste ist an Bord!', 'Noch eine Kiste! Wer trägt den Fisch?', 'Die Ladung ist komplett!'],
+    bauer: ['Schrubb, schrubb! Der erste Dreck ist weg.', 'Schon fast sauber!', 'Alles blitzblank!']
+  };
+  const OHNE_MAST = 'Das Segel liegt bereit. Jetzt brauchen wir noch den Mast!';
+  const img = (name, cls = '') => `<img class="${cls}" src="bilder/${name}.webp?v=1" alt="" draggable="false">`;
+  // Solange der Mast nicht steht, liegt das Segel gerollt an Deck: je Stufe eine Rolle mehr
+  const ROLLE = (n, neu) => `<svg class="sf-rolle${neu ? ' sf-neu' : ''}" viewBox="0 0 830 650" aria-hidden="true">${[[430, 420], [446, 396], [462, 372]].slice(0, n).map(([x, y]) =>
+    `<g transform="translate(${x} ${y})"><rect width="150" height="26" rx="13" fill="#FFF3CF" stroke="#3A1808" stroke-width="5"/><path d="M34 2.500h24v21H34zM92 2.500h24v21H92z" fill="#1E97E8"/><rect width="150" height="26" rx="13" fill="none" stroke="#3A1808" stroke-width="5"/></g>`).join('')}</svg>`;
+  // Algen und Schlamm auf dem Rumpf: drei Flecken, je Stufe verschwindet einer
+  const FLECK = ['<path d="M112 520q30-26 66-10 38-16 62 12 26 6 18 30-6 22-30 18-10 22-36 12-30 14-48-8-34 2-40-22-4-22 8-32z"/><circle cx="96" cy="570" r="9"/><circle cx="262" cy="585" r="8"/>',
+    '<path d="M458 548q26-28 60-14 34-18 58 8 30 2 26 28-2 24-30 20-16 20-42 8-28 14-46-8-32-2-34-22-2-14 8-20z"/><circle cx="440" cy="596" r="8"/><circle cx="604" cy="530" r="8"/>',
+    '<path d="M286 588q22-20 50-8 34-12 54 8 22 6 14 24-10 18-34 12-20 12-42 2-28 6-42-12-12-16 0-26z"/><path d="M640 494q20-16 44-4 28-6 36 14 6 22-20 24-18 14-38 2-26 0-30-18-2-12 8-18z"/>'];
+  const DRECK = n => n >= 3 ? '' : `<svg class="sf-dreck" viewBox="0 0 830 650" aria-hidden="true"><g fill="#5E6B34" stroke="#39421D" stroke-width="4" stroke-linejoin="round" opacity=".88">${FLECK.slice(n).join('')}</g></svg>`;
+  const GLANZ = '<svg class="sf-glanz" viewBox="0 0 830 650" aria-hidden="true"><g fill="#FFFDF0">' + [[150, 540, 1], [330, 590, .7], [560, 560, 1], [690, 505, .75]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-26Q4-4 26 0 4 4 0 26-4 4-26 0-4-4 0-26z"/>`).join('') + '</g></svg>';
+  function bild(n, neu, mannschaft) {
+    const k = f => (neu === f ? 'sf-neu' : ''), M = n.turm, S = n.laeufer;
+    return `<span class="sf-schiff" aria-hidden="true">${M ? img('schiff-mast-' + M, k('turm')) : ''}${S && M >= 3 ? img('schiff-segel', `sf-segel s${S} ${k('laeufer') || k('turm')}`) : ''}${S && M < 3 ? ROLLE(S, neu === 'laeufer') : ''}`
+      + `${img('flosse-pfeife', 'sf-flosse')}${mannschaft ? `<span class="sf-crew">${ART.map(a => img('matrose-' + a[0])).join('')}</span>` : ''}`
+      + `${n.dame ? img('schiff-rad-' + n.dame, k('dame')) : ''}${img('schiff-rumpf')}${n.springer ? img('schiff-kiste-' + n.springer, k('springer')) : ''}${DRECK(n.bauer)}${n.bauer >= 3 ? GLANZ : ''}</span>`;
+  }
+  const zaehle = fig => Object.fromEntries(ART.map((a, i) => [a[0], fig[i] ? Math.min(3, fig[i].da) : 0]));
+  const summe = n => Object.values(n).reduce((a, b) => a + b, 0);
+  let zuletzt = null; // Bauzustand beim letzten Blick aufs Schiff: Nur was seitdem dazukam, wird als neu gezeigt
+  function zeige(o) {
+    const n = zaehle(o.figuren), alt = zuletzt, plus = alt ? ART.map(a => a[0]).find(f => n[f] > alt[f]) : null, fertig = summe(n) === 15, fahrt = fertig && !!plus; zuletzt = n;
+    // Drei Stufen am Stück geschafft: Das Teil wächst nacheinander, Stück für Stück
+    const schritte = plus ? Array.from({ length: n[plus] - alt[plus] }, (_, i) => ({ ...n, [plus]: alt[plus] + 1 + i })) : [n], wort = z => (plus === 'laeufer' && z.turm < 3 ? OHNE_MAST : SATZ[plus][z[plus] - 1]);
+    const satz = fahrt ? 'Leinen los! Danke, ihr fleißigen Matrosen!' : fertig ? 'Mein Schiff ist startklar! Mit wem willst du noch einmal üben?'
+      : plus ? wort(n) : summe(n) ? 'Willkommen zurück an Bord! Wem hilfst du jetzt?' : 'Mein Schiff soll in See stechen! Welchem Matrosen hilfst du?';
+    const e = document.createElement('div'); e.className = 'overlay sf-fenster';
+    e.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${o.name}"><h3>${o.name}</h3><p class="sf-satz" role="status">${schritte.length > 1 ? wort(schritte[0]) : satz}</p>
+      <div class="sf-szene${fahrt && schritte.length === 1 ? ' fahrt' : ''}"><div class="sf-boot">${bild(schritte[0], plus, fertig && schritte.length === 1)}</div><i class="sf-wellen"></i></div>
+      <div class="sf-steg">${o.figuren.map((f, k) => { const a = ART[k];
+        return `<button type="button" class="sf-matrose${f.da >= f.von ? ' fertig' : ''}" data-figur="${k}"${f.auf ? '' : ' disabled'} aria-label="${f.name}: ${a[2]}, ${f.da} von ${f.von} geschafft${f.auf ? '' : ' (noch zu)'}">${img('matrose-' + a[0])}<span class="sf-stein" aria-hidden="true">${f.auf ? `<img src="${(window.PIECE_IMG || {})[a[1]] || ''}" alt="">` : '🔒'}</span><b>${f.name}</b><small>${a[2]}</small><span class="sf-punkte" aria-hidden="true">${Array.from({ length: f.von }, (_, i) => `<i class="${i < f.da ? 'da' : ''}"></i>`).join('')}</span></button>`; }).join('')}</div>
+      <button class="btn" data-zu="1">Zurück zur Karte</button></div>`;
+    e.addEventListener('click', ev => { const b = ev.target.closest('[data-figur],[data-zu]'); if (!b && ev.target !== e) return; if (b && b.disabled) return; e.remove(); if (b && b.dataset.figur != null) o.waehle(+b.dataset.figur); else if (o.zu) o.zu(); });
+    schritte.slice(1).forEach((z, i) => setTimeout(() => { if (!e.isConnected) return; const zu = i + 2 === schritte.length;
+      e.querySelector('.sf-boot').innerHTML = bild(z, plus, fertig && zu); e.querySelector('.sf-satz').textContent = zu ? satz : wort(z); if (fahrt && zu) e.querySelector('.sf-szene').classList.add('fahrt'); }, 1500 * (i + 1)));
+    document.body.appendChild(e); const b = e.querySelector('.sf-matrose:not([disabled]):not(.fertig)') || e.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true });
+  }
+  window.SCHIFF = { bild, zeige, zaehle };
+})();
