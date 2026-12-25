@@ -156,7 +156,7 @@
         ctx.later(() => ctx.finish(mitPunkten || mitTipp ? 2 : 3, text), 1300);
       } else {
         const knapp = s.d[s.w] <= 2; niveau = Math.max(0, niveau - 1);
-        ctx.say('Krümel ist zuerst im Ziel!', 'bad');
+        ctx.say('Ich bin zuerst im Ziel!', 'bad');
         ctx.later(() => ctx.finish(1, knapp ? 'Ganz knapp! Krümel war nur ein kleines Stück schneller. Revanche?' : 'Krümel war diesmal schneller. Revanche? Eine Karotte schenkt dir einen Extra-Sprung.'), 1300);
       }
       return true;
@@ -164,14 +164,14 @@
     const duBist = text => { busy = false; gewaehlt = true; draw(); ctx.say(text || 'Du bist dran.'); }; // das eigene Pferd ist gleich ausgewählt
     function kruemel(vorher = '') {
       busy = true; draw();
-      if (!krumelZug(s, niveau)) { s = aussetzen(s); ctx.later(() => duBist('Krümels Weg ist versperrt. Er wartet, du bist noch einmal dran!'), 430); return; }
+      if (!krumelZug(s, niveau)) { s = aussetzen(s); ctx.later(() => duBist('Mein Weg ist versperrt. Ich warte, du bist noch einmal dran!'), 430); return; }
       ctx.later(() => {
         const m = krumelZug(s, niveau); zeige(m, 'kruemel');
         if (ende()) return;
-        if (s.nochmal) { ctx.say('Krümel hat eine Karotte und springt noch einmal!'); ctx.later(() => kruemel('karotte'), 300); return; }
+        if (s.nochmal) { ctx.say('Ich habe eine Karotte und springe noch einmal!'); ctx.later(() => kruemel('karotte'), 300); return; }
         ctx.later(() => {
           if (!zuege(s).length) { s = aussetzen(s); ctx.say('Du kannst nicht springen und setzt aus.', 'bad'); kruemel(); return; }
-          duBist(vorher ? 'Krümel hatte eine Karotte. Jetzt bist du dran.' : '');
+          duBist(vorher ? 'Ich hatte eine Karotte. Jetzt bist du dran.' : '');
         }, 430);
       }, 750);
     }
@@ -180,7 +180,7 @@
       if (!m) {
         ctx.shake();
         ctx.say(!SPRUNG[von].includes(nach) ? 'Zwei Felder gerade, eines zur Seite!' : s.ballen.includes(nach) ? 'Über den Heuballen darfst du springen. Darauf landen darfst du nicht.'
-          : nach === s.b ? 'Hier steht Krümels Pferd. Such dir ein freies Feld!' : 'Falsche Richtung! Lauf den Pfeilen nach.', 'bad');
+          : nach === s.b ? 'Hier steht mein Pferd. Such dir ein freies Feld!' : 'Falsche Richtung! Lauf den Pfeilen nach.', 'bad');
         draw(); return; // ein ungültiger Zug kostet keinen Zug
       }
       if (punkte) mitPunkten = true; // zählt erst, wenn mit Hilfspunkten gezogen wird (das Pferd ist immer schon ausgewählt)
@@ -190,7 +190,7 @@
         if (!zuege(s).length) { s = aussetzen(s); kruemel(); return; }
         ctx.say('Mampf! Du darfst noch einmal springen!', 'good'); ctx.later(() => { busy = false; gewaehlt = true; draw(); }, 430); return;
       }
-      ctx.say('Krümel ist dran.'); kruemel();
+      ctx.say('Ich bin dran.'); kruemel();
     }
     brett.addEventListener('click', e => {
       const z = e.target.closest('.pr-f'); if (!z || busy || s.turn !== 'w') return;

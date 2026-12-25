@@ -20,9 +20,9 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - `js/buehne.js`: Karte → Brett → Runden auf demselben Brett → Ergebniskarte → Karte; läuft in Katzendorf und Mäusehafen außer in den Prüfungen (`AN`). Konzept: https://claude.ai/artifact/5WoUYTqeXEFxZzkXPvAjgK
 - Regeln (Lehrkraft 25.12.): Figuren gleiten nur bei richtigen Zügen, sonst schrumpfen und neu aufspringen (gilt im ganzen Spiel, `js/board.js`). Automatisch weiter nur, wenn es nichts zu lesen gibt. Erst Sterne, dann Kätzchen
 - `FEST` in `js/buehne.js`: Feier je Kapitel (Katzendorf Pfoten und Fische, Mäusehafen Seifenblasen; die übrigen liegen bereit)
-- Sprechbücher: `vertonung/k1` (387 Texte) und `vertonung/k2` (187 Texte, neu: Kapitän Flosse). Daraus entsteht `js/sprechbuch.js` mit `tools/sprechbuch.py`. Einbau: `vertonung/k2/INTEGRATION.md`
+- Sprechbücher: `vertonung/k1` (390 Texte) und `vertonung/k2` (187 Texte, neu: Kapitän Flosse). Daraus entsteht `js/sprechbuch.js` mit `tools/sprechbuch.py`. Einbau: `vertonung/k2/INTEGRATION.md`
 - [ ] Aufnahmen (macht die Lehrkraft mit lokaler KI), danach Schalter für Ton an/aus
-- [ ] Lehrkraft entscheidet: Sprechen Mira und Krümel über sich selbst in der dritten Person („Krümel ist zuerst im Ziel!“, „Mira fängt einen Teller auf“)? In der Damen-Vorführung kommt „Sie kann beides!“, bevor klar ist, was „beides“ ist
+- [x] Mira und Krümel sprechen von sich als „ich“ (Lehrkraft 25.12.). Ausnahme: „DJ Krümel legt auf!“ ist seine eigene Ansage
 - [ ] Sprechtexte für Kapitel 3 und weiter
 - [ ] Übergänge für Katzenarena und Königshof, Prüfungen und Ordensverleihung
 - [ ] Test auf einem echten Schul-iPad

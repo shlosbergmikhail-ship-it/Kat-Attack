@@ -210,7 +210,7 @@
         wrap.classList.remove('feier'); void wrap.offsetWidth; wrap.classList.add('feier');
         ctx.say(DJ[s.song] || DJ[1], 'good');
       } else if (r.rettung.includes('platz')) ctx.say('Eingekesselt! Eine Katze tanzt zur Seite und macht dir Platz.');
-      else if (r.rettung.includes('neu')) ctx.say('Da kommt keiner mehr hin! Krümel macht eine andere Tanzfläche an.');
+      else if (r.rettung.includes('neu')) ctx.say('Da kommt keiner mehr hin! Ich mache eine andere Tanzfläche an.');
       else if (r.flaecheErreicht) ctx.say(['Eine Katze tanzt mit!', 'Noch eine Tänzerin!', 'Die Disco füllt sich!'][s.katzen.length % 3], 'good');
       else ctx.say('Guter Zwischenstopp!');
     });
