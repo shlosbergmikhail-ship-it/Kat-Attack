@@ -95,6 +95,10 @@
       const dx = Math.abs((a.charCodeAt(0)) - z.charCodeAt(0)), dy = Math.abs(a[1] - z[1]);
       return { r: !dx || !dy, b: dx === dy, q: !dx || !dy || dx === dy, n: dx * dy === 2, k: Math.max(dx, dy) < 2 || (!dy && dx === 2), p: (!dx && dy < 3) || (dx === 1 && dy === 1) }[p.toLowerCase()];
     };
+    // Zugtempo (Lehrkraft 25.12.: „Zieht der Turm nicht zu schnell?“): je weiter, desto länger, damit das Kind mit den Augen mitkommt.
+    // Hat das Kind die Figur selbst hingezogen, liegt sie sofort da und läuft nicht noch einmal los.
+    const zugdauer = (a, z) => Math.min(680, 260 + 60 * Math.max(Math.abs(a.charCodeAt(0) - z.charCodeAt(0)), Math.abs(a[1] - z[1])));
+    let gezogen = false, unterwegs = 0;
     function geh(d) {
       if (!bewegt(d)) return d.remove();
       delete d.dataset.p; d.dataset.id = 'weg' + Math.random(); d.classList.add('geht');
@@ -105,6 +109,7 @@
       if (bewegt(d)) d.animate([{ transform: 'translateY(-26%) scale(.2)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 320, delay: ab, easing: 'ease-out', fill: 'backwards' });
     }
     function drawPieces() {
+      unterwegs = 0;
       const keep = new Set();
       for (const pc of state.pieces) {
         keep.add(String(pc.id));
@@ -117,7 +122,11 @@
         d.className = 'piece ' + (white ? 'pw' : 'pb') + (pc.sq === selected ? ' sel' : '');
         // eigener Zug (nicht der Aufbau einer neuen Aufgabe): die Welt darf eine Spur zeigen (js/buehne.js)
         const vonFeld = d.dataset.sq;
-        if (opts.zug && !auftritt && vonFeld && vonFeld !== name(pc.sq)) opts.zug(el, cell((vonFeld.charCodeAt(0) - 97) + 8 * (vonFeld[1] - 1)), cell(pc.sq), white, [...pieceLayer.children].some(x => x !== d && x.dataset.sq === name(pc.sq)));
+        if (opts.zug && !auftritt && vonFeld && vonFeld !== name(pc.sq)) {
+          const ms = !bewegt(d) || gezogen ? 0 : zugdauer(vonFeld, name(pc.sq)); unterwegs = Math.max(unterwegs, ms);
+          d.style.transition = ms ? `left ${ms}ms cubic-bezier(.45, .05, .3, 1), top ${ms}ms cubic-bezier(.45, .05, .3, 1)` : 'none';
+          opts.zug(el, cell((vonFeld.charCodeAt(0) - 97) + 8 * (vonFeld[1] - 1)), cell(pc.sq), white, [...pieceLayer.children].some(x => x !== d && x.dataset.sq === name(pc.sq)), ms);
+        }
         const img = window.PIECE_IMG && PIECE_IMG[pc.p];
         if (img) d.style.backgroundImage = `url("${img}")`; else d.textContent = GLYPH[pc.p.toLowerCase()];
         d.setAttribute('aria-label', (white ? 'weiß ' : 'schwarz ') + ({ k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' })[pc.p.toLowerCase()] + ' auf ' + name(pc.sq));
@@ -126,10 +135,15 @@
       }
       for (const d of [...pieceLayer.children]) if (!keep.has(d.dataset.id) && !d.classList.contains('geht')) {
         // geschlagen: Auf dem Feld steht jetzt eine andere Figur (die Welt darf darauf reagieren, siehe js/hafen.js)
-        if (!auftritt && opts.geschlagen && state.pieces.some(p => name(p.sq) === d.dataset.sq && (p.p === p.p.toUpperCase()) !== (d.dataset.p === d.dataset.p.toUpperCase()))) opts.geschlagen(d.dataset.p, d.getBoundingClientRect());
+        if (!auftritt && opts.geschlagen && state.pieces.some(p => name(p.sq) === d.dataset.sq && (p.p === p.p.toUpperCase()) !== (d.dataset.p === d.dataset.p.toUpperCase()))) {
+          const p = d.dataset.p, weg = () => { opts.geschlagen(p, d.getBoundingClientRect()); d.remove(); };
+          if (!unterwegs) { weg(); continue; }
+          // erst wenn die schlagende Figur ankommt, fliegt die geschlagene vom Brett
+          delete d.dataset.p; d.dataset.id = 'weg' + Math.random(); d.classList.add('geht'); setTimeout(() => { if (d.isConnected) weg(); }, unterwegs * 0.72); continue;
+        }
         if (auftritt) geh(d); else d.remove();
       }
-      auftritt = null; frei = false;
+      auftritt = null; frei = false; gezogen = false;
       if (opts.gezeichnet) opts.gezeichnet(state.pieces);
     }
     function render() { el.classList.toggle('dark', !!state.dark); drawSquares(); drawItems(); drawPieces(); }
@@ -195,7 +209,7 @@
       if (drag && drag.moved) {
         drag.el.classList.remove('dragging'); drag.el.style.transform = '';
         const from = drag.from; drag = null;
-        if (sq >= 0 && sq !== from) { selected = -1; emit('move', from, sq); } else render();
+        if (sq >= 0 && sq !== from) { selected = -1; gezogen = true; emit('move', from, sq); gezogen = false; } else render();
         return;
       }
       const wasDrag = drag; drag = null;
@@ -233,7 +247,7 @@
       get state() { return state; },
       get selected() { return selected; },
       select(sq) { selected = sq; render(); },
-      arrow, clearArrows,
+      arrow, clearArrows, zugdauer,
       purzelt() { frei = true; }, // Erdbeben: Beim nächsten Zeichnen dürfen die Figuren durcheinanderrutschen
       neueAufgabe() { wechsel = true; }, // der nächste set({ pieces }) ist eine neue Aufgabe
       flash(sq, kind = 'bad', ms = 700) { state.marks = { ...state.marks, [sq]: ((state.marks[sq] || '') + ' ' + kind).trim() }; render(); setTimeout(() => { const m = { ...state.marks }; m[sq] = (m[sq] || '').split(' ').filter(x => x !== kind).join(' '); if (!m[sq]) delete m[sq]; state.marks = m; render(); }, ms); },

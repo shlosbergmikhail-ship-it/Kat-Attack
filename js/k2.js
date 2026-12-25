@@ -469,7 +469,7 @@
     // Gesprochene Vorführung (25.12., Sprecherdrehbuch in docs/): feste Stellung, damit eine Aufnahme immer passt. Der Turm schlägt
     // erst senkrecht, dann waagerecht. Jede Bewegung hängt an ihrer Sprechblase, nicht an festen Zeiten.
     async function sprechdemo() {
-      const zug = async (a, z, gut) => { V.move(sqi(a), sqi(z)); V.draw(gut ? { [sqi(z)]: 'good' } : {}); return ctx.wait(420); };
+      const zug = async (a, z, gut) => { V.move(sqi(a), sqi(z)); V.draw(gut ? { [sqi(z)]: 'good' } : {}); return ctx.wait(b.zugdauer(a, z) + 60); };
       V.load('6n1/8/3b4/8/8/8/3R4/8 w - - 0 1'); b.clearArrows(); b.neueAufgabe(); V.draw(); ctx.counter('Beispiel'); ctx.select(() => false); ctx.buttons({});
       return await ctx.sprich('k2-turm.1')
         && await ctx.sprich('k2-turm.2', { bei: { turm: () => b.flash(sqi('d2'), 'hint', 1100) } })
