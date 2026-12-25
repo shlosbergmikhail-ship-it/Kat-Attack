@@ -50,7 +50,7 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   t(/^Stufe 2 von 2$/.test(doc.querySelector('.counter').getAttribute('aria-label')) && /fleißige Turm$/.test(doc.querySelector('.topbar .title').textContent) && !doc.querySelector('.kd-wahl'), 'Gewählte Stufe öffnet sich');
   // Schild von Johannes (24.12.): Stufen 3 bis 5 der fleißigen Stationen, erst die Figur wählen
   CA.maeusehafen.start(); await sleep(50);
-  const schild = () => [...doc.querySelectorAll('.kd-kasten')].find(x => /Matrosen/.test(x.getAttribute('aria-label')));
+  const schild = () => [...doc.querySelectorAll('.kd-abs')].find(x => /Matrosen/.test(x.getAttribute('aria-label')));
   schild().click(); await sleep(50);
   t(doc.querySelectorAll('[data-figur]').length === 5, 'Schild „Flosses fleißige Matrosen“: Auswahl der fünf Figuren');
   doc.querySelector('[data-figur="0"]').click(); await sleep(150);

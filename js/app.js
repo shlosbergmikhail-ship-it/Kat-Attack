@@ -943,6 +943,7 @@
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
         if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk)) { showZimmer(); return; }
         // Lehrkraft 23.12.: Mehrere Stufen auf einem Stein (Hafenkarte): „Weiter“ führt gleich zur nächsten offenen Stufe, erst danach auf die Karte
+        if (choice === 'Weiter' && st.basis && st.bonus && imDorf(ci, opts) && karteVon(ci).schiff) { current = null; if (karteVon(ci).schiff(st.id)) return; } // Johannes 25.12.: Flosses Schiff hat ein neues Teil
         if (choice === 'Weiter' && st.basis && imDorf(ci, opts)) { // 24.12.: Pflichtstufen führen nicht in die freiwilligen Stufen und umgekehrt
           const j = naechsteStufe();
           if (j >= 0) { openStation(ci, j); return; }
