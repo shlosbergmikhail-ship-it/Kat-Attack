@@ -30,6 +30,7 @@ let ok = 0, fehl = 0; const t = (b, x) => { b ? ok++ : fehl++; console.log((b ? 
   t(['links', 'rechts', 'hoch'].every(n => require('fs').existsSync(path.join(root, `bilder/bruecke-${n}.webp`))), 'Bilder der Zugbrücke sind da');
   t(saetze.has('Dir fehlt nur noch das Turm-Labyrinth. Dann geht das Tor auf!'), 'nur noch das Labyrinth: mit Namen');
   t(/^⭐ \d+ von 96$/.test(w.document.querySelector('.kd-summe').textContent), 'Sternenzähler');
+  t(['laeufer', 'dame', 'koenig', 'springer', 'bauer', 'dorfplatz'].every(n => ['rahmen', 'schraeg', 'schmuck', 'pflanze'].every(k => require('fs').existsSync(path.join(root, `bilder/tor-${k}-${n}.webp`)))) && ['ort-baron', 'ort-baron-weg'].every(n => require('fs').existsSync(path.join(root, `bilder/${n}.webp`))), 'Jedes Tor hat eigene Bilder, der Baron und sein leerer Sessel sind da');
   t(!errors.length, 'keine Skriptfehler ' + errors.join());
   console.log(`${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();

@@ -29,6 +29,18 @@ def frei(datei):
     c = c * (1 - w) + np.array([62, 30, 16]) * w
     return np.dstack([np.clip(c, 0, 255), al * 255]).astype(np.uint8)
 
+def frei_eng(datei):
+    """wie frei(), aber Violett im Motiv bleibt: Hintergrund ist nur, was genau die Blattfarbe hat (auch in Lücken) oder als Schatten vom Rand her daran hängt"""
+    a = np.asarray(Image.open(datei).convert('RGB')).astype(np.float32); bg = np.median(a[:12].reshape(-1, 3), 0)
+    ton = np.abs(a / np.maximum(a.sum(-1, keepdims=True), 1) - bg / bg.sum()).max(-1); v = a.max(-1) / bg.max(); gleich = (np.abs(a - bg).max(-1) < 30).astype(np.uint8)
+    n, l, st, _ = cv2.connectedComponentsWithStats(gleich)
+    for k in range(1, n):
+        if st[k, 4] < 60: gleich[l == k] = 0
+    sch = ((ton < .05) & (v > .55) & (v < 1.12)).astype(np.uint8) | gleich; n, l = cv2.connectedComponents(sch, connectivity=4); rand = set(np.unique(np.r_[l[0], l[-1], l[:, 0], l[:, -1]])) - {0}
+    leer = np.isin(l, list(rand)).astype(np.uint8) | gleich; weit = cv2.dilate(leer, np.ones((3, 3), np.uint8)); al = np.clip(1.15 - cv2.GaussianBlur(weit.astype(np.float32), (0, 0), .9) * 1.3, 0, 1)
+    saum = cv2.dilate(leer, np.ones((7, 7), np.uint8))[..., None] * np.clip((np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) / 40, 0, 1)[..., None]  # rötlicher Rand wird dunkelbraun
+    return np.dstack([a * (1 - saum) + np.array([62, 30, 16]) * saum, al * 255]).clip(0, 255).astype(np.uint8)
+
 def teil(blatt, x0, y0, x1, y1):
     t = blatt[y0:y1, x0:x1].copy(); n, l, st, _ = cv2.connectedComponentsWithStats((t[..., 3] > 30).astype(np.uint8))
     for k in range(1, n):
@@ -178,6 +190,30 @@ ORTE['tor-schraeg'] = tor_schraeg(); ORTE['tor-rahmen'] = tor(); ORTE['tor-links
 ORTE['busch-1'], ORTE['busch-2'] = teil(TH, 415, 482, 585, 650), teil(TH, 602, 508, 760, 655)
 for _n, _i in (('laeufer', laeufer), ('dame', dame), ('koenig', koenig), ('springer', springer), ('bauer', bauer)): ORTE['wappen-' + _n] = wappen(_i)
 ORTE['wappen-dorfplatz'] = wappen(rathaus, 600, 800)
+
+# Jedes Tor sieht anders aus, passend zum Land dahinter (Johannes 25.12.): Dach und Stein umgefärbt, dazu Dachschmuck und Pflanzen
+_S, _P = frei_eng('docs/bilder/figuren/stationen-torschmuck.jpg'), frei_eng('docs/bilder/figuren/stationen-torpflanzen.jpg')
+def dicht(blatt, *k):  # Löcher in Blüten schließen
+    t = np.asarray(teil(blatt, *k)).copy(); m = np.zeros(t.shape[:2], np.uint8); c, _ = cv2.findContours((t[..., 3] > 120).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); cv2.drawContours(m, c, -1, 255, -1); t[..., 3] = np.maximum(t[..., 3], m); return Image.fromarray(t)
+SCHMUCK = {'laeufer': teil(_S, 90, 10, 280, 325), 'dame': teil(_S, 400, 90, 600, 325), 'koenig': teil(_S, 750, 10, 900, 325), 'springer': springer, 'bauer': teil(_S, 400, 370, 600, 660), 'dorfplatz': teil(_S, 720, 340, 940, 655)}
+PFLANZE = {'laeufer': teil(_P, 40, 20, 320, 320), 'dame': teil(_P, 370, 30, 650, 320), 'koenig': dicht(_P, 710, 40, 970, 320), 'springer': teil(_P, 50, 375, 325, 650), 'bauer': teil(_P, 385, 375, 670, 655), 'dorfplatz': dicht(_P, 715, 380, 980, 650)}
+DACH = {'laeufer': ((24, 40, 24), (52, 92, 50), (92, 138, 74), (150, 184, 112)), 'dame': BX, 'koenig': ((40, 26, 66), (92, 62, 136), (140, 106, 188), (196, 168, 226)), 'springer': ((50, 28, 14), (104, 64, 36), (150, 98, 56), (198, 148, 98)),
+        'bauer': ((92, 50, 12), (184, 118, 30), (226, 166, 56), (250, 212, 118)), 'dorfplatz': ((34, 38, 46), (82, 92, 106), (124, 136, 150), (182, 192, 202))}
+STEIN = {'dame': ((62, 30, 16), (142, 116, 98), (204, 184, 164), (238, 226, 210), (254, 249, 240)), 'koenig': ((52, 34, 40), (112, 108, 128), (162, 160, 182), (206, 205, 222), (238, 238, 248)), 'springer': ((52, 26, 12), (118, 78, 46), (164, 118, 76), (198, 156, 110), (226, 192, 150)),
+         'bauer': ((62, 30, 16), (156, 92, 58), (200, 128, 86), (226, 164, 120), (244, 200, 160)), 'dorfplatz': ((62, 30, 16), (138, 128, 112), (190, 182, 166), (222, 216, 202), (246, 242, 232))}
+def torfarbe(i, n, dach):
+    """dach = Umriss des Daches im Bild"""
+    a = np.asarray(i).copy(); m = np.zeros(a.shape[:2], np.uint8); cv2.fillPoly(m, [np.int32(dach)], 1); d = faerbe(a.copy(), 0, 30, 120, *DACH[n]); r = a
+    if n in STEIN:
+        r = a.copy(); hsv = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2HSV); g = cv2.GaussianBlur(((hsv[..., 0] <= 25) & (a[..., 3] > 0)).astype(np.float32), (0, 0), .7)[..., None]; v = a[..., :3].astype(np.float32)
+        r[..., :3] = (v * (1 - g) + rampe((v @ np.array([.3, .59, .11], np.float32) - 36) / 176, *STEIN[n]) * g).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(np.where(m[..., None] > 0, d, r).astype(np.uint8))
+for _n in DACH:
+    ORTE[f'tor-rahmen-{_n}'] = torfarbe(ORTE['tor-rahmen'], _n, [(0, 0), (410, 0), (410, 86), (0, 86)]); ORTE[f'tor-schraeg-{_n}'] = torfarbe(ORTE['tor-schraeg'], _n, [(130, 0), (150, 0), (415, 92), (484, 152), (480, 164), (376, 220), (82, 110)])
+    for _w, _d in (('schmuck', SCHMUCK), ('pflanze', PFLANZE)): _i = _d[_n].copy(); _i.thumbnail((150, 180), Image.LANCZOS); ORTE[f'tor-{_w}-{_n}'] = _i
+
+# Baron auf dem Dorfplatz: vor der Prüfung spielt er gegen sich selbst, danach ist der Sessel leer (gleicher Ausschnitt, damit nichts springt)
+for _n, _f in (('ort-baron', 'baron-sessel'), ('ort-baron-weg', 'baron-weg')): ORTE[_n] = Image.fromarray(frei_eng(f'docs/bilder/figuren/stationen-{_f}.jpg')[70:830, 105:955]).resize((425, 380), Image.LANCZOS)
 
 if __name__ == '__main__':
     for n, i in ORTE.items():

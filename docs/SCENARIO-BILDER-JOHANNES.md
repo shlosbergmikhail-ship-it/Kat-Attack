@@ -239,3 +239,15 @@ Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_3QUmBNKbtKQWxFuRjNgxE3p3`
 
 **34. Schräges Torhaus (Kapitel 1, Versuch, Idee Johannes)**  
 Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_obwDNJZNyWWZDwLndT3RTp1p`. Dasselbe Torhaus schräg von vorn mit Maueransätzen, fürs Querformat. Datei: `docs/bilder/figuren/stationen-torhaus-schraeg.jpg`.
+
+**35. Bildbogen Dachschmuck für die sechs Tore (Kapitel 1)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_R3kuGLLEEMhP8f3djafPm67a`. Türmchen, Rosenkuppel, Krone, Wetterfahne (nicht verwendet), Garbe mit Kürbissen, Uhrturm. Datei: `docs/bilder/figuren/stationen-torschmuck.jpg`.
+
+**36. Bildbogen Torpflanzen (Kapitel 1)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_8A2PkNqztcrMgmnHGvNyT3tg`. Weinstock, Rosenbusch, Veilchentopf, Heuballen mit Hufeisen, Kürbisse, Blumenfass. Datei: `docs/bilder/figuren/stationen-torpflanzen.jpg`.
+
+**37. Baron im roten Sessel am Schachbrett (Dorfplatz)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_TwPmTR5wHaRMZn4nc5p356CR`, Vorlage Baron auf der Bank. Datei: `docs/bilder/figuren/stationen-baron-sessel.jpg`.
+
+**38. Leerer Sessel mit umgefallenem König (Dorfplatz)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_9wgHghcaQs8DNy646gxJjqFK`, Vorlage Bild 37. Datei: `docs/bilder/figuren/stationen-baron-weg.jpg`.
