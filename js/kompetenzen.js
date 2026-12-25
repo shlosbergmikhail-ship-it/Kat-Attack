@@ -78,7 +78,7 @@ window.KOMPETENZ = {
   'k3-bauernschlacht': { f: 'Bauernkampf', kann: 'Du holst dir mit deinen Bauern eine Dame und lässt sie dabei zusammen laufen.' },
   'k3-damejagd': { f: 'Bauern stoppen', kann: 'Du stoppst mit der Dame viele Bauern, bevor sie unten ankommen.' },
   'k3-tuerme': { f: 'Zusammenspiel', kann: 'Deine Türme helfen sich gegenseitig.' },
-  'k3-springer': { f: 'Figurenwahl', kann: 'Du überlegst bei jedem Zug, ob Springer oder Bauer ziehen soll.' },
+  'k3-springer': { f: 'Figurenwahl', kann: 'Du überlegst bei jedem Zug, ob Springer, Läufer oder Bauer ziehen soll.' },
   'k3-koenige': { f: 'Aktiver König', kann: 'Dein König kämpft mit, ohne auf ein angegriffenes Feld zu ziehen.' },
   'k3-fangen': { f: 'Figuren fangen', kann: 'Du fängst eine Figur, indem du ihr die Felder wegnimmst.' },
   'k3-kick': { f: 'Passwege', kann: 'Du erkennst, welche Figur den Ball am Hindernis vorbei zum Ziel spielen kann.' },
