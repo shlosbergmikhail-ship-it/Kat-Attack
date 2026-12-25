@@ -15,6 +15,9 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 
 - [ ] Dorfkarte Kapitel 1 responsiv: hochkant, quer und Laptop, größere Steine, kein Wischen (`js/katzendorf.js` FORMATE/GEO_K1, `tools/karten-boden.py`), freie Flächen als Terrassen-Relief (Lehrkraft 24.12. aus drei Fassungen gewählt; `tools/karten-relief.py`). Die gemalten Kleinigkeiten liegen als Vorlage in `docs/bilder/figuren/deko-1.jpg` und `deko-2.jpg`
 
+## Prüfseite aktualisieren
+- `js/app.js` dort immer mit `tools/pruefseite/app-anpassen.py` erzeugen, sonst fehlt der Testmodus mit dem Knopf ✓ zum Überspringen (so passiert am 25.12.)
+
 ## Versuch: Stadttor statt Brücke (25.12., nur Prüfseite, Turm-Land zum Läufer-Land)
 - Gewählt (Lehrkraft und Johannes 25.12.): Tor mit Schachfeldern, seit der zweiten Runde als Torhaus mit Dach, Hecke und weichem Bodenübergang. Im Spiel gilt die Zugbrücke, solange `window.UEBERGANG` nicht gesetzt ist (`TOR_WAPPEN`, `torBild`, `torFlug` in `js/katzendorf.js`; Umschalter `tools/pruefseite/steine-umschalter.js`)
 - Der Stand am Tor wird aus den Sternen gelesen, nichts wird extra gespeichert

@@ -179,7 +179,9 @@
   const torArt = () => (window.UEBERGANG || {}).art || 'zug', torHier = i => !!cfg.geo && format !== 'quer' && torArt() !== 'zug' && !!TOR_WAPPEN[i];
   const torMitte = i => (hoch() ? [px(LAENDER[i].aus, i), (i + 1) * HH + 4] : [(i + 1) * LW - TORS.x + 108, py(LAENDER[i].aus, i) + 28]); // Mitte und Schwelle in der Welt
   const torEcke = i => (hoch() ? [torMitte(i)[0] - TOR.b / 2, torMitte(i)[1] - TOR.schwelle] : [(i + 1) * LW - TORS.x, py(LAENDER[i].aus, i) - TORS.y]);
-  const pflichtIds = l => ids(l).filter(id => !frei(id)), torStand = i => { const F = pflichtIds(i); return [brueckeOffen(i) ? F.length : F.filter(id => sterne(id)).length, F.length]; };
+  // Tor offen: wie die Brücke. Nur im Testmodus (alles frei) zeigt es trotzdem den echten Stand, solange in keinem späteren Land schon gespielt wurde
+  const torOffen = i => brueckeOffen(i) && (pflichtIds(i).every(id => sterne(id)) || LAENDER.some((L, k) => k > i && ids(k).some(id => sterne(id))));
+  const pflichtIds = l => ids(l).filter(id => !frei(id)), torStand = i => { const F = pflichtIds(i); return [torOffen(i) ? F.length : F.filter(id => sterne(id)).length, F.length]; };
   const busch = (n, x, y, g, sp) => `<ellipse cx="${x}" cy="${y + g * .4}" rx="${g * .52}" ry="${g * .16}" fill="url(#kd-fuss)"/><image href="bilder/busch-${n}.webp?v=1" x="${x - g / 2}" y="${y - g / 2}" width="${g}" height="${g}"${sp ? ` transform="translate(${2 * x} 0) scale(-1 1)"` : ''}/>`;
   // Verlauf der Mauer; genau darunter wechselt der Boden (das nächste Land ragt gespiegelt herüber, damit es keine Kante gibt)
   const grenze = (i, x) => { const [mx, my] = torMitte(i); return my - 26 + 7 * Math.sin((x - mx) / 58) * Math.min(1, Math.max(0, Math.abs(x - mx) - 60) / 60); };
@@ -233,7 +235,7 @@
     return s + D.sort((p, q) => p[0] - q[0]).map(q => q[1]).join('');
   }
   function torBild(i) {
-    const [n, von] = torStand(i), auf = brueckeOffen(i), N = LAENDER[i + 1], w = `<img class="wappen" src="bilder/wappen-${TOR_WAPPEN[i]}.webp?v=1" alt="" draggable="false">`;
+    const [n, von] = torStand(i), auf = torOffen(i), N = LAENDER[i + 1], w = `<img class="wappen" src="bilder/wappen-${TOR_WAPPEN[i]}.webp?v=1" alt="" draggable="false">`;
     const plaetze = Array.from({ length: von }, (_, k) => `<i class="${k < n ? 'da' : ''} ${k % 2 ? 'dunkel' : 'hell'}"></i>`).join('');
     const fluegel = ['links', 'rechts'].map(n => `<i class="fluegel ${n}"><img src="bilder/tor-${n}.webp?v=1" alt="" draggable="false">${w}</i>`).join('');
     if (!hoch()) return `<i class="kd-tor-bild felder schraeg${auf ? ' offen' : ''}" aria-hidden="true"><img class="rahmen" src="bilder/tor-schraeg.webp?v=1" alt="" draggable="false"><i class="tuer">${fluegel}</i><i class="plaetze">${plaetze}</i><img class="b1" src="bilder/busch-2.webp?v=1" alt="" draggable="false"><img class="b2" src="bilder/busch-1.webp?v=1" alt="" draggable="false"></i>`;
@@ -434,7 +436,7 @@
     return [auf ? ' senkt' : ' hoch', `<i class="kd-zug" aria-hidden="true">${hoch() ? b('hoch') : b('links') + b('rechts')}</i>`];
   }
   function torKnopf(i) {
-    const [mx, my] = torMitte(i), [ex0, ey0] = torEcke(i), G = hoch() ? TOR : TORS, auf = brueckeOffen(i), zur = land === i + 1, [n, von] = torStand(i), text = zur ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
+    const [mx, my] = torMitte(i), [ex0, ey0] = torEcke(i), G = hoch() ? TOR : TORS, auf = torOffen(i), zur = land === i + 1, [n, von] = torStand(i), text = zur ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
     return `<button type="button" class="kd-bruecke ohne-text kd-tor${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Tor ${zur ? 'zurück zum ' + LAENDER[i].name : 'zum ' + LAENDER[i + 1].name + (auf ? ', offen' : `, noch zu: ${n} von ${von} geschafft`)}" style="left:${ex0}px;top:${ey0}px;width:${G.b}px;height:${G.h}px">${torBild(i)}</button>
         <span class="kd-bruecke-zeile" style="${hoch() ? `left:${mx + 98}px;top:${my - 66}px` : `left:${zur ? (i + 1) * LW - 82 : mx - 62}px;top:${my + 48}px`}">${text}</span>`;
   }
@@ -670,7 +672,7 @@
     if (land !== i) return;
     if (!brueckeOffen(i)) return wackle('b' + i, i === NL - 1 ? `Erst die Prüfung, dann geht es ${cfg.weiter.zum}.` : ziel(i) ? fehltNoch(i) : 'Die Brücke ist noch zu.');
     if (i === NL - 1) { CA.showHome(); return; }
-    if (torHier(i)) return durchsTor(i);
+    if (torHier(i) && torOffen(i)) return durchsTor(i);
     zeigeLand(i + 1, { ankunft: true });
   }
   // Nach einer Stufe der Matrosen: zurück auf die Karte und gleich ans Schiff, damit man das neue Teil sieht
