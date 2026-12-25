@@ -1225,4 +1225,6 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .schraeg.offen .links { transform: translateX(-35px); } .schraeg.offen .rechts { transform: translateX(35px); }
 .kd-tor-bild.schraeg .plaetze { left: 35px; top: 53px; width: 137px; height: 28px; gap: 8px; transform: skewY(19.3deg); transform-origin: 0 0; } .schraeg .plaetze i, .kd-tor-flug.schraeg i { width: 23px; height: 23px; } .kd-tor-flug.schraeg i { transform: skewY(19.3deg); }
 .schraeg .b1 { left: -14px; top: 158px; width: 36px; height: 34px; } .schraeg .b2 { left: 228px; top: 232px; width: 36px; height: 36px; }
+.kd-tor-bild .schmuck { left: 54px; top: 10px; height: 66px; transform: translate(-50%, -100%); } .kd-tor-bild .schmuck.seite { left: 150px; } .kd-tor-bild .pf { width: 58px; transform: translate(-50%, -100%); } .kd-tor-bild .p1 { left: 37px; top: 210px; } .kd-tor-bild .p2 { left: 168px; top: 210px; }
+.kd-tor-bild.schraeg .schmuck { left: 125px; top: 35px; height: 60px; } .kd-tor-bild.schraeg .p1 { left: 41px; top: 228px; } .kd-tor-bild.schraeg .p2 { left: 162px; top: 262px; }
 .kd-tor-bild.sofort .fluegel { transition: none; } @media (prefers-reduced-motion: reduce) { .kd-tor-bild .fluegel { transition: none; } }
