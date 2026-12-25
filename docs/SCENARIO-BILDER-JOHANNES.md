@@ -1,6 +1,6 @@
 # Bilder von Johannes aus Scenario
 
-Stand 25.12.2026. Alle Bilder hier sind mit dem **Gratis-Zugang** von Scenario entstanden: 25 Bilder, daraus 43 Dateien im Ordner `bilder/`.
+Stand 25.12.2026. Alle Bilder hier sind mit dem **Gratis-Zugang** von Scenario entstanden: 27 Bilder, daraus 47 Dateien im Ordner `bilder/`.
 
 ## Warum diese Liste
 
@@ -19,7 +19,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 |---|---|---|---|
 | 1 | Kapitän Flosse, ganze Figur | `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
 | 2 | Brettrahmen Mäusehafen | `brett-hafen.webp` | 23.12. |
-| 3 | Hafenkarte (Bucht) | `hafen-bucht.webp` | 23.12. |
+| 3 | Hafenkarte (Bucht) | `hafen-bucht.webp`, `hafen-bucht-frei.webp` | 23.12. |
 | 4 | Backhaus | `karte-backhaus.webp` | 24.12. |
 | 5 | Schneckenrennen | `karte-schnecke.webp` | 24.12. |
 | 6 | Lorenrennen | `karte-lorenbahn.webp` | 24.12. |
@@ -42,6 +42,8 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 23 | Fünf Matrosen (nur die Maus mit Mopp verwendet) | `matrose-bauer.webp` | 25.12. |
 | 24 | Matrosen Turm, Dame, Springer | `matrose-turm.webp`, `matrose-dame.webp`, `matrose-springer.webp` | 25.12. |
 | 25 | Matrose Läufer | `matrose-laeufer.webp` | 25.12. |
+| 26 | Leuchtturm (Nachtwache) | `karte-leuchtturm.webp` | 25.12. |
+| 27 | Fischdiebe (Nachtwache) | `dieb-schleicht.webp`, `dieb-ertappt.webp` | 25.12. |
 
 Hinweise:
 
@@ -190,3 +192,12 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_Bh538wca1jPdWLLYPAJE9BMv`
 
 > (Vorlage: Bild 23) Show only the second mouse from the left, alone and centered: the light brown mouse with the white sailor cap, blue and white striped sailor shirt, holding the coiled rope. Same style, same face, same colors. Full body from ears to feet, both round pink ears complete, tail complete. Remove all other mice. Perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.
 
+**26. Leuchtturm (Nachtwache)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_6zunD27jCwbignDXW7zwqhyF`
+
+> Children's game map icon: one stout round lighthouse with red and white stripes standing on a small rocky grassy mound, a warm glowing yellow lantern room on top with a tiny red roof, a small wooden door, a little wooden crate with fish and a coiled rope at its foot. Seen from the front slightly above, centered, full object visible. No light beams, no people, no animals. Warm hand-painted cartoon style, thick clean dark brown outlines, soft cel shading, polished mobile game asset. Isolated on a perfectly uniform solid flat magenta background #FF00FF, no shadow, no text.
+
+**27. Fischdiebe (Nachtwache)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_tRZV5eh3FdgNhNesXaYf9hzU`
+
+> Children's cartoon game character sheet with exactly two poses of the same funny sneaky thief sailor cat side by side, wide gap between them, equal size, full body from ears to feet, not overlapping. The cat is a small black cat with a dark burgundy striped sailor shirt, a black eye mask and a tiny black sailor cap. Left pose: tiptoeing sneakily to the right, cheeky grin, hugging one silver fish in his arms. Right pose: caught and startled, both paws up in the air, wide round eyes, open mouth, the silver fish falling beside him. Harmless and funny, suitable for young children. Clean bold dark brown outlines, soft cel shading, polished mobile game asset. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.

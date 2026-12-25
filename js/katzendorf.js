@@ -594,14 +594,14 @@
     const laengen = WEG.slice(1).map(([x, y], i) => Math.abs(x - WEG[i][0]) + Math.abs(y - WEG[i][1])), ganz = laengen.reduce((a, b) => a + b, 0);
     const punkt = d => { for (let i = 0; i < laengen.length; i++) { if (d <= laengen[i] + 0.01) { const t = d / laengen[i], [a, b] = [WEG[i], WEG[i + 1]]; return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t)]; } d -= laengen[i]; } return WEG[WEG.length - 1]; };
     const HAFEN = { name: 'Mäusehafen', im: 'im Mäusehafen', nom: 'der Mäusehafen', sub: 'Hier lernst du mit allen Figuren schlagen.', tint: '#8CC4EA', muster: 'keins', strasse: ['#B8A27E', '#E9D8B4'], label: [40, 84], figur: 'die Figuren', aus: 560, steg: true,
-      gruppen: ['Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Felder zählen', 'Prüfung'], weg: WEG,
+      gruppen: ['Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Nachtwache', 'Prüfung'], weg: WEG,
       teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [punkt(ganz * i / (STEINE.length - 1))], nr: t.s.boss ? undefined : [String(i + 1)],
         symbol: t.s.boss ? 'pruef' : t.s.typ === 'mower' ? 'fleiss' : t.s.typ === 'apples2' ? 'aepfel' : t.s.typ === 'zaehlen' ? 'zaehlen' : undefined })),
-      abs: [{ id: 'k1-zaehlen', form: 'zaehlen', box: [838, 238, 232, 145], wege: [[[796, 310], [838, 310]]] },
+      abs: [{ id: 'k2-nachtwache', form: 'leuchtturm', bild: 'karte-leuchtturm', name: 'Nachtwache', box: [820, 88, 236, 290], wege: [[[796, 300], [868, 290]]] },
         ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, box: [52, 616, 256, 194], wege: [[[440, 715], [282, 736]]], wahl: FLEISS }] : [])] };
     const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];
-    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', schildX: 925, ANKUNFT: [''],
+    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht-frei', schildX: 925, ANKUNFT: [''],
       weiter: naechstes ? { name: naechstes.name.replace(/^Die |^Der |^Das /, ''), kap: naechstes.titel, zum: 'zur ' + naechstes.name.replace(/^Die /, ''), nom: naechstes.name.charAt(0).toLowerCase() + naechstes.name.slice(1) }
         : { name: 'Landkarte', kap: '', zum: 'zur Landkarte', nom: 'die Landkarte' },
       startText: 'Ahoi! Willkommen in meinem Hafen. Hier lernst du schlagen. Tippe auf den leuchtenden Stein!',

@@ -26,7 +26,7 @@
     app.dataset.welt = 'hafen';
     // Drei Sterne (Lehrkraft 23.12.): Kapitän Flosse schaut hinter der Ergebniskarte hervor und pustet Seifenblasen
     const fertig = sterne => { if (sterne === 3) setTimeout(() => { const o = [...document.querySelectorAll('.overlay')].pop(); if (o) flosse(o); }, 0); };
-    if (st.typ === 'zaehlen') return { fertig }; // Felder zählen: Hier wird nichts geschlagen, also kein Becken
+    if (st.typ === 'zaehlen' || st.typ === 'nachtwache') return { fertig }; // Felder zählen: Hier wird nichts geschlagen, also kein Becken
     const wrap = app.querySelector('.board-wrap');
     const becken = document.createElement('div'); becken.className = 'hafenbecken'; becken.setAttribute('aria-hidden', 'true');
     becken.innerHTML = '<div class="hb-figuren"></div><i class="hb-welle"></i>';

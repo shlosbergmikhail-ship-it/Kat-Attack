@@ -70,7 +70,7 @@
     if (istObjekt(out.partiebuch) && 'start' in out.partiebuch && !(typeof out.partiebuch.start === 'string' && /^[1-8pnbrqkPNBRQK\/]{15,90} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d+ \d+$/.test(out.partiebuch.start))) delete out.partiebuch.start;
     if ('cafeVorgabe' in out && !istObjekt(out.cafeVorgabe)) delete out.cafeVorgabe;
     if ('titelWahl' in out && !(typeof out.titelWahl === 'string' && /^[a-z0-9]{1,8}$/.test(out.titelWahl))) delete out.titelWahl;
-    stufenUebernehmen(out); bauerUebernehmen(out);
+    stufenUebernehmen(out); bauerUebernehmen(out); nachtwacheUebernehmen(out);
     return out;
   }
   // Seit 22.12.2026 ist in Kapitel 2 jede Runde ein eigener Stein (id, id-2, id-3 …). Wer die Station vorher geschafft hat,
@@ -90,11 +90,16 @@
     const n = d.stars['k1-bauer1']; if (d.bauerK1 || !n || d.stars['k1-bauer-stopp']) return;
     d.stars['k1-bauer-stopp'] = n; d.ausgegeben = (Number(d.ausgegeben) || 0) + n;
   }
+  // Seit 25.12.2026 steht im Mäusehafen statt „Worauf passt die Figur auf?“ die Nachtwache. Wer die alte Kür geschafft hat, behält Sterne und Gold.
+  function nachtwacheUebernehmen(d) {
+    const n = d.stars['k1-zaehlen']; if (d.nachtwacheK2 || !n || d.stars['k2-nachtwache']) return;
+    d.stars['k2-nachtwache'] = n; d.ausgegeben = (Number(d.ausgegeben) || 0) + n;
+  }
   const store = {
     load() { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; } return pruefeStand(d); },
     // Befund D-02 (Dezember 2026): Scheitert das Speichern (Privatmodus, voller Speicher, gesperrter Speicher), merkte
     // das bisher niemand. Jetzt erscheint ein dauerhafter Hinweis für Kind und Lehrkraft.
-    save(d) { d.stufenK2 = 1; d.bauerK1 = 1; try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
+    save(d) { d.stufenK2 = 1; d.bauerK1 = 1; d.nachtwacheK2 = 1; try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
   };
   function speicherWarnung() {
     if (document.getElementById('speicher-warnung')) return;

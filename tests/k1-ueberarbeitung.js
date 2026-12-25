@@ -67,7 +67,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const ids = K1.stationen.map(s => s.id), pos = id => ids.indexOf(id);
     // seit 8.12.2026: Brett, Feldnamen und Notation am Anfang von Kapitel 6 (Gruppe „Brett und Notation“)
     const K6 = CA.KAPITEL.find(c => c.id === 'k6'), ids6 = K6.stationen.map(s => s.id);
-    const block = ['k1-brett1', 'k1-brett2', 'k1-zaehlen', 'k2-kontrolle', 'k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'];
+    const block = ['k1-brett1', 'k1-brett2', 'k2-kontrolle', 'k1-buchstaben', 'k1-aufbau', 'k2-zuglesen', 'k2-zugschreiben', 'k4-notation', 'k4-notation2'];
     // seit 14.12.2026 (Lehrkraft, Lernpfad-Umbau): Feldnamen, Notation, Rochade und en passant im Turnierlager (Kapitel 13),
     // Feldkontrolle (Worauf passt die Figur auf?, Das Feld erobern) als freiwilliges Aufwärmen in der Zirkuswiese
     // seit 19.12.2026 (Paket 4): „Worauf passt die Figur auf?“ als Kür im Mäusehafen
