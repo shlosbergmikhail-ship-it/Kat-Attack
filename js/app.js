@@ -762,6 +762,7 @@
 
   // ---------- Stationsrahmen ----------
   let current = null; // { token }
+  const KULISSE_K1 = { 'k1-turm2': 'lorenbahn', 'k1-laeufer2': 'seilbahn', 'k1-dame-rennen': 'karussell', 'k1-koenig2': 'schneckengarten', 'k1-aufstellung': 'dorfplatz', 'k1-boss': 'pruefung' }; // eigene Kulisse je Station (25.12.)
   const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', target: 'stall', wischmopp: 'putz', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
@@ -778,7 +779,7 @@
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
     // Kulisse des Spiels (spiele.css): Kapitel 1, alles andere bleibt auf Pergament
     if (!bleib) {
-    const kulisse = ci === 0 ? KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse; delete app.dataset.welt;
+    const kulisse = ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse; delete app.dataset.welt;
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : nurDemo ? '▶\uFE0E ' : st.bonus ? '+ ' : stationsNummer(ch, i) ? stationsNummer(ch, i) + '. ' : ''}${nurDemo ? st.demoTitel : st.titel}</div>${TEST && !nurDemo ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, true)}" title="${sprecher.name}">${window.kopfText(sprecher, true)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
@@ -836,7 +837,10 @@
       counter(t) {
         const e = app.querySelector('.counter'), r = buehne && buehne.alle.length < 2 && /^(?:Runde )?(\d+)\/([2-5])$/.exec(t || ''), pf = !!buehne && (!!r || (buehne.alle.length > 1 && t != null && t !== 'Beispiel')); e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
         if (r) { if (buehne.runde(+r[1], +r[2], e)) board.neueAufgabe(); } // neue Runde auf demselben Brett: Pfote für die alte, die nächste baut sich auf
-        else if (pf) { e.innerHTML = buehne.zaehler(); e.setAttribute('aria-label', buehne.zaehlerText); } else if (t != null) { e.textContent = t; e.removeAttribute('aria-label'); }
+        else if (pf) { e.innerHTML = buehne.zaehler(); e.setAttribute('aria-label', buehne.zaehlerText); } else if (t != null) {
+          e.textContent = t; e.removeAttribute('aria-label');
+          if (/^🐟 /.test(t)) { const f = document.createElement('img'); f.src = 'bilder/ding-fisch.webp?v=1'; f.alt = 'Fische: '; f.className = 'zaehler-fisch'; e.textContent = String(t).slice(3); e.prepend(f); } // gemalter Fisch statt Emoji
+        }
       },
       timer(t, low) { const e = app.querySelector('.timer'); e.hidden = t == null; if (t != null) { e.textContent = t; e.classList.toggle('low', !!low); } },
       buttons(h) {
@@ -1724,7 +1728,7 @@
       if (!ctx.alive()) return;
       let pferde = 'abcdefgh'.split('').map((f, j) => ({ id: 10 + j, sq: S(f + '1') })), spruenge = 0, sel = -1, fertig = false;
       const oben = q => (q >> 3) === 7, belegt = q => pferde.some(p => p.sq === q);
-      const zeichne = () => { const marks = {}; for (let f = 0; f < 8; f++) if (!belegt(56 + f)) marks[56 + f] = 'goal'; b.set({ pieces: pferde.map(p => ({ id: p.id, p: 'N', sq: p.sq })), items: {}, marks }); b.select(sel); };
+      const zeichne = () => { const marks = {}; for (let f = 0; f < 8; f++) if (!belegt(56 + f)) marks[56 + f] = 'goal park'; b.set({ pieces: pferde.map(p => ({ id: p.id, p: 'N', sq: p.sq })), items: {}, marks }); b.select(sel); };
       ctx.counter('Parken'); busy = false;
       ctx.say((st.nurParken ? '' : 'Zum Schluss: ') + 'Parke die Pferde! Bring alle acht Springer ohne Hilfspunkte in die oberste Reihe. Wer oben ankommt, bleibt dort.');
       zeichne();

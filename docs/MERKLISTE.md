@@ -32,6 +32,7 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - [ ] Freigabe, dann mergen. Offen: Ton-Schalter im Spiel (Torklänge sind im Spiel noch aus)
 - [x] Erledigt: Baron auf der Liege am Dorfplatz (spielt gegen sich selbst); die Sätze „Der war doch hinter der …“ und Miras Begründung bleiben
 - [x] Pferderennen edler (Lehrkraft 25.12., „die Ente ist zu billig“), Zweig `pferderennen-edel`: die Springer des Spiels, Turnierrasen, Samtteppich als Start und Ziel, Seerosenteich mit Brunnen, goldener Ring = Fortschritt der Runde, Siegerkranz, Staub beim Landen (`tools/rennbahn-bilder.py`). Regeln und Sterne unverändert; Tipp-Satz heißt jetzt „Das leuchtende Feld …“ (pferderennen-211-21). Übernommen (PR 141)
+- [ ] Kleine Spiele in Kapitel 1 durchgesehen (Lehrkraft 25.12.), Zweig `k1-spiele-schoener`: gemalte Fische, Kisten, Ziele (gelten in allen Kapiteln), Staub, Mopp, Kekse, Strohplätze; eigene Kulisse für die vier Bonus-Rennen, Grundstellung und Prüfung; fünf alte Kulissen zusätzlich fürs Querformat (`tools/spiel-dinge.py`, `KULISSE_K1` in `js/app.js`). Freigabe, dann mergen
 - [ ] Dann Praxistest mit Kindern, vorher keine weiteren großen Ideen für Kapitel 1
 
 ## Kapitel 1: Zugbrücke, Fischkorb, Schachfelder (Lehrkraft 25.12., übernommen)
