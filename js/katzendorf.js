@@ -190,15 +190,16 @@
       const X = hoch() ? 0 : i * LW - VOR, Y = hoch() ? i * HH - VOR : 0, LB = hoch() ? LW : LW + VOR, HB = hoch() ? H + VOR : H;
       s += `<rect x="${X}" y="${Y}" width="${LB}" height="${HB}" fill="${L.tint}"/><rect x="${X}" y="${Y}" width="${LB}" height="${HB}" fill="url(#kd-${L.muster})" opacity=".7"/>`;
       // Lehrkraft 23.12.: gemalter Boden (bilder/<bild>.webp, 1000 × 756). Seit 24.12. für hoch und flach mit Relief: Terrassen, die sich um Weg und Steine legen (tools/karten-relief.py; wer Steine verschiebt, muss es neu laufen lassen), sonst Farbe mit Muster
-      if (L.bild) s += `<image href="bilder/${L.bild}${format === 'quer' ? '' : '-relief-' + format}.webp?v=4" x="${X}" y="${Y}" width="${LB}" height="${HB}" preserveAspectRatio="none"/>`;
+      if (L.bild) s += `<image href="bilder/${L.bild}${format === 'quer' ? '' : '-relief-' + format}.webp?v=5" x="${X}" y="${Y}" width="${LB}" height="${HB}" preserveAspectRatio="none"/>`;
       if (L.haus && format !== 'quer') s += `<image href="bilder/${L.bild}-haus.webp?v=3" x="${px(L.haus[0], i)}" y="${py(L.haus[1], i)}" width="${L.haus[2]}" height="${L.haus[2] * 1.05}" preserveAspectRatio="xMinYMin meet"/>`; });
     // Gebäude ohne Knopf stehen auf dem Weg (Marktplatz, 25.12.): [Bild, x, y, Breite], hinten zuerst; gezeichnet wird nach den Wegen
     const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
+    let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
     if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=1" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
-      for (let i = 0; i < NL; i++) s += `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
+      for (let i = 0; i < NL; i++) baeche += `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
     else { s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
-      for (let i = 0; i < NL; i++) s += bach(i * LW + LW, H); }
+      for (let i = 0; i < NL; i++) baeche += bach(i * LW + LW, H); if (!cfg.geo) { s += baeche; baeche = ''; } }
     LAENDER.forEach((L, i) => {
       if (L.steg) { // Holzsteg (Entwurf: Johannes): Schatten, Pfosten, Rand, Bretter; folgt immer dem Weg
         const A0 = L.abs.filter(A => A.anleger).map(A => linie(P(i, A.anleger))).join(' '); // Anlegestelle: ein Stück Steg zum Schiff
@@ -213,7 +214,7 @@
       if (L.schritte && !L.bild) s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="22" stroke-dasharray="3 20"/>`;
       L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${px(p[0], i)} ${py(p[1], i)} L${px(q[0], i)} ${py(q[1], i)}`).join(' ')}" fill="none" stroke="#9C7A52" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
     });
-    return s + markt + '</svg>';
+    return s + baeche + markt + '</svg>';
   }
   const ICON = {
     lab: '<path d="M3 3H55V41H3ZM15 3V29M15 29H29M29 15V41M41 3V29M41 15H55" fill="none" stroke="#7A4E2A" stroke-width="4" stroke-linejoin="round"/>',
@@ -325,14 +326,24 @@
     return `<button type="button" class="${cls}" data-kd="${id}" aria-label="${esc(`Vorführung: ${st.demoTitel}${da ? ', schon gesehen' : auf ? '' : ' (noch zu)'}`)}" style="--gr:${GR}px;${O ? `--b:${O.b}px;` : ''}left:${px(x, l) - GR / 2}px;top:${py(y, l) - GR / 2}px;width:${GR}px;height:${GR}px">${O ? ortBild(O) + (da ? '<small class="kd-nr da">✓</small>' : '') : SYMBOL.vor}</button>`
       + `<span class="kd-name${auf ? '' : ' zu'}" style="${namePos(px(x, l), py(y, l), GR, false)}">${esc(st.demoTitel)}</span>`;
   }
+  // Zugbrücke (Lehrkraft 25.12.): Solange das Land nicht geschafft ist, steht sie hochgeklappt; sobald sie aufgeht, senkt sie sich einmal
+  const warZu = {}, gesenkt = {};
+  function zugbruecke(i, auf) {
+    if (!cfg.geo || format === 'quer') return ['', ''];
+    if (!auf) { warZu[i] = 1; delete gesenkt[i]; } else if (warZu[i] && land === i) { delete warZu[i]; gesenkt[i] = Date.now(); }
+    if (auf && !(Date.now() - (gesenkt[i] || 0) < 2400)) return ['', ''];
+    const b = n => `<img class="${n}" src="bilder/bruecke-${n}.webp?v=1" alt="" draggable="false">`;
+    return [auf ? ' senkt' : ' hoch', `<i class="kd-zug" aria-hidden="true">${hoch() ? b('hoch') : b('links') + b('rechts')}</i>`];
+  }
   function bruecken() {
     let h = '';
     for (let i = 0; i < NL; i++) {
       const H0 = hoch(), y = H0 ? (i + 1) * HH : py(LAENDER[i].aus, i), x = cfg.bucht ? cfg.schildX : H0 ? px(LAENDER[i].aus, i) - 46 : (i + 1) * LW - 64, auf = brueckeOffen(i);
       const zeile = i === NL - 1 ? (auf ? cfg.weiter.zum : 'nach der Prüfung') : land === i + 1 ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
-      h += `<button type="button" class="kd-bruecke${cfg.tor ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - (H0 ? 62 : 30)}px">
+      const [zk, zug] = zugbruecke(i, auf);
+      h += `<button type="button" class="kd-bruecke${zk}${cfg.tor ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - (H0 ? 62 : 30)}px">${zug}
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg>${cfg.tor ? `<span>${cfg.tor}</span>` : ''}</button>
-        <span class="kd-bruecke-zeile" style="${H0 ? (LAENDER[i].aus > 340 ? `left:${x - 202}px;text-align:right` : `left:${x + 106}px`) : `left:${format === 'flach' && land === i ? x - 88 : x - 30}px`};top:${H0 ? y - 14 : y + 36}px">${zeile}</span>`;
+        <span class="kd-bruecke-zeile" style="${H0 ? (LAENDER[i].aus > 340 ? `left:${x - (zug ? 214 : 202)}px;text-align:right` : `left:${x + (zug ? 118 : 106)}px`) : `left:${format === 'flach' && land === i ? x - 88 : x - 30}px`};top:${H0 ? y - 14 : y + 36}px">${zeile}</span>`;
     }
     return h;
   }
@@ -353,7 +364,7 @@
   function katzenPlatz([x, y], l) {
     const X = px(x, l), Y = py(y, l); if (cfg.bucht) return [X + 40, Y - 70]; if (!hoch() && format !== 'flach') return [X + 26, Y - 76];
     const g = GR / 2, R = belegt(l, [x, y]).map(q => [...q, q[3] < 80 && q[2] < 200 ? 4 : 1]), xa = hoch() ? 4 : l * LW - 40, xe = hoch() ? LW - 4 : (l + 1) * LW + 46; if (hoch()) R.push([px(LAENDER[l].aus, l) - 46, (l + 1) * HH - 62, 92, 124], [0, (l + 1) * HH - 46, LW, 200, .5], [0, l * HH - 60, LW, 100, .5], ...(l > 0 ? [[px(LAENDER[l - 1].aus, l) - 52, l * HH - 62, 104, 128, 3]] : [])); else if (l > 0) R.push([l * LW - 64, py(LAENDER[l - 1].aus, l) - 34, 128, 72]);
-    const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && t.steine[0][1] === y), O = T && ort(T, l), w = O ? O.b / 2 : g;
+    const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && t.steine[0][1] === y), O = T && ort(T, l), w = O ? O.b / 2 : g; if (!T && !hoch()) return [X - 62, Y - 72]; // vor der offenen Brücke: auf dem Weg, nicht im Wasser
     return [[w - 2, -52], [-w - 64, -52], [w - 2, -20], [-w - 64, -20], [w - 2, 4], [-w - 64, 4], [-w - 62, 20], [w - 4, 20], [g - 8, -g - 42], [-g - 56, -g - 42], [g + 4, -48], [g + 12, -26], [-g - 70, -48], [g - 4, -6], [-g - 60, -6], [-33, -g - 92]].map(([a, b], i) => { const kx = X + a, ky = Y + b, voll = R.reduce((m, q) => m + Math.max(0, Math.min(kx + 72, q[0] + q[2]) - Math.max(kx - 6, q[0])) * Math.max(0, Math.min(ky + 104, q[1] + q[3]) - Math.max(ky - 4, q[1])) * (q[4] || 1), 0);
       return [voll + (kx < xa || kx + 66 > xe || !hoch() && ky < 4 ? 9e5 : 0) + i * 60, kx, ky]; }).sort((p, q) => p[0] - q[0])[0].slice(1);
   }

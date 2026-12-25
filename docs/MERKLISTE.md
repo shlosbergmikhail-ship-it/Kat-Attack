@@ -15,6 +15,12 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 
 - [ ] Dorfkarte Kapitel 1 responsiv: hochkant, quer und Laptop, größere Steine, kein Wischen (`js/katzendorf.js` FORMATE/GEO_K1, `tools/karten-boden.py`), freie Flächen als Terrassen-Relief (Lehrkraft 24.12. aus drei Fassungen gewählt; `tools/karten-relief.py`). Die gemalten Kleinigkeiten liegen als Vorlage in `docs/bilder/figuren/deko-1.jpg` und `deko-2.jpg`
 
+## Kapitel 1: Zugbrücke, Fischkorb, Schachfelder (Lehrkraft 25.12., auf der Prüfseite)
+- Gesperrte Brücke steht hochgeklappt mit Schloss, kein Weg führt über das Wasser; ist das Land geschafft, klappt sie einmal herunter (`zugbruecke` in `js/katzendorf.js`, `bilder/bruecke-*.webp`)
+- Fische-Stationen: Brezels umgestoßener Korb wie in der Geschichte statt Teich
+- Terrassen tragen zarte Schachfelder (`schach` in `tools/karten-relief.py`)
+- [ ] Zugbrücke auch für den Mäusehafen? Erst mit Johannes klären
+
 ## Kapitel 1 ruhiger und klarer (12 Punkte, übernommen 25.12.)
 - Zähler auf schmalen Handys „87/96“; nur die nächste Station leuchtet (breiter Schein am Boden); Kätzchen mit Schatten und mehr Platz; Figuren mit Holzringen, Münze petrolgrün, Nummern cremefarben; Damen-Land Sandstein und Bordeaux; große Fische, Kistenparcours; Dorfplatz als Marktplatz mit Rathaus, Brunnen, zwei Ständen; Hof im Querformat größer
 - Mira an der geschlossenen Brücke: „Dir fehlt nur noch …“ (`fehltNoch` in `js/katzendorf.js`, neun Sätze `karte-fehlt-…`, Prüfung `tests/bruecke-fehlt.js`)

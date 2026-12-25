@@ -23,6 +23,10 @@ let ok = 0, fehl = 0; const t = (b, x) => { b ? ok++ : fehl++; console.log((b ? 
     t(K.brueckeOffen(l), `${L.name} (${erst} Sterne am Anfang): danach ist die Brücke offen`);
   }
   const fehlt = [...saetze].filter(x => !buch.has(x)); t(!fehlt.length, `alle ${saetze.size} Sätze stehen im Sprechbuch ` + fehlt.join(' | '));
+  // Zugbrücke (jsdom zeichnet das Format „quer“ ohne Bild; Zustand und Beschriftung müssen trotzdem stimmen)
+  Object.keys(P.stars).forEach(k => delete P.stars[k]); K.land(0);
+  const br = () => w.document.querySelector('[data-kdb="0"]'); t(!br().classList.contains('auf'), 'Turm-Land offen: Brücke gesperrt');
+  t(['links', 'rechts', 'hoch'].every(n => require('fs').existsSync(path.join(root, `bilder/bruecke-${n}.webp`))), 'Bilder der Zugbrücke sind da');
   t(saetze.has('Dir fehlt nur noch das Turm-Labyrinth. Dann geht’s über die Brücke!'), 'nur noch das Labyrinth: mit Namen');
   t(/^⭐ \d+ von 96$/.test(w.document.querySelector('.kd-summe').textContent), 'Sternenzähler');
   t(!errors.length, 'keine Skriptfehler ' + errors.join());

@@ -1192,3 +1192,14 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .kd-welt[class*=f-] .kd-bruecke.ohne-text.auf > svg { background: #8FD6CA; }
 .kd-katze::before { content: ''; position: absolute; left: 50%; bottom: -5%; width: 104%; height: 20%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(50, 28, 10, .5), rgba(50, 28, 10, .25) 55%, transparent); } .kd-katze img { position: relative; }
 .kd-summe i { font-style: normal; } @media (max-width: 359px) { .kd-kopf { gap: 7px; } .kd-kopf .kd-zurueck { font-size: 15px; padding: 8px 9px; } .kd-titel { font-size: 14px; } .kd-summe i { font-size: 0; } .kd-summe i::after { content: '/'; font-size: 14.5px; } }
+/* Zugbrücke in Kapitel 1 (25.12.): .hoch = gesperrt, .senkt = klappt gerade herunter */
+.kd-welt[class*=f-] .kd-bruecke.hoch { background: none; box-shadow: none; filter: none; }
+.kd-zug { position: absolute; inset: 0; pointer-events: none; } .kd-zug img { position: absolute; filter: drop-shadow(0 4px 3px rgba(20, 40, 45, .35)); }
+.kd-zug .links { left: -36px; bottom: -6px; height: 104px; transform-origin: 24% 84%; } .kd-zug .rechts { left: 43px; bottom: -4px; height: 100px; transform-origin: 76% 84%; }
+.kd-zug .hoch { left: -14px; bottom: 44px; width: 120px; transform-origin: 50% 92%; }
+.kd-welt[class*=f-] .kd-bruecke.hoch > svg { width: 24px; height: 24px; box-shadow: 0 2px 0 #4A2A14; } .kd-welt.f-flach .kd-bruecke.hoch > svg { translate: -26px 9px; } .kd-welt.f-hoch .kd-bruecke.hoch > svg { translate: 0 -26px; }
+@keyframes kd-links { 80% { transform: rotate(57deg); opacity: 1; } 100% { transform: rotate(57deg); opacity: 0; } } @keyframes kd-rechts { 80% { transform: rotate(-58deg); opacity: 1; } 100% { transform: rotate(-58deg); opacity: 0; } } @keyframes kd-klapp { 80% { transform: scaleY(.12); opacity: 1; } 100% { transform: scaleY(.1); opacity: 0; } }
+@keyframes kd-deck { 0%, 74% { background-image: none; box-shadow: none; } } @keyframes kd-schild { 0%, 80% { opacity: 0; } }
+.kd-welt[class*=f-] .kd-bruecke.senkt { animation: kd-deck 1.9s; } .kd-bruecke.senkt > svg { animation: kd-schild 1.9s; }
+.kd-bruecke.senkt .kd-zug img { animation: 1.3s .6s cubic-bezier(.5, 0, .7, 1) both; } .kd-bruecke.senkt .kd-zug img.links { animation-name: kd-links; } .kd-bruecke.senkt .kd-zug img.rechts { animation-name: kd-rechts; } .kd-bruecke.senkt .kd-zug img.hoch { animation-name: kd-klapp; }
+@media (prefers-reduced-motion: reduce) { .kd-bruecke.senkt .kd-zug { display: none; } .kd-welt[class*=f-] .kd-bruecke.senkt, .kd-bruecke.senkt > svg { animation: none; } }
