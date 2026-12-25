@@ -359,7 +359,7 @@ window.SPRECHBUCH = {
   "pferderennen-204-18": ["kruemel", "Einmal um den Teich! Tippe auf ein Feld mit Punkt."],
   "pferderennen-211-19": ["kruemel", "Noch ein Sprung, dann bist du im Ziel!"],
   "pferderennen-211-20": ["kruemel", "Hol dir die Karotte, dann darfst du noch einmal springen!"],
-  "pferderennen-211-21": ["kruemel", "Das grüne Feld ist ein guter Sprung."],
+  "pferderennen-211-21": ["kruemel", "Das leuchtende Feld ist ein guter Sprung."],
   "k1-pferderennen-versperrt": ["kruemel", "Mein Weg ist versperrt. Ich warte, du bist noch einmal dran!"],
   "k1-pferderennen-karotte": ["kruemel", "Ich hatte eine Karotte. Jetzt bist du dran."],
   "k1-pferderennen-dran": ["kruemel", "Du bist dran."],

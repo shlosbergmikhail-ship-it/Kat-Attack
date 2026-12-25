@@ -97,10 +97,9 @@
 
   // ---------- Station: eigener Rundkurs (das 8x8-Brett bleibt versteckt) ----------
   const CA = root.CatAttack; if (!CA) return;
-  const IMG = p => (root.PIECE_IMG || {})[p] || '';
-  const HEU = '<svg class="pr-heu" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="34.5" rx="15" ry="3" fill="#2F5A22" opacity=".35"/><path d="M10 9h16c6 0 10 5 10 12s-4 12-10 12H10z" fill="#D9A83F" stroke="#6B4615" stroke-width="1.8"/><ellipse cx="12" cy="21" rx="8.5" ry="12" fill="#F2CD6B" stroke="#6B4615" stroke-width="1.8"/><path d="M12 21c-1.5-3 3-4 3 0s-6 5-6-1 7-9 8 0-6 9-8 6" fill="none" stroke="#B5832B" stroke-width="1.4" stroke-linecap="round"/><path d="M24 9.500c4 3 5 6 5 11.500s-1 9-5 12M29 11c3 3 4 6 4 10s-1 7-4 10" fill="none" stroke="#B5832B" stroke-width="1.3"/></svg>';
-  const KAROTTE = '<svg class="pr-karotte" viewBox="0 0 40 40" aria-hidden="true"><path d="M23 13c-1-6 1-9 4-11 0 3 0 5-1 7 3-3 6-4 10-3-2 4-5 6-10 8z" fill="#4FA546" stroke="#2C5E26" stroke-width="1.8" stroke-linejoin="round"/><path d="M27 14c3 4 1 8-3 11L8 37c-3 2-5 0-4-3l9-17c3-6 10-7 14-3z" fill="#FF8A2B" stroke="#8A3C08" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 17l4 3M12 24l4 3M20 26l-3-2" stroke="#C85A10" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  const ENTE = '<svg class="pr-ente" viewBox="0 0 40 30" aria-hidden="true"><ellipse cx="20" cy="26" rx="17" ry="2.5" fill="#fff" opacity=".45"/><path d="M6 14c3 3 8 3 12 1 0-2-2-3-2-6a6 6 0 0 1 12 0c0 3 6 5 6 10 0 5-6 7-13 7S6 22 6 14z" fill="#FFD84A" stroke="#6B4615" stroke-width="1.6"/><path d="M27 9l7 1c0 3-4 4-7 2z" fill="#FF8A2B" stroke="#6B4615" stroke-width="1.2"/><circle cx="23.5" cy="8" r="1.3" fill="#3B2A20"/></svg>';
+  // Gemalte Rennbahn (Lehrkraft 25.12.: „edel und spielattraktiv“): Bilder aus tools/rennbahn-bilder.py
+  const bild = (n, k, alt = '') => `<img class="${k}" src="bilder/rennen-${n}.webp?v=1" alt="${alt}" draggable="false">`;
+  const HEU = bild('heu', 'pr-heu'), KAROTTE = bild('karotte', 'pr-karotte');
   const ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
   let niveau = 0; // bleibt bei „Nochmal“ erhalten; ab der zweiten Stufe ohne Hilfspunkte
   CA.TYPES.pferderennen = (ctx, st) => {
@@ -108,18 +107,19 @@
     if (alt) alt.hidden = true;
     const fell = (CA.progress && (CA.progress().kaetzchen || {}).variante) || 'rot';
     const KOPF = { w: `dk dk-${fell}`, b: 'pr-kruemel' };
-    const pferd = t => `<span class="pr-pferd ${t}"><img src="${IMG(t === 'w' ? 'N' : 'n')}" alt="${t === 'w' ? 'dein Pferd' : 'Krümels Pferd'}" draggable="false"><i class="pr-reiter ${KOPF[t]}"></i></span>`;
+    const blick = { w: false, b: false }; // true = Bild gespiegelt; die Pferde schauen dorthin, wohin sie gesprungen sind
+    const pferd = t => `<span class="pr-pferd ${t}${blick[t] ? ' um' : ''}">${t === 'w' ? bild('springer-hell', 'pr-tier', 'dein Pferd') : bild('springer-dunkel', 'pr-tier', 'Krümels Pferd')}<i class="pr-reiter ${KOPF[t]}"></i></span>`;
     // hz/hs: Zeile und Spalte hochkant; qz/qs: im Querformat (Rundkurs um 90 Grad gedreht)
     const platz = q => `--hz:${reihe(q) + 1};--hs:${spalte(q) + 1};--qz:${spalte(q) + 1};--qs:${R - reihe(q)}`;
     const bahn = document.createElement('div'); bahn.className = 'pr-bahn';
     bahn.innerHTML = '<div class="pr-brett" aria-label="Rennbahn rund um den Teich">'
       + BAHN.map(q => `<i class="pr-rand" style="${platz(q)}"></i>`).join('') + BAHN.map(q => `<i class="pr-rand innen" style="${platz(q)}"></i>`).join('')
-      + BAHN.map(q => `<button type="button" class="pr-f ${(reihe(q) + spalte(q)) % 2 ? 'dunkel' : 'hell'}${START.includes(q) ? ' linie' : ''}" style="${platz(q)}${q in PFEILE ? `;--dreh:${PFEILE[q]}deg` : ''}" data-q="${q}" aria-label="Feld"></button>`).join('')
-      + `<div class="pr-teich" role="status">${ENTE}<i class="pr-kopf w ${KOPF.w}"></i><i class="pr-kopf b ${KOPF.b}"></i></div><button type="button" class="pr-hilfe"></button></div>`;
+      + BAHN.map(q => `<button type="button" class="pr-f ${(reihe(q) + spalte(q)) % 2 ? 'dunkel' : 'hell'}${START.includes(q) ? ' linie' : ''}" style="${platz(q)}${START.includes(q) ? `;--platz:${START.indexOf(q)}` : ''}${q in PFEILE ? `;--dreh:${PFEILE[q]}deg` : ''}" data-q="${q}" aria-label="Feld"></button>`).join('')
+      + `<div class="pr-teich" role="status">${['w', 'b'].map(t => `<span class="pr-stand ${t}"><i class="pr-kopf ${KOPF[t]}"></i>${bild('kranz', 'pr-kranz')}</span>`).join(bild('brunnen', 'pr-brunnen'))}</div><button type="button" class="pr-hilfe"></button></div>`;
     wrap.appendChild(bahn);
-    const brett = bahn.querySelector('.pr-brett'), see = bahn.querySelector('.pr-teich'), hilfe = bahn.querySelector('.pr-hilfe'), zelle = {};
+    const brett = bahn.querySelector('.pr-brett'), see = bahn.querySelector('.pr-teich'), hilfe = bahn.querySelector('.pr-hilfe'), zelle = {}, stand = { w: bahn.querySelector('.pr-stand.w'), b: bahn.querySelector('.pr-stand.b') };
     brett.querySelectorAll('.pr-f').forEach(z => { zelle[z.dataset.q] = z; });
-    let s, busy = false, gewaehlt = false, rennen = 0, punkte = true, mitPunkten = false, mitTipp = false, spur = null, tippZug = null;
+    let s, weit = 10, busy = false, gewaehlt = false, rennen = 0, punkte = true, mitPunkten = false, mitTipp = false, spur = null, tippZug = null;
     function draw() {
       const ziele = new Map(), dran = s.turn === 'w' && !busy && !s.ziel;
       if (dran && gewaehlt && punkte) zuege(s).forEach(m => ziele.set(m.nach, m.ziel ? 'goal' : 'dot'));
@@ -134,7 +134,9 @@
         if (spur && (q === spur.von || q === spur.nach)) z.classList.add('spur-' + spur.art);
         if (tippZug && q === tippZug.nach) z.classList.add('tipp');
       }
-      see.dataset.dran = s.ziel || s.turn;
+      see.dataset.dran = s.ziel || s.turn; see.dataset.sieger = s.ziel || '';
+      // Der goldene Ring um jedes Gesicht zeigt, wie viel von der Runde schon geschafft ist
+      for (const t of ['w', 'b']) stand[t].style.setProperty('--weg', s.ziel === t ? 100 : Math.max(0, Math.min(96, Math.round(100 * (1 - (t === 'w' ? s.d : s.v)[s[t]] / weit)))));
       hilfe.innerHTML = `<i></i>${punkte ? 'an' : 'aus'}`; hilfe.setAttribute('aria-label', punkte ? 'Hilfspunkte sind an' : 'Hilfspunkte sind aus'); hilfe.classList.toggle('aus', !punkte); hilfe.setAttribute('aria-pressed', String(punkte));
     }
     // Sprung im Bogen vom alten auf das neue Feld (nur Schmuck; ohne Web Animations steht das Pferd einfach da)
@@ -142,10 +144,13 @@
       const el = zelle[nach].querySelector('.pr-pferd'); if (!el || !el.animate || ruhig()) return;
       const a = zelle[von].getBoundingClientRect(), b = zelle[nach].getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top, hoch = b.height * 0.75;
       zelle[nach].classList.add('fliegt');
+      const staub = document.createElement('i'); staub.className = 'pr-staub'; zelle[nach].appendChild(staub); // beim Landen stiebt etwas Sand auf
       const an = el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x / 2}px, ${y / 2 - hoch}px) scale(1.3)`, offset: 0.5 }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' });
       an.onfinish = an.oncancel = () => zelle[nach].classList.remove('fliegt');
     }
-    function zeige(m, art) { s = ziehe(s, m); spur = { von: m.von, nach: m.nach, art }; draw(); sprung(m.von, m.nach); }
+    function zeige(m, art) {
+      const t = s.turn, dx = zelle[m.nach].getBoundingClientRect().left - zelle[m.von].getBoundingClientRect().left; if (Math.abs(dx) > 1) blick[t] = dx > 0;
+      s = ziehe(s, m); spur = { von: m.von, nach: m.nach, art }; draw(); sprung(m.von, m.nach); }
     function ende() {
       if (!s.ziel) return false;
       busy = true; rennen++; draw();
@@ -200,7 +205,7 @@
     });
     hilfe.addEventListener('click', () => { punkte = !punkte; draw(); ctx.say(punkte ? 'Die Hilfspunkte sind an.' : mitPunkten ? 'Die Hilfspunkte sind aus. Im nächsten Rennen ganz ohne sie gibt es drei Sterne!' : 'Die Hilfspunkte sind aus. Gewinnst du so, gibt es drei Sterne!'); });
     function neu() {
-      ctx.bump(); punkte = niveau === 0; mitPunkten = false; mitTipp = false; s = start(); busy = false; gewaehlt = true; spur = null; tippZug = null; draw();
+      ctx.bump(); punkte = niveau === 0; mitPunkten = false; mitTipp = false; s = start(); weit = s.d[s.w]; blick.w = false; blick.b = false; busy = false; gewaehlt = true; spur = null; tippZug = null; draw();
       ctx.say(niveau ? 'Jetzt ohne Hilfspunkte! Wohin springst du?' : rennen ? 'Neues Rennen, neue Strecke! Wohin springst du?' : 'Einmal um den Teich! Tippe auf ein Feld mit Punkt.');
     }
     ctx.buttons({
@@ -208,7 +213,7 @@
       tip: () => {
         if (busy || s.turn !== 'w') return; const m = tipp(s); if (!m) return;
         tippZug = m; mitTipp = true; gewaehlt = true; draw();
-        ctx.say(m.ziel ? 'Noch ein Sprung, dann bist du im Ziel!' : m.karotte ? 'Hol dir die Karotte, dann darfst du noch einmal springen!' : 'Das grüne Feld ist ein guter Sprung.');
+        ctx.say(m.ziel ? 'Noch ein Sprung, dann bist du im Ziel!' : m.karotte ? 'Hol dir die Karotte, dann darfst du noch einmal springen!' : 'Das leuchtende Feld ist ein guter Sprung.');
       }
     });
     neu();
