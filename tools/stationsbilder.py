@@ -155,15 +155,19 @@ ORTE['bruecke-links'], ORTE['bruecke-rechts'], ORTE['bruecke-hoch'] = teil(BK, 3
 
 # Stadttor (Versuch 25.12., Turm-Land zum Läufer-Land): Rahmen mit höherem Sturz für die Platten, zwei Flügel, Mauerstücke, Wappen
 TO = frei('docs/bilder/figuren/stationen-tor.jpg')
-def tor():
-    r = np.asarray(teil(TO, 25, 90, 375, 412)); y0, y1 = 8, 36; rest = Image.fromarray(r[y1:]); sturz = Image.fromarray(r[y0:y1]).resize((r.shape[1], 62), Image.LANCZOS); kopf = Image.fromarray(r[:y0])
-    b = Image.new('RGBA', (r.shape[1], y0 + 62 + rest.height)); b.paste(kopf, (0, 0)); b.paste(sturz, (0, y0)); b.paste(rest, (0, y0 + 62)); return b
+TH = frei('docs/bilder/figuren/stationen-torhaus.jpg')
+def tor():  # Torhaus mit Dach; der Sturz (Zeilen 92 bis 124) wird höher, damit die Schachfelder hineinpassen
+    r = np.asarray(teil(TH, 30, 35, 465, 485)); y0, y1 = 92, 122; b = [Image.fromarray(r[:y0]), Image.fromarray(r[y0:y1]).resize((r.shape[1], 60), Image.LANCZOS), Image.fromarray(r[y1:])]
+    o = Image.new('RGBA', (r.shape[1], sum(i.height for i in b))); y = 0
+    for i in b: o.paste(i, (0, y)); y += i.height
+    return o
 def wappen(i):
     a = np.zeros((N, N, 4), np.uint8); c = (N // 2, N // 2)
     for r, f in ((470, (62, 30, 16)), (440, (176, 146, 106)), (380, (62, 30, 16)), (362, (240, 222, 188))): cv2.circle(a, c, r, (*f, 255), -1, cv2.LINE_AA)
     return ueber(Image.fromarray(a), (i, 500, 830, 400)).resize((256, 256), Image.LANCZOS)
 ORTE['tor-rahmen'] = tor(); ORTE['tor-links'], ORTE['tor-rechts'] = Image.fromarray(TO[104:319, 455:525]), Image.fromarray(TO[104:319, 526:596])
-ORTE['mauer-hoch'], ORTE['mauer-flach'] = teil(TO, 100, 498, 712, 645), Image.fromarray(TO[108:548, 776:956])
+ORTE['mauer-hoch'] = teil(TO, 100, 498, 712, 645)
+ORTE['mauer-bogen'], ORTE['busch-1'], ORTE['busch-2'] = teil(TH, 700, 15, 985, 215), teil(TH, 415, 482, 585, 650), teil(TH, 602, 508, 760, 655)
 ORTE['wappen-laeufer'] = wappen(laeufer)
 
 if __name__ == '__main__':

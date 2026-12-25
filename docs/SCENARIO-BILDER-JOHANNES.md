@@ -233,3 +233,6 @@ Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_P7cwY9zpvzCTkWEfPJuKQhCX`
 
 **32. Bildbogen Stadttor (Kapitel 1, Versuch)**  
 Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_Dg4BpLVPTWxQopcDqruRL12p`. Torbogen von vorn, Holztor, Mauer von vorn, Mauer von oben. Datei: `docs/bilder/figuren/stationen-tor.jpg`.
+
+**33. Bildbogen Torhaus (Kapitel 1, Versuch)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_3QUmBNKbtKQWxFuRjNgxE3p3`. Torhaus mit Schindeldach und Pflaster, bewachsene Mauer, zwei Büsche. Datei: `docs/bilder/figuren/stationen-torhaus.jpg`.

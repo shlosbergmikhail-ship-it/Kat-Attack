@@ -74,7 +74,7 @@
   const FORMATE = { quer: { LW: 1000, HH: 756, oben: 64, gr: 68 }, hoch: { LW: 600, HH: 720, oben: 0, gr: 108 }, flach: { LW: 1060, HH: 420, oben: 0, gr: 98 } };
   const GEO_K1 = {
     hoch: [
-      { haus: [352, 462, 248], weg: [[100, 125], [500, 125], [500, 318], [300, 318], [300, 720]], st: [[100, 125], [300, 125], [500, 125], [500, 318], [300, 318]], aus: 300, label: [16, 262], abs: [[18, 422, 236, 244, [[[300, 560], [250, 560]]]]], tor: { haus: [384, 462, 214], abs: [[2, 398, 216, 232, [[[300, 530], [222, 530]]]]] } },
+      { haus: [352, 462, 248], weg: [[100, 125], [500, 125], [500, 318], [300, 318], [300, 720]], st: [[100, 125], [300, 125], [500, 125], [500, 318], [300, 318]], aus: 300, label: [16, 262], abs: [[18, 422, 236, 244, [[[300, 560], [250, 560]]]]], tor: { haus: [396, 440, 204], abs: [[0, 392, 206, 226, [[[300, 516], [216, 516]]]]] } },
       { haus: [372, 470, 228], weg: [[300, 0], [300, 20], [195, 125], [100, 125], [235, 260], [370, 125], [505, 260], [240, 525], [435, 720]], st: [[100, 125], [235, 260], [370, 125], [505, 260], [370, 395]], aus: 435, label: [16, 372], abs: [[8, 418, 218, 248, [[[262, 548], [215, 590]]]]] },
       { haus: [345, 452, 250], weg: [[435, 0], [435, 65], [495, 125], [105, 125], [280, 300], [505, 300], [300, 505], [300, 720]], st: [[495, 125], [300, 125], [105, 125], [240, 300], [506, 300]], aus: 300, label: [16, 236], abs: [[22, 374, 220, 300, [[[300, 610], [236, 610]]]]] },
       { haus: [2, 72, 232], weg: [[300, 0], [300, 125], [490, 125], [490, 295], [300, 295], [300, 355], [110, 355], [110, 560], [170, 620], [170, 720]], st: [[300, 125], [490, 125], [490, 312], [300, 325], [110, 355]], aus: 170, label: [16, 46], abs: [[238, 418, 340, 248, [[[170, 640], [250, 620]]]]] },
@@ -84,7 +84,7 @@
         extra: [['ort-stand-rot', 288, 280, 112], ['ort-brunnen', 398, 284, 144], ['ort-rathaus', 66, 262, 198], ['ort-stand-gruen', 4, 592, 98]] }
     ],
     flach: [
-      { haus: [752, 40, 205], weg: [[90, 105], [90, 290], [265, 290], [265, 105], [465, 105], [465, 290], [1000, 290]], st: [[90, 105], [90, 290], [265, 290], [265, 105], [465, 105]], aus: 290, label: [520, 318], abs: [[534, 14, 220, 222, [[[644, 290], [644, 240]]]]], tor: { haus: [722, 26, 186] } },
+      { haus: [752, 40, 205], weg: [[90, 105], [90, 290], [265, 290], [265, 105], [465, 105], [465, 290], [1000, 290]], st: [[90, 105], [90, 290], [265, 290], [265, 105], [465, 105]], aus: 290, label: [520, 318], abs: [[534, 14, 220, 222, [[[644, 290], [644, 240]]]]], tor: { haus: [708, 22, 180] } },
       { haus: [268, 8, 172], weg: [[0, 290], [100, 290], [235, 155], [370, 290], [505, 155], [640, 290], [1000, 290]], st: [[100, 290], [235, 155], [370, 290], [505, 155], [640, 290]], aus: 290, label: [14, 12], abs: [[708, 12, 236, 232, [[[826, 290], [826, 246]]]]] },
       { haus: [24, 20, 240], weg: [[0, 290], [285, 290], [455, 120], [625, 120], [795, 290], [1000, 290]], st: [[100, 290], [285, 290], [455, 120], [625, 120], [795, 290]], aus: 290, label: [390, 320], abs: [[822, 2, 178, 220, [[[911, 290], [911, 224]]]]] },
       { haus: [330, 2, 285], weg: [[0, 290], [100, 290], [180, 235], [260, 235], [340, 290], [430, 290], [510, 235], [600, 235], [680, 290], [1000, 290]], st: [[100, 290], [255, 235], [420, 290], [595, 235], [755, 290]], aus: 290, label: [14, 12], abs: [[788, 4, 212, 210, [[[894, 290], [894, 216]]]]] },
@@ -173,22 +173,42 @@
     if (!hoch()) R.push([px(L.label[0], l), py(L.label[1], l) - 10, 210, 70], [(l + 1) * LW - 170, py(L.aus, l) - 40, 170, 105]);
     return R;
   }
-  // ---------- Stadttor statt Brücke (Versuch 25.12., nur wenn window.UEBERGANG.art „schluessel“ oder „felder“ ist; im Spiel gilt „zug“) ----------
+  // ---------- Stadttor statt Brücke (Versuch 25.12., nur wenn window.UEBERGANG.art „felder“ ist; im Spiel gilt „zug“) ----------
   // Ein Tor je Übergang: TOR_WAPPEN[Land] = Figur auf dem Wappen (Vorschau auf das nächste Land). Der Stand kommt nur aus den Sternen, nichts wird extra gespeichert.
-  const TOR_WAPPEN = { 0: 'laeufer' }, TOR = { b: 176, h: 179, x: 62, fuss: 25 }; // x: Mitte links vom Rand (quer), fuss: Unterkante unter dem Weg
+  const TOR_WAPPEN = { 0: 'laeufer' }, TOR = { b: 201, h: 223, schwelle: 171, x: 44 }; // schwelle: Unterkante der Torflügel im Bild, x: Mitte links vom Landrand (quer)
   const torArt = () => (window.UEBERGANG || {}).art || 'zug', torHier = i => !!cfg.geo && format !== 'quer' && torArt() !== 'zug' && !!TOR_WAPPEN[i];
-  const torMitte = i => (hoch() ? [px(LAENDER[i].aus, i), (i + 1) * HH + TOR.fuss] : [(i + 1) * LW - TOR.x + 28, py(LAENDER[i].aus, i) + TOR.fuss + 4]);
+  const torMitte = i => (hoch() ? [px(LAENDER[i].aus, i), (i + 1) * HH + 4] : [(i + 1) * LW - TOR.x, py(LAENDER[i].aus, i) - 14]); // Mitte und Schwelle in der Welt
   const pflichtIds = l => ids(l).filter(id => !frei(id)), torStand = i => { const F = pflichtIds(i); return [brueckeOffen(i) ? F.length : F.filter(id => sterne(id)).length, F.length]; };
-  function mauer(i) {
-    const [mx, my] = torMitte(i), H0 = hoch(), n = H0 ? 'hoch' : 'flach';
-    if (H0) { const h = 52, b = h * 601 / 138; let s = ''; for (let k = -1; k * b < LW / 2 + b; k++) for (const v of [-1, 1]) s += `<image href="bilder/mauer-hoch.webp?v=1" x="${v < 0 ? mx - 60 - (k + 2) * b + 2 : mx + 60 + (k + 1) * b - 2}" y="${my - h + 2}" width="${b + 1}" height="${h}" preserveAspectRatio="none"/>`; return `<rect x="0" y="${my - 5}" width="${LW}" height="14" fill="#321C0A" opacity=".16"/>` + s; }
-    const b = 58, h = b * 440 / 180; let s = `<rect x="${mx + 20}" y="0" width="16" height="${HH}" fill="#321C0A" opacity=".16"/>`; for (let y = 0; y < HH; y += h) s += `<image href="bilder/mauer-flach.webp?v=1" x="${mx - b / 2}" y="${y}" width="${b}" height="${h + 1}" preserveAspectRatio="none"/>`; return s;
+  const busch = (n, x, y, g, sp) => `<ellipse cx="${x}" cy="${y + g * .4}" rx="${g * .52}" ry="${g * .16}" fill="url(#kd-fuss)"/><image href="bilder/busch-${n}.webp?v=1" x="${x - g / 2}" y="${y - g / 2}" width="${g}" height="${g}"${sp ? ` transform="translate(${2 * x} 0) scale(-1 1)"` : ''}/>`;
+  // Weicher, geschwungener Übergang der Böden: das nächste Land ragt in Wellen herüber (gespiegeltes Bodenbild, damit es keine Kante gibt)
+  function landsaum(i) {
+    const L = LAENDER[i + 1], H0 = hoch(), G = H0 ? (i + 1) * HH : (i + 1) * LW, n = `${L.bild}-relief-${format}.webp?v=5`, T = 46, W = (t, f) => T * (.55 + .32 * Math.sin(t / 61 + 1) + .13 * Math.sin(t / 23)) * f, end = H0 ? LW : HH, pfad = f => { let d = H0 ? `M0 ${G + 2}` : `M${G + 2} 0`; for (let t = 0; t <= end + 12; t += 12) d += H0 ? ` L${t} ${G - W(t, f)}` : ` L${G - W(t, f)} ${t}`; return d + (H0 ? ` L${end + 12} ${G + 2} Z` : ` L${G + 2} ${end + 12} Z`); };
+    const bild = H0 ? `<image href="bilder/${n}" x="0" y="${G}" width="${LW}" height="${HH}" preserveAspectRatio="none" transform="translate(0 ${2 * G}) scale(1 -1)"/>` : `<image href="bilder/${n}" x="${G}" y="0" width="${LW}" height="${HH}" preserveAspectRatio="none" transform="translate(${2 * G} 0) scale(-1 1)"/>`;
+    return `<clipPath id="kd-saum${i}"><path d="${pfad(1)}"/></clipPath><path d="${pfad(1.14)}" fill="#7E8F3C" opacity=".35"/><g clip-path="url(#kd-saum${i})">${bild}</g>`;
   }
-  const SCHLUESSEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500a5.500 5.500 0 0 1 2 10.600V13h0v8.500h5v-3.200h-2.300v-2H14M12 1.500a5.500 5.500 0 0 0-2 10.600v9.400h4" fill="currentColor" stroke="#4A2A14" stroke-width="1.600" stroke-linejoin="round"/><circle cx="12" cy="7" r="2" fill="#4A2A14"/></svg>';
+  function mauer(i) {
+    const [mx, my] = torMitte(i); let s = '';
+    if (hoch()) { // Mauer von vorn, leicht gewellt und bewachsen
+      const h = 44, b = 48, y = x => my + 3 + 7 * Math.sin((x - mx) / 74) * Math.min(1, Math.abs(x - mx) / 160);
+      for (const v of [-1, 1]) for (let k = 0; mx + v * (58 + k * b) > -b && mx + v * (58 + k * b) < LW + b; k++) { const x = v > 0 ? mx + 58 + k * b : mx - 58 - (k + 1) * b, m = x + b / 2, w = Math.atan2(y(x + b) - y(x), b) * 180 / Math.PI, q = (k * 2 + (v > 0 ? 1 : 0)) % 5;
+        s += `<g transform="rotate(${w} ${m} ${y(m)})"><ellipse cx="${m}" cy="${y(m) + 1}" rx="${b * .62}" ry="7" fill="#321C0A" opacity=".2"/><svg x="${x - .6}" y="${y(m) - h}" width="${b + 1.2}" height="${h}" viewBox="${18 + q * 112} 0 112 138" preserveAspectRatio="none"><image href="bilder/mauer-hoch.webp?v=1" width="601" height="138"/></svg></g>`; }
+      for (const [d, n, g, u, sp] of [[-118, 1, 46, 4], [-178, 2, 34, 8, 1], [-262, 1, 40, 0, 1], [128, 2, 42, 6, 1], [196, 1, 32, 10], [268, 2, 46, 2]]) s += busch(n, mx + d, y(mx + d) - u, g, sp);
+      return s;
+    }
+    // Quer: gewachsene Hecke, aus der hier und da die Mauer schaut; rechts vom Tor versperrt sie den Weg
+    const oben = my - TOR.schwelle + 34, unten = my + 34, xh = y => mx + 22 + 13 * Math.sin(y / 47 + 1), D = [];
+    const stueck = (x, y, sp) => `<svg x="${x - 60}" y="${y - 42}" width="120" height="84" viewBox="0 0 276 189" overflow="visible"><image href="bilder/mauer-bogen.webp?v=2" width="276" height="189"${sp ? ' transform="translate(276 0) scale(-1 1)"' : ''}/></svg>`;
+    for (let y = -14, k = 0; y < HH + 40; y += [25, 21, 28, 23][k % 4], k++) {
+      if (y > oben && y < unten) continue; const g = [54, 42, 60, 46, 50][k % 5], x = xh(y) + [-7, 13, 4, -13, 9][k % 5];
+      D.push([y, busch(k % 3 === 1 ? 1 : 2, x, y, g, k % 2)]); if (k % 4 === 2) D.push([y - 9, stueck(x + 4, y - 6, k % 8 === 2)]);
+    }
+    D.push([my + 24, busch(2, mx + 92, my + 20, 50)], [my + 45, busch(1, mx + 70, my + 47, 40, 1)]);
+    return D.sort((p, q) => p[0] - q[0]).map(q => q[1]).join('');
+  }
   function torBild(i) {
-    const [n, von] = torStand(i), auf = brueckeOffen(i), art = torArt(), N = LAENDER[i + 1], w = `<img class="wappen" src="bilder/wappen-${TOR_WAPPEN[i]}.webp?v=1" alt="" draggable="false">`;
-    const plaetze = Array.from({ length: von }, (_, k) => `<i class="${k < n ? 'da' : ''} ${k % 2 ? 'dunkel' : 'hell'}">${art === 'schluessel' ? SCHLUESSEL : '<b></b>'}</i>`).join('');
-    return `<i class="kd-tor-bild ${art}${auf ? ' offen' : ''}" aria-hidden="true"><i class="blick" style="--land:${N.tint}"><svg viewBox="0 0 70 124" preserveAspectRatio="none"><path d="M0 46Q20 34 38 44T70 40V124H0z" fill="${N.nah || '#A9B45C'}"/><path d="M27 46h16l19 78H8z" fill="#DDB982" stroke="#6B4A2C" stroke-width="3"/></svg></i><i class="fluegel links"><img src="bilder/tor-links.webp?v=1" alt="" draggable="false">${w}</i><i class="fluegel rechts"><img src="bilder/tor-rechts.webp?v=1" alt="" draggable="false">${w}</i><img class="rahmen" src="bilder/tor-rahmen.webp?v=1" alt="" draggable="false"><i class="plaetze">${plaetze}</i></i>`;
+    const [n, von] = torStand(i), auf = brueckeOffen(i), N = LAENDER[i + 1], w = `<img class="wappen" src="bilder/wappen-${TOR_WAPPEN[i]}.webp?v=1" alt="" draggable="false">`;
+    const plaetze = Array.from({ length: von }, (_, k) => `<i class="${k < n ? 'da' : ''} ${k % 2 ? 'dunkel' : 'hell'}"></i>`).join('');
+    return `<i class="kd-tor-bild felder${auf ? ' offen' : ''}" aria-hidden="true"><i class="blick" style="--land:${N.tint}"><svg viewBox="0 0 70 90" preserveAspectRatio="none"><path d="M0 34Q20 24 38 32T70 29V90H0z" fill="${N.nah || '#A9B45C'}"/><path d="M29 34h12l22 56H7z" fill="#DDB982" stroke="#6B4A2C" stroke-width="3"/></svg></i><i class="fluegel links"><img src="bilder/tor-links.webp?v=1" alt="" draggable="false">${w}</i><i class="fluegel rechts"><img src="bilder/tor-rechts.webp?v=1" alt="" draggable="false">${w}</i><img class="rahmen" src="bilder/tor-rahmen.webp?v=2" alt="" draggable="false"><i class="plaetze">${plaetze}</i></i>`;
   }
   // Leise Klänge ohne Dateien; aus, solange window.UEBERGANG.ton nicht gesetzt ist
   let ac = null;
@@ -209,7 +229,7 @@
     const fertig = () => { p.classList.add('da'); if (auf) T.classList.add('offen'); };
     return () => {
       if (los) return; los = true; T.classList.remove('sofort'); if (!T.isConnected) return; const w = document.querySelector('#app .kd-welt'), g = groesse || 1, W = w.getBoundingClientRect(), a = stein.getBoundingClientRect(), b = p.getBoundingClientRect(), x0 = (b.left - W.left) / g, y0 = (b.top - W.top) / g, dx = (a.left + a.width / 2 - b.left - b.width / 2) / g, dy = (a.top + a.height / 2 - b.top - b.height / 2) / g;
-      const f = document.createElement('i'); f.className = 'kd-tor-flug ' + torArt(); f.style.cssText = `left:${x0}px;top:${y0}px`; f.appendChild(platte); w.appendChild(f);
+      const f = document.createElement('i'); f.className = 'kd-tor-flug felder'; f.style.cssText = `left:${x0}px;top:${y0}px`; f.appendChild(platte); w.appendChild(f);
       const an = f.animate([{ transform: `translate(${dx}px, ${dy}px) scale(.5)`, opacity: 0 }, { transform: `translate(${dx}px, ${dy - 34}px) scale(1.7)`, opacity: 1, offset: 0.22, easing: 'ease-in-out' }, { transform: 'translate(0, -7px) scale(1.25)', opacity: 1, offset: 0.88, easing: 'ease-in' }, { transform: 'none', opacity: 1 }], { duration: 760, fill: 'both' });
       an.onfinish = () => { f.remove(); p.classList.add('da'); klang('klack'); T.querySelector('.plaetze').animate([{ transform: 'none' }, { transform: 'translateY(1.5px)' }, { transform: 'none' }], { duration: 130 });
         if (auf) setTimeout(() => { T.classList.add('glimmt'); setTimeout(() => { T.classList.remove('glimmt'); fertig(); klang('auf'); }, 260); }, 140); };
@@ -238,6 +258,7 @@
       if (L.haus && format !== 'quer') s += `<image href="bilder/${L.bild}-haus.webp?v=3" x="${px(L.haus[0], i)}" y="${py(L.haus[1], i)}" width="${L.haus[2]}" height="${L.haus[2] * 1.05}" preserveAspectRatio="xMinYMin meet"/>`; });
     // Gebäude ohne Knopf stehen auf dem Weg (Marktplatz, 25.12.): [Bild, x, y, Breite], hinten zuerst; gezeichnet wird nach den Wegen
     const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
+    LAENDER.forEach((L, i) => { if (torHier(i)) s += landsaum(i); });
     let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
     if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=1" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
@@ -381,8 +402,8 @@
   }
   function torKnopf(i) {
     const [mx, my] = torMitte(i), auf = brueckeOffen(i), zur = land === i + 1, [n, von] = torStand(i), text = zur ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
-    return `<button type="button" class="kd-bruecke ohne-text kd-tor${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Tor ${zur ? 'zurück zum ' + LAENDER[i].name : 'zum ' + LAENDER[i + 1].name + (auf ? ', offen' : `, noch zu: ${n} von ${von} geschafft`)}" style="left:${mx - TOR.b / 2}px;top:${my - TOR.h}px">${torBild(i)}</button>
-        <span class="kd-bruecke-zeile" style="${hoch() ? `left:${mx + 84}px;top:${my - 70}px` : `left:${zur ? mx - 40 : mx - 94}px;top:${my + 4}px`}">${text}</span>`;
+    return `<button type="button" class="kd-bruecke ohne-text kd-tor${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Tor ${zur ? 'zurück zum ' + LAENDER[i].name : 'zum ' + LAENDER[i + 1].name + (auf ? ', offen' : `, noch zu: ${n} von ${von} geschafft`)}" style="left:${mx - TOR.b / 2}px;top:${my - TOR.schwelle}px">${torBild(i)}</button>
+        <span class="kd-bruecke-zeile" style="${hoch() ? `left:${mx + 98}px;top:${my - 66}px` : `left:${zur ? mx - 40 : mx - 94}px;top:${my + 54}px`}">${text}</span>`;
   }
   function bruecken() {
     let h = '';
@@ -414,7 +435,7 @@
   function katzenPlatz([x, y], l) {
     const X = px(x, l), Y = py(y, l); if (cfg.bucht) return [X + 40, Y - 70]; if (!hoch() && format !== 'flach') return [X + 26, Y - 76];
     const g = GR / 2, R = belegt(l, [x, y]).map(q => [...q, q[3] < 80 && q[2] < 200 ? 4 : 1]), xa = hoch() ? 4 : l * LW - 40, xe = hoch() ? LW - 4 : (l + 1) * LW + 46; if (hoch()) R.push([px(LAENDER[l].aus, l) - 46, (l + 1) * HH - 62, 92, 124], [0, (l + 1) * HH - 46, LW, 200, .5], [0, l * HH - 60, LW, 100, .5], ...(l > 0 ? [[px(LAENDER[l - 1].aus, l) - 52, l * HH - 62, 104, 128, 3]] : [])); else if (l > 0) R.push([l * LW - 64, py(LAENDER[l - 1].aus, l) - 34, 128, 72]);
-    const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && t.steine[0][1] === y), O = T && ort(T, l), w = O ? O.b / 2 : g; if (!T && torHier(l) && !ziel(l) && brueckeOffen(l)) { const [mx, my] = torMitte(l); return hoch() ? [mx - 33, my - TOR.h - 98] : [mx - 88 - 58, my - 118]; } if (!T && !hoch()) return [X - 62, Y - 72]; // vor der offenen Brücke: auf dem Weg, nicht im Wasser
+    const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && t.steine[0][1] === y), O = T && ort(T, l), w = O ? O.b / 2 : g; if (!T && torHier(l) && !ziel(l) && brueckeOffen(l)) { const [mx, my] = torMitte(l); return hoch() ? [mx - 33, my - TOR.schwelle - 98] : [mx - 100 - 46, my - 78]; } if (!T && !hoch()) return [X - 62, Y - 72]; // vor der offenen Brücke: auf dem Weg, nicht im Wasser
     return [[w - 2, -52], [-w - 64, -52], [w - 2, -20], [-w - 64, -20], [w - 2, 4], [-w - 64, 4], [-w - 62, 20], [w - 4, 20], [g - 8, -g - 42], [-g - 56, -g - 42], [g + 4, -48], [g + 12, -26], [-g - 70, -48], [g - 4, -6], [-g - 60, -6], [-33, -g - 92]].map(([a, b], i) => { const kx = X + a, ky = Y + b, voll = R.reduce((m, q) => m + Math.max(0, Math.min(kx + 72, q[0] + q[2]) - Math.max(kx - 6, q[0])) * Math.max(0, Math.min(ky + 104, q[1] + q[3]) - Math.max(ky - 4, q[1])) * (q[4] || 1), 0);
       return [voll + (kx < xa || kx + 66 > xe || !hoch() && ky < 4 ? 9e5 : 0) + i * 60, kx, ky]; }).sort((p, q) => p[0] - q[0])[0].slice(1);
   }
@@ -606,7 +627,7 @@
   function durchsTor(i) {
     const k = document.querySelector('#app .kd-katze'), [mx, my] = torMitte(i), weiter = () => { geht = false; zeigeLand(i + 1, { ankunft: true }); };
     if (!k || !k.animate) return weiter(); let ruhe = false; try { ruhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { } if (ruhe) return weiter();
-    const dx = mx - 33 - parseFloat(k.style.left), dy = my - 104 - parseFloat(k.style.top); geht = true;
+    const dx = mx - 33 - parseFloat(k.style.left), dy = my - 92 - parseFloat(k.style.top); geht = true;
     k.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 12}px)`, offset: 0.3 }, { transform: `translate(${dx}px, ${dy}px)`, offset: 0.6 }, { transform: `translate(${dx}px, ${dy - 14}px) scale(.6)`, opacity: 0 }], { duration: 760, easing: 'ease-in-out', fill: 'forwards' });
     setTimeout(weiter, 760);
   }
