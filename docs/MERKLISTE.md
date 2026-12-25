@@ -1,8 +1,11 @@
 # Merkliste (Stand 24.12.2026)
 
-## Kapitel 1: zeigen statt erklären (Lehrkraft 25.12., erst Prüfseite)
-- [ ] Sätze kürzer und kindgerechter, ein Auftrag je Satz; 381 statt 399 Aufnahmen, obwohl viele zusammengesetzte Sätze jetzt auch aufgenommen werden können. Zahlen stehen oben in der Leiste, nicht im gesprochenen Satz
-- [ ] Falscher Zug mit Hilfe: grüne Pfeile zeigen alle Richtungen; Springer und Pferd: das L. Katzen-Disco: beim ersten Besuch zeigen Pfeile, dass jeder Läufer auf seiner Farbe bleibt. Grundstellung: vier kurze Sätze, dazu Feld und Pfeile
+## Kätzchen ist neugierig auf den nächsten Stein (Lehrkraft 26.12., erst Prüfseite)
+- [ ] Kapitel 1: beschnuppern, dreimal mit der Tatze antippen, zurückhüpfen; alle vier Rassen, höchstens viermal, nur wenn die Karte ruhig ist (`neugier` in `js/katzendorf.js`)
+
+## Kapitel 1: zeigen statt erklären (Lehrkraft 25.12., übernommen, PR 144)
+- [x] Sätze kürzer und kindgerechter, ein Auftrag je Satz; 381 statt 399 Aufnahmen, obwohl viele zusammengesetzte Sätze jetzt auch aufgenommen werden können. Zahlen stehen oben in der Leiste, nicht im gesprochenen Satz
+- [x] Falscher Zug mit Hilfe: grüne Pfeile zeigen alle Richtungen; Springer und Pferd: das L. Katzen-Disco: beim ersten Besuch zeigen Pfeile, dass jeder Läufer auf seiner Farbe bleibt. Grundstellung: vier kurze Sätze, dazu Feld und Pfeile
 - Was danach noch aus wechselnden Teilen besteht, steht in `vertonung/k1/dynamisch.csv`
 
 ## Katzenarena: neue Stellungen (Lehrkraft 25.12., übernommen)
