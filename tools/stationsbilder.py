@@ -212,8 +212,8 @@ for _n in DACH:
     ORTE[f'tor-rahmen-{_n}'] = torfarbe(ORTE['tor-rahmen'], _n, [(0, 0), (410, 0), (410, 86), (0, 86)]); ORTE[f'tor-schraeg-{_n}'] = torfarbe(ORTE['tor-schraeg'], _n, [(130, 0), (150, 0), (415, 92), (484, 152), (480, 164), (376, 220), (82, 110)])
     for _w, _d in (('schmuck', SCHMUCK), ('pflanze', PFLANZE)): _i = _d[_n].copy(); _i.thumbnail((150, 180), Image.LANCZOS); ORTE[f'tor-{_w}-{_n}'] = _i
 
-# Baron auf dem Dorfplatz: vor der Prüfung spielt er gegen sich selbst, danach ist der Sessel leer (gleicher Ausschnitt, damit nichts springt)
-for _n, _f in (('ort-baron', 'baron-sessel'), ('ort-baron-weg', 'baron-weg')): ORTE[_n] = Image.fromarray(frei_eng(f'docs/bilder/figuren/stationen-{_f}.jpg')[70:830, 105:955]).resize((425, 380), Image.LANCZOS)
+# Baron am Ende des Dorfplatzes, spielt gegen sich selbst (der leere Sessel stationen-baron-weg.jpg wird seit 25.12. nicht mehr benutzt)
+for _n, _f in (('ort-baron', 'baron-sessel'),): ORTE[_n] = Image.fromarray(frei_eng(f'docs/bilder/figuren/stationen-{_f}.jpg')[70:830, 105:955]).resize((425, 380), Image.LANCZOS)
 
 if __name__ == '__main__':
     for n, i in ORTE.items():
