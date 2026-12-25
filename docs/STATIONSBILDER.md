@@ -15,7 +15,7 @@ Kapitel 1 hat 22 neue Bilder. Alle sind seit 25.12. mit Scenario gemalt und mit 
 ## Stand nach der Überarbeitung vom 25.12. (gilt vor den Tabellen unten)
 
 - **Farben:** Figuren elfenbein mit warm-braunen Holzringen, Kronen und Mähnen aus Holz. Play-Münze petrolgrün. Gold gibt es nur bei Sternen, beim Leuchten und bei der Pfoten-Münze der Prüfung.
-- **Fische:** Teich mit drei großen Fischen als Hauptmotiv, Figur etwa halb so groß am Rand.
+- **Fische:** Brezels umgestoßener Fischkorb als Hauptmotiv (Vorlage `stationen-bruecke-korb.jpg`), Figur etwa halb so groß davor.
 - **Hindernisse:** Parcours mit Weg zwischen den Kisten, Figur etwa halb so groß am Start.
 - **Damen-Land:** Sandstein, Naturstein-Weg mit bordeauxroten Rändern, bordeauxrote Rosen.
 - **Dorfplatz:** `ort-rathaus`, `ort-brunnen`, `ort-stand-rot`, `ort-stand-gruen` (nur Bilder, nicht antippbar; Lage in `js/katzendorf.js` unter `extra`).

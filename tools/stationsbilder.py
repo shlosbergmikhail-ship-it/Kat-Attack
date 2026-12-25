@@ -53,7 +53,7 @@ def faerbe(a, h0, h1, s0, *farben):
     hsv = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2HSV).astype(np.float32); m = (hsv[..., 0] >= h0) & (hsv[..., 0] <= h1) & (hsv[..., 1] > s0) & (a[..., 3] > 60); m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), .7)[..., None]
     v = a[..., :3].astype(np.float32); h = (v @ np.array([.3, .59, .11], np.float32) - 50) / 170; a[..., :3] = (v * (1 - m) + rampe(h, *farben) * m).clip(0, 255).astype(np.uint8); return a
 
-FG, OR, SO, DG, MA = (frei(f'docs/bilder/figuren/stationen-{n}.jpg') for n in ('figuren-gold', 'orte', 'sockel', 'dinge', 'markt'))
+FG, OR, SO, DG, MA, BK = (frei(f'docs/bilder/figuren/stationen-{n}.jpg') for n in ('figuren-gold', 'orte', 'sockel', 'dinge', 'markt', 'bruecke-korb'))
 FG = holz(FG)
 
 turm, laeufer, dame = teil(FG, 60, 30, 320, 336), teil(FG, 390, 15, 640, 336), teil(FG, 720, 15, 970, 336)
@@ -61,7 +61,7 @@ koenig, springer, bauer = teil(FG, 60, 338, 320, 660), teil(FG, 390, 380, 640, 6
 kiste, fisch, brett = teil(DG, 380, 30, 640, 310), teil(DG, 680, 60, 980, 290), teil(DG, 660, 360, 1000, 650)
 OR[440:470, 384:428, :3] = cv2.medianBlur(OR[440:470, 384:428, :3].copy(), 15)  # Schein-Schrift auf dem Wegweiser weg
 stall = teil(OR, 685, 20, 1005, 335)
-parcours, teich = teil(MA, 10, 50, 345, 340), teil(MA, 350, 45, 675, 340)
+parcours, korb = teil(MA, 10, 50, 345, 340), teil(BK, 55, 85, 305, 290)
 brunnen, rathaus, stand = teil(MA, 680, 15, 1010, 340), teil(MA, 358, 335, 668, 660), teil(MA, 688, 380, 1000, 665)
 buehne, feld, platz = teil(OR, 30, 360, 335, 660), teil(OR, 340, 370, 675, 660), teil(OR, 680, 400, 1005, 660)
 
@@ -127,13 +127,13 @@ def auf_sockel(n, *figuren):
     s, m, (cx, cy) = sockel(n); q = 900 / s.width; u = 994
     kx, ky = 500 + (cx - s.width / 2) * q, u - (s.height - cy) * q
     b = bild((s, 500, u, 900)); b = ueber(b, *[(i, kx + dx, ky + dy, w) for i, dx, dy, w in figuren]); return ueber(b, (m, kx, u - 6, 300))
-def im_teich(i, q): return bild((teich, 520, 960, 960), (i, 200, 990, 250 * q))           # die Fische sind das Hauptmotiv
+def am_korb(i, q): return bild((korb, 540, 960, 920), (i, 175, 990, 250 * q))             # Brezels umgestoßener Fischkorb aus der Geschichte ist das Hauptmotiv
 def im_hof(i, q): return bild((parcours, 510, 960, 980), (i, 330, 990, 250 * q))          # Kistenparcours, die Figur steht am Start
 BILDER = {}
 for k, (n, i) in enumerate(FIG.items()):
     q = HOCH[n]; so = [4, 0, 1, 2, 3, 5][k]
     BILDER[f'station-{n}-vorfuehrung'] = lambda i=i, q=q, so=so, n=n: auf_sockel(so, (i, 0, 48, (345 if n in ('koenig', 'bauer') else 365) * q))
-    BILDER[f'station-{n}-fische'] = lambda i=i, q=q: im_teich(i, q)
+    BILDER[f'station-{n}-fische'] = lambda i=i, q=q: am_korb(i, q)
     if n in ('turm', 'laeufer', 'dame', 'koenig'): BILDER[f'station-{n}-kisten'] = lambda i=i, q=q: im_hof(i, q)
 BILDER['station-springer-parken'] = lambda: bild((stall, 500, 995, 1000), (springer, 400, 860, 300), (springer, 690, 975, 370, True))
 BILDER['station-bauer-blockiert'] = lambda: auf_sockel(5, (bauer, 95, 10, 330), (bauer, -85, 60, 360))
@@ -149,6 +149,9 @@ ORTE = {'ort-rathaus': rathaus, 'ort-brunnen': brunnen, 'ort-stand-rot': stand, 
 # Rosengarten der Dame: Rosen und Kuppel bordeauxrot statt rosa
 _r = np.asarray(Image.open('docs/bilder/figuren/land-dame-haus-rosa.webp').convert('RGBA')).copy(); BX = ((70, 14, 26), (126, 30, 46), (170, 58, 72), (206, 112, 118))
 ORTE['land-dame-haus'] = Image.fromarray(faerbe(faerbe(_r, 158, 179, 62, *BX), 0, 6, 95, *BX))
+
+# Zugbrücke der Dorfkarte: zwei hochgeklappte Hälften (quer) und eine hochgeklappte Platte (hochkant)
+ORTE['bruecke-links'], ORTE['bruecke-rechts'], ORTE['bruecke-hoch'] = teil(BK, 335, 30, 499, 260), teil(BK, 505, 30, 665, 260), teil(BK, 60, 390, 310, 610)
 
 if __name__ == '__main__':
     for n, i in ORTE.items():

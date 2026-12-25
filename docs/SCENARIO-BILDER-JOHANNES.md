@@ -227,3 +227,6 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_KWDnyJmNZBdvN3o8qLj8uXVt`
 
 **30. Bildbogen Marktplatz, Teich und Kistenparcours (Kapitel 1)**  
 Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_2zFRhvDdvNvyxarTr3EXVx56`. Sechs Motive auf einem Blatt: Kistenparcours mit geschwungenem Weg, Teich mit drei großen Fischen, Brunnen, Rathaus, zwei weitere Gebäude. Datei: `docs/bilder/figuren/stationen-markt.jpg`.
+
+**31. Bildbogen Fischkorb und Zugbrücke (Kapitel 1)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_P7cwY9zpvzCTkWEfPJuKQhCX`. Umgekippter Korb mit Fischen, Zugbrücke offen und geschlossen von der Seite, hochgeklappte Platte von vorn. Datei: `docs/bilder/figuren/stationen-bruecke-korb.jpg`.
