@@ -15,12 +15,18 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 
 - [ ] Dorfkarte Kapitel 1 responsiv: hochkant, quer und Laptop, größere Steine, kein Wischen (`js/katzendorf.js` FORMATE/GEO_K1, `tools/karten-boden.py`), freie Flächen als Terrassen-Relief (Lehrkraft 24.12. aus drei Fassungen gewählt; `tools/karten-relief.py`). Die gemalten Kleinigkeiten liegen als Vorlage in `docs/bilder/figuren/deko-1.jpg` und `deko-2.jpg`
 
+## Kapitel 1 ruhiger und klarer (12 Punkte, übernommen 25.12.)
+- Zähler auf schmalen Handys „87/96“; nur die nächste Station leuchtet (breiter Schein am Boden); Kätzchen mit Schatten und mehr Platz; Figuren mit Holzringen, Münze petrolgrün, Nummern cremefarben; Damen-Land Sandstein und Bordeaux; große Fische, Kistenparcours; Dorfplatz als Marktplatz mit Rathaus, Brunnen, zwei Ständen; Hof im Querformat größer
+- Mira an der geschlossenen Brücke: „Dir fehlt nur noch …“ (`fehltNoch` in `js/katzendorf.js`, neun Sätze `karte-fehlt-…`, Prüfung `tests/bruecke-fehlt.js`)
+- Wer Steine oder Gebäude verschiebt: `tools/karten-masse.json` neu erzeugen, dann `tools/karten-relief.py`
+- [ ] Lehrkraft und Johannes entscheiden: Krone und Kugel des Königs aus Holz oder doch Gold?
+
 ## Übergänge und Sprechtexte (Kapitel 1 und 2, übernommen 25.12.)
 
 - `js/buehne.js`: Karte → Brett → Runden auf demselben Brett → Ergebniskarte → Karte; läuft in Katzendorf und Mäusehafen außer in den Prüfungen (`AN`). Konzept: https://claude.ai/artifact/5WoUYTqeXEFxZzkXPvAjgK
 - Regeln (Lehrkraft 25.12.): Figuren gleiten nur bei richtigen Zügen, sonst schrumpfen und neu aufspringen (gilt im ganzen Spiel, `js/board.js`). Automatisch weiter nur, wenn es nichts zu lesen gibt. Erst Sterne, dann Kätzchen
 - `FEST` in `js/buehne.js`: Feier je Kapitel (Katzendorf Pfoten und Fische, Mäusehafen Seifenblasen; die übrigen liegen bereit)
-- Sprechbücher: `vertonung/k1` (390 Texte) und `vertonung/k2` (187 Texte, neu: Kapitän Flosse). Daraus entsteht `js/sprechbuch.js` mit `tools/sprechbuch.py`. Einbau: `vertonung/k2/INTEGRATION.md`
+- Sprechbücher: `vertonung/k1` (399 Texte) und `vertonung/k2` (187 Texte, neu: Kapitän Flosse). Daraus entsteht `js/sprechbuch.js` mit `tools/sprechbuch.py`. Einbau: `vertonung/k2/INTEGRATION.md`
 - [ ] Aufnahmen (macht die Lehrkraft mit lokaler KI), danach Schalter für Ton an/aus
 - [x] Mira und Krümel sprechen von sich als „ich“ (Lehrkraft 25.12.). Ausnahme: „DJ Krümel legt auf!“ ist seine eigene Ansage
 - [ ] Sprechtexte für Kapitel 3 und weiter
