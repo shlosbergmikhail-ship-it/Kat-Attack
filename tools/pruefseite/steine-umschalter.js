@@ -13,7 +13,7 @@
   wenn(CA, 'kapitelGeschafft', (alt, ch) => (ch === CA.KAPITEL[0] ? hier === L.length - 1 && n >= pflicht[hier] : alt(ch)));
   // Vergleich der Übergänge Turm-Land -> Läufer-Land (25.12.): Tor mit Schachfeldern (gewählt) oder die bisherige Zugbrücke
   const lies = (k, v) => { try { return localStorage.getItem(k) || v; } catch (e) { return v; } }, merk = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
-  const U = window.UEBERGANG = { art: lies('kat-tor-art', 'felder') === 'zug' ? 'zug' : 'felder', ton: lies('kat-tor-ton', 'an') === 'an' };
+  const U = window.UEBERGANG = { art: 'felder', ton: lies('kat-tor-ton', 'an') === 'an' };
   const css = document.createElement('style');
   css.textContent = '#su{position:fixed;left:8px;bottom:8px;z-index:39;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:700 14px system-ui,sans-serif}#su[hidden]{display:none}#su>div{display:flex;border:2px solid #1f4e3d;border-radius:22px;overflow:hidden;background:#FFFDF8;box-shadow:0 3px 10px rgba(0,0,0,.25)}#su button,#su select{border:0;background:none;color:#1f4e3d;font:inherit;padding:0 13px;min-height:42px;cursor:pointer}#su button[aria-pressed=true]{background:#1f4e3d;color:#fff}#su .su-tor{display:none}#su.mit-tor .su-tor{display:flex}#su.mit-tor button{min-width:30px;padding:0 6px}#su.mit-tor>div:first-child{display:none}@media(orientation:portrait){#su{flex-direction:row;gap:5px;bottom:auto;top:70px}#su button,#su select{padding:0 10px;min-height:40px}#su select{max-width:158px}}@media(max-width:350px){#su.mit-tor button{min-width:28px;padding:0 3px}#su select{max-width:112px}}@media(orientation:landscape) and (max-width:1150px){#su select{max-width:128px}}@media(max-height:480px){#su{flex-direction:row;left:40%}#su select{max-width:104px}}';
   document.head.appendChild(css);
@@ -24,7 +24,7 @@
   b.addEventListener('click', e => {
     const x = e.target.closest('button'); if (!x) return;
     if (x.dataset.ton) { U.ton = !U.ton; merk('kat-tor-ton', U.ton ? 'an' : 'aus'); }
-    if (x.dataset.art) { U.art = x.dataset.art; merk('kat-tor-art', U.art); D.land(hier); }
+    if (x.dataset.art) { U.art = x.dataset.art; D.land(hier); }
     if (x.dataset.n) { const vor = n == null ? -1 : Math.min(n, pflicht[0]); hier = 0; n = +x.dataset.n; wahl.value = ''; D.land(0); if (n && n === vor + 1) { const f = D.torFlug(folge[0][n - 1]); if (f) setTimeout(f, 250); } }
     zeichen();
   });
