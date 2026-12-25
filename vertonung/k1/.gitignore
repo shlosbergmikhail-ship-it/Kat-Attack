@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+casting/
+stimmen/
+wav/
+varianten/
+manifest.json
+*.tmp
+*.wav
+Katzendorf-Hoertest.zip
+Katzendorf-Urteile*.json

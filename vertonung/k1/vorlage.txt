@@ -1,0 +1,45 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kat-Attack • Hörprobe Katzendorf</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 16px 70px;background:#faf5eb;color:#213b40;max-width:980px;font:16px/1.5 system-ui}header{background:#123d42;color:#fff4db;border-radius:22px;padding:24px 28px}h1{font: bold clamp(28px,5vw,46px) Georgia;margin:7px 0}header small{color:#ffd27c;font-weight:bold;letter-spacing:2px}h2{font: bold 24px Georgia;margin-bottom:6px}p{margin:8px 0}button,select,input{font:inherit;border:1px solid #b9c9c4;background:white;padding:8px 10px;border-radius:9px;color:#143e42;max-width:100%}button{cursor:pointer;background:#156a60;color:white;border:0;font-weight:600}button:hover{background:#10493f}nav,.flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}article{background:white;border:1px solid #e3dbc9;border-radius:14px;border-left:5px solid var(--farbe,#236d63);padding:14px 18px;margin:12px 0;break-inside:avoid}article p{font:21px/1.4 Georgia}small{color:#50696b;overflow-wrap:anywhere}code{display:block;color:#193e41;background:#f3e7d0;padding:10px;overflow-wrap:anywhere}audio{max-width:100%;height:38px;vertical-align:middle}input{flex:1;min-width:110px}summary{cursor:pointer;font-weight:bold}aside{font-size:14px}#status{color:#8f4012}b{color:#174c4b}@media print{header{background:white;color:black}nav,button,select,input,details,audio,.flex,#status,aside{display:none}article p{font-size:16px}article{padding:7px}}
+</style>
+<header><small>KAT-ATTACK　/　01　 •　 REGIE</small><h1>Stimmen fürs Katzendorf</h1>Hörtest für die Schach-AG · 12 Szenenzeilen mit vier Rollen</header>
+<h2>1　Stimmen auswählen</h2>
+<aside>Erst die ZIP entpacken und nach START.md die WAVs erzeugen. Ohne WAVs dient diese Seite als Lesefassung. Die Regiehinweise werden nicht mitgesprochen.</aside>
+<details><summary>Rollen und je drei Hörproben</summary><div id="rollen"></div><code id="wahl"></code></details>
+<h2>2　Dialoge prüfen</h2>
+<nav><select id="ansicht"><option>Hörtest</option><option>Kern</option><option>Spiel</option><option>Optional</option><option>Alle</option></select><select id="rolle"><option value="">Alle Rollen</option></select><input placeholder="Text oder ID suchen" id="suche" aria-label="Suche"></nav>
+<div class="flex"><button id="lauf">Auswahl anhören</button><button id="halt">Stopp</button><button id="export">Urteile sichern</button><small id="zahl"></small></div>
+<aside>Beim Hören besonders auf deutliche Schachbegriffe, gleiche Stimmen und natürliche Pausen achten. Vor dem Schließen die Urteile als JSON speichern. <label>Wieder laden <input type="file" id="import" accept=".json"></label></aside><p role="status" id="status"></p><main></main>
+<script>
+const [v,rows]=DATEN_HIER;
+const $=s=>document.querySelector(s), make=(tag,txt,parent)=>{const a=document.createElement(tag);a.textContent=txt;parent.append(a);return a}
+let urteil={},wahl={},liste=[],player=new Audio(),token=0;
+function stop(){token++;player.pause();player.onended=null;$('#status').textContent=''}
+function play(url,after){stop();const key=token;player.src=url;player.onended=after||null;$('#status').textContent=url;player.play().catch(()=>{if(key===token)$('#status').textContent='WAV fehlt oder kann nicht abgespielt werden. '+url})}
+function taste(parent,text,fn){let a=make('button',text,parent);a.onclick=fn}
+function showWahl(){$('#wahl').textContent='python studio.py wahl --auswahl '+Object.entries(wahl).map(([k,n])=>k+'='+n).join(' ')}
+for(const [k,r] of Object.entries(v)){
+ make('option',r.name,$('#rolle')).value=k
+ const box=make('article','',$('#rollen'));make('b',r.name,box);make('p',r.vorlage,box);make('small',r.anweisung,box);let x=make('div','',box);x.className='flex'
+ for(let i=1;i<=3;i++)taste(x,'▶ '+i,()=>play('casting/'+k+'-'+i+'.wav'))
+ const s=make('select','',x);s.id='v-'+k;make('option','Stimme wählen',s).value='';for(let i=1;i<=3;i++)make('option','Take '+i,s).value=i
+ s.onchange=()=>{if(s.value)wahl[k]=s.value;else delete wahl[k];showWahl()}
+}showWahl()
+function render(){
+ stop();$('main').replaceChildren();const a=$('#ansicht').value,b=$('#rolle').value,q=$('#suche').value.toLowerCase()
+ liste=rows.filter(r=>(a==='Alle'||(a==='Hörtest'?r.probe:r.paket===a))&&(!b||r.rolle===b)&&(r.id+r.szene+r.sprechtext).toLowerCase().includes(q))
+ if(a==='Hörtest')liste.sort((x,y)=>x.probe-y.probe)
+ $('#zahl').textContent=liste.length+' Clips'
+ for(const r of liste){
+ const x=make('article','',$('main'));x.style.setProperty('--farbe',({mira:'#197568',baron:'#964a51',brezel:'#c17a21',kruemel:'#426eac'})[r.rolle]||'#847099')
+ make('b',(a==='Hörtest'?r.probe+'　':'')+v[r.rolle].name+'　',x);make('small',[r.bereich,r.szene,r.id].filter(Boolean).join(' · '),x);make('p',r.sprechtext,x);make('small',r.regie,x)
+ const line=make('div','',x);line.className='flex';taste(line,'▶ Hören',()=>play('wav/'+r.datei))
+ const s=make('select','',line);for(const t of ['offen','freigeben','neu sprechen','Text prüfen'])make('option',t,s)
+ const note=make('input','',line);note.placeholder='Aussprache, Tempo, Emotion …';let z=urteil[r.id]||{};note.value=z.notiz||'';s.value=z.status||'offen';s.onchange=note.oninput=()=>urteil[r.id]={status:s.value,notiz:note.value}
+ }}
+for (const key of ['ansicht','rolle','suche'])$('#'+key).oninput=render
+$('#lauf').onclick=()=>{let n=0;function next(){if(n<liste.length)play('wav/'+liste[n++].datei,next);else stop()}next()};$('#halt').onclick=stop
+$('#export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({wahl,urteil},null,2)],{type:'application/json'}));a.download='Katzendorf-Urteile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('#import').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.wahl||!d.urteil)throw Error();wahl={};for(const k in v){const n=String(d.wahl[k]||'');$('#v-'+k).value=/^[123]$/.test(n)?n:'';$('#v-'+k).onchange()}urteil=d.urteil;render()}catch{$('#status').textContent='Bitte eine exportierte Urteilsdatei auswählen.'}}
+render()
+</script></html>
