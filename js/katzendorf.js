@@ -34,7 +34,7 @@
       // Lehrkraft 22.12.: Stein 3 ein Labyrinth (hell, hell, dunkel), Stein 4 die Katzen-Disco
       teile: steinFolge(['k1-laeufer1', 'k1-laeufer1b', 'k1-laeufer-lab', 'k1-laeufer-disco'], [[150, 170], [250, 270], [350, 170], [450, 270], [550, 370]], 'lab_raute', [null, 'lab_raute', 'disco']),
       abs: [{ id: 'k1-laeufer2', form: 'bild', bild: 'karte-seilbahn', name: 'Seilbahnrennen', box: [690, 68, 215, 268], wege: [[[908, 360], [880, 290]]] }] },
-    { name: 'Damen-Land', im: 'im Damen-Land', nom: 'das Damen-Land', sub: 'Gerade und schräg, so weit sie will.', tint: '#F1E2EA', muster: 'stern', strasse: ['#C29AAE', '#EBD3DF'], label: [70, 88], bild: 'land-dame', belag: 'marmor',
+    { name: 'Damen-Land', im: 'im Damen-Land', nom: 'das Damen-Land', sub: 'Gerade und schräg, so weit sie will.', tint: '#F0E2C6', muster: 'stern', strasse: ['#7E2236', '#E9DCC3'], label: [70, 88], bild: 'land-dame', belag: 'marmor', rand: '#7E2236',
       figur: 'die Dame', gruppen: ['Dame'], aus: 640,
       weg: [[60, 360], [150, 360], [270, 240], [450, 240], [570, 120], [750, 120], [870, 240], [870, 640], [940, 640]],
       teile: steinFolge(['k1-dame1', 'k1-dame1b', 'k1-dame2', 'k1-dame2d'], [[150, 360], [270, 240], [450, 240], [570, 120], [750, 120]], 'lab'),
@@ -76,20 +76,22 @@
     hoch: [
       { haus: [352, 462, 248], weg: [[100, 125], [500, 125], [500, 318], [300, 318], [300, 720]], st: [[100, 125], [300, 125], [500, 125], [500, 318], [300, 318]], aus: 300, label: [16, 262], abs: [[18, 422, 236, 244, [[[300, 560], [250, 560]]]]] },
       { haus: [372, 470, 228], weg: [[300, 0], [300, 20], [195, 125], [100, 125], [235, 260], [370, 125], [505, 260], [240, 525], [435, 720]], st: [[100, 125], [235, 260], [370, 125], [505, 260], [370, 395]], aus: 435, label: [16, 372], abs: [[8, 418, 218, 248, [[[262, 548], [215, 590]]]]] },
-      { haus: [345, 452, 250], weg: [[435, 0], [435, 65], [495, 125], [105, 125], [280, 300], [485, 300], [300, 485], [300, 720]], st: [[495, 125], [300, 125], [105, 125], [280, 300], [485, 300]], aus: 300, label: [16, 236], abs: [[22, 358, 220, 308, [[[300, 610], [236, 610]]]]] },
+      { haus: [345, 452, 250], weg: [[435, 0], [435, 65], [495, 125], [105, 125], [280, 300], [505, 300], [300, 505], [300, 720]], st: [[495, 125], [300, 125], [105, 125], [240, 300], [506, 300]], aus: 300, label: [16, 236], abs: [[22, 374, 220, 300, [[[300, 610], [236, 610]]]]] },
       { haus: [2, 72, 232], weg: [[300, 0], [300, 125], [490, 125], [490, 295], [300, 295], [300, 355], [110, 355], [110, 560], [170, 620], [170, 720]], st: [[300, 125], [490, 125], [490, 312], [300, 325], [110, 355]], aus: 170, label: [16, 46], abs: [[238, 418, 340, 248, [[[170, 640], [250, 620]]]]] },
       { haus: [392, 66, 200], weg: [[170, 0], [170, 60], [110, 125], [300, 215], [490, 125], [490, 125], [490, 125]], st: [[110, 125], [300, 215], [490, 308], [300, 412], [110, 500]], aus: 200, label: [330, 58], abs: [[340, 424, 236, 242, [[[172, 612], [348, 612]]]]] },
-      { haus: [262, 118, 338], weg: [[200, 0], [200, 62], [102, 62], [102, 534], [470, 534], [470, 720]], st: [[102, 94], [102, 262], [102, 414], [282, 534], [470, 534]], nb: { 4: 112 }, aus: 470, label: [338, 58], abs: [] },
-      { weg: [[470, 0], [470, 355], [165, 355], [165, 720]], st: [[470, 152], [165, 450]], aus: 165, label: [16, 262], abs: [[40, 58, 280, 250, []], [300, 410, 280, 250, []]] }
+      { haus: [262, 100, 338], weg: [[200, 0], [200, 62], [102, 62], [102, 506], [470, 506], [470, 720]], st: [[102, 84], [102, 248], [102, 400], [282, 506], [470, 506]], nb: { 4: 112 }, aus: 470, label: [338, 58], abs: [] },
+      { weg: [[470, 0], [470, 452], [165, 452], [165, 720]], st: [[470, 152], [165, 496]], aus: 165, label: [16, 262], abs: [[34, 42, 250, 226, []], [326, 450, 254, 228, []]],
+        extra: [['ort-stand-rot', 288, 280, 112], ['ort-brunnen', 398, 284, 144], ['ort-rathaus', 66, 262, 198], ['ort-stand-gruen', 4, 592, 98]] }
     ],
     flach: [
-      { haus: [752, 40, 205], weg: [[90, 105], [90, 290], [255, 290], [255, 105], [420, 105], [420, 290], [1000, 290]], st: [[90, 105], [90, 290], [255, 290], [255, 105], [420, 105]], aus: 290, label: [500, 318], abs: [[510, 14, 230, 228, [[[624, 290], [624, 244]]]]] },
+      { haus: [752, 40, 205], weg: [[90, 105], [90, 290], [265, 290], [265, 105], [465, 105], [465, 290], [1000, 290]], st: [[90, 105], [90, 290], [265, 290], [265, 105], [465, 105]], aus: 290, label: [520, 318], abs: [[534, 14, 220, 222, [[[644, 290], [644, 240]]]]] },
       { haus: [268, 8, 172], weg: [[0, 290], [100, 290], [235, 155], [370, 290], [505, 155], [640, 290], [1000, 290]], st: [[100, 290], [235, 155], [370, 290], [505, 155], [640, 290]], aus: 290, label: [14, 12], abs: [[708, 12, 236, 232, [[[826, 290], [826, 246]]]]] },
       { haus: [24, 20, 240], weg: [[0, 290], [285, 290], [455, 120], [625, 120], [795, 290], [1000, 290]], st: [[100, 290], [285, 290], [455, 120], [625, 120], [795, 290]], aus: 290, label: [390, 320], abs: [[822, 2, 178, 220, [[[911, 290], [911, 224]]]]] },
       { haus: [330, 2, 285], weg: [[0, 290], [100, 290], [180, 235], [260, 235], [340, 290], [430, 290], [510, 235], [600, 235], [680, 290], [1000, 290]], st: [[100, 290], [255, 235], [420, 290], [595, 235], [755, 290]], aus: 290, label: [14, 12], abs: [[788, 4, 212, 210, [[[894, 290], [894, 216]]]]] },
       { haus: [508, 2, 170], weg: [[0, 290], [90, 290], [90, 290], [90, 290]], st: [[90, 290], [240, 215], [390, 140], [505, 290], [655, 215]], aus: 290, label: [14, 12], abs: [[756, 4, 232, 234, [[[872, 290], [872, 240]]]]] },
-      { haus: [560, 2, 370], weg: [[0, 290], [1000, 290]], st: [[95, 290], [270, 290], [445, 290], [620, 290], [795, 290]], aus: 290, label: [14, 12], abs: [] },
-      { haus: [838, 8, 160], weg: [[0, 290], [1000, 290]], st: [[110, 290], [740, 290]], aus: 290, label: [14, 12], abs: [[205, 40, 240, 218, []], [440, 14, 220, 214, []]] }
+      { haus: [330, 2, 430], weg: [[0, 290], [1000, 290]], st: [[95, 290], [270, 290], [445, 290], [620, 290], [795, 290]], aus: 290, label: [14, 12], abs: [] },
+      { haus: [838, 8, 160], weg: [[0, 290], [1000, 290]], st: [[100, 290], [738, 290]], aus: 290, label: [14, 12], abs: [[186, 24, 216, 200, []], [408, 14, 216, 200, []]],
+        extra: [['ort-rathaus', 640, 34, 196], ['ort-stand-rot', 218, 306, 116], ['ort-brunnen', 372, 232, 136], ['ort-stand-gruen', 540, 306, 116]] }
     ]
   };
   // Springer: der Weg springt von Stein zu Stein
@@ -112,7 +114,7 @@
   function setzeFormat(f, breite, hoehe) {
     const F = FORMATE[f]; format = f; HH = Math.max(F.HH, hoehe || 0); ey = (HH - F.HH) / 2; OBEN = F.oben; GR = F.gr;
     LW = Math.max(F.LW, breite || 0); ex = (LW - (f === 'hoch' ? 600 : 1000)) / 2;
-    cfg.geo[f].forEach((g, l) => { const L = LAENDER[l]; L.weg = g.weg; L.aus = g.aus; L.label = g.label; L.haus = g.haus;
+    cfg.geo[f].forEach((g, l) => { const L = LAENDER[l]; L.weg = g.weg; L.aus = g.aus; L.label = g.label; L.haus = g.haus; L.extra = g.extra;
       L.teile.forEach((T, k) => { T.steine = [g.st[k]]; T.nb = (g.nb || {})[k]; }); L.abs.forEach((A, k) => { A.box = g.abs[k].slice(0, 4); A.wege = g.abs[k][4]; }); });
   }
   const ch = () => CA.KAPITEL[ci];
@@ -165,6 +167,7 @@
       if (O || !(ohne && ohne[0] === x && ohne[1] === y)) R.push(O ? [X - g / 2, Y + gk / 2 - O.h, g, O.h + 12] : [X - g / 2, Y - GR / 2, g, GR + 12]);
       R.push([X - nb / 2, Y + GR / 2 + 12, nb, (zwei ? 50 : 28) + (HECKE[T.symbol] && !O ? 14 : 0)]); if (!T.demo && !(ohne && !sterne(T.id))) R.push([X - 42, Y + (O ? gk / 2 - O.h : -GR / 2) - 28, 84, 26]); });
     L.abs.forEach(A => R.push([px(A.box[0], l), py(A.box[1], l), A.box[2], A.box[3]]));
+    (L.extra || []).forEach(([, x, y, b]) => R.push([px(x, l), py(y, l), b, b * .95]));
     if (L.haus) R.push([px(L.haus[0], l), py(L.haus[1], l), L.haus[2], L.haus[2] * .9]);
     if (!hoch()) R.push([px(L.label[0], l), py(L.label[1], l) - 10, 210, 70], [(l + 1) * LW - 170, py(L.aus, l) - 40, 170, 105]);
     return R;
@@ -179,15 +182,18 @@
       <pattern id="kd-streifen" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M15 0V60M45 0V60" fill="none" stroke="#E2D49E" stroke-width="2"/></pattern>
       <pattern id="kd-pflaster" width="34" height="26" patternUnits="userSpaceOnUse"><rect width="34" height="26" fill="#A58A68"/><g fill="#D9C4A0"><rect x="1" y="1" width="15" height="11" rx="4"/><rect x="18" y="1" width="15" height="11" rx="4" fill="#CDB591"/><rect x="-8" y="14" width="15" height="11" rx="4" fill="#D2BB96"/><rect x="9" y="14" width="16" height="11" rx="4" fill="#E2CFAE"/><rect x="27" y="14" width="15" height="11" rx="4" fill="#D2BB96"/></g></pattern>
       <pattern id="kd-erde" width="46" height="34" patternUnits="userSpaceOnUse"><rect width="46" height="34" fill="#DDB982"/><g fill="#C69C62"><ellipse cx="9" cy="8" rx="4" ry="2.4"/><ellipse cx="33" cy="5" rx="2.6" ry="1.8"/><ellipse cx="22" cy="19" rx="3.4" ry="2.2"/><ellipse cx="40" cy="25" rx="4" ry="2.4"/><ellipse cx="6" cy="28" rx="2.8" ry="1.8"/></g><g fill="#EFD3A3"><ellipse cx="18" cy="6" rx="3" ry="1.7"/><ellipse cx="35" cy="15" rx="3.6" ry="2"/><ellipse cx="14" cy="26" rx="3" ry="1.7"/></g></pattern>
-      <pattern id="kd-marmor" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#F6E3E3"/><path d="M18 0L36 18L18 36L0 18Z" fill="#E6B7C2" stroke="#C98FA0" stroke-width="1.5"/></pattern>
+      <pattern id="kd-marmor" width="42" height="30" patternUnits="userSpaceOnUse"><rect width="42" height="30" fill="#B7A37F"/><g fill="#E9DCC3"><path d="M2 2h17l2 11-3 1H2z"/><path d="M23 2h16l1 9-4 3H25z" fill="#DDCDAE"/><path d="M-6 17h16l1 11H-6z" fill="#E1D3B6"/><path d="M13 17h15l2 11H14z" fill="#F1E7D2"/><path d="M32 17h16v11H33z" fill="#E1D3B6"/></g></pattern>
+      <radialGradient id="kd-fuss"><stop offset="0" stop-color="#321C0A" stop-opacity=".45"/><stop offset=".6" stop-color="#321C0A" stop-opacity=".22"/><stop offset="1" stop-color="#321C0A" stop-opacity="0"/></radialGradient>
       <pattern id="kd-platten" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#9A93B8"/><rect x="2" y="2" width="36" height="36" rx="7" fill="#DEDAEC"/><path d="M8 9h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></pattern>
       <linearGradient id="kd-wasser" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3F8E95"/><stop offset=".45" stop-color="#68B7B6"/><stop offset="1" stop-color="#3F8E95"/></linearGradient></defs>`;
     LAENDER.forEach((L, i) => { const VOR = i === 0 && cfg.geo && format !== 'quer' ? UFER : 0; // vor dem ersten Land gibt es keinen Bach: der Boden reicht bis an den Rand
       const X = hoch() ? 0 : i * LW - VOR, Y = hoch() ? i * HH - VOR : 0, LB = hoch() ? LW : LW + VOR, HB = hoch() ? H + VOR : H;
       s += `<rect x="${X}" y="${Y}" width="${LB}" height="${HB}" fill="${L.tint}"/><rect x="${X}" y="${Y}" width="${LB}" height="${HB}" fill="url(#kd-${L.muster})" opacity=".7"/>`;
       // Lehrkraft 23.12.: gemalter Boden (bilder/<bild>.webp, 1000 × 756). Seit 24.12. für hoch und flach mit Relief: Terrassen, die sich um Weg und Steine legen (tools/karten-relief.py; wer Steine verschiebt, muss es neu laufen lassen), sonst Farbe mit Muster
-      if (L.bild) s += `<image href="bilder/${L.bild}${format === 'quer' ? '' : '-relief-' + format}.webp?v=3" x="${X}" y="${Y}" width="${LB}" height="${HB}" preserveAspectRatio="none"/>`;
-      if (L.haus && format !== 'quer') s += `<image href="bilder/${L.bild}-haus.webp?v=2" x="${px(L.haus[0], i)}" y="${py(L.haus[1], i)}" width="${L.haus[2]}" height="${L.haus[2] * 1.05}" preserveAspectRatio="xMinYMin meet"/>`; });
+      if (L.bild) s += `<image href="bilder/${L.bild}${format === 'quer' ? '' : '-relief-' + format}.webp?v=4" x="${X}" y="${Y}" width="${LB}" height="${HB}" preserveAspectRatio="none"/>`;
+      if (L.haus && format !== 'quer') s += `<image href="bilder/${L.bild}-haus.webp?v=3" x="${px(L.haus[0], i)}" y="${py(L.haus[1], i)}" width="${L.haus[2]}" height="${L.haus[2] * 1.05}" preserveAspectRatio="xMinYMin meet"/>`; });
+    // Gebäude ohne Knopf stehen auf dem Weg (Marktplatz, 25.12.): [Bild, x, y, Breite], hinten zuerst; gezeichnet wird nach den Wegen
+    const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
     if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=1" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) s += `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
@@ -202,12 +208,12 @@
         return;
       }
       const [a, b] = L.strasse, d = L.sprung ? sprungWeg(P(i, L.weg)) : linie(P(i, L.weg));
-      if (L.bild) s += `<path d="${d}" transform="translate(0 5)" fill="none" stroke="#4A2A14" stroke-opacity=".28" stroke-width="42" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#6B4A2C" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kd-${L.belag || 'pflaster'})" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (L.bild) s += `<path d="${d}" transform="translate(0 5)" fill="none" stroke="#4A2A14" stroke-opacity=".28" stroke-width="42" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${L.rand || '#6B4A2C'}" stroke-width="${L.rand ? 44 : 40}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kd-${L.belag || 'pflaster'})" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>`;
       else s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${b}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`;
       if (L.schritte && !L.bild) s += `<path d="${d}" fill="none" stroke="${a}" stroke-width="22" stroke-dasharray="3 20"/>`;
       L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${px(p[0], i)} ${py(p[1], i)} L${px(q[0], i)} ${py(q[1], i)}`).join(' ')}" fill="none" stroke="#9C7A52" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
     });
-    return s + '</svg>';
+    return s + markt + '</svg>';
   }
   const ICON = {
     lab: '<path d="M3 3H55V41H3ZM15 3V29M15 29H29M29 15V41M41 3V29M41 15H55" fill="none" stroke="#7A4E2A" stroke-width="4" stroke-linejoin="round"/>',
@@ -302,7 +308,7 @@
         : T.symbol ? SYMBOL[T.symbol] : erster && demo ? SYMBOL.vor : T.krone && letzter ? SYMBOL.krone : `<span>${nr || (demo ? k : k + 1)}</span>`;
       const cls = ['kd-stein', O ? 'ort' : '', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + T.nr[0] + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
-      h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="--gr:${gr}px;left:${X - gr / 2}px;top:${Y - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
+      h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="--gr:${gr}px;${O ? `--b:${O.b}px;` : ''}left:${X - gr / 2}px;top:${Y - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
       if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="${namePos(X, Y, gr, hecke, T.nb)}">${esc(titel)}</span>`;
       // Stufen als kleine Pfoten über dem Stein (Mike 25.12.): Jede geschaffte Stufe färbt eine Pfote golden
       if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${X - 60}px;top:${Y - gr / 2 - 27}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}">${(window.BUEHNE || {}).PFOTE || ''}</i>`).join('')}</span>`;
@@ -316,7 +322,7 @@
     const O = ort(T, l);
     const st = stat(T.id), auf = offen(T.id), da = I.demoGesehen(st), jetzt = auf && !da && ziel(l) === T.id, [x, y] = T.steine[0], id = DEMO + T.id;
     const cls = ['kd-stein', 'vorfuehrung', O ? 'ort' : '', da ? 'gesehen' : '', auf ? '' : 'zu', jetzt ? 'jetzt' : '', wackel === id ? 'wackeln' : ''].join(' ');
-    return `<button type="button" class="${cls}" data-kd="${id}" aria-label="${esc(`Vorführung: ${st.demoTitel}${da ? ', schon gesehen' : auf ? '' : ' (noch zu)'}`)}" style="--gr:${GR}px;left:${px(x, l) - GR / 2}px;top:${py(y, l) - GR / 2}px;width:${GR}px;height:${GR}px">${O ? ortBild(O) + (da ? '<small class="kd-nr da">✓</small>' : '') : SYMBOL.vor}</button>`
+    return `<button type="button" class="${cls}" data-kd="${id}" aria-label="${esc(`Vorführung: ${st.demoTitel}${da ? ', schon gesehen' : auf ? '' : ' (noch zu)'}`)}" style="--gr:${GR}px;${O ? `--b:${O.b}px;` : ''}left:${px(x, l) - GR / 2}px;top:${py(y, l) - GR / 2}px;width:${GR}px;height:${GR}px">${O ? ortBild(O) + (da ? '<small class="kd-nr da">✓</small>' : '') : SYMBOL.vor}</button>`
       + `<span class="kd-name${auf ? '' : ' zu'}" style="${namePos(px(x, l), py(y, l), GR, false)}">${esc(st.demoTitel)}</span>`;
   }
   function bruecken() {
@@ -347,8 +353,9 @@
   function katzenPlatz([x, y], l) {
     const X = px(x, l), Y = py(y, l); if (cfg.bucht) return [X + 40, Y - 70]; if (!hoch() && format !== 'flach') return [X + 26, Y - 76];
     const g = GR / 2, R = belegt(l, [x, y]).map(q => [...q, q[3] < 80 && q[2] < 200 ? 4 : 1]), xa = hoch() ? 4 : l * LW - 40, xe = hoch() ? LW - 4 : (l + 1) * LW + 46; if (hoch()) R.push([px(LAENDER[l].aus, l) - 46, (l + 1) * HH - 62, 92, 124], [0, (l + 1) * HH - 46, LW, 200, .5], [0, l * HH - 60, LW, 100, .5], ...(l > 0 ? [[px(LAENDER[l - 1].aus, l) - 52, l * HH - 62, 104, 128, 3]] : [])); else if (l > 0) R.push([l * LW - 64, py(LAENDER[l - 1].aus, l) - 34, 128, 72]);
-    return [[g - 8, -g - 42], [-g - 56, -g - 42], [g + 4, -48], [g + 12, -26], [-g - 70, -48], [g - 4, -6], [-g - 60, -6], [-33, -g - 92]].map(([a, b], i) => { const kx = X + a, ky = Y + b, voll = R.reduce((m, q) => m + Math.max(0, Math.min(kx + 60, q[0] + q[2]) - Math.max(kx + 6, q[0])) * Math.max(0, Math.min(ky + 104, q[1] + q[3]) - Math.max(ky - 4, q[1])) * (q[4] || 1), 0);
-      return [voll + (kx < xa || kx + 66 > xe ? 9e5 : 0) + i * 60, kx, ky]; }).sort((p, q) => p[0] - q[0])[0].slice(1);
+    const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && t.steine[0][1] === y), O = T && ort(T, l), w = O ? O.b / 2 : g;
+    return [[w - 2, -52], [-w - 64, -52], [w - 2, -20], [-w - 64, -20], [w - 2, 4], [-w - 64, 4], [-w - 62, 20], [w - 4, 20], [g - 8, -g - 42], [-g - 56, -g - 42], [g + 4, -48], [g + 12, -26], [-g - 70, -48], [g - 4, -6], [-g - 60, -6], [-33, -g - 92]].map(([a, b], i) => { const kx = X + a, ky = Y + b, voll = R.reduce((m, q) => m + Math.max(0, Math.min(kx + 72, q[0] + q[2]) - Math.max(kx - 6, q[0])) * Math.max(0, Math.min(ky + 104, q[1] + q[3]) - Math.max(ky - 4, q[1])) * (q[4] || 1), 0);
+      return [voll + (kx < xa || kx + 66 > xe || !hoch() && ky < 4 ? 9e5 : 0) + i * 60, kx, ky]; }).sort((p, q) => p[0] - q[0])[0].slice(1);
   }
   function katze() {
     const l = land, [x, y] = katzenPlatz(katzenStelle(l), l);
@@ -380,7 +387,7 @@
   function kopf(zurueck, titel) {
     const K = ch(), summe = I.sterneKapitel(K), max = K.stationen.length * 3;
     titel = titel.replace(/· (.+)$/, '· <span>$1</span>');
-    return `<div class="kd-kopf"><button class="btn kd-zurueck" id="kd-zurueck">‹ ${zurueck}</button><div class="kd-titel">${titel}</div><div class="kd-summe">⭐ ${summe} von ${max}</div></div>`;
+    return `<div class="kd-kopf"><button class="btn kd-zurueck" id="kd-zurueck">‹ ${zurueck}</button><div class="kd-titel">${titel}</div><div class="kd-summe">⭐ ${summe}<i> von </i>${max}</div></div>`;
   }
   async function szene() { const k = ch().id; if (!I.seen(k + '-start')) { await I.showScene(k, 'start'); I.markSeen(k + '-start'); } }
   function seite() { const app = $('#app'); app.classList.remove('station-view', 'wk-view'); app.classList.add('kd-view'); return app; }
@@ -528,10 +535,16 @@
     });
     document.body.appendChild(o); const b = o.querySelector('button:not([disabled])'); if (b) b.focus();
   }
+  // Mira sagt genau, was vor der Brücke noch fehlt (25.12.); alle Sätze stehen im Sprechbuch (karte-fehlt-…)
+  function fehltNoch(l) {
+    const F = ids(l).filter(id => !sterne(id) && !frei(id)), t = F.length === 1 ? stat(F[0]).titel : '';
+    const was = /Labyrinth/.test(t) ? 'das ' + t : /-Disco$/.test(t) ? 'die ' + t : /^(Der|Die|Das) /.test(t) ? t[0].toLowerCase() + t.slice(1) : `„${t}“`;
+    return (t ? `Dir fehlt nur noch ${was}.` : `Dir fehlen noch ${['', '', 'zwei', 'drei', 'vier', 'fünf'][F.length] || F.length} Stationen.`) + ' Dann geht’s über die Brücke!';
+  }
   function bruecke(i) {
     if (land === i + 1) return zeigeLand(i, { mira: `Zurück ${LAENDER[i].im}. Hier kannst du alles noch einmal spielen.` });
     if (land !== i) return;
-    if (!brueckeOffen(i)) return wackle('b' + i, i === NL - 1 ? `Erst die Prüfung, dann geht es ${cfg.weiter.zum}.` : ziel(i) ? 'Die Brücke öffnet sich, wenn du alles mit „für die Brücke“ geschafft hast.' : 'Die Brücke ist noch zu.');
+    if (!brueckeOffen(i)) return wackle('b' + i, i === NL - 1 ? `Erst die Prüfung, dann geht es ${cfg.weiter.zum}.` : ziel(i) ? fehltNoch(i) : 'Die Brücke ist noch zu.');
     if (i === NL - 1) { CA.showHome(); return; }
     zeigeLand(i + 1, { ankunft: true });
   }

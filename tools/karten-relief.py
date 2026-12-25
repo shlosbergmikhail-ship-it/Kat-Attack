@@ -5,10 +5,12 @@ W = os.path.join(os.path.dirname(__file__), '..'); M = json.load(open(f'{W}/tool
 N = 'turm laeufer dame koenig springer bauer dorfplatz'.split(); S = 1.5
 def hell(im, f): return np.clip(im.astype(np.float32) * np.array(f, np.float32), 0, 255)
 # je Land: Kante der Terrasse (BGR)
-KANTE = {'turm': (92, 132, 176), 'laeufer': (52, 112, 118), 'dame': (150, 150, 205), 'koenig': (165, 138, 132), 'springer': (62, 142, 128), 'bauer': (58, 112, 172), 'dorfplatz': (100, 142, 182)}
+KANTE = {'turm': (92, 132, 176), 'laeufer': (52, 112, 118), 'dame': (112, 152, 190), 'koenig': (165, 138, 132), 'springer': (62, 142, 128), 'bauer': (58, 112, 172), 'dorfplatz': (100, 142, 182)}
 def relief(l, f, stufen=(17, 36, 58), tiefe=8):
     m = M[f][l]; w, h = round(m['LW'] * S), round(m['HH'] * S); rng = np.random.default_rng(l * 7 + (3 if f == 'flach' else 0))
     grund = cv2.resize(cv2.imread(f'{W}/docs/bilder/figuren/land-{N[l]}-boden.webp'), (w, h), interpolation=cv2.INTER_CUBIC)
+    if l == 2:  # Damen-Land: heller Sandstein statt Rosa (25.12.), Maserung bleibt
+        g = cv2.cvtColor(grund, cv2.COLOR_BGR2GRAY).astype(np.float32); g = g - cv2.GaussianBlur(g, (0, 0), 90) + 224; grund = np.clip(g[..., None] / 224 * np.array((196, 222, 238), np.float32), 0, 255).astype(np.uint8)
     # belegt = 0, frei = 255
     frei = np.full((h, w), 255, np.uint8)
     for x, y, b, k in m['R']: # rund statt eckig, damit die Terrassen weich um alles herumlaufen
@@ -37,5 +39,5 @@ def relief(l, f, stufen=(17, 36, 58), tiefe=8):
     return out.clip(0, 255).astype(np.uint8)
 if __name__ == '__main__':
     for f in ('hoch', 'flach'):
-        for l in range(7):
+        for l in (map(int, sys.argv[1:]) if sys.argv[1:] else range(7)):
             cv2.imwrite(f'{W}/bilder/land-{N[l]}-relief-{f}.webp', relief(l, f), [cv2.IMWRITE_WEBP_QUALITY, 84])

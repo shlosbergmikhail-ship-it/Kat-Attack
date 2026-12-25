@@ -3,7 +3,7 @@
 // Liste aller Motive: docs/STATIONSBILDER.md
 //   breite = Breite des Bildes, seite = Höhe : Breite des Bildes. Maß ist der frühere runde Stein (1 = ein Stein breit).
 (function () {
-  const STAND = 3;
+  const STAND = 4;
   const neu = (name, breite = 1.12) => ({ bild: 'station-' + name, breite, seite: 1 }), alt = (bild, b, h, breite = 1.32) => ({ bild, breite, seite: h / b });
   window.STATIONSBILDER = {
     an: true, laender: ['Turm-Land', 'Läufer-Land', 'Damen-Land', 'Königs-Land', 'Springer-Wiese', 'Bauern-Feld', 'Dorfplatz'], stand: STAND, sterne: 0.9, bonus: 0.9,

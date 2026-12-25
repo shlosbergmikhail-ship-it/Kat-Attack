@@ -1168,8 +1168,10 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .kd-stein.ort::before { content: ''; position: absolute; left: 50%; bottom: -5%; width: 84%; height: 24%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(50, 28, 10, .5), rgba(50, 28, 10, .28) 55%, transparent); }
 .kd-stein.ort img { position: absolute; left: 50%; bottom: 0; max-width: none; transform: translateX(-50%); }
 .kd-welt[class*=f-] .kd-stein.ort .kd-nr { right: -3%; bottom: -5%; width: 32px; height: 32px; line-height: 26px; font-size: 18px; z-index: 1; }
-.kd-stein.ort.fertig .kd-nr { background: #F2B33D; } .kd-stein.ort .kd-nr.da { background: #2F8F46; color: #fff; } .kd-stein.ort.zu .kd-nr { background: #E6DBC8; color: #6B5A40; }
-.kd-stein.ort.jetzt::after { content: ''; position: absolute; inset: -22%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 216, 92, .95), rgba(255, 206, 70, .6) 55%, transparent); }
+/* 25.12.: Nummern immer cremefarben; Gold bleibt Sternen, Leuchten und der Prüfung */
+.kd-stein.ort .kd-nr.da { background: #2F8F46; color: #fff; } .kd-stein.ort.zu .kd-nr { background: #E6DBC8; color: #6B5A40; }
+/* Lichtschein am Boden unter der ganzen Station (--b = Breite des Bildes) */
+.kd-stein.ort.jetzt::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--b) * -.24); z-index: -1; width: calc(var(--b) * 1.62); height: calc(var(--b) * .98); transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 224, 110, 1), rgba(255, 210, 72, .92) 58%, rgba(255, 206, 70, .45) 80%, transparent); }
 .kd-stein.ort.jetzt img { filter: drop-shadow(0 0 5px rgba(255, 214, 90, .95)); }
 .kd-stein.ort:is(.zu, .bn-noch-zu) img { filter: grayscale(.85) brightness(1.06) contrast(.88); opacity: .88; }
 .kd-stein.ort.bn-noch-zu::after { display: none; }
@@ -1185,3 +1187,8 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .intro-dialog { display: grid; gap: 12px; margin: 14px 0 4px; } .intro-dialog p { display: flex; align-items: center; gap: 12px; margin: 0; text-align: left; font-weight: 700; } .intro-dialog img { flex: none; width: 62px; height: 62px; object-fit: contain; } .intro-dialog span { background: #FFF; border: 2.5px solid #4A2A14; border-radius: 16px; padding: 9px 13px; }
 .intro-dialog p:nth-child(even) { flex-direction: row-reverse; }
 @media (orientation: portrait) { .app[data-welt="hafen"]:not(:has(.hafenbecken)) .btn.bn-weiter { position: static; } }
+/* Kapitel 1, 25.12.: nur die nächste Station leuchtet, Gold nur als Belohnung */
+.kd-haus.ort.lockt { animation: none; } .kd-haus.ort.fertig .kd-haus-schild { background: #FFF6E2; }
+.kd-welt[class*=f-] .kd-bruecke.ohne-text.auf > svg { background: #8FD6CA; }
+.kd-katze::before { content: ''; position: absolute; left: 50%; bottom: -5%; width: 104%; height: 20%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(50, 28, 10, .5), rgba(50, 28, 10, .25) 55%, transparent); } .kd-katze img { position: relative; }
+.kd-summe i { font-style: normal; } @media (max-width: 359px) { .kd-kopf { gap: 7px; } .kd-kopf .kd-zurueck { font-size: 15px; padding: 8px 9px; } .kd-titel { font-size: 14px; } .kd-summe i { font-size: 0; } .kd-summe i::after { content: '/'; font-size: 14.5px; } }

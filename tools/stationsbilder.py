@@ -35,12 +35,34 @@ def teil(blatt, x0, y0, x1, y1):
         if st[k, 4] < 60: t[l == k, 3] = 0
     ys, xs = np.where(t[..., 3] > 20); return Image.fromarray(t[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
 
-FG, OR, SO, DG = (frei(f'docs/bilder/figuren/stationen-{n}.jpg') for n in ('figuren-gold', 'orte', 'sockel', 'dinge'))
+def rampe(h, *farben):
+    """Helligkeit 0 bis 1 -> Farbverlauf"""
+    f = np.array(farben, np.float32); x = np.clip(h, 0, 1) * (len(f) - 1); i = np.minimum(x.astype(int), len(f) - 2); t = (x - i)[..., None]; return f[i] * (1 - t) + f[i + 1] * t
+
+def gold(a):
+    """0 bis 1: wie golden ist jeder Punkt"""
+    hsv = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2HSV).astype(np.float32); return cv2.GaussianBlur((((hsv[..., 0] > 9) & (hsv[..., 0] < 31) & (hsv[..., 1] > 105) & (hsv[..., 2] > 95) & (a[..., 3] > 60))).astype(np.float32), (0, 0), .7)
+
+def holz(a):
+    """Gold -> warmes braunes Holz (25.12.: Gold bleibt den Belohnungen vorbehalten)"""
+    g = gold(a)[..., None]; v = a[..., :3].astype(np.float32); h = (v @ np.array([.3, .59, .11], np.float32) - 60) / 170
+    a[..., :3] = (v * (1 - g) + rampe(h, (74, 38, 20), (134, 76, 40), (178, 112, 64), (222, 166, 112)) * g).clip(0, 255).astype(np.uint8); return a
+
+def faerbe(a, h0, h1, s0, *farben):
+    """einen Farbton im Bild ersetzen"""
+    hsv = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2HSV).astype(np.float32); m = (hsv[..., 0] >= h0) & (hsv[..., 0] <= h1) & (hsv[..., 1] > s0) & (a[..., 3] > 60); m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), .7)[..., None]
+    v = a[..., :3].astype(np.float32); h = (v @ np.array([.3, .59, .11], np.float32) - 50) / 170; a[..., :3] = (v * (1 - m) + rampe(h, *farben) * m).clip(0, 255).astype(np.uint8); return a
+
+FG, OR, SO, DG, MA = (frei(f'docs/bilder/figuren/stationen-{n}.jpg') for n in ('figuren-gold', 'orte', 'sockel', 'dinge', 'markt'))
+FG = holz(FG)
+
 turm, laeufer, dame = teil(FG, 60, 30, 320, 336), teil(FG, 390, 15, 640, 336), teil(FG, 720, 15, 970, 336)
 koenig, springer, bauer = teil(FG, 60, 338, 320, 660), teil(FG, 390, 380, 640, 660), teil(FG, 720, 390, 970, 660)
 kiste, fisch, brett = teil(DG, 380, 30, 640, 310), teil(DG, 680, 60, 980, 290), teil(DG, 660, 360, 1000, 650)
 OR[440:470, 384:428, :3] = cv2.medianBlur(OR[440:470, 384:428, :3].copy(), 15)  # Schein-Schrift auf dem Wegweiser weg
-teich, hof, stall = teil(OR, 10, 50, 345, 335), teil(OR, 348, 35, 675, 335), teil(OR, 685, 20, 1005, 335)
+stall = teil(OR, 685, 20, 1005, 335)
+parcours, teich = teil(MA, 10, 50, 345, 340), teil(MA, 350, 45, 675, 340)
+brunnen, rathaus, stand = teil(MA, 680, 15, 1010, 340), teil(MA, 358, 335, 668, 660), teil(MA, 688, 380, 1000, 665)
 buehne, feld, platz = teil(OR, 30, 360, 335, 660), teil(OR, 340, 370, 675, 660), teil(OR, 680, 400, 1005, 660)
 
 def sockel(n):
@@ -49,7 +71,11 @@ def sockel(n):
     (mx, my), (cx, cy, rx, ry) = [((166, 98), (170, 165, 107, 31)), ((156, 98), (157, 166, 103, 31)), ((147, 98), (146, 164, 107, 31)),
                                   ((164, 85), (168, 152, 108, 31)), ((156, 85), (157, 152, 107, 31)), ((145, 85), (145, 152, 106, 31))][n]
     h, w = b.shape[:2]; yy, xx = np.mgrid[:h, :w]; scheibe = ((xx - mx) / 74) ** 2 + ((yy - my) / 80) ** 2 < 1; weg = ((xx - mx) / 80) ** 2 + ((yy - my) / 86) ** 2 < 1; oben = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 1
-    m = b[max(0, my - 80):my + 80, mx - 74:mx + 74].copy(); mm = scheibe[max(0, my - 80):my + 80, mx - 74:mx + 74]; m[~mm, 3] = 0
+    if n == 1: b[:] = faerbe(b, 160, 179, 70, (70, 14, 26), (126, 30, 46), (170, 58, 72), (206, 112, 118))  # Rosen bordeauxrot
+    m = b[max(0, my - 80):my + 80, mx - 74:mx + 74].copy(); w0 = m[..., :3].min(-1) > 170; g0 = (gold(m) > .3) & ~w0; hh = (m[..., :3].astype(np.float32) @ np.array([.3, .59, .11], np.float32) - 60) / 170
+    m[g0, :3] = rampe(hh, (16, 74, 70), (26, 122, 112), (52, 164, 150), (128, 214, 198))[g0]  # Play-Münze petrolgrün wie der Weiter-Knopf
+    if n in (2, 3): b[:] = holz(b)
+    mm = scheibe[max(0, my - 80):my + 80, mx - 74:mx + 74]; m[~mm, 3] = 0
     rand = oben & ~scheibe & (b[..., 3] > 200) & (b[..., :3].mean(-1) > 110); farbe = np.median(b[rand][:, :3], 0) if rand.sum() > 50 else np.array([200, 190, 180])
     b[weg & ~oben & (yy < cy + 4), 3] = 0; b[(weg | (xx - mx) ** 2 + (yy - my - 14) ** 2 < 82 ** 2) & oben] = [*farbe, 255]
     cv2.ellipse(b, (cx, cy), (rx, ry), 0, 200, 340, (62, 30, 16, 255), 4, cv2.LINE_AA)
@@ -92,12 +118,6 @@ def schachbrett():
     g = cv2.warpPerspective(f, M, (w, h), flags=cv2.INTER_AREA); m = cv2.GaussianBlur(cv2.warpPerspective(np.full((640, 640), 255, np.uint8), M, (w, h)), (0, 0), .6)[..., None] / 255
     a[..., :3] = (a[..., :3] * (1 - m) + g * m).astype(np.uint8); return Image.fromarray(a)
 
-def welle(b, x, y, w):
-    """helle Wasserringe um etwas, das im Teich steht"""
-    a = np.asarray(b).copy(); q = N / 1000
-    for f, d in ((1.0, 7), (1.3, 4)): cv2.ellipse(a, (round(x * q), round(y * q)), (round(w * f * q), round(w * .3 * f * q)), 0, 15, 165, (232, 252, 250, 255), d, cv2.LINE_AA)
-    return Image.fromarray(a)
-
 def ueber(b, *teile):
     c = b.copy(); c.alpha_composite(bild(*teile)); return c
 
@@ -107,13 +127,8 @@ def auf_sockel(n, *figuren):
     s, m, (cx, cy) = sockel(n); q = 900 / s.width; u = 994
     kx, ky = 500 + (cx - s.width / 2) * q, u - (s.height - cy) * q
     b = bild((s, 500, u, 900)); b = ueber(b, *[(i, kx + dx, ky + dy, w) for i, dx, dy, w in figuren]); return ueber(b, (m, kx, u - 6, 300))
-def im_teich(i, q):
-    b = welle(bild((teich, 500, 995, 1000)), 500, 745, 235)
-    b = ueber(b, (fisch, 175, 470, 250, True, 24), (fisch, 838, 440, 250, False, -24), (i, 500, 800, 430 * q), (fisch, 330, 985, 300, False, 6))
-    return b
-def im_hof(i, q):
-    k = kiste
-    return bild((hof, 500, 995, 1000), (i, 510, 890, 430 * q), (k, 150, 935, 280), (k, 835, 985, 310))
+def im_teich(i, q): return bild((teich, 520, 960, 960), (i, 200, 990, 250 * q))           # die Fische sind das Hauptmotiv
+def im_hof(i, q): return bild((parcours, 510, 960, 980), (i, 330, 990, 250 * q))          # Kistenparcours, die Figur steht am Start
 BILDER = {}
 for k, (n, i) in enumerate(FIG.items()):
     q = HOCH[n]; so = [4, 0, 1, 2, 3, 5][k]
@@ -127,7 +142,17 @@ BILDER['station-bauer-dame'] = lambda: funkeln(bild((platz, 500, 995, 1000), (ba
 BILDER['station-grundstellung'] = lambda: bild((platz, 500, 995, 1000), (schachbrett(), 500, 965, 800), (dame, 440, 640, 230), (koenig, 640, 670, 215), (turm, 285, 790, 230), (springer, 730, 870, 240), (bauer, 500, 870, 215))
 BILDER['station-pruefung-k1'] = lambda: bild((buehne, 500, 995, 960))
 
+# Gebäude für den Marktplatz (Dorfplatz)
+_g = np.asarray(stand).copy(); _g[:round(_g.shape[0] * .36)] = faerbe(_g[:round(_g.shape[0] * .36)].copy(), 168, 179, 90, (22, 48, 34), (40, 84, 58), (70, 122, 84), (120, 164, 124)); _g[:round(_g.shape[0] * .36)] = faerbe(_g[:round(_g.shape[0] * .36)].copy(), 0, 5, 120, (22, 48, 34), (40, 84, 58), (70, 122, 84), (120, 164, 124))
+ORTE = {'ort-rathaus': rathaus, 'ort-brunnen': brunnen, 'ort-stand-rot': stand, 'ort-stand-gruen': Image.fromarray(_g).transpose(Image.FLIP_LEFT_RIGHT)}
+
+# Rosengarten der Dame: Rosen und Kuppel bordeauxrot statt rosa
+_r = np.asarray(Image.open('docs/bilder/figuren/land-dame-haus-rosa.webp').convert('RGBA')).copy(); BX = ((70, 14, 26), (126, 30, 46), (170, 58, 72), (206, 112, 118))
+ORTE['land-dame-haus'] = Image.fromarray(faerbe(faerbe(_r, 158, 179, 62, *BX), 0, 6, 95, *BX))
+
 if __name__ == '__main__':
+    for n, i in ORTE.items():
+        if not sys.argv[1:] or n in sys.argv[1:]: i.save(f'bilder/{n}.webp', quality=90, method=6); print(n, i.size)
     for n, f in BILDER.items():
         if sys.argv[1:] and n not in sys.argv[1:]: continue
         i = f().resize((512, 512), Image.LANCZOS); i.save(f'bilder/{n}.webp', quality=88, method=6); print(n, i.getbbox(), os.path.getsize(f'bilder/{n}.webp'))

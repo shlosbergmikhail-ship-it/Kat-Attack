@@ -224,3 +224,6 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_xmSfs9HYBRWMwy6xqhMJ2wZc`
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_KWDnyJmNZBdvN3o8qLj8uXVt`
 
 > Children's cartoon game asset: one single cute round sea urchin, front view, ball shaped body with about sixteen short thick pointed spikes all around, purple body with lighter violet spike tips, slightly grumpy funny little face with two small eyes. Soft cel shading, very thick clean dark brown outline, few big shapes, easily readable at small size. Whole sea urchin fully visible, centered, with margin. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no water, no text.
+
+**30. Bildbogen Marktplatz, Teich und Kistenparcours (Kapitel 1)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_2zFRhvDdvNvyxarTr3EXVx56`. Sechs Motive auf einem Blatt: Kistenparcours mit geschwungenem Weg, Teich mit drei großen Fischen, Brunnen, Rathaus, zwei weitere Gebäude. Datei: `docs/bilder/figuren/stationen-markt.jpg`.
