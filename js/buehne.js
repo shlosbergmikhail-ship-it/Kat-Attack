@@ -211,7 +211,7 @@
       const r = brett.getBoundingClientRect(), a = app.getBoundingClientRect(), orte = B.orte || [];
       // Die alte Station wandert unverändert in eine Ebene darüber, das Brett in eine zweite; darunter steht sofort die fertige Karte
       const ebene = () => { const d = document.createElement('div'); d.className = 'app station-view bn-ebene'; Object.assign(d.dataset, app.dataset); d.setAttribute('aria-hidden', 'true'); d.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px`; document.body.appendChild(d); return d; };
-      const alt = ebene(), vorn = ebene(); vorn.classList.add('bn-nur-brett'); alt.append(...app.childNodes);
+      const beginn = performance.now(), alt = ebene(), vorn = ebene(); vorn.classList.add('bn-nur-brett'); alt.append(...app.childNodes);
       Object.assign(brett.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0 });
       vorn.appendChild(brett); [alt, vorn].forEach(e => { e.style.visibility = 'visible'; e.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); });
       karte.zeige(st.id, { still: true });
@@ -222,14 +222,14 @@
       const sZiel = fenster.scrollLeft, f0 = fenster.getBoundingClientRect(); let sr = stein.getBoundingClientRect();
       if (opts.von) fenster.scrollLeft += mitte(sr)[0] - mitte(f0)[0]; else if (sr.left < f0.left || sr.right > f0.right) fenster.scrollLeft += mitte(sr)[0] - mitte(f0)[0];
       const sStart = fenster.scrollLeft; sr = stein.getBoundingClientRect();
-      const kurz = art === 'abbruch' ? 340 : 420;
+      const knapp = !!(karte.torHier && karte.torHier(karte.landVon(st.id))), kurz = art === 'abbruch' ? 340 : knapp ? 360 : 420, takt = knapp ? 90 : 150, flug = knapp ? 460 : 580; // knapp: straffer Ablauf (25.12., zuerst am Mustertor)
       L.spiel(alt, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both' });
       L.spiel(brett, [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.8 }, { transform: von(sr, r), opacity: 0 }], { duration: kurz, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'both' });
       L.nach(kurz, () => { alt.remove(); vorn.remove(); });
       L.spiel(stein, [{ transform: 'none' }, { transform: 'scale(.88)', offset: 0.3 }, { transform: 'scale(1.12)', offset: 0.65 }, { transform: 'none' }], { delay: kurz - 40, duration: 260 });
       sperre = true; const frei = () => { sperre = false; };
       if (art === 'abbruch') { L.nach(kurz, frei); return L.nach(kurz + 260, () => L.ende()); }
-      const tor = art === 'neu' && !B.vorherWert && karte.torFlug && karte.torFlug(st.id); // Stadttor: Platte fliegt, sobald die Sterne da sind
+      const tor = art === 'neu' && !B.vorherWert && !st.bonus && knapp ? karte.torSchritt(st.id) : null;
       let t = kurz + 60; const zielId = karte.zielStein(karte.landVon(st.id)), zielEl = zielId && zielId !== marke ? karte.steinEl(zielId) : null, erst = (art === 'neu' && !B.vorherWert && !st.bonus) || (art === 'demo' && zielId === st.id);
       const sterne = stein.nextElementSibling && [...app.querySelectorAll('.kd-sterne')].map(e => [e, Math.hypot(mitte(e.getBoundingClientRect())[0] - mitte(sr)[0], mitte(e.getBoundingClientRect())[1] - mitte(sr)[1])]).sort((p, q) => p[1] - q[1])[0];
       const abzweig = stein.classList.contains('kd-abs'); // Schild am Wegrand: leuchtet nur, seine Sterne stehen im Schild
@@ -240,14 +240,21 @@
         for (let j = 0; j < n; j++) {
           const start = orte[j] || r, zu = quadrat([mitte(b)[0] + (j - (n - 1) / 2) * g * 0.95, mitte(b)[1]], g), d = L.ding('bn-stern', '★', zu); d.style.fontSize = g + 'px'; d.style.lineHeight = g + 'px';
           const [x, y] = [mitte(start)[0] - mitte(zu)[0], mitte(start)[1] - mitte(zu)[1]], gross = Math.min(3, (start.width || g) / g);
-          L.spiel(d, [{ transform: `translate(${x}px, ${y}px) scale(${gross})` }, { transform: `translate(${x * 0.45}px, ${y * 0.5 - 30}px) scale(${(gross + 1) / 2 + 0.2}) rotate(200deg)`, offset: 0.55 }, { transform: 'rotate(360deg)' }], { delay: 60 + j * 150, duration: 580, easing: 'ease-in-out', fill: 'both' });
+          L.spiel(d, [{ transform: `translate(${x}px, ${y}px) scale(${gross})` }, { transform: `translate(${x * 0.45}px, ${y * 0.5 - 30}px) scale(${(gross + 1) / 2 + 0.2}) rotate(200deg)`, offset: 0.55 }, { transform: 'rotate(360deg)' }], { delay: 60 + j * takt, duration: flug, easing: 'ease-in-out', fill: 'both' });
         }
-        t = 60 + (n - 1) * 150 + 590;
-        for (let j = 0; j < n; j++) L.spiel(stein, [{ transform: 'none' }, { transform: 'scale(1.09)' }, { transform: 'none' }], { delay: 60 + j * 150 + 560, duration: 140, fill: 'none' }); // jeder Stern kommt spürbar an
+        t = 60 + (n - 1) * takt + flug + 10;
+        for (let j = 0; j < n; j++) L.spiel(stein, [{ transform: 'none' }, { transform: 'scale(1.09)' }, { transform: 'none' }], { delay: 60 + j * takt + flug - 20, duration: 140, fill: 'none' }); // jeder Stern kommt spürbar an
         L.nach(t, () => { s.style.visibility = ''; stein.classList.remove('bn-unfertig'); app.isConnected && document.querySelectorAll('.bn-stern').forEach(e => e.remove()); });
-        const sch = L.ding('bn-schein', '', quadrat(mitte(sr), sr.width * 2.6)); L.spiel(sch, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, offset: 0.4 }, { opacity: 0, transform: 'scale(1.2)' }], { delay: t - 40, duration: 520, fill: 'both' });
+        if (!knapp) { const sch = L.ding('bn-schein', '', quadrat(mitte(sr), sr.width * 2.6)); L.spiel(sch, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, offset: 0.4 }, { opacity: 0, transform: 'scale(1.2)' }], { delay: t - 40, duration: 520, fill: 'both' }); }
       }
-      L.nach(t, frei); if (tor) L.nach(t + 60, tor);
+      L.nach(t, frei);
+      if (knapp) { // ein Blickfang nach dem anderen: Sterne, Platte (am Schluss das Tor), Kätzchen, nächster Stein
+        if (art === 'demo' && zielEl) zielEl.classList.add('bn-noch-zu');
+        if (tor) { const ms = 640; L.nach(t + 20, () => tor.platte(ms)); t += tor.fliegt ? ms + 60 : 130; if (tor.oeffnet) { L.nach(t + 60, () => tor.auf(true)); t += 880; } }
+        const lauf = karte.laufe(kz, marke, L, t, 520), ende = t + Math.max(lauf, 200);
+        if (zielEl) L.nach(ende - 160, () => { zielEl.classList.remove('bn-noch-zu'); if (erst) L.spiel(zielEl, [{ transform: 'scale(.92)' }, { transform: 'scale(1.08)', offset: 0.6 }, { transform: 'none' }], { duration: 200 }); });
+        return L.nach(ende + 50, () => { L.ende(); if (tor) tor.fertig(); window.BUEHNE.dauer = { art: tor ? (tor.oeffnet ? 'tor' : tor.fliegt ? 'flug' : 'station') : art, ms: Math.round(performance.now() - beginn) }; document.dispatchEvent(new CustomEvent('kat-dauer')); });
+      }
       // Lehrkraft 25.12.: zwei Belohnungen nacheinander. Erst leuchtet der Stein mit seinen Sternen in Ruhe, dann geht der Weg auf und das Kätzchen läuft los
       const ruhe = art === 'neu' ? 420 : 0; if (art === 'demo' && zielEl) zielEl.classList.add('bn-noch-zu'); t += ruhe;
       const weg = zielId && zielId !== marke ? karte.wegZwischen(marke, zielId) : null;

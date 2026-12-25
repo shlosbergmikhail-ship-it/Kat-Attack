@@ -1217,7 +1217,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .felder .plaetze i { background: linear-gradient(#5B4C3C, #7E6D58); box-shadow: inset 0 5px 5px rgba(20, 10, 4, .75), inset 3px 0 3px rgba(20, 10, 4, .4), 0 1.500px 0 #F3DFBE; border: 2px solid #4A3826; }
 .felder .plaetze i.da, .kd-tor-flug.felder i { border: 2px solid #3E1E10; box-shadow: 0 3px 0 #3E1E10, 0 5px 4px rgba(40, 20, 8, .4), inset 0 3px 0 rgba(255, 255, 255, .55), inset 0 -3px 0 rgba(60, 30, 10, .18); transform: translateY(-2px); }
 .felder .plaetze i.da.hell, .kd-tor-flug.felder i.hell { background: linear-gradient(135deg, #FFF8E6, #F1DDB6); } .felder .plaetze i.da.dunkel, .kd-tor-flug.felder i.dunkel { background: linear-gradient(90deg, rgba(60, 25, 8, .18) 0 2px, transparent 2px 9px, rgba(60, 25, 8, .15) 9px 11px, transparent 11px 18px, rgba(60, 25, 8, .15) 18px 19px, transparent 19px), linear-gradient(135deg, #B8733E, #8F5128); }
-.kd-tor-bild.glimmt .plaetze i { filter: brightness(1.18) drop-shadow(0 0 5px rgba(255, 224, 130, .95)); } .kd-tor.wackeln .plaetze i:not(.da) { animation: kd-puls .5s 2; }
+.kd-tor.wackeln .plaetze i:not(.da) { animation: kd-puls .5s 2; }
 .kd-welt[class*=f-] .kd-bruecke.kd-tor.jetzt { animation: none; }
 /* schräges Torhaus im Querformat: Tür und Felder liegen in derselben Schräge wie die gemalte Front */
 .schraeg .rahmen { width: 260px; height: 269px; } .schraeg .tuer { left: 75px; top: 103px; width: 67px; height: 111px; overflow: hidden; border-radius: 50% 50% 0 0 / 34% 34% 0 0; transform: skewY(19.3deg); transform-origin: 0 0; } .schraeg .tuer::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 4px 5px rgba(40, 20, 8, .5); }

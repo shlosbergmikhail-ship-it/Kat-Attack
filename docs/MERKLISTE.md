@@ -18,6 +18,8 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 ## Versuch: Stadttor statt Brücke (25.12., nur Prüfseite, Turm-Land zum Läufer-Land)
 - Gewählt (Lehrkraft und Johannes 25.12.): Tor mit Schachfeldern, seit der zweiten Runde als Torhaus mit Dach, Hecke und weichem Bodenübergang. Im Spiel gilt die Zugbrücke, solange `window.UEBERGANG` nicht gesetzt ist (`TOR_WAPPEN`, `torBild`, `torFlug` in `js/katzendorf.js`; Umschalter `tools/pruefseite/steine-umschalter.js`)
 - Der Stand am Tor wird aus den Sternen gelesen, nichts wird extra gespeichert
+- **Grundsatz für das ganze Spiel (Lehrkraft 25.12.):** Pro Moment nur ein Blickfang, pro Station nur eine größere Belohnungsanimation, keine unnötigen Wartezeiten. Kleine Erfolge dürfen selbstverständlich werden, große bleiben besonders. Zielgruppe 7 bis 11 Jahre
+- Rückkehr am Mustertor (Variante C): Platte fliegt nur beim allerersten Pflichtstein von Kapitel 1 (`seen['k1-torflug']`), sonst rastet sie direkt ein; kein Aufleuchten des geschafften Steins. Höchstens 1,5 s (Station), 2,5 s (mit Flug), 3 s (Tor öffnet). Gemessen: 1,4 / 2,0 / 2,3 s (`BUEHNE.dauer`). Der straffe Ablauf (`knapp` in `js/buehne.js`) gilt bisher nur in Ländern mit Tor
 - [ ] Lehrkraft und Johannes geben die neue Fassung frei. Danach: Wappen für die anderen Länder (`wappen()` in `tools/stationsbilder.py`), Sätze mit „Tor“ ins Sprechbuch, Ton-Schalter im Spiel
 - [ ] Danach: Baron auf der Liege am Dorfplatz (spielt gegen sich selbst); die Sätze „Der war doch hinter der …“ und Miras Begründung bleiben
 - [ ] Dann Praxistest mit Kindern, vorher keine weiteren großen Ideen für Kapitel 1

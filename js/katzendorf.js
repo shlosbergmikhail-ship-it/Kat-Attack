@@ -249,21 +249,24 @@
       if (was === 'klack') { t(210, 0.07, 'triangle', 0.12); t(130, 0.1, 'sine', 0.12, 0.02); } else { t(62, 0.75, 'triangle', 0.09, 0, 48); t(523, 0.22, 'sine', 0.04, 0.7); t(784, 0.4, 'sine', 0.04, 0.84); }
     } catch (e) { /* dann ohne Ton */ }
   }
-  // Nach einer erstmals geschafften Pflichtstation: Platte fliegt vom Stein zum Tor, rastet ein; nach der letzten geht das Tor auf. Sofort nach dem Zeichnen aufrufen, Rückgabe startet den Flug.
-  function torFlug(id) {
+  // Nach einer erstmals geschafften Pflichtstation (Entscheidung 25.12., Variante C): Die Platte rastet direkt am Tor ein. Nur beim allerersten
+  // Pflichtstein von Kapitel 1 fliegt sie vom Stein herüber, damit das Kind den Zusammenhang sieht. Nach der letzten geht das Tor auf.
+  // Sofort nach dem Zeichnen aufrufen: stellt den Stand davor her. platte(ms) und auf() spielen die beiden Schritte, fertig() springt ans Ende.
+  function torSchritt(id, flug) {
     const l = landVon(id), stein = steinEl(id), T = document.querySelector('#app .kd-tor-bild'); if (!torHier(l) || land !== l || frei(id) || !stein || !T || !T.animate) return null;
     try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null; } catch (e) { return null; }
-    const da = [...T.querySelectorAll('.plaetze i.da')], p = da[da.length - 1], auf = T.classList.contains('offen'); if (!p) return null;
-    const platte = p.cloneNode(true); p.classList.remove('da'); T.classList.add('sofort'); T.classList.remove('offen'); void T.offsetWidth; let los = false; // ohne Bewegung zurück auf „zu“
-    const fertig = () => { p.classList.add('da'); if (auf) T.classList.add('offen'); };
-    return () => {
-      if (los) return; los = true; T.classList.remove('sofort'); if (!T.isConnected) return; const w = document.querySelector('#app .kd-welt'), g = groesse || 1, W = w.getBoundingClientRect(), a = stein.getBoundingClientRect(), b = p.getBoundingClientRect(), x0 = (b.left - W.left) / g, y0 = (b.top - W.top) / g, dx = (a.left + a.width / 2 - b.left - b.width / 2) / g, dy = (a.top + a.height / 2 - b.top - b.height / 2) / g;
-      const f = document.createElement('i'); f.className = 'kd-tor-flug felder' + (hoch() ? '' : ' schraeg'); f.style.cssText = `left:${x0}px;top:${y0}px`; f.appendChild(platte); w.appendChild(f);
-      const an = f.animate([{ transform: `translate(${dx}px, ${dy}px) scale(.5)`, opacity: 0 }, { transform: `translate(${dx}px, ${dy - 34}px) scale(1.7)`, opacity: 1, offset: 0.22, easing: 'ease-in-out' }, { transform: 'translate(0, -7px) scale(1.25)', opacity: 1, offset: 0.88, easing: 'ease-in' }, { transform: 'none', opacity: 1 }], { duration: 760, fill: 'both' });
-      an.onfinish = () => { f.remove(); p.classList.add('da'); klang('klack'); T.querySelector('.plaetze').animate([{ transform: 'none' }, { transform: 'translateY(1.5px)' }, { transform: 'none' }], { duration: 130 });
-        if (auf) setTimeout(() => { T.classList.add('glimmt'); setTimeout(() => { T.classList.remove('glimmt'); fertig(); klang('auf'); }, 260); }, 140); };
-      an.oncancel = fertig;
-    };
+    const da = [...T.querySelectorAll('.plaetze i.da')], p = da[da.length - 1], oeffnet = T.classList.contains('offen'); if (!p) return null;
+    const fliegt = flug != null ? flug : !I.seen('k1-torflug') && ch().stationen.filter((s, k) => !I.freiwillig(ch(), k) && sterne(s.id)).length === 1; if (fliegt && flug == null) I.markSeen('k1-torflug');
+    const kopie = p.cloneNode(true); let f = null, drin = false, offen = false; p.classList.remove('da'); T.classList.add('sofort'); T.classList.remove('offen'); void T.offsetWidth; // ohne Bewegung zurück auf „zu“
+    const rein = laut => { if (drin) return; drin = true; if (f) f.remove(); p.classList.add('da'); if (laut) { klang('klack'); p.animate([{ transform: 'translateY(-6px) scale(1.16)' }, { transform: 'translateY(-1px)', offset: 0.75 }, { transform: 'translateY(-2px)' }], { duration: 170, easing: 'ease-in' }); } };
+    const auf = laut => { if (offen || !oeffnet) return; offen = true; T.classList.remove('sofort'); void T.offsetWidth; T.classList.add('offen'); if (laut) klang('auf'); };
+    return { fliegt, oeffnet, auf, fertig: () => { rein(false); auf(false); T.classList.remove('sofort'); },
+      platte: ms => {
+        if (drin) return; if (!fliegt || !T.isConnected) return rein(true);
+        const w = document.querySelector('#app .kd-welt'), g = groesse || 1, W = w.getBoundingClientRect(), a = stein.getBoundingClientRect(), b = p.getBoundingClientRect(), dx = (a.left + a.width / 2 - b.left - b.width / 2) / g, dy = (a.top + a.height / 2 - b.top - b.height / 2) / g;
+        f = document.createElement('i'); f.className = 'kd-tor-flug felder' + (hoch() ? '' : ' schraeg'); f.style.cssText = `left:${(b.left - W.left) / g}px;top:${(b.top - W.top) / g}px`; f.appendChild(kopie); w.appendChild(f);
+        f.animate([{ transform: `translate(${dx}px, ${dy}px) scale(.5)`, opacity: 0 }, { transform: `translate(${dx}px, ${dy - 34}px) scale(1.7)`, opacity: 1, offset: 0.2, easing: 'ease-in-out' }, { transform: 'none', opacity: 1 }], { duration: ms, fill: 'both' }).onfinish = () => rein(true);
+      } };
   }
   function boden() {
     const H = HH, W = hoch() ? LW : LW * NL + 200, HG = hoch() ? HH * NL + 200 : HH;
@@ -693,7 +696,7 @@
     const pts = [u.p, ...W.slice(u.i + 1, v.i + 1), v.p]; return vorwaerts ? pts : pts.reverse();
   }
   // Das Kätzchen hüpft auf dem Weg vom gespielten Stein zu seinem Platz; Rückgabe: Dauer in ms (0 = es sitzt schon dort)
-  function laufe(k, vonId, L, warte) {
+  function laufe(k, vonId, L, warte, max = 800) {
     const z = ziel(land), a = stelle(vonId, true), e = katzenStelle(land); if (!k || !a || (a[0] === e[0] && a[1] === e[1])) return 0;
     const weg = z ? wegZwischen(vonId, z) : null, len = weg ? weg.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - weg[i][0], p[1] - weg[i][1]), 0) : 0, nah = weg && len < 700, bilder = [];
     if (nah) {
@@ -703,14 +706,14 @@
       const bei = d => { for (let i = 1; i < weg.length; i++) { const [p, q] = [weg[i - 1], weg[i]], s = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d <= s || i === weg.length - 1) { const t = s ? Math.min(1, d / s) : 0; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; } d -= s; } return weg[0]; };
       for (let j = 0; j <= 2 * n; j++) { const [x, y] = bei(len * j / (2 * n)); const t = j / (2 * n); bilder.push({ transform: `translate(${x - ex + (oa[0] - oe[0]) * (1 - t)}px, ${y - ey + (oa[1] - oe[1]) * (1 - t) - (j % 2 ? 20 : 0)}px)`, easing: j % 2 ? 'ease-in' : 'ease-out' }); }
     } else { const dx = px(a[0], land) - px(e[0], land), dy = py(a[1], land) - py(e[1], land); bilder.push({ transform: `translate(${dx}px, ${dy}px)` }, { transform: `translate(${dx / 2}px, ${dy / 2 - 34}px)` }, { transform: 'none' }); }
-    const dauer = nah ? Math.min(800, 260 + len * 1.7) : 800;
+    const dauer = nah ? Math.min(max, 260 + len * 1.7) : max;
     L.spiel(k, bilder, { delay: warte, duration: dauer, easing: 'linear' }); return dauer;
   }
   const anderesLand = (a, b) => landVon(a) !== landVon(b);
   let zeitgeber = null;
   window.addEventListener('resize', () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(() => { if (aktiv === api && ansicht === 'land' && document.querySelector('.kd-welt')) passe(); }, 150); });
 
-  return Object.assign(api, { torFlug, male: neuZeichnen, dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, schiff, zeige, steinEl, steinNr, zielStein: l => { const z = ziel(l); return z ? (demoDran(z) ? DEMO + z : z) : null; }, wegZwischen, laufe, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, masse: f => { setzeFormat(f); return LAENDER.map((L, l) => ({ R: belegt(l).map(([x, y, b, h]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0), b, h]), W: P(l, L.weg).map(([x, y]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0)]), LW, HH })); }, ci });
+  return Object.assign(api, { torSchritt, torHier, male: neuZeichnen, dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, schiff, zeige, steinEl, steinNr, zielStein: l => { const z = ziel(l); return z ? (demoDran(z) ? DEMO + z : z) : null; }, wegZwischen, laufe, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, masse: f => { setzeFormat(f); return LAENDER.map((L, l) => ({ R: belegt(l).map(([x, y, b, h]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0), b, h]), W: P(l, L.weg).map(([x, y]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0)]), LW, HH })); }, ci });
   }
 
   CA.katzendorf = karte({ ci: 0, geo: GEO_K1, LAENDER: LAENDER_K1, ANKUNFT: ANKUNFT_K1, sprecher: 'mira',
