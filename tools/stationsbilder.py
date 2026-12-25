@@ -166,8 +166,7 @@ def wappen(i):
     for r, f in ((470, (62, 30, 16)), (440, (176, 146, 106)), (380, (62, 30, 16)), (362, (240, 222, 188))): cv2.circle(a, c, r, (*f, 255), -1, cv2.LINE_AA)
     return ueber(Image.fromarray(a), (i, 500, 830, 400)).resize((256, 256), Image.LANCZOS)
 ORTE['tor-rahmen'] = tor(); ORTE['tor-links'], ORTE['tor-rechts'] = Image.fromarray(TO[104:319, 455:525]), Image.fromarray(TO[104:319, 526:596])
-ORTE['mauer-hoch'] = teil(TO, 100, 498, 712, 645)
-ORTE['mauer-bogen'], ORTE['busch-1'], ORTE['busch-2'] = teil(TH, 700, 15, 985, 215), teil(TH, 415, 482, 585, 650), teil(TH, 602, 508, 760, 655)
+ORTE['busch-1'], ORTE['busch-2'] = teil(TH, 415, 482, 585, 650), teil(TH, 602, 508, 760, 655)
 ORTE['wappen-laeufer'] = wappen(laeufer)
 
 if __name__ == '__main__':

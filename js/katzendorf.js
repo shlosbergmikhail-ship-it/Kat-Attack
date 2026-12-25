@@ -180,30 +180,48 @@
   const torMitte = i => (hoch() ? [px(LAENDER[i].aus, i), (i + 1) * HH + 4] : [(i + 1) * LW - TOR.x, py(LAENDER[i].aus, i) - 14]); // Mitte und Schwelle in der Welt
   const pflichtIds = l => ids(l).filter(id => !frei(id)), torStand = i => { const F = pflichtIds(i); return [brueckeOffen(i) ? F.length : F.filter(id => sterne(id)).length, F.length]; };
   const busch = (n, x, y, g, sp) => `<ellipse cx="${x}" cy="${y + g * .4}" rx="${g * .52}" ry="${g * .16}" fill="url(#kd-fuss)"/><image href="bilder/busch-${n}.webp?v=1" x="${x - g / 2}" y="${y - g / 2}" width="${g}" height="${g}"${sp ? ` transform="translate(${2 * x} 0) scale(-1 1)"` : ''}/>`;
-  // Weicher, geschwungener Übergang der Böden: das nächste Land ragt in Wellen herüber (gespiegeltes Bodenbild, damit es keine Kante gibt)
+  // Verlauf der Mauer; genau darunter wechselt der Boden (das nächste Land ragt gespiegelt herüber, damit es keine Kante gibt)
+  const grenze = (i, t) => { const [mx, my] = torMitte(i); return hoch() ? my - 26 + 7 * Math.sin((t - mx) / 58) * Math.min(1, Math.max(0, Math.abs(t - mx) - 60) / 60) : mx + 34 + 15 * Math.sin((t - my) / 42 - 1.1) + 62 * Math.exp(-(((t - my - 16) / 46) ** 2)); }; // quer mit Bogen um den Platz vor dem Tor
   function landsaum(i) {
-    const L = LAENDER[i + 1], H0 = hoch(), G = H0 ? (i + 1) * HH : (i + 1) * LW, n = `${L.bild}-relief-${format}.webp?v=5`, T = 46, W = (t, f) => T * (.55 + .32 * Math.sin(t / 61 + 1) + .13 * Math.sin(t / 23)) * f, end = H0 ? LW : HH, pfad = f => { let d = H0 ? `M0 ${G + 2}` : `M${G + 2} 0`; for (let t = 0; t <= end + 12; t += 12) d += H0 ? ` L${t} ${G - W(t, f)}` : ` L${G - W(t, f)} ${t}`; return d + (H0 ? ` L${end + 12} ${G + 2} Z` : ` L${G + 2} ${end + 12} Z`); };
-    const bild = H0 ? `<image href="bilder/${n}" x="0" y="${G}" width="${LW}" height="${HH}" preserveAspectRatio="none" transform="translate(0 ${2 * G}) scale(1 -1)"/>` : `<image href="bilder/${n}" x="${G}" y="0" width="${LW}" height="${HH}" preserveAspectRatio="none" transform="translate(${2 * G} 0) scale(-1 1)"/>`;
-    return `<clipPath id="kd-saum${i}"><path d="${pfad(1)}"/></clipPath><path d="${pfad(1.14)}" fill="#7E8F3C" opacity=".35"/><g clip-path="url(#kd-saum${i})">${bild}</g>`;
+    const H0 = hoch(), G = H0 ? (i + 1) * HH : (i + 1) * LW, end = H0 ? LW : HH; let d = H0 ? `M0 ${G}` : `M${G} 0`;
+    for (let t = 0; t <= end + 12; t += 12) { const w = grenze(i, t) + (H0 ? 14 : 0); d += H0 ? ` L${t} ${w}` : ` L${w} ${t}`; }
+    d += H0 ? ` L${end + 12} ${G} Z` : ` L${G} ${end + 12} Z`;
+    const bild = l => `<image href="bilder/${LAENDER[l].bild}-relief-${format}.webp?v=5" x="${H0 ? 0 : l * LW}" y="${H0 ? l * HH : 0}" width="${LW}" height="${HH}" preserveAspectRatio="none" transform="${H0 ? `translate(0 ${2 * G}) scale(1 -1)` : `translate(${2 * G} 0) scale(-1 1)`}"/>`;
+    return `<clipPath id="kd-saum${i}"><path d="${d}"/></clipPath><g clip-path="url(#kd-saum${i})">${bild(i)}${bild(i + 1)}</g>`; // links der Kante liegt das nächste Land, rechts davon dieses
+  }
+  // Eine durchgehende Mauer entlang der Punkte: jeder Block hat Deckstein und Vorderseite, gezeichnet von hinten nach vorn (keine Bildstücke, darum keine Nähte)
+  function steinmauer(pts, breit, hoehe, saat, stein = 19) {
+    let z = saat; const zufall = () => (z = (z * 16807) % 2147483647) / 2147483647, K = [];
+    for (let k = 0; k < pts.length - 1; k++) { const p = [pts[Math.max(0, k - 1)], pts[k], pts[k + 1], pts[Math.min(pts.length - 1, k + 2)]]; // glatte Kurve durch die Punkte
+      for (let t = 0; t < 1; t += 0.04) K.push([0, 1].map(c => 0.5 * (2 * p[1][c] + (p[2][c] - p[0][c]) * t + (2 * p[0][c] - 5 * p[1][c] + 4 * p[2][c] - p[3][c]) * t * t + (3 * p[1][c] - p[0][c] - 3 * p[2][c] + p[3][c]) * t * t * t))); }
+    K.push(pts[pts.length - 1]);
+    const S = [0]; K.slice(1).forEach((q, k) => S.push(S[k] + Math.hypot(q[0] - K[k][0], q[1] - K[k][1]))); const len = S[S.length - 1];
+    const bei = d => { let k = 1; while (k < S.length - 1 && S[k] < d) k++; const f = (d - S[k - 1]) / (S[k] - S[k - 1] || 1), [x1, y1] = K[k - 1], [x2, y2] = K[k], n = Math.hypot(x2 - x1, y2 - y1) || 1; return [x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, -(y2 - y1) / n, (x2 - x1) / n]; };
+    const F = ['#E6C096', '#DDB488', '#ECCAA2', '#E1B98D', '#D8AD80'], V = ['#CB9C6C', '#C09060', '#D3A676'], B = [], f = q => q.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L'), h2 = hoehe / 2;
+    for (let d = 0; d < len - 6;) {
+      let e = d + stein * (1 + zufall() * 0.65); if (len - e < stein * 0.65) e = len; const p = bei(d), m = bei((d + e) / 2), q = bei(e), w = breit / 2, rand = (r, v) => [r[0] + r[2] * w * v, r[1] + r[3] * w * v];
+      const oben = [rand(p, -1), rand(m, -1), rand(q, -1), rand(q, 1), rand(m, 1), rand(p, 1)], unten = oben.map(([x, y]) => [x, y + hoehe]), front = [rand(p, 1), rand(m, 1), rand(q, 1)].map(r => r[1]).reduce((s2, y) => s2 + y, 0) >= [rand(p, -1), rand(m, -1), rand(q, -1)].map(r => r[1]).reduce((s2, y) => s2 + y, 0) ? 1 : -1;
+      const kante = [rand(p, front), rand(m, front), rand(q, front)], c = F[Math.floor(zufall() * F.length)], v = V[Math.floor(zufall() * V.length)], v2 = V[Math.floor(zufall() * V.length)], tief = g => kante.map(([x, y]) => [x, y + g]), [ml, mr] = [kante[1], [kante[1][0], kante[1][1]]];
+      const schmal = Math.abs(kante[2][0] - kante[0][0]) < 9;
+      B.push([m[1], `<path d="M${f(oben)}Z M${f(unten)}Z M${f([oben[0], unten[0], unten[2], oben[2]])}Z M${f([oben[3], unten[3], unten[5], oben[5]])}Z M${f([oben[2], unten[2], unten[3], oben[3]])}Z M${f([oben[0], unten[0], unten[5], oben[5]])}Z" fill="${v}" stroke="#4A2A14" stroke-width="2.2" stroke-linejoin="round"/><path d="M${f([...kante, ...tief(h2).reverse()])}Z" fill="${v2}"/><path d="M${f(tief(h2))}${schmal ? '' : ` M${ml[0].toFixed(1)} ${(ml[1] + h2).toFixed(1)}V${(mr[1] + hoehe).toFixed(1)}`}" fill="none" stroke="#6B4022" stroke-width="1.3"/><path d="M${f(oben)}Z" fill="${c}" stroke="#4A2A14" stroke-width="1.9" stroke-linejoin="round"/><path d="M${f([oben[0], oben[1], oben[2]].map(([x, y], k) => { const r = [p, m, q][k]; return [x + r[2] * 3.4, y + r[3] * 3.4]; }))}" fill="none" stroke="#FAE3C2" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>`]);
+      d = e;
+    }
+    const schatten = K.map(([x, y]) => [x + 5, y + hoehe + 3]);
+    return [`<path d="M${f(schatten)}" fill="none" stroke="#321C0A" stroke-width="${breit + 8}" stroke-linecap="round" opacity=".16"/>`, B];
   }
   function mauer(i) {
-    const [mx, my] = torMitte(i); let s = '';
-    if (hoch()) { // Mauer von vorn, leicht gewellt und bewachsen
-      const h = 44, b = 48, y = x => my + 3 + 7 * Math.sin((x - mx) / 74) * Math.min(1, Math.abs(x - mx) / 160);
-      for (const v of [-1, 1]) for (let k = 0; mx + v * (58 + k * b) > -b && mx + v * (58 + k * b) < LW + b; k++) { const x = v > 0 ? mx + 58 + k * b : mx - 58 - (k + 1) * b, m = x + b / 2, w = Math.atan2(y(x + b) - y(x), b) * 180 / Math.PI, q = (k * 2 + (v > 0 ? 1 : 0)) % 5;
-        s += `<g transform="rotate(${w} ${m} ${y(m)})"><ellipse cx="${m}" cy="${y(m) + 1}" rx="${b * .62}" ry="7" fill="#321C0A" opacity=".2"/><svg x="${x - .6}" y="${y(m) - h}" width="${b + 1.2}" height="${h}" viewBox="${18 + q * 112} 0 112 138" preserveAspectRatio="none"><image href="bilder/mauer-hoch.webp?v=1" width="601" height="138"/></svg></g>`; }
-      for (const [d, n, g, u, sp] of [[-118, 1, 46, 4], [-178, 2, 34, 8, 1], [-262, 1, 40, 0, 1], [128, 2, 42, 6, 1], [196, 1, 32, 10], [268, 2, 46, 2]]) s += busch(n, mx + d, y(mx + d) - u, g, sp);
-      return s;
+    const [mx, my] = torMitte(i), D = []; let s = '';
+    const setze = (pts, breit, hoehe, saat) => { const [sch, B] = steinmauer(pts, breit, hoehe, saat); s += sch; D.push(...B); };
+    if (hoch()) { // hochkant läuft die Mauer links und rechts vom Torhaus weg
+      for (const v of [-1, 1]) { const q = []; for (let a = 58; a < LW / 2 + 90; a += 40) q.push([mx + v * a, grenze(i, mx + v * a)]); setze(v < 0 ? q.reverse() : q, 14, 26, v < 0 ? 11 : 29, 17); }
+      for (const [d, n, g, u, sp] of [[-112, 2, 40, 12], [-236, 1, 38, 10], [-264, 2, 28, 17, 1], [118, 2, 34, 13, 1], [214, 2, 30, 12], [240, 1, 42, 9, 1]]) D.push([my + 40, busch(n, mx + d, my - 8 + u, g, sp)]);
+    } else { // quer schlängelt sie sich von oben zum Tor und unten weiter; rechts vom Tor versperrt sie den Weg
+      const reihe = (von, bis) => { const q = []; for (let y = von; y < bis; y += 26) q.push([grenze(i, y), y]); return q; };
+      setze(reihe(my - TOR.schwelle + 30 - 26 * Math.ceil((my - TOR.schwelle + 60) / 26), my - TOR.schwelle + 40), 19, 24, 7, 13);
+      setze(reihe(my - 12, HH + 60), 19, 24, 19, 13);
+      D.push([my + 118, busch(1, grenze(i, my + 104) + 32, my + 104, 38)], [my - TOR.schwelle, busch(1, grenze(i, my - TOR.schwelle) - 24, my - TOR.schwelle - 2, 36)], [20, busch(2, grenze(i, 30) + 30, 34, 32)]);
     }
-    // Quer: gewachsene Hecke, aus der hier und da die Mauer schaut; rechts vom Tor versperrt sie den Weg
-    const oben = my - TOR.schwelle + 34, unten = my + 34, xh = y => mx + 22 + 13 * Math.sin(y / 47 + 1), D = [];
-    const stueck = (x, y, sp) => `<svg x="${x - 60}" y="${y - 42}" width="120" height="84" viewBox="0 0 276 189" overflow="visible"><image href="bilder/mauer-bogen.webp?v=2" width="276" height="189"${sp ? ' transform="translate(276 0) scale(-1 1)"' : ''}/></svg>`;
-    for (let y = -14, k = 0; y < HH + 40; y += [25, 21, 28, 23][k % 4], k++) {
-      if (y > oben && y < unten) continue; const g = [54, 42, 60, 46, 50][k % 5], x = xh(y) + [-7, 13, 4, -13, 9][k % 5];
-      D.push([y, busch(k % 3 === 1 ? 1 : 2, x, y, g, k % 2)]); if (k % 4 === 2) D.push([y - 9, stueck(x + 4, y - 6, k % 8 === 2)]);
-    }
-    D.push([my + 24, busch(2, mx + 92, my + 20, 50)], [my + 45, busch(1, mx + 70, my + 47, 40, 1)]);
-    return D.sort((p, q) => p[0] - q[0]).map(q => q[1]).join('');
+    return s + D.sort((p, q) => p[0] - q[0]).map(q => q[1]).join('');
   }
   function torBild(i) {
     const [n, von] = torStand(i), auf = brueckeOffen(i), N = LAENDER[i + 1], w = `<img class="wappen" src="bilder/wappen-${TOR_WAPPEN[i]}.webp?v=1" alt="" draggable="false">`;
