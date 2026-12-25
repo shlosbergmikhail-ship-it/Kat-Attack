@@ -169,7 +169,7 @@
       tip: () => {
         if (busy) return;
         const w = weg(s.wort, s.kekse, s.pferd, s.k); b.clearArrows(); b.arrow(s.pferd, w[0], 'good', 2500);
-        ctx.say(farbtipp ? 'Der grüne Pfeil zeigt einen guten Sprung.' : 'Der Springer wechselt bei jedem Sprung die Feldfarbe. Liegt der Keks auf der gleichen Farbe wie du, brauchst du mindestens zwei Sprünge.');
+        ctx.say(farbtipp ? 'Der grüne Pfeil zeigt einen guten Sprung.' : 'Jeder Sprung wechselt die Feldfarbe. Gleiche Farbe wie der Keks? Dann brauchst du mindestens zwei Sprünge.');
         farbtipp = true;
       }
     });

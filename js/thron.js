@@ -172,7 +172,7 @@
     }
     function beginnen() {
       ctx.bump(); s = start(gang); busy = false; draw(); baron.firstChild.hidden = true; baronZeigen();
-      ctx.say(gang === 0 ? 'Die Vorspeise! Achtung, Geschirr von oben! Was oben kippelt, schubst der Baron gleich herunter. Bring den König zum Thron, immer dorthin, wo kein Schatten ist!'
+      ctx.say(gang === 0 ? 'Die Vorspeise! Achtung, Geschirr von oben! Meide die Schatten.'
         : gang === 1 ? 'Der Hauptgang! Jetzt stößt der Baron bis zu drei Teller auf einmal um.' : 'Der Nachtisch! Bis zu vier Teller auf einmal. Schritt für Schritt …');
     }
     ctx.select(q => !busy && q === s.koenig, (von, nach) => schritte(von).includes(nach), () => (busy ? -1 : s.koenig));
@@ -191,7 +191,7 @@
           : `Dreimal zum Thron, ${treffer === 1 ? 'ein Teller hat' : treffer + ' Teller haben'} den König erwischt. Schau beim nächsten Mal auf die Schatten!`), 1700);
         return;
       }
-      if (r.getroffen) { treffer++; klirr(); ctx.shake(); draw(s.koenig); baronZeigen(wurf); baronSagt(AUSREDEN[(treffer - 1) % AUSREDEN.length]); ctx.say('Klirr! Ein Teller hat den König erwischt. Er geht einen Schritt zurück. Achte auf die Schatten!', 'bad'); return; }
+      if (r.getroffen) { treffer++; klirr(); ctx.shake(); draw(s.koenig); baronZeigen(wurf); baronSagt(AUSREDEN[(treffer - 1) % AUSREDEN.length]); ctx.say('Klirr! Ein Schritt zurück. Achte auf die Schatten!', 'bad'); return; }
       tapp(); draw(); baronZeigen(wurf); klirren(wurf.length);
       if (r.gefangen) { ctx.say('Hoppla! Mira fängt einen Teller auf, damit der König weiterkommt.'); return; }
       ctx.say(Math.max(Math.abs((s.koenig & 7) - (s.thron & 7)), Math.abs((s.koenig >> 3) - (s.thron >> 3))) === 1 ? 'Nur noch ein Schritt bis zum Thron!' : '');

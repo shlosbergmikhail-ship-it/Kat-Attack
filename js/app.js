@@ -1010,7 +1010,7 @@
 
   // Stationen, deren Erklärung sonst sofort vom ersten Auftrag überschrieben würde, oder die viel Neues erklären
   const INTRO_FENSTER = st => !['race', 'minigame', 'bedroht'].includes(st.typ) && !(st.typ === 'apples') && !st.blitz && !st.zeit && (['special', 'taktik', 'gabelfeld', 'linienfeld', 'remisquiz', 'dauerschach', 'alleschach', 'zugwahl', 'quadrat', 'partie', 'diplom', 'nachspielen', 'buchstaben', 'zuglesen', 'zugschreiben', 'aufbau', 'boss', 'preise', 'einkauf', 'markt', 'flight', 'zaehlen', 'mattturm'].includes(st.typ)
-    || st.typ === 'quiz' || (st.intro && st.intro.split(' ').length > 24)); // Stationen mit eigenem Fenster ausgenommen
+    || st.introFenster || st.typ === 'quiz' || (st.intro && st.intro.split(' ').length > 24)); // Stationen mit eigenem Fenster ausgenommen
 
   // Lehrkraft 21.12. (Fable D11, Variante 1): Lange Erklärungen (über 45 Wörter) stehen nicht mehr in einem Block, sondern
   // Wort für Wort gleich auf zwei bis vier kurzen Seiten mit „Weiter“, getrennt nur an Satzenden. „Los!“ auf der letzten Seite.
@@ -1289,22 +1289,22 @@
   // Wird die Vorführung abgebrochen (z. B. „Neu“), geht es trotzdem mit after() weiter, solange die Station offen ist;
   // sonst blieben Brett und Figur ohne Bedienung (Fable K2).
   const VORF = {
-    r: { start: 'd4', satz: 'Das ist der Turm. Er zieht gerade: vor, zurück und zur Seite, so weit er will.',
+    r: { start: 'd4', satz: 'Das ist der Turm. Er zieht gerade, so weit er will.',
       zuege: [['d7', 'Vor …'], ['d2', '… zurück …'], ['g2', '… und zur Seite.']],
-      kiste: { wall: 'g5', bis: 'g4', gegen: 'g7', text: 'Aber über eine Kiste kommt er nicht. Er bleibt davor stehen.' } },
-    b: { start: 'd4', satz: 'Das ist der Läufer. Er zieht schräg, so weit er will.',
-      zuege: [['g7', 'Schräg nach vorn …'], ['e5', '… schräg zurück …'], ['b8', '… in alle schrägen Richtungen. Er bleibt immer auf seiner Farbe.']],
-      kiste: { wall: 'd6', bis: 'c7', gegen: 'e5', text: 'Über eine Kiste kommt er nicht. Er bleibt davor stehen.' } },
-    q: { start: 'd4', satz: 'Das ist die Dame, die stärkste Figur. Sie zieht wie Turm und Läufer zusammen: gerade und schräg, so weit sie will.',
-      zuege: [['d7', 'Gerade …'], ['g4', '… schräg …'], ['b4', '… und zur Seite.']],
+      kiste: { wall: 'g5', bis: 'g4', gegen: 'g7', text: 'Stopp! Der Turm kann die Kiste nicht überspringen.' } },
+    b: { start: 'd4', satz: 'Der Läufer zieht schräg, so weit er will.',
+      zuege: [['g7', 'Schräg nach vorn …'], ['e5', '… schräg zurück …'], ['b8', 'Immer auf derselben Farbe!']],
+      kiste: { wall: 'd6', bis: 'c7', gegen: 'e5', text: 'Stopp! Die Kiste versperrt den Weg.' } },
+    q: { start: 'd4', satz: 'Die Dame ist die stärkste Figur. Sie kann beides!',
+      zuege: [['d7', 'Gerade wie der Turm …'], ['g4', '… schräg wie der Läufer …'], ['b4', '… und zur Seite!']],
       kiste: { wall: 'e4', bis: 'd4', gegen: 'g4', text: 'Über eine Kiste kommt auch die Dame nicht.' } },
-    k: { start: 'e4', satz: 'Das ist der König, die wichtigste Figur. Kann er sich nicht mehr retten, ist die Partie verloren. Er zieht in jede Richtung, aber nur ein Feld weit.',
+    k: { start: 'e4', satz: 'Der König ist die wichtigste Figur. Ein Feld in jede Richtung!',
       zuege: [['e5', 'Ein Feld vor …'], ['f6', '… ein Feld schräg …'], ['g6', '… ein Feld zur Seite …'], ['g5', '… und ein Feld zurück. Immer nur eins.']] },
-    n: { start: 'd4', satz: 'Das ist der Springer. Er springt wie ein L: zwei Felder gerade, dann eins zur Seite.',
+    n: { start: 'd4', satz: 'Das ist der Springer. Er springt wie ein L!',
       zuege: [['e6', 'Zwei nach vorn, eins zur Seite …', 'd6'], ['g5', '… zwei zur Seite, eins nach unten …', 'g6']],
-      sprung: { start: 'g5', walls: ['f4', 'f5', 'f6', 'g4', 'g6', 'h4', 'h5', 'h6'], ziel: 'e4', ueber: 'e5', text: 'Als Einziger springt er über alles drüber, sogar über Kisten.' } },
-    p: { start: 'e2', satz: 'Das ist der Bauer. Er zieht nur geradeaus nach vorn, ein Feld weit, und nie zurück.',
-      zuege: [['e4', 'Von seinem Startfeld darf er zwei Felder gehen …'], ['e5', '… danach nur noch eins.']],
+      sprung: { start: 'g5', walls: ['f4', 'f5', 'f6', 'g4', 'g6', 'h4', 'h5', 'h6'], ziel: 'e4', ueber: 'e5', text: 'Als Einziger springt er über alles. Sogar über Kisten!' } },
+    p: { start: 'e2', satz: 'Das ist der Bauer. Er zieht ein Feld vorwärts. Nie zurück!',
+      zuege: [['e4', 'Vom Startfeld darf er auch zwei Felder vor …'], ['e5', '… danach nur noch eins.']],
       stopp: { wall: 'e6', text: 'Steht etwas vor ihm, kommt er nicht vorbei.' } }
   };
   // Vorführung einer Station: die Gangart der Figur (demo: true) oder eine eigene aus VORFUEHRUNG (demo: 'zweiBauern')
@@ -1384,15 +1384,15 @@
       b.on('move', () => {}); b.on('tap', () => {}); b.on('select', () => {}); ctx.select(() => false); b.select(-1);
       const zeige = pcs => b.set({ pieces: pcs.map(([p, q], j) => ({ id: 700 + j, p, sq: S(q) })), items: {}, marks: {} });
       zeige([['P', 'e2'], ['P', 'e3']]);
-      ctx.say('Schau zu: Zwei weiße Bauern stehen hintereinander. Der hintere kommt nicht weiter, denn vor ihm steht eine Figur, auch wenn es eine eigene ist.');
+      ctx.say('Zwei weiße Bauern hintereinander! Der vordere versperrt dem anderen den Weg.');
       b.arrow(S('e2'), S('e3'), 'bad', 2600); if (!await ctx.wait(3600)) return;
       b.arrow(S('e3'), S('e4'), 'good', 900); if (!await ctx.wait(900)) return;
       zeige([['P', 'e2'], ['P', 'e4']]);
-      ctx.say('Erst wenn der vordere Bauer weiterzieht, ist der Weg frei.');
+      ctx.say('Jetzt zieht der vordere Bauer weiter. Der Weg ist frei!');
       if (!await ctx.wait(1600)) return;
       b.arrow(S('e2'), S('e3'), 'good', 900); if (!await ctx.wait(900)) return;
       zeige([['P', 'e3'], ['P', 'e4'], ['n', 'e5']]);
-      ctx.say('Auch vor einer schwarzen Figur bleibt der Bauer stecken: Geradeaus kommt er nicht vorbei.');
+      ctx.say('Eine schwarze Figur steht im Weg. Geradeaus kommt er nicht vorbei.');
       b.arrow(S('e4'), S('e5'), 'bad', 2600); if (!await ctx.wait(3400)) return;
       gesehen(); if (!ctx.nurDemo) { ctx.say('Jetzt du!', 'good'); await ctx.wait(700); }
     },
@@ -1708,7 +1708,7 @@
       const oben = q => (q >> 3) === 7, belegt = q => pferde.some(p => p.sq === q);
       const zeichne = () => { const marks = {}; for (let f = 0; f < 8; f++) if (!belegt(56 + f)) marks[56 + f] = 'goal'; b.set({ pieces: pferde.map(p => ({ id: p.id, p: 'N', sq: p.sq })), items: {}, marks }); b.select(sel); };
       ctx.counter('Parken'); busy = false;
-      ctx.say((st.nurParken ? '' : 'Zum Schluss: ') + 'Parke die Pferde! Bring alle acht Springer von ganz unten in die oberste Reihe, auf jedes Feld einen. Ein Springer, der oben steht, bleibt geparkt. Diesmal ohne Hilfspunkte.');
+      ctx.say((st.nurParken ? '' : 'Zum Schluss: ') + 'Parke die Pferde! Bring alle acht Springer ohne Hilfspunkte in die oberste Reihe. Wer oben ankommt, bleibt dort.');
       zeichne();
       ctx.select(q => !fertig && belegt(q) && !oben(q));
       b.on('select', q => { sel = q; });
@@ -2038,7 +2038,7 @@
   TYPES.setup = (ctx, st) => {
     const b = ctx.board;
     const HOME = { R: ['a1', 'h1'], N: ['b1', 'g1'], B: ['c1', 'f1'], Q: ['d1'], K: ['e1'], P: ['a2', 'b2', 'c2', 'd2', 'e2', 'f2', 'g2', 'h2'] };
-    const LOB = { R: 'Die Türme stehen außen in den Ecken, wie bei einer echten Burg.', N: 'Die Springer stehen neben den Türmen, wie Pferde neben dem Burgtor.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame mag ihre Farbe: Die weiße Dame steht auf dem hellen Feld.', K: 'Der König steht neben seiner Dame.', P: 'Die Bauern stehen wie eine Mauer davor.' };
+    const LOB = { R: 'Die Türme stehen in den Ecken.', N: 'Die Springer stehen neben den Türmen, wie Pferde neben dem Burgtor.', B: 'Die Läufer stehen neben den Springern.', Q: 'Weiße Dame, helles Feld!', K: 'Der König steht neben seiner Dame.', P: 'Die Bauern stehen wie eine Mauer davor.' };
     const HINT = { R: 'Die Türme stehen in den Ecken.', N: 'Die Springer stehen neben den Türmen.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame steht auf ihrer eigenen Farbe: die weiße Dame auf dem hellen Feld.', K: 'Der König steht neben der Dame.', P: 'Die acht Bauern stehen in der Reihe direkt vor den anderen Figuren.' };
     const TYPEN = ['R', 'N', 'B', 'Q', 'K', 'P'];
     // Auswahl unten gemischt, damit sie die Reihenfolge der Aufstellung nicht verrät (Johannes 6.12.)
@@ -2070,7 +2070,7 @@
         b.set({ pieces: weiss().concat(schwarz()), items: {}, marks: {} });
         // Lehrkraft 20.12. (Test Kapitel 1): Die Grundstellung bleibt stehen, bis das Kind „Ich hab’s mir gemerkt“ tippt.
         // Hier steht auch, was zum Brett gehört: helles Feld rechts unten, Weiß unten, Weiß fängt an.
-        ctx.say('So sieht die Grundstellung aus. Weiß steht unten auf den Reihen 1 und 2, Schwarz oben auf den Reihen 7 und 8. Rechts unten liegt immer ein helles Feld. Weiß fängt an, dann ziehen beide abwechselnd. Schau sie dir gut an!');
+        ctx.say('Das ist die Grundstellung. Weiß steht auf Reihe 1 und 2, Schwarz auf 7 und 8. Rechts unten liegt immer ein helles Feld. Weiß beginnt. Dann zieht ihr abwechselnd.');
         await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Ich hab’s mir gemerkt</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
         if (!ctx.alive()) return;
         ctx.tray(null);
@@ -2078,16 +2078,16 @@
         b.set({ pieces: [] });
         if (!await ctx.wait(1400)) return;
       }
-      busy = false; draw(); tray(); ctx.say(st.intro);
+      busy = false; draw(); tray(); ctx.say('Tippe unten auf eine Figur, dann auf ihr Feld. Schon aufgestellt? Du kannst sie noch versetzen.');
     }
     async function erdbeben() {
       busy = true; runde = 2; sel = -1; chosen = null; falsch = new Set(); ctx.counter('Runde 2/2');
       const P = progress.rekorde || {}, rek = P[st.id];
-      const k = await ctx.overlay(`<h3>Runde 2: Erdbeben!</h3><p>Gleich wackelt das Brett, und alle weißen Figuren purzeln durcheinander. Stell sie so schnell du kannst wieder richtig auf: Tippe eine Figur an, dann ihr Feld. Steht dort schon eine, tauschen die beiden die Plätze. Wenn alles stimmt, tippe auf „Fertig – prüfen“.</p>${rek ? `<p>Dein Rekord: <b>${rek} Sekunden</b></p>` : ''}`, ['Los!']);
+      const k = await ctx.overlay(`<h3>Runde 2: Erdbeben!</h3><p>Nach dem Beben läuft die Uhr! Tippe auf zwei Figuren, um ihre Plätze zu tauschen. Steht alles richtig? Tippe auf „Fertig – prüfen“.</p>${rek ? `<p>Dein Rekord: <b>${rek} Sekunden</b></p>` : ''}`, ['Los!']);
       if (k < 0 || !ctx.alive()) return;
       // Lehrkraft 9.12.: erst einprägen – die Figuren verschwinden erst, wenn das Kind auf „Ich hab’s mir gemerkt“ drückt
       placed = weiss(); draw();
-      ctx.say('Schau dir die Aufstellung noch einmal genau an. Hast du sie dir gemerkt?');
+      ctx.say('Die Grundstellung. Hast du sie dir gemerkt?');
       await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Ich hab’s mir gemerkt</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
       if (!ctx.alive()) return;
       ctx.tray(null); ctx.say('Achtung … ERDBEBEN!', 'bad');
