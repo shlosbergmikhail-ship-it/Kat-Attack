@@ -128,8 +128,8 @@
       A = aufg; fig = A.figuren.map(x => ({ ...x })); busy = false; draw(); leiste();
       if (brett && A.hindernisse.length) { brett.classList.add('purzelt'); ctx.later(() => brett.classList.remove('purzelt'), 1300); }
       ctx.say(stufe >= 3
-        ? 'Alles durcheinander, und überall liegen Hindernisse! Nur der Springer kann darüber springen. Die Risse stören nicht. Bring alle Figuren mit richtigen Zügen zurück in die Grundstellung.'
-        : 'Alle Figuren sind über das Brett gepurzelt! Bring sie mit richtigen Zügen zurück in die Grundstellung. Du entscheidest, welche Figur zuerst zieht. Über den Riss darfst du ziehen.');
+        ? 'Über Risse darf jede Figur ziehen. Wer muss zuerst Platz machen?'
+        : 'Welche Figur ziehst du zuerst nach Hause? Über den Riss darfst du ziehen.');
     }
     function neu() { const a = aufgabe(stufe); letzte[st.id] = { a, zuege: 0 }; beginnen(a); }
     ctx.select(q => !busy && fig.some(x => x.sq === q), (von, nach) => { const i = fig.findIndex(x => x.sq === von); return i >= 0 && ziele(fig[i].p, von, besetztOhne(i)).includes(nach); });

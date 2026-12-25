@@ -230,6 +230,6 @@
     party();
     neu(); busy = true; draw(); leiste();
     ctx.say('Ich tanze übrigens auch schräg.');
-    ctx.later(() => { busy = false; draw(); ctx.say('DJ Krümel legt auf! Bring die Läufer zu den leuchtenden Tanzflächen. Dort tanzt dann eine Katze mit.'); }, 1600);
+    ctx.later(() => { busy = false; draw(); ctx.say('DJ Krümel legt auf! Bring die Läufer zu den leuchtenden Tanzflächen!'); }, 1600);
   };
 })(typeof window !== 'undefined' ? window : globalThis);
