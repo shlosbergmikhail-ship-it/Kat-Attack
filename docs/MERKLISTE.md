@@ -1,6 +1,6 @@
 # Merkliste (Stand 24.12.2026)
 
-## Katzenarena: neue Stellungen (Lehrkraft 25.12., auf der Prüfseite)
+## Katzenarena: neue Stellungen (Lehrkraft 25.12., übernommen)
 - Bauernschlacht (drei Runden), „Springer, Läufer, Bauern“ (früher „Springer und Bauern“, zwei Runden) und „Könige und Bauern“. Dame, Türme, „Springer fangen“ und die Prüfung sind unverändert
 
 ## Übernommen am 24.12.2026 (PR 127)
