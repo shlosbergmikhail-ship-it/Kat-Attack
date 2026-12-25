@@ -270,7 +270,7 @@
     const rek = st.typ === 'race' ? (CA.progress().rekorde || {})[A.id] || 0 : 0;
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
-    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><svg class="kd-schiff-wasser" viewBox="0 0 250 80" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="125" cy="40" rx="122" ry="37" fill="#8CC4EA" stroke="#D9F0FA" stroke-width="4"/></svg>${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}<span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
+    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
     if (A.bild) return `<button type="button" class="${cls} kd-haus${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=1" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
@@ -597,8 +597,8 @@
       gruppen: ['Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Felder zählen', 'Prüfung'], weg: WEG,
       teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [punkt(ganz * i / (STEINE.length - 1))], nr: t.s.boss ? undefined : [String(i + 1)],
         symbol: t.s.boss ? 'pruef' : t.s.typ === 'mower' ? 'fleiss' : t.s.typ === 'apples2' ? 'aepfel' : t.s.typ === 'zaehlen' ? 'zaehlen' : undefined })),
-      abs: [{ id: 'k1-zaehlen', form: 'zaehlen', box: [70, 640, 220, 140], wege: [[[440, 715], [292, 708]]] },
-        ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, box: [822, 196, 256, 214], wege: [[[796, 310], [838, 310]]], wahl: FLEISS }] : [])] };
+      abs: [{ id: 'k1-zaehlen', form: 'zaehlen', box: [838, 238, 232, 145], wege: [[[796, 310], [838, 310]]] },
+        ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, box: [52, 616, 256, 194], wege: [[[440, 715], [282, 736]]], wahl: FLEISS }] : [])] };
     const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];
     CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', schildX: 925, ANKUNFT: [''],

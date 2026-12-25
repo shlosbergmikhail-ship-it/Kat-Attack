@@ -29,7 +29,7 @@
 @media (max-width: 520px) { .sf-fenster { padding: 8px; } .sf-fenster > .card { padding: 10px 8px 12px; } .sf-szene { height: clamp(210px, 40vh, 300px); } .sf-steg { gap: 4px; padding: 5px; } .sf-matrose { border-width: 2.500px; } .sf-matrose > img { height: 78px; } .sf-matrose b { font-size: 13px; } .sf-matrose small { font-size: 11.500px; } .sf-stein { width: 25px; height: 25px; right: 1px; top: 1px; } .sf-stein img { width: 19px; height: 19px; } .sf-fenster .sf-satz { font-size: 15px; } }
 @media (max-height: 560px) { .sf-szene { height: 190px; } .sf-matrose > img { height: 56px; } }
 /* Schiff auf der Hafenkarte */
-.kd-schiff { border: 0; background: none; padding: 0; color: #4A2A14; } .kd-schiff .sf-schiff { width: 78%; margin: 0 auto; filter: drop-shadow(0 5px 3px rgba(20, 50, 70, .35)); }
-.kd-schiff-wasser { position: absolute; left: 0; width: 100%; bottom: 40px; height: 34%; }
+.kd-schiff { border: 0; background: none; padding: 0; color: #4A2A14; } .kd-schiff .sf-schiff { width: 74%; margin: 0 auto; filter: drop-shadow(0 5px 3px rgba(20, 50, 70, .35)); }
+.kd-schiff-wasser { position: absolute; left: 0; width: 100%; bottom: 30px; }
 .kd-schiff.zu .sf-schiff { filter: grayscale(.7); } .kd-schiff.fertig .kd-haus-schild { background: #FBE3A0; } .kd-schiff.zu .kd-haus-schild { background: #E6DBC8; } .kd-schiff.lockt { animation: kd-lockt 2.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sf-boot, .sf-wellen, .sf-neu, .sf-glanz path, .sf-szene.fahrt .sf-boot, .kd-schiff.lockt { animation: none; } }
