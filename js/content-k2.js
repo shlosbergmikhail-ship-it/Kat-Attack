@@ -41,10 +41,9 @@ window.KAPITEL2 = {
     // Audit 19.12.: kurze Pflichtübung zum Bauerndiplom (Nr. 1); die längere Station bleibt Kür
     { id: 'k2-zaehlen-kurz', titel: 'Felder zählen', gruppe: 'Felder zählen', typ: 'zaehlen', runden: 3, antippen: true,
       intro: 'Tippe alle Felder an, auf die deine Figur ziehen kann. Auch die am Rand! Tippe dann auf „Fertig“.' },
-    // Lehrkraft 19.12.: Felder zählen (Bauerndiplom Nr. 1) als Kür im Mäusehafen; Wiederholung im Turnierlager
-    { id: 'k1-zaehlen', bonus: true, titel: 'Worauf passt die Figur auf?', gruppe: 'Extra: Felder zählen', typ: 'zaehlen', runden: 6,
-      antippen: true,
-      intro: 'Deine Figur passt auf Felder auf. Im Schach heißt das: Sie kontrolliert sie. Tippe alle Felder an, auf die sie ziehen kann!' },
+    // Johannes 25.12.: Kür im Mäusehafen (js/nachtwache.js). „Worauf passt die Figur auf?“ steht seitdem im Parkplatz
+    { id: 'k2-nachtwache', bonus: true, sprecher: 'flosse', titel: 'Nachtwache im Leuchtturm', gruppe: 'Extra: Nachtwache', typ: 'nachtwache', introFenster: true,
+      intro: 'Diebe klauen nachts unseren Fisch! Deine Figur ist das Licht. Sie leuchtet dorthin, wo sie hinziehen kann.' },
     // Neue Prüfung (Lehrkraft 9.12.: „Neue einfache Prüfung“): drei „Lohnt sich?“, drei „Finde den Schlag“. 5 von 6.
     // Lehrkraft 12.12. (abends): Werte und Tausch sind zum Fischmarkt gewandert; die Prüfung fragt nur noch das Schlagen ab.
     // Je Figur eine Stellung mit Königen: Genau ein Schlag ist möglich, die geschlagene Figur ist ungeschützt (tools: siehe Notiz).
@@ -97,6 +96,10 @@ window.KAPITEL2 = {
 window.PARKPLATZ = {
   id: 'park', titel: 'Parkplatz', name: 'Parkplatz: ausgeklammerte Stationen', untertitel: 'Nur im Testmodus sichtbar. Ihr Platz im Lernpfad steht noch nicht fest.',
   stationen: [
+    // Johannes 25.12.: bis dahin Kür im Mäusehafen, dort steht jetzt die Nachtwache
+    { id: 'k1-zaehlen', herkunft: 'bisher Kapitel 2', titel: 'Worauf passt die Figur auf?', gruppe: 'Extra: Felder zählen', typ: 'zaehlen', runden: 6,
+      antippen: true,
+      intro: 'Deine Figur passt auf Felder auf. Im Schach heißt das: Sie kontrolliert sie. Tippe alle Felder an, auf die sie ziehen kann!' },
     { id: 'k1-koenig4', herkunft: 'bisher Kapitel 1', titel: 'Sicherer König', gruppe: 'König', typ: 'collect', figur: 'k',
       intro: 'Der König darf nie auf ein Feld, das eine schwarze Figur angreift. Rote Punkte zeigen solche Felder.',
       auftrag: 'Sammle alle Fische, ohne auf ein angegriffenes Feld zu treten.',

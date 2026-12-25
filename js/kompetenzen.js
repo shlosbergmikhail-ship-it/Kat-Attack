@@ -25,6 +25,7 @@ window.KOMPETENZ = {
   'k1-bauer-stopp': { f: 'Bauer blockiert', kann: 'Du weißt: Steht etwas vor dem Bauern, kommt er nicht weiter.' },
   'k1-bauer3': { f: 'Umwandlung', kann: 'Du weißt: Ein Bauer auf der letzten Reihe verwandelt sich.' },
   'k1-aufstellung': { f: 'Grundstellung', kann: 'Du kannst die Grundstellung aufbauen.' },
+  'k2-nachtwache': { f: 'Felder bewachen', kann: 'Du stellst deine Figur so, dass sie auf mehrere Felder zugleich aufpasst.' },
   'k1-zaehlen': { f: 'Felder zählen', kann: 'Du zählst genau, auf wie viele Felder eine Figur ziehen kann.' },
   'k1-buchstaben': { f: 'Notation', kann: 'Du kennst die Buchstaben der Figuren: K, D, T, L, S.' },
   'k1-aufbau': { f: 'Stellung aufbauen', kann: 'Du baust eine Stellung auf, die in Buchstaben aufgeschrieben ist.' },

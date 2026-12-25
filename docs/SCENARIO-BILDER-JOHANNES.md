@@ -1,0 +1,203 @@
+# Bilder von Johannes aus Scenario
+
+Stand 25.12.2026. Alle Bilder hier sind mit dem **Gratis-Zugang** von Scenario entstanden: 27 Bilder, daraus 47 Dateien im Ordner `bilder/`.
+
+## Warum diese Liste
+
+Solange das Spiel nicht kommerziell ist, dient sie nur der Übersicht. Vor jeder kommerziellen Nutzung (Verkauf, Werbung, bezahlte Lizenz) müssen diese Bilder geklärt oder ersetzt werden:
+
+- Die Preisseite von Scenario erlaubt Bilder aus dem Gratis-Zugang nur für persönliche Zwecke und zum Ausprobieren. Alle bezahlten Tarife enthalten eine kommerzielle Lizenz (https://scenario.com/pricing, abgerufen 24.12.2026).
+- Die Nutzungsbedingungen klingen großzügiger: Sie erlauben kommerzielle Nutzung, ohne den Gratis-Zugang auszunehmen (https://scenario.com/terms-and-conditions, Abschnitt 4.3).
+- Nirgends steht, ob ein späteres Abo auch für ältere Gratis-Bilder gilt. Das vorher schriftlich bei support@scenario.com klären.
+- Sicherer Weg: Tarif buchen und die Bilder mit den Prompts unten neu erzeugen.
+
+Das ist eine Übersicht, keine Rechtsberatung.
+
+## Bilder im Spiel
+
+| Nr. | Was | Dateien in `bilder/` | erstellt |
+|---|---|---|---|
+| 1 | Kapitän Flosse, ganze Figur | `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
+| 2 | Brettrahmen Mäusehafen | `brett-hafen.webp` | 23.12. |
+| 3 | Hafenkarte (Bucht) | `hafen-bucht.webp`, `hafen-bucht-frei.webp` | 23.12. |
+| 4 | Backhaus | `karte-backhaus.webp` | 24.12. |
+| 5 | Schneckenrennen | `karte-schnecke.webp` | 24.12. |
+| 6 | Lorenrennen | `karte-lorenbahn.webp` | 24.12. |
+| 7 | Seilbahnrennen | `karte-seilbahn.webp` | 24.12. |
+| 8 | Karussell | `karte-karussell.webp` | 24.12. |
+| 9 | Das große Erdbeben | `karte-erdbeben.webp` | 24.12. |
+| 10 | Das Nachbeben | `karte-nachbeben.webp` | 24.12. |
+| 11 | Thron im Tellerspiel und Kartenstein „Zum Thron!“ | `thron.webp`, `karte-thron.webp` | 24.12. |
+| 12 | Teller im Tellerspiel | `teller.webp` | 24.12. |
+| 13 | Zum Thron, Szene 1 (Brezel) | `k1-thron-1.webp` | 24.12. |
+| 14 | Zum Thron, Szene 2 (Baron) | `k1-thron-2.webp` | 24.12. |
+| 15 | Zum Thron, Szene 3 (Mira) | `k1-thron-3.webp` | 24.12. |
+| 16 | Heckenlabyrinth | `karte-hecke.webp` | 24.12. |
+| 17 | Heckenlabyrinth im Dunkeln | `karte-hecke-nacht.webp` | 24.12. |
+| 18 | Großputz | `karte-putz.webp` | 24.12. |
+| 19 | Katzen-Disco | `karte-disco.webp` | 24.12. |
+| 20 | Springer-Ziele | `karte-ziel.webp` | 24.12. |
+| 21 | Pferderennen | `karte-renn.webp` | 24.12. |
+| 22 | Flosses Schiff | `schiff-rumpf.webp`, `schiff-mast-1.webp`, `schiff-mast-2.webp`, `schiff-mast-3.webp`, `schiff-segel.webp`, `schiff-rad-1.webp`, `schiff-rad-2.webp`, `schiff-rad-3.webp`, `schiff-kiste-1.webp`, `schiff-kiste-2.webp`, `schiff-kiste-3.webp` | 25.12. |
+| 23 | Fünf Matrosen (nur die Maus mit Mopp verwendet) | `matrose-bauer.webp` | 25.12. |
+| 24 | Matrosen Turm, Dame, Springer | `matrose-turm.webp`, `matrose-dame.webp`, `matrose-springer.webp` | 25.12. |
+| 25 | Matrose Läufer | `matrose-laeufer.webp` | 25.12. |
+| 26 | Leuchtturm (Nachtwache) | `karte-leuchtturm.webp` | 25.12. |
+| 27 | Fischdiebe (Nachtwache) | `dieb-schleicht.webp`, `dieb-ertappt.webp` | 25.12. |
+
+Hinweise:
+
+- Nr. 1 (Flosse): Mike hat daraus Gesicht, Pfeifenbild und vier Szenen in Kapitel 2 gemacht. Wird Flosse ersetzt, müssen alle sechs Dateien neu, dazu die Vorlagen `flosse.png` und `flosse-pfeife.png` in `docs/bilder/figuren/`.
+- Zu den Thron-Szenen (`k1-thron-1` bis `-3`) hat Mike später das Kätzchen ergänzt. Die Grundlage ist weiterhin Scenario.
+- Viele Dateien sind nachbearbeitet (freigestellt, umgefärbt, zerlegt). Das ändert nichts an der Herkunft.
+
+## Erstellt, aber nicht im Spiel
+
+- vier Vorstufen von Kapitän Flosse (23.12.)
+- Baron im Tellerschrank, erste Probe (24.12.)
+- kleiner Stall für „Pferde parken“ (24.12.)
+
+## Noch offen: Bilder von Mike
+
+Diese Liste enthält nur die Bilder von Johannes. Auch Mike hat laut `SCENARIO-STILTEST.md` und `SCENARIO-PRODUKTIONSTEST.md` im Gratis-Zugang gearbeitet, unter anderem an Mira, dem Baron, Oma Minka und dem Dorfplatz. Ob davon etwas im Spiel steckt und woher seine übrigen Bilder kommen, muss er selbst ergänzen.
+
+## Neue Bilder eintragen
+
+Nach jedem neuen Scenario-Bild eine Zeile oben und den Prompt unten ergänzen, mit Datum und Tarif.
+
+## Anhang: Prompts und Kennungen
+
+**1. Kapitän Flosse, ganze Figur**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_aUEQGJCSGhrb2xaguTFw8Avh`
+
+> Edit this image, keep the character, clothes, coat, cap, beard, boots, tail, pose, art style and background exactly the same. Change only three things. 1) Remove the dark red scar completely; instead a single short, thin, pale light-grey healed line through the fur of the eyebrow on the right, no red, no blood. 2) Friendlier, mischievous expression: open warm amber eyes with small white highlights, the eyebrow on the right raised high in a playful arch, the other eyebrow relaxed and not frowning, a warm lopsided smile with one tiny fang. He looks like a charming, kind-hearted adventurer, not a villain. 3) Remove the spyglass from behind his shoulder, leaving clean background and coat there; instead a small closed brass spyglass is tucked diagonally into his brown belt at his hip, next to the buckle. No text, no outlines.
+
+**2. Brettrahmen Mäusehafen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_VMrGaEAdwWoZdq2qi9xQGWYx`
+
+> A perfectly square decorative frame seen exactly from above, flat top-down orthographic view, filling the whole image edge to edge. The frame is made of weathered brown harbour dock planks, straight and equally wide on all four sides, about one tenth of the image width. A thick twisted beige rope runs neatly along the inner edge of the frame as a straight square border. In each corner a round wooden mooring post top with rope wound around it. Small harbour details lie only on the wooden frame: a little orange fish, a starfish, a seashell, a small brass anchor, a piece of fishing net. The large inner area is one completely empty, flat, plain, uniform teal-green square with nothing on it. Smooth stylised children's game art, clean angular facets, soft gradients, warm soft light, brown, cream, teal and orange colours. Symmetrical, straight edges, no perspective, no chess squares, no text, no characters.
+
+**3. Hafenkarte (Bucht)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_sJsjmsdtxMEBGog5MF5PF59J`
+
+> Background map for a children's game: a cosy harbour bay of a cat village, seen from high above at a slight angle. About three quarters of the picture, the whole left and centre, is one large, calm, open, almost empty water surface in soft light teal, with only a few faint, low-contrast ripple lines. The coast runs only along the right edge as a narrow strip from top to bottom and along the top right corner: sandy shore, green grass, a red and white striped lighthouse in the top right corner, two small timber-framed fisher houses with red roofs, stacked wooden crates, barrels, fishing nets, baskets of orange fish. One wooden fishing boat with a cream sail is moored at the lower right shore. Two very small sailing boats and three tiny orange and white buoys far apart on the water. Hand-painted storybook style, clean angular shapes, soft gradients, thin dark brown outlines on the buildings, warm friendly daylight, colours teal, cream, warm brown, brick red and a little orange. No pier, no jetty, no bridge, no path on the water, no characters, no text, no letters, no flags with symbols.
+
+**4. Backhaus**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_gyeWKeqLsTGmboZdUYRXQEHA`
+
+> A single cozy village bakery building as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the houses in the reference image: same half-timbered cream walls, same red tiled roof, same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. The bakery has a round stone oven with a brick chimney on the left side and a small curl of steam, a large golden pretzel hanging as the shop sign above an open wooden door, a striped red and cream awning over a window counter with bread loaves. In front of the door lies a tipped-over metal baking tray with many big round golden cookies spilled on the ground. A sack of flour and a basket of bread stand beside the door. Only the bakery and these objects, centred, fully visible with margin on all sides. Plain solid pure white background, no ground, no grass, no water, no boats, no lighthouse, no people, no animals, no text, no letters.
+
+**5. Schneckenrennen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_aj7gethyW32jckfXMj4xL1Z4`
+
+> A tiny royal snail race track as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the reference image: same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. A small oval race track made of pale lavender stone slabs with a low trimmed green hedge around it and a green lawn in the middle. On the track in the front one big cute smiling snail with a purple spiral shell wears a small golden crown and crawls towards a black and white checkered finish line. Over the finish line stands a small wooden arch with purple pennants. On the lawn in the middle stands one large wooden hourglass with golden sand. Next to the track stands a woven basket full of silver fish. Colours: lavender, purple, gold, green. No house, no bakery, no bread, no cookies. Only this race track, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no cats, no text, no letters, no numbers.
+
+**6. Lorenrennen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_emivgtPpHe3kESzQYo5YLZKc`
+
+> A small mine cart railway as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the reference images: same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. One perfectly straight short railway track with wooden sleepers and iron rails on a flat bed of sandy cobblestones. On the rails one sturdy wooden mine cart with iron wheels, heaped full of silver fish. At the far end of the track a small wooden arch with red pennants and a black and white checkered finish banner. Beside the track stands one large wooden hourglass with golden sand. A few grey stone blocks at the edge. Colours: warm sand, grey stone, brown wood, red and blue accents. No house, no hedge, no snail, no bread. Only this railway, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no animals except the fish, no text, no letters, no numbers.
+
+**7. Seilbahnrennen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_ZGK5NdABacrSN7KUhiWi9TuK`
+
+> A small vineyard cable car as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the reference images: same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. A low wooden station platform at the bottom left and a taller wooden tower with a green pointed roof at the top right, connected by one straight rope that runs diagonally upwards. On the rope hang two woven baskets full of silver fish. Between them a small green grassy slope with a few grapevines with purple grapes. At the tower hang green pennants and a black and white checkered finish banner. On the grass stands one large wooden hourglass with golden sand. Colours: green, brown wood, purple grapes, gold. No bakery, no hedge, no snail, no bread. Only this cable car on its small hill, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no animals except the fish, no text, no letters, no numbers.
+
+**8. Karussell**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_EkCXQc8EeKKXSaU3zSKea6ci`
+
+> A small elegant carousel as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the reference images: same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. A round merry-go-round with a pink and cream striped domed roof, golden trim, a small golden crown on top and white columns. Instead of horses, big cute silver-blue fish with little saddles ride up and down on golden poles. The round platform is cream marble with pink diamond tiles. A string of pink pennants hangs around the roof. In front of the carousel stands one large wooden hourglass with golden sand and a few red roses. Colours: pink, cream, gold, rose red. No house, no hedge, no snail, no bread, no horses. Only this carousel, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no cats, no text, no letters, no numbers.
+
+**9. Das große Erdbeben**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_poDLvwA6D3qDZVgCcW5mSZBG`
+
+> A village stone chessboard after an earthquake as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the reference images: same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. One square raised chessboard made of cream and brown stone tiles with a thick grey stone border. A big jagged dark crack runs right across the middle of the board, the two halves are slightly shifted and tilted. Large wooden chess pieces are in a mess on the board: one white rook tilts and wobbles, one white knight and two pawns have toppled over and lie on their sides, one black king leans. Small curved wobble lines beside the leaning pieces, little puffs of dust and a few small stones around the border. Colours: cream, warm brown, grey stone. No hourglass, no flags, no fish, no house, no hedge, no snail. Only this chessboard, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no cats, no text, no letters, no numbers.
+
+**10. Das Nachbeben**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_7VHpDxFQDt3Rwp5bAcckRq3x`
+
+> The same square raised stone chessboard as in the first reference image, same cream and brown tiles, same grey stone border, same camera angle, same hand-drawn storybook style with clean dark brown outlines and soft flat shading, as an isolated game map icon. The crack is now narrow. Several big grey boulders and one thick fallen tree trunk with a few green leaves lie across the middle of the board and block the way. Behind the tree trunk stands one upright white wooden chess rook, and in front stands one upright white wooden chess knight, looking for a way through. Only these two chess pieces, both standing upright. A few small stones and one little puff of dust. Colours: cream, warm brown, grey stone, a little green. No hourglass, no flags, no fish, no house, no hedge, no snail. Only this chessboard, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no cats, no text, no letters, no numbers.
+
+**11. Thron im Tellerspiel und Kartenstein „Zum Thron!“**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_Chmn4Ss8Yi8WZXrBL8eexmwx`
+
+> Children's game item sprite, one single royal throne for a chess king, front view, centered, full object visible. Golden carved wooden frame, plush red velvet backrest and seat with button tufting, a small golden crown with a cat-ear shape on top of the backrest, rounded armrests, short sturdy golden feet. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright green background #00FF00, no floor, no shadow, no text.
+
+**12. Teller im Tellerspiel**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_qAHnadDhPRXHBo1EuLXPPH6e`
+
+> Children's game item sprites, exactly three separate round porcelain plates side by side in one horizontal row with wide gaps between them, same size, seen from slightly above. Each plate is white porcelain with a cobalt blue decorated rim. Left plate: orange pumpkin soup with a cream swirl. Middle plate: two big round golden dumplings in brown gravy. Right plate: one slice of pink strawberry cake with a red cherry on top. Food is large and fills the plate. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright green background #00FF00, no table, no shadow, no cutlery, no text.
+
+**13. Zum Thron, Szene 1 (Brezel)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_Ukh3P72QyNQhGR4DGSgUc8hH`
+
+> Children's storybook game scene, wide shot. The chubby baker cat from the reference image, exactly same design: cream and dark brown face, white chef hat, white apron over mustard skirt, orange arms, striped tail, brown boots. She stands happily on the right side in a warm castle dining hall, full body visible, eyes closed laughing, holding a big silver tray with a shiny silver dome cover. On the left an empty royal throne with golden carved frame and red velvet with a small crown on top. Behind her a tall wooden cupboard with white and blue porcelain plates. Red carpet, warm evening window light. Clean polished cartoon vector style with soft shading, warm colors, no people, no text.
+
+**14. Zum Thron, Szene 2 (Baron)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_8UgKi6NGsuA1bvzfg3vTv7bD`
+
+> Children's storybook game scene. The white aristocratic cat from the reference image, exactly same design: white angular fur, black ears with pink inside, golden monocle with chain, thin curled black moustache, small black goatee, burgundy jacket, cream cravat. He lies relaxed on top of a tall wooden cupboard in a warm castle dining hall, looking away innocently, while one white paw pushes a white plate with blue rim over the edge of the cupboard. The plate tips and is about to fall. Below on the cupboard shelves are stacked white and blue porcelain plates. Red curtains, warm evening window light. Clean polished cartoon vector style with soft shading, warm colors, exactly one cat, no text.
+
+**15. Zum Thron, Szene 3 (Mira)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_TzTJU8RJuUq7qpxx2Xt2yqkJ`
+
+> Children's storybook game scene, wide shot. The black cat teacher from the reference image, exactly same design: black angular fur, round red glasses, green eyes, long teal cloak with golden trim over a cream dress, brown boots, red ribbon on tail. She stands on the right in a warm castle dining hall, full body visible, and points with her paw down at one round dark shadow on the stone floor in the middle. On the left stands a large white wooden chess king piece with a cross on top, about as tall as her waist. Red carpet, tall wooden cupboard with white and blue plates in the background, warm evening window light. Clean polished cartoon vector style with soft shading, warm colors, exactly one cat, no text.
+
+**16. Heckenlabyrinth**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_Jgp7hRmW57CU4hHLUsQWWYUk`
+
+> Children's game map icon: one small round garden hedge maze, seen from above at a slight angle, centered, full object visible. Thick lush green clipped hedges forming only a few wide simple maze rings with light sandy paths between them, one clear entrance at the front, a tiny red flag in the middle. Sunny daylight. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright magenta background #FF00FF, no ground, no shadow, no text.
+
+**17. Heckenlabyrinth im Dunkeln**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_NFvMHJTWCasyzJf4nvcPNTx9`
+
+> Children's game map icon: one small round garden hedge maze at night, seen from above at a slight angle, centered, full object visible. Thick clipped hedges in dark blue green moonlight colors forming only a few wide simple maze rings with violet blue paths between them, one clear entrance at the front, four small lanterns glowing warm yellow on the hedges, a tiny red flag in the middle. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright green background #00FF00, no ground, no shadow, no text.
+
+**18. Großputz**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_xbo3ZLstH8C1Tr2Eb3wYAaTU`
+
+> Children's game map icon: a cleaning scene, one wooden bucket with teal metal bands full of white soap foam, a mop with a wooden handle leaning in it, a few big soap bubbles and a small round puddle of clean water under it, seen from slightly above, centered, full object visible. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright magenta background #FF00FF, no floor, no shadow, no text.
+
+**19. Katzen-Disco**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_A6NwSAuAP4Uvi37jLo4sjFeV`
+
+> Children's game map icon: a small round disco dance floor with glowing colorful square tiles in pink, yellow, turquoise and violet, a big silver mirror ball hanging above it from a small wooden arch, two small loudspeakers left and right, seen from slightly above, centered, full object visible. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright green background #00FF00, no light rays outside, no ground, no shadow, no text.
+
+**20. Springer-Ziele**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_1LmUHJrGELY44U4kDBjyV6Ai`
+
+> Children's game map icon: a round red and white archery target made of straw, standing on a short wooden stand, one golden horseshoe hanging exactly in the center of the target, two small hay bales at its feet, front view, centered, full object visible. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright magenta background #FF00FF, no ground, no shadow, no arrows, no text.
+
+**21. Pferderennen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_j2QaWvkoXNpBbxb4yj6VR7Ef`
+
+> Children's game map icon: a small oval sandy horse race track around a tiny blue pond, a black and white checkered finish flag on a pole at the front, one white and one dark brown wooden chess knight piece racing side by side on the track, low hay bales around the edge, seen from slightly above, centered, full object visible. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright magenta background #FF00FF, no ground, no shadow, no text.
+
+**22. Flosses Schiff**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_RARaTZEMU2K3LbbP4rFWpN2R`
+
+> Children's cartoon game illustration of a cute stout wooden sailing ship, exact flat side view, bow pointing right, whole ship fully visible and centered with margin. Warm brown plank hull with a thick dark brown outline, a red stripe along the hull and a small round anchor emblem. The deck is long, open and flat, with a low railing. Exactly one single tall wooden mast in the middle of the deck, carrying one big cream-colored square sail with two wide blue stripes, and a small red pennant on top. At the back left on the raised stern stands one large wooden ship's steering wheel, fully visible above the railing. At the front right on the deck stands a stack of three wooden crates full of silver fish, fully visible above the railing. Wide empty space between the steering wheel, the mast and the crates. No people, no animals, no ropes, no water. Clean bold dark brown outlines, soft cel shading, warm colors, polished mobile game asset. Isolated on a perfectly uniform solid flat magenta background #FF00FF, no shadow, no ground, no text.
+
+**23. Fünf Matrosen (nur die Maus mit Mopp verwendet)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_H6nxXPLxR9dbzZB6VDHksjCb`
+
+> Children's cartoon game character sheet: exactly five different cute little mouse sailors standing side by side in one row, full body from ears to feet, front view, equal size, clearly separated with wide gaps between them, not overlapping. All wear blue and white striped sailor shirts. From left to right: 1) a strong grey mouse with a red bandana, carrying a wooden mallet; 2) a slim light brown mouse with a white sailor cap, holding a coiled rope; 3) an elegant white girl mouse with a red bow, holding a small golden compass; 4) a cheeky dark brown mouse with a yellow neckerchief, carrying a small crate of silver fish; 5) a tiny round grey mouse with a blue knit cap, holding a mop. Big friendly eyes, happy smiles, pink ears, thin pink tails. Clean bold dark brown outlines, soft cel shading, warm colors, polished mobile game asset. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text, no numbers.
+
+**24. Matrosen Turm, Dame, Springer**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_s7r3xMvYVZjPR6u4pZ9oxsLW`
+
+> (Vorlage: Bild 23) Keep exactly these five mouse sailors in the same style, same clothes, same colors, same objects and same order. Spread them out over the wider canvas with large empty green gaps between them, so that no mouse, ear, tail or object touches or overlaps a neighbour. Every ear and tail is complete. All mice the same size, feet on the same line. Perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.
+
+**25. Matrose Läufer**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_Bh538wca1jPdWLLYPAJE9BMv`
+
+> (Vorlage: Bild 23) Show only the second mouse from the left, alone and centered: the light brown mouse with the white sailor cap, blue and white striped sailor shirt, holding the coiled rope. Same style, same face, same colors. Full body from ears to feet, both round pink ears complete, tail complete. Remove all other mice. Perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.
+
+**26. Leuchtturm (Nachtwache)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_6zunD27jCwbignDXW7zwqhyF`
+
+> Children's game map icon: one stout round lighthouse with red and white stripes standing on a small rocky grassy mound, a warm glowing yellow lantern room on top with a tiny red roof, a small wooden door, a little wooden crate with fish and a coiled rope at its foot. Seen from the front slightly above, centered, full object visible. No light beams, no people, no animals. Warm hand-painted cartoon style, thick clean dark brown outlines, soft cel shading, polished mobile game asset. Isolated on a perfectly uniform solid flat magenta background #FF00FF, no shadow, no text.
+
+**27. Fischdiebe (Nachtwache)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_tRZV5eh3FdgNhNesXaYf9hzU`
+
+> Children's cartoon game character sheet with exactly two poses of the same funny sneaky thief sailor cat side by side, wide gap between them, equal size, full body from ears to feet, not overlapping. The cat is a small black cat with a dark burgundy striped sailor shirt, a black eye mask and a tiny black sailor cap. Left pose: tiptoeing sneakily to the right, cheeky grin, hugging one silver fish in his arms. Right pose: caught and startled, both paws up in the air, wide round eyes, open mouth, the silver fish falling beside him. Harmless and funny, suitable for young children. Clean bold dark brown outlines, soft cel shading, polished mobile game asset. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.

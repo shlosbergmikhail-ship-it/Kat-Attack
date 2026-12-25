@@ -1,0 +1,35 @@
+/* Flosses Schiff (Johannes 25.12.2026), gehört zu js/schiff.js */
+.sf-schiff { position: relative; display: block; width: 100%; aspect-ratio: 830 / 650; }
+.sf-schiff > img, .sf-schiff > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.sf-schiff > .sf-flosse { inset: auto; left: 23.5%; top: 50%; width: 23%; height: auto; }
+.sf-segel { transform-origin: 50% 14%; } .sf-segel.s1 { transform: scaleY(.24); } .sf-segel.s2 { transform: scaleY(.6); }
+.sf-crew img { position: absolute; top: 50.500%; height: 22%; width: auto; } .sf-crew img:nth-child(1) { left: 49.500%; } .sf-crew img:nth-child(2) { left: 55.500%; } .sf-crew img:nth-child(3) { left: 61%; } .sf-crew img:nth-child(4) { left: 66%; } .sf-crew img:nth-child(5) { left: 84%; top: 44%; height: 20%; }
+.sf-neu { animation: sf-neu .8s cubic-bezier(.3, 1.5, .5, 1) .35s both; }
+@keyframes sf-neu { from { opacity: .2; translate: 0 -7%; } to { opacity: 1; translate: none; } }
+.sf-glanz path { animation: sf-glanz 2.4s ease-in-out infinite; } .sf-glanz path:nth-child(even) { animation-delay: 1.2s; }
+@keyframes sf-glanz { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+/* Fenster */
+.sf-fenster > .card { width: min(720px, 100%); max-width: none; padding: 14px 16px 16px; text-align: center; } .sf-fenster h3 { margin: 0 0 6px; }
+.sf-szene { position: relative; overflow: hidden; border: 4px solid #4A2A14; border-bottom: 0; border-radius: 16px 16px 0 0; height: clamp(230px, 43vh, 390px); background: #3E8F8A url(bilder/spiel-hafen.webp) 50% 42% / cover; }
+.sf-boot { position: absolute; left: 50%; bottom: 5%; height: 88%; aspect-ratio: 830 / 650; transform: translateX(-50%); animation: sf-schaukel 4.5s ease-in-out infinite; }
+@keyframes sf-schaukel { 0%, 100% { rotate: -.8deg; translate: 0 0; } 50% { rotate: .8deg; translate: 0 4px; } }
+.sf-wellen { position: absolute; left: -60px; right: 0; bottom: 0; height: 13%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Cpath d='M0 9q15-14 30 0t30 0v31H0z' fill='%232F7F7C'/%3E%3Cpath d='M0 9q15-14 30 0t30 0' fill='none' stroke='%23BFE8E0' stroke-width='3'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x; opacity: .93; animation: sf-welle 5s linear infinite; }
+@keyframes sf-welle { to { transform: translateX(52px); } }
+.sf-fenster .sf-satz { width: fit-content; max-width: 100%; margin: 0 auto 10px; padding: 6px 14px; background: #FFFDF6; border: 3px solid #4A2A14; border-radius: 14px; font-weight: 700; font-size: 17px; line-height: 1.25; color: #4A2A14; }
+.sf-szene.fahrt .sf-boot { animation: sf-fahrt 7s ease-in-out .9s both; }
+@keyframes sf-fahrt { 0% { left: 50%; } 48% { left: 165%; opacity: 1; } 49% { left: 165%; opacity: 0; } 50% { left: -65%; opacity: 0; } 51% { left: -65%; opacity: 1; } 100% { left: 50%; } }
+.sf-steg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 8px; margin-bottom: 12px; border: 4px solid #4A2A14; border-radius: 0 0 16px 16px; background: repeating-linear-gradient(90deg, #B47A45 0 58px, #7E4F27 58px 61px); }
+.sf-matrose { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 6px 2px 7px; border: 3px solid #4A2A14; border-radius: 13px; background: #FFF6E2; color: #4A2A14; font: inherit; cursor: pointer; box-shadow: 0 4px 0 #4A2A14; }
+.sf-matrose:active { transform: translateY(3px); box-shadow: 0 1px 0 #4A2A14; } .sf-matrose:focus-visible { outline: 4px solid #F2B33D; outline-offset: 2px; }
+.sf-matrose > img { height: clamp(70px, 14vh, 118px); max-width: 100%; object-fit: contain; }
+.sf-matrose b { font-size: 16px; line-height: 1.2; } .sf-matrose small { font-size: 13px; line-height: 1.2; color: #6B4A30; }
+.sf-stein { position: absolute; right: 3px; top: 3px; width: 32px; height: 32px; border-radius: 50%; background: #7DB04F; border: 2.500px solid #4A2A14; display: grid; place-items: center; font-size: 15px; } .sf-stein img { width: 25px; height: 25px; }
+.sf-punkte { display: flex; gap: 4px; margin-top: 5px; } .sf-punkte i { width: 13px; height: 13px; border-radius: 50%; border: 2.500px solid #4A2A14; background: #fff; } .sf-punkte i.da { background: #F2B33D; }
+.sf-matrose.fertig { background: #FBE3A0; } .sf-matrose[disabled] { opacity: .6; cursor: default; }
+@media (max-width: 520px) { .sf-fenster { padding: 8px; } .sf-fenster > .card { padding: 10px 8px 12px; } .sf-szene { height: clamp(210px, 40vh, 300px); } .sf-steg { gap: 4px; padding: 5px; } .sf-matrose { border-width: 2.500px; } .sf-matrose > img { height: 78px; } .sf-matrose b { font-size: 13px; } .sf-matrose small { font-size: 11.500px; } .sf-stein { width: 25px; height: 25px; right: 1px; top: 1px; } .sf-stein img { width: 19px; height: 19px; } .sf-fenster .sf-satz { font-size: 15px; } }
+@media (max-height: 560px) { .sf-szene { height: 190px; } .sf-matrose > img { height: 56px; } }
+/* Schiff auf der Hafenkarte */
+.kd-schiff { border: 0; background: none; padding: 0; color: #4A2A14; } .kd-schiff .sf-schiff { width: 74%; margin: 0 auto; filter: drop-shadow(0 5px 3px rgba(20, 50, 70, .35)); }
+.kd-schiff-wasser { position: absolute; left: 0; width: 100%; bottom: 30px; }
+.kd-schiff.zu .sf-schiff { filter: grayscale(.7); } .kd-schiff.fertig .kd-haus-schild { background: #FBE3A0; } .kd-schiff.zu .kd-haus-schild { background: #E6DBC8; } .kd-schiff.lockt { animation: kd-lockt 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sf-boot, .sf-wellen, .sf-neu, .sf-glanz path, .sf-szene.fahrt .sf-boot, .kd-schiff.lockt { animation: none; } }

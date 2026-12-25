@@ -83,7 +83,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   weg();
   // Mäusehafen und Königshof: Kür
   CA.weltkarte.kapitel(K.findIndex(c => c.id === 'k2')); await sleep(30);
-  t(/Worauf passt die Figur auf\?/.test(doc.querySelector('.wk-seite').textContent), 'Mäusehafen: „Worauf passt die Figur auf?“ als Kür am Rand');
+  t(/Nachtwache im Leuchtturm/.test(doc.querySelector('.wk-seite').textContent), 'Mäusehafen: Nachtwache als Kür am Rand');
   CA.weltkarte.kapitel(K.findIndex(c => c.id === 'k4')); await sleep(30);
   t(/Finde alle Wege/.test(doc.querySelector('.wk-seite').textContent), 'Königshof: „Finde alle Wege“ als Kür am Rand');
   CA.weltkarte.kapitel(K.findIndex(c => c.id === 'k5d')); await sleep(30);
