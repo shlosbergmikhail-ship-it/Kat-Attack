@@ -11,19 +11,33 @@
   wenn(I, 'demoOffen', (alt, st) => { const [l, i] = ort(st.id); return !!st.demoTitel && (l > hier || (l === hier && i >= n)); });
   wenn(I, 'demoGesehen', (alt, st) => { const [l, i] = ort(st.id); return l < hier || (l === hier && i < n); });
   wenn(CA, 'kapitelGeschafft', (alt, ch) => (ch === CA.KAPITEL[0] ? hier === L.length - 1 && n >= pflicht[hier] : alt(ch)));
+  // Tore ausprobieren (25.12.): 0 bis 4 geschaffte Stationen im Land, das gerade zu sehen ist
+  const lies = (k, v) => { try { return localStorage.getItem(k) || v; } catch (e) { return v; } }, merk = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+  const U = window.UEBERGANG = { art: 'felder', ton: lies('kat-tor-ton', 'an') === 'an' };
   const css = document.createElement('style');
-  css.textContent = '#su{position:fixed;left:8px;bottom:8px;z-index:39;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:700 14px system-ui,sans-serif}#su[hidden]{display:none}#su>div{display:flex;border:2px solid #1f4e3d;border-radius:22px;overflow:hidden;background:#FFFDF8;box-shadow:0 3px 10px rgba(0,0,0,.25)}#su button,#su select{border:0;background:none;color:#1f4e3d;font:inherit;padding:0 13px;min-height:42px;cursor:pointer}#su button[aria-pressed=true]{background:#1f4e3d;color:#fff}@media(orientation:portrait){#su{flex-direction:row;bottom:auto;top:70px}#su button,#su select{padding:0 10px;min-height:40px}#su select{max-width:158px}}@media(max-width:350px){#su select{max-width:112px}}@media(orientation:landscape) and (max-width:1150px){#su select{max-width:128px}}@media(max-height:480px){#su{flex-direction:row;left:40%}#su select{max-width:104px}}';
+  css.textContent = '#su{position:fixed;left:8px;bottom:8px;z-index:39;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:700 14px system-ui,sans-serif}#su[hidden],#su-uhr[hidden]{display:none}#su-uhr{position:fixed;right:10px;bottom:10px;z-index:39;background:#1f4e3d;color:#fff;font:700 14px system-ui,sans-serif;border-radius:18px;padding:8px 14px}#su>div{display:flex;border:2px solid #1f4e3d;border-radius:22px;overflow:hidden;background:#FFFDF8;box-shadow:0 3px 10px rgba(0,0,0,.25)}#su button,#su select{border:0;background:none;color:#1f4e3d;font:inherit;padding:0 13px;min-height:42px;cursor:pointer}#su button[aria-pressed=true]{background:#1f4e3d;color:#fff}#su .su-tor{display:none}#su.mit-tor .su-tor{display:flex}#su.mit-tor button{min-width:30px;padding:0 6px}#su.mit-tor>div:first-child{display:none}@media(orientation:portrait){#su{flex-direction:row;gap:5px;bottom:auto;top:70px}#su button,#su select{padding:0 10px;min-height:40px}#su select{max-width:158px}}@media(max-width:350px){#su.mit-tor button{min-width:28px;padding:0 3px}#su select{max-width:112px}}@media(orientation:landscape) and (max-width:1150px){#su select{max-width:128px}}@media(max-height:480px){#su{flex-direction:row;left:40%}#su select{max-width:104px}}';
   document.head.appendChild(css);
   const b = document.createElement('div'); b.id = 'su'; b.hidden = true;
-  b.innerHTML = '<div><select aria-label="Beispielstand"><option value="">Mein Stand</option><option value="0">Beispiel: Anfang</option><option value="m">Beispiel: Mitte</option><option value="a">Beispiel: alles geschafft</option></select></div>';
+  b.innerHTML = `<div><select aria-label="Beispielstand"><option value="">Mein Stand</option><option value="0">Beispiel: Anfang</option><option value="m">Beispiel: Mitte</option><option value="a">Beispiel: alles geschafft</option></select></div><div class="su-tor" role="group" aria-label="Geschaffte Stationen am Tor"><b style="align-self:center;padding:0 2px 0 11px;color:#1f4e3d">Tor</b>${[0, 1, 2, 3, 4].map(k => `<button type="button" data-n="${k}">${k}</button>`).join('')}</div><div class="su-tor"><button type="button" data-ton="1" aria-label="Ton"></button></div>`;
   const wahl = b.querySelector('select');
+  const spiel = () => folge[hier].filter(id => D.pflichtStein(id)), tore = () => spiel().filter(id => folge[hier].indexOf(id) < n).length;
+  const zeichen = () => { b.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', String(n != null && +x.dataset.n === tore()))); const t = b.querySelector('[data-ton]'); t.textContent = U.ton ? '🔊' : '🔇'; t.setAttribute('aria-pressed', String(U.ton)); b.classList.toggle('mit-tor', hier < L.length - 1); b.querySelectorAll('[data-n]').forEach(x => { x.hidden = +x.dataset.n > spiel().length; }); };
+  b.addEventListener('click', e => {
+    const x = e.target.closest('button'); if (!x) return;
+    if (x.dataset.ton) { U.ton = !U.ton; merk('kat-tor-ton', U.ton ? 'an' : 'aus'); }
+    if (x.dataset.n) { const vor = n == null ? -1 : tore(); const k = +x.dataset.n, S0 = spiel(); n = k ? folge[hier].indexOf(S0[k - 1]) + 1 : 0; wahl.value = ''; D.land(hier); if (k && (k === vor + 1 || k === vor)) { const S = D.torSchritt(S0[k - 1], k === 1); if (S) { setTimeout(() => S.platte(640), 250); if (S.oeffnet) setTimeout(() => S.auf(true), 450); } } }
+    zeichen();
+  });
   const setze = () => { const v = wahl.value; n = v === '' ? null : v === '0' ? 0 : v === 'm' ? Math.floor(pflicht[hier] / 2) : folge[hier].length; };
-  wahl.addEventListener('change', () => { setze(); D.land(hier); });
-  document.body.appendChild(b);
+  wahl.addEventListener('change', () => { setze(); D.land(hier); zeichen(); });
+  // nach jeder wirklich gespielten Station: gemessene Dauer der Rückkehr, vom Tippen auf „Weiter“ bis alles steht
+  const uhr = document.createElement('div'); uhr.id = 'su-uhr'; uhr.hidden = true; document.body.appendChild(uhr); let weg = 0;
+  document.addEventListener('kat-dauer', () => { const d = window.BUEHNE.dauer, ziel = { flug: 2.5, tor: 3 }[d.art] || 1.5; uhr.textContent = `⏱ ${(d.ms / 1000).toFixed(1).replace('.', ',')} s (höchstens ${String(ziel).replace('.', ',')} s)`; uhr.hidden = false; clearTimeout(weg); weg = setTimeout(() => { uhr.hidden = true; }, 5000); });
+  zeichen(); document.body.appendChild(b);
   const schau = () => {
-    if (n != null && document.querySelector('#app .board')) { n = null; wahl.value = ''; }
+    if (n != null && document.querySelector('#app .board')) { n = null; wahl.value = ''; zeichen(); }
     const t = document.querySelector('#app .kd-titel'), l = t && document.querySelector('#app .kd-welt') ? L.findIndex(x => t.textContent.endsWith('· ' + x.name)) : -1, an = l >= 0 && !document.querySelector('.bn-ebene, .overlay');
-    if (l >= 0 && l !== hier) { hier = l; if (n != null) { setze(); D.land(l); } }
+    if (l >= 0 && l !== hier) { hier = l; if (n != null) { if (!wahl.value) wahl.value = '0'; setze(); D.land(l); } zeichen(); }
     if (b.hidden === an) b.hidden = !an;
   };
   new MutationObserver(schau).observe(document.body, { childList: true, subtree: true }); schau();

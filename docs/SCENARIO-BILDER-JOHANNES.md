@@ -230,3 +230,12 @@ Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_2zFRhvDdvNvyxarTr3EXVx56`
 
 **31. Bildbogen Fischkorb und Zugbrücke (Kapitel 1)**  
 Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_P7cwY9zpvzCTkWEfPJuKQhCX`. Umgekippter Korb mit Fischen, Zugbrücke offen und geschlossen von der Seite, hochgeklappte Platte von vorn. Datei: `docs/bilder/figuren/stationen-bruecke-korb.jpg`.
+
+**32. Bildbogen Stadttor (Kapitel 1, Versuch)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_Dg4BpLVPTWxQopcDqruRL12p`. Torbogen von vorn, Holztor, Mauer von vorn, Mauer von oben. Datei: `docs/bilder/figuren/stationen-tor.jpg`.
+
+**33. Bildbogen Torhaus (Kapitel 1, Versuch)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_3QUmBNKbtKQWxFuRjNgxE3p3`. Torhaus mit Schindeldach und Pflaster, bewachsene Mauer, zwei Büsche. Datei: `docs/bilder/figuren/stationen-torhaus.jpg`.
+
+**34. Schräges Torhaus (Kapitel 1, Versuch, Idee Johannes)**  
+Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_obwDNJZNyWWZDwLndT3RTp1p`. Dasselbe Torhaus schräg von vorn mit Maueransätzen, fürs Querformat. Datei: `docs/bilder/figuren/stationen-torhaus-schraeg.jpg`.

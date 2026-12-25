@@ -153,6 +153,32 @@ ORTE['land-dame-haus'] = Image.fromarray(faerbe(faerbe(_r, 158, 179, 62, *BX), 0
 # Zugbrücke der Dorfkarte: zwei hochgeklappte Hälften (quer) und eine hochgeklappte Platte (hochkant)
 ORTE['bruecke-links'], ORTE['bruecke-rechts'], ORTE['bruecke-hoch'] = teil(BK, 335, 30, 499, 260), teil(BK, 505, 30, 665, 260), teil(BK, 60, 390, 310, 610)
 
+# Stadttor (Versuch 25.12., Turm-Land zum Läufer-Land): Rahmen mit höherem Sturz für die Platten, zwei Flügel, Mauerstücke, Wappen
+TO = frei('docs/bilder/figuren/stationen-tor.jpg')
+TH = frei('docs/bilder/figuren/stationen-torhaus.jpg')
+def tor():  # Torhaus mit Dach; der Sturz (Zeilen 92 bis 124) wird höher, damit die Schachfelder hineinpassen
+    r = np.asarray(teil(TH, 30, 35, 465, 485)); y0, y1 = 92, 122; b = [Image.fromarray(r[:y0]), Image.fromarray(r[y0:y1]).resize((r.shape[1], 60), Image.LANCZOS), Image.fromarray(r[y1:])]
+    o = Image.new('RGBA', (r.shape[1], sum(i.height for i in b))); y = 0
+    for i in b: o.paste(i, (0, y)); y += i.height
+    return o
+def wappen(i, b=400, u=830):
+    a = np.zeros((N, N, 4), np.uint8); c = (N // 2, N // 2)
+    for r, f in ((470, (62, 30, 16)), (440, (176, 146, 106)), (380, (62, 30, 16)), (362, (240, 222, 188))): cv2.circle(a, c, r, (*f, 255), -1, cv2.LINE_AA)
+    return ueber(Image.fromarray(a), (i, 500, u, b)).resize((256, 256), Image.LANCZOS)
+def tor_schraeg(D=24):  # schräges Torhaus fürs Querformat; der Sturz wird um D höher, spaltenweise der Schräge nach
+    r = frei('docs/bilder/figuren/stationen-torhaus-schraeg.jpg'); h, w = r.shape[:2]; o = np.zeros((h + D, w, 4), np.uint8)
+    for x in range(w):
+        if x < 299 or x > 705: t = b = 0
+        elif x <= 600: t = 153 + .35 * (x - 300); b = t + 38
+        else: t = 258 - .56 * (x - 600); b = t + 36
+        t, b = round(t), round(b); o[:t, x] = r[:t, x]; o[b + D:, x] = r[b:, x]
+        if b > t: o[t:b + D, x] = np.stack([np.interp(np.linspace(0, b - t - 1, b - t + D), np.arange(b - t), r[t:b, x, c]) for c in range(4)], -1).astype(np.uint8)
+    o = o[40:625, 225:790]; o[:, :3, 3] = 0; return Image.fromarray(o)
+ORTE['tor-schraeg'] = tor_schraeg(); ORTE['tor-rahmen'] = tor(); ORTE['tor-links'], ORTE['tor-rechts'] = Image.fromarray(TO[104:319, 455:525]), Image.fromarray(TO[104:319, 526:596])
+ORTE['busch-1'], ORTE['busch-2'] = teil(TH, 415, 482, 585, 650), teil(TH, 602, 508, 760, 655)
+for _n, _i in (('laeufer', laeufer), ('dame', dame), ('koenig', koenig), ('springer', springer), ('bauer', bauer)): ORTE['wappen-' + _n] = wappen(_i)
+ORTE['wappen-dorfplatz'] = wappen(rathaus, 600, 800)
+
 if __name__ == '__main__':
     for n, i in ORTE.items():
         if not sys.argv[1:] or n in sys.argv[1:]: i.save(f'bilder/{n}.webp', quality=90, method=6); print(n, i.size)

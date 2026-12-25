@@ -1,4 +1,4 @@
-// Geschlossene Brücke in Kapitel 1 (25.12.): Mira sagt, was noch fehlt; jeder mögliche Satz steht im Sprechbuch
+// Geschlossenes Tor in Kapitel 1 (25.12.): Mira sagt, was noch fehlt; jeder mögliche Satz steht im Sprechbuch
 const path = require('path'); const { JSDOM } = require('jsdom');
 const root = path.join(__dirname, '..'), sleep = ms => new Promise(r => setTimeout(r, ms));
 let ok = 0, fehl = 0; const t = (b, x) => { b ? ok++ : fehl++; console.log((b ? 'OK   ' : 'FEHL ') + x); };
@@ -17,17 +17,18 @@ let ok = 0, fehl = 0; const t = (b, x) => { b ? ok++ : fehl++; console.log((b ? 
       if (frei(CA.KAPITEL[0], S.indexOf(s))) continue;
       const n = G.filter(g => !P.stars[g.id] && !frei(CA.KAPITEL[0], S.indexOf(g))).length;
       K.land(l); w.document.querySelector(`[data-kdb="${l}"]`).click(); const m = w.document.querySelector('#kd-mira').textContent; saetze.add(m);
-      if (!(n < vorher && (n === 1 ? m.startsWith('Dir fehlt nur noch ') : m === `Dir fehlen noch ${['', '', 'zwei', 'drei', 'vier'][n]} Stationen. Dann geht’s über die Brücke!`))) t(false, `${L.name}, noch ${n}: ${m}`);
+      if (!(n < vorher && (n === 1 ? m.startsWith('Dir fehlt nur noch ') : m === `Dir fehlen noch ${['', '', 'zwei', 'drei', 'vier'][n]} Stationen. Dann geht das Tor auf!`))) t(false, `${L.name}, noch ${n}: ${m}`);
       vorher = n; P.stars[s.id] = s === G[0] ? erst : 2;
     }
-    t(K.brueckeOffen(l), `${L.name} (${erst} Sterne am Anfang): danach ist die Brücke offen`);
+    t(K.brueckeOffen(l), `${L.name} (${erst} Sterne am Anfang): danach ist das Tor offen`);
   }
   const fehlt = [...saetze].filter(x => !buch.has(x)); t(!fehlt.length, `alle ${saetze.size} Sätze stehen im Sprechbuch ` + fehlt.join(' | '));
   // Zugbrücke (jsdom zeichnet das Format „quer“ ohne Bild; Zustand und Beschriftung müssen trotzdem stimmen)
   Object.keys(P.stars).forEach(k => delete P.stars[k]); K.land(0);
   const br = () => w.document.querySelector('[data-kdb="0"]'); t(!br().classList.contains('auf'), 'Turm-Land offen: Brücke gesperrt');
+  t(['laeufer', 'dame', 'koenig', 'springer', 'bauer', 'dorfplatz'].every(n => require('fs').existsSync(path.join(root, `bilder/wappen-${n}.webp`))) && K.knapp && !CA.hafen?.knapp, 'Jedes der sechs Tore hat sein Wappen');
   t(['links', 'rechts', 'hoch'].every(n => require('fs').existsSync(path.join(root, `bilder/bruecke-${n}.webp`))), 'Bilder der Zugbrücke sind da');
-  t(saetze.has('Dir fehlt nur noch das Turm-Labyrinth. Dann geht’s über die Brücke!'), 'nur noch das Labyrinth: mit Namen');
+  t(saetze.has('Dir fehlt nur noch das Turm-Labyrinth. Dann geht das Tor auf!'), 'nur noch das Labyrinth: mit Namen');
   t(/^⭐ \d+ von 96$/.test(w.document.querySelector('.kd-summe').textContent), 'Sternenzähler');
   t(!errors.length, 'keine Skriptfehler ' + errors.join());
   console.log(`${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);

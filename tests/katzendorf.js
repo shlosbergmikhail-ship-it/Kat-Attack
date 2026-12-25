@@ -69,7 +69,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   abs('k1-turm2').click(); await sleep(30);
   t(/öffnet sich/.test(mira()), 'Gesperrter Abstecher: Hinweis statt Station');
   doc.querySelector('[data-kdb="0"]').click(); await sleep(30);
-  t(!!doc.querySelector('.kd-welt') && mira() === 'Dir fehlen noch vier Stationen. Dann geht’s über die Brücke!', 'Brücke zu: Hinweis');
+  t(!!doc.querySelector('.kd-welt') && mira() === 'Dir fehlen noch vier Stationen. Dann geht das Tor auf!', 'Brücke zu: Hinweis');
   stein('demo:k1-turm1').click(); await sleep(150); weg();
   t(/▶.*Der Turm/.test(doc.querySelector('.topbar .title').textContent), 'Erster Stein öffnet die Station „Der Turm“');
   doc.querySelector('.topbar .back').click(); await sleep(50);
