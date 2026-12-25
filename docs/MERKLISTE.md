@@ -15,7 +15,7 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 
 - [ ] Dorfkarte Kapitel 1 responsiv: hochkant, quer und Laptop, größere Steine, kein Wischen (`js/katzendorf.js` FORMATE/GEO_K1, `tools/karten-boden.py`), freie Flächen als Terrassen-Relief (Lehrkraft 24.12. aus drei Fassungen gewählt; `tools/karten-relief.py`). Die gemalten Kleinigkeiten liegen als Vorlage in `docs/bilder/figuren/deko-1.jpg` und `deko-2.jpg`
 
-## Kapitel 1: Zugbrücke, Fischkorb, Schachfelder (Lehrkraft 25.12., auf der Prüfseite)
+## Kapitel 1: Zugbrücke, Fischkorb, Schachfelder (Lehrkraft 25.12., übernommen)
 - Gesperrte Brücke steht hochgeklappt mit Schloss, kein Weg führt über das Wasser; ist das Land geschafft, klappt sie einmal herunter (`zugbruecke` in `js/katzendorf.js`, `bilder/bruecke-*.webp`)
 - Fische-Stationen: Brezels umgestoßener Korb wie in der Geschichte statt Teich
 - Terrassen tragen zarte Schachfelder (`schach` in `tools/karten-relief.py`)
