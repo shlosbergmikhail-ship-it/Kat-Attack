@@ -32,9 +32,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 1. Reihenfolge und Parkplatz
   {
-    t(JSON.stringify([...new Set(K2.stationen.map(s => s.basis || s.id))]) === JSON.stringify(['k2-schlagen', 'k1-turm3', 'k2-schlagen-laeufer', 'k1-laeufer3', 'k2-schlagen-dame', 'k1-dame3', 'k2-koenig', 'k2-schlagen-springer', 'k2-springer-fleiss', 'k2-aepfel', 'k2-schlagen-bauer', 'k1-bauer2', 'k2-zaehlen-kurz', 'k2-nachtwache', 'k2-boss']) && K2.stationen.filter(s => s.bonus && !s.basis).map(s => s.id).join() === 'k2-nachtwache' && K2.stationen.filter(s => s.typ === 'mower').every(s => (s.stufe < 3 ? s.pflicht && !s.bonus : s.bonus && !s.pflicht)) && ['k2-werte', 'k2-tausch'].every(id => CA.findStation(id).st && CA.KAPITEL[CA.findStation(id).ci].id === 'k6'), 'Kapitel 2 (11.12. abends): je Figur „… schlägt“ und „Der fleißige …“ (Stufe 1 und 2 Pflicht, ab 3 Bonus); dann Werte, Tausch, Prüfung');
+    t(JSON.stringify([...new Set(K2.stationen.map(s => s.basis || s.id))]) === JSON.stringify(['k2-was-schlagen', 'k2-schlagen', 'k1-turm3', 'k2-schlagen-laeufer', 'k1-laeufer3', 'k2-schlagen-dame', 'k1-dame3', 'k2-koenig', 'k2-schlagen-springer', 'k2-springer-fleiss', 'k2-aepfel', 'k2-schlagen-bauer', 'k1-bauer2', 'k2-zaehlen-kurz', 'k2-boss']) && K2.stationen.filter(s => s.bonus && !s.basis).map(s => s.id).join() === 'k2-aepfel' && K2.stationen.filter(s => s.typ === 'mower').every(s => (s.stufe < 3 ? s.pflicht && !s.bonus : s.bonus && !s.pflicht)) && ['k2-werte', 'k2-tausch'].every(id => CA.findStation(id).st && CA.KAPITEL[CA.findStation(id).ci].id === 'k6'), 'Kapitel 2 (11.12. abends): je Figur „… schlägt“ und „Der fleißige …“ (Stufe 1 und 2 Pflicht, ab 3 Bonus); dann Werte, Tausch, Prüfung');
     const geparkt = PARK.stationen.map(s => s.id);
-    t(['k2-angegriffen', 'k2-beschuetzt', 'k2-bedroht', 'k2-angreifen', 'k2-sicher', 'k2-vorsicht1', 'k2-vorsicht2', 'k2-armee1', 'k2-armee2', 'k1-koenig4', 'k1-zaehlen'].every(id => geparkt.includes(id)) && !K1.stationen.some(s => s.id === 'k1-koenig4'), 'Parkplatz: neun K2-Stationen und „Sicherer König“ aus K1');
+    t(['k2-angegriffen', 'k2-beschuetzt', 'k2-bedroht', 'k2-angreifen', 'k2-sicher', 'k2-vorsicht1', 'k2-vorsicht2', 'k2-armee1', 'k2-armee2', 'k1-koenig4', 'k1-zaehlen', 'k2-nachtwache'].every(id => geparkt.includes(id)) && !K1.stationen.some(s => s.id === 'k1-koenig4'), 'Parkplatz: neun K2-Stationen und „Sicherer König“ aus K1');
     t(PARK.stationen.find(s => s.id === 'k2-vorsicht1').titel === 'Die rasenden Figuren', 'Vorsicht 1 heißt jetzt „Die rasenden Figuren“ (Notiz 7.12.)');
     CA.showHome(); await sleep(100);
     t(!/Parkplatz/.test(doc.querySelector('#app').textContent), 'Für Kinder (ohne Testmodus) ist der Parkplatz nicht auf der Karte');
@@ -43,7 +43,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   // 2. Schlagen einführen: jeder Schlag ein Zug, Schwarz opfert sich sofort (Lehrkraft 11.12. abends)
   {
-    for (const st of K2.stationen.filter(s => s.typ === 'schlagfolge')) {
+    for (const st of K2.stationen.filter(s => s.typ === 'schlagfolge' && s.schwarz)) {
       let gut = 0;
       for (let i = 0; i < 60; i++) {
         const R = CA.genOpferRunde(st.figur, st.schwarz[i % st.schwarz.length]); if (!R) continue; // 22.12.: Stufen haben je eine Runde
@@ -57,7 +57,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // 25.12.: gesprochene Vorführung mit fester Stellung; jede Sprechblase hat eine ID, der Text ist der gesprochene Text
     const folge = [], S = w.STIMME, spruch = () => doc.querySelector('.say').dataset.spruch;
     for (let i = 0; i < 600 && !/1\/3/.test(zaehler()); i++) { const x = spruch(); if (x && folge[folge.length - 1] !== x) { folge.push(x); if (sag() !== S.text(x)) folge.push('TEXT!'); } await sleep(40); }
-    t(folge.join() === [1, 2, 3, 4, 5, 6, 7].map(i => 'k2-schlagen-demo-' + i).join(), 'Vorführung: sieben Sprechblasen mit fester ID in der richtigen Reihenfolge: ' + folge.join());
+    t(folge.join() === [2, 5, 6, 7].map(i => 'k2-schlagen-demo-' + i).join(), 'Vorführung: vier Sprechblasen mit fester ID in der richtigen Reihenfolge: ' + folge.join());
     const M = S.marken('k2-schlagen-demo-3', 3000); S.AUFNAHME['k2-schlagen-demo-3'] = { datei: 'x.mp3', marken: { los: 777 } };
     t(M.los > 500 && M.los < 2000 && S.marken('k2-schlagen-demo-3', 3000).los === 777 && !/[{}]/.test(S.text('k2-schlagen-demo-3')), 'Marken: erst geschätzt, mit Aufnahme genau; im Text nicht zu sehen'); delete S.AUFNAHME['k2-schlagen-demo-3'];
     for (let i = 0; i < 80 && !/1\/3/.test(zaehler()); i++) await sleep(200);
@@ -65,7 +65,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const dasBrett = doc.querySelector('#board');
     const lage = () => { const bb = brett(); return Object.assign(C.parseFEN(C.toFEN({ b: bb, turn: 'w', castle: '', ep: -1, half: 0, full: 1 })), { variant: 'army' }); };
     const ohne = C.legalMoves(lage()).find(m => !m.cap);
-    zug(ohne.from, ohne.to); await sleep(60);
+    zug(ohne.from, ohne.to); await sleep(60); zug(ohne.from, ohne.to); await sleep(60); // zwei Fehlversuche: erst der zweite kostet einen Stern
     t(/kein Schlag/.test(sag()), 'Zug ohne Schlag wird abgelehnt: „Das war kein Schlag“');
     let immerEiner = true, schritte = 0;
     for (let n = 0; n < 40; n++) {
@@ -77,12 +77,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     await sleep(800);
     t(immerEiner && schritte >= 2, `Jedes Mal genau ein möglicher Schlag, Schwarz hat sich immer sofort geopfert (${schritte} Schläge)`);
-    t(CA.starsOf('k2-schlagen') === 2, 'Stufe 1 geschafft (ein Fehlversuch → 2 Sterne): ' + CA.starsOf('k2-schlagen'));
+    t(CA.starsOf('k2-schlagen') === 2, 'Stufe 1 geschafft (zwei Fehlversuche → 2 Sterne): ' + CA.starsOf('k2-schlagen'));
     // 24.12.: Pilot der Übergänge (js/buehne.js): alle Stufen auf demselben Brett, jede behält ihre eigenen Sterne
     t(CA.starsOf('k2-schlagen-2') === 3 && CA.starsOf('k2-schlagen-3') === 3 && doc.querySelector('#board') === dasBrett, 'Stufen 2 und 3 auf demselben Brett, eigene Sterne je Stufe');
     const fest = doc.querySelector('.bn-fest');
     t(!!fest && doc.querySelectorAll('.overlay').length === 1 && fest.querySelectorAll('.an').length === 2 && /Stufe 1 noch einmal/.test(fest.textContent) && ['Weiter', 'Nochmal', 'Übersicht'].every(x => knopf(new RegExp('^' + x))), 'Eine Ergebniskarte am Ende des Steins: zwei Sterne, Hinweis auf Stufe 1, drei Knöpfe');
-    const vorher = JSON.stringify(CA.progress().stars); knopf(/^Weiter/).click(); await sleep(200);
+    CA.progress().stars['k2-was-schlagen'] = 3; const vorher = JSON.stringify(CA.progress().stars); knopf(/^Weiter/).click(); await sleep(200);
     t(!!doc.querySelector('.kd-stein.jetzt[data-kd="k1-turm3"]') && !doc.querySelector('.overlay, .bn-ebene, .bn-ding') && JSON.stringify(CA.progress().stars) === vorher, 'Weiter: Hafenkarte, der nächste Stein leuchtet, nichts bleibt liegen');
     await oeffne('k2-schlagen-2', 200); doc.querySelector('.back').click(); await sleep(200);
     t(!!doc.querySelector('.kd-stein') && JSON.stringify(CA.progress().stars) === vorher, 'Zurück aus der Stufe: Karte, keine neuen Sterne');
@@ -124,7 +124,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   {
     await oeffne('k2-boss', 300);
     const st = K2.stationen.find(s => s.id === 'k2-boss');
-    t(st.typ === 'pruefung2' && st.aufgaben.length === 6 && st.aufgaben.every(A => A.art === 'schlag') && /^1\/6/.test(zaehler()), 'Prüfung: 6 Schlag-Aufgaben (seit 12.12. abends ohne Tausch)');
+    t(st.typ === 'pruefung2' && st.aufgaben.length === 6 && st.aufgaben.every(A => A.art === 'schlag') && (doc.querySelector('.hearts').textContent.match(/○/g) || []).length === 6, 'Prüfung: 6 Schlag-Aufgaben (seit 12.12. abends ohne Tausch)');
     // jede Aufgabe: Könige auf dem Brett, genau ein Schlag möglich, die geschlagene Figur ist ungeschützt
     t(st.aufgaben.every(A => { const s = C.parseFEN(A.fen), caps = C.legalMoves(s).filter(m => m.cap); if (!s.b.includes('K') || !s.b.includes('k') || caps.length !== 1) return false; const m = caps[0], n = C.makeMove(s, m); return C.sqName(m.from) + C.sqName(m.to) === A.gut[0] && !C.legalMoves(n).some(x => x.to === m.to); }) && new Set(st.aufgaben.map(A => C.parseFEN(A.fen).b[C.sqIdx(A.gut[0].slice(0, 2))])).size === 6, 'Prüfung: je Figur eine Stellung mit Königen, genau ein Schlag, ungeschützte Figur');
     const antwort = { 'e1e4': 'Lohnt sich nicht', 'c3e4': 'Lohnt sich', 'd3e4': 'Gleich gut' };

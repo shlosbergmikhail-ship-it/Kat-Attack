@@ -12,38 +12,44 @@ window.KAPITEL2 = {
     // Runde 4 (Dame) mit mehr Figuren, die nach und nach in Reichweite ziehen.
     // Lehrkraft 11.12. (abends): dasselbe Prinzip wie in Kapitel 1 – je Figur erst „… schlägt“, dann „Der fleißige …“.
     // Beim Einführen opfert sich nach jedem Schlag sofort eine schwarze Figur: Jeder Schlag ist genau ein Zug.
-    { id: 'k2-schlagen', titel: 'Der Turm schlägt', gruppe: 'Turm', typ: 'schlagfolge', figur: 'r', schwarz: [2, 3, 3], sprechdemo: true,
+    // Johannes und Mike 25.12.: eigener erster Stein. Mira zeigt einen Schlag, dann drei leichte Züge mit nur einer schwarzen Figur
+    { id: 'k2-was-schlagen', titel: 'Was heißt Schlagen?', gruppe: 'Schlagen', typ: 'schlagfolge', sprechdemo: 'schlag',
+      runden: [{ figur: 'r', start: 'e2', schwarz: [['n', 'e6']], text: 'Schlag den Springer! Zieh auf sein Feld.' },
+        { figur: 'b', start: 'c1', schwarz: [['r', 'g5']], text: 'Jetzt der Läufer. Schlag den Turm!' },
+        { figur: 'q', start: 'd1', schwarz: [['b', 'h5']], text: 'Und die Dame? Schlag den Läufer!' }],
+      intro: 'Zieh auf das Feld der schwarzen Figur. So schlägst du sie!' },
+    { id: 'k2-schlagen', titel: 'Der Turm schlägt', gruppe: 'Turm', typ: 'schlagfolge', figur: 'r', schwarz: [2, 3, 3], sprechdemo: 'kette',
       intro: 'Schlag eine schwarze Figur! Zieh auf ihr Feld.' },
     { id: 'k1-turm3', titel: 'Der fleißige Turm', gruppe: 'Turm', typ: 'mower', figur: 'r', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
-      intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst! Überleg dir zuerst die Reihenfolge.' },
+      intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst!' },
     { id: 'k2-schlagen-laeufer', titel: 'Der Läufer schlägt', gruppe: 'Läufer', typ: 'schlagfolge', figur: 'b', schwarz: [2, 3, 3], vorfuehrung: false,
       intro: 'Der Läufer schlägt, wie er zieht: schräg. Schlag eine schwarze Figur!' },
     { id: 'k1-laeufer3', titel: 'Der fleißige Läufer', gruppe: 'Läufer', typ: 'mower', figur: 'b', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
-      intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst! Überleg dir zuerst die Reihenfolge.' },
+      intro: 'Jetzt räumt der Läufer auf. Mit jedem Zug ein Bauer!' },
     { id: 'k2-schlagen-dame', titel: 'Die Dame schlägt', gruppe: 'Dame', typ: 'schlagfolge', figur: 'q', schwarz: [3, 3, 4], vorfuehrung: false,
       intro: 'Die Dame schlägt gerade und schräg. Schlag eine schwarze Figur!' },
     { id: 'k1-dame3', titel: 'Die fleißige Dame', gruppe: 'Dame', typ: 'mower', figur: 'q', bauern: true, maeuse: [4, 5, 5, 6, 6], help: 3,
-      intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst! Überleg dir zuerst die Reihenfolge.' },
+      intro: 'Vier Bauern, vier Züge! Womit fängt die Dame an?' },
     { id: 'k2-koenig', titel: 'Auch der König schlägt', gruppe: 'König', typ: 'koenigschlag',
       aufgaben: ['6k1/5ppp/8/8/8/8/5PPP/4bK2 w - - 0 1', '8/5ppp/3k4/8/2pK4/8/5PPP/8 w - - 0 1', '8/2k5/8/2Pn4/2K5/8/8/8 w - - 0 1'],
       intro: 'Auch der König darf schlagen. Aber nur Figuren, die niemand beschützt!' },
     { id: 'k2-schlagen-springer', titel: 'Der Springer schlägt', gruppe: 'Springer', typ: 'schlagfolge', figur: 'n', schwarz: [2, 3, 3], vorfuehrung: false,
       intro: 'Der Springer landet auf der schwarzen Figur. Was dazwischen steht, ist egal. Schlag eine schwarze Figur!' },
     { id: 'k2-springer-fleiss', titel: 'Der fleißige Springer', gruppe: 'Springer', typ: 'mower', figur: 'n', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
-      intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst! Überleg dir zuerst die Reihenfolge.' },
-    { id: 'k2-aepfel', titel: 'Pferdeäpfel mit Schlagen', gruppe: 'Springer', typ: 'apples2', stufe: 1,
-      intro: 'Jeder hat zwei Springer. Wo einer losspringt, bleibt ein Pferdeapfel liegen. Auf Äpfel darf keiner springen! Schlagen ist erlaubt. Wer nicht mehr springen kann oder keinen Springer mehr hat, verliert.',
-      auftrag: 'Du bist Weiß. Tippe einen Springer an und spring los!' },
-    { id: 'k2-schlagen-bauer', titel: 'Der Bauer schlägt', gruppe: 'Bauer', typ: 'schlagfolge', figur: 'p', schwarz: [1, 2, 2], vorfuehrung: false,
+      intro: 'Hopp, hopp, hopp! Jeder Sprung schlägt einen Bauern.' },
+    // Mike 25.12.: aus „Pferdeäpfel mit Schlagen“ wird das Seepferdchen-Duell, freiwillig am Rand der Karte (Regeln wie vorher)
+    { id: 'k2-aepfel', bonus: true, titel: 'Seepferdchen-Duell', gruppe: 'Extra: Seepferdchen', typ: 'apples2', stufe: 1, introFenster: true,
+      dialog: [['kruemel', 'Pferdeäpfel unter Wasser?'], ['flosse', 'Die heißen hier Seeäpfel, mein Junge. Und die pieksen!']],
+      intro: 'Zwei Seepferdchen gegen zwei. Sie springen wie der Springer. Wo eins losspringt, bleibt ein Seeigel. Darauf darf keiner landen! Schlagen ist erlaubt. Wer nicht mehr springen kann oder kein Seepferdchen mehr hat, verliert.',
+      auftrag: 'Du bist Weiß. Tippe ein Seepferdchen an und spring los!' },
+    { id: 'k2-schlagen-bauer', titel: 'Der Bauer schlägt', gruppe: 'Bauer', typ: 'schlagfolge', figur: 'p', schwarz: [1, 2, 2], sprechdemo: 'bauer',
       intro: 'Achtung! Geradeaus zieht der Bauer nur. Er schlägt schräg nach vorn, ein Feld weit.' },
     { id: 'k1-bauer2', titel: 'Der fleißige Bauer', gruppe: 'Bauer', typ: 'mower', figur: 'p', bauern: true, maeuse: [1, 2, 3, 3, 4], help: 1,
-      intro: 'Schräg nach vorn, ein Feld! So schlägt dein Bauer. Schlag mit jedem Zug einen schwarzen Bauern.' },
+      intro: 'Schräg nach vorn, ein Feld! Schlag den schwarzen Bauern.' },
     // Audit 19.12.: kurze Pflichtübung zum Bauerndiplom (Nr. 1); die längere Station bleibt Kür
-    { id: 'k2-zaehlen-kurz', titel: 'Felder zählen', gruppe: 'Felder zählen', typ: 'zaehlen', runden: 3, antippen: true,
-      intro: 'Tippe alle Felder an, auf die deine Figur ziehen kann. Auch die am Rand! Tippe dann auf „Fertig“.' },
-    // Johannes 25.12.: Kür im Mäusehafen (js/nachtwache.js). „Worauf passt die Figur auf?“ steht seitdem im Parkplatz
-    { id: 'k2-nachtwache', bonus: true, sprecher: 'flosse', titel: 'Nachtwache im Leuchtturm', gruppe: 'Extra: Nachtwache', typ: 'nachtwache', introFenster: true,
-      intro: 'Diebe klauen nachts unseren Fisch! Deine Figur ist das Licht. Sie leuchtet dorthin, wo sie hinziehen kann.' },
+    // Mike 25.12.: Ein Pflichtstein „Worauf passt die Figur auf?“ reicht (hieß „Felder zählen“); die lange Fassung liegt im Parkplatz
+    { id: 'k2-zaehlen-kurz', titel: 'Worauf passt die Figur auf?', gruppe: 'Felder zählen', typ: 'zaehlen', runden: 3, antippen: true, nachbessern: true,
+      intro: 'Deine Figur passt auf alle Felder auf, auf die sie ziehen kann. Tippe sie alle an!' },
     // Neue Prüfung (Lehrkraft 9.12.: „Neue einfache Prüfung“): drei „Lohnt sich?“, drei „Finde den Schlag“. 5 von 6.
     // Lehrkraft 12.12. (abends): Werte und Tausch sind zum Fischmarkt gewandert; die Prüfung fragt nur noch das Schlagen ab.
     // Je Figur eine Stellung mit Königen: Genau ein Schlag ist möglich, die geschlagene Figur ist ungeschützt (tools: siehe Notiz).
@@ -83,7 +89,7 @@ window.KAPITEL2 = {
         if (st.typ === 'koenigschlag') s.intro = `Stufe ${i + 1}! Welche Figur darf dein König schlagen?`;
       }
       // 24.12.: „Der fleißige …“: Stufe 1 und 2 sind immer Pflicht, ab Stufe 3 freiwillig (Schild „Die Fleißigen“, js/katzendorf.js)
-      if (st.typ === 'mower') { if (i < 2) s.pflicht = true; else s.bonus = true; }
+      if (st.typ === 'mower') { if (i < 2) s.pflicht = true; else { s.bonus = true; s.nach = 'k2-springer-fleiss-2'; } } // seit 25.12. ab der Anlegestelle, also nach dem zehnten Stein
       raus.push(s);
     });
   });
@@ -96,7 +102,10 @@ window.KAPITEL2 = {
 window.PARKPLATZ = {
   id: 'park', titel: 'Parkplatz', name: 'Parkplatz: ausgeklammerte Stationen', untertitel: 'Nur im Testmodus sichtbar. Ihr Platz im Lernpfad steht noch nicht fest.',
   stationen: [
-    // Johannes 25.12.: bis dahin Kür im Mäusehafen, dort steht jetzt die Nachtwache
+    // Mike 25.12.: Die Nachtwache kommt erst später; bis dahin liegt die fertige Station hier
+    { id: 'k2-nachtwache', herkunft: 'bisher Kapitel 2', sprecher: 'flosse', titel: 'Nachtwache im Leuchtturm', gruppe: 'Extra: Nachtwache', typ: 'nachtwache', introFenster: true,
+      intro: 'Diebe klauen nachts unseren Fisch! Deine Figur ist das Licht. Sie leuchtet dorthin, wo sie hinziehen kann.' },
+    // Mike 25.12.: lange Fassung von „Worauf passt die Figur auf?“ (Mäusehafen, dort drei Aufgaben)
     { id: 'k1-zaehlen', herkunft: 'bisher Kapitel 2', titel: 'Worauf passt die Figur auf?', gruppe: 'Extra: Felder zählen', typ: 'zaehlen', runden: 6,
       antippen: true,
       intro: 'Deine Figur passt auf Felder auf. Im Schach heißt das: Sie kontrolliert sie. Tippe alle Felder an, auf die sie ziehen kann!' },

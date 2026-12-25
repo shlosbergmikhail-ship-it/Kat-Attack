@@ -1,6 +1,6 @@
 # Bilder von Johannes aus Scenario
 
-Stand 25.12.2026. Alle Bilder hier sind mit dem **Gratis-Zugang** von Scenario entstanden: 27 Bilder, daraus 47 Dateien im Ordner `bilder/`.
+Stand 25.12.2026. Alle Bilder hier sind mit dem **Gratis-Zugang** von Scenario entstanden: 29 Bilder, daraus 51 Dateien im Ordner `bilder/`.
 
 ## Warum diese Liste
 
@@ -44,6 +44,8 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 25 | Matrose Läufer | `matrose-laeufer.webp` | 25.12. |
 | 26 | Leuchtturm (Nachtwache) | `karte-leuchtturm.webp` | 25.12. |
 | 27 | Fischdiebe (Nachtwache) | `dieb-schleicht.webp`, `dieb-ertappt.webp` | 25.12. |
+| 28 | Seepferdchen (Seepferdchen-Duell) | `seepferd-weiss.webp`, `seepferd-schwarz.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
+| 29 | Seeigel (Seepferdchen-Duell) | `seeigel.webp`, `karte-seepferdchen.webp` | 25.12. |
 
 Hinweise:
 
@@ -212,3 +214,13 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_6zunD27jCwbignDXW7zwqhyF`
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_tRZV5eh3FdgNhNesXaYf9hzU`
 
 > Children's cartoon game character sheet with exactly two poses of the same funny sneaky thief sailor cat side by side, wide gap between them, equal size, full body from ears to feet, not overlapping. The cat is a small black cat with a dark burgundy striped sailor shirt, a black eye mask and a tiny black sailor cap. Left pose: tiptoeing sneakily to the right, cheeky grin, hugging one silver fish in his arms. Right pose: caught and startled, both paws up in the air, wide round eyes, open mouth, the silver fish falling beside him. Harmless and funny, suitable for young children. Clean bold dark brown outlines, soft cel shading, polished mobile game asset. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.
+
+**28. Seepferdchen (Seepferdchen-Duell)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_xmSfs9HYBRWMwy6xqhMJ2wZc`
+
+> Children's cartoon chess game asset: one single chess knight piece carved as a seahorse, exact side view facing left. Clearly a chess knight: proud curved horse neck, horse head with long snout, small mane made of rounded fins, standing on a round turned chess piece base with two rings. The lower body curls into a seahorse tail just above the base. Material: smooth ivory cream wood, simple flat cel shading, very thick clean dark brown outline, one small dark eye. Few big shapes, easily readable at small size. Whole piece fully visible, centered, with margin. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.
+
+**29. Seeigel (Seepferdchen-Duell)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_KWDnyJmNZBdvN3o8qLj8uXVt`
+
+> Children's cartoon game asset: one single cute round sea urchin, front view, ball shaped body with about sixteen short thick pointed spikes all around, purple body with lighter violet spike tips, slightly grumpy funny little face with two small eyes. Soft cel shading, very thick clean dark brown outline, few big shapes, easily readable at small size. Whole sea urchin fully visible, centered, with margin. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no water, no text.

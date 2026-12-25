@@ -42,7 +42,7 @@
       geschlagen(p, r) {
         if (p !== p.toLowerCase()) return;
         const f = document.createElement('span'); f.className = 'hb-figur';
-        f.style.backgroundImage = `url("${(window.PIECE_IMG || {})[p] || ''}")`; f.style.animationDelay = `-${(reihe.children.length * 0.7) % 3}s`;
+        f.style.backgroundImage = document.querySelector('.board.seepferd') ? 'url("bilder/seepferd-schwarz.webp?v=1")' : `url("${(window.PIECE_IMG || {})[p] || ''}")`; f.style.animationDelay = `-${(reihe.children.length * 0.7) % 3}s`;
         reihe.appendChild(f);
         const z = f.getBoundingClientRect();
         if (!f.animate || ruhig() || !z.width) return;

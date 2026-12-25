@@ -433,8 +433,8 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
     await oeffne('k1-dame2d'); await sleep(400);
     t(!!doc.querySelector('.tray [data-a=bereit]'), 'Dunkles Labyrinth (Stein 4): Knopf „Bereit“ statt Zeitdruck');
     doc.querySelector('.tray [data-a=bereit]').click(); await sleep(200); t(/im Dunkeln/.test(doc.querySelector('.say').textContent), 'Dunkles Labyrinth: nach „Bereit“ wird es dunkel');
-    await oeffne('k2-aepfel'); await sleep(300);
-    t(doc.querySelectorAll('#board [data-p="N"]').length === 2 && doc.querySelectorAll('#board [data-p="n"]').length === 2, 'Pferdeäpfel mit Schlagen: zwei Springer je Seite'); }
+    await oeffne('k2-aepfel'); await sleep(300); for (let i = 0; i < 2; i++) { const b = doc.querySelector('.overlay button'); if (b) b.click(); await sleep(200); } // 25.12.: Krümel und Flosse, dann die Regeln
+    t(doc.querySelectorAll('#board [data-p="N"]').length === 2 && doc.querySelectorAll('#board [data-p="n"]').length === 2, 'Seepferdchen-Duell: zwei Springer je Seite'); }
   // --- Wer ist bedroht? (Fritz & Fertig): alle bedrohten Figuren antippen → neues Brett
   { const o = CA.findStation('k2-bedroht'); CA.openStation(o.ci, o.i); await sleep(300);
     [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!').click(); await sleep(300);

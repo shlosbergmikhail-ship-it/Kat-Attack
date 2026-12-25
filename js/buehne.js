@@ -177,7 +177,7 @@
     B.festHtml = (stars, text, kann, mehr) => {
       const erst = !B.vorherWert && wert() > 0, n = erst ? wert() : stars, je = alle.map(CA().starsOf), schwach = je.map((s, j) => (s < 3 ? nr(alle[j]) : 0)).filter(Boolean);
       const v = (CA().progress().kaetzchen || {}).variante || 'rot';
-      const stufen = alle.length === 2 ? 'Beide Stufen' : `Alle ${alle.length} Stufen`, satz = alle.length < 2 ? text || '' : erst ? (n === 3 ? `${stufen} ohne Fehler!` : `${stufen} geschafft! Für drei Sterne spiel Stufe ${schwach.length > 1 ? schwach.slice(0, -1).join(', ') + ' und ' + schwach[schwach.length - 1] : schwach[0]} noch einmal.`) : `Stufe ${nr(st.id)}: ${text || ''}`;
+      const stufen = alle.length === 2 ? 'Beide Stufen' : `Alle ${alle.length} Stufen`, satz = alle.length < 2 ? text || '' : erst ? (n === 3 ? `${stufen} ${CA().KAPITEL[ci].id === 'k2' ? 'geschafft' : 'ohne Fehler'}!` : `${stufen} geschafft! Für drei Sterne spiel Stufe ${schwach.length > 1 ? schwach.slice(0, -1).join(', ') + ' und ' + schwach[schwach.length - 1] : schwach[0]} noch einmal.`) : `Stufe ${nr(st.id)}: ${text || ''}`;
       return `<span class="bn-kz" aria-hidden="true"><img src="bilder/kaetzchen-${v}.png?v=1" alt=""></span><h3>${n === 3 ? 'Super!' : n === 2 ? 'Gut gemacht!' : 'Geschafft!'}</h3><div class="big-stars" aria-label="${n} von 3 Sternen">${[1, 2, 3].map(j => `<span class="${j > n ? 'off' : 'an'}">★</span>`).join('')}</div><p>${satz}</p>${kann}${mehr}`;
     };
     B.fest = o => {
@@ -262,5 +262,5 @@
     };
     return B;
   }
-  window.BUEHNE = { fuer, spur, geholt, feiern, schnell, AN, FEST, laeuft: () => !!lauf };
+  window.BUEHNE = { PFOTE, fuer, spur, geholt, feiern, schnell, AN, FEST, laeuft: () => !!lauf };
 })();

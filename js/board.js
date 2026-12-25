@@ -23,6 +23,7 @@
     teller: { cls: 'it-teller', label: 'Teller' }, // Zum Thron (Lehrkraft 22.12.)
     thron: { cls: 'it-thron', label: 'Thron' },
     apple: { cls: 'it-apple', label: 'Pferdeapfel' },
+    seeigel: { cls: 'it-seeigel', label: 'Seeigel' },
     appleG: { cls: 'it-apple', label: 'grüner Pferdeapfel' }, // Kapitel 2: Äpfel der schwarzen Springer (Lehrkraft 7.12.)
     target: { cls: 'it-target', label: 'Ziel' }
   };
@@ -37,6 +38,7 @@
     stamm: '<svg viewBox="0 0 40 40"><rect x="5" y="15" width="28" height="11" rx="5" fill="#A0693A" stroke="#5A3A1E" stroke-width="1.6"/><ellipse cx="32" cy="20.5" rx="4" ry="5.5" fill="#E2B97E" stroke="#5A3A1E" stroke-width="1.6"/><path d="M32 18.5a2 2 0 1 1-.1 0M10 19h12M13 23h10" fill="none" stroke="#5A3A1E" stroke-width="1.1"/></svg>',
     teller: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="21" rx="15" ry="12" fill="#fff" stroke="#2F6FB0" stroke-width="2"/><ellipse cx="20" cy="21" rx="9" ry="7" fill="none" stroke="#9CC3E6" stroke-width="1.6"/><path d="M8 17q2-3 5-4M27 13q3 1 5 4" stroke="#2F6FB0" stroke-width="1.2" fill="none"/></svg>',
     thron: '<svg viewBox="0 0 40 40"><path d="M11 6h18v16H11z" fill="#C0392B" stroke="#5A2A14" stroke-width="1.8"/><path d="M11 6l3-3 3 3 3-3 3 3 3-3 3 3" fill="#F2B33D" stroke="#5A2A14" stroke-width="1.4"/><rect x="8" y="21" width="24" height="7" rx="2" fill="#F2B33D" stroke="#5A2A14" stroke-width="1.8"/><path d="M10 28v8M30 28v8" stroke="#5A2A14" stroke-width="3"/></svg>',
+    seeigel: '<img src="bilder/seeigel.webp?v=1" alt="" draggable="false">',
     apple: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="10" fill="var(--apple)" stroke="var(--item-line)" stroke-width="1.5"/><path d="M20 12q2-5 6-6" fill="none" stroke="var(--item-line)" stroke-width="1.5"/><path d="M21 12q5-4 9-1q-4 4-9 1z" fill="#3c9a4a" stroke="var(--item-line)" stroke-width="1"/></svg>',
     appleG: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="10" fill="#7cc242" stroke="var(--item-line)" stroke-width="1.5"/><path d="M20 12q2-5 6-6" fill="none" stroke="var(--item-line)" stroke-width="1.5"/><path d="M21 12q5-4 9-1q-4 4-9 1z" fill="#2f6b34" stroke="var(--item-line)" stroke-width="1"/></svg>',
     target: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#FFF9EA" stroke="#4A2A14" stroke-width="1.5"/><circle cx="20" cy="20" r="13" fill="none" stroke="var(--target)" stroke-width="4"/><circle cx="20" cy="20" r="6" fill="none" stroke="var(--target)" stroke-width="3.5"/><circle cx="20" cy="20" r="2" fill="var(--target)"/></svg>'
@@ -123,6 +125,13 @@
       const a = d.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = a.oncancel = () => d.remove();
     }
     const bewegt = d => { try { return !!d.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+    const gleiten = new WeakMap();
+    function gleite(d, x, y, ms) { // x, y: Abstand zum alten Feld in Prozent der Figurengröße
+      const vorher = gleiten.get(d); if (vorher) { gleiten.delete(d); vorher.cancel(); }
+      if (!ms || !isFinite(x) || !isFinite(y) || !bewegt(d)) return;
+      const a = d.animate([{ transform: `translate(${x}%, ${y}%)` }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.45, .05, .3, 1)' });
+      gleiten.set(d, a); a.onfinish = () => { if (gleiten.get(d) === a) gleiten.delete(d); };
+    }
     function lande(d, ab = auftritt.ab + 55 * auftritt.n++) {
       if (bewegt(d)) d.animate([{ transform: 'translateY(-26%) scale(.2)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 320, delay: ab, easing: 'ease-out', fill: 'backwards' });
     }
@@ -139,17 +148,21 @@
         }
         d.className = 'piece ' + (white ? 'pw' : 'pb') + (pc.sq === selected ? ' sel' : '');
         // eigener Zug (nicht der Aufbau einer neuen Aufgabe): die Welt darf eine Spur zeigen (js/buehne.js)
-        const vonFeld = d.dataset.sq;
+        const vonFeld = d.dataset.sq; let dauer = gezogen ? 0 : 250;
         if (opts.zug && !auftritt && vonFeld && vonFeld !== name(pc.sq)) {
           const ms = !bewegt(d) || gezogen ? 0 : zugdauer(vonFeld, name(pc.sq)); unterwegs = Math.max(unterwegs, ms);
-          d.style.transition = ms ? `left ${ms}ms cubic-bezier(.45, .05, .3, 1), top ${ms}ms cubic-bezier(.45, .05, .3, 1)` : 'none';
+          dauer = ms;
           opts.zug(el, cell((vonFeld.charCodeAt(0) - 97) + 8 * (vonFeld[1] - 1)), cell(pc.sq), white, [...pieceLayer.children].some(x => x !== d && x.dataset.sq === name(pc.sq)), ms);
         }
         const img = window.PIECE_IMG && PIECE_IMG[pc.p];
         if (img) d.style.backgroundImage = `url("${img}")`; else d.textContent = GLYPH[pc.p.toLowerCase()];
         d.setAttribute('aria-label', (white ? 'weiß ' : 'schwarz ') + ({ k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' })[pc.p.toLowerCase()] + ' auf ' + name(pc.sq));
         d.dataset.sq = name(pc.sq); d.dataset.p = pc.p;
-        const c = cell(pc.sq); d.style.left = c.col * 12.5 + '%'; d.style.top = c.row * 12.5 + '%';
+        // Johannes 25.12. (iPad): Die Figur steht immer sofort fest auf ihrem neuen Feld, das Gleiten liegt nur als Effekt darüber. Früher
+        // rutschte sie über left/top; auf dem iPad blieb sie dabei sichtbar stehen, obwohl das Spiel sie längst auf dem neuen Feld hatte.
+        const c = cell(pc.sq), alt = [parseFloat(d.style.left), parseFloat(d.style.top)], neu = [c.col * 12.5, c.row * 12.5];
+        d.style.left = neu[0] + '%'; d.style.top = neu[1] + '%';
+        if (alt[0] !== neu[0] || alt[1] !== neu[1]) gleite(d, (alt[0] - neu[0]) * 8, (alt[1] - neu[1]) * 8, dauer);
       }
       for (const d of [...pieceLayer.children]) if (!keep.has(d.dataset.id) && !d.classList.contains('geht')) {
         // geschlagen: Auf dem Feld steht jetzt eine andere Figur (die Welt darf darauf reagieren, siehe js/hafen.js)

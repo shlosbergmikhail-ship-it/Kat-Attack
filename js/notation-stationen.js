@@ -194,22 +194,29 @@
     // Lehrkraft 6.12.: Felder antippen statt zählen. Angetippte Felder leuchten; „Fertig“ prüft: grün richtig,
     // rot zu viel, gelb vergessen. Danach steht die Anzahl dabei.
     function antippen(t, q, ziele, pieces) {
-      const soll = new Set(ziele), gewaehlt = new Set(); let fertig = false;
-      const zeichne = (m = null) => { const marks = m || {}; if (!m) gewaehlt.forEach(z => marks[z] = 'zone'); b.set({ pieces, items: {}, marks }); };
+      const soll = new Set(ziele), gewaehlt = new Set(); let fertig = false, nurRot = new Set();
+      let offen = []; // Nachbessern: vergessene Felder bleiben markiert, bis das Kind sie antippt
+      const zeichne = (m = null) => { const marks = m || {}; if (!m) { offen.forEach(z => marks[z] = 'fehlt'); gewaehlt.forEach(z => marks[z] = 'zone'); } b.set({ pieces, items: {}, marks }); };
       const knopfZeile = () => ctx.tray(`<button class="fm-automat" data-a="fertig">Fertig<small>${gewaehlt.size} ${gewaehlt.size === 1 ? 'Feld' : 'Felder'} angetippt</small><span>✓</span></button>`).querySelector('[data-a]').addEventListener('click', pruefe);
       b.on('tap', z => {
         if (fertig || pieces.some(p => p.sq === z && p.p === p.p.toUpperCase())) return;
         if (gewaehlt.has(z)) gewaehlt.delete(z); else gewaehlt.add(z);
-        zeichne(); knopfZeile();
+        nurRot.delete(z); offen = offen.filter(x => x !== z); zeichne(); if (nurRot.size) { const mm = {}; offen.forEach(x => mm[x] = 'fehlt'); gewaehlt.forEach(x => mm[x] = nurRot.has(x) ? 'zuviel' : 'zone'); zeichne(mm); } knopfZeile();
       });
       function pruefe() {
         fertig = true; ctx.tray(null);
         const zuviel = [...gewaehlt].filter(z => !soll.has(z)), vergessen = ziele.filter(z => !gewaehlt.has(z)), ok = !zuviel.length && !vergessen.length;
         if (!ok) errors++;
-        const m = {}; ziele.forEach(z => m[z] = gewaehlt.has(z) ? 'good' : 'hint'); zuviel.forEach(z => m[z] = 'bad');
+        const m = {}; ziele.forEach(z => m[z] = gewaehlt.has(z) ? 'good' : 'fehlt'); zuviel.forEach(z => m[z] = st.nachbessern ? 'zuviel' : 'bad');
         zeichne(m);
+        // Mike 25.12.: „Fast geschafft!“ statt „0 von 1 richtig“. Das Kind bessert auf demselben Brett nach, bis alles stimmt
+        if (st.nachbessern && !ok) {
+          const f = vergessen.length, v = zuviel.length;
+          ctx.say(f && v ? 'Fast geschafft! Gelb fehlt noch, Rot ist zu viel.' : f === 1 ? 'Fast geschafft! Ein Feld fehlt noch. Schau mal auf die Markierung.' : f ? 'Fast geschafft! Ein paar Felder fehlen noch. Schau mal auf die Markierungen.' : v === 1 ? 'Fast geschafft! Ein Feld ist zu viel. Tippe das rote Feld noch einmal an.' : 'Fast geschafft! Tippe die roten Felder noch einmal an.', 'bad');
+          offen = vergessen; fertig = false; nurRot = new Set(zuviel); knopfZeile(); return;
+        }
         ctx.say(ok ? `Richtig, alle ${ziele.length} Felder!${pieces.length > 1 ? '' : ` ${cap(DER[t])} kontrolliert ${ziele.length} Felder.`}` : `Es sind ${ziele.length} Felder.${vergessen.length ? ` Gelb: ${vergessen.length} vergessen.` : ''}${zuviel.length ? ` Rot: ${zuviel.length} zu viel.` : ''}`, ok ? 'good' : 'bad');
-        k++; const weiter = () => { if (k < st.runden) { if (ctx.buehne) b.neueAufgabe(); show(); } else ctx.finish(...CA.quizResult(errors, st.runden)); };
+        k++; const weiter = () => { if (k < st.runden) { if (ctx.buehne) b.neueAufgabe(); show(); } else if (st.nachbessern) ctx.finish(CA.sterneNachFehlern(errors), errors ? 'Am Ende stimmt jedes Feld!' : 'Alles auf Anhieb richtig!'); else ctx.finish(...CA.quizResult(errors, st.runden)); };
         if (ctx.buehne) ctx.pfeil().then(da => da && weiter()); // hier gibt es etwas anzuschauen: Das Kind tippt selbst weiter
         else ctx.later(weiter, ok ? 1800 : 3400);
       }

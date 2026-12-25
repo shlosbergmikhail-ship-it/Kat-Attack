@@ -51,7 +51,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const ids2 = K2.stationen.map(s => s.id);
     t(ids2.indexOf('k1-turm3') === ids2.indexOf('k2-schlagen-3') + 1 && ids2.includes('k1-laeufer3') && ids2.includes('k1-dame3') && ids2.includes('k1-bauer2'), 'Kapitel 2: fleißiger Turm, Läufer, Dame und Bauer stehen jetzt in Kapitel 2');
     const FLEISSIG = ['k1-turm3', 'k1-laeufer3', 'k1-dame3', 'k2-springer-fleiss', 'k1-bauer2'];
-    t(K2.stationen.filter(s => s.bonus).map(s => s.id).join() === [...FLEISSIG.flatMap(id => [3, 4, 5].map(n => id + '-' + n)), 'k2-nachtwache'].join(), 'K2: freiwillig sind nur die Nachtwache und seit 24.12. die Stufen 3 bis 5 der fleißigen Stationen');
+    t(K2.stationen.filter(s => s.bonus).map(s => s.id).sort().join() === [...FLEISSIG.flatMap(id => [3, 4, 5].map(n => id + '-' + n)), 'k2-aepfel'].sort().join(), 'K2: freiwillig sind nur das Seepferdchen-Duell und seit 24.12. die Stufen 3 bis 5 der fleißigen Stationen');
   }
   // 3. Karte: Seitenweg
   {
@@ -61,7 +61,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(seite.length === 7 && seite.filter(x => /rennen/i.test(x)).length === 4 && seite.some(x => /Buchstabenkekse/.test(x)) && seite.some(x => /Nachbeben/.test(x)) && kap1.querySelectorAll('.seitenweg .st-btn:not(.bonus)').length === 0, 'Liste K1: im Seitenweg die vier Rennen, die Buchstabenkekse und die zwei Erdbeben (Extra-Stationen)');
     t(kap1.querySelectorAll('.hauptweg .st-btn.bonus').length === 0, 'Im Hauptweg stehen keine Bonus-Stationen');
     const kap2 = doc.querySelectorAll('section.chapter')[1];
-    t([...kap2.querySelectorAll('.seitenweg .st-btn')].length === 16 && /Nachtwache im Leuchtturm/.test(kap2.querySelector('.seitenweg').textContent), 'Karte K2: am Rand die Nachtwache und 15 freiwillige Stufen der fleißigen Stationen (24.12.)');
+    t([...kap2.querySelectorAll('.seitenweg .st-btn')].length === 16 && /Seepferdchen-Duell/.test(kap2.querySelector('.seitenweg').textContent), 'Karte K2: am Rand das Seepferdchen-Duell und 15 freiwillige Stufen der fleißigen Stationen (24.12.)');
   }
   // 3b. Neue Labyrinthe und Zeitspiele lassen sich öffnen
   for (const [id, f] of [['k1-turm-lab', 'R'], ['k1-laeufer-lab', 'B'], ['k1-dame-rennen', 'Q']]) {
@@ -89,7 +89,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   {
     await oeffne('k1-bauer2', 300);
     const S0 = stuecke();
-    t(S0.some(x => x.p === 'P') && S0.some(x => x.p === 'p') && /Schräg nach vorn.*So schlägt dein Bauer/.test(sag() + K2.stationen.find(s => s.id === 'k1-bauer2').intro), 'Der Bauer schlägt schräg: weißer Bauer gegen schwarze Bauern');
+    t(S0.some(x => x.p === 'P') && S0.some(x => x.p === 'p') && /Schräg nach vorn.*Schlag den schwarzen Bauern/.test(sag() + K2.stationen.find(s => s.id === 'k1-bauer2').intro), 'Der Bauer schlägt schräg: weißer Bauer gegen schwarze Bauern');
   }
   // 6. Prüfung K1: Bauer nur geradeaus
   {
