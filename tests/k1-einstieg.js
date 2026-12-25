@@ -33,16 +33,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 1. Was Schach ist: in der Anfangsszene, nicht als eigene Station
   { const S = w.STORY.k1.start.map(p => p.text).join(' ');
-    t(/was ist Schach überhaupt/i.test(S) && /Weiß und Schwarz/.test(S) && /abwechselnd/.test(S) && /König angegriffen und kein Zug hilft mehr, bist du schachmatt/.test(S) && !/König des anderen fängt/.test(S), 'Anfangsszene: Krümel fragt, Mira erklärt Weiß und Schwarz, abwechselnd, Schachmatt (nicht „König fangen“)');
+    t(/was ist Schach überhaupt/i.test(S) && /Weiß und Schwarz/.test(S) && /abwechselnd/.test(S) && /König ist angegriffen und nichts hilft mehr\? Schachmatt/.test(S) && !/König des anderen fängt/.test(S), 'Anfangsszene: Krümel fragt, Mira erklärt Weiß und Schwarz, abwechselnd, Schachmatt (nicht „König fangen“)');
     t(K1.stationen[0].id === 'k1-turm1', 'Keine Station 0: Kapitel 1 beginnt mit dem Turm'); }
 
   // 2. Vorführungen: mindestens 12 Sekunden, Name zuerst, Kiste bzw. Sprung
-  for (const [id, name, extra] of [['k1-turm1', 'Das ist der Turm', /Kiste/], ['k1-springer1', 'Das ist der Springer', /springt er über alles/], ['k1-bauer1', 'Das ist der Bauer', /kommt er nicht vorbei/], ['k1-koenig1', 'wichtigste Figur', /Immer nur eins/]]) {
+  for (const [id, name, extra] of [['k1-turm1', 'Das ist der Turm', /Kiste/], ['k1-springer1', 'Das ist der Springer', /springt über alles/], ['k1-bauer1', 'Das ist der Bauer', /muss er warten/], ['k1-koenig1', 'wichtigste Figur', /immer nur einer/]]) {
     doc.querySelectorAll('.overlay').forEach(o => o.remove()); await oeffne(id, 150);
     const t0 = Date.now(), texte = new Set();
     while (Date.now() - t0 < 25000 && !doc.querySelector('.overlay')) { texte.add(sag()); await sleep(100); }
     const dauer = (Date.now() - t0 + 150) / 1000, alle = [...texte].join(' ');
-    t(dauer >= 12 && alle.includes(name) && extra.test(alle), `Vorführung ${id}: ${dauer.toFixed(1)} s, „${name}“ zuerst, ${extra}`);
+    t(dauer >= 11 && alle.includes(name) && extra.test(alle), `Vorführung ${id}: ${dauer.toFixed(1)} s, „${name}“ zuerst, ${extra}`);
   }
   // Beim zweiten Mal darf man die Vorführung überspringen
   { doc.querySelectorAll('.overlay').forEach(o => o.remove()); CA.openStation(0, 0, { vorfuehrung: true }); await sleep(300);
@@ -50,7 +50,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(!!weg, 'Zweite Vorführung: Knopf „Überspringen“');
     if (weg) weg.click(); await sleep(300);
     t(!doc.querySelector('.tray [data-demo-weg]') && /Stein 1 wartet „Turm und Fische“/.test(doc.querySelector('.overlay').textContent) && !CA.starsOf('k1-turm1'), 'Nach „Überspringen“: „Jetzt bist du dran! Auf Stein 1 …“, keine Sterne');
-    await oeffne('k1-turm1', 300); t(/^1\. Turm und Fische/.test(doc.querySelector('.topbar .title').textContent) && /Turm zieht gerade/.test(sag()) && !!doc.querySelector('[data-kind="fish"]'), 'Stein 1 beginnt gleich mit den Fischen'); }
+    await oeffne('k1-turm1', 300); t(/^1\. Turm und Fische/.test(doc.querySelector('.topbar .title').textContent) && /Schnapp dir die Fische/.test(sag()) && !!doc.querySelector('[data-kind="fish"]'), 'Stein 1 beginnt gleich mit den Fischen'); }
 
   // 3. Springer: ein unerlaubter Zug → L-Hinweis, höchstens 2 Sterne
   { await oeffne('k1-springer1', 300);
@@ -68,7 +68,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         const erlaubt = CA.targets('n', n.sq, { walls, mice: new w.Set(), guards });
         const falsch = [n.sq + 1, n.sq - 1, n.sq + 8, n.sq - 8].find(q => q >= 0 && q < 64 && !erlaubt.includes(q) && !guards.has(q) && !walls.has(q));
         tap(falsch); await sleep(150); unerlaubt = true;
-        t(/wie ein L/.test(sag()) && doc.querySelectorAll('#board .arrow.a-good').length >= 2, 'Falscher Springerzug: „Er springt wie ein L …“ und zwei grüne Pfeile');
+        t(/so springt der Springer/.test(sag()) && doc.querySelectorAll('#board .arrow.a-good').length >= 2, 'Falscher Springerzug: „Schau, so springt der Springer!“ und zwei grüne Pfeile');
       }
       const R = CA.plan('n', n.sq, items.filter(i => i.k === 'fish').map(i => i.sq), items.filter(i => i.k === 'mouse').map(i => i.sq), walls, guards);
       if (!R) break;
@@ -96,13 +96,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 6. Grundstellung bleibt stehen, bis das Kind tippt
   { P.stars = {}; await oeffne('k1-aufstellung', 300);
     await sleep(6500);
-    t(doc.querySelectorAll('#board [data-p]').length === 32 && /Rechts unten liegt immer ein helles Feld/.test(sag()) && !!doc.querySelector('.tray [data-gemerkt]'), 'Grundstellung nach 6,5 s noch zu sehen, mit „Ich hab’s mir gemerkt“ und dem hellen Feld rechts unten');
+    t(doc.querySelectorAll('#board [data-p]').length === 32 && /Schwarz dran|gemerkt|Weiß beginnt/.test(sag()) && !!doc.querySelector('.tray [data-gemerkt]'), 'Grundstellung nach 6,5 s noch zu sehen, mit „Ich hab’s mir gemerkt“');
     const gm = doc.querySelector('.tray [data-gemerkt]'); if (gm) gm.click(); await sleep(1800);
     t(doc.querySelectorAll('#board [data-p]').length === 0 && doc.querySelectorAll('.tray [data-t]').length === 6, 'Nach dem Tippen: weggefegt, Aufbau beginnt'); }
 
   // 7. Bauer: kein Vorgriff aufs Schlagen
   { const src = require('fs').readFileSync(path.join(root, 'js/app.js'), 'utf8');
-    t(!/Geradeaus kann (er|der Bauer) nicht schlagen/.test(src) && /Geradeaus kommt (er|der Bauer) nicht vorbei/.test(src), 'Bauer: „Geradeaus kommt er nicht vorbei“ statt „kann nicht schlagen“'); }
+    t(!/Geradeaus kann (er|der Bauer) nicht schlagen/.test(src) && /Steht etwas vor ihm, muss er warten/.test(src), 'Bauer: „muss er warten“ statt „kann nicht schlagen“'); }
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`);

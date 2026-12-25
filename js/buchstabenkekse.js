@@ -147,13 +147,18 @@
       ctx.later(() => ctx.finish(n, (zuViel === 0 ? `Alle Wörter auf dem kürzesten Weg: ${gesamt} Sprünge. Besser geht es nicht!`
         : `Du hast ${gesamt} Sprünge gebraucht. Der kürzeste Weg hat ${kurz}.` + (n < 3 ? ' Überleg vor jedem Sprung: Komme ich von dort zum nächsten Buchstaben?' : '')) + vergleich, { revanche: zuViel > 0 }), 1300);
     }
+    // Lehrkraft 25.12.: zeigen statt erklären – ein Sprung als L: zwei Felder gerade, eines zur Seite
+    function zeigeSpruenge() {
+      const von = s.pferd, z = spruenge(von)[0], dy = (z >> 3) - (von >> 3), ecke = Math.abs(dy) === 2 ? von + 8 * dy : von + (z & 7) - (von & 7);
+      b.clearArrows(); b.arrow(von, ecke, 'good', 2400); b.arrow(ecke, z, 'good', 2400);
+    }
     // Nur eine Figur: Tippen auf das Ziel reicht, Ziehen geht auch
     ctx.select(q => !busy && q === s.pferd, null, () => (busy ? -1 : s.pferd));
     b.on('select', () => { });
     b.on('move', (von, nach) => {
       if (busy) { draw(); return; }
       const n = springe(s, nach);
-      if (!n) { fehl++; ctx.shake(); ctx.say('So springt das Pferd nicht. Zwei Felder gerade, eines zur Seite!' + (fehl > 1 && !punkte ? (runde === 1 ? ' „Sprünge zeigen“ hilft dir.' : ' „Tipp“ hilft dir.') : ''), 'bad'); draw(); return; }
+      if (!n) { fehl++; ctx.shake(); draw(); zeigeSpruenge(); ctx.say('Schau, so springt das Pferd!', 'bad'); return; }
       const c = s.kekse[nach], vorher = weg(s.wort, s.kekse, s.pferd, s.k).length; s = n; fehl = 0; b.clearArrows();
       if (fertig(s)) { wortFertig(); return; }
       draw();
@@ -169,7 +174,7 @@
       tip: () => {
         if (busy) return;
         const w = weg(s.wort, s.kekse, s.pferd, s.k); b.clearArrows(); b.arrow(s.pferd, w[0], 'good', 2500);
-        ctx.say(farbtipp ? 'Der grüne Pfeil zeigt einen guten Sprung.' : 'Jeder Sprung wechselt die Feldfarbe. Gleiche Farbe wie der Keks? Dann brauchst du mindestens zwei Sprünge.');
+        ctx.say(farbtipp ? 'Der grüne Pfeil zeigt einen guten Sprung.' : 'Mach erst einen Zwischensprung!');
         farbtipp = true;
       }
     });

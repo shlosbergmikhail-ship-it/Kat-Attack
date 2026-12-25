@@ -62,8 +62,8 @@
   }
 
   // Längster Satz über dem Brett je Spielart: So viel Platz bleibt von Anfang an frei, damit das Brett nie springt
-  const LANG = { sonst: 'Schräg nach vorn, ein Feld! So schlägt dein Bauer. Schlag mit jedem Zug einen schwarzen Bauern.', collect: 'Hoppla, da steht eine Kiste! Dort kann der Läufer nicht hin. Such einen Weg drumherum.', maze: 'Merk dir die Kisten! Bis zum Ziel sind es 3 Züge. Tippe auf „Bereit“, wenn du sie dir gemerkt hast.',
-    target: 'Treffer! Aber 3 statt 2 Sprünge: Dein Springer wollte wohl noch die Aussicht genießen.', wahl: 'Dein Bauer ist angekommen! Worin verwandelt er sich? Tipp: Nimm die Dame, sie ist die stärkste Figur.', parken: 'Parke die Pferde! Bring alle acht Springer ohne Hilfspunkte in die oberste Reihe. Wer oben ankommt, bleibt dort.', wischmopp: 'Der lange Saal! Überleg zuerst: Wischst du besser in langen oder in kurzen Bahnen?', setup: 'Tippe unten auf eine Figur, dann auf ihr Feld. Schon aufgestellt? Du kannst sie noch versetzen.', koenigschlag: 'Stopp! Diesen Bauern beschützt ein anderer. Dort wird der König angegriffen. Das ist verboten!',
+  const LANG = { sonst: 'Schräg nach vorn, ein Feld! So schlägt dein Bauer. Schlag mit jedem Zug einen schwarzen Bauern.', collect: 'Oh, so kommt er nicht mehr hin. Noch einmal von vorn!', maze: 'Merk dir die Kisten! Dann tippe auf „Bereit“.',
+    target: 'Treffer! Dein Springer wollte noch die Aussicht genießen.', wahl: 'Angekommen! Was soll er werden? Die Dame ist am stärksten.', parken: 'Der grüne Pfeil zeigt einen guten Sprung.', wischmopp: 'Der lange Saal! Lieber lange oder kurze Bahnen?', setup: 'Tippe unten auf eine Figur, dann auf ihr Feld.', koenigschlag: 'Stopp! Diesen Bauern beschützt ein anderer. Dort wird der König angegriffen. Das ist verboten!',
     zaehlen: 'Tippe alle Felder an, auf die der Springer ziehen kann. Die weiße Figur steht im Weg, die schwarze darfst du schlagen.' };
 
   // ---------- Fest: Jedes Kapitel feiert auf seine Art (Lehrkraft 25.12.) ----------

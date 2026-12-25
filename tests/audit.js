@@ -36,7 +36,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(CA.intern.kapitelGold(fm) && !P.stars['k6-automaten'], 'Audit 1: Fischmarkt wird golden, ohne dass die Spielautomaten Sterne bräuchten');
   // 10 und 9: Geschichte
   const S = w.STORY, alle = JSON.stringify(S);
-  t(/elf Orden sammeln/.test(alle) && !/sechs Orden sammel/.test(alle), 'Audit 10: Im Katzendorf nennt Mira elf Orden');
+  t(/elf Orden/.test(alle) && !/sechs Orden sammel/.test(alle), 'Audit 10: Im Katzendorf nennt Mira elf Orden');
   t(!/Siehst du das Plakat|Schau dir die Ränge/.test(alle), 'Audit 9: keine Sätze, die ein fehlendes Bild voraussetzen');
   // 5: Arena und Markt
   t(/Tatzes Herausforderung/.test(CA.findStation('k3-baron').st.titel) && S.k3.vorPruefung.some(p => p.sprecher === 'tatze') && /Tribüne/.test(S.k3.vorPruefung[0].motiv), 'Audit 5: Arena-Prüfung gegen Trainerin Tatze, der Baron sitzt auf der Tribüne');

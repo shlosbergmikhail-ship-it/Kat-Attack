@@ -48,7 +48,7 @@ window.STORY = {
   // Prolog (Drehbuch PRO, Lehrkraft 12.12.): Begrüßung beim allerersten Start, nach der Kätzchenwahl. {hallo} wird zu „Hallo, <Spitzname>! “ bzw. „Hallo! “.
   prolog: {
     start: [
-      { bild: 'pro-1', kz: { pose: 'winkt', x: 4, sagt: { rot: 'Klar, ich bin dabei!', grau: 'Hallo. Gibt’s da Kissen?', sw: 'Elf Orden? Interessant.', creme: 'Oh! Wie sieht ein Orden aus?' } }, sprecher: 'mira', motiv: 'Dorfplatz im Katzendorf, am Brunnen hängt das Turnierplakat (ohne Schrift, nur Pokal und Katzen); Mira begrüßt die neue Katze', text: '{hallo}Ich bin Mira. Willst du beim Großen Katzenturnier mitspielen? Wer neu ist, muss elf Orden sammeln.' },
+      { bild: 'pro-1', kz: { pose: 'winkt', x: 4, sagt: { rot: 'Klar, ich bin dabei!', grau: 'Hallo. Gibt’s da Kissen?', sw: 'Elf Orden? Interessant.', creme: 'Oh! Wie sieht ein Orden aus?' } }, sprecher: 'mira', motiv: 'Dorfplatz im Katzendorf, am Brunnen hängt das Turnierplakat (ohne Schrift, nur Pokal und Katzen); Mira begrüßt die neue Katze', text: '{hallo}Ich bin Mira. Kommst du mit zum Großen Katzenturnier? Dafür brauchst du elf Orden.' },
       { bild: 'pro-2', kz: { pose: 'baron', x: 5, sagt: { rot: 'Zweiter? Von wegen!', grau: 'Uaaah …', sw: 'Das werden wir ja sehen.', creme: 'Meint er mich?' } }, sprecher: 'baron', motiv: 'Der Baron steht am Turnierplakat und stellt sich überheblich vor', text: 'Jemand Neues? Hervorragend! Ich brauche noch jemanden für den zweiten Platz.' },
       { bild: 'pro-3', sprecher: 'mira', motiv: 'Mira lächelt und zeigt Richtung Bäckerei, der Baron stolziert davon', text: 'Das ist Baron von Schnurr. Das sagt er zu allen. Zu mir damals auch.' }
     ]
@@ -59,7 +59,7 @@ window.STORY = {
     kekse: [
       { bild: 'k1-kekse-1', kz: { pose: 'staunt', x: 1 }, sprecher: 'brezel', motiv: 'Brezel schlägt die Pfoten zusammen, vor ihr ein umgekipptes Backblech; Buchstabenkekse liegen auf dem Dorfbrett verstreut', text: 'Mein Backblech ist umgekippt! Überall Buchstabenkekse! Baron, waren Sie das?' },
       { bild: 'k1-kekse-2', kz: { pose: 'baron', x: 3, sagt: { rot: 'Ha! Erwischt!', grau: 'Uaaah … Kekse?', sw: 'Und die Krümel da?', creme: 'Mit der Pfote?' } }, sprecher: 'baron', motiv: 'Der Baron schaut unschuldig zur Seite, Kekskrümel auf der Weste', text: 'Ich habe das Blech nur begutachtet. Mit der Pfote.' },
-      { bild: 'k1-kekse-3', kz: { pose: 'rennt', x: 0 }, sprecher: 'brezel', motiv: 'Brezel zeigt auf ein weißes Schachpferd neben einem leeren Korb', text: 'Na dann, an die Kekse! Spring die Buchstaben der Reihe nach ab. Welches Wort kommt raus?' }
+      { bild: 'k1-kekse-3', kz: { pose: 'rennt', x: 0 }, sprecher: 'brezel', motiv: 'Brezel zeigt auf ein weißes Schachpferd neben einem leeren Korb', text: 'Na dann, an die Kekse! Spring die Buchstaben der Reihe nach ab.' }
     ],
     // 24.12.: vor „Zum Thron!“ im Königs-Land.
     thron: [
@@ -75,11 +75,11 @@ window.STORY = {
     start: [
       { bild: 'k1-start-1', kz: { pose: 'jubelt', x: 1 }, sprecher: 'mira', motiv: 'Ankunft im Katzendorf: Mira hält stolz ihren goldenen Turnierpokal in den Pfoten', text: 'Dreimal hab ich das Turnier gewonnen. Hier im Katzendorf holst du deinen ersten Orden.' },
       { bild: 'k1-start-3', kz: { pose: 'staunt', x: -1, breit: 34, sagt: { rot: 'Den Baron schnapp ich mir!', grau: 'Die schönen Fische!', sw: 'Das war Absicht!', creme: 'Oh nein, so viele Fische!' } }, sprecher: 'brezel', motiv: 'Bäckerin Brezel steht vor ihrer Bäckerei neben einem umgekippten Fischkorb, die Fische liegen über ein großes Schachbrett verstreut; im Hintergrund schleicht der Baron davon', text: 'Der Baron hat meinen Korb umgestoßen! Die Fische liegen auf dem Schachbrett. Hilfst du mir?' },
-      { bild: 'k1-start-kruemel', kz: { pose: 'fisch', x: -3, breit: 33, sagt: { rot: 'Mmpf! Fertig, los!', grau: 'Mmpf … lecker.', sw: 'Mmpf! Nummer eins.', creme: 'Mmpf? Hallo, Maus!' } }, sprecher: 'kruemel', motiv: 'Eine kleine Maus mit rotem Halstuch (Krümel) schleppt eifrig einen Fisch zurück zu Brezels Korb', text: 'Ich helf mit! Ich bin Krümel. Darf ich auch Schach lernen? Sonst lassen sie keine Mäuse mitspielen.' },
+      { bild: 'k1-start-kruemel', kz: { pose: 'fisch', x: -3, breit: 33, sagt: { rot: 'Mmpf! Fertig, los!', grau: 'Mmpf … lecker.', sw: 'Mmpf! Nummer eins.', creme: 'Mmpf? Hallo, Maus!' } }, sprecher: 'kruemel', motiv: 'Eine kleine Maus mit rotem Halstuch (Krümel) schleppt eifrig einen Fisch zurück zu Brezels Korb', text: 'Ich bin Krümel! Darf ich auch Schach lernen? Mäuse dürfen sonst nicht mitspielen.' },
       { bild: 'k1-start-2', kz: { pose: 'winkt', x: 62, dreh: 1, breit: 29, sagt: { rot: 'Klar, komm her!', grau: 'Hier ist Platz für zwei.', sw: 'Zu dritt lernt man besser.', creme: 'Juhu, ein neuer Freund!' } }, sprecher: 'mira', motiv: 'Mira beugt sich lächelnd zu Krümel hinunter', text: 'Klar, Krümel! Rückst du ein Stück? Dann passt Krümel noch mit ans Brett.' },
       // Lehrkraft 20.12. (Test Kapitel 1): Was Schach ist, steht in der Geschichte, nicht in einer eigenen Station
       { bild: 'k1-start-frage', kz: { pose: 'staunt', x: 63, dreh: 1 }, sprecher: 'kruemel', motiv: 'Krümel kratzt sich am Kopf und schaut auf das große Dorfbrett', text: 'Und was ist Schach überhaupt?' },
-      { bild: 'k1-start-4', kz: { pose: 'sitzt', x: -1 }, sprecher: 'mira', motiv: 'Mira hält einen weißen und einen schwarzen König hoch', text: 'Weiß und Schwarz ziehen abwechselnd. Ist dein König angegriffen und kein Zug hilft mehr, bist du schachmatt.' }
+      { bild: 'k1-start-4', kz: { pose: 'sitzt', x: -1 }, sprecher: 'mira', motiv: 'Mira hält einen weißen und einen schwarzen König hoch', text: 'Weiß und Schwarz ziehen abwechselnd. Dein König ist angegriffen und nichts hilft mehr? Schachmatt!' }
     ],
     vorPruefung: [
       { bild: 'k1-baron-1', kz: { pose: 'baron', x: 3, sagt: { rot: 'Nicht mehr lange!', grau: 'Uaaah … na dann.', sw: 'Noch.', creme: 'Wirklich jedes Mal?' } }, sprecher: 'baron', motiv: 'Baron von Schnurr (eingebildeter Adelskater, Monokel, Weste) lehnt grinsend an der Bäckerei', text: 'Fische sammeln? Wie niedlich. Seit Mira aufgehört hat, gewinne übrigens ich das Turnier.' },

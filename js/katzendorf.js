@@ -94,8 +94,8 @@
         extra: [['ort-rathaus', 628, 26, 190], ['ort-stand-rot', 200, 308, 112], ['ort-brunnen', 334, 236, 130], ['ort-stand-gruen', 462, 314, 96], ['ort-baron', 728, 240, 206]] }
     ]
   };
-  const ANKUNFT_K1 = ['', 'Hier gehen alle Wege schräg, genau wie der Läufer zieht.', 'Die Dame zieht gerade und schräg, darum gibt es hier beide Wege.',
-    'Hier geht man immer nur einen Schritt, wie der König.', 'Hier wird im L gesprungen!', 'Hier geht es nur nach vorn, wie beim Bauern.', 'Jetzt kommen alle Figuren zusammen.'];
+  const ANKUNFT_K1 = ['', 'Hier gehen alle Wege schräg.', 'Hier gehen die Wege gerade und schräg.',
+    'Hier geht man immer nur einen Schritt.', 'Hier wird im L gesprungen!', 'Hier geht es nur nach vorn.', 'Jetzt kommen alle Figuren zusammen.'];
 
   // Lehrkraft 22.12.: Kapitel 2 bekommt eine Karte im selben Aufbau. Darum baut karte(cfg) eine Karte für ein beliebiges
   // Kapitel; die Daten (Länder, Texte, Sprecher) kommen aus cfg. Das Katzendorf verhält sich genau wie vorher.
@@ -487,11 +487,11 @@
     if (z) {
       const st = stat(z);
       if (st.boss) return cfg.pruefText;
-      if (st.typ === 'setup') return 'Alle Figuren kommen auf den Dorfplatz. Stell sie an ihren richtigen Platz!';
+      if (st.typ === 'setup') return 'Stell alle Figuren an ihren richtigen Platz!';
       const T = L.teile.find(t => !t.demo && t.id === z), titel = st.titel.replace(/ · Stufe \d+$/, '');
-      if (demoDran(z)) return st.demo === true ? `Willkommen ${L.im}! Tippe auf den leuchtenden Stein mit dem Pfeil. Ich zeige dir, wie ${L.figur.replace(/^den /, 'der ').replace(/Bauern$/, 'Bauer')} zieht.` : `Jetzt zeige ich dir noch etwas: „${st.demoTitel}“. Tippe auf den leuchtenden Stein!`;
+      if (demoDran(z)) return st.demo === true ? `Willkommen ${L.im}! Tippe auf den Stein mit dem Pfeil.` : 'Jetzt zeige ich dir noch etwas. Tippe auf den leuchtenden Stein!';
       if (T && cfg.startText && l === 0 && T === L.teile[0] && !sterne(z)) return cfg.startText;
-      if (T) return `Weiter geht es beim leuchtenden Stein: „${titel}“.`;
+      if (T) return ch().id === 'k1' ? 'Weiter geht’s beim leuchtenden Stein!' : `Weiter geht es beim leuchtenden Stein: „${titel}“.`; // Kapitel 1: ein Satz, eine Aufnahme (25.12.); der Titel steht am Stein
       const erste = L.teile[0].id;
       return `Jetzt kommt ${st.typ === 'kekse' ? 'Brezels Keksblech' : st.titel === 'Pferdeäpfel' ? 'die Pferdeäpfel-Wiese' : st.typ === 'race' ? 'das Rennen' : st.titel.includes('Ziele') ? 'die Zielscheibe' : 'das Labyrinth'}. Danach geht die Brücke auf.`;
     }
@@ -657,7 +657,7 @@
   function fehltNoch(l) {
     const F = ids(l).filter(id => !sterne(id) && !frei(id)), t = F.length === 1 ? stat(F[0]).titel : '';
     const was = /Labyrinth/.test(t) ? 'das ' + t : /-Disco$/.test(t) ? 'die ' + t : /^(Der|Die|Das) /.test(t) ? t[0].toLowerCase() + t.slice(1) : `„${t}“`;
-    return (t ? `Dir fehlt nur noch ${was}.` : `Dir fehlen noch ${['', '', 'zwei', 'drei', 'vier', 'fünf'][F.length] || F.length} Stationen.`) + (torLand(l) ? ' Dann geht das Tor auf!' : ' Dann geht’s über die Brücke!');
+    return (t ? `Nur noch ${was}, dann ` : `Noch ${['', '', 'zwei', 'drei', 'vier', 'fünf'][F.length] || F.length} Stationen, dann `) + (torLand(l) ? 'geht das Tor auf!' : 'geht’s über die Brücke!');
   }
   let geht = false; // das Kätzchen läuft gerade durch das Tor
   function durchsTor(i) {
@@ -721,7 +721,7 @@
 
   CA.katzendorf = karte({ ci: 0, geo: GEO_K1, wappen: ['laeufer', 'dame', 'koenig', 'springer', 'bauer', 'dorfplatz'], LAENDER: LAENDER_K1, ANKUNFT: ANKUNFT_K1, sprecher: 'mira',
     weiter: { name: 'Mäusehafen', kap: 'Kapitel 2', zum: 'zum Mäusehafen', nom: 'der Mäusehafen' },
-    pruefText: 'Jetzt die Prüfung des Katzendorfs! Wenn du sie schaffst, bekommst du deinen ersten Orden.',
+    pruefText: 'Jetzt kommt die Prüfung! Dafür gibt es deinen ersten Orden.',
     fertigText: 'Du kennst alle Figuren! Über die Brücke geht es zum Mäusehafen.' });
 
   // ---------- Kapitel 2: Hafenkarte (Lehrkraft 22.12.: „identisch wie Kapitel 1 vom Aufbau“) ----------

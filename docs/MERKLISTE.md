@@ -1,5 +1,10 @@
 # Merkliste (Stand 24.12.2026)
 
+## Kapitel 1: zeigen statt erklären (Lehrkraft 25.12., erst Prüfseite)
+- [ ] Sätze kürzer und kindgerechter, ein Auftrag je Satz; 381 statt 399 Aufnahmen, obwohl viele zusammengesetzte Sätze jetzt auch aufgenommen werden können. Zahlen stehen oben in der Leiste, nicht im gesprochenen Satz
+- [ ] Falscher Zug mit Hilfe: grüne Pfeile zeigen alle Richtungen; Springer und Pferd: das L. Katzen-Disco: beim ersten Besuch zeigen Pfeile, dass jeder Läufer auf seiner Farbe bleibt. Grundstellung: vier kurze Sätze, dazu Feld und Pfeile
+- Was danach noch aus wechselnden Teilen besteht, steht in `vertonung/k1/dynamisch.csv`
+
 ## Katzenarena: neue Stellungen (Lehrkraft 25.12., übernommen)
 - Bauernschlacht (drei Runden), „Springer, Läufer, Bauern“ (früher „Springer und Bauern“, zwei Runden) und „Könige und Bauern“. Dame, Türme, „Springer fangen“ und die Prüfung sind unverändert
 

@@ -1193,18 +1193,27 @@
       b.arrow(from, ecke, 'good', 2400); b.arrow(ecke, z, 'good', 2400);
       return true;
     }
+    // Lehrkraft 25.12.: zeigen statt erklären – grüne Pfeile in jede Richtung, in die die Figur ziehen kann
+    function zeigeWege() {
+      const weit = new Map();
+      for (const q of targets(st.type, st.pos, w())) {
+        const dx = (q & 7) - (st.pos & 7), dy = (q >> 3) - (st.pos >> 3), r = st.type === 'n' ? q : Math.sign(dx) + ',' + Math.sign(dy), n = Math.max(Math.abs(dx), Math.abs(dy));
+        if (!weit.has(r) || weit.get(r)[1] < n) weit.set(r, [q, n]);
+      }
+      b.clearArrows(); weit.forEach(([q]) => b.arrow(st.pos, q, 'good', 1800));
+    }
     function bad(from, to) {
       errors++;
       if (st.type === 'n' && zeigeL(from, to)) {
-        ctx.shake(); ctx.say('So zieht der Springer nicht. Er springt wie ein L: zwei Felder gerade, dann eins zur Seite. Schau, so geht es.', 'bad');
+        ctx.shake(); ctx.say('Schau, so springt der Springer!', 'bad');
         if (help === 2) { showDots = true; draw(); }
         if (errors >= 2) ctx.pulse('tip');
         b.select(st.pos);
         return;
       }
-      const rule = `So zieht ${DER[st.type]} nicht.`;
-      if (help === 1) { ctx.shake(); ctx.say(rule + ' Die Punkte zeigen, wohin es geht.', 'bad'); }
-      else if (help === 2) { showDots = true; ctx.shake(); ctx.say(rule + ' Jetzt helfen dir die Punkte.', 'bad'); draw(); }
+      const rule = `So zieht ${DER[st.type]} nicht.`, schau = st.type === 'n' ? 'Schau, so springt der Springer!' : `Schau, so zieht ${DER[st.type]}!`;
+      if (help === 1) { ctx.shake(); ctx.say(schau, 'bad'); zeigeWege(); }
+      else if (help === 2) { showDots = true; ctx.shake(); ctx.say(schau, 'bad'); draw(); zeigeWege(); }
       else { b.arrow(from, to, 'bad', 2000); ctx.say(rule, 'bad'); }
       if (errors >= 2) ctx.pulse('tip');
       b.select(st.pos);
@@ -1219,9 +1228,9 @@
     function kisteImWeg(from, to, q) {
       errors++; ctx.shake(); b.flash(q, 'bad');
       const figur = st.stopper.has(q), wer = DER[st.type], Wer = wer[0].toUpperCase() + wer.slice(1);
-      ctx.say(figur ? `Da steht eine Figur im Weg. ${Wer} kommt nicht an ihr vorbei.`
-        : st.type === 'n' ? 'Hoppla, da steht eine Kiste! Der Springer darf über Kisten springen, aber nicht darauf landen.'
-        : q === to ? `Hoppla, da steht eine Kiste! Dort kann ${wer} nicht hin. Such einen Weg drumherum.` : `Halt, eine Kiste! ${Wer} kommt nicht darüber. Such einen Weg drumherum.`, 'bad');
+      ctx.say(figur ? `Halt! ${Wer} kommt hier nicht vorbei.`
+        : st.type === 'n' ? 'Hoppla! Darüber springen ja, darauf landen nein.'
+        : 'Halt, eine Kiste! Such einen Weg drumherum.', 'bad');
       if (help === 2 && !showDots) { showDots = true; draw(); b.flash(q, 'bad'); }
       if (errors >= 2) ctx.pulse('tip');
       b.select(st.pos);
@@ -1237,7 +1246,7 @@
           const geradeaus = st.type === 'p' && to === st.pos + 8;
           if (geradeaus || soloMoves(st.type, st.pos, blockers(st.walls, new Map()), st.mice).includes(to)) {
             errors++; ctx.shake(); b.select(st.pos);
-            ctx.say(geradeaus ? 'Geradeaus kommt der Bauer nicht vorbei: Steht eine Figur vor ihm, bleibt er stecken.' : 'Die Wachen darfst du hier nicht schlagen. Das lernst du später.', 'bad');
+            ctx.say(geradeaus ? 'Halt! Da steht jemand vor dem Bauern.' : 'Die Wachen darfst du hier nicht schlagen. Das lernst du später.', 'bad');
             return;
           }
         }
@@ -1256,7 +1265,7 @@
         // Lehrkraft 9.12.: Die Auswahl erscheint trotzdem, dazu der Tipp „Nimm die Dame, sie ist die stärkste Figur“
         if (opts.umwandlungWahl) {
           draw(); finished = true;
-          ctx.say('Dein Bauer ist angekommen! Worin verwandelt er sich? Tipp: Nimm die Dame, sie ist die stärkste Figur.');
+          ctx.say('Angekommen! Was soll er werden? Die Dame ist am stärksten.');
           const NAMEN = { q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer' };
           ctx.tray(Object.keys(NAMEN).map(t => `<button class="btn" data-u="${t}" style="width:auto;height:auto">${NAMEN[t]}</button>`).join(''))
             .querySelectorAll('[data-u]').forEach(x => x.addEventListener('click', () => {
@@ -1277,12 +1286,14 @@
         finished = true;
         if (opts.onClear) opts.onClear();
         const stars = moves <= R.opt ? 3 : moves <= R.opt + 2 ? 2 : 1;
-        ctx.say(moves <= R.opt ? `Perfekt: ${moves} ${moves === 1 ? 'Zug' : 'Züge'}, kürzer geht es nicht!` : `Geschafft in ${moves} Zügen! Es geht sogar mit ${R.opt} ${R.opt === 1 ? 'Zug' : 'Zügen'}.`, 'good'); // Johannes 14.12.: eigene Zugzahl nennen
+        // Johannes 14.12.: eigene Zugzahl nennen. Seit 25.12. steht die Zahl oben, der gesprochene Satz bleibt immer gleich
+        ctx.counter(moves <= R.opt ? `${moves} ${moves === 1 ? 'Zug' : 'Züge'} ✓` : `${moves} statt ${R.opt} ${R.opt === 1 ? 'Zug' : 'Züge'}`);
+        ctx.say(moves <= R.opt ? 'Perfekt! Kürzer geht es nicht.' : 'Geschafft! Es geht sogar noch kürzer.', 'good');
         ctx.later(() => onDone({ stars: usedTip ? Math.min(stars, 2) : stars, moves, errors }), opts.fast ? 250 : 900);
         return;
       }
       if (!targets(st.type, st.pos, w()).length || !plan(st.type, st.pos, [...st.fish], [...st.mice], st.walls, st.guards)) {
-        ctx.say(st.type === 'p' ? 'Oh, so kommt der Bauer nicht mehr an alles heran. Wir fangen neu an.' : 'Sackgasse! Wir fangen neu an.', 'bad');
+        ctx.say(st.type === 'p' ? 'Oh, so kommt er nicht mehr hin. Noch einmal von vorn!' : 'Sackgasse! Wir fangen neu an.', 'bad');
         finished = true;
         ctx.later(() => { Object.assign(st, { type, pos: R.start, fish: new Set(R.fish), mice: new Set(R.mice) }); moves = 0; finished = false; draw(); ctx.say(opts.text || ''); }, 1600);
         return;
@@ -1294,7 +1305,7 @@
       tip() {
         if (finished) return;
         usedTip = true; tipLevel++;
-        if (tipLevel === 1 && !showDots) { showDots = true; draw(); ctx.say(`Die Punkte zeigen, wohin ${DER[st.type]} ziehen kann.`); return; }
+        if (tipLevel === 1 && !showDots) { showDots = true; draw(); ctx.say(`Schau, hierhin kann ${DER[st.type]}.`); return; }
         const p = plan(st.type, st.pos, [...st.fish], [...st.mice], st.walls, st.guards);
         if (p && p.path.length > 1) { b.clearArrows(); b.arrow(p.path[0], p.path[1], 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
       },
@@ -1309,23 +1320,23 @@
   // Wird die Vorführung abgebrochen (z. B. „Neu“), geht es trotzdem mit after() weiter, solange die Station offen ist;
   // sonst blieben Brett und Figur ohne Bedienung (Fable K2).
   const VORF = {
-    r: { start: 'd4', satz: 'Das ist der Turm. Er zieht gerade, so weit er will.',
-      zuege: [['d7', 'Vor …'], ['d2', '… zurück …'], ['g2', '… und zur Seite.']],
-      kiste: { wall: 'g5', bis: 'g4', gegen: 'g7', text: 'Stopp! Der Turm kann die Kiste nicht überspringen.' } },
-    b: { start: 'd4', satz: 'Der Läufer zieht schräg, so weit er will.',
-      zuege: [['g7', 'Schräg nach vorn …'], ['e5', '… schräg zurück …'], ['b8', 'Immer auf derselben Farbe!']],
-      kiste: { wall: 'd6', bis: 'c7', gegen: 'e5', text: 'Stopp! Die Kiste versperrt den Weg.' } },
-    q: { start: 'd4', satz: 'Die Dame ist die stärkste Figur. Sie zieht gerade und schräg!',
-      zuege: [['d7', 'Gerade wie der Turm …'], ['g4', '… schräg wie der Läufer …'], ['b4', '… und zur Seite!']],
-      kiste: { wall: 'e4', bis: 'd4', gegen: 'g4', text: 'Über eine Kiste kommt auch die Dame nicht.' } },
-    k: { start: 'e4', satz: 'Der König ist die wichtigste Figur. Ein Feld in jede Richtung!',
-      zuege: [['e5', 'Ein Feld vor …'], ['f6', '… ein Feld schräg …'], ['g6', '… ein Feld zur Seite …'], ['g5', '… und ein Feld zurück. Immer nur eins.']] },
-    n: { start: 'd4', satz: 'Das ist der Springer. Er springt wie ein L!',
+    r: { start: 'd4', satz: 'Das ist der Turm. Schau, was er macht!',
+      zuege: [['d7', 'Vor …'], ['d2', '… zurück …'], ['g2', '… und zur Seite. Immer gerade!']],
+      kiste: { wall: 'g5', bis: 'g4', gegen: 'g7', text: 'Stopp! Eine Kiste.' } },
+    b: { start: 'd4', satz: 'Das ist der Läufer. Schau, was er macht!',
+      zuege: [['g7', 'Schräg nach oben …'], ['e5', '… schräg zurück …'], ['b8', '… und immer auf derselben Farbe!']],
+      kiste: { wall: 'd6', bis: 'c7', gegen: 'e5', text: 'Halt! Hier kommt er nicht durch.' } },
+    q: { start: 'd4', satz: 'Das ist die Dame. Schau, was sie alles kann!',
+      zuege: [['d7', 'Gerade wie der Turm …'], ['g4', '… schräg wie der Läufer …'], ['b4', '… sie kann beides!']],
+      kiste: { wall: 'e4', bis: 'd4', gegen: 'g4', text: 'Nur eine Kiste hält sie auf.' } },
+    k: { start: 'e4', satz: 'Das ist der König, die wichtigste Figur. Schau!',
+      zuege: [['e5', 'Ein Schritt vor …'], ['f6', '… ein Schritt schräg …'], ['g6', '… ein Schritt zur Seite …'], ['g5', '… immer nur einer!']] },
+    n: { start: 'd4', satz: 'Das ist der Springer. Schau, wie er springt!',
       zuege: [['e6', 'Zwei nach vorn, eins zur Seite …', 'd6'], ['g5', '… zwei zur Seite, eins nach unten …', 'g6']],
-      sprung: { start: 'g5', walls: ['f4', 'f5', 'f6', 'g4', 'g6', 'h4', 'h5', 'h6'], ziel: 'e4', ueber: 'e5', text: 'Als Einziger springt er über alles. Sogar über Kisten!' } },
-    p: { start: 'e2', satz: 'Das ist der Bauer. Er zieht ein Feld vorwärts. Nie zurück!',
-      zuege: [['e4', 'Vom Startfeld darf er auch zwei Felder vor …'], ['e5', '… danach nur noch eins.']],
-      stopp: { wall: 'e6', text: 'Steht etwas vor ihm, kommt er nicht vorbei.' } }
+      sprung: { start: 'g5', walls: ['f4', 'f5', 'f6', 'g4', 'g6', 'h4', 'h5', 'h6'], ziel: 'e4', ueber: 'e5', text: 'Hopp! Er springt über alles drüber.' } },
+    p: { start: 'e2', satz: 'Das ist der Bauer. Er läuft nur nach vorn, nie zurück!',
+      zuege: [['e4', 'Am Anfang darf er zwei Felder …'], ['e5', '… danach nur noch eins.']],
+      stopp: { wall: 'e6', text: 'Steht etwas vor ihm, muss er warten.' } }
   };
   // Vorführung einer Station: die Gangart der Figur (demo: true) oder eine eigene aus VORFUEHRUNG (demo: 'zweiBauern')
   async function zeigDemo(ctx, st, after) {
@@ -1405,15 +1416,15 @@
       b.on('move', () => {}); b.on('tap', () => {}); b.on('select', () => {}); ctx.select(() => false); b.select(-1);
       const zeige = pcs => b.set({ pieces: pcs.map(([p, q], j) => ({ id: 700 + j, p, sq: S(q) })), items: {}, marks: {} });
       zeige([['P', 'e2'], ['P', 'e3']]);
-      ctx.say('Zwei weiße Bauern hintereinander! Der vordere versperrt dem anderen den Weg.');
+      ctx.say('Schau! Der vordere Bauer versperrt den Weg.');
       b.arrow(S('e2'), S('e3'), 'bad', 2600); if (!await ctx.wait(3600)) return;
       b.arrow(S('e3'), S('e4'), 'good', 900); if (!await ctx.wait(900)) return;
       zeige([['P', 'e2'], ['P', 'e4']]);
-      ctx.say('Jetzt zieht der vordere Bauer weiter. Der Weg ist frei!');
+      ctx.say('Er zieht weiter. Jetzt ist der Weg frei!');
       if (!await ctx.wait(1600)) return;
       b.arrow(S('e2'), S('e3'), 'good', 900); if (!await ctx.wait(900)) return;
       zeige([['P', 'e3'], ['P', 'e4'], ['n', 'e5']]);
-      ctx.say('Eine schwarze Figur steht im Weg. Geradeaus kommt er nicht vorbei.');
+      ctx.say('Und hier steht eine schwarze Figur davor. Stopp!');
       b.arrow(S('e4'), S('e5'), 'bad', 2600); if (!await ctx.wait(3400)) return;
       gesehen(); if (!ctx.nurDemo) { ctx.say('Jetzt du!', 'good'); await ctx.wait(700); }
     },
@@ -1555,7 +1566,7 @@
       const neuWache = !st.keinWachenHinweis && R.guards && R.guards.length && !rounds.slice(0, k).some(x => (x.gen && x.gen.wachen) || (x.guards && x.guards.length));
       if (neuWache) wachenFelder = true; // beim ersten Mal sieht man die bewachten Felder
       ctx.say(neuWache ? 'Neu: schwarze Wachen! Die rot gefärbten Felder bewacht eine Wache: Dort darfst du nicht stehen bleiben. Und durch eine Wache kommst du nicht durch. Mit „Wachen-Felder“ kannst du die Farbe ein- und ausschalten.'
-        : k === 0 ? st.intro : r.help >= 2 ? 'Jetzt ohne Punkte. Wenn du dich vertippst, helfen sie dir.' : (st.auftrag || 'Sammle alle Fische.'));
+        : k === 0 ? st.intro : r.help >= 2 ? 'Jetzt ohne Punkte!' : (st.auftrag || 'Sammle alle Fische.'));
       game = playBoard(ctx, type, R, r.help, res => {
         results.push(res.stars); fehler += res.errors || 0; k++;
         if (k < rounds.length) round();
@@ -1690,8 +1701,8 @@
     function next() {
       goal = nextTarget(type, pos, k < 2 ? 2 : 3, k < 2 ? 2 : 4, rnd); if (goal == null) goal = nextTarget(type, pos, 1, 6, rnd);
       opt = shortestPath(type, pos, goal).length - 1; moves = 0; showDots = st.help === 1;
-      ctx.counter(`${k + 1}/${st.ziele}`);
-      ctx.say(`Spring auf das Zielfeld. Es geht mit ${opt} ${opt === 1 ? 'Sprung' : 'Sprüngen'}.`);
+      ctx.counter(`${k + 1}/${st.ziele} · ${opt} ${opt === 1 ? 'Sprung' : 'Sprünge'}`);
+      ctx.say('Spring ins Ziel!');
       busy = false; draw();
     }
     ctx.select(sq => sq === pos && !busy, null, () => (busy ? -1 : pos));
@@ -1705,8 +1716,9 @@
       if (pos === goal) {
         extra += moves - opt; k++; busy = true;
         // Umwege freundlich, aber deutlich zurückmelden (Rückmeldung 3.12.)
-        const um = moves - opt, weg = `${moves} statt ${opt} Sprünge`;
-        ctx.say(um === 0 ? 'Treffer, auf dem kürzesten Weg!' : um === 1 ? `Treffer! Aber ${weg}: Dein Springer wollte wohl noch die Aussicht genießen.` : um <= 3 ? `Treffer! ${weg}: Dein Springer schnauft ganz schön. Mit ${opt} wäre es gegangen.` : `Puh, ${weg}! Das war ja eine Weltreise. Mit ${opt} Sprüngen geht es auch.`, um === 0 ? 'good' : '');
+        const um = moves - opt;
+        if (um) ctx.counter(`${moves} statt ${opt} ${opt === 1 ? 'Sprung' : 'Sprünge'}`);
+        ctx.say(um === 0 ? 'Treffer, auf dem kürzesten Weg!' : um === 1 ? 'Treffer! Dein Springer wollte noch die Aussicht genießen.' : um <= 3 ? 'Treffer! Dein Springer schnauft ganz schön.' : 'Puh! Das war ja eine Weltreise.', um === 0 ? 'good' : '');
         // Springer sichtbar auf das Ziel stellen (Johannes 6.12.: „springt am Ende nicht auf das Ziel“)
         b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items: {}, marks: {} }); b.select(-1);
         const sterneZiele = extra === 0 ? 3 : extra <= 3 ? 2 : 1, textZiele = extra === 0 ? 'Immer der kürzeste Weg!' : `${extra} Sprünge mehr als nötig.`;
@@ -1715,7 +1727,7 @@
         else ctx.later(() => ctx.finish(pfeilDeckel(sterneZiele, pfeilIn), textZiele), 600);
         return;
       }
-      ctx.say(moves >= opt ? `Schon ${moves} ${moves === 1 ? 'Sprung' : 'Sprünge'}, geplant waren ${opt}. Jetzt wird es ein Umweg.` : 'Weiter zum Zielfeld!');
+      ctx.say(moves >= opt ? 'Oh, das wird ein Umweg!' : 'Weiter zum Zielfeld!');
       draw();
     });
     let parkTipp = null;
@@ -1730,7 +1742,7 @@
       const oben = q => (q >> 3) === 7, belegt = q => pferde.some(p => p.sq === q);
       const zeichne = () => { const marks = {}; for (let f = 0; f < 8; f++) if (!belegt(56 + f)) marks[56 + f] = 'goal park'; b.set({ pieces: pferde.map(p => ({ id: p.id, p: 'N', sq: p.sq })), items: {}, marks }); b.select(sel); };
       ctx.counter('Parken'); busy = false;
-      ctx.say((st.nurParken ? '' : 'Zum Schluss: ') + 'Parke die Pferde! Bring alle acht Springer ohne Hilfspunkte in die oberste Reihe. Wer oben ankommt, bleibt dort.');
+      ctx.say((st.nurParken ? '' : 'Zum Schluss: ') + 'Parke alle acht Springer ganz oben!');
       zeichne();
       ctx.select(q => !fertig && belegt(q) && !oben(q));
       b.on('select', q => { sel = q; });
@@ -1743,7 +1755,7 @@
         if (oben(nach)) b.flash(nach, 'good', 500);
         zeichne();
         const offen = pferde.filter(p => !oben(p.sq)).length;
-        if (offen) { ctx.say(oben(nach) ? `Geparkt! Noch ${offen}.` : '', oben(nach) ? 'good' : ''); return; }
+        if (offen) { ctx.say(oben(nach) ? 'Geparkt!' : '', oben(nach) ? 'good' : ''); return; }
         fertig = true; parkTipp = null;
         // Lehrkraft 23.12.: Wer alle Pferde parkt, bekommt immer drei Sterne, egal mit wie vielen Sprüngen oder Tipps (sonst demotiviert es).
         ctx.say('Alle acht Pferde sind geparkt!', 'good');
@@ -1796,15 +1808,15 @@
         await new Promise(res => e.querySelector('[data-a=bereit]').addEventListener('click', res));
         ctx.tray(null); if (!ctx.alive()) return;
       } else if (!await ctx.wait(ms)) return;
-      dark = true; draw(); busy = false; ctx.say('Jetzt im Dunkeln: Finde den Weg zum Ziel!');
+      dark = true; draw(); busy = false; ctx.say('Jetzt im Dunkeln! Findest du den Weg?');
     }
     function load() {
       hearts = VERSUCHE; ctx.hearts(hearts);
       const [wl, mn, mx] = st.stufen ? st.stufen[Math.min(k, st.stufen.length - 1)] : [st.walls, st.min, st.max]; // leicht beginnen
       M = mazeGenerate(type, wl, mn, mx, rnd) || mazeGenerate(type, Math.max(4, wl - 4), 2, mx + 2, rnd) || mazeGenerate(type, 6, 1, 8, rnd);
-      pos = M.start; ctx.counter(`${k + 1}/${st.anzahl}`);
-      if (hellPhase()) { dark = false; busy = false; ctx.hearts(null); draw(); ctx.say(`${nurHell ? "" : "Erst im Hellen: "}Zieh ${({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer' })[type]} zum Ziel. Die Kisten stehen im Weg. Es geht in ${M.moves} Zügen.`); return; }
-      show(st.zeigen || 5000, `Merk dir die Kisten! Bis zum Ziel sind es ${M.moves} Züge.` + (st.bereit ? ' Tippe auf „Bereit“, wenn du sie dir gemerkt hast.' : ''));
+      pos = M.start; ctx.counter(`${k + 1}/${st.anzahl} · ${M.moves} ${M.moves === 1 ? 'Zug' : 'Züge'}`);
+      if (hellPhase()) { dark = false; busy = false; ctx.hearts(null); draw(); ctx.say(`Zieh ${({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer' })[type]} zum Ziel!`); return; }
+      show(st.zeigen || 5000, st.bereit ? 'Merk dir die Kisten! Dann tippe auf „Bereit“.' : 'Merk dir die Kisten!');
     }
     // erste Kiste auf dem Weg (bei Gleitfiguren) oder das Zielfeld selbst
     function blocker(from, to) {
@@ -1818,13 +1830,13 @@
       if (busy || from !== pos) return;
       if (!soloMoves(type, pos, new Set(), new Set()).includes(to)) { b.arrow(from, to, 'bad', 2000); ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); b.select(pos); return; }
       const hit = blocker(from, to);
-      if (hit >= 0 && !dark) { stoesse++; b.arrow(from, to, 'bad', 1500); ctx.say('Da steht eine Kiste im Weg. Such einen anderen Weg!', 'bad'); b.select(pos); return; }
+      if (hit >= 0 && !dark) { stoesse++; b.arrow(from, to, 'bad', 1500); ctx.say('Halt, eine Kiste! Such einen Weg drumherum.', 'bad'); b.flash(hit, 'bad'); b.select(pos); return; }
       if (hit >= 0) {
         hearts--; lost++; ctx.hearts(hearts);
         b.set({ items: { [M.goal]: 'target', [hit]: 'wall' }, marks: { [M.goal]: 'goal', [hit]: 'bad' } });
         ctx.say('Autsch, eine Kiste!', 'bad'); busy = true;
         if (!await ctx.wait(1100)) return;
-        if (hearts <= 0) { failed = true; hearts = VERSUCHE; ctx.hearts(hearts); show(4000, 'Schau dir die Kisten noch einmal an.' + (st.bereit ? ' Tippe auf „Bereit“, wenn du so weit bist.' : '')); return; }
+        if (hearts <= 0) { failed = true; hearts = VERSUCHE; ctx.hearts(hearts); show(4000, 'Schau dir die Kisten noch einmal an.'); return; }
         busy = false; draw(); ctx.say('Weiter im Dunkeln.');
         return;
       }
@@ -2061,7 +2073,7 @@
     const b = ctx.board;
     const HOME = { R: ['a1', 'h1'], N: ['b1', 'g1'], B: ['c1', 'f1'], Q: ['d1'], K: ['e1'], P: ['a2', 'b2', 'c2', 'd2', 'e2', 'f2', 'g2', 'h2'] };
     const LOB = { R: 'Die Türme stehen in den Ecken.', N: 'Die Springer stehen neben den Türmen, wie Pferde neben dem Burgtor.', B: 'Die Läufer stehen neben den Springern.', Q: 'Weiße Dame, helles Feld!', K: 'Der König steht neben seiner Dame.', P: 'Die Bauern stehen wie eine Mauer davor.' };
-    const HINT = { R: 'Die Türme stehen in den Ecken.', N: 'Die Springer stehen neben den Türmen.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame steht auf ihrer eigenen Farbe: die weiße Dame auf dem hellen Feld.', K: 'Der König steht neben der Dame.', P: 'Die acht Bauern stehen in der Reihe direkt vor den anderen Figuren.' };
+    const HINT = { R: 'Die Türme stehen in den Ecken.', N: 'Die Springer stehen neben den Türmen.', B: 'Die Läufer stehen neben den Springern.', Q: 'Die Dame steht auf ihrer eigenen Farbe.', K: 'Der König steht neben der Dame.', P: 'Die Bauern stehen direkt vor den anderen.' };
     const TYPEN = ['R', 'N', 'B', 'Q', 'K', 'P'];
     // Auswahl unten gemischt, damit sie die Reihenfolge der Aufstellung nicht verrät (Johannes 6.12.)
     let reihe = TYPEN;
@@ -2092,24 +2104,33 @@
         b.set({ pieces: weiss().concat(schwarz()), items: {}, marks: {} });
         // Lehrkraft 20.12. (Test Kapitel 1): Die Grundstellung bleibt stehen, bis das Kind „Ich hab’s mir gemerkt“ tippt.
         // Hier steht auch, was zum Brett gehört: helles Feld rechts unten, Weiß unten, Weiß fängt an.
-        ctx.say('Das ist die Grundstellung. Weiß steht auf Reihe 1 und 2, Schwarz auf 7 und 8. Rechts unten liegt immer ein helles Feld. Weiß beginnt. Dann zieht ihr abwechselnd.');
+        // Lehrkraft 25.12.: zeigen statt erklären – ein Satz nach dem anderen, dazu leuchtet das Feld oder läuft der Pfeil. Der Knopf geht jederzeit.
+        let gemerkt = false;
+        (async () => {
+          const rede = t => { ctx.say(t); return Math.max(2000, window.STIMME ? window.STIMME.dauer(t) + 300 : 0); };
+          const SCHRITTE = [['Das ist die Grundstellung.', () => {}], ['Rechts unten: immer ein helles Feld!', () => b.flash(S('h1'), 'good', 1800)],
+            ['Weiß beginnt …', () => b.arrow(S('e2'), S('e4'), 'good', 1800)], ['… dann ist Schwarz dran.', () => b.arrow(S('e7'), S('e5'), 'good', 1800)]];
+          for (const [t, zeig] of SCHRITTE) { const ms = rede(t); zeig(); if (!await ctx.wait(ms) || gemerkt) return; }
+          ctx.say('Hast du sie dir gemerkt?');
+        })();
         await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Ich hab’s mir gemerkt</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
+        gemerkt = true; b.clearArrows();
         if (!ctx.alive()) return;
         ctx.tray(null);
-        ctx.say('Und jetzt … wusch! Alles weggefegt, auch die Bauern. Bau die weißen Figuren wieder auf.');
+        ctx.say('Und jetzt … wusch! Alles weg! Bau sie wieder auf.');
         b.set({ pieces: [] });
         if (!await ctx.wait(1400)) return;
       }
-      busy = false; draw(); tray(); ctx.say('Tippe unten auf eine Figur, dann auf ihr Feld. Schon aufgestellt? Du kannst sie noch versetzen.');
+      busy = false; draw(); tray(); ctx.say('Tippe unten auf eine Figur, dann auf ihr Feld.');
     }
     async function erdbeben() {
       busy = true; runde = 2; sel = -1; chosen = null; falsch = new Set(); ctx.counter('Runde 2/2');
       const P = progress.rekorde || {}, rek = P[st.id];
-      const k = await ctx.overlay(`<h3>Runde 2: Erdbeben!</h3><p>Nach dem Beben läuft die Uhr! Tippe auf zwei Figuren, um ihre Plätze zu tauschen. Steht alles richtig? Tippe auf „Fertig – prüfen“.</p>${rek ? `<p>Dein Rekord: <b>${rek} Sekunden</b></p>` : ''}`, ['Los!']);
+      const k = await ctx.overlay(`<h3>Runde 2: Erdbeben!</h3><p>Die Uhr läuft! Tippe zwei Figuren an, dann tauschen sie.</p>${rek ? `<p>Dein Rekord: <b>${rek} Sekunden</b></p>` : ''}`, ['Los!']);
       if (k < 0 || !ctx.alive()) return;
       // Lehrkraft 9.12.: erst einprägen – die Figuren verschwinden erst, wenn das Kind auf „Ich hab’s mir gemerkt“ drückt
       placed = weiss(); draw();
-      ctx.say('Die Grundstellung. Hast du sie dir gemerkt?');
+      ctx.say('Hast du sie dir gemerkt?');
       await new Promise(res => { const e = ctx.tray('<button class="btn primary" data-gemerkt="1" style="width:auto;height:auto">Ich hab’s mir gemerkt</button>'); e.querySelector('[data-gemerkt]').addEventListener('click', res); });
       if (!ctx.alive()) return;
       ctx.tray(null); ctx.say('Achtung … ERDBEBEN!', 'bad');
@@ -2126,12 +2147,12 @@
       if (F.length) {
         errors += F.length; fehlversuche++; falsch = new Set(F.map(p => p.sq)); sel = -1; draw(); tray();
         const typen = [...new Set(F.map(p => p.p))];
-        ctx.say(`${F.length === 1 ? 'Eine Figur steht' : F.length + ' Figuren stehen'} noch falsch, die roten Felder zeigen sie. ${HINT[typen[0]]}` + (typen.length > 1 ? ` Und: ${HINT[typen[1]]}` : ''), 'bad');
+        ctx.say(fehlversuche === 1 ? 'Fast! Schau auf die roten Felder.' : HINT[typen[0]], 'bad'); // erst selbst suchen, dann der Tipp
         return;
       }
       busy = true; falsch = new Set(); sel = -1; ctx.tray(null);
       if (runde === 1) {
-        ctx.say('Alles richtig! ' + LOB.R + ' ' + LOB.Q + ' Und Schwarz stellt sich genau gegenüber auf.', 'good');
+        ctx.say('Alles richtig! Schwarz steht genau gegenüber.', 'good');
         ctx.later(() => b.set({ pieces: placed.concat(schwarz()), marks: {} }), 700);
         ctx.later(erdbeben, 3200);
         return;
@@ -2149,7 +2170,7 @@
     // Figuren auf dem Brett lassen sich antippen und dann ein Feld antippen, oder mit gedrückter Maus/Finger ziehen
     // (Johannes 6.12.). Steht auf dem Ziel schon eine Figur, tauschen die beiden die Plätze.
     ctx.select(q => !busy && placed.some(p => p.sq === q), () => true);
-    const fertigHinweis = () => { if (alleDa()) ctx.say('Alle Figuren stehen. Stimmt alles? Dann tippe auf „Fertig – prüfen“.'); };
+    const fertigHinweis = () => { if (alleDa()) ctx.say('Alle stehen. Stimmt alles? Dann tippe auf „Fertig“.'); };
     b.on('select', q => {
       if (busy) return;
       if (q < 0) { // dieselbe Figur noch einmal angetippt
@@ -2157,7 +2178,7 @@
         sel = -1; draw(); tray(); return;
       }
       sel = placed.findIndex(p => p.sq === q); chosen = null; tray();
-      ctx.say(runde === 1 ? 'Tippe auf das Feld, wohin die Figur soll, oder zieh sie dorthin. Tippst du sie noch einmal an, kommt sie wieder nach unten.' : 'Tippe auf das Feld, wohin die Figur soll, oder zieh sie dorthin.');
+      ctx.say('Wohin soll sie? Tippe auf das Feld!');
     });
     b.on('move', (von, nach) => {
       if (busy) return;
@@ -2208,7 +2229,7 @@
       const geht = soloMoves('p', start, new Set(), new Set()), goal = r === 1 && rnd() < .6 ? start + 16 : start + 8;
       const kand = [[0, -1], [0, 3], [0, 2], [-1, 1], [1, 1], [-1, 0], [1, 0]].filter(([df, dr]) => auf(f + df, r + dr)).map(([df, dr]) => start + dr * 8 + df);
       const koeder = shuffle(kand.filter(q => !geht.includes(q)));
-      return { type, start, goal, goalKind: 'fish', walls: [], mice: [], fische: shuffle([goal, koeder[0], koeder[1]]), text: 'Fang einen Fisch mit dem Bauern in einem Zug. Nur einer ist erreichbar!' };
+      return { type, start, goal, goalKind: 'fish', walls: [], mice: [], fische: shuffle([goal, koeder[0], koeder[1]]), text: 'Welchen Fisch fängt der Bauer?' };
     }
     for (let tries = 0; tries < 2000; tries++) {
       const start = Math.floor(rnd() * 64);
@@ -2223,7 +2244,7 @@
       const hinterKiste = type === 'r' || type === 'b' || type === 'q' ? soloMoves(type, start, new Set(), new Set()).filter(frei) : [];
       const pool = shuffle([...new Set(verwechselt.concat(hinterKiste))]);
       if (pool.length < 2) continue;
-      return { type, start, goal, goalKind: 'fish', walls: [...walls], mice: [], fische: shuffle([goal, pool[0], pool[1]]), text: `Fang einen Fisch mit ${DER[type].replace('der ', 'dem ').replace('die ', 'der ')} in einem Zug. Nur einer ist erreichbar!` };
+      return { type, start, goal, goalKind: 'fish', walls: [...walls], mice: [], fische: shuffle([goal, pool[0], pool[1]]), text: `Welchen Fisch fängt ${DER[type]}?` };
     }
   }
 

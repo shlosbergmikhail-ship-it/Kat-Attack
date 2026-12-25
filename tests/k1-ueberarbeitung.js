@@ -78,8 +78,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(vorK6.every(s => !/\b[a-h][1-8]\b/.test((s.intro || '') + JSON.stringify((Array.isArray(s.runden) ? s.runden : []).map(r => (r && (r.text || '') + (r.erklaerung || '')) || '')))), 'Kapitel 1–5: kein Einführungs- oder Aufgabentext nennt einen Feldnamen');
     const b1 = CA.findStation('k1-brett1').st.intro;
     t(/Straße/.test(b1) && /Hausnummer/.test(b1) && /a1 ist immer dunkel/.test(b1) && /links unten/.test(b1) && /Reihen 1 und 2/.test(b1), 'Felder finden: Adressen-Bild, a1 dunkel links unten, Weiß auf den Reihen 1 und 2');
-    t(/niemals/.test(K1.stationen[pos('k1-bauer1')].intro), 'Der Bauer: „Zurück geht der Bauer niemals.“');
-    t(/verwandelt er sich/.test(K1.stationen[pos('k1-bauer3')].intro) && K1.stationen[pos('k1-bauer3')].intro.split(' ').length <= 24, 'Bauer wird Dame: kurzer Text ohne eigenes Fenster (Lehrkraft 24.12.)');
+    t(/nach vorn, nie zurück/.test((w.SPRECHBUCH || {})['k1-bauer1-demo-1'].join()), 'Der Bauer: „nie zurück“ gleich in der Vorführung');
+    t(/Dort passiert etwas/.test(K1.stationen[pos('k1-bauer3')].intro) && K1.stationen[pos('k1-bauer3')].intro.split(' ').length <= 24, 'Bauer wird Dame: kurzer Text ohne eigenes Fenster (Lehrkraft 24.12.)');
   }
   // 3b. Randbeschriftung von Anfang an (Lehrkraft 12.12.; vorher erst ab Kapitel 6)
   {
@@ -148,7 +148,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const FI = CA.findStation('k1-bauer-stopp'); doc.querySelectorAll('.overlay').forEach(o => o.remove()); delete CA.progress().stars['k1-bauer-stopp']; CA.openStation(FI.ci, FI.i, { vorfuehrung: true }); await sleep(500);
     t(/Bauern blockieren sich/.test(doc.querySelector('.topbar .title').textContent) && !/\d\./.test(doc.querySelector('.topbar .title').textContent), 'Vorführung „Bauern blockieren sich“ ohne Nummer');
     const zwei = figuren().filter(f => f.p === 'P').length === 2;
-    t(zwei && /Zwei weiße Bauern/.test(sag()), 'Vorführung: zwei weiße Bauern hintereinander');
+    t(zwei && /Der vordere Bauer versperrt/.test(sag()), 'Vorführung: zwei weiße Bauern hintereinander');
     for (let i = 0; i < 140 && !doc.querySelector('.overlay'); i++) await sleep(150);
     t(/Stein 2/.test((doc.querySelector('.overlay') || {}).textContent || '') && !CA.starsOf('k1-bauer-stopp'), 'Nach der Vorführung: „Auf Stein 2 wartet …“, keine Sterne');
     await oeffne('k1-bauer-stopp', 400);
@@ -174,7 +174,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (const [typ, felder] of Object.entries(plan)) { doc.querySelector(`.tray [data-t="${typ}"]`).click(); for (const f of felder) { tap(idx(f)); await sleep(5); } }
     t(!pruefKnopf().disabled, 'Alle 16 Figuren stehen, „Fertig – prüfen“ ist frei');
     pruefKnopf().click(); await sleep(50);
-    t(/4 Figuren stehen noch falsch/.test(sag()) && doc.querySelectorAll('#board .m-bad').length === 4, 'Prüfen: vier Figuren rot markiert: ' + sag());
+    t(/roten Felder/.test(sag()) && doc.querySelectorAll('#board .m-bad').length === 4, 'Prüfen: vier Figuren rot markiert: ' + sag());
     // umstellen durch Tauschen: Figur antippen, dann Ziel antippen
     for (const [a, b] of [['c1', 'b1'], ['f1', 'g1']]) { tap(idx(a)); tap(idx(b)); await sleep(5); }
     pruefKnopf().click(); await sleep(3600);
@@ -247,7 +247,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(CA.starsOf('k1-springer2') > 0 && N().length <= 1, 'Springer-Ziele endet nach dem fünften Ziel (Parken ist ein eigener Stein)');
     doc.querySelectorAll('.overlay').forEach(o => o.remove());
     await oeffne('k1-springer-parken', 300);
-    t(N().length === 8 && N().every(f => (f.sq >> 3) === 0) && /^Parke die Pferde/.test(sag()), 'Pferde parken: acht Springer auf Reihe 1, ohne „Zum Schluss“');
+    t(N().length === 8 && N().every(f => (f.sq >> 3) === 0) && /^Parke alle acht Springer/.test(sag()), 'Pferde parken: acht Springer auf Reihe 1, ohne „Zum Schluss“');
     // absichtlich viele Umwege (40 Sprünge hin und her) und ein Tipp: trotzdem drei Sterne (Lehrkraft 23.12.)
     doc.querySelector('[data-a="tip"]').click(); await sleep(50);
     for (let i = 0; i < 20; i++) { tap(1); tap(18); await sleep(10); tap(18); tap(1); await sleep(10); }
