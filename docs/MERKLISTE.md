@@ -1,5 +1,8 @@
 # Merkliste (Stand 24.12.2026)
 
+## Katzenarena: neue Stellungen (Lehrkraft 25.12., übernommen)
+- Bauernschlacht (drei Runden), „Springer, Läufer, Bauern“ (früher „Springer und Bauern“, zwei Runden) und „Könige und Bauern“. Dame, Türme, „Springer fangen“ und die Prüfung sind unverändert
+
 ## Übernommen am 24.12.2026 (PR 127)
 Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - [x] Das gewählte Kätzchen spielt in Kapitel 2 bis 4 mit (33 Bilder, Ausrufe je Rasse)
