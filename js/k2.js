@@ -102,7 +102,7 @@
         // Regelgerecht, aber der eigene König käme ins Schach (Fesselung, König auf angegriffenem Feld)
         if (pseudoMoves(mk(V.b, 'w')).some(m => m.from === from && m.to === to) && !KG.istKoenig(V.b[to])) {
           ctx.shake(); dots(from); state.verboten = (state.verboten || 0) + 1;
-          ctx.say(p === 'k' ? (V.b[to] ? 'Das geht nicht: Diese Figur ist beschützt. Schlägt dein König sie, steht er im Angriff. Das darf ein König nie.' : 'Das geht nicht: Dieses Feld wird angegriffen. Dorthin darf dein König nie ziehen.')
+          ctx.say(p === 'k' ? (V.b[to] ? 'Stopp! Diese Figur ist beschützt. Schlägt dein König sie, wird er angegriffen.' : 'Stopp! Dieses Feld wird angegriffen. Dorthin darf der König nie.')
             : 'Das geht nicht: Dann würde dein König angegriffen. Mehr dazu lernst du in Kapitel 4.', 'bad');
           return;
         }
@@ -437,7 +437,7 @@
     function load() {
       const R = st.runden[ri]; V.load(fen(R)); b.clearArrows(); if (ctx.buehne) { b.neueAufgabe(); knoepfe(); } V.draw(); busy = false;
       ctx.counter(`Runde ${ri + 1}/${st.runden.length}`);
-      ctx.say(R.text || (ri === 0 ? (st.vorfuehrung === false ? st.intro + ' Schlag eine schwarze Figur!' : mitDemo ? 'Schlag eine schwarze Figur: Zieh auf ihr Feld.' : 'Jetzt du! Schlag eine schwarze Figur.') : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`));
+      ctx.say(R.text || (ri === 0 ? st.intro : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`));
       ctx.select(q => !busy && isW(V.b[q]), (f, t) => legalMoves(mk(V.b, 'w')).some(m => m.from === f && m.to === t), () => (busy ? -1 : V.b.findIndex(isW)));
     }
     const DEM = { r: 'dem Turm', b: 'dem Läufer', n: 'dem Springer', q: 'der Dame', p: 'dem Bauern', k: 'dem König' };
@@ -446,7 +446,7 @@
       if (busy || !isW(V.b[f])) return;
       const ms = legalMoves(mk(V.b, 'w')), m = ms.find(x => x.from === f && x.to === t);
       if (!m) { fehler++; ctx.say(`So zieht ${DER[V.b[f].toLowerCase()]} nicht.`, 'bad'); b.select(-1); return; }
-      if (!m.cap && schlaege().length) { fehler++; ctx.say('Das war kein Schlag. Such eine schwarze Figur, die du schlagen kannst!', 'bad'); b.select(-1); return; }
+      if (!m.cap && schlaege().length) { fehler++; ctx.say('Das war kein Schlag. Welche Figur kannst du schlagen?', 'bad'); b.select(-1); return; }
       busy = true; V.move(f, t); V.draw(m.cap ? { [t]: 'good' } : {});
       if (!rest()) {
         ctx.say('Alle geschlagen!', 'good'); ri++;
@@ -457,55 +457,37 @@
         }, ctx.buehne ? 0 : 1300); // mit Übergängen: erst speichern, dann feiern
         return;
       }
-      ctx.say(m.cap ? 'Zack! Jetzt ist Schwarz am Zug …' : 'Schwarz ist am Zug …', m.cap ? 'good' : '');
+      ctx.say(m.cap ? 'Zack! Jetzt ist Schwarz dran.' : 'Jetzt ist Schwarz dran.', m.cap ? 'good' : '');
       ctx.later(() => {
         const z = dummerZug(V.b);
         if (z) { b.arrow(z.from, z.to, 'bad', 1200); V.move(z.from, z.to); V.draw(); }
         busy = false;
-        ctx.say(schlaege().length ? 'Schwarz hat gezogen. Welche Figur kannst du jetzt schlagen?' : 'Schwarz hat gezogen. Komm näher heran!');
+        ctx.say(schlaege().length ? 'Welche Figur schlägst du jetzt?' : 'Komm näher heran!');
       }, 900);
     });
-    // Vorführung (Lehrkraft 8.12.: der Turm schlägt wirklich; 9.12.: mit Zugfolge)
     // Gesprochene Vorführung (25.12., Sprecherdrehbuch in docs/): feste Stellung, damit eine Aufnahme immer passt. Der Turm schlägt
     // erst senkrecht, dann waagerecht. Jede Bewegung hängt an ihrer Sprechblase, nicht an festen Zeiten.
     async function sprechdemo() {
       const zug = async (a, z, gut) => { V.move(sqi(a), sqi(z)); V.draw(gut ? { [sqi(z)]: 'good' } : {}); return ctx.wait(b.zugdauer(a, z) + 60); };
       V.load('6n1/8/3b4/8/8/8/3R4/8 w - - 0 1'); b.clearArrows(); b.neueAufgabe(); V.draw(); ctx.counter('Beispiel'); ctx.select(() => false); ctx.buttons({});
-      return await ctx.sprich('k2-turm.1')
-        && await ctx.sprich('k2-turm.2', { bei: { turm: () => b.flash(sqi('d2'), 'hint', 1100) } })
-        && await ctx.sprich('k2-turm.3', { bei: { los: () => b.arrow(sqi('d2'), sqi('d6'), 'good', 1500) }, danach: 0 })
-        && await zug('d2', 'd6', true) && await ctx.sprich('k2-turm.4')
-        && await ctx.sprich('alle.schwarz-dran', { danach: 60 }) && await zug('g8', 'f6')
-        && await ctx.sprich('k2-turm.5', { bei: { los: () => b.arrow(sqi('d6'), sqi('f6'), 'good', 1700) }, danach: 60 })
-        && await zug('d6', 'f6', true) && await ctx.sprich('alle.jetzt-du');
+      return await ctx.sprich('k2-schlagen-demo-1')
+        && await ctx.sprich('k2-schlagen-demo-2', { bei: { turm: () => b.flash(sqi('d2'), 'hint', 1100) } })
+        && await ctx.sprich('k2-schlagen-demo-3', { bei: { los: () => b.arrow(sqi('d2'), sqi('d6'), 'good', 1500) }, danach: 0 })
+        && await zug('d2', 'd6', true) && await ctx.sprich('k2-schlagen-demo-4')
+        && await ctx.sprich('k2-schlagen-demo-5', { danach: 60 }) && await zug('g8', 'f6')
+        && await ctx.sprich('k2-schlagen-demo-6', { bei: { los: () => b.arrow(sqi('d6'), sqi('f6'), 'good', 1700) }, danach: 60 })
+        && await zug('d6', 'f6', true) && await ctx.sprich('k2-schlagen-demo-7');
     }
     function zeigDemo(nochmal) {
       busy = true;
-      if (nochmal || ctx.buehne.vorherWert) ctx.tray('<button class="btn" data-los="1">Überspringen</button>').querySelector('[data-los]').addEventListener('click', () => { ctx.bump(); ctx.tray(null); load(); });
+      if (nochmal || CA.starsOf(st.id)) ctx.tray('<button class="btn" data-los="1">Überspringen</button>').querySelector('[data-los]').addEventListener('click', () => { ctx.bump(); ctx.tray(null); load(); });
       sprechdemo().then(ok => { if (ok && ctx.alive()) { ctx.tray(null); load(); } });
     }
-    async function vorfuehrung() {
-      const R = st.runden[0]; V.load(fen(R)); b.clearArrows(); V.draw(); ctx.counter('Beispiel'); ctx.select(() => false);
-      ctx.say(st.intro + ' Schau zu!'); if (!await ctx.wait(3800)) return false;
-      const m1 = schlaege()[0]; b.arrow(m1.from, m1.to, 'good', 1400);
-      ctx.say(`${cap(DER[V.b[m1.from].toLowerCase()])} schlägt ${DEN[V.b[m1.to].toLowerCase()]}: Er zieht einfach auf ihr Feld.`); if (!await ctx.wait(2600)) return false;
-      V.move(m1.from, m1.to); V.draw({ [m1.to]: 'good' }); ctx.say('Zack! Die Figur ist geschlagen und muss vom Brett.', 'good'); if (!await ctx.wait(2400)) return false;
-      const z = dummerZug(V.b);
-      if (z) {
-        ctx.say('Jetzt ist Schwarz am Zug. Schau, was Schwarz macht …'); if (!await ctx.wait(1600)) return false;
-        b.arrow(z.from, z.to, 'bad', 1400); V.move(z.from, z.to); V.draw(); if (!await ctx.wait(1000)) return false;
-        ctx.say('Ungeschickt! Jetzt steht die schwarze Figur so, dass Weiß sie schlagen kann.'); if (!await ctx.wait(3000)) return false;
-        const m2 = schlaege()[0];
-        if (m2) { b.arrow(m2.from, m2.to, 'good', 1200); if (!await ctx.wait(1100)) return false; V.move(m2.from, m2.to); V.draw({ [m2.to]: 'good' }); ctx.say('Zack! Wieder geschlagen.', 'good'); if (!await ctx.wait(2000)) return false; }
-      }
-      ctx.say('Weiß zieht, dann Schwarz, dann wieder Weiß. Jetzt du!', 'good'); return ctx.wait(2200);
-    }
-    const mitDemo = ctx.buehne && st.sprechdemo;
+    const mitDemo = st.sprechdemo;
     const knoepfe = () => ctx.buttons({ tip: () => { if (busy) return; const m = schlaege()[0]; if (m) { b.arrow(m.from, m.to, 'good', 1600); ctx.say('Diese Figur kannst du schlagen.'); } }, demo: mitDemo ? () => { if (busy) return; ctx.bump(); zeigDemo(true); } : null });
     knoepfe();
     if (st.vorfuehrung === false) load();
-    else if (mitDemo) zeigDemo(false);
-    else vorfuehrung().then(ok => { if (ok && ctx.alive()) load(); });
+    else zeigDemo(false);
   };
 
   // ---------- Prüfung Kapitel 2, neu (Lehrkraft 9.12.2026: „Neue einfache Prüfung“) ----------
@@ -740,22 +722,23 @@
   // Lehrkraft: Jede hat genau einen Schlag für den König. Verbotene Königszüge werden erklärt und kosten Sterne, Tatzen gibt es keine.
   // Lehrkraft 12.12.: einfachere Vorführung – ein Schnapp, dann ein Verbot mit sichtbarem Beschützer
   const KOENIG_VORFUEHRUNG = [
-    { fen: 'k7/8/8/3b4/3K4/8/8/8 w - - 0 1', text: 'Auch der König kann schlagen! Er zieht ein Feld weit auf die Figur, wie sonst auch.', zuege: ['d4d5'], nach: 'Zack, der Läufer ist weg!' },
-    { fen: 'k7/8/2p5/3pn3/3K4/8/8/8 w - - 0 1', text: 'Der König schnappt Figuren, die ganz allein stehen.', zuege: ['d4e5'], nach: 'Der Springer stand allein. Schnapp!',
-      halt: ['e5d5', 'Aber diesen Bauern darf er nicht schlagen: Der andere Bauer beschützt ihn (roter Pfeil). Dort würde der König angegriffen, und das ist verboten.', 'c6'] }
+    { fen: 'k7/8/8/3b4/3K4/8/8/8 w - - 0 1', text: 'Der König schlägt, wie er zieht. Ein Feld weit!', zuege: ['d4d5'], nach: 'Zack! Der Läufer ist weg!' },
+    { fen: 'k7/8/2p5/3pn3/3K4/8/8/8 w - - 0 1', text: 'Der Springer steht ganz allein. Den schnappt er sich!', zuege: ['d4e5'], nach: 'Schnapp!',
+      halt: ['e5d5', 'Stopp! Diesen Bauern beschützt ein anderer. Dort wird der König angegriffen. Das ist verboten!', 'c6'] }
   ];
   TYPES.koenigschlag = (ctx, st) => {
     const V = view(ctx), b = ctx.board;
     let k = 0, verboten = 0, busy = true, P, gezeigt = false;
     ctx.hearts(null);
     const NAME_AKK = { p: 'den Bauern', n: 'den Springer', b: 'den Läufer', r: 'den Turm', q: 'die Dame' };
+    const rede = t => (window.STIMME ? window.STIMME.dauer(t) : 60 * t.length) + 250; // so lange dauert der Satz, mit Aufnahme ihre wirkliche Länge
     async function vorfuehrung() {
       ctx.select(() => false); ctx.counter('Beispiel');
       if (ctx.buehne && (gezeigt || ctx.buehne.vorherWert)) ctx.tray('<button class="btn" data-los="1">Überspringen</button>').querySelector('[data-los]').addEventListener('click', () => { ctx.bump(); ctx.tray(null); load(); });
       gezeigt = true;
       for (const B of KOENIG_VORFUEHRUNG) {
         V.load(B.fen); b.clearArrows(); V.draw(); ctx.say(B.text);
-        if (!await ctx.wait(3600)) return false;
+        if (!await ctx.wait(rede(B.text))) return false;
         for (let i = 0; i < B.zuege.length; i++) {
           if (B.zwischen && B.zwischen[i]) { b.arrow(sqi('b5'), sqi('c6'), 'bad', 2600); ctx.say(B.zwischen[i]); if (!await ctx.wait(3800)) return false; }
           const f = sqi(B.zuege[i].slice(0, 2)), t = sqi(B.zuege[i].slice(2)), cap0 = V.b[t];
@@ -767,15 +750,15 @@
             b.arrow(zf, zt, 'bad', 500); V.move(zf, zt); V.draw(); if (!await ctx.wait(B.schnell ? 350 : 500)) return false;
           }
         }
-        if (B.nach) { ctx.say(B.nach, 'good'); if (!await ctx.wait(1800)) return false; }
+        if (B.nach) { ctx.say(B.nach, 'good'); if (!await ctx.wait(rede(B.nach))) return false; }
         if (B.halt) {
           const f = sqi(B.halt[0].slice(0, 2)), t = sqi(B.halt[0].slice(2));
           b.arrow(f, t, 'bad', 5200); if (B.halt[2]) b.arrow(sqi(B.halt[2]), t, 'bad', 5200); V.draw({ [t]: 'danger' }); b.flash(t, 'bad', 900); ctx.say(B.halt[1], 'bad');
-          if (!await ctx.wait(6500)) return false;
+          if (!await ctx.wait(rede(B.halt[1]) + 400)) return false;
         }
       }
-      ctx.say('Jetzt du! Schnapp dir mit dem König eine Figur.', 'good');
-      return ctx.wait(1400);
+      ctx.say('Und jetzt bist du dran!', 'good');
+      return ctx.wait(rede('Und jetzt bist du dran!'));
     }
     function load() {
       P = st.aufgaben[k]; V.load(P); b.clearArrows(); if (ctx.buehne) { b.neueAufgabe(); ctx.tray(null); } V.draw(); busy = false;
@@ -792,14 +775,14 @@
       if (!m) {
         if (pseudoMoves(mk(V.b, 'w')).some(x => x.from === from && x.to === to)) {
           verboten++; ctx.shake(); b.flash(to, 'bad', 700);
-          ctx.say(V.b[to] ? 'Das geht nicht: Diese Figur ist beschützt. Schlägt dein König sie, steht er im Angriff. Das darf ein König nie.' : 'Das geht nicht: Dieses Feld wird angegriffen. Dorthin darf dein König nie ziehen.', 'bad');
-        } else ctx.say('So zieht der König nicht: immer nur ein Feld weit.', 'bad');
+          ctx.say(V.b[to] ? 'Stopp! Diese Figur ist beschützt. Schlägt dein König sie, wird er angegriffen.' : 'Stopp! Dieses Feld wird angegriffen. Dorthin darf der König nie.', 'bad');
+        } else ctx.say('So zieht der König nicht. Immer nur ein Feld!', 'bad');
         b.select(-1); return;
       }
       busy = true; const cap0 = V.b[to];
       V.move(from, to); V.draw(cap0 ? { [to]: 'good' } : {});
       if (!cap0) {
-        ctx.say('Das war kein Schlag. Schau genau: Welche schwarze Figur kann der König sich schnappen?', 'bad'); verboten++;
+        ctx.say('Das war kein Schlag. Welche Figur kann er sich schnappen?', 'bad'); verboten++;
         ctx.later(() => { V.load(P); V.draw(); busy = false; }, 1700);
         return;
       }

@@ -15,13 +15,17 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 
 - [ ] Dorfkarte Kapitel 1 responsiv: hochkant, quer und Laptop, größere Steine, kein Wischen (`js/katzendorf.js` FORMATE/GEO_K1, `tools/karten-boden.py`), freie Flächen als Terrassen-Relief (Lehrkraft 24.12. aus drei Fassungen gewählt; `tools/karten-relief.py`). Die gemalten Kleinigkeiten liegen als Vorlage in `docs/bilder/figuren/deko-1.jpg` und `deko-2.jpg`
 
-## Pilot Übergänge (Zweig `uebergaenge`, nur Prüfseite)
+## Übergänge und Sprechtexte (Kapitel 1 und 2, übernommen 25.12.)
 
-- `js/buehne.js`: Karte → Brett → Stufen auf demselben Brett → Ergebniskarte → Karte; läuft im ganzen Mäusehafen außer der Prüfung (`AN`). Konzept: https://claude.ai/artifact/5WoUYTqeXEFxZzkXPvAjgK
-- Regeln (Lehrkraft 25.12.): Figuren gleiten nur bei richtigen Zügen, sonst schrumpfen und neu aufspringen (gilt im ganzen Spiel, `js/board.js`). Automatisch weiter nur, wenn es nichts zu lesen gibt; nach einem Stern Merksatz mit Weiter-Pfeil. Erst Sterne, dann Kätzchen
-- `FEST` in `js/buehne.js`: Feier je Kapitel (Mäusehafen Seifenblasen; Konfetti, Kronen, Turmspitzen, Dampf, Sternschnuppen, Glühwürmchen liegen bereit)
-- Sprache: `js/stimme.js` (feste ID je Sprechblase, Marken, Dauer aus der Aufnahme). Drehbuch „Der Turm schlägt“: https://claude.ai/artifact/5f9tVgF51GD2iXtF8QjsLo. Noch keine Aufnahmen; die übrigen Texte sind noch nicht auf gesprochene Sprache umgestellt
-- Offen: Freigabe der Lehrkraft, Test auf einem echten Schul-iPad, danach Katzendorf, Arena und Königshof
+- `js/buehne.js`: Karte → Brett → Runden auf demselben Brett → Ergebniskarte → Karte; läuft in Katzendorf und Mäusehafen außer in den Prüfungen (`AN`). Konzept: https://claude.ai/artifact/5WoUYTqeXEFxZzkXPvAjgK
+- Regeln (Lehrkraft 25.12.): Figuren gleiten nur bei richtigen Zügen, sonst schrumpfen und neu aufspringen (gilt im ganzen Spiel, `js/board.js`). Automatisch weiter nur, wenn es nichts zu lesen gibt. Erst Sterne, dann Kätzchen
+- `FEST` in `js/buehne.js`: Feier je Kapitel (Katzendorf Pfoten und Fische, Mäusehafen Seifenblasen; die übrigen liegen bereit)
+- Sprechbücher: `vertonung/k1` (387 Texte) und `vertonung/k2` (187 Texte, neu: Kapitän Flosse). Daraus entsteht `js/sprechbuch.js` mit `tools/sprechbuch.py`. Einbau: `vertonung/k2/INTEGRATION.md`
+- [ ] Aufnahmen (macht die Lehrkraft mit lokaler KI), danach Schalter für Ton an/aus
+- [ ] Lehrkraft entscheidet: Sprechen Mira und Krümel über sich selbst in der dritten Person („Krümel ist zuerst im Ziel!“, „Mira fängt einen Teller auf“)? In der Damen-Vorführung kommt „Sie kann beides!“, bevor klar ist, was „beides“ ist
+- [ ] Sprechtexte für Kapitel 3 und weiter
+- [ ] Übergänge für Katzenarena und Königshof, Prüfungen und Ordensverleihung
+- [ ] Test auf einem echten Schul-iPad
 
 ## Karten, noch offen
 - [ ] Mäusehafen, Katzenarena und Königshof ebenso responsiv machen (dort muss man auf dem Handy noch wischen, Steine zu klein)

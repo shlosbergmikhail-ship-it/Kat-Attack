@@ -48,7 +48,7 @@
     const listeners = {};
     const emit = (ev, ...a) => { if (ev === 'move') zuletzt = a; return melde(ev, ...a); }, melde = (ev, ...a) => (listeners[ev] || []).forEach(f => f(...a));
     let state = { pieces: [], items: {}, water: new Set(), marks: {}, coords: true, flipped: false, labels: {}, lens: null };
-    let selected = -1, wechsel = false, auftritt = null, frei = false, zuletzt = null;
+    let selected = -1, wechsel = false, auftritt = null, geholt = [], frei = false, zuletzt = null;
     el.classList.add('board');
     el.innerHTML = '<div class="sq-layer"></div><div class="item-layer"></div><svg class="arrow-layer" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="piece-layer"></div><div class="drag-hover" hidden></div>';
     const sqLayer = el.querySelector('.sq-layer'), itemLayer = el.querySelector('.item-layer'),
@@ -82,14 +82,32 @@
       }
     }
     function drawItems() {
-      itemLayer.innerHTML = Object.entries(state.items).map(([sq, kind]) =>
-        `<span class="item ${ITEM[kind].cls}" style="${pos(+sq)}" data-sq="${name(+sq)}" data-kind="${kind}" title="${ITEM[kind].label}">${SVG[kind]}</span>`).join('');
+      // Seit 25.12.: Was liegen bleibt, bleibt dasselbe Element (sonst bräche jede Bewegung beim nächsten Zeichnen ab)
+      const da = new Map([...itemLayer.children].filter(e => !e.classList.contains('geht')).map(e => [e.dataset.sq + e.dataset.kind, e])); let n = 0; geholt = [];
+      for (const [sq, kind] of Object.entries(state.items)) {
+        const k = name(+sq) + kind; let e = da.get(k); if (e) { da.delete(k); e.setAttribute('style', pos(+sq)); continue; }
+        const t = document.createElement('div'); t.innerHTML = `<span class="item ${ITEM[kind].cls}" style="${pos(+sq)}" data-sq="${name(+sq)}" data-kind="${kind}" title="${ITEM[kind].label}">${SVG[kind]}</span>`; e = t.firstChild; itemLayer.appendChild(e);
+        if (auftritt && bewegt(e)) e.animate(...kommt(kind, Math.min(500, auftritt.ab + 30 * n++)));
+      }
+      da.forEach(e => {
+        if (!auftritt && opts.geholt && bewegt(e) && state.pieces.some(p => name(p.sq) === e.dataset.sq)) { e.classList.add('geht'); geholt.push(e); } // eingesammelt: verschwindet, wenn die Figur ankommt
+        else if (auftritt && bewegt(e)) { e.classList.add('geht'); const a = e.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 200, fill: 'forwards' }); a.onfinish = a.oncancel = () => e.remove(); }
+        else e.remove();
+      });
+    }
+    // So kommen Gegenstände bei einer neuen Aufgabe aufs Brett: Fische hüpfen, Mäuse huschen, Kisten wachsen aus dem Feld
+    function kommt(kind, delay) {
+      const o = { delay, duration: 340, easing: 'ease-out', fill: 'backwards' };
+      if (kind === 'mouse') return [[{ transform: 'translateX(-70%) scaleX(1.15)', opacity: 0 }, { transform: 'translateX(8%)', opacity: 1, offset: 0.75 }, { transform: 'none' }], o];
+      if (/wall|heu|fels|stamm|^tr/.test(kind)) return [[{ transform: 'translateY(45%) scaleY(.1)', opacity: 0 }, { transform: 'translateY(-4%) scaleY(1.1)', opacity: 1, offset: 0.65 }, { transform: 'none' }], o];
+      return [[{ transform: 'translateY(-55%) scale(.3) rotate(-14deg)', opacity: 0 }, { transform: 'translateY(6%) scale(1.1)', opacity: 1, offset: 0.6 }, { transform: 'none' }], o];
     }
     // Lehrkraft 25.12.: Über das Brett gleitet eine Figur nur bei einem richtigen Zug. Alles andere (neue Aufgabe, zurückgestellte
     // Figur) schrumpft auf dem alten Feld weg und springt auf dem neuen auf, sonst lernt das Kind eine falsche Gangart.
-    function uebernimm() { // neue Aufgabe auf demselben Brett (js/buehne.js): alle alten Figuren gehen, dann kommen die neuen
-      const alte = [...pieceLayer.children].filter(d => !d.classList.contains('geht')); alte.forEach((d, i) => { d.dataset.id = 'alt' + i; });
-      auftritt = { n: 0, ab: alte.length ? 200 : 0 };
+    function uebernimm(neue) { // neue Aufgabe auf demselben Brett (js/buehne.js): alle alten Figuren gehen, dann kommen die neuen
+      const alte = [...pieceLayer.children].filter(d => !d.classList.contains('geht')), bleibt = neue.map(pc => alte.find(d => d.dataset.p === pc.p && d.dataset.sq === name(pc.sq)));
+      alte.forEach((d, i) => { d.dataset.id = 'alt' + i; }); bleibt.forEach((d, i) => { if (d) d.dataset.id = neue[i].id; }); // steht dieselbe Figur schon dort, bleibt sie einfach stehen
+      auftritt = { n: 0, ab: alte.length || itemLayer.children.length ? 200 : 0 };
     }
     const gangart = (p, a, z) => {
       const dx = Math.abs((a.charCodeAt(0)) - z.charCodeAt(0)), dy = Math.abs(a[1] - z[1]);
@@ -143,6 +161,7 @@
         }
         if (auftritt) geh(d); else d.remove();
       }
+      geholt.forEach(e => { const kind = e.dataset.kind; setTimeout(() => { if (!e.isConnected) return; opts.geholt(kind, e.getBoundingClientRect(), e.innerHTML); e.remove(); }, unterwegs * 0.8); }); geholt = [];
       auftritt = null; frei = false; gezogen = false;
       if (opts.gezeichnet) opts.gezeichnet(state.pieces);
     }
@@ -240,7 +259,7 @@
       set(patch) {
         state = { ...state, ...patch };
         el.classList.toggle('gedreht', !!state.flipped); // Schwarz unten
-        if (wechsel && patch.pieces) { wechsel = false; uebernimm(); }
+        if (wechsel && patch.pieces) { wechsel = false; uebernimm(patch.pieces); }
         if (patch.water && !(patch.water instanceof Set)) state.water = new Set(patch.water);
         render();
       },

@@ -74,10 +74,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await oeffne('k1-turm3', 300);
     const S0 = stuecke(), bauern = S0.filter(x => x.p === 'p');
     t(bauern.length >= 3 && !doc.querySelector('#board .item-layer [class*="mouse"]') && bauern.every(x => (x.sq >> 3) > 0 && (x.sq >> 3) < 7), `Fleißiger Turm: ${bauern.length} schwarze Bauern statt Mäusen, keiner auf der ersten oder letzten Reihe`);
-    t(/schwarzen Bauern/.test(sag()), 'Text spricht von Bauern: ' + sag().slice(0, 60));
+    t(/einen Bauern/.test(sag()), 'Text spricht von Bauern: ' + sag().slice(0, 60));
     const T = S0.find(x => x.p === 'R');
     const leer = [0, 1, 2, 3, 4, 5, 6, 7].map(i => (T.sq & 56) + i).concat([0, 1, 2, 3, 4, 5, 6, 7].map(i => i * 8 + (T.sq & 7))).find(q => q !== T.sq && !S0.some(x => x.sq === q) && Math.abs((q & 7) - (T.sq & 7)) + Math.abs((q >> 3) - (T.sq >> 3)) === 1);
-    if (leer != null) { tap(T.sq); tap(leer); await sleep(50); t(/einen Bauern schlagen/.test(sag()), 'Zug ohne Schlag: „' + sag() + '“'); }
+    if (leer != null) { tap(T.sq); tap(leer); await sleep(50); t(/Schlag mit jedem Zug einen Bauern/.test(sag()), 'Zug ohne Schlag: „' + sag() + '“'); }
   }
   // 4b. Fleißiger Läufer (K2) mit Bauern, auf erreichbaren Feldern
   {
@@ -89,7 +89,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   {
     await oeffne('k1-bauer2', 300);
     const S0 = stuecke();
-    t(S0.some(x => x.p === 'P') && S0.some(x => x.p === 'p') && /schlägt schräg/.test(sag() + K2.stationen.find(s => s.id === 'k1-bauer2').intro), 'Der Bauer schlägt schräg: weißer Bauer gegen schwarze Bauern');
+    t(S0.some(x => x.p === 'P') && S0.some(x => x.p === 'p') && /Schräg nach vorn.*So schlägt dein Bauer/.test(sag() + K2.stationen.find(s => s.id === 'k1-bauer2').intro), 'Der Bauer schlägt schräg: weißer Bauer gegen schwarze Bauern');
   }
   // 6. Prüfung K1: Bauer nur geradeaus
   {

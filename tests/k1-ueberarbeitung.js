@@ -194,7 +194,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const ziel = HOME[falsch.p].map(idx).find(q => belegt.get(q) !== falsch.p);
       tap(falsch.sq); tap(ziel); await sleep(5);
     }
-    pruefKnopf().click(); await sleep(1500);
+    pruefKnopf().click(); for (let n = 0; n < 60 && !(doc.querySelector('.overlay') && /aufgeräumt/.test(doc.querySelector('.overlay').textContent)); n++) await sleep(100); // erst die Feier, dann die Karte
     const ov2 = doc.querySelector('.overlay');
     t(ov2 && /Erdbeben in \d+ Sekunden aufgeräumt/.test(ov2.textContent) && CA.starsOf('k1-aufstellung') === 2, 'Grundstellung fertig: ' + (ov2 && ov2.textContent.replace(/\s+/g, ' ').slice(0, 120)) + ' (' + CA.starsOf('k1-aufstellung') + ' Sterne)');
     t(typeof CA.progress().rekorde['k1-aufstellung'] === 'number', 'Rekord gespeichert: ' + CA.progress().rekorde['k1-aufstellung'] + ' s');

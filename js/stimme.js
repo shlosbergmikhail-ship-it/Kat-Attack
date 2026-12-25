@@ -1,54 +1,52 @@
 // ===== Sprechtexte (Lehrkraft 25.12.2026) =====
-// Alle Erklärungen sollen später von Menschen aus der Schach-AG eingesprochen werden. Deshalb gilt hier:
-//  - Jede Sprechblase hat eine feste ID. Der angezeigte Text ist genau der gesprochene Text.
-//  - Die Sprache gibt den Takt vor: Animationen hängen an der Sprechblase (Anfang, Ende oder Marke im Text), nie an festen Zeiten.
-//  - Ohne Aufnahme gilt eine geschätzte Dauer, mit Aufnahme ihre wirkliche Länge.
-// Marken stehen als {name} im Text („Ich ziehe {los}auf sein Feld“), werden nicht angezeigt und sagen, wann etwas geschieht.
-// Eine Aufnahme eintragen: AUFNAHME['k2-turm.3'] = { datei: 'stimmen/k2-turm.3.mp3', marken: { los: 600 } } (Marken in ms, freiwillig).
+// Alle Erklärungen sollen später gesprochen werden. Die Texte stehen in vertonung/<kapitel>/sprechbuch.csv (ID, Rolle, Anzeige,
+// Sprechtext, Regie) und kommen mit tools/sprechbuch.py nach js/sprechbuch.js. Regeln:
+//  - Jede Sprechblase hat eine feste ID (= Dateiname). Der angezeigte Text ist der gesprochene; nur die Lautschrift darf abweichen („L“ → „Ell“).
+//  - Zuordnung über den genauen Text: Steht etwas anderes da als aufgenommen, bleibt es still. Lieber kein Ton als ein falscher.
+//  - Die Sprache gibt den Takt vor. Ohne Aufnahme gilt eine geschätzte Dauer, mit Aufnahme ihre wirkliche Länge.
+// Freigegebene Aufnahme eintragen: AUFNAHME['k2-schlagen-demo-3'] = { datei: 'stimmen/k2-schlagen-demo-3.mp3', ms: 2100, marken: { los: 600 } }
+// (ms aus manifest.json; marken freiwillig, sonst nach der Stelle des Wortes geschätzt)
 (function () {
   'use strict';
-  const TEXTE = {
-    // Vorführung „Der Turm schlägt“ (Mäusehafen, Stein 1)
-    'k2-turm.1': { wer: 'mira', text: 'Pass auf! Ich zeige dir, wie du eine Figur schlägst.' },
-    'k2-turm.2': { wer: 'mira', text: 'Beobachte {turm}meinen Turm!' },
-    'k2-turm.3': { wer: 'mira', text: 'Ich ziehe {los}auf sein Feld und …' },
-    'k2-turm.4': { wer: 'mira', text: 'Zack! Der Läufer ist weg!', art: 'good' },
-    'k2-turm.5': { wer: 'mira', text: 'Oh! Den {los}kann ich auch schlagen!' },
-    // Wiederkehrend: überall verwendbar, nur einmal aufnehmen
-    'alle.schwarz-dran': { wer: 'mira', text: 'Jetzt ist Schwarz dran.' },
-    'alle.jetzt-du': { wer: 'mira', text: 'Und jetzt bist du dran!', art: 'good' },
-    // Kurze Pause nach mehreren Fehlern (mit Weiter-Pfeil)
-    'pause.r': { wer: 'mira', text: 'Geschafft! Denk dran: Der Turm zieht gerade, nie schräg.' },
-    'pause.b': { wer: 'mira', text: 'Geschafft! Denk dran: Der Läufer zieht immer schräg.' },
-    'pause.q': { wer: 'mira', text: 'Geschafft! Denk dran: Die Dame zieht gerade und schräg.' },
-    'pause.n': { wer: 'mira', text: 'Geschafft! Denk dran: Der Springer springt wie ein L.' },
-    'pause.p': { wer: 'mira', text: 'Geschafft! Denk dran: Der Bauer schlägt schräg nach vorn.' },
-    'pause.k': { wer: 'mira', text: 'Geschafft! Denk dran: Der König schlägt nur, was nicht beschützt ist.' }
-  };
+  const BUCH = window.SPRECHBUCH || {}, VERWEIS = window.SPRECHVERWEISE || {};
   const AUFNAHME = {}; // noch keine
-  const nackt = t => t.replace(/\{[a-z]+\}/g, '');
-  const text = id => nackt(TEXTE[id].text);
+  // Farbe der Sprechblase und Wörter, bei denen auf dem Brett etwas geschieht
+  const ART = { 'k2-schlagen-demo-4': 'good', 'k2-schlagen-demo-7': 'good' };
+  const MARKEN = { 'k2-schlagen-demo-2': { turm: 'meinen' }, 'k2-schlagen-demo-3': { los: 'auf' }, 'k2-schlagen-demo-6': { los: 'kann' } };
+  const eigen = id => VERWEIS[id] || id;
+  const text = id => (BUCH[eigen(id)] || [])[1] || '';
+  const nachText = new Map(); Object.keys(BUCH).forEach(id => { const [rolle, t] = BUCH[id]; if (!nachText.has(t)) nachText.set(t, []); nachText.get(t).push([rolle, id]); });
+  // Welche Sprechblase ist das? Bei gleichem Text gewinnt die Rolle, die gerade spricht; eine andere Stimme springt nie ein
+  const zu = (t, rolle) => { const L = nachText.get(t); if (!L) return null; const x = L.find(y => y[0] === rolle); return x ? x[1] : null; };
   // Sprechtempo für Kinder: gut 16 Zeichen je Sekunde und ein kurzer Atemzug; so lange können Kinder den Satz auch lesen
-  const schaetze = id => Math.max(1400, 350 + 60 * text(id).length);
-  // Zeitpunkte der Marken in ms: aus der Aufnahme, sonst nach der Stelle im Text
-  function marken(id, dauer) {
-    const roh = TEXTE[id].text, fest = (AUFNAHME[id] || {}).marken || {}, m = {};
-    for (const x of roh.matchAll(/\{([a-z]+)\}/g)) m[x[1]] = fest[x[1]] != null ? fest[x[1]] : Math.round(dauer * nackt(roh.slice(0, x.index)).length / text(id).length);
+  const schaetze = t => Math.max(1400, 350 + 60 * t.length);
+  // Dauer einer Sprechblase (ID oder Text) in ms
+  function dauer(x) {
+    let id = BUCH[eigen(x)] ? eigen(x) : null; if (!id && nachText.has(x)) id = nachText.get(x)[0][1];
+    const A = id && AUFNAHME[id]; return A && A.ms && an() ? A.ms + 120 : schaetze(id ? text(id) : x);
+  }
+  function marken(id, ms) {
+    const fest = (AUFNAHME[eigen(id)] || {}).marken || {}, W = MARKEN[id] || {}, t = text(id), m = {};
+    for (const k in W) m[k] = fest[k] != null ? fest[k] : Math.round(ms * Math.max(0, t.indexOf(W[k])) / (t.length || 1));
     return m;
   }
+  // Ton an/aus merkt sich das Gerät (Schalter kommt mit den ersten Aufnahmen)
+  const an = () => { try { return localStorage.getItem('kat-stimme') !== 'aus'; } catch (e) { return true; } };
   let jetzt = null;
-  function still() { if (jetzt) { try { jetzt.pause(); } catch (e) { } jetzt = null; } }
-  // Startet eine Sprechblase und meldet über da(dauer), wie lange sie dauert. Fehlt die Datei oder darf der Browser nicht abspielen, gilt die Schätzung.
-  function starte(id, da) {
-    still(); const A = AUFNAHME[id]; let fertig = false; const los = ms => { if (!fertig) { fertig = true; da(ms); } };
-    if (!A || typeof Audio === 'undefined') return los(schaetze(id));
-    try {
-      const a = new Audio(A.datei); jetzt = a; a.preload = 'auto';
-      a.addEventListener('playing', () => los(isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 + 120 : schaetze(id)));
-      a.addEventListener('error', () => los(schaetze(id)));
-      const p = a.play(); if (p && p.catch) p.catch(() => los(schaetze(id)));
-      setTimeout(() => los(schaetze(id)), 1200);
-    } catch (e) { los(schaetze(id)); }
+  function still() { if (jetzt) { const a = jetzt; jetzt = null; try { a.pause(); } catch (e) { } } }
+  function klang(id) {
+    const A = AUFNAHME[eigen(id)]; if (!A || !an() || typeof Audio === 'undefined') return null;
+    try { const a = new Audio(A.datei); a.preload = 'auto'; jetzt = a; return a; } catch (e) { return null; }
   }
-  window.STIMME = { TEXTE, AUFNAHME, text, schaetze, marken, starte, still };
+  // Einfach mitsprechen (Hinweise, Rückmeldungen): hält das Spiel nie an
+  function spiele(id) { still(); const a = id && klang(id); if (!a) return false; const p = a.play(); if (p && p.catch) p.catch(() => { }); return true; }
+  // Vorführung: startet die Sprechblase und meldet über da(ms), wie lange sie dauert. Fehlt die Datei oder darf der Browser nicht abspielen, gilt die Schätzung
+  function starte(id, da) {
+    still(); let fertig = false; const los = ms => { if (!fertig) { fertig = true; da(ms); } }, a = klang(id); if (!a) return los(schaetze(text(id)));
+    const sonst = () => los(schaetze(text(id)));
+    a.addEventListener('playing', () => los(isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 + 120 : dauer(id))); a.addEventListener('error', sonst);
+    const p = a.play(); if (p && p.catch) p.catch(sonst);
+    setTimeout(sonst, 1200);
+  }
+  window.STIMME = { BUCH, AUFNAHME, ART, text, zu, dauer, marken, an, still, spiele, nochmal: id => !!id && spiele(id), starte };
 })();

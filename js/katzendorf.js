@@ -356,10 +356,10 @@
       const st = stat(z);
       if (st.boss) return cfg.pruefText;
       if (st.typ === 'setup') return 'Alle Figuren kommen auf den Dorfplatz. Stell sie an ihren richtigen Platz!';
-      const T = L.teile.find(t => !t.demo && t.id === z);
-      if (demoDran(z)) return st.demo === true ? `Willkommen ${L.im}! Tippe auf den leuchtenden Stein mit dem Pfeil. Ich zeige dir, wie ${L.figur.replace(/^den /, 'der ')} zieht.` : `Jetzt zeige ich dir noch etwas: „${st.demoTitel}“. Tippe auf den leuchtenden Stein!`;
+      const T = L.teile.find(t => !t.demo && t.id === z), titel = st.titel.replace(/ · Stufe \d+$/, '');
+      if (demoDran(z)) return st.demo === true ? `Willkommen ${L.im}! Tippe auf den leuchtenden Stein mit dem Pfeil. Ich zeige dir, wie ${L.figur.replace(/^den /, 'der ').replace(/Bauern$/, 'Bauer')} zieht.` : `Jetzt zeige ich dir noch etwas: „${st.demoTitel}“. Tippe auf den leuchtenden Stein!`;
       if (T && cfg.startText && l === 0 && T === L.teile[0] && !sterne(z)) return cfg.startText;
-      if (T) return `Weiter geht es beim leuchtenden Stein: „${st.titel}“.`;
+      if (T) return `Weiter geht es beim leuchtenden Stein: „${titel}“.`;
       const erste = L.teile[0].id;
       return `Jetzt kommt ${st.typ === 'kekse' ? 'Brezels Keksblech' : st.titel === 'Pferdeäpfel' ? 'die Pferdeäpfel-Wiese' : st.typ === 'race' ? 'das Rennen' : st.titel.includes('Ziele') ? 'die Zielscheibe' : 'das Labyrinth'}. Danach geht die Brücke auf.`;
     }
@@ -419,7 +419,7 @@
       const dx = von[0] - nx, dy = von[1] - ny;
       try { k.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: `translate(${dx / 2}px, ${dy / 2 - 34}px)`, offset: 0.5 }, { transform: 'translate(0, 0)' }], { duration: 1100, easing: 'ease-in-out', delay: 250, fill: 'backwards' }); } catch (e) { }
     }
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); sprich(miraText());
     szene();
   }
   function welt() {
@@ -475,9 +475,10 @@
     schiebe(ziel, vorher, w);
   }
   function wackle(id, text) {
-    wackel = id; mira = text; neuZeichnen();
+    wackel = id; mira = text; neuZeichnen(); sprich(text);
     setTimeout(() => { if (wackel === id) { wackel = null; const e = document.querySelector('.kd-welt .wackeln'); if (e) e.classList.remove('wackeln'); } }, 450);
   }
+  function sprich(t) { const S = window.STIMME, e = $('#kd-mira'); if (!S || !e) return; const id = S.zu(t, cfg.sprecher); if (id) e.dataset.spruch = id; S.spiele(id); }
   function neuZeichnen() {
     const w = document.querySelector('.kd-welt'); if (!w) return;
     w.innerHTML = welt(); const m = $('#kd-mira'); if (m) m.textContent = miraText();
@@ -529,11 +530,11 @@
   function zeige(id, opts = {}) { zeigeLand(landVon(id), opts); }
   // ---------- für die Übergänge (js/buehne.js, 24.12.) ----------
   const teil = id => LAENDER[landVon(id)].teile.find(t => !t.demo && (t.id === id || (t.stufen || []).includes(id)));
-  const steinEl = id => { const T = teil(id) || LAENDER[landVon(id)].abs.find(a => a.id === id || (a.wahl || []).some(w => w.ids.includes(id))); return T ? document.querySelector(`#app .kd-stein[data-kd="${T.id}"], #app .kd-abs[data-kd="${T.id}"]`) : null; };
+  const steinEl = id => { if (istDemo(id)) return document.querySelector(`#app .kd-stein[data-kd="${id}"]`); const T = teil(id) || LAENDER[landVon(id)].abs.find(a => a.id === id || (a.wahl || []).some(w => w.ids.includes(id))); return T ? document.querySelector(`#app .kd-stein[data-kd="${T.id}"], #app .kd-abs[data-kd="${T.id}"]`) : null; };
   const steinNr = id => { const T = teil(id); return T && T.nr ? T.nr[0] : ''; };
   // Stück des gemalten Wegs zwischen zwei Steinen, in Kartenpunkten; null, wenn einer nicht am Weg liegt
   function wegZwischen(a, b) {
-    const l = landVon(a), A = teil(a), B = teil(b); if (!A || !B || landVon(b) !== l || LAENDER[l].sprung) return null;
+    const l = landVon(ohneDemo(a)), A = stelle(a, true), B = stelle(b); if (!A || !B || landVon(ohneDemo(b)) !== l || LAENDER[l].sprung) return null;
     const W = P(l, LAENDER[l].weg), ort = ([x, y]) => {
       let best = null, vor = 0;
       W.slice(1).forEach(([x2, y2], i) => {
@@ -542,7 +543,7 @@
       });
       return best;
     };
-    const s = ort(P(l, A.steine.slice(-1))[0]), e = ort(P(l, B.steine)[0]), vorwaerts = s.d <= e.d, [u, v] = vorwaerts ? [s, e] : [e, s];
+    const s = ort(P(l, [A])[0]), e = ort(P(l, [B])[0]); if (s.ab > 60 || e.ab > 60) return null; const vorwaerts = s.d <= e.d, [u, v] = vorwaerts ? [s, e] : [e, s];
     const pts = [u.p, ...W.slice(u.i + 1, v.i + 1), v.p]; return vorwaerts ? pts : pts.reverse();
   }
   // Das Kätzchen hüpft auf dem Weg vom gespielten Stein zu seinem Platz; Rückgabe: Dauer in ms (0 = es sitzt schon dort)
@@ -550,9 +551,11 @@
     const z = ziel(land), a = stelle(vonId, true), e = katzenStelle(land); if (!k || !a || (a[0] === e[0] && a[1] === e[1])) return 0;
     const weg = z ? wegZwischen(vonId, z) : null, len = weg ? weg.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - weg[i][0], p[1] - weg[i][1]), 0) : 0, nah = weg && len < 700, bilder = [];
     if (nah) {
+      // Das Kätzchen sitzt neben seinem Stein, und zwar dort, wo Platz ist: Dieser Abstand wandert auf dem Weg mit
+      const neben = p => { const [kx, ky] = katzenPlatz(p, land); return [kx - px(p[0], land), ky - py(p[1], land)]; }, oa = neben(a), oe = neben(e);
       const [ex, ey] = weg[weg.length - 1], n = Math.max(2, Math.round(len / 75));
       const bei = d => { for (let i = 1; i < weg.length; i++) { const [p, q] = [weg[i - 1], weg[i]], s = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d <= s || i === weg.length - 1) { const t = s ? Math.min(1, d / s) : 0; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; } d -= s; } return weg[0]; };
-      for (let j = 0; j <= 2 * n; j++) { const [x, y] = bei(len * j / (2 * n)); bilder.push({ transform: `translate(${x - ex}px, ${y - ey - (j % 2 ? 20 : 0)}px)`, easing: j % 2 ? 'ease-in' : 'ease-out' }); }
+      for (let j = 0; j <= 2 * n; j++) { const [x, y] = bei(len * j / (2 * n)); const t = j / (2 * n); bilder.push({ transform: `translate(${x - ex + (oa[0] - oe[0]) * (1 - t)}px, ${y - ey + (oa[1] - oe[1]) * (1 - t) - (j % 2 ? 20 : 0)}px)`, easing: j % 2 ? 'ease-in' : 'ease-out' }); }
     } else { const dx = px(a[0], land) - px(e[0], land), dy = py(a[1], land) - py(e[1], land); bilder.push({ transform: `translate(${dx}px, ${dy}px)` }, { transform: `translate(${dx / 2}px, ${dy / 2 - 34}px)` }, { transform: 'none' }); }
     const dauer = nah ? Math.min(800, 260 + len * 1.7) : 800;
     L.spiel(k, bilder, { delay: warte, duration: dauer, easing: 'linear' }); return dauer;
@@ -561,7 +564,7 @@
   let zeitgeber = null;
   window.addEventListener('resize', () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(() => { if (aktiv === api && ansicht === 'land' && document.querySelector('.kd-welt')) passe(); }, 150); });
 
-  return Object.assign(api, { dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, zeige, steinEl, steinNr, wegZwischen, laufe, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, masse: f => { setzeFormat(f); return LAENDER.map((L, l) => ({ R: belegt(l).map(([x, y, b, h]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0), b, h]), W: P(l, L.weg).map(([x, y]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0)]), LW, HH })); }, ci });
+  return Object.assign(api, { dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, zeige, steinEl, steinNr, zielStein: l => { const z = ziel(l); return z ? (demoDran(z) ? DEMO + z : z) : null; }, wegZwischen, laufe, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, masse: f => { setzeFormat(f); return LAENDER.map((L, l) => ({ R: belegt(l).map(([x, y, b, h]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0), b, h]), W: P(l, L.weg).map(([x, y]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0)]), LW, HH })); }, ci });
   }
 
   CA.katzendorf = karte({ ci: 0, geo: GEO_K1, LAENDER: LAENDER_K1, ANKUNFT: ANKUNFT_K1, sprecher: 'mira',
@@ -596,9 +599,9 @@
     CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', schildX: 925, ANKUNFT: [''],
       weiter: naechstes ? { name: naechstes.name.replace(/^Die |^Der |^Das /, ''), kap: naechstes.titel, zum: 'zur ' + naechstes.name.replace(/^Die /, ''), nom: naechstes.name.charAt(0).toLowerCase() + naechstes.name.slice(1) }
         : { name: 'Landkarte', kap: '', zum: 'zur Landkarte', nom: 'die Landkarte' },
-      startText: 'Ahoi, willkommen im Mäusehafen! Hier lernst du schlagen. Tippe auf den leuchtenden Stein.',
-      pruefText: 'Jetzt meine Prüfung! Sechs Bretter, mit jeder Figur einmal schlagen. Wenn du sie schaffst, bekommst du den nächsten Orden.',
-      fertigText: 'Du kannst mit allen Figuren schlagen! Über die Brücke geht es weiter.' });
+      startText: 'Ahoi! Willkommen in meinem Hafen. Hier lernst du schlagen. Tippe auf den leuchtenden Stein!',
+      pruefText: 'Alle Pfoten an Deck! Jetzt kommt meine Prüfung. Schaffst du sie, gehört dir der zweite Orden.',
+      fertigText: 'Donnerwetter! Du schlägst mit allen Figuren. Über die Brücke geht es weiter.' });
   }
   // ---------- Kapitel 3: Arena-Karte (Lehrkraft 23.12.2026) ----------
   // Sandplatz von oben, sechs Steine, zwei Extra-Stationen, rechts das Tor zum Königshof. Auf der Bank oben sitzen die Katzen, die schon zuschauen.

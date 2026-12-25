@@ -35,7 +35,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(doc.querySelectorAll('#board .co').length >= 15, 'Kapitel 1: Brett zeigt Koordinaten');
 
   // 2. König schlägt: einfache Bilder
-  t(/Auch der König kann schlagen/.test(src('k2.js')) && /Der Springer stand allein/.test(src('k2.js')), 'König schlägt: zwei einfache Vorführbilder');
+  t(/Der König schlägt, wie er zieht/.test(src('sprechbuch.js')) && /Der Springer steht ganz allein/.test(src('sprechbuch.js')), 'König schlägt: zwei einfache Vorführbilder');
   // 3. Wertetafel beim Tausch
   await oeffne('k2-tausch', 300);
   const tafel = doc.querySelector('.wertetafel');

@@ -304,6 +304,7 @@
   const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
   function speak(text) {
     if (!canSpeak) return;
+    if (window.STIMME) window.STIMME.still(); // nie zwei Stimmen gleichzeitig
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 0.95;
@@ -311,7 +312,7 @@
       speechSynthesis.speak(u);
     } catch (e) { /* Vorlesen nicht möglich */ }
   }
-  function stopSpeak() { if (canSpeak) try { speechSynthesis.cancel(); } catch (e) { } }
+  function stopSpeak() { if (window.STIMME) window.STIMME.still(); if (canSpeak) try { speechSynthesis.cancel(); } catch (e) { } }
   const speakBtn = () => (canSpeak ? '<button class="speak" aria-label="Vorlesen">🔊</button>' : '');
 
   // ---------- Kätzchen, Namensschild und Orden (UX-Konzept 1, Lehrkraft 12.12.) ----------
@@ -405,9 +406,10 @@
           <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, gesichter)}">${window.kopfText(sp, gesichter)}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
+        if (window.STIMME) window.STIMME.spiele(p0.bild); // die ID einer Szene ist der Name ihres Bildes (vertonung/)
         o.querySelector('[data-a=next]').addEventListener('click', () => { stopSpeak(); if (++k < panels.length) draw(); else close(); });
         o.querySelector('[data-a=skip]').addEventListener('click', close);
-        const sb = o.querySelector('.speak'); if (sb) sb.addEventListener('click', () => speak(p.text));
+        const sb = o.querySelector('.speak'); if (sb) sb.addEventListener('click', () => { if (!window.STIMME || !window.STIMME.nochmal(p0.bild)) speak(p.text); });
       }
       draw();
     });
@@ -757,7 +759,7 @@
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const nurDemo = !training && !opts.st && !!st.demoTitel && (!!opts.vorfuehrung || demoOffen(st)); // ▶-Stein: nur zusehen, keine Sterne
     // 24.12. (Pilot, js/buehne.js): gemeinsame Übergänge; bleib = Brett und Rahmen der Stufe davor, die stehen bleiben
-    const buehne = window.BUEHNE ? window.BUEHNE.fuer(ci, st, opts, !training && !opts.st && !nurDemo) : null, bleib = (buehne && opts.bleib) || null;
+    const buehne = window.BUEHNE ? window.BUEHNE.fuer(ci, st, opts, !training && !opts.st, nurDemo) : null, bleib = (buehne && opts.bleib) || null;
     if (window.BUEHNE) window.BUEHNE.schnell();
     const vonKarte = buehne && !bleib ? buehne.vorher() : null;
     const token = {}; current = token;
@@ -779,15 +781,15 @@
     const halt = bleib || { regel: {}, handlers: {} }; // was beim Brett bleibt, wenn die nächste Stufe darauf aufbaut
     halt.zurueck = training ? showHome : buehne ? () => { current = null; if (window.STIMME) window.STIMME.still(); buehne.heim('abbruch'); } : () => zurKarte(ci, i, opts);
     if (!bleib) app.querySelector('.back').addEventListener('click', () => halt.zurueck());
-    if (buehne) app.querySelector('.topbar .title').textContent = buehne.titel;
+    if (buehne && !nurDemo) app.querySelector('.topbar .title').textContent = buehne.titel;
     const tok = app.querySelector('[data-a="testok"]'); halt.testok = () => ctx.finish(3, 'Im Testmodus als geschafft markiert.'); if (tok && !bleib) tok.addEventListener('click', () => halt.testok());
-    const sb = app.querySelector('.say-row .speak'); if (sb && !bleib) sb.addEventListener('click', () => speak(app.querySelector('.say').textContent));
+    const sb = app.querySelector('.say-row .speak'); if (sb && !bleib) sb.addEventListener('click', () => { if (!window.STIMME || !window.STIMME.nochmal(app.querySelector('.say').dataset.spruch)) speak(app.querySelector('.say').textContent); });
     stopSpeak();
     const handlers = halt.handlers, regel = halt.regel;
     if (!bleib) app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
     Object.assign(regel, { canSelect: () => false, isTarget: () => false, autoFrom: () => -1 });
     const welt = bleib ? bleib.welt : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
-    const board = bleib ? bleib.board : Board($('#board'), { ...welt, zug: buehne ? window.BUEHNE.spur : null, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
+    const board = bleib ? bleib.board : Board($('#board'), { ...welt, zug: buehne && !st.zeit ? window.BUEHNE.spur : null, geholt: buehne ? window.BUEHNE.geholt : null, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
     Object.assign(halt, { welt, board });
     if (buehne) board.neueAufgabe();
     // Lehrkraft 8.12.: Feldnamen erst ab „Brett und Notation“ (Anfang Kapitel 6). Davor keine Randbeschriftung a–h, 1–8.
@@ -801,7 +803,7 @@
       heim() { halt.zurueck(); }, // zurück auf die Karte, von der das Kind kam
       // Sprechblase mit fester ID (js/stimme.js). bei = { marke: fn }: Bewegungen im Takt der Sprache. Ergebnis wie ctx.wait: false, wenn die Station inzwischen weg ist
       sprich(id, { bei = {}, danach = 220 } = {}) {
-        const S = window.STIMME, e = epoch; ctx.say(S.text(id), S.TEXTE[id].art || ''); app.querySelector('.say').dataset.spruch = id;
+        const S = window.STIMME, e = epoch; ctx.say(S.text(id), S.ART[id] || '', id);
         return new Promise(res => S.starte(id, dauer => {
           if (!alive() || e !== epoch) return res(false);
           const m = S.marken(id, dauer); Object.keys(bei).forEach(k => ctx.later(bei[k], m[k] || 0)); setTimeout(() => res(alive() && e === epoch), dauer + danach);
@@ -812,7 +814,7 @@
       alive() { return alive(); },
       later(fn, ms) { const e = epoch; setTimeout(() => { if (alive() && e === epoch) fn(); }, ms); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
-      say(t, kind = '') { const e = app.querySelector('.say'); delete e.dataset.spruch; e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); if (kind === 'good' && welt.gut) welt.gut(); },
+      say(t, kind = '', eigen = '') { const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); if (kind === 'good' && welt.gut) welt.gut(); },
       // Prüfung: ✓ / ✗ je Aufgabe statt Herzen
       score(results, n) {
         const e = app.querySelector('.hearts'); e.hidden = false;
@@ -824,8 +826,9 @@
       // Blitz-Runden: 9 Leben wie eine Katze
       leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.textContent = `🐈 ${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
       counter(t) {
-        const e = app.querySelector('.counter'), pf = !!buehne && buehne.alle.length > 1 && t != null && t !== 'Beispiel'; e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
-        if (pf) { e.innerHTML = buehne.zaehler(); e.setAttribute('aria-label', buehne.zaehlerText); } else if (t != null) { e.textContent = t; e.removeAttribute('aria-label'); }
+        const e = app.querySelector('.counter'), r = buehne && buehne.alle.length < 2 && /^(?:Runde )?(\d+)\/([2-5])$/.exec(t || ''), pf = !!buehne && (!!r || (buehne.alle.length > 1 && t != null && t !== 'Beispiel')); e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
+        if (r) { if (buehne.runde(+r[1], +r[2], e)) board.neueAufgabe(); } // neue Runde auf demselben Brett: Pfote für die alte, die nächste baut sich auf
+        else if (pf) { e.innerHTML = buehne.zaehler(); e.setAttribute('aria-label', buehne.zaehlerText); } else if (t != null) { e.textContent = t; e.removeAttribute('aria-label'); }
       },
       timer(t, low) { const e = app.querySelector('.timer'); e.hidden = t == null; if (t != null) { e.textContent = t; e.classList.toggle('low', !!low); } },
       buttons(h) {
@@ -902,7 +905,7 @@
           const j = naechsteStufe();
           if (j >= 0 && !goldHtml && !extra.html) {
             // Nach mehreren Fehlern (ein Stern) eine kurze Pause: ein Merksatz, dann tippt das Kind selbst weiter
-            if (stars === 1 && window.STIMME && window.STIMME.TEXTE['pause.' + (st.figur || 'k')]) { ctx.sprich('pause.' + (st.figur || 'k')); if (!await ctx.pfeil()) return; }
+            if (stars === 1 && window.STIMME && window.STIMME.text('k2-pause-' + (st.figur || 'k'))) { ctx.sprich('k2-pause-' + (st.figur || 'k')); if (!await ctx.pfeil()) return; }
             openStation(ci, j, { bleib: halt }); return;
           }
           fest = ctx.overlay(buehne.festHtml(stars, text, kannHtml(ch.stationen.find(x => x.id === st.basis) || st, stars), (extra.html || '') + sprung + goldHtml), btns, 'bn-fest');
@@ -964,7 +967,7 @@
           }
         }
         else if (choice === 'Nochmal') openStation(ci, i);
-        else if (choice === 'Übersicht') zurKarte(ci, i, opts);
+        else if (choice === 'Übersicht') { if (buehne) halt.zurueck(); else zurKarte(ci, i, opts); }
       }
     };
     ctx.buttons({});
@@ -991,6 +994,7 @@
           const k = await ctx.overlay(`<h3>${st.demoTitel}</h3><p>Jetzt bist du dran! Auf Stein ${stationsNummer(ch, i)} wartet „${st.titel}“ auf dich.</p>`, ['Weiter', 'Nochmal ansehen']);
           if (!alive() || k < 0) return;
           if (k === 1) openStation(ci, i, { vorfuehrung: true });
+          else if (buehne) { current = null; buehne.heim('demo'); }
           else if (imDorf(ci)) karteVon(ci).zeige(st.id, { von: 'demo:' + st.id });
           else openStation(ci, i);
         });
@@ -1343,14 +1347,15 @@
       b.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: pos }], items, marks }); b.select(-1);
     };
     const schritt = async (ziel, text, ueber) => {
-      ctx.say(text); const z = S(ziel);
-      if (ueber) { b.arrow(pos, S(ueber), 'good', 1200); b.arrow(S(ueber), z, 'good', 1200); } else b.arrow(pos, z, 'good', 1100);
-      let r = await warte(1100); if (r !== true) return r;
+      ctx.say(text); const z = S(ziel), vor = ueber ? 1100 : 650, zug = b.zugdauer ? b.zugdauer(name(pos), ziel) : 300;
+      if (ueber) { b.arrow(pos, S(ueber), 'good', 1200); b.arrow(S(ueber), z, 'good', 1200); } else b.arrow(pos, z, 'good', vor);
+      let r = await warte(vor); if (r !== true) return r; // Satz und Pfeil beginnen zusammen; weiter geht es, wenn beides fertig ist
       pos = z; zeige();
-      return warte(1100);
+      return warte(Math.max(zug + 350, rede(text) - vor + 150));
     };
+    const rede = t => (window.STIMME ? window.STIMME.dauer(t) : 60 * t.length), name = q => 'abcdefgh'[q & 7] + ((q >> 3) + 1);
     ctx.say(V.satz); zeige();
-    let r = await warte(4000); if (r === 'weg') return ende(); if (!r) return;
+    let r = await warte(rede(V.satz) + 350); if (r === 'weg') return ende(); if (!r) return;
     for (const [ziel, text, ueber] of V.zuege) { r = await schritt(ziel, text, ueber); if (r === 'weg') return ende(); if (!r) return; }
     if (V.kiste) {
       walls = new Set([S(V.kiste.wall)]); zeige();
@@ -1358,7 +1363,7 @@
       b.arrow(pos, S(V.kiste.gegen), 'bad', 2600); b.flash(S(V.kiste.wall), 'bad');
       r = await warte(1400); if (r === 'weg') return ende(); if (!r) return;
       b.arrow(pos, S(V.kiste.bis), 'good', 1400);
-      r = await warte(1800); if (r === 'weg') return ende(); if (!r) return;
+      r = await warte(Math.max(1500, rede(V.kiste.text) - 1100)); if (r === 'weg') return ende(); if (!r) return;
     }
     if (V.sprung) {
       pos = S(V.sprung.start); walls = new Set(V.sprung.walls.map(S)); zeige();
@@ -1370,7 +1375,7 @@
       walls = new Set([S(V.stopp.wall)]); zeige();
       ctx.say(V.stopp.text);
       b.arrow(pos, S(V.stopp.wall), 'bad', 2600);
-      r = await warte(4200); if (r === 'weg') return ende(); if (!r) return;
+      r = await warte(rede(V.stopp.text) + 700); if (r === 'weg') return ende(); if (!r) return;
     }
     if (!ctx.nurDemo) ctx.say('Jetzt du!', 'good'); markSeen('demo-' + type);
     r = await warte(900); if (r === false) return;
@@ -1593,7 +1598,7 @@
     let k = 0, hearts = VERSUCHE, lost = 0, failed = false, P = null, pos, mice, busy = false;
     const pfeilIn = new Set();
     // Kapitel 2 (Lehrkraft 11.12.): statt Mäusen stehen schwarze Bauern da, die man schlägt
-    const B = !!st.bauern, W = B ? { alle: 'Schlag alle Bauern, mit jedem Zug einen.', umsonst: 'Kein Zug umsonst: Du musst mit jedem Zug einen Bauern schlagen.', sack: 'Sackgasse! Von hier aus schlägst du keinen Bauern mehr.', tipp: 'Mit diesem Bauern geht es weiter.', fertig: 'Alle geschlagen!', keine: 'Das ist kein Bauer.' }
+    const B = !!st.bauern, W = B ? { alle: 'Schlag alle Bauern, mit jedem Zug einen.', umsonst: 'Kein Zug umsonst! Schlag mit jedem Zug einen Bauern.', sack: 'Sackgasse! Von hier aus schlägst du keinen Bauern mehr.', tipp: 'Mit diesem Bauern geht es weiter.', fertig: 'Alle geschlagen!', keine: 'Das ist kein Bauer.' }
       : { alle: 'Fang alle Mäuse, mit jedem Zug eine.', umsonst: 'Kein Zug umsonst: Du musst mit jedem Zug eine Maus fangen.', sack: 'Sackgasse! Von hier aus fängst du keine Maus mehr.', tipp: 'Mit dieser Maus geht es weiter.', fertig: 'Alle gefangen!' };
     // schwarze Bauern nie auf der ersten oder letzten Reihe
     const gut = Q => Q && (!B || Q.mice.every(q => (q >> 3) > 0 && (q >> 3) < 7));
@@ -1621,7 +1626,7 @@
       if (hearts <= 0) {
         failed = true;
         if (!await ctx.wait(1200)) return;
-        ctx.say('Schau zu, so geht es:');
+        ctx.say('Schau zu, so geht es!');
         pos = P.start; mice = P.mice.slice(); draw();
         for (const to of P.path) { b.arrow(pos, to, 'good', 700); if (!await ctx.wait(800)) return; pos = to; mice = mice.filter(x => x !== to); draw(); }
         if (!await ctx.wait(900)) return;

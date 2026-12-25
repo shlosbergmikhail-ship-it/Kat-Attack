@@ -8,8 +8,8 @@
 // Technik: Web Animations API. Kann der Browser sie nicht oder ist „weniger Bewegung“ eingestellt, steht sofort das Endbild da.
 (function () {
   'use strict';
-  // Welche Stationen schon mit Übergängen laufen: der Mäusehafen ohne die Prüfung (die behält ihre Szenen)
-  const AN = { k2: st => !st.boss };
+  // Welche Stationen schon mit Übergängen laufen: Katzendorf und Mäusehafen ohne die Prüfungen (die behalten ihre Szenen)
+  const AN = { k1: st => !st.boss, k2: st => !st.boss };
   const CA = () => window.CatAttack;
   const ruhig = () => { try { return !Element.prototype.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
   const PFOTE = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor" stroke="#4A2A14" stroke-width="2.2"><path d="M20 19c6 0 11 5.500 11 10.500 0 4-3 6-6 5.500-2-.4-3-.8-5-.8s-3 .4-5 .8c-3 .5-6-1.500-6-5.500C9 24.500 14 19 20 19z"/><ellipse cx="7.500" cy="17.500" rx="4" ry="5.200" transform="rotate(-24 7.500 17.500)"/><ellipse cx="15.500" cy="10" rx="4.200" ry="5.800" transform="rotate(-7 15.500 10)"/><ellipse cx="24.500" cy="10" rx="4.200" ry="5.800" transform="rotate(7 24.500 10)"/><ellipse cx="32.500" cy="17.500" rx="4" ry="5.200" transform="rotate(24 32.500 17.500)"/></g></svg>';
@@ -51,9 +51,20 @@
     if (schlag) setz('blitz', b.col, b.row, 1.7, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.15)' }], { delay: ms * 0.72, duration: 420, easing: 'ease-out' });
   }
 
+  // Eingesammelt: Fische fliegen zur Anzeige oben, Mäuse flitzen davon
+  function geholt(kind, r, bild) {
+    if (ruhig() || (kind !== 'fish' && kind !== 'mouse')) return;
+    const e = document.createElement('i'); e.className = 'bn-ding bn-holen'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = bild; e.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.appendChild(e);
+    const z = document.querySelector('#app .counter:not([hidden])'), q = (z || document.querySelector('#app .topbar') || document.body).getBoundingClientRect(), [zx, zy] = mitte(q), [x, y] = [zx - r.left - r.width / 2, zy - r.top - r.height / 2];
+    const an = kind === 'fish' ? e.animate([{ transform: 'none' }, { transform: 'translateY(-30%) scale(1.25)', offset: 0.25 }, { transform: `translate(${x * 0.6}px, ${y * 0.7 - 20}px) scale(.8) rotate(-20deg)`, opacity: 1, offset: 0.75 }, { transform: `translate(${x}px, ${y}px) scale(.35)`, opacity: 0 }], { duration: 620, easing: 'ease-in-out' })
+      : e.animate([{ transform: 'none' }, { transform: 'translateY(-20%) scale(1.1)', offset: 0.2 }, { transform: `translate(${x > 0 ? 160 : -160}px, 10px) scale(.7)`, opacity: 0 }], { duration: 480, easing: 'ease-in' });
+    an.onfinish = an.oncancel = () => e.remove();
+  }
+
   // Längster Satz über dem Brett je Spielart: So viel Platz bleibt von Anfang an frei, damit das Brett nie springt
-  const LANG = { sonst: 'Schlag mit dem Springer eine schwarze Figur. Danach zieht Schwarz.', koenigschlag: 'Aber diesen Bauern darf er nicht schlagen: Der andere Bauer beschützt ihn (roter Pfeil). Dort würde der König angegriffen, und das ist verboten.',
-    zaehlen: 'Springer auf d4: Tippe alle Felder an, auf die der Springer ziehen kann. Die weiße Figur steht im Weg, die schwarze darfst du schlagen.' };
+  const LANG = { sonst: 'Schräg nach vorn, ein Feld! So schlägt dein Bauer. Schlag mit jedem Zug einen schwarzen Bauern.', collect: 'Hoppla, da steht eine Kiste! Dort kann der Läufer nicht hin. Such einen Weg drumherum.', maze: 'Merk dir die Kisten! Bis zum Ziel sind es 3 Züge. Tippe auf „Bereit“, wenn du sie dir gemerkt hast.',
+    target: 'Treffer! Aber 3 statt 2 Sprünge: Dein Springer wollte wohl noch die Aussicht genießen.', wahl: 'Dein Bauer ist angekommen! Worin verwandelt er sich? Tipp: Nimm die Dame, sie ist die stärkste Figur.', parken: 'Parke die Pferde! Bring alle acht Springer ohne Hilfspunkte in die oberste Reihe. Wer oben ankommt, bleibt dort.', wischmopp: 'Der lange Saal! Überleg zuerst: Wischst du besser in langen oder in kurzen Bahnen?', setup: 'Tippe unten auf eine Figur, dann auf ihr Feld. Schon aufgestellt? Du kannst sie noch versetzen.', koenigschlag: 'Stopp! Diesen Bauern beschützt ein anderer. Dort wird der König angegriffen. Das ist verboten!',
+    zaehlen: 'Tippe alle Felder an, auf die der Springer ziehen kann. Die weiße Figur steht im Weg, die schwarze darfst du schlagen.' };
 
   // ---------- Fest: Jedes Kapitel feiert auf seine Art (Lehrkraft 25.12.) ----------
   // teile = was fliegt, bahn = wie es fliegt. Ein neues Kapitel braucht nur eine Zeile; ohne Eintrag gilt „sonst“.
@@ -91,7 +102,8 @@
   }
 
   // ---------- je Station ----------
-  function fuer(ci, st, opts, normal) {
+  function fuer(ci, st, opts, normal, nurDemo) {
+    const marke = nurDemo ? 'demo:' + st.id : st.id; // ▶-Stein: nur zusehen, keine Sterne
     const karte = (CA().karten || {})[ci];
     if (!normal || !karte || !(AN[CA().KAPITEL[ci].id] || (() => false))(st)) return null;
     const alle = CA().KAPITEL[ci].stationen.filter(x => (x.basis || x.id) === (st.basis || st.id) && !!x.bonus === !!st.bonus).map(x => x.id);
@@ -102,11 +114,19 @@
     const nr = id => CA().KAPITEL[ci].stationen.find(x => x.id === id).stufe || alle.indexOf(id) + 1;
     B.titel = `${st.bonus ? '+ ' : ''}${(karte.steinNr(st.id) ? karte.steinNr(st.id) + '. ' : '')}${CA().KAPITEL[ci].stationen.find(x => x.id === alle[0]).titel.replace(/ · Stufe \d+$/, '')}`;
     B.zaehler = () => `${alle.map((id, j) => `<i class="bn-pf${CA().starsOf(id) ? ' da' : ''}${j === k ? ' jetzt' : ''}">${PFOTE}</i>`).join('')}${st.bonus ? '' : `<b>${k + 1}/${alle.length}</b>`}`;
+    // Stein mit mehreren Runden (Kapitel 1): eine Pfote je Runde. Ergebnis true = neue Runde auf demselben Brett
+    let letzteRunde = 0;
+    B.runde = (r, n, e) => {
+      const neu = letzteRunde && r > letzteRunde; letzteRunde = r;
+      e.innerHTML = `${Array.from({ length: n }, (_, j) => `<i class="bn-pf${j < r - 1 ? ' da' : ''}${j === r - 1 ? ' jetzt' : ''}">${PFOTE}</i>`).join('')}<b>${r}/${n}</b>`; e.setAttribute('aria-label', `Runde ${r} von ${n}`);
+      if (neu) B.pfote(e.querySelectorAll('.bn-pf')[r - 2], 0);
+      return neu;
+    };
     B.zaehlerText = `Stufe ${k + 1} von ${alle.length}`;
 
     // 1. Karte -> Brett: vor dem Neuzeichnen die Karte festhalten, danach das Brett aus dem Stein wachsen lassen
     B.vorher = () => {
-      const kd = app.querySelector('.kd'), stein = kd && karte.steinEl(st.id); if (!stein || ruhig()) return null;
+      const kd = app.querySelector('.kd'), stein = kd && karte.steinEl(marke); if (!stein || ruhig()) return null;
       const r = stein.getBoundingClientRect(), a = kd.getBoundingClientRect(), f = kd.querySelector('.kd-fenster'), sx = f ? f.scrollLeft : 0;
       stein.classList.add('bn-stein');
       const bild = document.createElement('div'); bild.className = 'bn-karte'; bild.setAttribute('aria-hidden', 'true');
@@ -118,8 +138,9 @@
     B.auf = v => {
       window.scrollTo(0, 0);
       const say = app.querySelector('.say'), zeile = app.querySelector('.say-row'), t = say.textContent; // Platz für den längsten Satz: Das Brett springt nie
-      let h = 0; [LANG[st.typ] || LANG.sonst, st.typ === 'schlagfolge' && !st.sprechdemo ? st.intro + ' Schlag eine schwarze Figur!' : t].forEach(x => { say.textContent = x; h = Math.max(h, zeile.offsetHeight); });
+      let h = 0; [LANG[st.nurParken ? 'parken' : st.umwandlungWahl ? 'wahl' : st.typ] || LANG.sonst, t].forEach(x => { say.textContent = x; h = Math.max(h, zeile.offsetHeight); });
       say.textContent = t; if (h) zeile.style.minHeight = h + 'px';
+      if (st.typ === 'thron') app.querySelector('.board-wrap').style.paddingTop = '62px'; // Platz für den Baron auf dem Schrank, bevor er erscheint
       app.classList.add('bn-an');
       const L = ablauf(); if (!v || ruhig()) return Promise.resolve();
       app.appendChild(v.bild); L.weg.push(v.bild); const f = v.bild.querySelector('.kd-fenster'); if (f) f.scrollLeft = v.sx;
@@ -136,9 +157,14 @@
 
     // 2. Aufgabe gelöst: Pfote vom letzten Schlagfeld zum Fortschritt. Danach baut openStation die nächste Aufgabe auf demselben Brett auf.
     B.teil = async () => {
-      const L = ablauf(), feld = app.querySelector('.sq.m-good') || app.querySelector('.board'), ziel = pfoten()[k];
-      if (ruhig() || !ziel) { if (ziel) ziel.classList.add('da'); return new Promise(res => setTimeout(res, 700)); }
-      await warte(L, Math.max(260, landung - performance.now() + 60)); // erst landet die Figur
+      const ziel = alle.length > 1 ? pfoten()[k] : [...pfoten()].filter(e => !e.classList.contains('da')).pop();
+      if (ruhig() || !ziel) { if (ziel) ziel.classList.add('da'); return new Promise(res => setTimeout(res, ziel ? 700 : 250)); }
+      return B.pfote(ziel, Math.max(260, landung - performance.now() + 60)); // erst landet die Figur
+    };
+    B.pfote = async (ziel, vorher) => {
+      const eigen = [...app.querySelectorAll('.board .piece[data-p]')].find(d => d.dataset.p === d.dataset.p.toUpperCase());
+      const feld = app.querySelector('.sq.m-good') || eigen || app.querySelector('.board'); if (!feld || ruhig()) return;
+      const L = ablauf(); if (vorher) await warte(L, vorher);
       const r = feld.getBoundingClientRect(), g = Math.min(64, r.width * 0.95), a = quadrat(mitte(r), g), p = L.ding('bn-gold', PFOTE, a), z = ziel.getBoundingClientRect();
       const [x, y] = [mitte(z)[0] - mitte(a)[0], mitte(z)[1] - mitte(a)[1]], s = z.width / g;
       L.spiel(p, [{ transform: 'scale(0) rotate(-20deg)' }, { transform: 'scale(1.18)', offset: 0.28 }, { transform: 'none', offset: 0.45 }, { transform: `translate(${x * 0.6}px, ${y * 0.6 - 24}px) scale(${(1 + s) / 2})`, offset: 0.78 }, { transform: `translate(${x}px, ${y}px) scale(${s})` }], { duration: 560, easing: 'ease-in-out', fill: 'both' });
@@ -180,7 +206,7 @@
     // 4. Zurück auf die Karte: art = 'neu' (Sterne dazugewonnen), 'gleich' (Wiederholung) oder 'abbruch'
     B.heim = art => {
       schnell();
-      const brett = app.querySelector('.board'), stumm = ruhig() || !brett, opts = art === 'abbruch' ? {} : { von: st.id };
+      const brett = app.querySelector('.board'), stumm = ruhig() || !brett, opts = art === 'abbruch' ? {} : { von: marke };
       if (stumm) return karte.zeige(st.id, {});
       const r = brett.getBoundingClientRect(), a = app.getBoundingClientRect(), orte = B.orte || [];
       // Die alte Station wandert unverändert in eine Ebene darüber, das Brett in eine zweite; darunter steht sofort die fertige Karte
@@ -190,7 +216,7 @@
       vorn.appendChild(brett); [alt, vorn].forEach(e => { e.style.visibility = 'visible'; e.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); });
       karte.zeige(st.id, { still: true });
       const L = ablauf(); L.weg.push(alt, vorn);
-      const fenster = app.querySelector('.kd-fenster'), stein = karte.steinEl(st.id), kz = app.querySelector('.kd-katze');
+      const fenster = app.querySelector('.kd-fenster'), stein = karte.steinEl(marke), kz = app.querySelector('.kd-katze');
       if (!stein) return L.ende();
       // Kartenausschnitt: erst der gespielte Stein, dann mit dem Kätzchen weiter
       const sZiel = fenster.scrollLeft, f0 = fenster.getBoundingClientRect(); let sr = stein.getBoundingClientRect();
@@ -203,7 +229,7 @@
       L.spiel(stein, [{ transform: 'none' }, { transform: 'scale(.88)', offset: 0.3 }, { transform: 'scale(1.12)', offset: 0.65 }, { transform: 'none' }], { delay: kurz - 40, duration: 260 });
       sperre = true; const frei = () => { sperre = false; };
       if (art === 'abbruch') { L.nach(kurz, frei); return L.nach(kurz + 260, () => L.ende()); }
-      let t = kurz + 60; const zielId = karte.ziel(karte.landVon(st.id)), zielEl = zielId && zielId !== st.id ? karte.steinEl(zielId) : null, erst = art === 'neu' && !B.vorherWert && !st.bonus;
+      let t = kurz + 60; const zielId = karte.zielStein(karte.landVon(st.id)), zielEl = zielId && zielId !== marke ? karte.steinEl(zielId) : null, erst = (art === 'neu' && !B.vorherWert && !st.bonus) || (art === 'demo' && zielId === st.id);
       const sterne = stein.nextElementSibling && [...app.querySelectorAll('.kd-sterne')].map(e => [e, Math.hypot(mitte(e.getBoundingClientRect())[0] - mitte(sr)[0], mitte(e.getBoundingClientRect())[1] - mitte(sr)[1])]).sort((p, q) => p[1] - q[1])[0];
       const abzweig = stein.classList.contains('kd-abs'); // Schild am Wegrand: leuchtet nur, seine Sterne stehen im Schild
       if (art === 'neu' && sterne && !abzweig) {
@@ -222,19 +248,19 @@
       }
       L.nach(t, frei);
       // Lehrkraft 25.12.: zwei Belohnungen nacheinander. Erst leuchtet der Stein mit seinen Sternen in Ruhe, dann geht der Weg auf und das Kätzchen läuft los
-      const ruhe = art === 'neu' ? 420 : 0; t += ruhe;
-      const weg = zielId && zielId !== st.id ? karte.wegZwischen(st.id, zielId) : null;
+      const ruhe = art === 'neu' ? 420 : 0; if (art === 'demo' && zielEl) zielEl.classList.add('bn-noch-zu'); t += ruhe;
+      const weg = zielId && zielId !== marke ? karte.wegZwischen(marke, zielId) : null;
       if (erst && weg) { // der neue Weg leuchtet
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'bn-weg'); svg.setAttribute('aria-hidden', 'true'); svg.innerHTML = `<path pathLength="1" d="M${weg.map(p => p.join(' ')).join('L')}"/>`;
         app.querySelector('.kd-boden').after(svg); L.weg.push(svg); const p = svg.firstChild;
         L.spiel(p, [{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: 0.45 }, { strokeDashoffset: 0, opacity: 0 }], { delay: t + 40, duration: 900, easing: 'ease-out', fill: 'both' });
       }
       if (zielEl) L.nach(t + 380, () => { zielEl.classList.remove('bn-noch-zu'); if (erst) L.spiel(zielEl, [{ transform: 'scale(.8)' }, { transform: 'scale(1.18)', offset: 0.6 }, { transform: 'none' }], { duration: 320 }); });
-      const dauer = karte.laufe(kz, st.id, L, t + 120);
+      const dauer = karte.laufe(kz, marke, L, t + 120);
       if (Math.abs(sZiel - sStart) > 4) { const t0 = performance.now() + t + 120, roll = () => { if (L.vorbei) { fenster.scrollLeft = sZiel; return; } const q = Math.max(0, Math.min(1, (performance.now() - t0) / (dauer || 400))); fenster.scrollLeft = sStart + (sZiel - sStart) * q * q * (3 - 2 * q); if (q < 1) requestAnimationFrame(roll); }; roll(); }
       L.nach(t + 140 + Math.max(dauer, erst ? 620 : 0), () => L.ende());
     };
     return B;
   }
-  window.BUEHNE = { fuer, spur, feiern, schnell, AN, FEST, laeuft: () => !!lauf };
+  window.BUEHNE = { fuer, spur, geholt, feiern, schnell, AN, FEST, laeuft: () => !!lauf };
 })();

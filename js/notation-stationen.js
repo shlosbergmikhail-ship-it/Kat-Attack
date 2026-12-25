@@ -216,7 +216,7 @@
       zeichne(); knopfZeile();
       // Lehrkraft 6.12.: ohne Hindernisse „aufpassen/kontrollieren“; mit eigener und schwarzer Figur bleibt es bei „ziehen“
       const mitFiguren = pieces.length > 1;
-      if (ctx.buehne) ctx.say(`${NAME[t]} auf ${sqName(q)}: Tippe alle Felder an, auf die ${DER[t]} ziehen kann.${mitFiguren ? ' Die weiße Figur steht im Weg, die schwarze darfst du schlagen.' : ''}`);
+      if (ctx.buehne) ctx.say(`Tippe alle Felder an, auf die ${DER[t]} ziehen kann.${mitFiguren ? ' Die weiße Figur steht im Weg, die schwarze darfst du schlagen.' : ''}`);
       else ctx.say((k === 0 ? `${st.intro} Los geht es mit: ${NAME[t]} auf ${sqName(q)}.` : mitFiguren ? `${NAME[t]} auf ${sqName(q)}: Auf welche Felder kann ${DER[t]} ziehen? Tippe sie alle an.` : `${NAME[t]} auf ${sqName(q)}: Auf welche Felder passt ${DER[t]} auf?`) + (mitFiguren && k === Math.ceil(st.runden / 2) ? ' Jetzt stehen noch andere Figuren da: Die eigene weiße Figur versperrt den Weg, dorthin kann sie nicht ziehen, aber sie beschützt sie. Die schwarze darf sie schlagen.' : ''));
     }
     ctx.buttons({});
