@@ -193,7 +193,7 @@
       }
       if (r.getroffen) { treffer++; klirr(); ctx.shake(); draw(s.koenig); baronZeigen(wurf); baronSagt(AUSREDEN[(treffer - 1) % AUSREDEN.length]); ctx.say('Klirr! Ein Schritt zurück. Achte auf die Schatten!', 'bad'); return; }
       tapp(); draw(); baronZeigen(wurf); klirren(wurf.length);
-      if (r.gefangen) { ctx.say('Hoppla! Mira fängt einen Teller auf, damit der König weiterkommt.'); return; }
+      if (r.gefangen) { ctx.say('Hoppla! Ich fange einen Teller auf, damit der König weiterkommt.'); return; }
       ctx.say(Math.max(Math.abs((s.koenig & 7) - (s.thron & 7)), Math.abs((s.koenig >> 3) - (s.thron >> 3))) === 1 ? 'Nur noch ein Schritt bis zum Thron!' : '');
     });
     ctx.buttons({

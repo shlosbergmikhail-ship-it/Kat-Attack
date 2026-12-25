@@ -1305,7 +1305,7 @@
     b: { start: 'd4', satz: 'Der Läufer zieht schräg, so weit er will.',
       zuege: [['g7', 'Schräg nach vorn …'], ['e5', '… schräg zurück …'], ['b8', 'Immer auf derselben Farbe!']],
       kiste: { wall: 'd6', bis: 'c7', gegen: 'e5', text: 'Stopp! Die Kiste versperrt den Weg.' } },
-    q: { start: 'd4', satz: 'Die Dame ist die stärkste Figur. Sie kann beides!',
+    q: { start: 'd4', satz: 'Die Dame ist die stärkste Figur. Sie zieht gerade und schräg!',
       zuege: [['d7', 'Gerade wie der Turm …'], ['g4', '… schräg wie der Läufer …'], ['b4', '… und zur Seite!']],
       kiste: { wall: 'e4', bis: 'd4', gegen: 'g4', text: 'Über eine Kiste kommt auch die Dame nicht.' } },
     k: { start: 'e4', satz: 'Der König ist die wichtigste Figur. Ein Feld in jede Richtung!',

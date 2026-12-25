@@ -13,4 +13,4 @@ Lies zuerst [INTEGRATION.md](INTEGRATION.md), [sprechbuch.csv](sprechbuch.csv), 
 3. Erfasse emotionale Anweisungen in regie. Sende beim Sprechen nur sprechtext als Wortlaut. Die Referenzstimme im Base-Modus nutzt keine separate Regieanweisung. Unter [dynamisch.csv](dynamisch.csv) stehen technische Codeausdrücke zur Prüfung, die nicht eingesprochen werden dürfen.
 4. Übernimm nur freigegebene Aufnahmen. Teste zunächst auf der Prüfseite. Bei fehlenden Clips muss das Spiel mit lesbarem Text weiterlaufen. Die öffentliche Spielversion bleibt unverändert.
 
-Der Ordner enthält 387 eindeutige Sprechtexte, darunter 100 Kernclips. Die ZIP ist ein Standbild dieser Übergabe. Für spätere Änderungen gilt die entpackte CSV. Nach Textänderungen die HTML-Ansicht mit `python pult.py` aktualisieren und die Paketversion beim erneuten Verteilen neu packen.
+Der Ordner enthält 390 eindeutige Sprechtexte, darunter 100 Kernclips. Die ZIP ist ein Standbild dieser Übergabe. Für spätere Änderungen gilt die entpackte CSV. Nach Textänderungen die HTML-Ansicht mit `python pult.py` aktualisieren und die Paketversion beim erneuten Verteilen neu packen.
