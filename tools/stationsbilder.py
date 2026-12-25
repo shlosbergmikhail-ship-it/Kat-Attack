@@ -165,7 +165,16 @@ def wappen(i):
     a = np.zeros((N, N, 4), np.uint8); c = (N // 2, N // 2)
     for r, f in ((470, (62, 30, 16)), (440, (176, 146, 106)), (380, (62, 30, 16)), (362, (240, 222, 188))): cv2.circle(a, c, r, (*f, 255), -1, cv2.LINE_AA)
     return ueber(Image.fromarray(a), (i, 500, 830, 400)).resize((256, 256), Image.LANCZOS)
-ORTE['tor-rahmen'] = tor(); ORTE['tor-links'], ORTE['tor-rechts'] = Image.fromarray(TO[104:319, 455:525]), Image.fromarray(TO[104:319, 526:596])
+def tor_schraeg(D=24):  # schräges Torhaus fürs Querformat; der Sturz wird um D höher, spaltenweise der Schräge nach
+    r = frei('docs/bilder/figuren/stationen-torhaus-schraeg.jpg'); h, w = r.shape[:2]; o = np.zeros((h + D, w, 4), np.uint8)
+    for x in range(w):
+        if x < 299 or x > 705: t = b = 0
+        elif x <= 600: t = 153 + .35 * (x - 300); b = t + 38
+        else: t = 258 - .56 * (x - 600); b = t + 36
+        t, b = round(t), round(b); o[:t, x] = r[:t, x]; o[b + D:, x] = r[b:, x]
+        if b > t: o[t:b + D, x] = np.stack([np.interp(np.linspace(0, b - t - 1, b - t + D), np.arange(b - t), r[t:b, x, c]) for c in range(4)], -1).astype(np.uint8)
+    o = o[40:625, 225:790]; o[:, :3, 3] = 0; return Image.fromarray(o)
+ORTE['tor-schraeg'] = tor_schraeg(); ORTE['tor-rahmen'] = tor(); ORTE['tor-links'], ORTE['tor-rechts'] = Image.fromarray(TO[104:319, 455:525]), Image.fromarray(TO[104:319, 526:596])
 ORTE['busch-1'], ORTE['busch-2'] = teil(TH, 415, 482, 585, 650), teil(TH, 602, 508, 760, 655)
 ORTE['wappen-laeufer'] = wappen(laeufer)
 

@@ -39,7 +39,7 @@ def relief(l, f, stufen=(17, 36, 58), tiefe=8):
         innen = np.clip(cv2.GaussianBlur(cv2.erode(a, np.ones((round(9 * S),) * 2, np.uint8)), (0, 0), 3 * S), 0, 1)[..., None]  # Schachfelder nur oben auf den Terrassen, am Rand frei
         top = top * (1 - felder * innen * np.array((.13, .1, .085), np.float32)); out = out * (1 - a[..., None]) + top * a[..., None]
         # Lichtkante oben, feine Linie rundum
-        rand = np.clip(a - cv2.erode(a, np.ones((round(3.4 * S),) * 2, np.uint8)), 0, 1); oben = np.clip(a - cv2.warpAffine(a, np.float32([[1, 0, 3 * S], [0, 1, 3 * S]]), (w, h)), 0, 1)[..., None]
+        rand = np.clip(a - cv2.erode(a, np.ones((round(3.4 * S),) * 2, np.uint8)), 0, 1); oben = np.clip(a - cv2.warpAffine(a, np.float32([[1, 0, 3 * S], [0, 1, 3 * S]]), (w, h), borderMode=cv2.BORDER_REPLICATE), 0, 1)[..., None]
         out = out * (1 - oben * .38) + 255 * oben * .38 * np.array([.8, .97, 1.]); linie = np.clip(cv2.dilate(a, np.ones((3, 3), np.uint8)) - a, 0, 1)[..., None]; out *= 1 - linie * .22
     return out.clip(0, 255).astype(np.uint8)
 if __name__ == '__main__':
