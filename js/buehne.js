@@ -222,7 +222,7 @@
       const sZiel = fenster.scrollLeft, f0 = fenster.getBoundingClientRect(); let sr = stein.getBoundingClientRect();
       if (opts.von) fenster.scrollLeft += mitte(sr)[0] - mitte(f0)[0]; else if (sr.left < f0.left || sr.right > f0.right) fenster.scrollLeft += mitte(sr)[0] - mitte(f0)[0];
       const sStart = fenster.scrollLeft; sr = stein.getBoundingClientRect();
-      const knapp = !!(karte.torHier && karte.torHier(karte.landVon(st.id))), kurz = art === 'abbruch' ? 340 : knapp ? 360 : 420, takt = knapp ? 90 : 150, flug = knapp ? 460 : 580; // knapp: straffer Ablauf (25.12., zuerst am Mustertor)
+      const knapp = !!karte.knapp, kurz = art === 'abbruch' ? 340 : knapp ? 360 : 420, takt = knapp ? 90 : 150, flug = knapp ? 460 : 580; // knapp: straffer Ablauf (25.12., ganz Kapitel 1)
       L.spiel(alt, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both' });
       L.spiel(brett, [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.8 }, { transform: von(sr, r), opacity: 0 }], { duration: kurz, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'both' });
       L.nach(kurz, () => { alt.remove(); vorn.remove(); });

@@ -161,10 +161,10 @@ def tor():  # Torhaus mit Dach; der Sturz (Zeilen 92 bis 124) wird höher, damit
     o = Image.new('RGBA', (r.shape[1], sum(i.height for i in b))); y = 0
     for i in b: o.paste(i, (0, y)); y += i.height
     return o
-def wappen(i):
+def wappen(i, b=400, u=830):
     a = np.zeros((N, N, 4), np.uint8); c = (N // 2, N // 2)
     for r, f in ((470, (62, 30, 16)), (440, (176, 146, 106)), (380, (62, 30, 16)), (362, (240, 222, 188))): cv2.circle(a, c, r, (*f, 255), -1, cv2.LINE_AA)
-    return ueber(Image.fromarray(a), (i, 500, 830, 400)).resize((256, 256), Image.LANCZOS)
+    return ueber(Image.fromarray(a), (i, 500, u, b)).resize((256, 256), Image.LANCZOS)
 def tor_schraeg(D=24):  # schräges Torhaus fürs Querformat; der Sturz wird um D höher, spaltenweise der Schräge nach
     r = frei('docs/bilder/figuren/stationen-torhaus-schraeg.jpg'); h, w = r.shape[:2]; o = np.zeros((h + D, w, 4), np.uint8)
     for x in range(w):
@@ -176,7 +176,8 @@ def tor_schraeg(D=24):  # schräges Torhaus fürs Querformat; der Sturz wird um 
     o = o[40:625, 225:790]; o[:, :3, 3] = 0; return Image.fromarray(o)
 ORTE['tor-schraeg'] = tor_schraeg(); ORTE['tor-rahmen'] = tor(); ORTE['tor-links'], ORTE['tor-rechts'] = Image.fromarray(TO[104:319, 455:525]), Image.fromarray(TO[104:319, 526:596])
 ORTE['busch-1'], ORTE['busch-2'] = teil(TH, 415, 482, 585, 650), teil(TH, 602, 508, 760, 655)
-ORTE['wappen-laeufer'] = wappen(laeufer)
+for _n, _i in (('laeufer', laeufer), ('dame', dame), ('koenig', koenig), ('springer', springer), ('bauer', bauer)): ORTE['wappen-' + _n] = wappen(_i)
+ORTE['wappen-dorfplatz'] = wappen(rathaus, 600, 800)
 
 if __name__ == '__main__':
     for n, i in ORTE.items():

@@ -22,11 +22,12 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - `js/app.js` dort immer mit `tools/pruefseite/app-anpassen.py` erzeugen, sonst fehlt der Testmodus mit dem Knopf ✓ zum Überspringen (so passiert am 25.12.)
 
 ## Versuch: Stadttor statt Brücke (25.12., nur Prüfseite, Turm-Land zum Läufer-Land)
-- Gewählt (Lehrkraft und Johannes 25.12.): Tor mit Schachfeldern, seit der zweiten Runde als Torhaus mit Dach, Hecke und weichem Bodenübergang. Im Spiel gilt die Zugbrücke, solange `window.UEBERGANG` nicht gesetzt ist (`TOR_WAPPEN`, `torBild`, `torFlug` in `js/katzendorf.js`; Umschalter `tools/pruefseite/steine-umschalter.js`)
+- Gewählt (Lehrkraft und Johannes 25.12.): Tor mit Schachfeldern, seit der zweiten Runde als Torhaus mit Dach, Hecke und weichem Bodenübergang. Seit der Übertragung auf alle Länder gilt das Tor überall (`window.UEBERGANG.art = 'zug'` zeigt zum Vergleich die Zugbrücke) (`cfg.wappen`, `torBild`, `torFlug` in `js/katzendorf.js`; Umschalter `tools/pruefseite/steine-umschalter.js`)
 - Der Stand am Tor wird aus den Sternen gelesen, nichts wird extra gespeichert
 - **Grundsatz für das ganze Spiel (Lehrkraft 25.12.):** Pro Moment nur ein Blickfang, pro Station nur eine größere Belohnungsanimation, keine unnötigen Wartezeiten. Kleine Erfolge dürfen selbstverständlich werden, große bleiben besonders. Zielgruppe 7 bis 11 Jahre
 - Rückkehr am Mustertor (Variante C): Platte fliegt nur beim allerersten Pflichtstein von Kapitel 1 (`seen['k1-torflug']`), sonst rastet sie direkt ein; kein Aufleuchten des geschafften Steins. Höchstens 1,5 s (Station), 2,5 s (mit Flug), 3 s (Tor öffnet). Gemessen: 1,4 / 2,0 / 2,3 s (`BUEHNE.dauer`). Der straffe Ablauf (`knapp` in `js/buehne.js`) gilt bisher nur in Ländern mit Tor
-- [ ] Lehrkraft und Johannes geben die neue Fassung frei. Danach: Wappen für die anderen Länder (`wappen()` in `tools/stationsbilder.py`), Sätze mit „Tor“ ins Sprechbuch, Ton-Schalter im Spiel
+- [x] Tor und straffer Ablauf in ganz Kapitel 1 (25.12.): sechs Tore mit Wappen (`cfg.wappen`), Wege, Häuser und Rennen in `GEO_K1` umgestellt, damit nichts unter dem Tor liegt; Sätze mit „Tor“ im Sprechbuch (karte-3, karte-fehlt-…: neu einsprechen); zum Mäusehafen bleibt die Zugbrücke. Wer Steine verschiebt: `tools/karten-masse.json` und `tools/karten-relief.py` neu laufen lassen
+- [ ] Freigabe der sechs Tore durch Lehrkraft und Johannes, dann mergen (Zweig `k1-tor`). Offen: Ton-Schalter im Spiel (Torklänge sind im Spiel noch aus)
 - [ ] Danach: Baron auf der Liege am Dorfplatz (spielt gegen sich selbst); die Sätze „Der war doch hinter der …“ und Miras Begründung bleiben
 - [ ] Dann Praxistest mit Kindern, vorher keine weiteren großen Ideen für Kapitel 1
 
