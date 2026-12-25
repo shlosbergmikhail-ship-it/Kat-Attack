@@ -115,12 +115,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   doc.querySelector('.topbar .back').click(); await sleep(30);
   t(!!doc.querySelector('.kd-welt') && /Kapitel 2 · Mäusehafen/.test(doc.querySelector('.kd-titel').textContent), 'Zurück aus Kapitel 2: Hafenkarte des Mäusehafens (Lehrkraft 22.12.)');
 
-  // 25.12.: gemalte Stationssteine im Turm-Land (Musterland), umschaltbar; Spielstand bleibt gleich
+  // 25.12.: gemalte Stationssteine in Kapitel 1, umschaltbar; Spielstand bleibt gleich
   { const S = w.STATIONSBILDER, K = CA.katzendorf, stand = JSON.stringify(CA.progress()), T = ['demo:k1-turm1', 'k1-turm1', 'k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab'];
     K.land(0); const e = id => doc.querySelector(`.kd-stein[data-kd="${id}"]`);
     t(T.every(id => e(id).classList.contains('ort') && e(id).querySelector('img').getAttribute('src').includes(S.bilder[id].bild) && fs.existsSync(path.join(root, 'bilder', S.bilder[id].bild + '.webp'))), 'Turm-Land: alle fünf Steine zeigen ihr Bild, jede Datei ist da');
     t(T.every(id => parseFloat(e(id).style.width) === parseFloat(e(id).style.getPropertyValue('--gr'))) && T.slice(1).every((id, i) => e(id).querySelector('.kd-nr').textContent === String(i + 1)), 'Berührungsfläche so groß wie früher, Nummern 1 bis 4 als Plakette');
-    t(!e('k1-laeufer1').classList.contains('ort') && !!e('k1-laeufer1').querySelector('span'), 'Die anderen Länder sind noch unverändert');
+{ const fehlt = K.LAENDER.flatMap(L => L.teile.map(x => (x.demo ? 'demo:' : '') + x.id)).filter(id => !S.bilder[id] || !fs.existsSync(path.join(root, 'bilder', S.bilder[id].bild + '.webp')));
+      t(!fehlt.length, 'Kapitel 1: jeder Stein hat ein Bild und jede Datei ist da ' + fehlt.join()); }
     S.an = false; K.male(); t(!doc.querySelector('.kd-stein.ort'), 'Umschalter: vorher wieder die runden Steine'); S.an = true; K.male();
     t(JSON.stringify(CA.progress()) === stand, 'Umschalten ändert keinen Spielstand'); }
 

@@ -77,10 +77,10 @@
       { haus: [352, 462, 248], weg: [[100, 125], [500, 125], [500, 318], [300, 318], [300, 720]], st: [[100, 125], [300, 125], [500, 125], [500, 318], [300, 318]], aus: 300, label: [16, 262], abs: [[18, 422, 236, 244, [[[300, 560], [250, 560]]]]] },
       { haus: [372, 470, 228], weg: [[300, 0], [300, 20], [195, 125], [100, 125], [235, 260], [370, 125], [505, 260], [240, 525], [435, 720]], st: [[100, 125], [235, 260], [370, 125], [505, 260], [370, 395]], aus: 435, label: [16, 372], abs: [[8, 418, 218, 248, [[[262, 548], [215, 590]]]]] },
       { haus: [345, 452, 250], weg: [[435, 0], [435, 65], [495, 125], [105, 125], [280, 300], [485, 300], [300, 485], [300, 720]], st: [[495, 125], [300, 125], [105, 125], [280, 300], [485, 300]], aus: 300, label: [16, 236], abs: [[22, 358, 220, 308, [[[300, 610], [236, 610]]]]] },
-      { haus: [2, 72, 232], weg: [[300, 0], [300, 125], [490, 125], [490, 295], [300, 295], [300, 355], [110, 355], [110, 560], [170, 620], [170, 720]], st: [[300, 125], [490, 125], [490, 295], [300, 325], [110, 355]], aus: 170, label: [16, 46], abs: [[238, 418, 340, 248, [[[170, 640], [250, 620]]]]] },
+      { haus: [2, 72, 232], weg: [[300, 0], [300, 125], [490, 125], [490, 295], [300, 295], [300, 355], [110, 355], [110, 560], [170, 620], [170, 720]], st: [[300, 125], [490, 125], [490, 312], [300, 325], [110, 355]], aus: 170, label: [16, 46], abs: [[238, 418, 340, 248, [[[170, 640], [250, 620]]]]] },
       { haus: [392, 66, 200], weg: [[170, 0], [170, 60], [110, 125], [300, 215], [490, 125], [490, 125], [490, 125]], st: [[110, 125], [300, 215], [490, 308], [300, 412], [110, 500]], aus: 200, label: [330, 58], abs: [[340, 424, 236, 242, [[[172, 612], [348, 612]]]]] },
-      { haus: [262, 118, 338], weg: [[200, 0], [200, 62], [102, 62], [102, 534], [470, 534], [470, 720]], st: [[102, 108], [102, 258], [102, 400], [282, 534], [470, 534]], nb: { 4: 112 }, aus: 470, label: [338, 58], abs: [] },
-      { weg: [[470, 0], [470, 355], [165, 355], [165, 720]], st: [[470, 135], [165, 450]], aus: 165, label: [16, 262], abs: [[40, 58, 280, 250, []], [300, 410, 280, 250, []]] }
+      { haus: [262, 118, 338], weg: [[200, 0], [200, 62], [102, 62], [102, 534], [470, 534], [470, 720]], st: [[102, 94], [102, 262], [102, 414], [282, 534], [470, 534]], nb: { 4: 112 }, aus: 470, label: [338, 58], abs: [] },
+      { weg: [[470, 0], [470, 355], [165, 355], [165, 720]], st: [[470, 152], [165, 450]], aus: 165, label: [16, 262], abs: [[40, 58, 280, 250, []], [300, 410, 280, 250, []]] }
     ],
     flach: [
       { haus: [752, 40, 205], weg: [[90, 105], [90, 290], [255, 290], [255, 105], [420, 105], [420, 290], [1000, 290]], st: [[90, 105], [90, 290], [255, 290], [255, 105], [420, 105]], aus: 290, label: [500, 318], abs: [[510, 14, 230, 228, [[[624, 290], [624, 244]]]]] },
@@ -161,9 +161,9 @@
   // Was in einem Land schon belegt ist, als Rechtecke [x, y, b, h] in Weltkoordinaten: Steine mit Sternen, Namen, Abstecher, Gebäude, Schild
   function belegt(l, ohne) {
     const L = LAENDER[l], R = [];
-    L.teile.forEach((T, k) => { const O = ort(T, l), [x, y] = T.steine[0], g = O ? O.b : T.symbol === 'pruef' ? GR * 1.41 : HECKE[T.symbol] ? GR * 1.5 : GR, X = px(x, l), Y = py(y, l), t = T.demo ? stat(T.id).demoTitel : stat(T.id).titel, zwei = t.length > 17 || !!T.nb, nb = Math.min(T.nb || NB(), t.length * (hoch() ? 11 : 10));
-      if (O || !(ohne && ohne[0] === x && ohne[1] === y)) R.push(O ? [X - g / 2, Y + GR / 2 - O.h, g, O.h + 12] : [X - g / 2, Y - GR / 2, g, GR + 12]);
-      R.push([X - nb / 2, Y + GR / 2 + 12, nb, (zwei ? 50 : 28) + (HECKE[T.symbol] && !O ? 14 : 0)]); if (!T.demo && !(ohne && !sterne(T.id))) R.push([X - 42, Y + GR / 2 - (O ? O.h : GR) - 28, 84, 26]); });
+    L.teile.forEach((T, k) => { const O = ort(T, l), gk = T.symbol === 'pruef' ? GR * 1.41 : GR, [x, y] = T.steine[0], g = O ? O.b : T.symbol === 'pruef' ? GR * 1.41 : HECKE[T.symbol] ? GR * 1.5 : GR, X = px(x, l), Y = py(y, l), t = T.demo ? stat(T.id).demoTitel : stat(T.id).titel, zwei = t.length > 17 || !!T.nb, nb = Math.min(T.nb || NB(), t.length * (hoch() ? 12 : 10));
+      if (O || !(ohne && ohne[0] === x && ohne[1] === y)) R.push(O ? [X - g / 2, Y + gk / 2 - O.h, g, O.h + 12] : [X - g / 2, Y - GR / 2, g, GR + 12]);
+      R.push([X - nb / 2, Y + GR / 2 + 12, nb, (zwei ? 50 : 28) + (HECKE[T.symbol] && !O ? 14 : 0)]); if (!T.demo && !(ohne && !sterne(T.id))) R.push([X - 42, Y + (O ? gk / 2 - O.h : -GR / 2) - 28, 84, 26]); });
     L.abs.forEach(A => R.push([px(A.box[0], l), py(A.box[1], l), A.box[2], A.box[3]]));
     if (L.haus) R.push([px(L.haus[0], l), py(L.haus[1], l), L.haus[2], L.haus[2] * .9]);
     if (!hoch()) R.push([px(L.label[0], l), py(L.label[1], l) - 10, 210, 70], [(l + 1) * LW - 170, py(L.aus, l) - 40, 170, 105]);
@@ -306,7 +306,7 @@
       // Stufen als kleine Punkte über dem Stein: So sieht man, wie weit man bei diesem Stein ist
       if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${X - 60}px;top:${Y - gr / 2 - 21}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}"></i>`).join('')}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
-      if (letzter && Z.n) h += `<span class="kd-sterne${O ? ' ort' : ''}" style="z-index:2;left:${X - 48}px;top:${O ? Y + gr / 2 - O.h - 24 : T.nr || cfg.geo ? Math.max(4, Y - gr / 2 - (klein ? 28 : hecke ? 40 : 26) * (cfg.geo ? 0.8 : 1)) : Y + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
+      if (letzter && Z.n) h += `<span class="kd-sterne${O ? ' ort' : ''}" style="z-index:2;left:${X - 48}px;top:${O ? Y + gr / 2 - O.h - 22 : T.nr || cfg.geo ? Math.max(4, Y - gr / 2 - (klein ? 28 : hecke ? 40 : 26) * (cfg.geo ? 0.8 : 1)) : Y + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
     });
     return h;
   }
@@ -345,8 +345,8 @@
   // Das Kätzchen setzt sich neben seinen Stein, und zwar dorthin, wo es am wenigsten verdeckt
   function katzenPlatz([x, y], l) {
     const X = px(x, l), Y = py(y, l); if (cfg.bucht) return [X + 40, Y - 70]; if (!hoch() && format !== 'flach') return [X + 26, Y - 76];
-    const g = GR / 2, R = belegt(l, [x, y]).map(q => [...q, q[3] < 80 && q[2] < 200 ? 4 : 1]), xa = hoch() ? 4 : l * LW - 40, xe = hoch() ? LW - 4 : (l + 1) * LW + 46; if (hoch()) R.push([px(LAENDER[l].aus, l) - 46, (l + 1) * HH - 62, 92, 124], [0, (l + 1) * HH - 46, LW, 200, .5], [0, l * HH - 60, LW, 100, .5]);
-    return [[g - 8, -g - 42], [-g - 56, -g - 42], [g + 4, -48], [-g - 70, -48], [g - 4, -6], [-g - 60, -6], [-33, -g - 92]].map(([a, b], i) => { const kx = X + a, ky = Y + b, voll = R.reduce((m, q) => m + Math.max(0, Math.min(kx + 60, q[0] + q[2]) - Math.max(kx + 6, q[0])) * Math.max(0, Math.min(ky + 104, q[1] + q[3]) - Math.max(ky - 4, q[1])) * (q[4] || 1), 0);
+    const g = GR / 2, R = belegt(l, [x, y]).map(q => [...q, q[3] < 80 && q[2] < 200 ? 4 : 1]), xa = hoch() ? 4 : l * LW - 40, xe = hoch() ? LW - 4 : (l + 1) * LW + 46; if (hoch()) R.push([px(LAENDER[l].aus, l) - 46, (l + 1) * HH - 62, 92, 124], [0, (l + 1) * HH - 46, LW, 200, .5], [0, l * HH - 60, LW, 100, .5], ...(l > 0 ? [[px(LAENDER[l - 1].aus, l) - 52, l * HH - 62, 104, 128, 3]] : [])); else if (l > 0) R.push([l * LW - 64, py(LAENDER[l - 1].aus, l) - 34, 128, 72]);
+    return [[g - 8, -g - 42], [-g - 56, -g - 42], [g + 4, -48], [g + 12, -26], [-g - 70, -48], [g - 4, -6], [-g - 60, -6], [-33, -g - 92]].map(([a, b], i) => { const kx = X + a, ky = Y + b, voll = R.reduce((m, q) => m + Math.max(0, Math.min(kx + 60, q[0] + q[2]) - Math.max(kx + 6, q[0])) * Math.max(0, Math.min(ky + 104, q[1] + q[3]) - Math.max(ky - 4, q[1])) * (q[4] || 1), 0);
       return [voll + (kx < xa || kx + 66 > xe ? 9e5 : 0) + i * 60, kx, ky]; }).sort((p, q) => p[0] - q[0])[0].slice(1);
   }
   function katze() {

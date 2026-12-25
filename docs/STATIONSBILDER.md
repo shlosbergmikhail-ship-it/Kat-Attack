@@ -1,6 +1,6 @@
 # Stationsbilder für Kapitel 1
 
-Für Kapitel 1 braucht ihr 22 neue Bilder. Drei davon, die fürs Turm-Land, gibt es schon als vorläufige Zeichnung. 14 vorhandene Bilder bleiben im Spiel.
+Kapitel 1 hat 22 neue Bilder. Alle sind seit 25.12. mit Scenario gemalt und mit `tools/stationsbilder.py` zusammengesetzt. 14 vorhandene Bilder bleiben im Spiel.
 
 ## Vorgaben für alle neuen Bilder
 
@@ -18,58 +18,58 @@ Für Kapitel 1 braucht ihr 22 neue Bilder. Drei davon, die fürs Turm-Land, gibt
 
 | Nr. | Dateiname | Station | Motiv | Stand |
 |---|---|---|---|---|
-| 1 | `station-turm-vorfuehrung.webp` | Der Turm (Vorführung) | Elfenbeinturm auf rundem Steinsockel, vorn im Sockel eine goldene Scheibe mit weißem Play-Dreieck | vorläufig da |
-| 2 | `station-turm-fische.webp` | Turm und Fische | Elfenbeinturm, davor drei kleine orange Fische | vorläufig da |
-| 3 | `station-turm-kisten.webp` | Turm und Hindernisse | Elfenbeinturm zwischen drei Holzkisten | vorläufig da |
+| 1 | `station-turm-vorfuehrung.webp` | Der Turm (Vorführung) | Elfenbeinturm auf rundem Steinsockel, vorn im Sockel eine goldene Scheibe mit weißem Play-Dreieck | gemalt |
+| 2 | `station-turm-fische.webp` | Turm und Fische | Elfenbeinturm, davor drei kleine orange Fische | gemalt |
+| 3 | `station-turm-kisten.webp` | Turm und Hindernisse | Elfenbeinturm zwischen drei Holzkisten | gemalt |
 
 ### Läufer-Land
 
 | Nr. | Dateiname | Station | Motiv | Stand |
 |---|---|---|---|---|
-| 4 | `station-laeufer-vorfuehrung.webp` | Der Läufer (Vorführung) | Elfenbeinläufer auf demselben Steinsockel mit Play-Scheibe | fehlt |
-| 5 | `station-laeufer-fische.webp` | Läufer und Fische | Elfenbeinläufer mit drei kleinen orangen Fischen | fehlt |
-| 6 | `station-laeufer-kisten.webp` | Läufer und Hindernisse | Elfenbeinläufer zwischen drei Holzkisten | fehlt |
+| 4 | `station-laeufer-vorfuehrung.webp` | Der Läufer (Vorführung) | Elfenbeinläufer auf demselben Steinsockel mit Play-Scheibe | gemalt |
+| 5 | `station-laeufer-fische.webp` | Läufer und Fische | Elfenbeinläufer mit drei kleinen orangen Fischen | gemalt |
+| 6 | `station-laeufer-kisten.webp` | Läufer und Hindernisse | Elfenbeinläufer zwischen drei Holzkisten | gemalt |
 
 ### Damen-Land
 
 | Nr. | Dateiname | Station | Motiv | Stand |
 |---|---|---|---|---|
-| 7 | `station-dame-vorfuehrung.webp` | Die Dame (Vorführung) | Elfenbeindame auf demselben Steinsockel mit Play-Scheibe | fehlt |
-| 8 | `station-dame-fische.webp` | Dame und Fische | Elfenbeindame mit drei kleinen orangen Fischen | fehlt |
-| 9 | `station-dame-kisten.webp` | Dame und Hindernisse | Elfenbeindame zwischen drei Holzkisten | fehlt |
+| 7 | `station-dame-vorfuehrung.webp` | Die Dame (Vorführung) | Elfenbeindame auf demselben Steinsockel mit Play-Scheibe | gemalt |
+| 8 | `station-dame-fische.webp` | Dame und Fische | Elfenbeindame mit drei kleinen orangen Fischen | gemalt |
+| 9 | `station-dame-kisten.webp` | Dame und Hindernisse | Elfenbeindame zwischen drei Holzkisten | gemalt |
 
 ### Königs-Land
 
 | Nr. | Dateiname | Station | Motiv | Stand |
 |---|---|---|---|---|
-| 10 | `station-koenig-vorfuehrung.webp` | Der König (Vorführung) | Elfenbeinkönig auf demselben Steinsockel mit Play-Scheibe | fehlt |
-| 11 | `station-koenig-fische.webp` | König und Fische | Elfenbeinkönig mit drei kleinen orangen Fischen | fehlt |
-| 12 | `station-koenig-kisten.webp` | König und Hindernisse | Elfenbeinkönig zwischen drei Holzkisten | fehlt |
+| 10 | `station-koenig-vorfuehrung.webp` | Der König (Vorführung) | Elfenbeinkönig auf demselben Steinsockel mit Play-Scheibe | gemalt |
+| 11 | `station-koenig-fische.webp` | König und Fische | Elfenbeinkönig mit drei kleinen orangen Fischen | gemalt |
+| 12 | `station-koenig-kisten.webp` | König und Hindernisse | Elfenbeinkönig zwischen drei Holzkisten | gemalt |
 
 ### Springer-Wiese
 
 | Nr. | Dateiname | Station | Motiv | Stand |
 |---|---|---|---|---|
-| 13 | `station-springer-vorfuehrung.webp` | Der Springer (Vorführung) | Elfenbeinspringer auf demselben Steinsockel mit Play-Scheibe | fehlt |
-| 14 | `station-springer-fische.webp` | Springer und Fische | Elfenbeinspringer mit drei kleinen orangen Fischen | fehlt |
-| 15 | `station-springer-parken.webp` | Pferde parken | Drei Elfenbeinspringer nebeneinander in kleinen Holzboxen eines offenen Stalls | fehlt |
+| 13 | `station-springer-vorfuehrung.webp` | Der Springer (Vorführung) | Elfenbeinspringer auf demselben Steinsockel mit Play-Scheibe | gemalt |
+| 14 | `station-springer-fische.webp` | Springer und Fische | Elfenbeinspringer mit drei kleinen orangen Fischen | gemalt |
+| 15 | `station-springer-parken.webp` | Pferde parken | Drei Elfenbeinspringer nebeneinander in kleinen Holzboxen eines offenen Stalls | gemalt |
 
 ### Bauern-Feld
 
 | Nr. | Dateiname | Station | Motiv | Stand |
 |---|---|---|---|---|
-| 16 | `station-bauer-vorfuehrung.webp` | Der Bauer (Vorführung) | Elfenbeinbauer auf demselben Steinsockel mit Play-Scheibe | fehlt |
-| 17 | `station-bauer-fische.webp` | Bauer und Fische | Elfenbeinbauer mit drei kleinen orangen Fischen | fehlt |
-| 18 | `station-bauer-blockiert.webp` | Bauern blockieren sich (Vorführung) | Zwei Elfenbeinbauern dicht hintereinander auf dem Steinsockel mit Play-Scheibe | fehlt |
-| 19 | `station-bauer-hindernis.webp` | Bauer und Hindernis | Elfenbeinbauer, direkt vor ihm ein dunkelbrauner Springer, der den Weg versperrt | fehlt |
-| 20 | `station-bauer-dame.webp` | Bauer wird Dame | Elfenbeinbauer mit goldenem Funkeln, darüber schwebt eine kleine goldene Krone | fehlt |
+| 16 | `station-bauer-vorfuehrung.webp` | Der Bauer (Vorführung) | Elfenbeinbauer auf demselben Steinsockel mit Play-Scheibe | gemalt |
+| 17 | `station-bauer-fische.webp` | Bauer und Fische | Elfenbeinbauer mit drei kleinen orangen Fischen | gemalt |
+| 18 | `station-bauer-blockiert.webp` | Bauern blockieren sich (Vorführung) | Zwei Elfenbeinbauern dicht hintereinander auf dem Steinsockel mit Play-Scheibe | gemalt |
+| 19 | `station-bauer-hindernis.webp` | Bauer und Hindernis | Elfenbeinbauer, direkt vor ihm ein dunkelbrauner Springer, der den Weg versperrt | gemalt |
+| 20 | `station-bauer-dame.webp` | Bauer wird Dame | Elfenbeinbauer mit goldenem Funkeln, darüber schwebt eine kleine goldene Krone | gemalt |
 
 ### Dorfplatz
 
 | Nr. | Dateiname | Station | Motiv | Stand |
 |---|---|---|---|---|
-| 21 | `station-grundstellung.webp` | Die Grundstellung | Kleines Holzschachbrett leicht von oben, die weißen Figuren stehen in zwei Reihen bereit | fehlt |
-| 22 | `station-pruefung-k1.webp` | Kann ich das? (Prüfung) | Holzpodest mit rotem Samtkissen, darauf ein goldener Orden, daneben ein oranger Fisch | fehlt |
+| 21 | `station-grundstellung.webp` | Die Grundstellung | Kleines Holzschachbrett leicht von oben, die weißen Figuren stehen in zwei Reihen bereit | gemalt |
+| 22 | `station-pruefung-k1.webp` | Kann ich das? (Prüfung) | Holzpodest mit rotem Samtkissen, darauf ein goldener Orden, daneben ein oranger Fisch | gemalt |
 
 ## Vorhandene Bilder, die bleiben
 

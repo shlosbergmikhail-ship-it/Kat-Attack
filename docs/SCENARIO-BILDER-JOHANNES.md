@@ -61,6 +61,14 @@ Hinweise:
 
 Diese Liste enthält nur die Bilder von Johannes. Auch Mike hat laut `SCENARIO-STILTEST.md` und `SCENARIO-PRODUKTIONSTEST.md` im Gratis-Zugang gearbeitet, unter anderem an Mira, dem Baron, Oma Minka und dem Dorfplatz. Ob davon etwas im Spiel steckt und woher seine übrigen Bilder kommen, muss er selbst ergänzen.
 
+Eingetragen am 25.12.2026, erzeugt im Projekt „Kat-Attack“ der Lehrkraft (Tarif laut Scenario: `cu-basic`), Modell `bfl-flux-2-klein-9b`, je 1 Credit:
+
+| Was | Vorlage in `docs/bilder/figuren/` | Kennung | Daraus im Spiel |
+|---|---|---|---|
+| Sechs Schachfiguren | `stationen-figuren-1.jpg` | `asset_ChDnz6TSVYAenyQpCW6TAyJn` | alle `station-*.webp` |
+| Figuren, Läufer und König überarbeitet | `stationen-figuren-2.jpg` | `asset_8wajy853dStduVhv2rVm3MCB` | alle `station-*.webp` |
+| Sockel, Kiste, Fisch, Stall, Podest, Brett | `stationen-dinge.jpg` | `asset_gXzZQmDQjsJk2KMPD3ZARq6b` | alle `station-*.webp` |
+
 ## Neue Bilder eintragen
 
 Nach jedem neuen Scenario-Bild eine Zeile oben und den Prompt unten ergänzen, mit Datum und Tarif.
