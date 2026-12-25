@@ -65,9 +65,12 @@ Eingetragen am 25.12.2026, erzeugt im Projekt „Kat-Attack“ der Lehrkraft (Ta
 
 | Was | Vorlage in `docs/bilder/figuren/` | Kennung | Daraus im Spiel |
 |---|---|---|---|
-| Sechs Schachfiguren | `stationen-figuren-1.jpg` | `asset_ChDnz6TSVYAenyQpCW6TAyJn` | alle `station-*.webp` |
-| Figuren, Läufer und König überarbeitet | `stationen-figuren-2.jpg` | `asset_8wajy853dStduVhv2rVm3MCB` | alle `station-*.webp` |
-| Sockel, Kiste, Fisch, Stall, Podest, Brett | `stationen-dinge.jpg` | `asset_gXzZQmDQjsJk2KMPD3ZARq6b` | alle `station-*.webp` |
+| Sechs Schachfiguren mit Gold | `stationen-figuren-gold.jpg` | `asset_WPEHpQoMps4RdAbCqXVqXVV4` | alle `station-*.webp` außer Prüfung |
+| Teich, Hof, Stall, Bühne, Weizenfeld, Platz | `stationen-orte.jpg` | `asset_1K78coiWtdKBpuqyfk33iBmT` | alle außer Vorführungen |
+| Sechs geschmückte Sockel | `stationen-sockel.jpg` | `asset_EE1gQxQDbfQhyhx7PxUxZP5M` | alle Vorführungen |
+| Kiste, Fisch, Schachbrett | `stationen-dinge.jpg` | `asset_gXzZQmDQjsJk2KMPD3ZARq6b` | Fische, Hindernisse, Grundstellung |
+
+Nicht im Spiel: vier Proben (`asset_ChDnz6TSVYAenyQpCW6TAyJn`, `asset_8wajy853dStduVhv2rVm3MCB`, `asset_donqcSM9WiTobSddEQVuf2fb`, `asset_11RuumkeT32BCPPf3dFrrcZF`). Zusammen 8 Credits.
 
 ## Neue Bilder eintragen
 

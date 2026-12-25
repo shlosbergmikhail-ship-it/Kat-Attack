@@ -14,8 +14,14 @@ def frei(datei):
     a = np.asarray(Image.open(datei).convert('RGB')).astype(np.float32)
     bg = np.median(a[:12].reshape(-1, 3), 0); m = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]; mb = min(bg[0], bg[2]) - bg[1]
     al = np.clip(1.1 - 1.4 * m / mb, 0, 1); al[al < .06] = 0
+    # nur echter Hintergrund (auch kleine Lücken) und sein Saum; Violett und Rosa im Motiv bleiben
+    ton = a / np.maximum(a.max(-1, keepdims=True), 1); weit = np.abs(ton - bg / bg.max()).max(-1); leer = ((weit < .24) & (a.max(-1) > .7 * bg.max())).astype(np.uint8)
+    n, l, st, _ = cv2.connectedComponentsWithStats(leer)
+    for k in range(1, n):
+        if st[k, 4] < 25: leer[l == k] = 0
+    al[cv2.dilate(leer, np.ones((5, 5), np.uint8)) == 0] = 1
     c = (a - (1 - al[..., None]) * bg) / np.maximum(al[..., None], .05)
-    rest = np.clip(np.minimum(c[..., 0], c[..., 2]) - c[..., 1] - 12, 0, None); rand = (cv2.erode(al, np.ones((7, 7))) < 1)
+    rest = np.clip(np.minimum(c[..., 0], c[..., 2]) - c[..., 1] - 12, 0, None); rand = cv2.dilate(leer, np.ones((9, 9), np.uint8)) > 0
     c[..., 0] -= rest * rand; c[..., 2] -= rest * rand
     # Außenkontur überall gleich dunkelbraun (das Magenta färbt sie sonst rötlich)
     nah = cv2.GaussianBlur((cv2.erode((al > .5).astype(np.uint8), np.ones((3, 3), np.uint8), iterations=3) == 0).astype(np.float32), (0, 0), .8); hell = c.mean(-1)
@@ -29,17 +35,26 @@ def teil(blatt, x0, y0, x1, y1):
         if st[k, 4] < 60: t[l == k, 3] = 0
     ys, xs = np.where(t[..., 3] > 20); return Image.fromarray(t[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
 
-F1, F2, DG = (frei(f'docs/bilder/figuren/stationen-{n}.jpg') for n in ('figuren-1', 'figuren-2', 'dinge'))
-turm, dame = teil(F1, 60, 50, 320, 330), teil(F1, 700, 20, 960, 330)
-springer, bauer = teil(F1, 390, 360, 630, 660), teil(F1, 720, 395, 940, 660)
-# Läufer: Kugel auf der Spitze (Blatt 2), Kerbe aus Blatt 1
-laeufer = F2.copy(); k = F1[95:190, 474:538]; s = np.clip((230 - k[..., :3].astype(np.float32).min(-1)) / 60, 0, 1)[..., None]; z = laeufer[100:195, 472:536, :3]
-z[:] = (z * (1 - s) + k[..., :3] * s).astype(np.uint8); laeufer = teil(laeufer, 390, 10, 630, 330)
-# König: Kuppel mit Kreuz (Blatt 2 oben links) auf dem hohen Schaft (Blatt 2 unten links)
-schaft = teil(F2[461:660], 60, 0, 320, 199); kuppel = teil(F2[10:229], 60, 0, 320, 219); kuppel = kuppel.resize((round(kuppel.width * .74), round(kuppel.height * .74)), Image.LANCZOS)
-koenig = Image.new('RGBA', (max(schaft.width, kuppel.width), schaft.height + kuppel.height - 10)); koenig.alpha_composite(kuppel, ((koenig.width - kuppel.width) // 2 - 1, 0)); koenig.alpha_composite(schaft, ((koenig.width - schaft.width) // 2, kuppel.height - 10))
-sockel, kiste, fisch = teil(DG, 30, 60, 350, 300), teil(DG, 380, 30, 640, 310), teil(DG, 680, 60, 980, 290)
-stall, podest, brett = teil(DG, 30, 350, 340, 640), teil(DG, 380, 370, 640, 640), teil(DG, 660, 360, 1000, 650)
+FG, OR, SO, DG = (frei(f'docs/bilder/figuren/stationen-{n}.jpg') for n in ('figuren-gold', 'orte', 'sockel', 'dinge'))
+turm, laeufer, dame = teil(FG, 60, 30, 320, 336), teil(FG, 390, 15, 640, 336), teil(FG, 720, 15, 970, 336)
+koenig, springer, bauer = teil(FG, 60, 338, 320, 660), teil(FG, 390, 380, 640, 660), teil(FG, 720, 390, 970, 660)
+kiste, fisch, brett = teil(DG, 380, 30, 640, 310), teil(DG, 680, 60, 980, 290), teil(DG, 660, 360, 1000, 650)
+OR[440:470, 384:428, :3] = cv2.medianBlur(OR[440:470, 384:428, :3].copy(), 15)  # Schein-Schrift auf dem Wegweiser weg
+teich, hof, stall = teil(OR, 10, 50, 345, 335), teil(OR, 348, 35, 675, 335), teil(OR, 685, 20, 1005, 335)
+buehne, feld, platz = teil(OR, 30, 360, 335, 660), teil(OR, 340, 370, 675, 660), teil(OR, 680, 400, 1005, 660)
+
+def sockel(n):
+    """n = 0 bis 5. Auf dem Blatt steht die Münze oben auf dem Sockel: abnehmen, Oberseite schließen, Münze kleiner vorn anbringen"""
+    x0, y0 = (n % 3) * 341, (n // 3) * 340; b = SO[y0 + 25:y0 + 330, x0 + 10:x0 + 341].copy()
+    (mx, my), (cx, cy, rx, ry) = [((166, 98), (170, 165, 107, 31)), ((156, 98), (157, 166, 103, 31)), ((147, 98), (146, 164, 107, 31)),
+                                  ((164, 85), (168, 152, 108, 31)), ((156, 85), (157, 152, 107, 31)), ((145, 85), (145, 152, 106, 31))][n]
+    h, w = b.shape[:2]; yy, xx = np.mgrid[:h, :w]; scheibe = ((xx - mx) / 74) ** 2 + ((yy - my) / 80) ** 2 < 1; weg = ((xx - mx) / 80) ** 2 + ((yy - my) / 86) ** 2 < 1; oben = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 1
+    m = b[max(0, my - 80):my + 80, mx - 74:mx + 74].copy(); mm = scheibe[max(0, my - 80):my + 80, mx - 74:mx + 74]; m[~mm, 3] = 0
+    rand = oben & ~scheibe & (b[..., 3] > 200) & (b[..., :3].mean(-1) > 110); farbe = np.median(b[rand][:, :3], 0) if rand.sum() > 50 else np.array([200, 190, 180])
+    b[weg & ~oben & (yy < cy + 4), 3] = 0; b[(weg | (xx - mx) ** 2 + (yy - my - 14) ** 2 < 82 ** 2) & oben] = [*farbe, 255]
+    cv2.ellipse(b, (cx, cy), (rx, ry), 0, 200, 340, (62, 30, 16, 255), 4, cv2.LINE_AA)
+    if n == 4: b[:, :cx] = b[:, cx + 1:2 * cx + 1][:, ::-1]  # ohne Stroh: rechte Seite spiegeln (Turm-Land)
+    return Image.fromarray(b), Image.fromarray(m), (cx, cy)
 
 def dunkel(i):
     """Elfenbein -> dunkles Holz wie die schwarzen Figuren auf dem Brett"""
@@ -47,10 +62,8 @@ def dunkel(i):
     return Image.fromarray(np.dstack([v, a[..., 3]]).clip(0, 255).astype(np.uint8))
 
 def krone():
-    """nur die Zackenkrone der Dame, vergoldet"""
-    a = np.asarray(dame.crop((0, 0, dame.width, 118))).astype(np.float32); h = np.clip((a[..., :3].mean(-1, keepdims=True) / 255 - .25) / .72, 0, 1)
-    v = np.where(h < .5, np.array([74, 38, 14]) + (np.array([224, 148, 26]) - np.array([74, 38, 14])) * h * 2, np.array([224, 148, 26]) + (np.array([255, 214, 84]) - np.array([224, 148, 26])) * (h - .5) * 2)
-    return Image.fromarray(np.dstack([v, a[..., 3]]).clip(0, 255).astype(np.uint8))
+    """nur die goldene Zackenkrone der Dame"""
+    return dame.crop((0, 0, dame.width, 108)).crop(dame.crop((0, 0, dame.width, 108)).getbbox())
 
 def bild(*teile):
     """teile: (Bild, Mitte x, Unterkante y, Breite, [gespiegelt], [Drehung]) in einem Feld von 1000 x 1000, hinten zuerst"""
@@ -79,21 +92,40 @@ def schachbrett():
     g = cv2.warpPerspective(f, M, (w, h), flags=cv2.INTER_AREA); m = cv2.GaussianBlur(cv2.warpPerspective(np.full((640, 640), 255, np.uint8), M, (w, h)), (0, 0), .6)[..., None] / 255
     a[..., :3] = (a[..., :3] * (1 - m) + g * m).astype(np.uint8); return Image.fromarray(a)
 
-# Breite je Figur im Verhältnis, damit alle gleich dick stehen
-FIG = {'turm': (turm, 1.0), 'laeufer': (laeufer, .99), 'dame': (dame, 1.12), 'koenig': (koenig, 1.0), 'springer': (springer, 1.03), 'bauer': (bauer, .98)}
-HOCH = {'turm': 1.0, 'laeufer': .86, 'dame': .92, 'koenig': .81, 'springer': .96, 'bauer': 1.06}
+def welle(b, x, y, w):
+    """helle Wasserringe um etwas, das im Teich steht"""
+    a = np.asarray(b).copy(); q = N / 1000
+    for f, d in ((1.0, 7), (1.3, 4)): cv2.ellipse(a, (round(x * q), round(y * q)), (round(w * f * q), round(w * .3 * f * q)), 0, 15, 165, (232, 252, 250, 255), d, cv2.LINE_AA)
+    return Image.fromarray(a)
+
+def ueber(b, *teile):
+    c = b.copy(); c.alpha_composite(bild(*teile)); return c
+
+FIG = {'turm': turm, 'laeufer': laeufer, 'dame': dame, 'koenig': koenig, 'springer': springer, 'bauer': bauer}
+HOCH = {'turm': 1.08, 'laeufer': .98, 'dame': 1.0, 'koenig': .96, 'springer': 1.12, 'bauer': 1.08}  # damit alle gleich gut zu sehen sind
+def auf_sockel(n, *figuren):
+    s, m, (cx, cy) = sockel(n); q = 900 / s.width; u = 994
+    kx, ky = 500 + (cx - s.width / 2) * q, u - (s.height - cy) * q
+    b = bild((s, 500, u, 900)); b = ueber(b, *[(i, kx + dx, ky + dy, w) for i, dx, dy, w in figuren]); return ueber(b, (m, kx, u - 6, 300))
+def im_teich(i, q):
+    b = welle(bild((teich, 500, 995, 1000)), 500, 745, 235)
+    b = ueber(b, (fisch, 175, 470, 250, True, 24), (fisch, 838, 440, 250, False, -24), (i, 500, 800, 430 * q), (fisch, 330, 985, 300, False, 6))
+    return b
+def im_hof(i, q):
+    k = kiste
+    return bild((hof, 500, 995, 1000), (i, 510, 890, 430 * q), (k, 150, 935, 280), (k, 835, 985, 310))
 BILDER = {}
-for n, (i, b) in FIG.items():
-    q = b * HOCH[n]
-    BILDER[f'station-{n}-vorfuehrung'] = lambda i=i, q=q: bild((sockel, 500, 985, 790), (i, 500, 735, 440 * q))
-    BILDER[f'station-{n}-fische'] = lambda i=i, q=q: bild((i, 500, 830, 540 * q), (fisch, 215, 850, 370, False, 8), (fisch, 785, 835, 370, True, -8), (fisch, 490, 985, 400))
-    if n in ('turm', 'laeufer', 'dame', 'koenig'): BILDER[f'station-{n}-kisten'] = lambda i=i, q=q: bild((kiste, 770, 720, 320), (i, 500, 880, 560 * q), (kiste, 205, 930, 370), (kiste, 775, 990, 400))
-BILDER['station-springer-parken'] = lambda: bild((stall, 500, 860, 860), (springer, 505, 850, 270), (springer, 205, 985, 330), (springer, 800, 985, 330, True))
-BILDER['station-bauer-blockiert'] = lambda: bild((sockel, 500, 985, 790), (bauer, 615, 690, 320), (bauer, 400, 745, 350))
-BILDER['station-bauer-hindernis'] = lambda: bild((dunkel(springer), 700, 800, 520), (bauer, 285, 985, 470))
-BILDER['station-bauer-dame'] = lambda: funkeln(bild((bauer, 500, 985, 610), (krone(), 500, 290, 500)), [(150, 420, 70), (860, 380, 85), (170, 720, 48), (850, 690, 55)])
-BILDER['station-grundstellung'] = lambda: bild((schachbrett(), 500, 985, 1000), (dame, 420, 600, 300), (koenig, 690, 640, 265), (turm, 225, 800, 290), (springer, 800, 900, 300), (bauer, 510, 880, 265))
-BILDER['station-pruefung-k1'] = lambda: bild((podest, 500, 960, 830), (fisch, 215, 985, 370))
+for k, (n, i) in enumerate(FIG.items()):
+    q = HOCH[n]; so = [4, 0, 1, 2, 3, 5][k]
+    BILDER[f'station-{n}-vorfuehrung'] = lambda i=i, q=q, so=so, n=n: auf_sockel(so, (i, 0, 48, (345 if n in ('koenig', 'bauer') else 365) * q))
+    BILDER[f'station-{n}-fische'] = lambda i=i, q=q: im_teich(i, q)
+    if n in ('turm', 'laeufer', 'dame', 'koenig'): BILDER[f'station-{n}-kisten'] = lambda i=i, q=q: im_hof(i, q)
+BILDER['station-springer-parken'] = lambda: bild((stall, 500, 995, 1000), (springer, 400, 860, 300), (springer, 690, 975, 370, True))
+BILDER['station-bauer-blockiert'] = lambda: auf_sockel(5, (bauer, 95, 10, 330), (bauer, -85, 60, 360))
+BILDER['station-bauer-hindernis'] = lambda: bild((feld, 500, 995, 1000), (dunkel(springer), 500, 600, 340), (bauer, 485, 990, 285))
+BILDER['station-bauer-dame'] = lambda: funkeln(bild((platz, 500, 995, 1000), (bauer, 500, 890, 480), (krone(), 500, 325, 370)), [(255, 330, 75), (770, 300, 90), (240, 600, 50), (770, 610, 55)])
+BILDER['station-grundstellung'] = lambda: bild((platz, 500, 995, 1000), (schachbrett(), 500, 965, 800), (dame, 440, 640, 230), (koenig, 640, 670, 215), (turm, 285, 790, 230), (springer, 730, 870, 240), (bauer, 500, 870, 215))
+BILDER['station-pruefung-k1'] = lambda: bild((buehne, 500, 995, 960))
 
 if __name__ == '__main__':
     for n, f in BILDER.items():

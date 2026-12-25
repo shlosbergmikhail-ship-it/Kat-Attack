@@ -14,6 +14,8 @@ Kapitel 1 hat 22 neue Bilder. Alle sind seit 25.12. mit Scenario gemalt und mit 
 
 ## Neue Bilder
 
+Zweite Fassung vom 25.12.: Jede Station ist ein kleiner Ort. Vorführung = Figur auf geschmücktem Sockel mit goldener Play-Münze, Fische = Figur im Seerosenteich, Hindernisse = Figur im Hof mit Kisten und Fässern.
+
 ### Turm-Land
 
 | Nr. | Dateiname | Station | Motiv | Stand |

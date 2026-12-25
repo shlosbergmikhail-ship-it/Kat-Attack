@@ -30,7 +30,7 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 ## Gemalte Stationssteine (Zweig `stationssteine`, nur Prüfseite, Auftrag Lehrkraft und Johannes 25.12.)
 
 - Alle sieben Länder: Steine als Bild ohne Kreis, Nummer als Plakette, 22/25/12/10 % kleiner, Berührungsfläche wie früher. Einstellungen in `js/stationsbilder.js`, Zeichnung in `js/katzendorf.js` (`ort`)
-- Sechs Figuren und sechs Dinge aus Scenario (3 Credits, `docs/bilder/figuren/stationen-*.jpg`), `tools/stationsbilder.py` setzt daraus alle 22 Bilder zusammen. Alle Motive: `docs/STATIONSBILDER.md`
+- Figuren, Orte, Sockel und Dinge aus Scenario (8 Credits, `docs/bilder/figuren/stationen-*.jpg`), `tools/stationsbilder.py` setzt daraus alle 22 Bilder zusammen. Alle Motive: `docs/STATIONSBILDER.md`
 - Prüfseite: „Vorher / Nachher“ und Beispielstände (`tools/pruefseite/steine-umschalter.js`)
 - [ ] Freigabe der Lehrkraft, dann mergen
 
