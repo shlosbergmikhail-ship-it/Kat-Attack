@@ -12,8 +12,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)); let ok = 0, fehl = 0; c
     beforeParse(w) { w.addEventListener('error', e => errors.push(e.message)); w.HTMLCanvasElement.prototype.getContext = () => null; w.scrollTo = () => {}; w.speechSynthesis = undefined; const m = new Map([['catattack-rohbau-v1', JSON.stringify({ stars: { 'k1-zaehlen': 2 }, seen: { 'k2-start': 1, 'k1-ende': 1, 'prolog-start': 1, 'k1-start': 1 }, stufenK2: 1, bauerK1: 1 })]]); Object.defineProperty(w, 'localStorage', { value: { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); } } }); } });
   await new Promise(r => dom.window.addEventListener('load', r)); await sleep(500);
   const w = dom.window, doc = w.document, CA = w.CatAttack, $ = s => doc.querySelector(s), sag = () => $('.say').textContent;
-  t(CA.starsOf('k2-nachtwache') === 2 && CA.starsOf('k1-zaehlen') === 2, 'Wer „Worauf passt die Figur auf?“ geschafft hat, behält die Sterne');
-  t(CA.PARKPLATZ.stationen.some(s => s.id === 'k1-zaehlen') && !CA.KAPITEL.some(k => k.stationen.some(s => s.id === 'k1-zaehlen')), '„Worauf passt die Figur auf?“ liegt im Parkplatz und ist nicht gelöscht');
+  t(CA.starsOf('k1-zaehlen') === 2, 'Wer „Worauf passt die Figur auf?“ geschafft hat, behält die Sterne');
+  t(['k1-zaehlen', 'k2-nachtwache'].every(id => CA.PARKPLATZ.stationen.some(s => s.id === id) && !CA.KAPITEL.some(k => k.stationen.some(s => s.id === id))), 'Nachtwache (Mike 25.12.: erst später) und das alte Spiel liegen im Parkplatz und sind nicht gelöscht');
   { const o = CA.findStation('k1-zaehlen'); CA.openStation(o.ci, o.i); await sleep(250); const l = $('.overlay button'); if (l) l.click(); await sleep(150); t(!!$('.tray [data-a="fertig"]'), 'Das alte Spiel läuft dort weiter'); }
   // Aufgaben mitlesen und durchspielen
   let A = null; const o = CA.findStation('k2-nachtwache'); CA.openStation(o.ci, o.i); await sleep(250); const los = $('.overlay button'); if (los) los.click(); await sleep(150);

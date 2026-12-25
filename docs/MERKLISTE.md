@@ -34,6 +34,12 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - Prüfseite: „Vorher / Nachher“ und Beispielstände (`tools/pruefseite/steine-umschalter.js`)
 - [ ] Freigabe der Lehrkraft, dann mergen
 
+## Mäusehafen, Umbau 25.12. (Zweig `hafen-umbau`, Johannes, Antworten von Mike)
+
+- Neuer Stein 1 „Was heißt Schlagen?“, eigene Vorführung beim Bauern, Karte mit drei Reihen bis zur Brücke, Anlegestelle, Pfoten statt Punkte, Prüfung mit ✓/✗ und ohne Nummer, „Fast geschafft!“ bei „Worauf passt die Figur auf?“, erster Fehler kostet nirgends einen Stern, Seepferdchen-Duell statt Pferdeäpfel (freiwillig), Nachtwache im Parkplatz
+- iPad: Figuren stehen sofort auf dem neuen Feld (`gleite` in `js/board.js`), Hafenwellen über `transform`
+- [ ] Mike: Einstiegsgeschichte (Schlagen passend zu Stein 1, Bauer erst vor seinem Stein), Flosses Satz an der Anlegestelle, endgültige Sprechertexte (neue Zeilen in `vertonung/k2/sprechbuch.csv`)
+
 ## Karten, noch offen
 - [ ] Mäusehafen, Katzenarena und Königshof ebenso responsiv machen (dort muss man auf dem Handy noch wischen, Steine zu klein)
 

@@ -26,8 +26,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   P.kaetzchen = { variante: 'rot', name: 'Kralle' }; P.seen = { 'prolog-start': 1 }; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung'].forEach(x => { P.seen[ch.id + '-' + x] = 1; }));
   CA.showZimmer(); doc.querySelectorAll('.overlay').forEach(x => x.remove());
   const o = CA.findStation('k1-kekse'), K1 = CA.KAPITEL[0];
-  t(o && o.st.bonus && o.st.typ === 'kekse' && !K1.stationen.some(s => s.typ === 'apples') && CA.findStation('k2-aepfel').st.typ === 'apples2' && /Wo einer losspringt, bleibt ein Pferdeapfel liegen/.test(CA.findStation('k2-aepfel').st.intro),
-    'Springer-Land: Buchstabenkekse statt Pferdeäpfel; die Pferdeäpfel mit Schlagen in Kapitel 2 bleiben und erklären die Regeln selbst');
+  t(o && o.st.bonus && o.st.typ === 'kekse' && !K1.stationen.some(s => s.typ === 'apples') && CA.findStation('k2-aepfel').st.typ === 'apples2' && /Wo eins losspringt, bleibt ein Seeigel/.test(CA.findStation('k2-aepfel').st.intro),
+    'Springer-Land: Buchstabenkekse statt Pferdeäpfel; aus den Pferdeäpfeln in Kapitel 2 ist das Seepferdchen-Duell geworden, es erklärt die Regeln selbst');
   CA.openStation(o.ci, o.i); await sleep(200);
   const sz = doc.querySelector('.overlay.scene');
   t(!!sz && /Backblech ist umgekippt/.test(sz.textContent), 'Vor dem ersten Mal: Brezels Szene mit dem umgekippten Backblech');

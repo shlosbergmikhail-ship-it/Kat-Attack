@@ -23,6 +23,7 @@
     teller: { cls: 'it-teller', label: 'Teller' }, // Zum Thron (Lehrkraft 22.12.)
     thron: { cls: 'it-thron', label: 'Thron' },
     apple: { cls: 'it-apple', label: 'Pferdeapfel' },
+    seeigel: { cls: 'it-seeigel', label: 'Seeigel' },
     appleG: { cls: 'it-apple', label: 'grüner Pferdeapfel' }, // Kapitel 2: Äpfel der schwarzen Springer (Lehrkraft 7.12.)
     target: { cls: 'it-target', label: 'Ziel' }
   };
@@ -37,6 +38,7 @@
     stamm: '<svg viewBox="0 0 40 40"><rect x="5" y="15" width="28" height="11" rx="5" fill="#A0693A" stroke="#5A3A1E" stroke-width="1.6"/><ellipse cx="32" cy="20.5" rx="4" ry="5.5" fill="#E2B97E" stroke="#5A3A1E" stroke-width="1.6"/><path d="M32 18.5a2 2 0 1 1-.1 0M10 19h12M13 23h10" fill="none" stroke="#5A3A1E" stroke-width="1.1"/></svg>',
     teller: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="21" rx="15" ry="12" fill="#fff" stroke="#2F6FB0" stroke-width="2"/><ellipse cx="20" cy="21" rx="9" ry="7" fill="none" stroke="#9CC3E6" stroke-width="1.6"/><path d="M8 17q2-3 5-4M27 13q3 1 5 4" stroke="#2F6FB0" stroke-width="1.2" fill="none"/></svg>',
     thron: '<svg viewBox="0 0 40 40"><path d="M11 6h18v16H11z" fill="#C0392B" stroke="#5A2A14" stroke-width="1.8"/><path d="M11 6l3-3 3 3 3-3 3 3 3-3 3 3" fill="#F2B33D" stroke="#5A2A14" stroke-width="1.4"/><rect x="8" y="21" width="24" height="7" rx="2" fill="#F2B33D" stroke="#5A2A14" stroke-width="1.8"/><path d="M10 28v8M30 28v8" stroke="#5A2A14" stroke-width="3"/></svg>',
+    seeigel: '<img src="bilder/seeigel.webp?v=1" alt="" draggable="false">',
     apple: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="10" fill="var(--apple)" stroke="var(--item-line)" stroke-width="1.5"/><path d="M20 12q2-5 6-6" fill="none" stroke="var(--item-line)" stroke-width="1.5"/><path d="M21 12q5-4 9-1q-4 4-9 1z" fill="#3c9a4a" stroke="var(--item-line)" stroke-width="1"/></svg>',
     appleG: '<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="10" fill="#7cc242" stroke="var(--item-line)" stroke-width="1.5"/><path d="M20 12q2-5 6-6" fill="none" stroke="var(--item-line)" stroke-width="1.5"/><path d="M21 12q5-4 9-1q-4 4-9 1z" fill="#2f6b34" stroke="var(--item-line)" stroke-width="1"/></svg>',
     target: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#FFF9EA" stroke="#4A2A14" stroke-width="1.5"/><circle cx="20" cy="20" r="13" fill="none" stroke="var(--target)" stroke-width="4"/><circle cx="20" cy="20" r="6" fill="none" stroke="var(--target)" stroke-width="3.5"/><circle cx="20" cy="20" r="2" fill="var(--target)"/></svg>'

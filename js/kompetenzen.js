@@ -49,6 +49,7 @@ window.KOMPETENZ = {
   'k1-kekse': { f: 'Buchstabenkekse', kann: 'Du planst Springerwege über mehrere Sprünge, auch mit Zwischensprüngen.' },
   'k1-boss': { f: 'Alle Figuren', kann: 'Du kennst die Züge aller sechs Figuren.' },
   // Kapitel 2
+  'k2-was-schlagen': { f: 'Schlagen', kann: 'Du weißt: Zum Schlagen ziehst du auf das Feld der anderen Figur.' },
   'k2-schlagen': { f: 'Schlagen', kann: 'Du schlägst mit dem Turm: Du ziehst auf das Feld der schwarzen Figur.' },
   'k2-schlagen-laeufer': { f: 'Schlagen', kann: 'Du schlägst mit dem Läufer.' },
   'k2-schlagen-dame': { f: 'Schlagen', kann: 'Du schlägst mit der Dame.' },
@@ -70,7 +71,7 @@ window.KOMPETENZ = {
   'k2-armee2': { f: 'Armee', kann: 'Du erkennst, welche schwarzen Figuren sich gegenseitig beschützen.' },
   'k2-zuglesen': { f: 'Notation', kann: 'Du liest Züge wie Sf3 oder Lxe5 und spielst sie auf dem Brett.' },
   'k2-zugschreiben': { f: 'Notation', kann: 'Du schreibst Züge richtig auf, auch Schlagzüge.' },
-  'k2-aepfel': { f: 'Springer', kann: 'Du spielst mit zwei Springern und schlägst, wenn es geht.' },
+  'k2-aepfel': { f: 'Springer', kann: 'Du springst mit zwei Seepferdchen wie mit Springern und schlägst, wenn es geht.' },
   'k2-bedroht': { f: 'Angriffe sehen', kann: 'Du siehst schnell, welche Figuren auf dem Brett bedroht sind.' },
   'k2-boss': { f: 'Schlagen', kann: 'Du schlägst mit jeder Figur, auch mit dem Bauern und dem König.' },
   // Kapitel 3

@@ -1,4 +1,5 @@
-// ===== Pferdeäpfel 2: zwei Springer je Seite, und jetzt darf geschlagen werden =====
+// ===== Seepferdchen-Duell (bis 25.12. „Pferdeäpfel mit Schlagen“): zwei Springer je Seite, und es darf geschlagen werden =====
+// Mike und Johannes 25.12.: Die Springer sind Seepferdchen, auf verlassenen Feldern taucht ein Seeigel auf. Regeln unverändert.
 // Fortsetzung des Spiels aus Kapitel 1 (Rückmeldung 3.12.): Jedes verlassene Feld bekommt einen Pferdeapfel.
 // Auf Pferdeäpfel darf niemand springen. Wer am Zug ist und nicht mehr springen kann (oder keinen Springer mehr hat), verliert.
 // Läuft im Browser und in Node.
@@ -51,10 +52,12 @@
   // ---------- Station ----------
   const CA = root.CatAttack; if (!CA) return;
   CA.TYPES.apples2 = (ctx, st) => {
-    const b = ctx.board;
-    let s, busy = false, gewaehlt = -1, spiele = 0, niederlagen = 0;
+    const b = ctx.board, brett = document.getElementById('board'); if (brett) brett.classList.add('seepferd');
+    // Leichterer Einstieg: Schwarz springt oft einfach drauflos, nach jeder Niederlage noch öfter. Wer schon gewonnen hat, bekommt einen stärkeren Gegner
+    const LEICHT = CA.starsOf && CA.starsOf(st.id) ? 0.3 : 0.5;
+    let s, busy = false, gewaehlt = -1, spiele = 0, niederlagen = 0, tipps = 0;
     function draw() {
-      const items = {}; s.aepfel.forEach(q => { items[q] = (s.farbe || {})[q] === 'b' ? 'appleG' : 'apple'; }); // Weiß rot, Schwarz grün (Lehrkraft 7.12.)
+      const items = {}; s.aepfel.forEach(q => { items[q] = 'seeigel'; });
       const marks = {}; if (s.turn === 'w' && gewaehlt >= 0) zuege(s).filter(m => m.von === gewaehlt).forEach(m => { marks[m.nach] = m.schlag ? 'cap' : 'dot'; });
       b.set({ pieces: s.w.map((q, j) => ({ id: 1 + j, p: 'N', sq: q })).concat(s.b.map((q, j) => ({ id: 11 + j, p: 'n', sq: q }))), items, marks });
       b.select(s.turn === 'w' && !busy ? gewaehlt : -1);
@@ -62,11 +65,11 @@
     function pruefen() {
       if (!vorbei(s)) return false;
       busy = true; spiele++;
-      if (s.turn === 'b') { ctx.say(s.b.length ? 'Gewonnen! Die schwarzen Springer können nicht mehr springen.' : 'Gewonnen! Du hast beide schwarzen Springer geschlagen.', 'good'); ctx.later(() => ctx.finish(spiele === 1 ? 3 : 2, 'Pferdeäpfel mit Schlagen gewonnen.'), 900); }
+      if (s.turn === 'b') { ctx.say(s.b.length ? 'Gewonnen! Die schwarzen Seepferdchen können nicht mehr springen.' : 'Gewonnen! Du hast beide schwarzen Seepferdchen geschlagen.', 'good'); ctx.later(() => ctx.finish(spiele <= 2 && tipps < 2 ? 3 : spiele <= 4 ? 2 : 1, tipps < 2 ? 'Das Duell gehört dir!' : 'Gewonnen, mit ein paar Tipps.'), 900); }
       else {
         niederlagen++;
-        ctx.say(s.w.length ? 'Deine Springer können nicht mehr springen. Schwarz gewinnt.' : 'Beide Springer geschlagen. Schwarz gewinnt.', 'bad');
-        ctx.later(async () => { const k = await ctx.overlay('<h3>Noch mal?</h3><p>Tipp: Stell deine Springer nicht dorthin, wo ein schwarzer Springer hinspringen kann. Und schlag, wenn es geht!</p>', ['Noch mal', 'Übersicht']); if (k === 0) neu(); else if (k === 1) (ctx.heim || CA.showHome)(); }, 900); // zurück auf die Hafenkarte, nicht auf die Weltkarte
+        ctx.say(s.w.length ? 'Deine Seepferdchen können nicht mehr springen. Schwarz gewinnt.' : 'Beide Seepferdchen geschlagen. Schwarz gewinnt.', 'bad');
+        ctx.later(async () => { const k = await ctx.overlay('<h3>Noch mal?</h3><p>Tipp: Spring nicht dorthin, wo ein schwarzes Seepferdchen hinspringen kann. Und schlag, wenn es geht!</p>', ['Noch mal', 'Übersicht']); if (k === 0) neu(); else if (k === 1) (ctx.heim || CA.showHome)(); }, 900); // zurück auf die Hafenkarte, nicht auf die Weltkarte
       }
       return true;
     }
@@ -76,18 +79,18 @@
     b.on('move', (von, nach) => {
       if (busy || s.turn !== 'w') return;
       const m = zuege(s).find(x => x.von === von && x.nach === nach);
-      if (!m) { ctx.shake(); ctx.say(s.aepfel.includes(nach) ? 'Da liegt ein Pferdeapfel!' : 'Da kann der Springer nicht hin.', 'bad'); draw(); return; }
-      s = ziehe(s, m); gewaehlt = -1; busy = true; draw();
+      if (!m) { ctx.shake(); ctx.say(s.aepfel.includes(nach) ? 'Autsch, ein Seeigel! Darauf kann keiner landen.' : 'Da kann das Seepferdchen nicht hin.', 'bad'); draw(); return; }
+      s = ziehe(s, m); gewaehlt = -1; busy = true; b.clearArrows(); draw();
       if (m.schlag) ctx.say('Geschlagen!', 'good');
       if (pruefen()) return;
       ctx.later(() => {
-        const schwach = niederlagen >= 3 && Math.random() < 0.4;
+        const schwach = Math.random() < Math.min(0.8, LEICHT + 0.15 * niederlagen);
         const z = schwach ? zuege(s)[Math.floor(Math.random() * zuege(s).length)] : besterZug(s, st.stufe || 1);
         s = ziehe(s, z); b.arrow(z.von, z.nach, 'bad', 800); busy = false; draw();
-        if (!pruefen()) ctx.say(z.schlag ? 'Autsch, Schwarz hat einen Springer geschlagen!' : 'Du bist dran.', z.schlag ? 'bad' : '');
+        if (!pruefen()) ctx.say(z.schlag ? 'Autsch, Schwarz hat ein Seepferdchen geschlagen!' : 'Du bist dran.', z.schlag ? 'bad' : '');
       }, 700);
     });
-    ctx.buttons({ restart: neu });
+    ctx.buttons({ restart: neu, tip: () => { if (busy || s.turn !== 'w') return; const m = besterZug(s, 2); if (!m) return; tipps++; gewaehlt = -1; draw(); b.clearArrows(); b.arrow(m.von, m.nach, 'good', 2500); ctx.say(m.schlag ? 'Hier kannst du schlagen!' : 'Der grüne Pfeil zeigt einen guten Sprung.'); } });
     neu();
   };
 })(typeof window !== 'undefined' ? window : globalThis);

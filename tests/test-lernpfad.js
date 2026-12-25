@@ -59,7 +59,7 @@ t(window.KAPITEL9.stationen.every(s => !(s.pools || []).some(p => /^gabel/.test(
 t(window.ORDEN.map(o => o.kap).join() === 'k1,k2,k3,k4,k5,k6,k5t,k5d,k7,k8,k9' && window.ORDEN.find(o => o.kap === 'k5t').titel[0] === 'Turmmeister' && window.ORDEN.find(o => o.kap === 'k5d').titel[1] === 'Kronenhüterin', 'Elf Orden: sechs Pflichtweg, fünf Sternorte (Turmmeister, Kronenhüter)');
 // Paket 4 (19.12.): Bauerndiplom-Grundlagen in passenden Kapiteln, neue Stationen
 const st = id => KAPITEL.flatMap(k => k.stationen.map(s => ({ ...s, kap: k.id }))).find(s => s.id === id);
-t(st('k2-nachtwache').kap === 'k2' && st('k2-nachtwache').bonus && window.PARKPLATZ.stationen.some(s => s.id === 'k1-zaehlen'), 'Nachtwache: Kür im Mäusehafen; „Worauf passt die Figur auf?“ liegt im Parkplatz');
+t(st('k2-aepfel').kap === 'k2' && st('k2-aepfel').bonus && ['k2-nachtwache', 'k1-zaehlen'].every(id => window.PARKPLATZ.stationen.some(s => s.id === id)), 'Seepferdchen-Duell: Kür im Mäusehafen; Nachtwache und lange Fassung von „Worauf passt die Figur auf?“ liegen im Parkplatz');
 t(st('k4-raus2').kap === 'k4' && st('k4-raus2').bonus && !park.includes('k4-raus2'), 'Alle Wege aus dem Schach (Diplom Nr. 5): Kür im Königshof, nicht mehr im Parkplatz');
 t(st('k5-umwandlung').kap === 'k5d' && st('k5-umwandlung').bonus, 'Unterverwandlung (Diplom Nr. 6): Kür im Damenschloss (dort wird Patt gelehrt)');
 t(st('kt-zwei').kap === 'k5t' && !st('kt-zwei').bonus && st('kt-zwei').je.map(([p, n]) => p[0] + n).join() === 'treppe23,treppe2.gefahr3', 'Die letzten zwei Stufen (Diplom Nr. 7): Pflicht, 3 normale Treppen, 3 mit Turm in Gefahr');

@@ -70,7 +70,7 @@
     if (istObjekt(out.partiebuch) && 'start' in out.partiebuch && !(typeof out.partiebuch.start === 'string' && /^[1-8pnbrqkPNBRQK\/]{15,90} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d+ \d+$/.test(out.partiebuch.start))) delete out.partiebuch.start;
     if ('cafeVorgabe' in out && !istObjekt(out.cafeVorgabe)) delete out.cafeVorgabe;
     if ('titelWahl' in out && !(typeof out.titelWahl === 'string' && /^[a-z0-9]{1,8}$/.test(out.titelWahl))) delete out.titelWahl;
-    stufenUebernehmen(out); bauerUebernehmen(out); nachtwacheUebernehmen(out);
+    stufenUebernehmen(out); bauerUebernehmen(out); schlagenUebernehmen(out);
     return out;
   }
   // Seit 22.12.2026 ist in Kapitel 2 jede Runde ein eigener Stein (id, id-2, id-3 …). Wer die Station vorher geschafft hat,
@@ -90,16 +90,16 @@
     const n = d.stars['k1-bauer1']; if (d.bauerK1 || !n || d.stars['k1-bauer-stopp']) return;
     d.stars['k1-bauer-stopp'] = n; d.ausgegeben = (Number(d.ausgegeben) || 0) + n;
   }
-  // Seit 25.12.2026 steht im Mäusehafen statt „Worauf passt die Figur auf?“ die Nachtwache. Wer die alte Kür geschafft hat, behält Sterne und Gold.
-  function nachtwacheUebernehmen(d) {
-    const n = d.stars['k1-zaehlen']; if (d.nachtwacheK2 || !n || d.stars['k2-nachtwache']) return;
-    d.stars['k2-nachtwache'] = n; d.ausgegeben = (Number(d.ausgegeben) || 0) + n;
+  // Seit 25.12.2026 beginnt der Mäusehafen mit „Was heißt Schlagen?“. Wer „Der Turm schlägt“ schon geschafft hat, muss nicht zurück.
+  function schlagenUebernehmen(d) {
+    const n = d.stars['k2-schlagen']; if (d.schlagenK2 || !n || d.stars['k2-was-schlagen']) return;
+    d.stars['k2-was-schlagen'] = n; d.ausgegeben = (Number(d.ausgegeben) || 0) + n;
   }
   const store = {
     load() { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; } return pruefeStand(d); },
     // Befund D-02 (Dezember 2026): Scheitert das Speichern (Privatmodus, voller Speicher, gesperrter Speicher), merkte
     // das bisher niemand. Jetzt erscheint ein dauerhafter Hinweis für Kind und Lehrkraft.
-    save(d) { d.stufenK2 = 1; d.bauerK1 = 1; d.nachtwacheK2 = 1; try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
+    save(d) { d.stufenK2 = 1; d.bauerK1 = 1; d.schlagenK2 = 1; try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { speicherWarnung(); return false; } }
   };
   function speicherWarnung() {
     if (document.getElementById('speicher-warnung')) return;
@@ -162,6 +162,8 @@
   }
   const freiwillig = (ch, i) => !!ch.stationen[i].bonus || uebersprungen(ch, i);
   function unlocked(ch, i) {
+    // Johannes 25.12.: `nach: '<Station>'` öffnet eine Extra-Station erst, wenn das Kind dort vorbeikommt (Anlegestelle im Mäusehafen). Wer davon schon Sterne hat, behält den Zugang
+    const nach = ch.stationen[i].nach; if (nach && !ALLE_FREI && !starsOf(nach) && !ch.stationen.some(x => x.nach === nach && starsOf(x.id))) return false;
     // Lehrkraft 19.12. (Paket 6): `ab: '<Kapitel>'` öffnet eine Station erst, wenn dieses Kapitel geschafft ist (Training mit Mira)
     const ab = ch.stationen[i].ab; if (ab && !ALLE_FREI) { const c = KAPITEL[kapIdx(ab)]; if (c && !kapitelGeschafft(c)) return false; }
     if (ALLE_FREI || i === 0 || starsOf(ch.stationen[i].id) > 0) return true;
@@ -378,6 +380,7 @@
   // Nummer im Titel: in Kapitel 1 je Gebiet neu und gleich der Zahl auf dem Stein, in den anderen Kapiteln laufend; Extra-Stationen ohne Nummer
   function stationsNummer(ch, i) {
     const st = ch.stationen[i]; if (st.bonus) return '';
+    if (ch.id === 'k2') return st.boss ? '' : new Set(ch.stationen.slice(0, i + 1).filter(x => !x.bonus).map(x => x.basis || x.id)).size; // Hafenkarte: alle Stufen eines Steins haben dieselbe Nummer, die Prüfung keine
     if (ch.id !== 'k1') return ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length;
     return st.boss || st.gruppe === 'Aufstellung' ? '' : ch.stationen.slice(0, i + 1).filter(x => !x.bonus && x.gruppe === st.gruppe).length;
   }
@@ -759,7 +762,7 @@
 
   // ---------- Stationsrahmen ----------
   let current = null; // { token }
-  const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', apples2: 'stall', target: 'stall', wischmopp: 'putz', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
+  const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', target: 'stall', wischmopp: 'putz', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const nurDemo = !training && !opts.st && !!st.demoTitel && (!!opts.vorfuehrung || demoOffen(st)); // ▶-Stein: nur zusehen, keine Sterne
@@ -773,9 +776,9 @@
     // Prüfung mehr: jede Prüfung nennt ihre Ortskatze, nur das Finale den Baron.
     const sprecher = SPRECHER[st.sprecher || 'mira'] || {};
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
-    // Kulisse des Spiels (spiele.css): Kapitel 1 und die Pferdeäpfel in Kapitel 2, alles andere bleibt auf Pergament
+    // Kulisse des Spiels (spiele.css): Kapitel 1, alles andere bleibt auf Pergament
     if (!bleib) {
-    const kulisse = ci === 0 || st.typ === 'apples2' ? KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse; delete app.dataset.welt;
+    const kulisse = ci === 0 ? KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse; delete app.dataset.welt;
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : nurDemo ? '▶\uFE0E ' : st.bonus ? '+ ' : stationsNummer(ch, i) ? stationsNummer(ch, i) + '. ' : ''}${nurDemo ? st.demoTitel : st.titel}</div>${TEST && !nurDemo ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, true)}" title="${sprecher.name}">${window.kopfText(sprecher, true)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
@@ -1008,6 +1011,9 @@
       }
       // Längere Erklärungen stehen in einem Fenster mit „Los!“, damit sie nicht nach zwei Sekunden verschwinden (Fable W2)
       if (alive() && st.intro && INTRO_FENSTER(st) && !st.automat && !st.demoTitel && !(buehne && st.sprechdemo) && !(bleib && bleib.intro === st.intro)) {
+        // Kleines Gespräch vor der Erklärung (dialog: [[Sprecher, Satz], …], zum Beispiel beim Seepferdchen-Duell)
+        if (st.dialog) await ctx.overlay(`<h3>${st.titel}</h3><div class="intro-dialog">${st.dialog.map(([w, t]) => `<p class="id-${w}"><img src="bilder/${SPRECHER[w].bild}.png?v=1" alt="${SPRECHER[w].name}"><span>${t}</span></p>`).join('')}</div>`, ['Weiter']);
+        if (!alive()) return;
         const teile = introTeile(st.intro);
         if (teile.length < 2) await ctx.overlay(`<h3>${st.titel}</h3><p class="einfuehrung">${st.intro}</p>`, ['Los!']);
         else await introSeiten(st.titel, teile, alive);
@@ -1598,10 +1604,11 @@
     next();
   };
 
+  const CA_STERNE = n => window.CatAttack.sterneNachFehlern(n); // gleiche Regel wie bei „… schlägt“ (js/k2.js)
   // Rasenmäher: jeder Zug muss eine Maus fangen
   TYPES.mower = (ctx, st) => {
     const type = st.figur, b = ctx.board;
-    let k = 0, hearts = VERSUCHE, lost = 0, failed = false, P = null, pos, mice, busy = false;
+    let k = 0, hearts = VERSUCHE, lost = 0, umsonst = 0, failed = false, P = null, pos, mice, busy = false;
     const pfeilIn = new Set();
     // Kapitel 2 (Lehrkraft 11.12.): statt Mäusen stehen schwarze Bauern da, die man schlägt
     const B = !!st.bauern, W = B ? { alle: 'Schlag alle Bauern, mit jedem Zug einen.', umsonst: 'Kein Zug umsonst! Schlag mit jedem Zug einen Bauern.', sack: 'Sackgasse! Von hier aus schlägst du keinen Bauern mehr.', tipp: 'Mit diesem Bauern geht es weiter.', fertig: 'Alle geschlagen!', keine: 'Das ist kein Bauer.' }
@@ -1646,14 +1653,14 @@
       const legal = soloMoves(type, pos, new Set(), new Set(mice));
       if (!legal.includes(to)) {
         if (st.help >= 3) { b.arrow(from, to, 'bad', 2000); } else { showDots = true; ctx.shake(); }
-        ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); draw(); return;
+        if (B) umsonst++; ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); draw(); return;
       }
-      if (!mice.includes(to)) { ctx.shake(); b.flash(to, 'bad'); ctx.say(W.umsonst, 'bad'); b.select(pos); return; }
+      if (!mice.includes(to)) { if (B) umsonst++; ctx.shake(); b.flash(to, 'bad'); ctx.say(W.umsonst, 'bad'); b.select(pos); return; }
       pos = to; mice = mice.filter(x => x !== to); b.clearArrows(); draw();
       if (!mice.length) {
         k++;
         if (k < st.maeuse.length) { ctx.say(W.fertig, 'good'); busy = true; ctx.later(load, 900); }
-        else { const stars = pfeilDeckel(failed ? 1 : lost === 0 ? 3 : lost <= 2 ? 2 : 1, pfeilIn); ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'); }
+        else { lost += umsonst; const stars = pfeilDeckel(failed ? 1 : B ? CA_STERNE(lost) : lost === 0 ? 3 : lost <= 2 ? 2 : 1, pfeilIn); ctx.finish(stars, lost ? (B ? window.CatAttack.fehlerText(lost) : `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.`) : 'Kein einziger Fehlversuch!'); }
         return;
       }
       if (!mowerMoves(type, pos, mice).length) loseHeart(W.sack);
@@ -1837,7 +1844,7 @@
         if (k < st.anzahl) ctx.later(load, 900);
         else if (nurHell) { const stars = stoesse === 0 ? 3 : stoesse <= 2 ? 2 : 1; ctx.later(() => ctx.finish(stars, stoesse ? `${stoesse}-mal gegen eine Kiste.` : 'Kein einziges Mal gegen eine Kiste!'), 500); }
         else if (st.hell) { const stars = !failed && lost === 0 && peeks <= 1 ? 3 : 2; ctx.later(() => ctx.finish(stars, stars === 3 ? 'Auch im Dunkeln ohne Fehlversuch!' : 'Im Hellen geschafft. Im Dunkeln klappt es beim nächsten Mal ohne Fehlversuch.'), 500); }
-        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!'), 500); }
+        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? (B ? window.CatAttack.fehlerText(lost) : `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.`) : 'Kein einziger Fehlversuch!'), 500); }
       }
     });
     ctx.buttons({ tip: () => { if (busy || !dark) return; peeks++; show(2000, 'Noch einmal kurz hinschauen …'); } });

@@ -548,8 +548,8 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .kd-name { position: absolute; width: 160px; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.15; pointer-events: none; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
 .kd-name.zu { color: #9A8A74; }
 /* Hafenkarte: Stufen eines Steins als Punkte, Namen auf dem Wasser lesbar */
-.kd-stufen { position: absolute; width: 120px; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
-.kd-stufen i { width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid #4A2A14; background: #FFF6E2; box-sizing: border-box; } .kd-stufen i.da { background: #F2B33D; } .kd-stufen i.dran { background: #3DB5A4; } .kd-stufen.zu { opacity: .6; }
+.kd-stufen { position: absolute; width: 120px; display: flex; justify-content: center; gap: 1px; pointer-events: none; }
+.kd-stufen i { width: 25px; height: 25px; color: #FFF6E2; filter: drop-shadow(0 1px 0 rgba(40, 20, 5, .45)); } .kd-stufen i svg { display: block; width: 100%; height: 100%; } .kd-stufen i.da { color: #F9BE2E; } .kd-stufen i.dran { color: #6FD3C3; } .kd-stufen.zu { opacity: .6; }
 .kd-wahl { display: grid; gap: 8px; margin: 12px 0; } .kd-wahl .btn { width: 100%; }
 .kd-sterne { position: absolute; width: 96px; text-align: center; font-size: 20px; letter-spacing: 1px; color: #D99A1E; font-weight: 800; pointer-events: none; }
 .kd-kasten { border-radius: 18px; border: 3px dashed; background: #FFF6E2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; color: #4A2A14; }
@@ -1175,3 +1175,13 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .kd-stein.ort.bn-noch-zu::after { display: none; }
 .kd-welt[class*=f-] .kd-sterne.ort { font-size: 23.5px; }
 .kd-haus.ort img { transform: scale(.9); transform-origin: 50% 100%; }
+
+/* Mäusehafen, Umbau 25.12. (Johannes und Mike) */
+.sq.m-fehlt { box-shadow: inset 0 0 0 5px #4A2A14, inset 0 0 0 100px #FFD42E; } /* vergessenes Feld: klar gelb, auch auf Blau */
+.sq.m-zuviel { box-shadow: inset 0 0 0 5px #4A2A14, inset 0 0 0 100px #E2503C; } .sq.m-zuviel::after { content: '✕'; color: #FFF6E2 !important; } .topbar .counter:empty { display: none; }
+.sq.m-fehlt::after { content: '?'; } .sq.m-fehlt::after, .sq.m-zuviel::after { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 6cqw; color: #4A2A14; z-index: 3; }
+.board.seepferd .piece[data-p] { background-size: contain; background-position: center; } .board.seepferd .piece[data-p=N] { background-image: url(bilder/seepferd-weiss.webp?v=1) !important; } .board.seepferd .piece[data-p=n] { background-image: url(bilder/seepferd-schwarz.webp?v=1) !important; }
+.item.it-seeigel img { width: 88%; height: 88%; margin: 6%; display: block; object-fit: contain; }
+.intro-dialog { display: grid; gap: 12px; margin: 14px 0 4px; } .intro-dialog p { display: flex; align-items: center; gap: 12px; margin: 0; text-align: left; font-weight: 700; } .intro-dialog img { flex: none; width: 62px; height: 62px; object-fit: contain; } .intro-dialog span { background: #FFF; border: 2.5px solid #4A2A14; border-radius: 16px; padding: 9px 13px; }
+.intro-dialog p:nth-child(even) { flex-direction: row-reverse; }
+@media (orientation: portrait) { .app[data-welt="hafen"]:not(:has(.hafenbecken)) .btn.bn-weiter { position: static; } }
