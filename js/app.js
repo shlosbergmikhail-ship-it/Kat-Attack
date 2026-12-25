@@ -1844,7 +1844,7 @@
         if (k < st.anzahl) ctx.later(load, 900);
         else if (nurHell) { const stars = stoesse === 0 ? 3 : stoesse <= 2 ? 2 : 1; ctx.later(() => ctx.finish(stars, stoesse ? `${stoesse}-mal gegen eine Kiste.` : 'Kein einziges Mal gegen eine Kiste!'), 500); }
         else if (st.hell) { const stars = !failed && lost === 0 && peeks <= 1 ? 3 : 2; ctx.later(() => ctx.finish(stars, stars === 3 ? 'Auch im Dunkeln ohne Fehlversuch!' : 'Im Hellen geschafft. Im Dunkeln klappt es beim nächsten Mal ohne Fehlversuch.'), 500); }
-        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? (B ? window.CatAttack.fehlerText(lost) : `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.`) : 'Kein einziger Fehlversuch!'), 500); }
+        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? window.CatAttack.fehlerText(lost) : 'Kein einziger Fehlversuch!'), 500); }
       }
     });
     ctx.buttons({ tip: () => { if (busy || !dark) return; peeks++; show(2000, 'Noch einmal kurz hinschauen …'); } });
