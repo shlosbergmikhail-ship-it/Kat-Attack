@@ -47,7 +47,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 28 | Seepferdchen (Seepferdchen-Duell) | `seepferd-weiss.webp`, `seepferd-schwarz.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
 | 29 | Seeigel (Seepferdchen-Duell) | `seeigel.webp`, `seeigel-orange.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
 | 40 | Rettungsring (Hafenbecken) | `ring-hinten.webp`, `ring-vorn.webp` | 26.12. |
-| 56 | Katzenkick-Tor (Katzenarena) | `karte-katzenkick.webp` | 25.12. |
+| 56 | Katzenkick-Tor (Katzenarena) | `karte-katzenkick.webp`, `karte-torwart.webp` (gespiegelt, mit Tatze) | 25.12. |
 
 Hinweise:
 
