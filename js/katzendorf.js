@@ -571,10 +571,11 @@
     ansicht = 'land'; land = Math.max(0, Math.min(NL - 1, l)); wackel = null; aktiv = api;
     mira = opts.ankunft ? `Willkommen ${LAENDER[land].im}! ${ANKUNFT[land]}` : opts.mira || '';
     const app = seite();
-    app.innerHTML = `<div class="kd">${kopf('Landkarte', ch().titel + ' · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt">${welt()}</div></div></div>
+    app.innerHTML = `<div class="kd">${kopf('Landkarte', ch().titel + ' · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt"></div></div></div>
       <div class="kd-mira"><span class="avatar" style="${window.kopfStil((window.SPRECHER || {})[cfg.sprecher], true)}">${esc(window.kopfText((window.SPRECHER || {})[cfg.sprecher], true))}</span><div class="kd-blase"><b>${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).name || 'Meisterin Mira')}</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
     $('#kd-zurueck').addEventListener('click', () => CA.showHome());
     app.querySelector('.kd-welt').addEventListener('click', klick);
+    if (!sparsam()) app.querySelector('.kd-welt').innerHTML = welt(); // sonst zeichnet passe() gleich im richtigen Format
     passe(vorher);
     const von = opts.von && landVon(opts.von) === land ? stelle(opts.von, true) : null; // erst nach passe(): dann steht das Format fest
     // Lehrkraft 21.12.: Nach einem Stein läuft das Kätzchen sichtbar zum nächsten Stein (oder zur Brücke)
@@ -645,7 +646,24 @@
   function sprich(t) { const S = window.STIMME, e = $('#kd-mira'); if (!S || !e) return; const id = S.zu(t, cfg.sprecher); if (id) e.dataset.spruch = id; S.spiele(id); }
   function neuZeichnen() {
     const w = document.querySelector('.kd-welt'); if (!w) return;
-    w.innerHTML = welt(); const m = $('#kd-mira'); if (m) m.textContent = miraText();
+    if (sparsam()) BILDER.setze(w, welt(), nah, kulissen); else w.innerHTML = welt();
+    const m = $('#kd-mira'); if (m) m.textContent = miraText();
+  }
+  // Bilder sparsam laden (js/bilder.js): zuerst das gezeigte Land, dann die Kulissen seiner Stationen, dann die anderen Länder
+  const sparsam = () => !!window.BILDER && !!cfg.geo && !!(document.querySelector('.kd-fenster') || document.documentElement).clientWidth;
+  function nah(e) { // 0 = im gezeigten Land oder an seinem Rand zu sehen, sonst Abstand in Ländern
+    const svg = e.localName !== 'img', H = hoch(), mass = H ? HH : LW; let a, b;
+    if (svg) { a = +e.getAttribute(H ? 'y' : 'x'); b = a + +e.getAttribute(H ? 'height' : 'width'); }
+    else { let o = e; while (o.parentElement) o = o.parentElement; a = parseFloat(H ? o.style.top : o.style.left); b = a + (parseFloat(H ? o.style.height : o.style.width) || 80); }
+    if (!(b >= a)) return 0; const von = land * mass - UFER, bis = (land + 1) * mass + UFER;
+    return b < von ? (von - b) / mass + .01 : a > bis ? (a - bis) / mass + .01 : 0;
+  }
+  const kulissen = () => { const S = ids(land).map(stat).filter(Boolean).sort((x, y) => !!sterne(x.id) - !!sterne(y.id)); return [...new Set(S.map(s => CA.kulisse(ci, s)))].flatMap(BILDER.kulisse); };
+  // Schon im Zimmer vorausladen: Startgeschichte, das Land, in dem es weitergeht, und seine Kulissen
+  function vorab() {
+    if (!sparsam() || document.querySelector('.kd-welt')) return; const alt = land; land = aktuellesLand(); setzeFormat(window.innerHeight > window.innerWidth ? 'hoch' : 'flach', 0, 0);
+    const k = ch().id, T = I.seen(k + '-start') ? [] : ((window.STORY || {})[k] || {}).start || [];
+    BILDER.vorrat([...T.map(p => `bilder/${p.bild}.webp?v=1`), ...BILDER.adressen(welt(), nah), ...kulissen()]); land = alt;
   }
   function klick(e) {
     const b = e.target.closest('[data-kd],[data-kdb]'); if (!b) return;
@@ -748,7 +766,7 @@
   let zeitgeber = null;
   window.addEventListener('resize', () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(() => { if (aktiv === api && ansicht === 'land' && document.querySelector('.kd-welt')) passe(); }, 150); });
 
-  return Object.assign(api, { torSchritt, torHier, pflichtStein: id => !frei(id), knapp: !!cfg.wappen, male: neuZeichnen, dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, schiff, zeige, steinEl, steinNr, zielStein: l => { const z = ziel(l); return z ? (demoDran(z) ? DEMO + z : z) : null; }, wegZwischen, laufe, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, masse: f => { setzeFormat(f); return LAENDER.map((L, l) => ({ R: belegt(l).map(([x, y, b, h]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0), b, h]), W: P(l, L.weg).map(([x, y]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0)]), LW, HH })); }, ci });
+  return Object.assign(api, { vorab, torSchritt, torHier, pflichtStein: id => !frei(id), knapp: !!cfg.wappen, male: neuZeichnen, dorf: start, start, dorfKacheln, aktuellesLand, land: zeigeLand, schiff, zeige, steinEl, steinNr, zielStein: l => { const z = ziel(l); return z ? (demoDran(z) ? DEMO + z : z) : null; }, wegZwischen, laufe, anderesLand, landVon, LAENDER, ziel, brueckeOffen, landOffen, groesse: () => groesse, format: () => format, masse: f => { setzeFormat(f); return LAENDER.map((L, l) => ({ R: belegt(l).map(([x, y, b, h]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0), b, h]), W: P(l, L.weg).map(([x, y]) => [x - (hoch() ? 0 : l * LW), y - (hoch() ? l * HH : 0)]), LW, HH })); }, ci });
   }
 
   CA.katzendorf = karte({ ci: 0, geo: GEO_K1, wappen: ['laeufer', 'dame', 'koenig', 'springer', 'bauer', 'dorfplatz'], LAENDER: LAENDER_K1, ANKUNFT: ANKUNFT_K1, sprecher: 'mira',
@@ -818,6 +836,11 @@
       pruefText: 'Jetzt prüfe ich dich persönlich: Gib dreimal Schach und rette dreimal deinen König.',
       fertigText: 'Meine Wachen wissen Bescheid, dank dir! Durch das Tor geht es weiter zum Mattturm.' });
   }
+  // Vorausladen, sobald das Zimmer da ist oder der Vorspann fertig geladen hat (vorher gehört die Leitung dem Film)
+  if (window.BILDER && !CA.kapitelGeschafft(CA.KAPITEL[0])) { const uhr = setInterval(() => {
+    const v = document.querySelector('.vorspann video'), film = !!v && v.duration > 0 && v.buffered.length > 0 && v.buffered.end(v.buffered.length - 1) > v.duration - .5;
+    if (document.querySelector('.kd-welt')) return clearInterval(uhr); if (film || (!v && document.querySelector('#app .zimmer'))) { clearInterval(uhr); CA.katzendorf.vorab(); }
+  }, 500); }
   CA.karten = { 0: CA.katzendorf };
   if (CA.schlosskarte) CA.karten[CA.schlosskarte.ci] = CA.schlosskarte;
   if (CA.arenakarte) CA.karten[CA.arenakarte.ci] = CA.arenakarte;
