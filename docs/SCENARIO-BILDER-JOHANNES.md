@@ -50,6 +50,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 56 | Katzenkick-Tor (Katzenarena) | `karte-katzenkick.webp`, `karte-torwart.webp` (gespiegelt, mit Tatze) | 25.12. |
 | 57 | Siegerpodest (Prüfung der Katzenarena) | `karte-podest.webp` | 26.12. |
 | 58 | Schachrasen (Mitte der Katzenarena) | `arena-schachrasen.webp` | 26.12. |
+| 59 | Holzbühne und Staubwolke (fünf Steine der Katzenarena) | `arena-stein-1.webp` bis `arena-stein-5.webp` | 26.12. |
 
 Hinweise:
 
@@ -320,3 +321,6 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_9r3x4NSfnN81DnFBj5dhCz6w`, Seed 261
 
 **58. Schachrasen**  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_GiwVimMGhdf4uJ4LWbc7aNyU`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Gemähter Rasen von oben; aus den gemalten Feldern als genaues 8x8-Brett zusammengesetzt und in `arena-karte.webp` eingefügt. Datei: `docs/bilder/figuren/arena-rasen.jpg`.
+
+**59. Holzbühne und Staubwolke**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_GPc4ssB5R27c86hoxGibJ6Yc`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Die Figuren darauf stammen aus `stationen-figuren-gold.jpg` (Kapitel 1), schwarze Figuren umgefärbt. Datei: `docs/bilder/figuren/arena-buehne-staubwolke.jpg`.
