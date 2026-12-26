@@ -490,13 +490,13 @@
     const l = land, [x, y] = katzenPlatz(katzenStelle(l), l);
     // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
     const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
-    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen || cfg.neugier ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}</span>`;
+    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen || cfg.neugier || cfg.wasser ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}${cfg.wasser ? `<span class="kd-nass"><img src="bilder/kz-${v.id}-staunt.webp?v=1" alt="" draggable="false"><b>Nass!</b></span>` : ''}</span>`;
   }
   // Lehrkraft 26.12.: Das Kätzchen ist neugierig auf den nächsten Stein: erst beschnuppern, dann dreimal mit der Tatze antippen und zurückhüpfen.
   // Es wartet, bis auf der Karte alles ruhig ist, hält nichts auf und macht es höchstens viermal, damit es nicht ablenkt.
   let neugierNr = 0;
   function neugier() {
-    const nr = ++neugierNr, z = (cfg.wappen || cfg.neugier) && ziel(land); let ruhe = false; try { ruhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { ruhe = true; }
+    const nr = ++neugierNr, z = (cfg.wappen || cfg.neugier || cfg.wasser) && ziel(land); let ruhe = false; try { ruhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { ruhe = true; }
     if (!z || ruhe || !Element.prototype.animate) return;
     const da = () => nr === neugierNr && aktiv === api && ansicht === 'land' && !!document.querySelector('#app .kd-katze'), warte = ms => new Promise(w => setTimeout(w, ms));
     const still = k => !document.hidden && !document.querySelector('.overlay, .bn-ebene, .bn-noch-zu, .bn-stern, .bn-unfertig') && !geht && !k.getAnimations().length && !k.closest('.kd-welt').getAnimations().length;
@@ -508,7 +508,7 @@
         const k = document.querySelector('#app .kd-katze'), stein = steinEl(demoDran(z) ? DEMO + z : z), t = k.querySelector('.kd-tatze'); if (!stein || !t) return;
         if (!still(k)) { mal--; continue; }
         const a = k.getBoundingClientRect(), b = stein.getBoundingClientRect(), g = groesse || 1, weit = (b.left + b.width / 2 - a.left - a.width / 2) / g, nach = weit < 0 ? -1 : 1;
-        const vor = Math.max(-12, Math.min(34, Math.abs(weit) - 0.3 * (cfg.neugier ? stein.querySelector('img') : stein).getBoundingClientRect().width / g - 58)), hin = d => `translateX(${d * nach}px) scaleX(${nach})`, [nase, pfote] = t.children;
+        const vor = Math.max(-12, Math.min(34, Math.abs(weit) - 0.3 * (cfg.neugier || cfg.wasser ? stein.querySelector('img') : stein).getBoundingClientRect().width / g - 58)), hin = d => `translate(${d * nach}px, ${cfg.wasser ? 17 : 0}px) scaleX(${nach})`, [nase, pfote] = t.children;
         const spiel = (el, bilder, ms) => { const x = el.animate(bilder, { duration: ms, easing: 'ease-in-out' }); return warte(ms); };
         t.style.transform = hin(vor); k.classList.add('schnuppert');
         t.animate([{ transform: hin(vor - 16) }, { transform: hin(vor) }], { duration: 260, easing: 'ease-out' });
@@ -516,13 +516,35 @@
         for (let i = 0; i < 3 && da() && k.isConnected; i++) {
           k.classList.replace('schnuppert', 'tatzt');
           setTimeout(() => { if (stein.isConnected) stein.animate([{ transform: 'none' }, { transform: `translateX(${3 * nach}px) rotate(${2.5 * nach}deg)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }); }, 90);
-          await spiel(pfote, [{ transform: 'rotate(-7deg)' }, { transform: 'rotate(9deg) translateX(3px)', offset: 0.45 }, { transform: 'rotate(-5deg)' }], i === 1 ? 320 : 230);
+          await spiel(pfote, [{ transform: 'rotate(-7deg)' }, { transform: `rotate(${cfg.wasser ? 17 : 9}deg) translateX(3px)`, offset: 0.45 }, { transform: 'rotate(-5deg)' }], i === 1 ? 320 : 230);
         }
+        if (cfg.wasser) { await nass(k, stein, t, nach, da, warte); await warte(11000); continue; }
         k.classList.remove('schnuppert', 'tatzt'); t.style.transform = '';
         if (k.isConnected && !k.getAnimations().length) k.firstElementChild.animate([{ transform: `translateX(${vor * nach / 2}px)` }, { transform: `translate(${-5 * nach}px, -12px)`, offset: 0.45 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
         await warte(9000);
       }
     })();
+  }
+  // Hafen (Johannes 26.12.): Katzen mögen kein Wasser. Das angestupste Boot schwankt, es spritzt, das Kätzchen macht einen Satz zurück und schüttelt sich trocken.
+  function tropfen(k, x, y, n, weite, hoehe) {
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('i'), q = n > 1 ? i / (n - 1) * 2 - 1 : 0, dx = q * weite, h = hoehe * (1 - 0.45 * q * q) * (i % 2 ? 0.75 : 1), g = 5 + (i * 7) % 5; d.className = 'kd-tropfen'; d.style.cssText = `left:${x}px;top:${y}px;width:${g}px;height:${g * 1.3}px`; k.appendChild(d);
+      d.animate([{ transform: 'translate(0, 0) scale(.5)', opacity: 1 }, { transform: `translate(${dx * 0.6}px, ${-h}px) scale(1.1)`, opacity: 1, offset: 0.45, easing: 'ease-in' }, { transform: `translate(${dx}px, ${hoehe * 0.35}px) scale(.8)`, opacity: 0 }], { duration: 620 + (i % 3) * 90, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(() => d.remove(), 850);
+    }
+  }
+  async function nass(k, stein, t, nach, da, warte) {
+    const aus = () => { k.classList.remove('schnuppert', 'tatzt', 'nass'); t.style.transform = ''; }; if (!da() || !k.isConnected) return aus();
+    const sitz = k.firstElementChild, w = k.querySelector('.kd-nass'), B = 66;
+    stein.animate([{ transform: 'none' }, { transform: `translateY(7px) rotate(${9 * nach}deg)`, offset: 0.25 }, { transform: `translateY(-3px) rotate(${-7 * nach}deg)`, offset: 0.55 }, { transform: `rotate(${4 * nach}deg)`, offset: 0.8 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' });
+    await warte(170); tropfen(k, B / 2 + 32 * nach, 104, 11, 34, 74); await warte(190); if (!da() || !k.isConnected) return aus();
+    k.classList.remove('schnuppert', 'tatzt'); t.style.transform = ''; k.classList.add('nass'); // Schreck: hoher Satz weg vom Boot
+    w.animate([{ transform: `translate(${10 * nach}px, 0) scale(1.05, .9)` }, { transform: `translate(${-8 * nach}px, -44px) scale(.95, 1.08)`, offset: 0.42, easing: 'ease-in' }, { transform: `translate(${-14 * nach}px, 0) scale(1.1, .86)`, offset: 0.82 }, { transform: `translate(${-14 * nach}px, 0)` }], { duration: 620, easing: 'ease-out', fill: 'forwards' });
+    await warte(1150); if (!da() || !k.isConnected) return aus();
+    w.getAnimations().forEach(a => a.cancel()); k.classList.remove('nass'); sitz.style.transformOrigin = '50% 96%'; // zurück im Sitzen: trocken schütteln
+    sitz.animate(Array.from({ length: 15 }, (_, i) => ({ transform: i === 0 || i === 14 ? 'none' : `rotate(${(i % 2 ? 7 : -7) * (1 - i / 20)}deg) scale(${i % 2 ? 1.05 : 0.97}, .98)` })), { duration: 1000 });
+    for (let i = 0; i < 3; i++) { if (!k.isConnected) return; tropfen(k, B / 2 - 3, 46, 8, 58, 26); await warte(260); }
+    await warte(300); aus();
   }
   function miraText() {
     if (mira) return mira;
@@ -809,7 +831,7 @@
         ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, kai: true, box: [38, 592, 310, 216], anleger: [[34, R3], [34, 742], [180, 742]], wege: [], wahl: FLEISS }] : [])] };
     const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];
-    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', schildX: 925, ANKUNFT: [''],
+    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', wasser: true, schildX: 925, ANKUNFT: [''],
       weiter: naechstes ? { name: naechstes.name.replace(/^Die |^Der |^Das /, ''), kap: naechstes.titel, zum: 'zur ' + naechstes.name.replace(/^Die /, ''), nom: naechstes.name.charAt(0).toLowerCase() + naechstes.name.slice(1) }
         : { name: 'Landkarte', kap: '', zum: 'zur Landkarte', nom: 'die Landkarte' },
       startText: 'Ahoi! Willkommen in meinem Hafen. Hier lernst du schlagen. Tippe auf den leuchtenden Stein!',
