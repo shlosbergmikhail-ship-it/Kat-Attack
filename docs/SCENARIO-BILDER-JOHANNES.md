@@ -48,6 +48,9 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 29 | Seeigel (Seepferdchen-Duell) | `seeigel.webp`, `seeigel-orange.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
 | 40 | Rettungsring (Hafenbecken) | `ring-hinten.webp`, `ring-vorn.webp` | 26.12. |
 | 56 | Katzenkick-Tor (Katzenarena) | `karte-katzenkick.webp`, `karte-torwart.webp` (gespiegelt, mit Tatze) | 25.12. |
+| 57 | Siegerpodest (Prüfung der Katzenarena) | `karte-podest.webp` | 26.12. |
+| 58 | Schachrasen (Mitte der Katzenarena) | `arena-schachrasen.webp` | 26.12. |
+| 59 | Holzbühne und Staubwolke (fünf Steine der Katzenarena) | `arena-stein-1.webp` bis `arena-stein-5.webp` | 26.12. |
 
 Hinweise:
 
@@ -312,3 +315,12 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_6WdaQ9Xto48oXgQEbJyUsFor`, Seed 261
 
 **56. Katzenkick-Tor (Karte der Katzenarena)**  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_TfTEaDWb6w85cjbDa3RUzYSL`, Seed 3107, 25.12.2026, 1 Credit. Der Prompt steht bei Scenario als Textdatei (`asset_T46Mv2PNLSHrZBVVcpLm4R7W`). Holztor mit Netz, Wimpelkette, Laterne und Fußball. Vorlage: `docs/bilder/figuren/katzenkick-tor.jpg`. Freigestellt, die vordere Querlatte ist nachträglich ergänzt (26.12., ohne Scenario).
+
+**57. Siegerpodest**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_9r3x4NSfnN81DnFBj5dhCz6w`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Holzpodest mit drei Stufen, roten Teppichen und Pokal mit Katzenohren. Datei: `docs/bilder/figuren/arena-podest.jpg`.
+
+**58. Schachrasen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_GiwVimMGhdf4uJ4LWbc7aNyU`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Gemähter Rasen von oben; aus den gemalten Feldern als genaues 8x8-Brett zusammengesetzt und in `arena-karte.webp` eingefügt. Datei: `docs/bilder/figuren/arena-rasen.jpg`.
+
+**59. Holzbühne und Staubwolke**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_GPc4ssB5R27c86hoxGibJ6Yc`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Die Figuren darauf stammen aus `stationen-figuren-gold.jpg` (Kapitel 1), schwarze Figuren umgefärbt. Datei: `docs/bilder/figuren/arena-buehne-staubwolke.jpg`.
