@@ -324,3 +324,12 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_GiwVimMGhdf4uJ4LWbc7aNyU`, Seed 261
 
 **59. Holzbühne und Staubwolke**  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_GPc4ssB5R27c86hoxGibJ6Yc`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Die Figuren darauf stammen aus `stationen-figuren-gold.jpg` (Kapitel 1), schwarze Figuren umgefärbt. Datei: `docs/bilder/figuren/arena-buehne-staubwolke.jpg`.
+
+**60. Ruderboot im Mäusehafen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_VUk6XnTdRvnLGYxXKVJbv1Yh`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Der Streifen ist je nach Aufgabe umgefärbt, die Figuren stammen aus `stationen-figuren-gold.jpg` (Kapitel 1). Zusammengesetzt in `bilder/hafen-boote.webp` (14 Boote untereinander). Datei: `docs/bilder/figuren/hafen-ruderboot.jpg`.
+
+**61. Segelboot, Pfosten und Wasserspritzer**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_hoUhG7funnBBEDvctc7Qorao`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Segelboot für die Prüfung, Pfosten als `bilder/hafen-pfosten.webp`. Datei: `docs/bilder/figuren/hafen-segelboot-pfosten-spritzer.jpg`.
+
+**62. Steg im Mäusehafen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_zcZGP5GWgyPjTuaeWdbRKuyD`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Gerade gezogen und entlang des Weges zusammengesetzt in `bilder/hafen-steg.webp`; wer den Weg in `js/katzendorf.js` (HAFEN) ändert, muss dieses Bild neu bauen. Datei: `docs/bilder/figuren/hafen-steg.jpg`.

@@ -216,3 +216,8 @@
 .br-baron { position: absolute; left: 50%; top: 0; height: calc(var(--z) * .74); width: auto; margin-left: calc(var(--z) * -.39); pointer-events: none; transition: transform .2s; filter: drop-shadow(0 2px 2px rgba(40, 20, 10, .4)); } .br-baron.rechts { transform: scaleX(-1); } .br-baron.schubst { animation: br-schubst .3s ease-out; } @keyframes br-schubst { 40% { translate: 0 -8%; rotate: -5deg; } }
 @media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { .br-buehne { --z: min(calc((100vh - 92px) / 4.85), calc(60vw / 5.7), 170px); } }
 @media (prefers-reduced-motion: reduce) { .br-koenig, .br-baron { animation: none !important; transition: none; } }
+/* Mäusehafen (Johannes 26.12.): Boote schaukeln in den Wellen, jedes in seinem eigenen Takt; festgebunden am Pfosten */
+.kd-stein.boot img { transform-origin: 50% 82%; animation: kd-schaukel 4s ease-in-out infinite; animation-delay: var(--w, 0s); }
+@keyframes kd-schaukel { 0%, 100% { transform: translateX(-50%) rotate(-2deg) translateY(-1px); } 50% { transform: translateX(-50%) rotate(2deg) translateY(3px); } }
+.kd-pfosten { position: absolute; z-index: 1; pointer-events: none; width: 0; height: 0; } .kd-pfosten img { position: absolute; left: -12px; top: -40px; width: 25px; height: auto; } .kd-pfosten svg { position: absolute; left: 0; top: 0; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .kd-stein.boot img { animation: none; } }
