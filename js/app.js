@@ -762,7 +762,7 @@
 
   // ---------- Stationsrahmen ----------
   let current = null; // { token }
-  const KULISSE_K1 = { 'k1-turm2': 'lorenbahn', 'k1-laeufer2': 'seilbahn', 'k1-dame-rennen': 'karussell', 'k1-koenig2': 'schneckengarten', 'k1-aufstellung': 'dorfplatz', 'k1-boss': 'pruefung' }; // eigene Kulisse je Station (25.12.)
+  const KULISSE_K1 = { 'k1-turm2': 'lorenbahn', 'k1-laeufer2': 'seilbahn', 'k1-dame-rennen': 'karussell', 'k1-koenig2': 'burghof', 'k1-aufstellung': 'dorfplatz', 'k1-boss': 'pruefung' }; // eigene Kulisse je Station (25.12.)
   const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', target: 'stall', wischmopp: 'putz', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
@@ -1589,6 +1589,8 @@
 
   // Zeitrennen: so viele Fische wie möglich in der Zeit. Lehrkraft 26.12.: Gezählt werden Fische, nicht leere Bretter. Jedes Brett hat gleich
   // viele Fische, darum bleiben die Sterne genau so schwer wie vorher. Alte Rekorde (in Brettern) werden umgerechnet, nichts geht verloren.
+  // Rekord für eigene Spiele: merkt sich nur den besseren Wert und gibt den alten zurück
+  function rekord(key, n) { const alt = (progress.rekorde || {})[key] || 0; if (n > alt) { progress.rekorde = Object.assign({}, progress.rekorde, { [key]: n }); store.save(progress); } return alt; }
   function fischRekord(st) { const r = progress.rekorde || {}; return r[st.id + '-fische'] || (r[st.id] || 0) * st.gen.fish; }
   TYPES.race = async (ctx, st) => {
     const type = st.figur;
@@ -2296,6 +2298,6 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   showZimmer();
 })();

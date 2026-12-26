@@ -299,3 +299,6 @@ Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_QAunQdUyp55EVs5Mm2nxV5V1`
 
 **54. Kätzchen beschnuppert und tatzt, vier Rassen**  
 Modell `bfl-flux-2-klein-9b`, je 1 Credit. Schwarz-weiß `asset_Hy3QgPz2rseLa6WPNzZ5jUCi`, rot `asset_WiaiNAZV7WjDyUYAFEqC3AQa`, grau `asset_eHtqy5FWDLxeTq18fWET426k`, creme `asset_4BmKfU4AjW148mw9KU3pCRdd`. Dateien: `docs/bilder/figuren/kaetzchen-<rasse>-tatze.jpg`, ausgeschnitten mit `tools/kaetzchen-tatze.py`. Nicht im Spiel: fünf Proben (`asset_FXfeir5NvutYsxhzAYH6R7FL`, `asset_xXrDMGkB5KcEpAkVtj2wTLF2`, `asset_LtsUTHepDeZevzHTW4sQjFKN`, `asset_RHwCGKjpcSDFZajTu1oZJg2c`, `asset_mCAefWPVftXpodoRErL9DbDK`). Zusammen 9 Credits.
+
+**55. Bauernrutsche (Prototyp): Rutsche mit Heu, Kulisse Burghof, Turm für die Karte**  
+Modell `bfl-flux-2-klein-9b`, je 1 Credit, zusammen 3. Kennungen `asset_JoFWszKozbXf5goNqTX8FRaA` (`rutsche-dinge.jpg`), `asset_pJ9xiW8SJKtsbEPHNosnzEKJ` (`kulisse-burghof.jpg`), `asset_3znmBhBftmRaxe3R3AWx58rr` (`karte-rutsche.jpg`), alle in `docs/bilder/figuren/`. Ausgeschnitten mit `tools/rutsche-bilder.py`.

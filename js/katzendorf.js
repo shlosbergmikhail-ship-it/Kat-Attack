@@ -44,7 +44,7 @@
       weg: [[60, 640], [150, 640], [260, 560], [370, 560], [480, 480], [590, 480], [700, 400], [860, 400], [860, 180], [940, 180]],
       // Lehrkraft 22.12.: Stein 2 „Zum Thron!“, Stein 3 Hindernisse, Stein 4 ein Labyrinth (hell, hell, dunkel)
       teile: steinFolge(['k1-koenig1', 'k1-koenig-thron', 'k1-koenig1b', 'k1-koenig3'], [[150, 640], [260, 560], [370, 560], [480, 480], [590, 480]], 'lab', ['thron', null, 'lab']),
-      abs: [{ id: 'k1-koenig2', form: 'bild', bild: 'karte-schnecke', name: 'Schneckenrennen', box: [655, 462, 290, 330], wege: [[[780, 400], [780, 520]]] }] },
+      abs: [{ id: 'k1-koenig2', form: 'bild', bild: 'karte-rutsche', name: 'Bauernrutsche', box: [655, 462, 290, 330], wege: [[[780, 400], [780, 520]]] }] },
     { name: 'Springer-Wiese', im: 'auf der Springer-Wiese', nom: 'die Springer-Wiese', sub: 'Hier wird im L gesprungen.', tint: '#E3EFD8', muster: 'punkte', strasse: ['#9DBB7E', '#D6E7C4'], label: [600, 88], bild: 'land-springer', belag: 'erde',
       figur: 'den Springer', gruppen: ['Springer'], aus: 540, sprung: true,
       weg: [[60, 180], [150, 180], [270, 240], [330, 360], [450, 420], [570, 480], [690, 540], [940, 540]],
@@ -379,7 +379,7 @@
       return `<button type="button" class="${cls} kd-renn${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${rennbahn(A.form, w, h, wiese)}${bonus}<span class="kd-renn-text" style="left:${(w - tw) / 2}px;top:${h / 2 - 30}px;width:${tw}px"><b>Rennbahn</b><small>${zeile}</small></span></button>`;
     }
     // Lehrkraft 24.12.: Wer ein Rennen gespielt hat, sieht hier den eigenen Rekord (gefangene Fische, wie im Rennen)
-    const rek = st.typ === 'race' ? CA.fischRekord(st) : 0;
+    const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : 0;
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
     if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;

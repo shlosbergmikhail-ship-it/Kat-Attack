@@ -381,3 +381,12 @@ disco-tipp-hell;kruemel;Hinweis;Optional;;;Die Tanzfläche ist hell. Schau, wer 
 disco-tipp-dunkel;kruemel;Hinweis;Optional;;;Die Tanzfläche ist dunkel. Schau, wer hinkommt!;Die Tanzfläche ist dunkel. Schau, wer hinkommt!;Voller Spielfreude, gut verständlich.;Vereinfachung 25.12.;disco-tipp-dunkel.wav
 kekse-sprung;brezel;Hinweis;Optional;;;Schau, so springt das Pferd!;Schau, so springt das Pferd!;Ruhig fragen. Zeit zum Nachdenken lassen.;Vereinfachung 25.12.;kekse-sprung.wav
 rennen-weiter;mira;Hinweis;Optional;;;Weiter, weiter!;Weiter, weiter!;Klar anleiten. Den Auftrag betonen.;app.js;rennen-weiter.wav
+k1-koenig2-intro;mira;Spiel;Optional;;;Der Baron wirft die Bauern aus der Burg! Fang sie mit dem König auf.;Der Baron wirft die Bauern aus der Burg! Fang sie mit dem König auf.;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;k1-koenig2-intro.wav
+rutsche-1;mira;Spiel;Optional;;;Schau, wohin der Bauer rutscht! Stell den König davor.;Schau, wohin der Bauer rutscht! Stell den König davor.;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-1.wav
+rutsche-2;mira;Spiel;Optional;;;Jetzt zählt es! Im Heu ist nur Platz für acht.;Jetzt zählt es! Im Heu ist nur Platz für acht.;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-2.wav
+rutsche-3;mira;Spiel;Optional;;;Zwei auf einmal! Wer ist zuerst unten?;Zwei auf einmal! Wer ist zuerst unten?;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-3.wav
+rutsche-gefangen;mira;Spiel;Optional;;;Gefangen!;Gefangen!;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-gefangen.wav
+rutsche-heu;mira;Spiel;Optional;;;Plumps, ins Heu! Das war weich.;Plumps, ins Heu! Das war weich.;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-heu.wav
+rutsche-ende;mira;Spiel;Optional;;;Das Heu ist voll! Jetzt machen wir die Rutschen zu.;Das Heu ist voll! Jetzt machen wir die Rutschen zu.;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-ende.wav
+rutsche-schneller;mira;Spiel;Optional;;;Jetzt wird es schneller!;Jetzt wird es schneller!;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-schneller.wav
+rutsche-letzter;mira;Spiel;Optional;;;Aufgepasst! Im Heu ist nur noch ein Platz frei.;Aufgepasst! Im Heu ist nur noch ein Platz frei.;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-letzter.wav
