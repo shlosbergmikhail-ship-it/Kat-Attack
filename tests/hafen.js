@@ -35,6 +35,9 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   c.set({ pieces: [{ id: 1, p: 'R', sq: 8 }, { id: 3, p: 'p', sq: 17 }] }); const zug = B();
   c.set({ pieces: [{ id: 5, p: 'R', sq: 0 }, { id: 6, p: 'p', sq: 8 }, { id: 7, p: 'p', sq: 9 }] });
   t(eins === 1 && zug === 1 && B() === 0 && becken() === 0, 'Geschlagene Figur schwimmt im Becken, neue Aufgabe leert es');
+  // Johannes 26.12.: Rettungsring um jede Figur, nur Seepferdchen schwimmen ohne
+  W.geschlagen('q', { left: 0, top: 0, width: 50, height: 50 }); const R = halter.querySelector('.hb-figur'); t([...R.children].map(e => e.className).join('|') === 'hb-ring hinten|hb-koerper|hb-ring vorn' && /url/.test(R.querySelector('.hb-koerper').style.backgroundImage), 'Rettungsring: hintere Hälfte, Figur, vordere Hälfte');
+  { const bb = doc.createElement('div'); bb.className = 'board seepferd'; doc.body.appendChild(bb); W.geschlagen('n', { left: 0, top: 0, width: 50, height: 50 }); t(!halter.querySelectorAll('.hb-figur')[1].querySelector('.hb-ring'), 'Seepferdchen brauchen keinen Ring'); bb.remove(); }
   // Karte: 14 Steine, alle Pflichtaufgaben erreichbar, Stufen nacheinander
   const K2 = CA.KAPITEL.find(c => c.id === 'k2'), ci = CA.KAPITEL.indexOf(K2), pflicht = K2.stationen.filter(s => !s.bonus);
   doc.querySelectorAll('.overlay').forEach(x => x.remove()); P.stars = {}; CA.KAPITEL[0].stationen.forEach(s => { P.stars[s.id] = 3; });
