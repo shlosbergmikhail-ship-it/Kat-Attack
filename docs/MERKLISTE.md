@@ -28,6 +28,10 @@
 - [x] Falscher Zug mit Hilfe: grüne Pfeile zeigen alle Richtungen; Springer und Pferd: das L. Katzen-Disco: beim ersten Besuch zeigen Pfeile, dass jeder Läufer auf seiner Farbe bleibt. Grundstellung: vier kurze Sätze, dazu Feld und Pfeile
 - Was danach noch aus wechselnden Teilen besteht, steht in `vertonung/k1/dynamisch.csv`
 
+## Katzenarena: Schachrasen, Siegerpodest, Zuschauer (Johannes 26.12.)
+- [x] Schachrasen in der Mitte (`arena-rasen.webp`), Prüfung als Siegerpodest (`karte-podest.webp`)
+- [x] Die Katzen auf der Tribüne feuern immer wieder an (Welle, kurze Rufe), auf der Karte und bei den Partien
+
 ## Katzenarena: neues Bonusspiel „Tatze im Tor“ (Johannes 26.12.)
 - [x] `k3-torwart` (`js/torwart.js`, `torwart.css`): Bauern dribbeln aufs Tor zu, der Turm hält und bleibt im Strafraum (Reihen 1 bis 3). Ohne Uhr, nach jedem Zug laufen alle Bauern ein Feld. Ab zehn gehaltenen Bällen kommt die Dame, drei Bälle im Netz sind das Ende. Sterne 1/10/25, freiwillig, nicht für Gold, Rekord auf der Karte
 - [ ] Mike: ausprobieren. Zu leicht oder zu schwer? Lässt es sich austricksen?
