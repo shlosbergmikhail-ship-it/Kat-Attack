@@ -471,6 +471,12 @@
     stopSpeak(); const film = window.Vorspann ? Vorspann.spiele() : Promise.resolve('ersatz');
     return film.then(wie => wie === 'ersatz' ? showScene('prolog', 'start').then(() => 'ersatz') : wie);
   }
+  // Hafenfilm nach dem ersten Orden (Mike 26.12., claude/maeusehafen-cliffhanger.md). Einmal von selbst; gemerkt wird vor dem Abspielen.
+  // Solange Kapitel 2 zu ist (Testversion) oder auf der Prüfseite, steht am Ende „Fortsetzung folgt …“
+  async function hafenfilm() {
+    stopSpeak(); const film = Vorspann.spiele('hafen'); markSeen('hafenfilm'); await film;
+    await Vorspann.abspann(['Kapitel 2', 'Mäusehafen', ...(!kapitelOffen(1) || window.KAT_FORTSETZUNG ? ['Fortsetzung folgt …'] : [])], 'Zurück ins Katzenzimmer');
+  }
   function showWahl(erst = !katze()) {
     const app = seiteLeeren();
     const k = katze() || { variante: (KAETZCHEN[0] || {}).id, name: '' };
@@ -554,7 +560,7 @@
     const schild = namensschild(), hallo = gruss(), ankunft = !!(opts && opts.ankunft);
     const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer${hallo ? ' mit-gruss' : ''}">
-      <div class="zimmer-kopf"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-vorspann">▶ Vorspann ansehen</button><button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
+      <div class="zimmer-kopf${kapitelGeschafft(KAPITEL[0]) ? ' filme' : ''}"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-vorspann">▶ Vorspann${kapitelGeschafft(KAPITEL[0]) ? '' : ' ansehen'}</button>${window.Vorspann && kapitelGeschafft(KAPITEL[0]) ? '<button class="linkbtn" id="z-hafenfilm">▶ Hafenfilm</button>' : ''}<button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
       <div class="raum">
         <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small></span>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="wandkarte" id="z-karte-bild" aria-hidden="true"></span><span class="schildchen"><b>Landkarte</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
@@ -575,6 +581,7 @@
     $('#z-karte').addEventListener('click', () => showHome({ zoom: true }));
     $('#z-schrank').addEventListener('click', () => showWahl(false));
     $('#z-vorspann').addEventListener('click', vorspann); // Wiederholung: danach ist das Zimmer unverändert da
+    const hf = $('#z-hafenfilm'); if (hf) hf.addEventListener('click', () => { stopSpeak(); Vorspann.spiele('hafen'); });
     const g = $('.zimmer-gruss'); if (g) { const id = g.dataset.spruch, sag = () => { if (!window.STIMME || !STIMME.spiele(id)) speak(g.querySelector('p').textContent); }; if (window.STIMME) STIMME.spiele(id); const b = g.querySelector('.speak'); if (b) b.addEventListener('click', sag); }
     $('#z-regal').addEventListener('click', showRegal);
     $('#z-lehrkraft').addEventListener('click', () => { showHome(); const a = $('#lehrkraft-bereich'); if (a && a.scrollIntoView) a.scrollIntoView(); });
@@ -957,7 +964,7 @@
         // Lehrkraft 20.12. (K.-o.-Turnier): Szene nach einer gewonnenen Runde, z. B. „Der Baron wirft Krümel raus“
         if (st.nachSzene && stars > 0 && !seen(ch.id + '-' + st.nachSzene) && choice !== 'Nochmal') { await showScene(ch.id, st.nachSzene, alive); markSeen(ch.id + '-' + st.nachSzene); if (!alive()) return; }
         if (ordenNeu) {
-          const o = ordenNeu;
+          const o = ordenNeu; if (ch === KAPITEL[0] && !seen('hafenfilm') && window.Vorspann) Vorspann.vorladen('hafen'); // während der Feier schon laden
           await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${ordenBild(o, kapitelGold(ch))}</div><p class="ch-sub">Orden ${ordenVom(o)}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.${kapitelGold(ch) ? ' Er ist sogar golden!' : ' Er ist silbern. Golden wird er, wenn du alle Extra-Stationen schaffst und die Prüfung ohne Fehler.'}</p>`, ['Weiter']);
           if (!alive()) return;
         }
@@ -974,6 +981,8 @@
         if (ordenNeu && ch.stern && turniertorOffen() && !seen('turniertor-offen')) { await showScene('tor', 'offen', alive); markSeen('turniertor-offen'); if (!alive()) return; }
         // Lehrkraft 19.12.: Der Baron kommentiert nach dem ersten und dritten Sternorden (wachsender Respekt)
         if (ordenNeu && ch.stern) { const n = sternGeschafft(); if (STORY.stern && STORY.stern['orden' + n] && !seen('stern-orden' + n)) { await showScene('stern', 'orden' + n, alive); markSeen('stern-orden' + n); if (!alive()) return; } }
+        // Der letzte Tipp der Feier startet den Hafenfilm (ohne Pause dazwischen, sonst sperren Handys den Ton)
+        if (ordenNeu && ch === KAPITEL[0] && !seen('hafenfilm') && window.Vorspann) { await hafenfilm(); if (!alive()) return; showZimmer(); return; }
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
         if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk)) { showZimmer(); return; }
         // Lehrkraft 23.12.: Mehrere Stufen auf einem Stein (Hafenkarte): „Weiter“ führt gleich zur nächsten offenen Stufe, erst danach auf die Karte

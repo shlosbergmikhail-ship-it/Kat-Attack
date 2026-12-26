@@ -1267,5 +1267,12 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .mit-gruss .objekt.karte.neu .wandkarte { animation: gruss-karte 1.8s ease-in-out 5; } @keyframes gruss-karte { 50% { transform: scale(1.035); } }
 @media (max-width: 520px) { .zimmer-kopf h1 { white-space: nowrap; font-size: 25px; } .zimmer-kopf .linkbtn { font-size: 14px; } }
 @media (orientation: landscape) and (max-height: 500px) { .home.zimmer.mit-gruss { grid-template-columns: minmax(0, 1fr) minmax(280px, 48%); } .home.zimmer.mit-gruss .raum { grid-column: 1; grid-row: 2 / 4; width: min(100%, calc(100vh - 100px)); align-self: start; } .home.zimmer .zimmer-gruss { grid-column: 2; grid-row: 2; margin: 0; } .zimmer-gruss .avatar { display: none; } .home.zimmer.mit-gruss .weiterlernen { grid-column: 2; grid-row: 3; } .home.zimmer .zimmer-gruss p { font-size: 15px; } .home.zimmer.mit-gruss .weiterlernen { align-self: start; } }
-.zimmer-kopf h1 { flex: 1; } #z-vorspann { color: inherit; font-weight: 700; }
+.zimmer-kopf h1 { flex: 1; } #z-vorspann, #z-hafenfilm { color: inherit; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .mit-gruss .objekt.karte.neu .wandkarte { animation: none; } }
+/* ----- Hafenfilm nach dem ersten Orden (26.12.): kurze Schwarzblende, danach ruhige Titel ----- */
+.overlay.vorspann.blende { background: #000; animation: vs-dunkel .3s ease-out; } .vorspann.blende .vs-bild video { background: #000; animation: vs-hell .5s ease-in .3s backwards; } @keyframes vs-dunkel { from { opacity: 0; } } @keyframes vs-hell { from { opacity: 0; } }
+.overlay.vorspann-titel { position: fixed; inset: 0; z-index: 1001; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; color: #FFF6E2; user-select: none; -webkit-user-select: none; }
+.vorspann-titel > * { animation: vs-hell .9s ease-in calc(var(--n) * .9s + .3s) backwards; } .vorspann-titel p { margin: 0; } .vorspann-titel .vt-0 { font-size: clamp(20px, 4vw, 30px); font-weight: 700; color: #FFD155; } .vorspann-titel .vt-1 { font-size: clamp(38px, 9vw, 72px); font-weight: 800; line-height: 1.1; } .vorspann-titel .vt-2 { font-size: clamp(20px, 4vw, 30px); }
+.vorspann-titel .btn { width: auto; margin-top: 34px; white-space: nowrap; font-size: clamp(17px, 4.6vw, 22px); }
+@media (max-width: 520px) { .zimmer-kopf.filme { flex-wrap: wrap; row-gap: 2px; } .zimmer-kopf.filme h1 { flex: 1 0 100%; } .zimmer-kopf.filme #z-lehrkraft { margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) { .overlay.vorspann.blende, .vorspann.blende .vs-bild video, .vorspann-titel > * { animation: none; } }

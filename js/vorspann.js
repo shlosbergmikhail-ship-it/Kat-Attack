@@ -1,27 +1,29 @@
 // Der Vorspann (claude/vorspann.md, 26.12.): eigener Zeichentrickfilm beim allerersten Start, später über „Vorspann ansehen“ im Zimmer.
+// Seit 26.12. spielt derselbe Player auch den Hafenfilm (claude/maeusehafen-cliffhanger.md): spiele('hafen') nach dem ersten Orden, danach abspann() mit den Titeln.
 // Vorspann.spiele() muss direkt im Antippen aufgerufen werden (sonst sperrt der Browser den Ton). Es meldet genau einmal 'fertig' (zu Ende oder
 // übersprungen) oder 'ersatz' (Film fehlt, ist defekt oder lädt dauerhaft nicht): Dann zeigt app.js die Bildergeschichte aus js/story.js.
 (function () {
   'use strict';
-  const FILM = 'videos/vorspann.mp4', SPUR = 'videos/vorspann.vtt', GEDULD = 15000; // so lange darf das Laden ohne jeden Fortschritt stehen
+  const FILME = { vorspann: { film: 'videos/vorspann.mp4', spur: 'videos/vorspann.vtt', name: 'Vorspann' }, hafen: { film: 'videos/maeusehafen.mp4', spur: 'videos/maeusehafen.vtt', name: 'Eine kleine Stärkung', blende: true } }, GEDULD = 15000; // so lange darf das Laden ohne jeden Fortschritt stehen
   const I = d => `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
   const ZEICHEN = { pause: I('M6 5h4v14H6zM14 5h4v14h-4z'), weiter: I('M8 5v14l11-7z'), ton: I('M3 9v6h4l5 5V4L7 9zM16.5 12A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z'), stumm: I('M3 9v6h4l5 5V4L7 9zM21 9.4 19.6 8 17 10.6 14.4 8 13 9.4 15.6 12 13 14.6 14.4 16 17 13.4 19.6 16 21 14.6 18.4 12z') };
   let laeuft = null, vorrat = null;
   const kann = () => { try { return !!document.createElement('video').canPlayType('video/mp4'); } catch (e) { return false; } };
-  function bauen() {
+  function bauen(F) {
     const v = document.createElement('video'); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.playsInline = true; v.preload = 'auto'; v.disablePictureInPicture = true;
-    v.innerHTML = `<track kind="subtitles" srclang="de" label="Deutsch" src="${SPUR}">`; v.src = FILM; return v;
+    v.innerHTML = `<track kind="subtitles" srclang="de" label="Deutsch" src="${F.spur}">`; v.src = F.film; return v;
   }
   // Nur auf der Seite „Wähle dein Kätzchen“ beim ersten Start: schon laden, während das Kind aussucht
-  function vorladen() { if (!vorrat && kann()) { vorrat = bauen(); vorrat.load(); } }
+  function vorladen(was = 'vorspann') { if ((!vorrat || vorrat.was !== was) && kann()) { if (vorrat) weg(vorrat.v); const v = bauen(FILME[was]); vorrat = { was, v }; v.load(); } }
   function weg(v) { try { v.pause(); v.innerHTML = ''; v.removeAttribute('src'); v.load(); } catch (e) { /* schon weg */ } }
 
-  function spiele() {
+  function spiele(was = 'vorspann') {
+    const F = FILME[was];
     if (laeuft) return laeuft; // Doppeltippen: es bleibt bei dem einen Film
     if (!kann()) return Promise.resolve('ersatz');
-    const v = vorrat || bauen(); vorrat = null; const S = window.STIMME; if (S) S.still();
+    const v = vorrat && vorrat.was === was ? vorrat.v : bauen(F); if (vorrat && vorrat.v !== v) weg(vorrat.v); vorrat = null; const S = window.STIMME; if (S) S.still();
     const leise = !!S && !S.an(); v.muted = leise; let ut = leise, spurDa = true, fertig = false, seit = performance.now(), merk = '', start = performance.now();
-    const o = document.createElement('div'); o.className = 'overlay vorspann laedt'; o.tabIndex = -1; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Vorspann');
+    const o = document.createElement('div'); o.className = 'overlay vorspann laedt' + (F.blende ? ' blende' : ''); o.tabIndex = -1; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', F.name);
     o.innerHTML = `<div class="vs-bild"><p class="vs-text" aria-hidden="true" hidden></p><p class="vs-lade" role="status">Der Film lädt …</p><button type="button" class="btn primary big vs-start" hidden>▶ Film starten</button></div>
       <button type="button" class="btn vs-skip">Überspringen</button>
       <div class="vs-leiste"><button type="button" class="vs-k" data-k="pause"></button><button type="button" class="vs-k" data-k="ton"></button><button type="button" class="vs-k" data-k="ut"><b aria-hidden="true">UT</b></button></div>`;
@@ -69,5 +71,14 @@
     });
     laeuft = fertig ? null : versprechen; return versprechen;
   }
-  window.Vorspann = { spiele, vorladen, FILM, SPUR };
+  // Titel nach dem Hafenfilm, ruhig nacheinander; genau ein Knopf zurück ins Zimmer
+  function abspann(zeilen, knopf) {
+    return new Promise(res => {
+      const o = document.createElement('div'); o.className = 'overlay vorspann-titel'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', zeilen.join(', '));
+      o.innerHTML = zeilen.map((z, i) => `<p class="vt-${i}" style="--n:${i}">${z}</p>`).join('') + `<button type="button" class="btn primary big" style="--n:${zeilen.length}">${knopf}</button>`;
+      const b = o.querySelector('button'); let zu = false; b.addEventListener('click', () => { if (zu) return; zu = true; res(); setTimeout(() => o.remove(), 0); }); o.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); b.focus(); } });
+      document.body.appendChild(o); setTimeout(() => { try { if (o.isConnected) b.focus({ preventScroll: true }); } catch (e) { /* alt */ } }, 900 * zeilen.length + 700);
+    });
+  }
+  window.Vorspann = { spiele, vorladen, abspann, FILME, FILM: FILME.vorspann.film, SPUR: FILME.vorspann.spur };
 })();
