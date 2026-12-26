@@ -17,7 +17,7 @@ const lade = async stand => {
   const nr = id => CA.intern.stationsNummer(K2, st(id));
   t(nr('k2-was-schlagen') === 1 && nr('k2-schlagen-3') === 2 && nr('k2-zaehlen-kurz-3') === 13 && nr('k2-boss') === '', 'Nummern wie auf der Karte: 1 bis 13, die Prüfung ohne Nummer');
   CA.maeusehafen.start(); await sleep(100);
-  const L = CA.maeusehafen.LAENDER[0]; t(L.teile.length === 14 && new Set(L.teile.map(x => x.steine[0][1])).size === 3 && L.weg[L.weg.length - 1][1] === L.aus, 'Karte: 14 Steine in drei Reihen, der Steg endet auf Höhe der Brücke');
+  const L = CA.maeusehafen.LAENDER[0]; t(L.teile.length === 14 && new Set(L.teile.map(x => x.pfosten[1])).size === 3 && L.weg[L.weg.length - 1][1] === L.aus, 'Karte: 14 Steine in drei Reihen, der Steg endet auf Höhe der Brücke');
   t(!/Brücke/.test($('.kd-bruecke').textContent) && /Brücke/.test($('.kd-bruecke').getAttribute('aria-label')), 'Auf der Brücke steht kein Wort mehr (Vorlesehilfe bleibt)');
   t(doc.querySelectorAll('.kd-stufen i svg').length > 20, 'Stufen als kleine Pfoten');
   for (const s of pflicht) { if ((s.basis || s.id) === 'k2-springer-fleiss') break; P.stars[s.id] = 1; }
