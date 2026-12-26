@@ -1,0 +1,34 @@
+/* Tatze im Tor (js/torwart.js): eigenes Feld, acht mal acht und darunter das Tor. --z = ein Feld */
+.ti-platz { --z: min(calc((100vw - 16px) / 8), calc((100vh - 285px) / 9.1), 76px); position: relative; width: calc(var(--z) * 8); height: calc(var(--z) * 9.05); margin: 0 auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+@supports (height: 100dvh) { .ti-platz { --z: min(calc((100vw - 16px) / 8), calc((100dvh - 285px) / 9.1), 76px); } }
+@media (orientation: landscape) { .ti-platz { --z: min(calc(56vw / 8), calc((100vh - 96px) / 9.2), 78px); } @supports (height: 100dvh) { .ti-platz { --z: min(calc(56vw / 8), calc((100dvh - 96px) / 9.2), 78px); } } }
+.ti-brett { display: grid; grid-template-columns: repeat(8, var(--z)); grid-auto-rows: var(--z); border-radius: 14px 14px 0 0; overflow: hidden; box-shadow: 0 0 0 4px #4A2A14; }
+.ti-f { position: relative; border: 0; padding: 0; margin: 0; border-radius: 0; cursor: pointer; }
+.ti-f.hell { background: #A9D79B; } .ti-f.dunkel { background: #74B585; }
+.ti-f[data-r="1"] { box-shadow: inset 0 calc(var(--z) * -.07) 0 #FFFDF6; }
+.ti-f.geht::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgba(38, 60, 40, .42); }
+.ti-f.schlag::after { content: ''; position: absolute; inset: 5%; border-radius: 50%; border: calc(var(--z) * .075) solid #FFD95A; box-shadow: 0 0 0 1.5px rgba(74, 42, 20, .55), inset 0 0 0 1.5px rgba(74, 42, 20, .4); }
+.ti-f.gefahr.geht::after { background: #D8452E; } .ti-f.gefahr.schlag::after { border-color: #D8452E; }
+.ti-f.tipp { box-shadow: inset 0 0 0 calc(var(--z) * .09) #2F6FD0; }
+.ti-f:focus-visible { outline: 3px solid #153F72; outline-offset: -3px; }
+.ti-tor { position: absolute; left: 0; right: 0; top: calc(var(--z) * 8); height: calc(var(--z) * 1.05); background: #2F5B50; border: calc(var(--z) * .1) solid #FFFDF6; border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 0 0 4px #4A2A14; overflow: hidden; }
+.ti-tatze { position: absolute; left: 50%; bottom: -4%; height: 104%; transform: translateX(-50%); }
+.ti-netz { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .42) 0 1.5px, transparent 1.5px calc(var(--z) * .2)), repeating-linear-gradient(-45deg, rgba(255, 255, 255, .42) 0 1.5px, transparent 1.5px calc(var(--z) * .2)); }
+.ti-ebene { position: absolute; inset: 0; pointer-events: none; }
+.ti-bauer, .ti-figur, .ti-ball { position: absolute; left: 0; top: 0; width: var(--z); height: var(--z); transform: translate(calc(var(--z) * var(--c)), calc(var(--z) * var(--r))); transition: transform .19s ease-in-out; }
+.ti-figur { background: center / 108% no-repeat; z-index: 3; filter: drop-shadow(0 3px 2px rgba(30, 40, 20, .4)); }
+.ti-bauer b { position: absolute; inset: 0 0 6% 0; background: center / 104% no-repeat; }
+.ti-bauer svg { position: absolute; width: 36%; right: 3%; bottom: 1%; }
+.ti-bauer.eng svg { animation: ti-eng .7s ease-in-out infinite alternate; }
+.ti-bauer.kommt { animation: ti-kommt .3s ease-out; }
+.ti-bauer.gehalten { transition: opacity .35s, transform .19s; opacity: 0; } .ti-bauer.gehalten b { opacity: 0; } .ti-bauer.gehalten svg { animation: ti-weg .4s ease-out forwards; }
+.ti-bauer.raus { opacity: 0; transition: opacity .4s; } .ti-bauer.raus svg { visibility: hidden; }
+.ti-ball { display: grid; place-items: center; transition: transform .45s ease-out; } .ti-ball svg { width: 52%; }
+.ti-figur.wechsel { animation: ti-wechsel .7s ease-out; } .ti-figur.nein { animation: ti-nein .3s; } .ti-figur.umgerannt { animation: ti-um .33s ease-in forwards; }
+@keyframes ti-eng { to { transform: scale(1.22); } }
+@keyframes ti-kommt { from { opacity: 0; } }
+@keyframes ti-weg { to { transform: translate(60%, -220%) scale(.7) rotate(200deg); opacity: 0; } }
+@keyframes ti-wechsel { 0% { scale: .4; } 60% { scale: 1.3; } 100% { scale: 1; } }
+@keyframes ti-nein { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+@keyframes ti-um { to { rotate: 80deg; opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .ti-bauer, .ti-figur, .ti-ball { transition: none; animation: none !important; } .ti-bauer svg { animation: none !important; } }

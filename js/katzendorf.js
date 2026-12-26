@@ -379,7 +379,7 @@
       return `<button type="button" class="${cls} kd-renn${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${rennbahn(A.form, w, h, wiese)}${bonus}<span class="kd-renn-text" style="left:${(w - tw) / 2}px;top:${h / 2 - 30}px;width:${tw}px"><b>Rennbahn</b><small>${zeile}</small></span></button>`;
     }
     // Lehrkraft 24.12.: Wer ein Rennen gespielt hat, sieht hier den eigenen Rekord (gefangene Fische, wie im Rennen)
-    const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : 0;
+    const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : st.typ === 'torwart' ? (CA.progress().rekorde || {})[A.id + '-tore'] || 0 : 0;
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
     if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
@@ -806,14 +806,14 @@
       fertigText: 'Donnerwetter! Du schlägst mit allen Figuren. Über die Brücke geht es weiter.' });
   }
   // ---------- Kapitel 3: Arena-Karte (Lehrkraft 23.12.2026) ----------
-  // Sandplatz von oben, sechs Steine, eine Extra-Station (Katzenkick), rechts das Tor zum Königshof. Auf der Bank oben sitzen die Katzen, die schon zuschauen.
+  // Sandplatz von oben, sechs Steine, zwei Extra-Stationen (Katzenkick, Tatze im Tor), rechts das Tor zum Königshof. Auf der Bank oben sitzen die Katzen, die schon zuschauen.
   const k3 = CA.KAPITEL.findIndex(c => c.id === 'k3');
   if (k3 >= 0) {
     const ORT = [[215, 308], [440, 308], [665, 308], [800, 450], [560, 450], [530, 610]], P3 = CA.KAPITEL[k3].stationen.filter(s => !s.bonus);
     const ARENA = { name: 'Katzenarena', im: 'in der Katzenarena', nom: 'die Katzenarena', sub: 'Hier spielst du deine ersten Partien.', tint: '#F0D3A0', muster: 'keins', strasse: ['#B8743C', '#E6B36C'], label: [345, 172], figur: 'die Figuren', aus: 440, schritte: true,
       gruppen: [...new Set(CA.KAPITEL[k3].stationen.map(s => s.gruppe))], weg: [[215, 308], [800, 308], [800, 450], [345, 450], [345, 610], [530, 610]],
       teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined })),
-      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }] };
+      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]] }] };
     CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-karte', tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
       startText: 'Willkommen in der Katzenarena! Noch schaut kaum jemand zu. Tippe auf den leuchtenden Stein und zeig, was du kannst!',
