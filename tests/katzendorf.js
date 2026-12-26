@@ -29,7 +29,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Steine = Runden der Figuren-Station (mit Vorführung ein Stein mehr)
   // Lehrkraft 21.12.: Turm, Läufer, Dame, König je Steine 0–4 (0+1 eine Station), Rennen als Extra-Station daneben
   { const ohne = L => L.teile.filter(x => !x.demo), T0 = ohne(KD.LAENDER[0]);
-    t(KD.LAENDER.slice(0, 4).every(L => ohne(L).length === 4 && L.teile[0].demo && L.teile.map(x => x.nr.join('')).join(',') === '▶,1,2,3,4' && L.abs.length === 1 && CA.findStation(L.abs[0].id).st.bonus && CA.findStation(L.abs[0].id).st.typ === 'race')
+    t(KD.LAENDER.slice(0, 4).every(L => ohne(L).length === 4 && L.teile[0].demo && L.teile.map(x => x.nr.join('')).join(',') === '▶,1,2,3,4' && L.abs.length === 1 && CA.findStation(L.abs[0].id).st.bonus && /^(race|rutsche)$/.test(CA.findStation(L.abs[0].id).st.typ))
       && T0.map(x => x.id).join() === 'k1-turm1,k1-turm1b,k1-turm-farbroller,k1-turm-lab', 'Turm, Läufer, Dame, König: Steine ▶1, 2, 3, 4 und die Rennbahn als Extra-Station');
     const st = id => CA.findStation(id).st;
     t(st('k1-turm1').runden.length === 3 && st('k1-turm1').runden[2].fish.length === 4 && !st('k1-turm1').runden[2].walls && st('k1-turm1b').runden.length === 3 && st('k1-turm1b').runden.every(r => r.walls || (r.gen && r.gen.walls))

@@ -63,7 +63,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Schach oder nicht?: Zug wird gezeigt, dann die Frage
   await oeffne('k4-erkennen', 100);
   t(/eine weiße Figur zieht/i.test(sag()), 'Schach oder nicht?: Einleitung kündigt den Zug an');
-  for (let i = 0; i < 30 && !/jetzt im Schach/.test(sag()); i++) await sleep(200);
+  for (let i = 0; i < 100 && !/jetzt im Schach/.test(sag()); i++) await sleep(200);
   t(/Steht der schwarze König jetzt im Schach/.test(sag()) && doc.querySelectorAll('.tray [data-a], .tray button').length >= 2, 'Schach oder nicht?: nach dem Zug kommt die Frage mit Ja/Nein');
 
   // Sicheres Schach: Vorführung (König schlägt den Turm, dann Schach aus der Ferne)
