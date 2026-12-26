@@ -38,5 +38,6 @@ const lade = async stand => {
   $('.overlay button').click(); await sleep(200); $('.overlay button').click(); await sleep(200); const r0 = () => ({ left: 0, top: 0, width: 800, height: 800, right: 800, bottom: 800 }); $('#board').getBoundingClientRect = r0; $('.sq-layer').getBoundingClientRect = r0;
   t($('#board').classList.contains('seepferd') && doc.querySelectorAll('#board [data-p="N"]').length === 2, 'Zwei Seepferdchen je Seite'); [...doc.querySelectorAll('.actions .btn')].find(b => /Tipp/.test(b.textContent)).click(); t(!!$('.arrow.a-good'), 'Tipp-Knopf zeigt einen Sprung');
   tap(idx('b1')); tap(idx('c3')); await sleep(100); t(doc.querySelectorAll('.item.it-seeigel').length === 1, 'Auf dem verlassenen Feld liegt ein Seeigel');
+  t(!!$('.item.it-seeigel.kind img[src*="seeigel-orange"]'), 'Der Seeigel vom Kind ist orange'); for (let i = 0; i < 40 && doc.querySelectorAll('.item.it-seeigel').length < 2; i++) await sleep(100); t(doc.querySelectorAll('.item.it-seeigel:not(.kind) img[src*="seeigel.webp"]').length === 1, 'Der Seeigel vom Computer ist lila');
   t(!errors.length, 'Keine Fehler ' + errors.slice(0, 3).join(' | ')); console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();
