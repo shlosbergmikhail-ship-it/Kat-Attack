@@ -336,3 +336,12 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_zcZGP5GWgyPjTuaeWdbRKuyD`, Seed 261
 
 **63. Kai mit Kran, Kisten, Laterne und Poller**  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_awTXR6cbva1kmEJ54HcvfLet`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 62. Kran, Kisten, Laterne und Poller einzeln ausgeschnitten und auf den Kai `bilder/hafen-kai.webp` gesetzt, der vor Flosses Schiff liegt. Am selben Tag: `hafen-bucht.webp` scharf aus dem Original (Bild 3) neu gebaut. Datei: `docs/bilder/figuren/hafen-kai.jpg`.
+
+**64. Landkarte: Katzendorf**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_AieHe24jGdwb3aQRq5se92ny`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-katzendorf.jpg`.
+
+**65. Landkarte: Mäusehafen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_c5Sc1q8AkrSfa9vb87m9YNeV`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-maeusehafen.jpg`.
+
+**66. Landkarte: Katzenarena**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_QPGp2pCziYa3PpajkLoP82ou`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-katzenarena.jpg`.
