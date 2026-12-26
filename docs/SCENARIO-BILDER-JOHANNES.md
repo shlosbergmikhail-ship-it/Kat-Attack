@@ -49,7 +49,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 40 | Rettungsring (Hafenbecken) | `ring-hinten.webp`, `ring-vorn.webp` | 26.12. |
 | 56 | Katzenkick-Tor (Katzenarena) | `karte-katzenkick.webp`, `karte-torwart.webp` (gespiegelt, mit Tatze) | 25.12. |
 | 57 | Siegerpodest (Prüfung der Katzenarena) | `karte-podest.webp` | 26.12. |
-| 58 | Schachrasen (Mitte der Katzenarena) | `arena-rasen.webp` | 26.12. |
+| 58 | Schachrasen (Mitte der Katzenarena) | `arena-schachrasen.webp` | 26.12. |
 
 Hinweise:
 

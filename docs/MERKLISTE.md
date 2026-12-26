@@ -29,7 +29,7 @@
 - Was danach noch aus wechselnden Teilen besteht, steht in `vertonung/k1/dynamisch.csv`
 
 ## Katzenarena: Schachrasen, Siegerpodest, Zuschauer (Johannes 26.12.)
-- [x] Schachrasen in der Mitte (`arena-rasen.webp`), Prüfung als Siegerpodest (`karte-podest.webp`)
+- [x] Schachrasen in der Mitte (`arena-schachrasen.webp`), Prüfung als Siegerpodest (`karte-podest.webp`)
 - [x] Die Katzen auf der Tribüne feuern immer wieder an (Welle, kurze Rufe), auf der Karte und bei den Partien
 
 ## Katzenarena: neues Bonusspiel „Tatze im Tor“ (Johannes 26.12.)
