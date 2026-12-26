@@ -304,7 +304,7 @@
       if (L.steg) { // Holzsteg (Entwurf: Johannes): Schatten, Pfosten, Rand, Bretter; folgt immer dem Weg
         const A0 = L.abs.filter(A => A.anleger).map(A => linie(P(i, A.anleger))).join(' '); // Anlegestelle: ein Stück Steg zum Schiff
         const e = linie(P(i, L.weg)) + (A0 ? ' ' + A0 : ''), w = (c, b, x) => `<path d="${e}" fill="none" stroke="${c}" stroke-width="${b}" stroke-linejoin="round" ${x || ''}/>`;
-        if (L.stegBild) s += `<image href="bilder/${L.stegBild}.webp?v=3" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`; // gemalter Steg (tools-Skript stegbau: folgt demselben Weg)
+        if (L.stegBild) s += `<image href="bilder/${L.stegBild}.webp?v=3" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`; // gemalter Steg: das Bild folgt genau diesem Weg, wer den Weg ändert, muss es neu bauen
         else s += `<g transform="translate(5 11)" opacity=".28">${w('#0E3F6B', 50)}</g>` + w('#5A3518', 60, 'stroke-dasharray="11 74" stroke-dashoffset="-30"') + w('#5A3518', 48) + w('#B9834F', 42) + w('#C99663', 42, 'stroke-dasharray="17 19"') + w('#7A4B26', 42, 'stroke-dasharray="2 16"');
         L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${px(p[0], i)} ${py(p[1], i)} L${px(q[0], i)} ${py(q[1], i)}`).join(' ')}" fill="none" stroke="#FFF4DC" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
         return;
