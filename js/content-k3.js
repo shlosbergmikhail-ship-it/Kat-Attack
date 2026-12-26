@@ -47,7 +47,7 @@ window.KAPITEL3 = {
       intro: 'Anpfiff! Welche Figur spielt den Ball von 1 zu 2?' },
     // Johannes 26.12.: neues Bonusspiel an der Stelle von „Springer fangen“ (js/torwart.js), freiwillig, nicht nötig für Gold
     { id: 'k3-torwart', bonus: true, ohneGold: true, titel: 'Tatze im Tor', gruppe: 'Freies Spiel', typ: 'torwart', sprecher: 'tatze', coords: false,
-      intro: 'Halte die Bälle! Schlag die Bauern, bevor sie im Tor sind. Nach jedem Zug laufen alle ein Feld weiter.' },
+      intro: 'Du bist im Tor! Schlag die Bauern, wenn sie in deinen Strafraum kommen. Nach jedem Zug laufen alle ein Feld weiter.' },
 
     // Alte Stationen (Kleine Bauernschlacht, Schnelle Dame, Bauernjagd, Kleine Armee, Mini-Schach, fünf Bonus-Partien) am 8.12.
     // ersetzt (Entscheidung der Lehrkraft). Prüfung seit 8.12. (Lehrkraft, Vorschlag 1): Könige und alle Bauern gegen den

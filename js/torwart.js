@@ -1,16 +1,17 @@
 // Tatze im Tor • Katzenarena (Idee mit Johannes, 26.12.). Schwarze Bauern dribbeln aufs Tor zu, der Turm hält.
 // Es geht der Reihe nach, ohne Uhr: Nach jedem Zug laufen alle Bauern ein Feld nach unten. Steht deine Figur direkt vor einem Bauern, kommt er nicht weiter.
+// Der Torwart bleibt im Strafraum (unterste drei Reihen, Johannes 26.12.): Sonst wartet man oben und schlägt jeden Bauern, sobald er kommt.
 // Bauern schlagen schräg: Wer sich auf so ein Feld stellt, wird umgerannt, und der Ball geht ins Tor. Nach drei Bällen im Netz ist Schluss.
 // Nach zehn gehaltenen Bällen wechselt Tatze die Dame ein. Es kommen immer mehr Bauern, darum hat jedes Spiel ein Ende und einen Rekord.
 (function (root) {
   'use strict';
   // Felder als [Spalte, Reihe], Spalte 0 bis 7 (a bis h), Reihe 1 (Torlinie) bis 8
-  const LEBEN = 3, WECHSEL = 10, UEBEN = 4, GERADE = [[1, 0], [-1, 0], [0, 1], [0, -1]], SCHRAEG = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const LEBEN = 3, RAUM = 3, WECHSEL = 10, UEBEN = 4, GERADE = [[1, 0], [-1, 0], [0, 1], [0, -1]], SCHRAEG = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
   const druck = n => Math.min(1.4, 0.4 + n * 0.024); // so viele neue Bauern kommen im Schnitt je Zug
   const auf = (B, c, r) => B.find(b => b.c === c && b.r === r);
   function ziele(S) {
     const Z = [];
-    for (const [dc, dr] of S.art === 'Q' ? [...GERADE, ...SCHRAEG] : GERADE) for (let c = S.c + dc, r = S.r + dr; c >= 0 && c < 8 && r > 0 && r < 9; c += dc, r += dr) { const b = auf(S.bauern, c, r); Z.push({ c, r, b }); if (b) break; }
+    for (const [dc, dr] of S.art === 'Q' ? [...GERADE, ...SCHRAEG] : GERADE) for (let c = S.c + dc, r = S.r + dr; c >= 0 && c < 8 && r > 0 && r <= RAUM; c += dc, r += dr) { const b = auf(S.bauern, c, r); Z.push({ c, r, b }); if (b) break; }
     return Z;
   }
   const bedroht = (S, c, r) => S.bauern.some(b => !(b.c === c && b.r === r) && b.r === r + 1 && Math.abs(b.c - c) === 1);
@@ -48,8 +49,8 @@
     }
     return best;
   }
-  const sterne = n => (n >= 20 ? 3 : n >= 10 ? 2 : 1);
-  const API = { LEBEN, WECHSEL, UEBEN, druck, ziele, bedroht, neu, kommt, ziehe, lauf, rat, sterne };
+  const sterne = n => (n >= 25 ? 3 : n >= 10 ? 2 : 1);
+  const API = { LEBEN, RAUM, WECHSEL, UEBEN, druck, ziele, bedroht, neu, kommt, ziehe, lauf, rat, sterne };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Torwart = API;
   const CA = root.CatAttack; if (!CA) return;
@@ -66,7 +67,7 @@
     const wrap = document.querySelector('#app .board-wrap'), alt = wrap.querySelector('#board'); if (alt) alt.hidden = true;
     const e = document.createElement('div'); e.className = 'ti-platz';
     let f = ''; for (let r = 8; r > 0; r--) for (let c = 0; c < 8; c++) f += `<button type="button" class="ti-f ${(c + r) % 2 ? 'dunkel' : 'hell'}" data-c="${c}" data-r="${r}" aria-label="${'abcdefgh'[c]}${r}"></button>`;
-    e.innerHTML = `<div class="ti-brett">${f}</div><div class="ti-tor" aria-hidden="true"><img class="ti-tatze" src="bilder/torwart-tatze.webp?v=1" alt="" draggable="false"><span class="ti-netz"></span></div><div class="ti-ebene" aria-hidden="true"></div>`;
+    e.innerHTML = `<div class="ti-brett">${f}</div><span class="ti-raum" aria-hidden="true"></span><div class="ti-tor" aria-hidden="true"><img class="ti-tatze" src="bilder/torwart-tatze.webp?v=1" alt="" draggable="false"><span class="ti-netz"></span></div><div class="ti-ebene" aria-hidden="true"></div>`;
     wrap.appendChild(e);
     const felder = [...e.querySelectorAll('.ti-f')], ebene = e.querySelector('.ti-ebene'), knopf = (c, r) => felder[(8 - r) * 8 + c], ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return true; } };
     const bild = p => `background-image:url('${root.PIECE_IMG[p]}')`, setz = (el, c, r) => { el.style.setProperty('--c', c); el.style.setProperty('--r', 8 - r); };
@@ -87,7 +88,7 @@
     const einmal = (id, t, k) => { if (gesagt[id]) return false; gesagt[id] = 1; ctx.say(t, k); return true; };
     async function tippe(c, r) {
       if (sperre) return; if (c === S.c && r === S.r) return;
-      if (!ziele(S).some(z => z.c === c && z.r === r)) { figur.classList.remove('nein'); void figur.offsetWidth; figur.classList.add('nein'); ctx.say(S.art === 'R' ? 'Der Turm zieht gerade.' : 'Die Dame zieht gerade oder schräg.', 'bad'); return; }
+      if (!ziele(S).some(z => z.c === c && z.r === r)) { figur.classList.remove('nein'); void figur.offsetWidth; figur.classList.add('nein'); ctx.say(r > RAUM ? 'So weit darf der Torwart nicht raus. Er bleibt im Strafraum.' : S.art === 'R' ? 'Der Turm zieht gerade.' : 'Die Dame zieht gerade oder schräg.', 'bad'); return; }
       sperre = true; const b = ziehe(S, c, r); zeichne(); const z = ruhig() ? 0 : 1; ton(340, 0.05, 0.05);
       if (!await ctx.wait(210 * z)) return;
       if (b) { const x = els[b.id]; delete els[b.id]; if (x) { x.classList.add('gehalten'); setTimeout(() => x.remove(), 420); } ton(520, 0.09, 0.08); ton(780, 0.14, 0.08, 0.07); if (!einmal('halt', 'Gehalten!', 'good') && S.gehalten % 5 === 0 && S.gehalten !== WECHSEL) ctx.say(`Schon ${S.gehalten} gehalten!`, 'good'); }
@@ -101,12 +102,12 @@
       if (!await ctx.wait(190 * z)) return; sperre = false; zeichne();
     }
     function ende() {
-      const n = S.gehalten, alt = CA.rekord(st.id + '-tore', n); ctx.say('Das Netz ist voll! Abpfiff!');
+      const n = S.gehalten, alt = CA.rekord(st.id + '-gehalten', n); ctx.say('Das Netz ist voll! Abpfiff!');
       ctx.later(() => ctx.finish(sterne(n), `Du hast ${n} ${n === 1 ? 'Ball' : 'Bälle'} gehalten! ` + (alt && n > alt ? `Neuer Rekord! Vorher waren es ${alt}.` : alt ? `Dein Rekord: ${alt}.` : 'Das ist dein erster Rekord.')), 1500);
     }
     function start() {
       ctx.bump(); ebene.innerHTML = ''; figur = document.createElement('i'); figur.className = 'ti-figur'; ebene.appendChild(figur); els = {}; gesagt = {}; sperre = false; S = neu(); S.netz = 0;
-      [[3, 6], [6, 8]].forEach(([c, r]) => { const b = { id: ++S.nr, c, r }; S.bauern.push(b); stelle(b); }); S.vorrat = 0; zeichne(); ctx.say(st.intro);
+      [[5, 4], [2, 7]].forEach(([c, r]) => { const b = { id: ++S.nr, c, r }; S.bauern.push(b); stelle(b); }); S.vorrat = 0; zeichne(); ctx.say(st.intro);
     }
     e.addEventListener('click', x => { const k = x.target.closest('.ti-f'); if (k) tippe(+k.dataset.c, +k.dataset.r); });
     e.pruef = () => S; e.tippe = tippe; e.frei = () => !sperre; // für Tests

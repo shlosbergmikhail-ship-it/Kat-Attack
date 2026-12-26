@@ -11,6 +11,9 @@
 .ti-f.gefahr.geht::after { background: #D8452E; } .ti-f.gefahr.schlag::after { border-color: #D8452E; }
 .ti-f.tipp { box-shadow: inset 0 0 0 calc(var(--z) * .09) #2F6FD0; }
 .ti-f:focus-visible { outline: 3px solid #153F72; outline-offset: -3px; }
+.ti-raum { position: absolute; left: 0; right: 0; top: calc(var(--z) * 5); height: calc(var(--z) * 3); border: calc(var(--z) * .07) solid #FFFDF6; border-bottom: 0; pointer-events: none; }
+.ti-raum::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: calc(var(--z) * 2.4); height: calc(var(--z) * .75); margin-left: calc(var(--z) * -1.2); border: calc(var(--z) * .07) solid #FFFDF6; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.ti-f:not([data-r="1"], [data-r="2"], [data-r="3"]) { cursor: default; } .ti-f.hell:not([data-r="1"], [data-r="2"], [data-r="3"]) { background: #93C48B; } .ti-f.dunkel:not([data-r="1"], [data-r="2"], [data-r="3"]) { background: #63A277; }
 .ti-tor { position: absolute; left: 0; right: 0; top: calc(var(--z) * 8); height: calc(var(--z) * 1.05); background: #2F5B50; border: calc(var(--z) * .1) solid #FFFDF6; border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 0 0 4px #4A2A14; overflow: hidden; }
 .ti-tatze { position: absolute; left: 50%; bottom: -4%; height: 104%; transform: translateX(-50%); }
 .ti-netz { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .42) 0 1.5px, transparent 1.5px calc(var(--z) * .2)), repeating-linear-gradient(-45deg, rgba(255, 255, 255, .42) 0 1.5px, transparent 1.5px calc(var(--z) * .2)); }
