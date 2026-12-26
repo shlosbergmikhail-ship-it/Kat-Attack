@@ -470,7 +470,7 @@
     });
     // Gesprochene Vorführung (25.12., Sprecherdrehbuch in docs/): feste Stellung, damit eine Aufnahme immer passt. Jede Bewegung hängt
     // an ihrer Sprechblase, nicht an festen Zeiten.
-    // 25.12. (Johannes und Mike): 'schlag' = Was heißt Schlagen?, 'kette' = wie Schwarz antwortet, 'bauer' = ziehen und schlagen im Vergleich
+    // 25.12. (Johannes und Mike): 'schlag' = Was heißt Schlagen?, 'bauer' = ziehen und schlagen im Vergleich
     async function sprechdemo() {
       const zug = async (a, z, gut) => { V.move(sqi(a), sqi(z)); V.draw(gut ? { [sqi(z)]: 'good' } : {}); return ctx.wait(b.zugdauer(a, z) + 60); };
       const auf = fen => { V.load(fen + ' w - - 0 1'); b.clearArrows(); b.neueAufgabe(); V.draw(); };
@@ -484,12 +484,6 @@
         V.load('8/8/8/8/2r1b3/3P4/8/8 w - - 0 1'); b.clearArrows(); V.draw();
         return await P(3, { bei: { los: () => { b.arrow(sqi('d3'), sqi('c4'), 'good', 2600); b.arrow(sqi('d3'), sqi('e4'), 'good', 2600); } }, danach: 60 })
           && await zug('d3', 'e4', true) && await P(4) && await D(7);
-      }
-      if (mitDemo === 'kette') {
-        auf('6n1/8/3b4/8/8/8/3R4/8');
-        return await D(2, { bei: { turm: () => b.flash(sqi('d2'), 'hint', 1100) } }) && await zug('d2', 'd6', true)
-          && await D(5, { danach: 60 }) && await zug('g8', 'f6') && await D(6, { bei: { los: pfeil('d6', 'f6', 'good', 1700) }, danach: 60 })
-          && await zug('d6', 'f6', true) && await D(7);
       }
       auf('8/8/3b4/8/8/8/3R4/8');
       return await D(1) && await D(2, { bei: { turm: () => b.flash(sqi('d2'), 'hint', 1100) } }) && await D(3, { bei: { los: pfeil('d2', 'd6', 'good', 1500) }, danach: 0 })

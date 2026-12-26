@@ -12,7 +12,7 @@
   const AUFNAHME = {}; // noch keine
   // Farbe der Sprechblase und Wörter, bei denen auf dem Brett etwas geschieht
   const ART = { 'k2-schlagen-demo-4': 'good', 'k2-schlagen-demo-7': 'good', 'k2-bauer-demo-4': 'good' };
-  const MARKEN = { 'k2-schlagen-demo-2': { turm: 'meinen' }, 'k2-schlagen-demo-3': { los: 'auf' }, 'k2-schlagen-demo-6': { los: 'kann' }, 'k2-bauer-demo-2': { los: 'Figur' }, 'k2-bauer-demo-3': { los: 'schräg' } };
+  const MARKEN = { 'k2-schlagen-demo-2': { turm: 'meinen' }, 'k2-schlagen-demo-3': { los: 'auf' }, 'k2-bauer-demo-2': { los: 'Figur' }, 'k2-bauer-demo-3': { los: 'schräg' } };
   const eigen = id => VERWEIS[id] || id;
   const text = id => (BUCH[eigen(id)] || [])[1] || '';
   const nachText = new Map(); Object.keys(BUCH).forEach(id => { const [rolle, t] = BUCH[id]; if (!nachText.has(t)) nachText.set(t, []); nachText.get(t).push([rolle, id]); });

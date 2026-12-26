@@ -45,7 +45,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 26 | Leuchtturm (Nachtwache) | `karte-leuchtturm.webp` | 25.12. |
 | 27 | Fischdiebe (Nachtwache) | `dieb-schleicht.webp`, `dieb-ertappt.webp` | 25.12. |
 | 28 | Seepferdchen (Seepferdchen-Duell) | `seepferd-weiss.webp`, `seepferd-schwarz.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
-| 29 | Seeigel (Seepferdchen-Duell) | `seeigel.webp`, `karte-seepferdchen.webp` | 25.12. |
+| 29 | Seeigel (Seepferdchen-Duell) | `seeigel.webp`, `seeigel-orange.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
 
 Hinweise:
 

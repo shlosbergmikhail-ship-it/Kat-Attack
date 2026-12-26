@@ -12,13 +12,13 @@ window.KAPITEL2 = {
     // Runde 4 (Dame) mit mehr Figuren, die nach und nach in Reichweite ziehen.
     // Lehrkraft 11.12. (abends): dasselbe Prinzip wie in Kapitel 1 – je Figur erst „… schlägt“, dann „Der fleißige …“.
     // Beim Einführen opfert sich nach jedem Schlag sofort eine schwarze Figur: Jeder Schlag ist genau ein Zug.
-    // Johannes und Mike 25.12.: eigener erster Stein. Mira zeigt einen Schlag, dann drei leichte Züge mit nur einer schwarzen Figur
+    // Johannes und Mike 25.12.: eigener erster Stein. Mira zeigt einen Schlag, dann drei leichte Runden; in der letzten zieht auch Schwarz einmal
     { id: 'k2-was-schlagen', titel: 'Was heißt Schlagen?', gruppe: 'Schlagen', typ: 'schlagfolge', sprechdemo: 'schlag',
       runden: [{ figur: 'r', start: 'e2', schwarz: [['n', 'e6']], text: 'Schlag den Springer! Zieh auf sein Feld.' },
         { figur: 'b', start: 'c1', schwarz: [['r', 'g5']], text: 'Jetzt der Läufer. Schlag den Turm!' },
-        { figur: 'q', start: 'd1', schwarz: [['b', 'h5']], text: 'Und die Dame? Schlag den Läufer!' }],
+        { figur: 'q', start: 'd1', schwarz: [['b', 'h5'], ['n', 'g8']], text: 'Und die Dame? Schlag den Läufer!' }], // Johannes 26.12.: Hier antwortet Schwarz zum ersten Mal, einzig mit Springer h6; dann schlägt die Dame noch einmal
       intro: 'Zieh auf das Feld der schwarzen Figur. So schlägst du sie!' },
-    { id: 'k2-schlagen', titel: 'Der Turm schlägt', gruppe: 'Turm', typ: 'schlagfolge', figur: 'r', schwarz: [2, 3, 3], sprechdemo: 'kette',
+    { id: 'k2-schlagen', titel: 'Der Turm schlägt', gruppe: 'Turm', typ: 'schlagfolge', figur: 'r', schwarz: [2, 3, 3], vorfuehrung: false, // 26.12.: ohne Vorführung, das zeigt schon der erste Stein
       intro: 'Schlag eine schwarze Figur! Zieh auf ihr Feld.' },
     { id: 'k1-turm3', titel: 'Der fleißige Turm', gruppe: 'Turm', typ: 'mower', figur: 'r', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
       intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst!' },

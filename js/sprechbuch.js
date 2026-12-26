@@ -433,7 +433,6 @@ window.SPRECHBUCH = {
   "k2-schlagen-demo-3": ["mira", "Ich ziehe auf sein Feld und …"],
   "k2-schlagen-demo-4": ["mira", "Zack! Der Läufer ist weg!"],
   "k2-schlagen-demo-5": ["mira", "Jetzt ist Schwarz dran."],
-  "k2-schlagen-demo-6": ["mira", "Oh! Den kann ich auch schlagen!"],
   "k2-schlagen-demo-7": ["mira", "Und jetzt bist du dran!"],
   "k2-was-schlagen-intro": ["mira", "Zieh auf das Feld der schwarzen Figur. So schlägst du sie!"],
   "k2-was-schlagen-runde-1": ["mira", "Schlag den Springer! Zieh auf sein Feld."],
