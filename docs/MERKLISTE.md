@@ -1,7 +1,7 @@
 # Merkliste (Stand 24.12.2026)
 
-## Vorspann als Film (Auftrag `claude/vorspann.md`, 26.12., nur Prüfseite, Zweig `k1-vorspann`)
-- [ ] Film nach der Kätzchenwahl (`js/vorspann.js`), Gruß im Zimmer mit elf Orden, „Vorspann ansehen“ im Zimmer, Bildergeschichte als Ersatz
+## Vorspann als Film (Auftrag `claude/vorspann.md`, 26.12., übernommen)
+- [x] Film nach der Kätzchenwahl (`js/vorspann.js`), Gruß im Zimmer mit elf Orden, „Vorspann ansehen“ im Zimmer, Bildergeschichte als Ersatz
 - Offen: Ton und Abspielen auf echtem iPhone, iPad und Android; Musik von Benni
 
 ## Prototyp „Die Bauernrutsche“ (Idee der Lehrkraft, 26.12., übernommen)
