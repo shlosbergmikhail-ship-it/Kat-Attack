@@ -762,7 +762,7 @@
 
   // ---------- Stationsrahmen ----------
   let current = null; // { token }
-  const KULISSE_K1 = { 'k1-turm2': 'lorenbahn', 'k1-laeufer2': 'seilbahn', 'k1-dame-rennen': 'karussell', 'k1-koenig2': 'schneckengarten', 'k1-aufstellung': 'dorfplatz', 'k1-boss': 'pruefung' }; // eigene Kulisse je Station (25.12.)
+  const KULISSE_K1 = { 'k1-turm2': 'lorenbahn', 'k1-laeufer2': 'seilbahn', 'k1-dame-rennen': 'karussell', 'k1-koenig2': 'burghof', 'k1-aufstellung': 'dorfplatz', 'k1-boss': 'pruefung' }; // eigene Kulisse je Station (25.12.)
   const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', target: 'stall', wischmopp: 'putz', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;

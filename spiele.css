@@ -15,6 +15,7 @@
 [data-kulisse="seilbahn"] { --kulisse: url(bilder/spiel-seilbahn.webp); --rahmen: #5F7F3A; --rand: #2F431B; }
 [data-kulisse="karussell"] { --kulisse: url(bilder/spiel-karussell.webp); --rahmen: #8A2B3C; --rand: #45121C; }
 [data-kulisse="schneckengarten"] { --kulisse: url(bilder/spiel-schneckengarten.webp); --rahmen: #75579B; --rand: #3A2852; }
+[data-kulisse="burghof"] { --kulisse: url(bilder/spiel-burghof.webp); }
 [data-kulisse="dorfplatz"] { --kulisse: url(bilder/spiel-dorfplatz.webp); }
 [data-kulisse="pruefung"] { --kulisse: url(bilder/spiel-pruefung.webp); --rahmen: #A8322F; --rand: #4F1212; }
 @media (max-aspect-ratio: 1/1) { .app.station-view[data-kulisse="lorenbahn"]::before { background-position: 84% bottom; } .app.station-view[data-kulisse="seilbahn"]::before { background-position: 92% bottom; } .app.station-view[data-kulisse="karussell"]::before { background-position: 82% bottom; } .app.station-view[data-kulisse="schneckengarten"]::before { background-position: 76% bottom; } }
@@ -181,3 +182,18 @@
 @media (prefers-reduced-motion: reduce) { .board.purzelt .item.it-truemmer { animation: none; } .board .item-layer::before, .board .item-layer::after { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .takt-a .tanz, .takt-b .tanz, .disco-gast.neu { animation: none; } }
 @media (max-width: 600px) { .app[data-kulisse="disco"] .tray { gap: 6px; } .disco-pult { padding: 2px 10px 0 4px; gap: 7px; } .disco-song { font-size: 15px; white-space: nowrap; } .disco-knoepfe .btn { padding: 8px 10px; font-size: 15px; white-space: nowrap; } .disco-tanz { min-height: 88px; padding: 4px 8px 2px; } }
+
+/* ----- Die Bauernrutsche (Lehrkraft 26.12., js/bauernrutsche.js): --z = Feldbreite, --rb = Breite einer Rutsche in Feldern ----- */
+.br-buehne { --rb: 1.35; --z: min(calc((100vw - 14px) / 5.7), calc((100vh - 330px) / 4.3), 150px); position: relative; width: calc(var(--z) * (3 + 2 * var(--rb))); height: calc(var(--z) * 4.25); margin: 4px auto 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.br-brett { position: absolute; left: calc(var(--z) * var(--rb)); top: calc(var(--z) * .72); width: calc(var(--z) * 3); height: calc(var(--z) * 3); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); box-shadow: 0 0 0 5px #7B4A24, 0 0 0 8px #4A2A14, 0 8px 0 7px #4A2A14, 0 16px 20px 6px rgba(30, 15, 5, .4); border-radius: 3px; }
+.br-f { position: relative; border: 0; padding: 0; margin: 0; border-radius: 0; background: var(--sq-light); cursor: pointer; -webkit-appearance: none; appearance: none; min-width: 0; min-height: 0; -webkit-tap-highlight-color: transparent; } .br-f.dunkel { background: var(--sq-dark); }
+.br-f.geht::after { content: ''; position: absolute; left: 41%; top: 41%; width: 18%; height: 18%; border-radius: 50%; background: var(--dot); } .br-buehne.zeigt .br-f.geht::after { left: 32%; top: 32%; width: 36%; height: 36%; background: #2F8F46; }
+.br-f.ziel { box-shadow: inset 0 0 0 calc(var(--z) * .07) #FFC93C, inset 0 0 0 calc(var(--z) * .09) #4A2A14; }
+.br-koenig { position: absolute; left: 0; top: 0; width: 33.333%; height: 33.333%; background: center / 94% no-repeat; transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)); transition: transform .17s ease-out; pointer-events: none; filter: drop-shadow(0 4px 3px rgba(40, 20, 5, .4)); z-index: 2; }
+.br-koenig.freut { animation: br-freut .32s ease-out; } @keyframes br-freut { 45% { scale: 1.16; } } .br-koenig.nein { animation: br-nein .28s ease-in-out; } @keyframes br-nein { 25% { translate: -7% 0; } 75% { translate: 7% 0; } }
+.br-rutsche { position: absolute; width: calc(var(--z) * var(--rb)); height: calc(var(--z) * .9); top: calc(var(--z) * (.84 + var(--r))); cursor: pointer; filter: drop-shadow(0 5px 4px rgba(40, 20, 5, .35)); -webkit-user-drag: none; } .br-rutsche.rechts { left: calc(var(--z) * (3 + var(--rb))); } .br-rutsche.links { left: 0; transform: scaleX(-1); }
+.br-bauern { position: absolute; inset: 0; pointer-events: none; z-index: 3; } .br-bauer { position: absolute; left: 0; top: 0; width: calc(var(--z) * .74); height: calc(var(--z) * .74); background: center / contain no-repeat; transform-origin: 50% 90%; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .4)); will-change: transform; }
+.br-heu { position: absolute; bottom: calc(var(--z) * -.12); width: calc(var(--z) * 1.25); height: auto; z-index: 4; pointer-events: none; } .br-heu.links { left: calc(var(--z) * -.06); } .br-heu.rechts { right: calc(var(--z) * -.06); }
+.br-baron { position: absolute; left: 50%; top: 0; height: calc(var(--z) * .74); width: auto; margin-left: calc(var(--z) * -.39); pointer-events: none; transition: transform .2s; filter: drop-shadow(0 2px 2px rgba(40, 20, 10, .4)); } .br-baron.rechts { transform: scaleX(-1); } .br-baron.schubst { animation: br-schubst .3s ease-out; } @keyframes br-schubst { 40% { translate: 0 -8%; rotate: -5deg; } }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { .br-buehne { --z: min(calc((100vh - 96px) / 4.35), calc(60vw / 5.7), 170px); } }
+@media (prefers-reduced-motion: reduce) { .br-koenig, .br-baron { animation: none !important; transition: none; } }

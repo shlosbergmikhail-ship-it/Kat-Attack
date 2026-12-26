@@ -104,9 +104,8 @@ window.KAPITEL1 = {
     // „Sicherer König“ seit 9.12. im Parkplatz (Lehrkraft: Wachen überflüssig; das Thema kommt in K2 „Auch der König schlägt“)
     { id: 'k1-koenig3', titel: 'Königs-Labyrinth', gruppe: 'König', typ: 'maze', figur: 'k', anzahl: 3, hell: 2, dunkelPflicht: true, bereit: true, stufen: [[10, 3, 5], [12, 4, 6], [10, 3, 5]],
       intro: 'Such den Weg durchs Labyrinth! Später wird es dunkel.' },
-    { id: 'k1-koenig2', bonus: true, titel: 'Schneckenrennen', gruppe: 'König', typ: 'race', figur: 'k', zeit: 45, sterne: [1, 2, 3],
-      intro: 'Wie viele Fische fängst du in 45 Sekunden?',
-      gen: { fish: 2, walls: 3, min: 3, max: 5 } }, // ohne Wachen (Lehrkraft 11.12.)
+    { id: 'k1-koenig2', bonus: true, titel: 'Die Bauernrutsche', gruppe: 'König', typ: 'rutsche', figur: 'k', // Lehrkraft 26.12.: Prototyp statt „Schneckenrennen“ (js/bauernrutsche.js)
+      intro: 'Der Baron schubst die Bauern herunter! Fang sie mit dem König auf.' },
     { id: 'k1-springer1', titel: 'Springer und Fische', demoTitel: 'Der Springer', gruppe: 'Springer', typ: 'collect', figur: 'n', demo: true,
       intro: 'Jetzt du! Schnapp dir die Fische!',
       runden: [

@@ -45,7 +45,7 @@ window.KOMPETENZ = {
   'k1-turm2': { f: 'Schnell ziehen', kann: 'Du ziehst den Turm schnell und sicher.' },
   'k1-laeufer2': { f: 'Schnell ziehen', kann: 'Du ziehst den Läufer schnell und sicher.' },
   'k1-dame-rennen': { f: 'Schnell ziehen', kann: 'Du ziehst die Dame schnell und sicher.' },
-  'k1-koenig2': { f: 'Schnell ziehen', kann: 'Du ziehst den König schnell und sicher.' },
+  'k1-koenig2': { f: 'Vorausschauen', kann: 'Du ziehst den König schnell und sicher.' },
   'k1-kekse': { f: 'Buchstabenkekse', kann: 'Du planst Springerwege über mehrere Sprünge, auch mit Zwischensprüngen.' },
   'k1-boss': { f: 'Alle Figuren', kann: 'Du kennst die Züge aller sechs Figuren.' },
   // Kapitel 2

@@ -1,9 +1,13 @@
 # Merkliste (Stand 24.12.2026)
 
+## Prototyp „Die Bauernrutsche“ (Idee der Lehrkraft, 26.12., nur Prüfseite, Zweig `k1-rutsche`)
+- [ ] Ersetzt das Schneckenrennen (`k1-koenig2`, Bonus): sechs Rutschen, 3x3-Brett, König geht immer einen Schritt und bleibt stehen; 19 Bauern in drei Runden, wer durchrutscht, fällt ins Heu; nach Fehlern wird es langsamer (`js/bauernrutsche.js`)
+- Offen: gefällt es im Test? Tempo auf dem iPad; gerade hoch und runter als eigene Rutschen?
+
 ## Nur noch Kapitel 1 zum Testen (Lehrkraft 26.12.): andere Kapitel vorerst nicht anfassen
-- [ ] Pferderennen: klares Schachbrett aus hellen und dunklen Holzfeldern statt Grün in Grün, auf den vier Zielfeldern steht Z-I-E-L (erst Prüfseite)
-- [ ] Fischflug beim Einsammeln klein und kurz, verdeckt das Brett nicht mehr (erst Prüfseite)
-- [ ] Zeitrennen zählen gefangene Fische statt leerer Bretter, keine Bemerkung zu Schritten; alte Rekorde werden umgerechnet (erst Prüfseite)
+- [x] Pferderennen: klares Schachbrett aus hellen und dunklen Holzfeldern statt Grün in Grün, auf den vier Zielfeldern steht Z-I-E-L (übernommen, PR 146)
+- [x] Fischflug beim Einsammeln klein und kurz, verdeckt das Brett nicht mehr (PR 146)
+- [x] Zeitrennen zählen gefangene Fische statt leerer Bretter, keine Bemerkung zu Schritten; alte Rekorde werden umgerechnet (PR 146)
 
 ## Kätzchen ist neugierig auf den nächsten Stein (Lehrkraft 26.12., übernommen, PR 145)
 - [x] Kapitel 1: beschnuppern, dreimal mit der Tatze antippen, zurückhüpfen; alle vier Rassen, höchstens viermal, nur wenn die Karte ruhig ist (`neugier` in `js/katzendorf.js`)

@@ -62,7 +62,7 @@
   }
 
   // Längster Satz über dem Brett je Spielart: So viel Platz bleibt von Anfang an frei, damit das Brett nie springt
-  const LANG = { sonst: 'Schräg nach vorn, ein Feld! So schlägt dein Bauer. Schlag mit jedem Zug einen schwarzen Bauern.', collect: 'Oh, so kommt er nicht mehr hin. Noch einmal von vorn!', maze: 'Merk dir die Kisten! Dann tippe auf „Bereit“.',
+  const LANG = { sonst: 'Schräg nach vorn, ein Feld! So schlägt dein Bauer. Schlag mit jedem Zug einen schwarzen Bauern.', rutsche: 'Der Baron schubst die Bauern herunter! Fang sie mit dem König auf.', collect: 'Oh, so kommt er nicht mehr hin. Noch einmal von vorn!', maze: 'Merk dir die Kisten! Dann tippe auf „Bereit“.',
     target: 'Treffer! Dein Springer wollte noch die Aussicht genießen.', wahl: 'Angekommen! Was soll er werden? Die Dame ist am stärksten.', parken: 'Der grüne Pfeil zeigt einen guten Sprung.', wischmopp: 'Der lange Saal! Lieber lange oder kurze Bahnen?', setup: 'Tippe unten auf eine Figur, dann auf ihr Feld.', koenigschlag: 'Stopp! Diesen Bauern beschützt ein anderer. Dort wird der König angegriffen. Das ist verboten!',
     zaehlen: 'Tippe alle Felder an, auf die der Springer ziehen kann. Die weiße Figur steht im Weg, die schwarze darfst du schlagen.' };
 
