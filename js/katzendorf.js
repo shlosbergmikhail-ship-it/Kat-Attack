@@ -809,10 +809,10 @@
   // Sandplatz von oben, sechs Steine, zwei Extra-Stationen (Katzenkick, Tatze im Tor), rechts das Tor zum Königshof. Auf der Bank oben sitzen die Katzen, die schon zuschauen.
   const k3 = CA.KAPITEL.findIndex(c => c.id === 'k3');
   if (k3 >= 0) {
-    const HOCH = [400, 369, 373, 365, 371], ORT = [[215, 320], [440, 320], [665, 320], [800, 452], [560, 452], [530, 612]], P3 = CA.KAPITEL[k3].stationen.filter(s => !s.bonus);
+    const HOCH = [400, 369, 373, 365, 365], ORT = [[215, 320], [440, 320], [665, 320], [800, 452], [560, 452], [530, 612]], P3 = CA.KAPITEL[k3].stationen.filter(s => !s.bonus);
     const ARENA = { name: 'Katzenarena', im: 'in der Katzenarena', nom: 'die Katzenarena', sub: 'Hier spielst du deine ersten Partien.', tint: '#F0D3A0', muster: 'keins', strasse: ['#B8743C', '#E6B36C'], label: [345, 172], figur: 'die Figuren', aus: 440, schritte: true,
       gruppen: [...new Set(CA.KAPITEL[k3].stationen.map(s => s.gruppe))], weg: [[215, 320], [800, 320], [800, 452], [345, 452], [345, 612], [530, 612]],
-      teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 339 / 420 } : { bild: 'arena-stein-' + (i + 1), breite: 1.7, seite: HOCH[i] / 440, stand: 2 } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
+      teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 339 / 420 } : { bild: 'arena-stein-' + (i + 1), breite: 1.7, seite: HOCH[i] / 440, stand: 3 } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
       abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]] }] };
     CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
