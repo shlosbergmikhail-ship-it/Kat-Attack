@@ -490,7 +490,7 @@
     const l = land, [x, y] = katzenPlatz(katzenStelle(l), l);
     // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
     const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
-    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen || cfg.neugier || cfg.wasser ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}${cfg.wasser ? `<span class="kd-nass"><img src="bilder/kz-${v.id}-staunt.webp?v=1" alt="" draggable="false"><b>Nass!</b></span>` : ''}</span>`;
+    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen || cfg.neugier || cfg.wasser ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}${cfg.wasser ? `<span class="kd-nass"><img src="bilder/kz-${v.id}-staunt.webp?v=1" alt="" draggable="false"><b>Nass!</b></span>` : ''}${cfg.neugier ? `<span class="kd-kampf"><img src="bilder/kz-${v.id}-rennt.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-jubelt.webp?v=1" alt="" draggable="false"></span>` : ''}</span>`;
   }
   // Lehrkraft 26.12.: Das Kätzchen ist neugierig auf den nächsten Stein: erst beschnuppern, dann dreimal mit der Tatze antippen und zurückhüpfen.
   // Es wartet, bis auf der Karte alles ruhig ist, hält nichts auf und macht es höchstens viermal, damit es nicht ablenkt.
@@ -510,6 +510,7 @@
         const a = k.getBoundingClientRect(), b = stein.getBoundingClientRect(), g = groesse || 1, weit = (b.left + b.width / 2 - a.left - a.width / 2) / g, nach = weit < 0 ? -1 : 1;
         const vor = Math.max(-12, Math.min(34, Math.abs(weit) - 0.3 * (cfg.neugier || cfg.wasser ? stein.querySelector('img') : stein).getBoundingClientRect().width / g - 58)), hin = d => `translate(${d * nach}px, ${cfg.wasser ? 17 : 0}px) scaleX(${nach})`, [nase, pfote] = t.children;
         const spiel = (el, bilder, ms) => { const x = el.animate(bilder, { duration: ms, easing: 'ease-in-out' }); return warte(ms); };
+        if (cfg.neugier) { await kampf(k, stein, t, nach, weit, vor, da, warte); await warte(10000); continue; }
         t.style.transform = hin(vor); k.classList.add('schnuppert');
         t.animate([{ transform: hin(vor - 16) }, { transform: hin(vor) }], { duration: 260, easing: 'ease-out' });
         await spiel(nase, [0, 5, 1, 6, 2, 5, 0].map((x, i) => ({ transform: `translateX(${x}px) rotate(${i % 2 ? 1.5 : 0}deg)` })), 1050);
@@ -545,6 +546,30 @@
     sitz.animate(Array.from({ length: 15 }, (_, i) => ({ transform: i === 0 || i === 14 ? 'none' : `rotate(${(i % 2 ? 7 : -7) * (1 - i / 20)}deg) scale(${i % 2 ? 1.05 : 0.97}, .98)` })), { duration: 1000 });
     for (let i = 0; i < 3; i++) { if (!k.isConnected) return; tropfen(k, B / 2 - 3, 46, 8, 58, 26); await warte(260); }
     await warte(300); aus();
+  }
+  // Arena (Johannes 26.12.): Das Kätzchen will auch kämpfen. Es lauert und wackelt mit dem Po, saust zur Bühne, verschwindet in einer Staubwolke und kommt jubelnd zurück.
+  function staub(k, x, y, wort) {
+    const s = document.createElement('span'); s.className = 'kd-staub'; s.style.cssText = `left:${x}px;top:${y}px`;
+    s.innerHTML = [[0, 0, 46], [-30, 8, 34], [30, 6, 36], [-16, -20, 34], [18, -22, 32], [-40, -12, 22], [42, -14, 24], [4, 18, 34]].map(([a, b, g]) => `<i style="left:${a - g / 2}px;top:${b - g / 2}px;width:${g}px;height:${g}px"></i>`).join('') + (wort ? `<b>${wort}</b>` : ''); k.appendChild(s);
+    [...s.children].forEach((c, i) => c.animate(c.tagName === 'B' ? [{ transform: 'translate(-50%, -50%) scale(.2) rotate(-14deg)', opacity: 0 }, { transform: 'translate(-50%, -50%) scale(1.15) rotate(-8deg)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%, -50%) scale(1) rotate(-8deg)', opacity: 1, offset: 0.8 }, { transform: 'translate(-50%, -50%) scale(1) rotate(-8deg)', opacity: 0 }]
+      : [{ transform: 'scale(.2)', opacity: 0.9 }, ...[0, 1, 2, 3].map(n => ({ transform: `translate(${((i + n) % 3 - 1) * 6}px, ${((i * 2 + n) % 3 - 1) * 5}px) scale(${n % 2 ? 1.12 : 0.92})`, opacity: 1 })), { transform: 'scale(1.35)', opacity: 0 }], { duration: 1150, easing: 'ease-out', fill: 'forwards' }));
+    setTimeout(() => s.remove(), 1150);
+  }
+  async function kampf(k, stein, t, nach, weit, vor, da, warte) {
+    const aus = () => { k.classList.remove('schnuppert', 'rennt', 'jubelt', 'weg'); t.style.transform = ''; }, weiter = () => da() && k.isConnected;
+    const w = k.querySelector('.kd-kampf'), lauer = -30, ziel = Math.max(20, Math.abs(weit) - 52), bei = (d, x = '') => `translateX(${d * nach}px) scaleX(${nach}) ${x}`;
+    t.style.transform = bei(lauer, 'scale(1.03, .9)'); k.classList.add('schnuppert'); // ducken und mit dem Po wackeln
+    t.animate(Array.from({ length: 13 }, (_, i) => ({ transform: bei(lauer, `scale(1.03, ${i < 2 ? 0.96 : 0.9}) rotate(${i < 3 ? 0 : i % 2 ? 2.5 : -2.5}deg)`) })), { duration: 1300 });
+    await warte(1300); if (!weiter()) return aus();
+    k.classList.replace('schnuppert', 'rennt'); t.style.transform = '';
+    w.animate([{ transform: bei(lauer) }, { transform: `translate(${ziel * nach * 0.55}px, -30px) scaleX(${nach}) rotate(-8deg)`, offset: 0.55 }, { transform: bei(ziel) }], { duration: 340, easing: 'ease-in', fill: 'forwards' });
+    await warte(320); if (!weiter()) { w.getAnimations().forEach(a => a.cancel()); return aus(); }
+    k.classList.replace('rennt', 'weg'); staub(k, 33 + (ziel + 8) * nach, 62, 'Paff!');
+    stein.animate(Array.from({ length: 11 }, (_, i) => ({ transform: i === 0 || i === 10 ? 'none' : `translateX(${i % 2 ? 3 : -3}px) rotate(${i % 2 ? 1.6 : -1.6}deg)` })), { duration: 800 });
+    await warte(850); w.getAnimations().forEach(a => a.cancel()); if (!weiter()) return aus();
+    k.classList.replace('weg', 'jubelt'); // Sieg! Zurück an den Platz und zweimal hüpfen
+    w.animate([{ transform: `translateX(${ziel * nach}px)` }, { transform: `translate(${ziel * nach * 0.5}px, -34px)`, offset: 0.17 }, { transform: 'none', offset: 0.36 }, { transform: 'scale(1.06, .92)', offset: 0.42 }, { transform: 'translateY(-22px)', offset: 0.55 }, { transform: 'scale(1.06, .92)', offset: 0.68 }, { transform: 'translateY(-18px)', offset: 0.8 }, { transform: 'none' }], { duration: 1500, easing: 'ease-in-out' });
+    await warte(2000); aus();
   }
   function miraText() {
     if (mira) return mira;
