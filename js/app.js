@@ -132,12 +132,15 @@
   const vorausKapitel = ci => (KAPITEL[ci].voraus || []).map(kapIdx).filter(j => j >= 0).map(j => KAPITEL[j]);
   // das Kapitel, das noch fehlt (für Sperrtexte); beim Turnierlager der erste noch offene Sternort
   const kapitelDavor = ci => { const v = vorausKapitel(ci); return v.find(c => !kapitelGeschafft(c)) || v[v.length - 1] || null; };
-  const kapitelOffen = ci => ci === 0 || ALLE_FREI || vorausKapitel(ci).every(kapitelGeschafft) || KAPITEL[ci].stationen.some(x => starsOf(x.id) > 0);
+  // Kindertest (26.12.): Mit window.KAT_FORTSETZUNG endet das Spiel für Kinder nach Kapitel 1. Gespeicherte Sterne bleiben unangetastet; im Testmodus ist alles offen.
+  const NUR_K1 = !!window.KAT_FORTSETZUNG && !TEST;
+  const kapitelOffen = ci => ci === 0 || ALLE_FREI || !NUR_K1 && (vorausKapitel(ci).every(kapitelGeschafft) || KAPITEL[ci].stationen.some(x => starsOf(x.id) > 0));
   const sternGeschafft = () => STERN.filter(kapitelGeschafft).length;
   const turniertorOffen = () => STERN.length > 0 && sternGeschafft() === STERN.length;
   // Sperrtext für ein Kapitel, das noch zu ist (ohne Satzzeichen am Ende)
   const akkusativ = n => n.replace(/^(Das|Der|Die) /, m => ({ 'Das ': 'das ', 'Der ': 'den ', 'Die ': 'die ' })[m]);
   function sperrText(ci) {
+    if (NUR_K1 && kapitelGeschafft(KAPITEL[0])) return 'Fortsetzung folgt';
     if (KAPITEL[ci].stern) return 'Die Sternorte öffnen sich nach dem Fischmarkt';
     if (ZIELWEG[0] === KAPITEL[ci]) return `Erst alle fünf Sternorte schaffen (${sternGeschafft()} von ${STERN.length}), dann öffnet sich das Turniertor`;
     const davor = kapitelDavor(ci); return davor ? `Erst ${akkusativ(davor.name)} schaffen` : 'Erst das Kapitel davor schaffen';
@@ -385,7 +388,13 @@
     return st.boss || st.gruppe === 'Aufstellung' ? '' : ch.stationen.slice(0, i + 1).filter(x => !x.bonus && x.gruppe === st.gruppe).length;
   }
   function markSeen(key) { progress.seen = progress.seen || {}; if (!progress.seen[key]) { progress.seen[key] = 1; store.save(progress); } }
+  let hafenEinstieg = null;
   function showScene(chId, part, alive = () => true) {
+    // Hafenfilm als Einführung in Kapitel 2: nur für Spielstände, die ihn nach dem ersten Orden weder gesehen noch übersprungen haben
+    if (chId === 'k2' && part === 'start' && hafenEinstieg) return hafenEinstieg; // Karte wird während des Films neu gezeichnet (Handy gedreht): nichts doppelt
+    if (chId === 'k2' && part === 'start' && !seen('k2-start') && !seen('hafenfilm') && kapitelGeschafft(KAPITEL[0]) && window.Vorspann) {
+      stopSpeak(); const film = Vorspann.spiele('hafen'); markSeen('hafenfilm'); return (hafenEinstieg = film.then(() => { hafenEinstieg = null; return showScene(chId, part, alive); }));
+    }
     const panels = (window.STORY && STORY[chId] && STORY[chId][part]) || [];
     if (!panels.length) return Promise.resolve();
     // Fable 20.12. (K3): An den Sternorten spricht der Baron „spät“ (p.spaet), wenn das Kind schon drei Sternorden
@@ -558,12 +567,12 @@
     const neuOrden = hat.some(o => !(progress.ordenGesehen || []).includes(o.kap));
     const neuOrt = !!n && n.ci > (progress.karteGesehen || 0);
     const schild = namensschild(), hallo = gruss(), ankunft = !!(opts && opts.ankunft);
-    const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
+    const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : NUR_K1 ? 'Kapitel 1 geschafft! Auf der Landkarte kannst du alles wiederholen.' : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer${hallo ? ' mit-gruss' : ''}">
       <div class="zimmer-kopf${kapitelGeschafft(KAPITEL[0]) ? ' filme' : ''}"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-vorspann">▶ Vorspann${kapitelGeschafft(KAPITEL[0]) ? '' : ' ansehen'}</button>${window.Vorspann && kapitelGeschafft(KAPITEL[0]) ? '<button class="linkbtn" id="z-hafenfilm">▶ Hafenfilm</button>' : ''}<button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
       <div class="raum">
         <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small></span>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="wandkarte" id="z-karte-bild" aria-hidden="true"></span><span class="schildchen"><b>Landkarte</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
+        <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="wandkarte" id="z-karte-bild" aria-hidden="true"></span><span class="schildchen"><b>Landkarte</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : NUR_K1 ? 'Katzendorf geschafft' : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${ordenBild(o, ordenGold(o))}</i>` : '<i></i>').join('')}${pokalGewonnen() ? `<i class="pokal-da">${POKAL_BILD}</i>` : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small></span>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
         <img class="karton hinten" src="bilder/karton-hinten.webp?v=1" alt="" draggable="false"><button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${ankunft ? (platz = 'karton') : katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button><img class="karton vorn" src="bilder/karton-vorn.webp?v=1" alt="" draggable="false">${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}
       </div>
@@ -658,7 +667,7 @@
     // Lehrkraft 12.12.: Die Übersicht ist jetzt die Landkarte; man kommt aus dem Zimmer hierher. Turnierpass und Fischkonto
     // entfallen (Orden statt Stempel, UX-Konzept 1); die Orden stehen im Regal.
     const jetzt = naechsteStation();
-    progress.karteGesehen = Math.max(progress.karteGesehen || 0, jetzt ? jetzt.ci : KAPITEL.length); store.save(progress);
+    if (jetzt || !NUR_K1) progress.karteGesehen = Math.max(progress.karteGesehen || 0, jetzt ? jetzt.ci : KAPITEL.length); store.save(progress);
     const WK = window.CatAttack && window.CatAttack.weltkarte;
     let html = WK ? `<div class="home landkarte mit-weltkarte"><div class="kd-kopf wk-kopf"><button class="btn kd-zurueck" id="z-zimmer">‹ Zimmer</button><div class="kd-titel">Landkarte</div><div class="wk-unter">Dein Weg zum Großen Katzenturnier</div></div><div class="weltkarte" id="weltkarte"></div>`
       : '<div class="home landkarte"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button><div class="reise-kopf"><span class="reise-symbol" aria-hidden="true">🗺️</span><h1>Landkarte</h1><p class="sub">Dein Weg zum Großen Katzenturnier</p></div>';
@@ -680,7 +689,7 @@
       const gold = kapitelGold(ch), od = ordenVon(ch), davor = kapitelDavor(ci), vorOrden = !!davor && ordenVon(davor);
       const zustand = kapitelGeschafft(ch) ? `<span class="ort-zustand geschafft">✓ geschafft${od ? ' · ' + od.symbol + ' Orden' : ''}</span>`
         : jetzt && jetzt.ci === ci ? '<span class="ort-zustand jetzt">Hier geht’s weiter</span>'
-        : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${!ch.stern && vorOrden && PFLICHTWEG.includes(ch) ? 'Erst den Orden davor holen' : sperrText(ci)}</span>`;
+        : chapterOpen ? '' : `<span class="ort-zustand zu">🔒 ${!NUR_K1 && !ch.stern && vorOrden && PFLICHTWEG.includes(ch) ? 'Erst den Orden davor holen' : sperrText(ci)}</span>`;
       const ortSymbole = ORT_SYMBOL; // wie auf der Landkarte, nach Kapitel-Kennung
       html += `<section class="chapter ort-${ci}${gold ? ' gold' : ''}${jetzt && jetzt.ci === ci ? ' aktuell' : ''}"><div class="ort-kopf"><span class="ort-symbol" aria-hidden="true">${ortSymbole[ch.id] || '🐾'}</span><div><h2>${ch.titel} · ${ch.name}${gold ? ' <span class="gold-mark" title="Gold: Extra-Stationen und fehlerfreie Prüfung">🏆</span>' : ''}</h2>${zustand}</div></div><div class="ch-sub">${ch.untertitel} · ${done} von ${ch.stationen.length} Stationen · ⭐ ${sterneKapitel(ch)} von ${ch.stationen.length * 3} Sternen${gold ? (od ? ' · Goldener Orden!' : ' · Gold!') : ''}</div>
         <div class="progress"><i style="width:${Math.round(done / ch.stationen.length * 100)}%"></i></div>`;

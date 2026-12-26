@@ -4,7 +4,7 @@
 // übersprungen) oder 'ersatz' (Film fehlt, ist defekt oder lädt dauerhaft nicht): Dann zeigt app.js die Bildergeschichte aus js/story.js.
 (function () {
   'use strict';
-  const FILME = { vorspann: { film: 'videos/vorspann.mp4', spur: 'videos/vorspann.vtt', name: 'Vorspann' }, hafen: { film: 'videos/maeusehafen.mp4', spur: 'videos/maeusehafen.vtt', name: 'Eine kleine Stärkung', blende: true } }, GEDULD = 15000; // so lange darf das Laden ohne jeden Fortschritt stehen
+  const FILME = { vorspann: { film: 'videos/vorspann.mp4', spur: 'videos/vorspann.vtt', name: 'Vorspann' }, hafen: { film: 'videos/maeusehafen.mp4?v=6', spur: 'videos/maeusehafen.vtt?v=6', name: 'Eine kleine Stärkung', blende: true } }, GEDULD = 15000; // so lange darf das Laden ohne jeden Fortschritt stehen
   const I = d => `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
   const ZEICHEN = { pause: I('M6 5h4v14H6zM14 5h4v14h-4z'), weiter: I('M8 5v14l11-7z'), ton: I('M3 9v6h4l5 5V4L7 9zM16.5 12A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z'), stumm: I('M3 9v6h4l5 5V4L7 9zM21 9.4 19.6 8 17 10.6 14.4 8 13 9.4 15.6 12 13 14.6 14.4 16 17 13.4 19.6 16 21 14.6 18.4 12z') };
   let laeuft = null, vorrat = null;
