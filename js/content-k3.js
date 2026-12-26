@@ -12,6 +12,14 @@ window.KAPITEL3 = {
   regelnKurz: 'Schlag alle schwarzen Figuren. Und denk dran: berührt, geführt!',
   stationen: [
     // Lehrkraft 25.12.: neue Stellungen für Bauernschlacht, Springer/Läufer und Könige (docs/MERKLISTE.md); Dame und Türme unverändert
+    // Mike 27.12.: erst Dame gegen Bauern, dann Bauern gegen Bauern
+    { id: 'k3-damejagd', titel: 'Die Dame räumt auf', gruppe: 'Dame gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 140,
+      runden: [
+        { fen: '8/pp1pp1pp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.65 },
+        { fen: '8/pppppppp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.7, intro: 'Jetzt gegen alle acht Bauern!' }
+      ],
+      intro: 'Deine Dame gegen die Bauern. Schlag alle, bevor einer unten ankommt und sich verwandelt!',
+      tipp: 'Stell die Dame nie schräg vor einen Bauern, sonst schlägt er sie. Schlag zuerst die Bauern, die am weitesten vorn sind.' },
     { id: 'k3-bauernschlacht', titel: 'Bauernschlacht', gruppe: 'Bauern gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [
         { fen: '8/1p1p1p2/8/8/8/8/1PPPPPP1/8 w - - 0 1', zufall: 0.35 },
@@ -20,14 +28,7 @@ window.KAPITEL3 = {
       ],
       intro: 'Bauern gegen Bauern. Bring einen Bauern auf die letzte Reihe, dort verwandelt er sich, am besten in eine Dame. Dann schlag mit ihr alle schwarzen Bauern!',
       tipp: 'Lass deine Bauern zusammen laufen: Ein Bauer beschützt den Bauern, der schräg vor ihm steht.' },
-    { id: 'k3-damejagd', titel: 'Die Dame räumt auf', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 140,
-      runden: [
-        { fen: '8/pp1pp1pp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.65 },
-        { fen: '8/pppppppp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.7, intro: 'Jetzt gegen alle acht Bauern!' }
-      ],
-      intro: 'Deine Dame gegen die Bauern. Schlag alle, bevor einer unten ankommt und sich verwandelt!',
-      tipp: 'Stell die Dame nie schräg vor einen Bauern, sonst schlägt er sie. Schlag zuerst die Bauern, die am weitesten vorn sind.' },
-    { id: 'k3-tuerme', lob7: true, titel: 'Das Turm-Team', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
+    { id: 'k3-tuerme', lob7: true, titel: 'Das Turm-Team', gruppe: 'Türme gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [{ fen: '8/pppppppp/8/8/8/8/8/R6R w - - 0 1', zufall: 0.65 }],
       intro: 'Zwei Türme gegen acht Bauern. Auf einer Reihe oder Linie schützen sich die Türme gegenseitig, wenn nichts dazwischensteht.',
       tipp: 'Stell einen Turm hinter die Bauern. Von dort schlägt er sie, ohne geschlagen zu werden.' },

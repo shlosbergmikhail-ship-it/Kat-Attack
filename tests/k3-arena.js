@@ -48,7 +48,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const knopf = re => [...doc.querySelectorAll('.overlay button')].find(x => re.test(x.textContent));
   const oeffne = async id => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(250); };
 
-  t(JSON.stringify(K3.stationen.map(s => s.id)) === JSON.stringify(['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-kick', 'k3-torwart', 'k3-sturm', 'k3-baron']), 'Katzenarena: neue Folge der Stationen, Prüfung am Ende');
+  t(JSON.stringify(K3.stationen.map(s => s.id)) === JSON.stringify(['k3-damejagd', 'k3-bauernschlacht', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-kick', 'k3-torwart', 'k3-sturm', 'k3-baron']), 'Katzenarena: neue Folge der Stationen, Prüfung am Ende');
   const kick = CA.findStation('k3-kick');
   t(kick.st.bonus && kick.st.ohneGold && typeof CA.TYPES.katzenkick === 'function', 'Katzenkick ist freiwillig und registriert');
   const fens = K3.stationen.filter(s => s.typ === 'minigame').flatMap(s => (s.runden || [{ fen: s.fen }]).map(r => r.fen));
