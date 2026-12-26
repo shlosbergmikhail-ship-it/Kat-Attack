@@ -368,7 +368,7 @@
     // Schild mit Figurenwahl (A.wahl, 24.12.: „Die Fleißigen“ im Mäusehafen): Sterne erst, wenn alle Stufen geschafft sind
     const alle = A.wahl ? A.wahl.flatMap(k => k.ids) : null, da = alle ? alle.filter(id => sterne(id)).length : 0;
     if (alle) Z.n = da === alle.length ? Math.min(...alle.map(sterne)) : 0;
-    const zeile = Z.n ? STERN(Z.n) : !Z.auf ? 'noch zu' : da ? `${da} von ${alle.length} ${A.beben ? 'Beben' : 'Stufen'}` : Z.frei ? 'freiwillig' : 'für die Brücke';
+    const zeile = Z.n ? STERN(Z.n) : !Z.auf ? 'noch zu' : da ? `${da} von ${alle.length} ${A.paar ? A.paar.wort : A.beben ? 'Beben' : 'Stufen'}` : Z.frei ? 'freiwillig' : 'für die Brücke';
     const cls = ['kd-abs', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt ? 'jetzt' : '', wackel === A.id ? 'wackeln' : ''].join(' ');
     const pos = `left:${px(x, l)}px;top:${py(y, l)}px;width:${w}px;height:${h}px`;
     const titel = `aria-label="${esc(A.wahl ? A.name : st.titel)}${Z.auf ? '' : ' (noch zu)'}" data-kd="${A.id}"`;
@@ -680,7 +680,7 @@
     const T = LAENDER[l].teile.find(t => !t.demo && t.id === id);
     if (T && !sterne(id) && b !== b.parentNode.querySelector(`.kd-stein[data-kd="${id}"]`)) return wackle(id, 'Fang beim ersten Stein an! Die Station hat mehrere Runden, und jeder Stein ist eine Runde.');
     if (T && T.stufen && T.stufen.length > 1 && T.stufen.every(x => sterne(x))) return stufenWahl(T);
-    const W = LAENDER[l].abs.find(a => a.id === id && a.wahl); if (W && !(W.beben && !W.wahl.some(w => sterne(w.ids[0])))) return figurenWahl(W); // Erdbeben: beim ersten Mal gleich los
+    const W = LAENDER[l].abs.find(a => a.id === id && a.wahl); if (W && !((W.beben || W.paar) && !W.wahl.some(w => sterne(w.ids[0])))) return figurenWahl(W); // Erdbeben: beim ersten Mal gleich los
     CA.openStation(ci, idx(id));
   }
   // Alle Stufen geschafft: Welche noch einmal?
@@ -693,12 +693,12 @@
   // Schild „Die Fleißigen“ (24.12.): erst die Figur wählen, dann geht es mit ihrer nächsten offenen Stufe weiter
   const matrosen = A => A.wahl.map(w => ({ name: w.name, da: w.ids.filter(id => sterne(id)).length, von: w.ids.length, auf: offen(w.ids[0]) }));
   function figurenWahl(A) {
-    const los = k => { const w = A.wahl[k], n = A.beben ? w.ids[0] : w.ids.find(id => !sterne(id)); if (n) CA.openStation(ci, idx(n)); else stufenWahl({ stufen: w.ids, titel: `${A.name}: ${w.name}` }); };
+    const los = k => { const w = A.wahl[k], n = A.beben || A.paar ? w.ids[0] : w.ids.find(id => !sterne(id)); if (n) CA.openStation(ci, idx(n)); else stufenWahl({ stufen: w.ids, titel: `${A.name}: ${w.name}` }); };
     if (A.schiff && window.SCHIFF) return SCHIFF.zeige({ name: A.name, figuren: matrosen(A), waehle: los });
     const o = document.createElement('div'); o.className = 'overlay';
-    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(A.name)}"><h3>${esc(A.name)}</h3><p>${A.beben ? 'Welches Beben möchtest du spielen?' : 'Mit welcher Figur willst du weiterüben? Mit jeder Stufe wird es schwerer.'}</p><div class="kd-wahl">${A.wahl.map((w, k) => {
+    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(A.name)}"><h3>${esc(A.name)}</h3><p>${A.paar ? A.paar.frage : A.beben ? 'Welches Beben möchtest du spielen?' : 'Mit welcher Figur willst du weiterüben? Mit jeder Stufe wird es schwerer.'}</p><div class="kd-wahl">${A.wahl.map((w, k) => {
       const da = w.ids.filter(id => sterne(id)).length, auf = offen(w.ids[0]);
-      return `<button class="btn" data-figur="${k}"${auf ? '' : ' disabled style="opacity:.55"'}>${auf ? '' : '🔒 '}${esc(w.name)} ${da === w.ids.length ? `<span class="stars">${STERN(Math.min(...w.ids.map(sterne)))}</span>` : `<small>${A.beben ? 'noch nicht geschafft' : `${da} von ${w.ids.length}`}</small>`}</button>`;
+      return `<button class="btn" data-figur="${k}"${auf ? '' : ' disabled style="opacity:.55"'}>${auf ? '' : '🔒 '}${esc(w.name)} ${da === w.ids.length ? `<span class="stars">${STERN(Math.min(...w.ids.map(sterne)))}</span>` : `<small>${A.beben || A.paar ? 'noch nicht geschafft' : `${da} von ${w.ids.length}`}</small>`}</button>`;
     }).join('')}</div><button class="btn" data-zu="1">Zurück zur Karte</button></div>`;
     o.addEventListener('click', e => {
       const b = e.target.closest('[data-figur],[data-zu]'); if (!b && e.target !== o) return;
@@ -817,7 +817,7 @@
     const ARENA = { name: 'Katzenarena', im: 'in der Katzenarena', nom: 'die Katzenarena', sub: 'Hier spielst du deine ersten Partien.', tint: '#F0D3A0', muster: 'keins', strasse: ['#B8743C', '#E6B36C'], label: [345, 172], figur: 'die Figuren', aus: 440, schritte: true,
       gruppen: [...new Set(CA.KAPITEL[k3].stationen.map(s => s.gruppe))], weg: [[215, 320], [800, 320], [800, 452], [345, 452], [345, 612], [530, 612]],
       teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 339 / 420 } : { bild: 'arena-stein-' + (i + 1), breite: 1.7, seite: HOCH[i] / 440, stand: 3 } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
-      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]] }] };
+      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]], paar: { frage: 'Willst du halten oder stürmen?', wort: 'Spielen' }, wahl: [{ name: 'Tatze im Tor', ids: ['k3-torwart'] }, { name: 'Du stürmst', ids: ['k3-sturm'] }] }] };
     CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', neugier: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
       startText: 'Willkommen in der Katzenarena! Noch schaut kaum jemand zu. Tippe auf den leuchtenden Stein und zeig, was du kannst!',
