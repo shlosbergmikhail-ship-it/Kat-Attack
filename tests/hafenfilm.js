@@ -3,6 +3,7 @@ const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom'), 
 (async () => {
   const errors = []; let ok = 0, fail = 0; const t = (c, m) => { if (c) { ok++; console.log('OK  ', m); } else { fail++; console.log('FEHL', m); } };
   t(fs.statSync(path.join(root, 'videos/maeusehafen.mp4')).size === 9676263 && (fs.readFileSync(path.join(root, 'videos/maeusehafen.vtt'), 'utf8').match(/-->/g) || []).length === 7, 'Film V6 und sieben Untertitel sind da');
+  t(/location\.protocol !== 'file:'\) window\.KAT_FORTSETZUNG = true;/.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8').split('js/vorspann.js')[0]), 'Öffentliche Seite: Schalter „Fortsetzung folgt“ steht vor den Skripten');
   async function start(vorher, kind) {
     const log = { play: 0 }, dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html') + (kind ? '' : '?test=turnier2027'),
       beforeParse(w) { if (kind) w.KAT_FORTSETZUNG = true; w.addEventListener('error', e => errors.push(e.message)); w.HTMLCanvasElement.prototype.getContext = () => null; w.scrollTo = () => {}; const M = w.HTMLMediaElement.prototype; M.canPlayType = () => 'probably'; M.load = () => {}; M.pause = () => {}; M.play = () => { log.play++; return Promise.resolve(); }; } });
