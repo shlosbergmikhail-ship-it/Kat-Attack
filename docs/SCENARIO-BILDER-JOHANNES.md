@@ -46,6 +46,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 27 | Fischdiebe (Nachtwache) | `dieb-schleicht.webp`, `dieb-ertappt.webp` | 25.12. |
 | 28 | Seepferdchen (Seepferdchen-Duell) | `seepferd-weiss.webp`, `seepferd-schwarz.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
 | 29 | Seeigel (Seepferdchen-Duell) | `seeigel.webp`, `seeigel-orange.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
+| 40 | Rettungsring (Hafenbecken) | `ring-hinten.webp`, `ring-vorn.webp` | 26.12. |
 
 Hinweise:
 
@@ -302,3 +303,8 @@ Modell `bfl-flux-2-klein-9b`, je 1 Credit. Schwarz-weiß `asset_Hy3QgPz2rseLa6WP
 
 **55. Bauernrutsche (Prototyp): Rutsche mit Heu, Kulisse Burghof, Turm für die Karte**  
 Modell `bfl-flux-2-klein-9b`, je 1 Credit, zusammen 3. Kennungen `asset_JoFWszKozbXf5goNqTX8FRaA` (`rutsche-dinge.jpg`), `asset_pJ9xiW8SJKtsbEPHNosnzEKJ` (`kulisse-burghof.jpg`), `asset_3znmBhBftmRaxe3R3AWx58rr` (`karte-rutsche.jpg`), alle in `docs/bilder/figuren/`. Ausgeschnitten mit `tools/rutsche-bilder.py`.
+
+**40. Rettungsring**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_6WdaQ9Xto48oXgQEbJyUsFor`, Seed 2612, 26.12.2026, 1 Credit, Tarif `cu-basic`
+
+> A single classic lifebuoy ring floating flat, seen from a low three-quarter angle so the ring appears as a wide flat ellipse (about twice as wide as high) with a big clearly open hole in the middle. Fat round tube, four broad red segments alternating with four cream-white segments, a thin beige rope looped loosely around the outside, held at the white segments. Hand-drawn children's storybook game icon style: thick clean dark brown outlines, soft flat cel shading, gentle highlight on top, warm colours. No text, no letters, no water, no shadow, no character. Centered, completely visible with generous margin. Plain uniform solid bright green background (#00FF00), the same green visible through the hole.
