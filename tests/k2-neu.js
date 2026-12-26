@@ -52,12 +52,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       }
       t(gut === 60, `${st.titel}: 60 erzeugte Stellungen, jede geht mit Opfern Schlag für Schlag auf, immer genau ein Schlag (${gut}/60)`);
     }
-    await oeffne('k2-schlagen', 300);
-    t(/Beispiel/.test(zaehler()) && brett().includes('R'), 'Der Turm schlägt: Vorführung mit dem Turm');
+    await oeffne('k2-was-schlagen', 300);
+    t(/Beispiel/.test(zaehler()) && brett().includes('R'), 'Was heißt Schlagen?: Vorführung mit dem Turm');
     // 25.12.: gesprochene Vorführung mit fester Stellung; jede Sprechblase hat eine ID, der Text ist der gesprochene Text
     const folge = [], S = w.STIMME, spruch = () => doc.querySelector('.say').dataset.spruch;
-    for (let i = 0; i < 600 && !/1\/3/.test(zaehler()); i++) { const x = spruch(); if (x && folge[folge.length - 1] !== x) { folge.push(x); if (sag() !== S.text(x)) folge.push('TEXT!'); } await sleep(40); }
-    t(folge.join() === [2, 5, 6, 7].map(i => 'k2-schlagen-demo-' + i).join(), 'Vorführung: vier Sprechblasen mit fester ID in der richtigen Reihenfolge: ' + folge.join());
+    for (let i = 0; i < 600 && !/1\/3/.test(zaehler()); i++) { const x = spruch(); if (x && /demo/.test(x) && folge[folge.length - 1] !== x) { folge.push(x); if (sag() !== S.text(x)) folge.push('TEXT!'); } await sleep(40); }
+    t(folge.join() === [1, 2, 3, 4, 7].map(i => 'k2-schlagen-demo-' + i).join(), 'Vorführung: fünf Sprechblasen mit fester ID in der richtigen Reihenfolge: ' + folge.join());
+    // Johannes 26.12.: Runde 3 – die Dame schlägt, Schwarz hat genau einen Opferzug (Springer h6), dann schlägt sie noch einmal
+    { const R = K2.stationen.find(s => s.id === 'k2-was-schlagen').runden[2], x = Array(64).fill(''); x[idx(R.start)] = 'Q'; R.schwarz.forEach(([p, q]) => { x[idx(q)] = p; });
+      const L = C.legalMoves(Object.assign(C.parseFEN(C.toFEN({ b: x, turn: 'w', castle: '', ep: -1, half: 0, full: 1 })), { variant: 'army' })).filter(m => m.cap); t(L.length === 1 && L[0].to === idx('h5') && CA.opferKette(C.toFEN({ b: x, turn: 'w', castle: '', ep: -1, half: 0, full: 1 })), 'Dame-Runde: genau ein Schlag, danach geht es sicher mit einem zweiten weiter'); }
+    await oeffne('k2-schlagen', 300); t(!/Beispiel/.test(zaehler()) && brett().includes('R') && ![...doc.querySelectorAll('.actions .btn')].some(b => /Vorführung|Beispiel/.test(b.textContent)), 'Der Turm schlägt: startet sofort, ohne Vorführung');
     const M = S.marken('k2-schlagen-demo-3', 3000); S.AUFNAHME['k2-schlagen-demo-3'] = { datei: 'x.mp3', marken: { los: 777 } };
     t(M.los > 500 && M.los < 2000 && S.marken('k2-schlagen-demo-3', 3000).los === 777 && !/[{}]/.test(S.text('k2-schlagen-demo-3')), 'Marken: erst geschätzt, mit Aufnahme genau; im Text nicht zu sehen'); delete S.AUFNAHME['k2-schlagen-demo-3'];
     for (let i = 0; i < 80 && !/1\/3/.test(zaehler()); i++) await sleep(200);

@@ -982,6 +982,14 @@
           const j = naechsteStufe();
           if (j >= 0) { openStation(ci, j); return; }
         }
+        // Johannes 26.12.: Nach dem großen Erdbeben rumpelt es noch einmal. „Ja!“ führt ins Nachbeben, „Reicht mir“ zurück auf die Karte
+        if (choice === 'Weiter' && st.danach && stars > 0 && !training && !starsOf(st.danach.id)) {
+          for (let n = 0; n < 2; n++) { ctx.shake(); if (!await ctx.wait(420)) return; }
+          const S = window.STIMME, sp = S && S.zu(st.danach.frage, 'mira'), antwort = ctx.overlay(`<div class="intro-dialog"><p class="id-mira"><img src="bilder/${SPRECHER.mira.bild}.png?v=1" alt="${SPRECHER.mira.name}"><span>${st.danach.frage}</span></p></div>`, ['Ja!', 'Reicht mir']);
+          if (sp) S.spiele(sp);
+          const ja = await antwort; if (!alive()) return;
+          if (ja === 0) { openStation(ci, ch.stationen.findIndex(x => x.id === st.danach.id)); return; }
+        }
         if (buehneAn && choice !== 'Nochmal') { current = null; buehne.heim(buehne.neu() ? 'neu' : 'gleich'); return; }
         // Nochmal: die schwächste Stufe des Steins; sind alle gleich gut, die gerade gespielte
         if (buehneAn) { const w = Math.min(...buehne.alle.map(starsOf)), s = starsOf(st.id) > w ? buehne.alle.find(id => starsOf(id) === w) : st.id; openStation(ci, ch.stationen.findIndex(x => x.id === s)); return; }

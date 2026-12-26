@@ -154,7 +154,7 @@ window.KAPITEL1 = {
     { id: 'k1-aufstellung', titel: 'Die Grundstellung', gruppe: 'Aufstellung', typ: 'setup',
       introFenster: true, intro: 'Stell alle weißen Figuren an ihren Platz!' },
     // Lehrkraft 21.12. (Idee nach „Owlys Überquerung“): zwei freiwillige Stufen zur Grundstellung, ohne Geschichte und ohne Zeit
-    { id: 'k1-erdbeben', bonus: true, titel: 'Das große Erdbeben', gruppe: 'Aufstellung', typ: 'erdbeben', stufe: 2,
+    { id: 'k1-erdbeben', bonus: true, titel: 'Das große Erdbeben', gruppe: 'Aufstellung', typ: 'erdbeben', stufe: 2, danach: { id: 'k1-nachbeben', frage: 'Oh, ein Nachbeben! Traust du dich?' }, // Johannes 26.12.: Sterne sind schon sicher, das Nachbeben ist freiwillig
       introFenster: true, intro: 'Alles durcheinander! Bring die Figuren wieder nach Hause.' },
     { id: 'k1-nachbeben', bonus: true, titel: 'Das Nachbeben', gruppe: 'Aufstellung', typ: 'erdbeben', stufe: 3,
       introFenster: true, intro: 'Bring alle nach Hause! Über Trümmer springt nur der Springer.' },
