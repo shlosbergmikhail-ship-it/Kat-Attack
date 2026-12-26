@@ -380,3 +380,4 @@ disco-tipp-stopp;kruemel;Hinweis;Optional;;;Schau, erst ein Zwischenstopp!;Schau
 disco-tipp-hell;kruemel;Hinweis;Optional;;;Die Tanzfläche ist hell. Schau, wer hinkommt!;Die Tanzfläche ist hell. Schau, wer hinkommt!;Voller Spielfreude, gut verständlich.;Vereinfachung 25.12.;disco-tipp-hell.wav
 disco-tipp-dunkel;kruemel;Hinweis;Optional;;;Die Tanzfläche ist dunkel. Schau, wer hinkommt!;Die Tanzfläche ist dunkel. Schau, wer hinkommt!;Voller Spielfreude, gut verständlich.;Vereinfachung 25.12.;disco-tipp-dunkel.wav
 kekse-sprung;brezel;Hinweis;Optional;;;Schau, so springt das Pferd!;Schau, so springt das Pferd!;Ruhig fragen. Zeit zum Nachdenken lassen.;Vereinfachung 25.12.;kekse-sprung.wav
+rennen-weiter;mira;Hinweis;Optional;;;Weiter, weiter!;Weiter, weiter!;Klar anleiten. Den Auftrag betonen.;app.js;rennen-weiter.wav

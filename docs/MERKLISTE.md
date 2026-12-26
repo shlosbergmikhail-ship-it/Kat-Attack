@@ -1,7 +1,12 @@
 # Merkliste (Stand 24.12.2026)
 
-## Kätzchen ist neugierig auf den nächsten Stein (Lehrkraft 26.12., erst Prüfseite)
-- [ ] Kapitel 1: beschnuppern, dreimal mit der Tatze antippen, zurückhüpfen; alle vier Rassen, höchstens viermal, nur wenn die Karte ruhig ist (`neugier` in `js/katzendorf.js`)
+## Nur noch Kapitel 1 zum Testen (Lehrkraft 26.12.): andere Kapitel vorerst nicht anfassen
+- [ ] Pferderennen: klares Schachbrett aus hellen und dunklen Holzfeldern statt Grün in Grün, auf den vier Zielfeldern steht Z-I-E-L (erst Prüfseite)
+- [ ] Fischflug beim Einsammeln klein und kurz, verdeckt das Brett nicht mehr (erst Prüfseite)
+- [ ] Zeitrennen zählen gefangene Fische statt leerer Bretter, keine Bemerkung zu Schritten; alte Rekorde werden umgerechnet (erst Prüfseite)
+
+## Kätzchen ist neugierig auf den nächsten Stein (Lehrkraft 26.12., übernommen, PR 145)
+- [x] Kapitel 1: beschnuppern, dreimal mit der Tatze antippen, zurückhüpfen; alle vier Rassen, höchstens viermal, nur wenn die Karte ruhig ist (`neugier` in `js/katzendorf.js`)
 
 ## Kapitel 1: zeigen statt erklären (Lehrkraft 25.12., übernommen, PR 144)
 - [x] Sätze kürzer und kindgerechter, ein Auftrag je Satz; 381 statt 399 Aufnahmen, obwohl viele zusammengesetzte Sätze jetzt auch aufgenommen werden können. Zahlen stehen oben in der Leiste, nicht im gesprochenen Satz

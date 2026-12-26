@@ -102,7 +102,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   doc.querySelector('[data-kdb="6"]').click(); await sleep(50);
   t(!!doc.querySelector('.landkarte') && !doc.querySelector('#app').classList.contains('kd-view'), 'Brücke zum Mäusehafen: zurück auf die Landkarte');
   // Lehrkraft 24.12.: Rekordschild erst nach dem Rennen, Hecken auf den Labyrinth-Steinen, Brücken ohne Schrift
-  { KD.land(0); const vor = !doc.querySelector('.kd-rekord'); P.rekorde = { 'k1-turm2': 7 }; KD.land(0); await sleep(20);
+  { KD.land(0); const vor = !doc.querySelector('.kd-rekord'); P.rekorde = { 'k1-turm2-fische': 7 }; KD.land(0); await sleep(20);
     t(vor && /Rekord\s*7/.test(abs('k1-turm2').textContent) && /karte-hecke\.webp/.test(stein('k1-turm-lab').innerHTML) && /karte-hecke-nacht/.test(stein('k1-dame2d').innerHTML) && !/Brücke/.test(doc.querySelector('[data-kdb="0"]').textContent), 'Rekordschild am Rennen, Heckenlabyrinthe, Brücke ohne Textfeld'); }
   // Katzenfarbe wie gewählt
   KD.land(0); await sleep(20);

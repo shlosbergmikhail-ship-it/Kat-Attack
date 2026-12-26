@@ -1259,7 +1259,7 @@
       b.clearArrows(); tipLevel = 0; ctx.pulse('tip', false);
       st.pos = to; moves++;
       let msg = '';
-      if (st.fish.delete(to)) msg = 'Fisch!';
+      if (st.fish.delete(to)) { msg = 'Fisch!'; if (opts.onFisch) opts.onFisch(R.fish.length - st.fish.size); }
       if (st.mice.delete(to)) msg = opts.capMsg || 'Maus gefangen!';
       if (st.type === 'p' && (to >> 3) === 7) {
         // Lehrkraft 9.12.: Die Auswahl erscheint trotzdem, dazu der Tipp „Nimm die Dame, sie ist die stärkste Figur“
@@ -1287,9 +1287,11 @@
         if (opts.onClear) opts.onClear();
         const stars = moves <= R.opt ? 3 : moves <= R.opt + 2 ? 2 : 1;
         // Johannes 14.12.: eigene Zugzahl nennen. Seit 25.12. steht die Zahl oben, der gesprochene Satz bleibt immer gleich
+        // Im Zeitspiel zählen nur die Fische, nicht die Schritte (Lehrkraft 26.12.)
+        if (opts.fast) { ctx.later(() => onDone({ moves, errors }), 250); return; }
         ctx.counter(moves <= R.opt ? `${moves} ${moves === 1 ? 'Zug' : 'Züge'} ✓` : `${moves} statt ${R.opt} ${R.opt === 1 ? 'Zug' : 'Züge'}`);
         ctx.say(moves <= R.opt ? 'Perfekt! Kürzer geht es nicht.' : 'Geschafft! Es geht sogar noch kürzer.', 'good');
-        ctx.later(() => onDone({ stars: usedTip ? Math.min(stars, 2) : stars, moves, errors }), opts.fast ? 250 : 900);
+        ctx.later(() => onDone({ stars: usedTip ? Math.min(stars, 2) : stars, moves, errors }), 900);
         return;
       }
       if (!targets(st.type, st.pos, w()).length || !plan(st.type, st.pos, [...st.fish], [...st.mice], st.walls, st.guards)) {
@@ -1585,15 +1587,17 @@
     round(); // die Vorführung (st.demo) ist seit 24.12. ein eigener Stein davor
   };
 
-  // Zeitrennen: so viele Bretter wie möglich in der Zeit
+  // Zeitrennen: so viele Fische wie möglich in der Zeit. Lehrkraft 26.12.: Gezählt werden Fische, nicht leere Bretter. Jedes Brett hat gleich
+  // viele Fische, darum bleiben die Sterne genau so schwer wie vorher. Alte Rekorde (in Brettern) werden umgerechnet, nichts geht verloren.
+  function fischRekord(st) { const r = progress.rekorde || {}; return r[st.id + '-fische'] || (r[st.id] || 0) * st.gen.fish; }
   TYPES.race = async (ctx, st) => {
     const type = st.figur;
     ctx.board.set({ pieces: [{ id: 1, p: type.toUpperCase(), sq: S('d4') }], items: {}, marks: {} });
     // Eigener Rekord (Lehrkraft 11.12.): nur auf diesem Gerät gespeichert
-    const rek = (progress.rekorde || {})[st.id] || 0;
-    const k0 = await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>${rek ? `<p class="kann">🏅 Dein Rekord: ${rek} ${rek === 1 ? 'Brett' : 'Bretter'}. Schaffst du ${rek + 1}?</p>` : ''}`, ['Los!']);
+    const rek = fischRekord(st), jeBrett = st.gen.fish, F = n => `${n} ${n === 1 ? 'Fisch' : 'Fische'}`;
+    const k0 = await ctx.overlay(`<h3>${st.titel}</h3><p>${st.intro}</p>${rek ? `<p class="kann">🏅 Dein Rekord: ${F(rek)}. Schaffst du ${rek + 1}?</p>` : ''}`, ['Los!']);
     if (k0 < 0 || !ctx.alive()) return;
-    let count = 0, game = null, over = false;
+    let count = 0, fertig = 0, game = null, over = false;
     const end = Date.now() + st.zeit * 1000;
     ctx.counter('🐟 0');
     const tick = setInterval(() => {
@@ -1602,17 +1606,17 @@
       ctx.timer(left + ' s', left <= 10);
       if (left === 0 && !over) {
         over = true; clearInterval(tick); ctx.select(() => false);
-        const [a, b2, c] = st.sterne; const stars = count >= c ? 3 : count >= b2 ? 2 : count >= a ? 1 : 0;
+        const [a, b2, c] = st.sterne.map(n => n * jeBrett); const stars = count >= c ? 3 : count >= b2 ? 2 : count >= a ? 1 : 0;
         const neu = count > rek;
-        if (neu) { progress.rekorde = Object.assign({}, progress.rekorde, { [st.id]: count }); store.save(progress); }
+        if (neu) { progress.rekorde = Object.assign({}, progress.rekorde, { [st.id + '-fische']: count }); store.save(progress); }
         const rText = neu && rek ? ` Neuer Rekord! Vorher waren es ${rek}.` : neu ? ' Das ist dein erster Rekord!' : rek ? ` Dein Rekord bleibt ${rek}.` : '';
-        ctx.finish(stars, `Du hast ${count} ${count === 1 ? 'Brett' : 'Bretter'} leer gesammelt.` + rText + (stars ? '' : ` Für einen Stern brauchst du ${a}.`), neu ? { html: '<p class="kann">🏅 Neuer Rekord!</p>' } : {});
+        ctx.finish(stars, `Du hast ${F(count)} gefangen!` + rText + (stars ? '' : ` Für einen Stern brauchst du ${F(a)}.`), neu ? { html: '<p class="kann">🏅 Neuer Rekord!</p>' } : {});
       }
     }, 200);
     function next() {
       if (over) return;
       const R = genCollect(type, st.gen);
-      game = playBoard(ctx, type, R, 2, () => { if (!over) next(); }, { fast: true, text: 'Weiter, weiter!', onClear: () => { if (!over) { count++; ctx.counter('🐟 ' + count); } } });
+      game = playBoard(ctx, type, R, 2, () => { if (!over) next(); }, { fast: true, text: 'Weiter, weiter!', onFisch: n => { if (!over) { count = Math.max(count, fertig * jeBrett + n); ctx.counter('🐟 ' + count); } }, onClear: () => { fertig++; } });
       ctx.say('Sammle alle Fische!');
     }
     ctx.buttons({ tip: () => game && game.tip() });
@@ -2292,6 +2296,6 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   showZimmer();
 })();

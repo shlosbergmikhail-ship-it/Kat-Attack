@@ -82,7 +82,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   P.rekorde = { 'k1-turm2': 5 };
   const o = CA.findStation('k1-turm2'); CA.openStation(o.ci, o.i); await sleep(300);
   const ov = [...doc.querySelectorAll('.overlay')].map(x => x.textContent).join(' ');
-  t(/Dein Rekord: 5 Bretter\. Schaffst du 6\?/.test(ov), 'Rennen: „Dein Rekord: 5 Bretter. Schaffst du 6?“');
+  t(/Dein Rekord: 15 Fische\. Schaffst du 16\?/.test(ov), 'Rennen: alter Rekord (5 Bretter mit je 3 Fischen) zählt als 15 Fische (Lehrkraft 26.12.)');
   t(/Neuer Rekord! Vorher waren es/.test(src) && /progress\.rekorde/.test(src), 'Neuer Rekord wird gespeichert und gemeldet');
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`);
