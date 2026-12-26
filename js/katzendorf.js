@@ -680,7 +680,7 @@
     const T = LAENDER[l].teile.find(t => !t.demo && t.id === id);
     if (T && !sterne(id) && b !== b.parentNode.querySelector(`.kd-stein[data-kd="${id}"]`)) return wackle(id, 'Fang beim ersten Stein an! Die Station hat mehrere Runden, und jeder Stein ist eine Runde.');
     if (T && T.stufen && T.stufen.length > 1 && T.stufen.every(x => sterne(x))) return stufenWahl(T);
-    const W = LAENDER[l].abs.find(a => a.id === id && a.wahl); if (W && !((W.beben || W.paar) && !W.wahl.some(w => sterne(w.ids[0])))) return figurenWahl(W); // Erdbeben: beim ersten Mal gleich los
+    const W = LAENDER[l].abs.find(a => a.id === id && a.wahl); if (W && !(W.beben && !W.wahl.some(w => sterne(w.ids[0])))) return figurenWahl(W); // Erdbeben: beim ersten Mal gleich los
     CA.openStation(ci, idx(id));
   }
   // Alle Stufen geschafft: Welche noch einmal?

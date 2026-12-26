@@ -48,7 +48,7 @@ window.KAPITEL3 = {
     // Johannes 26.12.: neues Bonusspiel an der Stelle von „Springer fangen“ (js/torwart.js), freiwillig, nicht nötig für Gold
     { id: 'k3-torwart', bonus: true, ohneGold: true, titel: 'Tatze im Tor', gruppe: 'Freies Spiel', typ: 'torwart', danach: { id: 'k3-sturm', von: 'tatze', frage: 'Rollentausch! Willst du jetzt stürmen, und ich halte?' }, sprecher: 'tatze', coords: false,
       intro: 'Du bist im Tor! Schlag die Bauern, wenn sie in deinen Strafraum kommen. Nach jedem Zug laufen alle ein Feld weiter.' },
-    // Johannes 26.12.: Rollentausch (js/sturm.js). Tatze fragt nach dem ersten Spiel im Tor; danach wählt das Kind am Tor aus
+    // Johannes 26.12.: Rollentausch (js/sturm.js). Am Tor wählt das Kind aus, dazu fragt Tatze nach dem ersten Spiel im Tor
     { id: 'k3-sturm', bonus: true, ohneGold: true, titel: 'Du stürmst', gruppe: 'Freies Spiel', typ: 'sturm', sprecher: 'tatze', coords: false,
       intro: 'Jetzt stürmst du, und ich halte! Bring einen Bauern ins Tor. Wir ziehen abwechselnd.' },
 
