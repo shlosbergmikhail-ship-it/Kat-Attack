@@ -23,7 +23,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   t(!!KD && KD.LAENDER.length === 7, 'Sieben Länder: Turm, Läufer, Dame, König, Springer, Bauer, Dorfplatz');
   // Jede Station von Kapitel 1 steht genau einmal auf der Karte
-  { const alle = KD.LAENDER.flatMap(L => [...L.teile.filter(x => !x.demo).map(x => x.id), ...L.abs.map(x => x.id)]).sort();
+  { const alle = KD.LAENDER.flatMap(L => [...L.teile.filter(x => !x.demo).map(x => x.id), ...L.abs.flatMap(x => (x.wahl ? x.wahl.flatMap(y => y.ids) : [x.id]))]).sort(); // 26.12.: ein Gebäude für beide Beben
     const k1 = CA.KAPITEL[0].stationen.map(s => s.id).sort();
     t(JSON.stringify(alle) === JSON.stringify(k1), 'Alle Stationen von Kapitel 1 stehen genau einmal auf der Karte (' + alle.length + ')'); }
   // Steine = Runden der Figuren-Station (mit Vorführung ein Stein mehr)

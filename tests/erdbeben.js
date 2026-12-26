@@ -34,7 +34,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const K1 = CA.KAPITEL[0], ids = K1.stationen.map(s => s.id);
   t(ids.indexOf('k1-erdbeben') === ids.indexOf('k1-aufstellung') + 1 && ids.indexOf('k1-nachbeben') === ids.indexOf('k1-erdbeben') + 1 && ids.indexOf('k1-boss') === ids.indexOf('k1-nachbeben') + 1
     && ['k1-erdbeben', 'k1-nachbeben'].every(id => CA.findStation(id).st.bonus && CA.findStation(id).st.typ === 'erdbeben'), 'Dorfplatz: großes Erdbeben und Nachbeben als Extra-Stationen zwischen Grundstellung und Prüfung');
-  t(w.CatAttack.katzendorf.LAENDER[6].abs.map(a => a.id).join() === 'k1-erdbeben,k1-nachbeben', 'Dorfkarte: zwei Kästen neben der Grundstellung');
+  { const D = CA.katzendorf, tippe = id => doc.querySelector(`[data-kd="${id}"]`).click(), knopf = r => [...doc.querySelectorAll('.overlay button')].find(b => r.test(b.textContent)), zu = () => doc.querySelectorAll('.overlay').forEach(x => x.remove());
+    // Johannes 26.12.: ein Gebäude für beide Beben
+    t(D.LAENDER[6].abs.map(a => a.id).join() === 'k1-erdbeben' && D.LAENDER[6].abs[0].wahl.flatMap(x => x.ids).join() === 'k1-erdbeben,k1-nachbeben', 'Dorfkarte: ein Gebäude für Erdbeben und Nachbeben');
+    P.stars['k1-aufstellung'] = 3; D.land(6); tippe('k1-erdbeben'); await sleep(200); t(!!doc.querySelector('#app.station-view') && !doc.querySelector('.kd-wahl'), 'Beim ersten Mal geht es gleich ins große Erdbeben');
+    const loese = async () => { const los = knopf(/^Los!/); if (los) los.click(); await sleep(1800); for (const z of w.Erdbeben.aktuell().weg.slice().reverse()) { tap(z.nach); tap(z.von); await sleep(5); } await sleep(1400); };
+    await loese(); t(CA.starsOf('k1-erdbeben') > 0, 'Sterne sind da, bevor das Nachbeben kommt'); knopf(/^Weiter/).click(); await sleep(1200);
+    t(/Oh, ein Nachbeben! Traust du dich\?/.test((doc.querySelector('.overlay') || {}).textContent) && !!knopf(/^Ja!/), 'Danach fragt Mira nach dem Nachbeben');
+    knopf(/^Reicht mir/).click(); await sleep(200); t(!!doc.querySelector('.kd-welt') && /1 von 2 Beben/.test(doc.querySelector('[data-kd="k1-erdbeben"]').textContent), '„Reicht mir“: zurück auf den Dorfplatz, 1 von 2 Beben');
+    tippe('k1-erdbeben'); t(/Welches Beben möchtest du spielen/.test(doc.querySelector('.overlay').textContent) && doc.querySelectorAll('.overlay [data-figur]').length === 2, 'Später wählt das Kind selbst'); knopf(/Das große Erdbeben/).click(); await sleep(200);
+    await loese(); knopf(/^Weiter/).click(); await sleep(1200); knopf(/^Ja!/).click(); await sleep(200);
+    t(/Nachbeben/.test(doc.querySelector('.topbar .title').textContent), '„Ja!“ führt direkt ins Nachbeben'); await loese(); knopf(/^Weiter/).click(); await sleep(1200);
+    t(!!doc.querySelector('.kd-welt') && !knopf(/^Ja!/) && /★/.test(doc.querySelector('[data-kd="k1-erdbeben"]').textContent), 'Beide geschafft: Sterne am Gebäude, keine weitere Frage');
+    zu(); delete P.stars['k1-erdbeben']; delete P.stars['k1-nachbeben']; }
   for (const id of ['k1-erdbeben', 'k1-nachbeben']) {
     const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(200);
     const los = doc.querySelector('.overlay [data-k]'); if (los) los.click();

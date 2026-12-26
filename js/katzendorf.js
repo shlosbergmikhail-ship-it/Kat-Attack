@@ -65,8 +65,8 @@
       weg: [[60, 150], [220, 150], [440, 150], [440, 400], [940, 400]],
       teile: [{ id: 'k1-aufstellung', steine: [[220, 150]], symbol: 'grund' }, { id: 'k1-boss', steine: [[440, 400]], symbol: 'pruef' }],
       // Lehrkraft 21.12.: großes Erdbeben und Nachbeben als Extra-Stationen neben der Grundstellung
-      abs: [{ id: 'k1-erdbeben', form: 'beben', bild: 'karte-erdbeben', box: [90, 226, 262, 262], wege: [] },
-        { id: 'k1-nachbeben', form: 'nachbeben', bild: 'karte-nachbeben', box: [90, 506, 262, 262], wege: [] }] }
+      // Johannes 26.12.: ein Gebäude für beide. Erst das Beben, danach fragt Mira nach dem Nachbeben (danach in content-k1.js); später wählt das Kind hier aus
+      abs: [{ id: 'k1-erdbeben', form: 'beben', bild: 'karte-erdbeben', name: 'Das große Erdbeben', beben: true, box: [90, 260, 300, 300], wege: [], wahl: [{ name: 'Das große Erdbeben', ids: ['k1-erdbeben'] }, { name: 'Das Nachbeben', ids: ['k1-nachbeben'] }] }] }
   ];
   // Lehrkraft 24.12.2026 („Responsive Design“, „die Steinbuttons sind zu klein, zu viele Leerflächen“): Kapitel 1 hat drei Formate.
   // hoch = Handy und Tablet hochkant (die Länder liegen untereinander, die Brücke unten), flach = quer und Laptop, quer = der frühere Aufbau (Grundmaße).
@@ -80,8 +80,8 @@
       { haus: [2, 72, 232], weg: [[300, 0], [300, 125], [490, 125], [490, 295], [300, 295], [300, 355], [110, 355], [110, 488], [170, 488], [170, 720]], st: [[300, 125], [490, 125], [490, 312], [300, 325], [110, 355]], aus: 170, label: [16, 46], abs: [[288, 400, 304, 232, [[[170, 520], [292, 520]]]]] },
       { haus: [392, 66, 200], weg: [[170, 0], [110, 125], [300, 215], [490, 308], [278, 418], [110, 492], [300, 532], [300, 720]], st: [[110, 125], [300, 215], [490, 308], [278, 418], [110, 492]], aus: 300, label: [330, 58], abs: [[404, 440, 194, 212, [[[300, 530], [404, 530]]]]] },
       { haus: [262, 90, 338], weg: [[300, 0], [300, 62], [102, 62], [102, 440], [470, 440], [470, 720]], st: [[102, 84], [102, 262], [98, 440], [260, 440], [410, 440]], nb: { 3: 128, 4: 128 }, aus: 470, label: [338, 58], abs: [] },
-      { weg: [[470, 0], [470, 452], [165, 452], [165, 720]], st: [[470, 164], [165, 496]], aus: 165, label: [16, 262], abs: [[34, 42, 250, 226, []], [222, 240, 206, 192, []]],
-        extra: [['ort-rathaus', 44, 262, 192], ['ort-brunnen', 428, 290, 136], ['ort-stand-gruen', 4, 592, 98], ['ort-baron', 334, 474, 226]] }
+      { weg: [[470, 0], [470, 452], [165, 452], [165, 720]], st: [[470, 164], [165, 496]], aus: 165, label: [16, 262], abs: [[16, 14, 296, 262, []]],
+        extra: [['ort-rathaus', 226, 262, 192], ['ort-brunnen', 428, 290, 136], ['ort-stand-gruen', 4, 592, 98], ['ort-baron', 334, 474, 226]] }
     ],
     flach: [
       { haus: [654, -4, 160], weg: [[90, 105], [90, 290], [265, 290], [265, 105], [465, 105], [465, 324], [1000, 324]], st: [[90, 105], [90, 290], [265, 290], [265, 105], [465, 105]], aus: 290, label: [500, 352], abs: [[508, 40, 200, 220, [[[608, 324], [608, 262]]]]] },
@@ -90,7 +90,7 @@
       { haus: [262, 0, 260], weg: [[0, 290], [120, 290], [185, 240], [300, 240], [350, 290], [440, 290], [490, 240], [600, 240], [645, 290], [1000, 290]], st: [[95, 290], [245, 240], [395, 290], [545, 240], [690, 290]], aus: 290, label: [14, 12], abs: [[628, -8, 180, 192, [[[776, 290], [776, 190]]]]] },
       { haus: [14, 0, 170], weg: [[0, 290], [90, 290], [235, 215], [380, 140], [490, 290], [630, 215], [760, 290], [1000, 290]], st: [[90, 290], [235, 215], [380, 140], [490, 290], [630, 215]], aus: 290, label: [574, 338], abs: [[654, -14, 170, 184, [[[760, 290], [760, 174]]]]] },
       { haus: [300, 2, 410], weg: [[0, 290], [1000, 290]], st: [[90, 290], [229, 290], [408, 290], [566, 290], [712, 290]], aus: 290, label: [14, 12], abs: [] },
-      { haus: [838, 8, 160], weg: [[0, 290], [1000, 290]], st: [[100, 290], [648, 290]], aus: 290, label: [14, 12], abs: [[186, 24, 216, 200, []], [408, 14, 216, 200, []]],
+      { haus: [838, 8, 160], weg: [[0, 290], [1000, 290]], st: [[100, 290], [648, 290]], aus: 290, label: [14, 12], abs: [[262, -14, 262, 238, []]],
         extra: [['ort-rathaus', 628, 26, 190], ['ort-stand-rot', 200, 308, 112], ['ort-brunnen', 334, 236, 130], ['ort-stand-gruen', 462, 314, 96], ['ort-baron', 728, 240, 206]] }
     ]
   };
@@ -368,7 +368,7 @@
     // Schild mit Figurenwahl (A.wahl, 24.12.: „Die Fleißigen“ im Mäusehafen): Sterne erst, wenn alle Stufen geschafft sind
     const alle = A.wahl ? A.wahl.flatMap(k => k.ids) : null, da = alle ? alle.filter(id => sterne(id)).length : 0;
     if (alle) Z.n = da === alle.length ? Math.min(...alle.map(sterne)) : 0;
-    const zeile = Z.n ? STERN(Z.n) : !Z.auf ? 'noch zu' : da ? `${da} von ${alle.length} Stufen` : Z.frei ? 'freiwillig' : 'für die Brücke';
+    const zeile = Z.n ? STERN(Z.n) : !Z.auf ? 'noch zu' : da ? `${da} von ${alle.length} ${A.beben ? 'Beben' : 'Stufen'}` : Z.frei ? 'freiwillig' : 'für die Brücke';
     const cls = ['kd-abs', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt ? 'jetzt' : '', wackel === A.id ? 'wackeln' : ''].join(' ');
     const pos = `left:${px(x, l)}px;top:${py(y, l)}px;width:${w}px;height:${h}px`;
     const titel = `aria-label="${esc(A.wahl ? A.name : st.titel)}${Z.auf ? '' : ' (noch zu)'}" data-kd="${A.id}"`;
@@ -676,7 +676,7 @@
     const T = LAENDER[l].teile.find(t => !t.demo && t.id === id);
     if (T && !sterne(id) && b !== b.parentNode.querySelector(`.kd-stein[data-kd="${id}"]`)) return wackle(id, 'Fang beim ersten Stein an! Die Station hat mehrere Runden, und jeder Stein ist eine Runde.');
     if (T && T.stufen && T.stufen.length > 1 && T.stufen.every(x => sterne(x))) return stufenWahl(T);
-    const W = LAENDER[l].abs.find(a => a.id === id && a.wahl); if (W) return figurenWahl(W);
+    const W = LAENDER[l].abs.find(a => a.id === id && a.wahl); if (W && !(W.beben && !W.wahl.some(w => sterne(w.ids[0])))) return figurenWahl(W); // Erdbeben: beim ersten Mal gleich los
     CA.openStation(ci, idx(id));
   }
   // Alle Stufen geschafft: Welche noch einmal?
@@ -689,12 +689,12 @@
   // Schild „Die Fleißigen“ (24.12.): erst die Figur wählen, dann geht es mit ihrer nächsten offenen Stufe weiter
   const matrosen = A => A.wahl.map(w => ({ name: w.name, da: w.ids.filter(id => sterne(id)).length, von: w.ids.length, auf: offen(w.ids[0]) }));
   function figurenWahl(A) {
-    const los = k => { const w = A.wahl[k], n = w.ids.find(id => !sterne(id)); if (n) CA.openStation(ci, idx(n)); else stufenWahl({ stufen: w.ids, titel: `${A.name}: ${w.name}` }); };
+    const los = k => { const w = A.wahl[k], n = A.beben ? w.ids[0] : w.ids.find(id => !sterne(id)); if (n) CA.openStation(ci, idx(n)); else stufenWahl({ stufen: w.ids, titel: `${A.name}: ${w.name}` }); };
     if (A.schiff && window.SCHIFF) return SCHIFF.zeige({ name: A.name, figuren: matrosen(A), waehle: los });
     const o = document.createElement('div'); o.className = 'overlay';
-    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(A.name)}"><h3>${esc(A.name)}</h3><p>Mit welcher Figur willst du weiterüben? Mit jeder Stufe wird es schwerer.</p><div class="kd-wahl">${A.wahl.map((w, k) => {
+    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(A.name)}"><h3>${esc(A.name)}</h3><p>${A.beben ? 'Welches Beben möchtest du spielen?' : 'Mit welcher Figur willst du weiterüben? Mit jeder Stufe wird es schwerer.'}</p><div class="kd-wahl">${A.wahl.map((w, k) => {
       const da = w.ids.filter(id => sterne(id)).length, auf = offen(w.ids[0]);
-      return `<button class="btn" data-figur="${k}"${auf ? '' : ' disabled style="opacity:.55"'}>${auf ? '' : '🔒 '}${esc(w.name)} ${da === w.ids.length ? `<span class="stars">${STERN(Math.min(...w.ids.map(sterne)))}</span>` : `<small>${da} von ${w.ids.length}</small>`}</button>`;
+      return `<button class="btn" data-figur="${k}"${auf ? '' : ' disabled style="opacity:.55"'}>${auf ? '' : '🔒 '}${esc(w.name)} ${da === w.ids.length ? `<span class="stars">${STERN(Math.min(...w.ids.map(sterne)))}</span>` : `<small>${A.beben ? 'noch nicht geschafft' : `${da} von ${w.ids.length}`}</small>`}</button>`;
     }).join('')}</div><button class="btn" data-zu="1">Zurück zur Karte</button></div>`;
     o.addEventListener('click', e => {
       const b = e.target.closest('[data-figur],[data-zu]'); if (!b && e.target !== o) return;

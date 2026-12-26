@@ -150,6 +150,7 @@ window.SPRECHBUCH = {
   "k1-aufstellung-kann": ["mira", "Du kannst die Grundstellung aufbauen."],
   "k1-erdbeben-intro": ["mira", "Alles durcheinander! Bring die Figuren wieder nach Hause."],
   "k1-erdbeben-kann": ["mira", "Du bringst die Figuren mit richtigen Zügen in die Grundstellung zurück."],
+  "k1-nachbeben-frage": ["mira", "Oh, ein Nachbeben! Traust du dich?"],
   "k1-nachbeben-intro": ["mira", "Bring alle nach Hause! Über Trümmer springt nur der Springer."],
   "k1-nachbeben-kann": ["mira", "Du planst, welche Figur zuerst ziehen muss, damit die anderen durchkommen."],
   "k1-boss-intro": ["brezel", "Dein erster Zug zählt! Fünf von sechs Fischen musst du fangen."],
