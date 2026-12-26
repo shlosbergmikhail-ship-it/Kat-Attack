@@ -324,3 +324,24 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_GiwVimMGhdf4uJ4LWbc7aNyU`, Seed 261
 
 **59. Holzbühne und Staubwolke**  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_GPc4ssB5R27c86hoxGibJ6Yc`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Die Figuren darauf stammen aus `stationen-figuren-gold.jpg` (Kapitel 1), schwarze Figuren umgefärbt. Datei: `docs/bilder/figuren/arena-buehne-staubwolke.jpg`.
+
+**60. Ruderboot im Mäusehafen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_VUk6XnTdRvnLGYxXKVJbv1Yh`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Der Streifen ist je nach Aufgabe umgefärbt, die Figuren stammen aus `stationen-figuren-gold.jpg` (Kapitel 1). Zusammengesetzt in `bilder/hafen-boote.webp` (14 Boote untereinander). Datei: `docs/bilder/figuren/hafen-ruderboot.jpg`.
+
+**61. Segelboot, Pfosten und Wasserspritzer**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_hoUhG7funnBBEDvctc7Qorao`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Segelboot für die Prüfung, Pfosten als `bilder/hafen-pfosten.webp`. Datei: `docs/bilder/figuren/hafen-segelboot-pfosten-spritzer.jpg`.
+
+**62. Steg im Mäusehafen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_zcZGP5GWgyPjTuaeWdbRKuyD`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Gerade gezogen und entlang des Weges zusammengesetzt in `bilder/hafen-steg.webp`; wer den Weg in `js/katzendorf.js` (HAFEN) ändert, muss dieses Bild neu bauen. Datei: `docs/bilder/figuren/hafen-steg.jpg`.
+
+**63. Kai mit Kran, Kisten, Laterne und Poller**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_awTXR6cbva1kmEJ54HcvfLet`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 62. Kran, Kisten, Laterne und Poller einzeln ausgeschnitten und auf den Kai `bilder/hafen-kai.webp` gesetzt, der vor Flosses Schiff liegt. Am selben Tag: `hafen-bucht.webp` scharf aus dem Original (Bild 3) neu gebaut. Datei: `docs/bilder/figuren/hafen-kai.jpg`.
+
+**64. Landkarte: Katzendorf**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_AieHe24jGdwb3aQRq5se92ny`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-katzendorf.jpg`.
+
+**65. Landkarte: Mäusehafen**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_c5Sc1q8AkrSfa9vb87m9YNeV`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-maeusehafen.jpg`.
+
+**66. Landkarte: Katzenarena**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_QPGp2pCziYa3PpajkLoP82ou`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-katzenarena.jpg`.

@@ -136,7 +136,7 @@
   const STERN = n => '★'.repeat(n);
   // Gemalter Stationsstein (js/stationsbilder.js, 25.12.): Maße in Kartenpunkten; null = runder Stein wie bisher
   const NEU = l => { const S = window.STATIONSBILDER; return !!(S && S.an && cfg.geo && S.laender.includes(LAENDER[l].name)); };
-  const ort = (T, l) => { const O = T.ortBild || (NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]); return O ? { bild: O.bild, b: O.breite * GR, h: O.breite * O.seite * GR, stand: O.stand } : null; };
+  const ort = (T, l) => { const O = T.ortBild || (NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]); return O ? { bild: O.bild, b: O.breite * GR, h: O.breite * O.seite * GR, stand: O.stand, y: O.y } : null; };
 
   let land = 0, ansicht = 'dorf', mira = '', wackel = null, groesse = null;
 
@@ -295,7 +295,7 @@
     const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
     LAENDER.forEach((L, i) => { if (torHier(i)) s += landsaum(i); });
     let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
-    if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=1" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
+    if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=2" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) baeche += torHier(i) ? mauer(i) : `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
     else { s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
@@ -304,7 +304,8 @@
       if (L.steg) { // Holzsteg (Entwurf: Johannes): Schatten, Pfosten, Rand, Bretter; folgt immer dem Weg
         const A0 = L.abs.filter(A => A.anleger).map(A => linie(P(i, A.anleger))).join(' '); // Anlegestelle: ein Stück Steg zum Schiff
         const e = linie(P(i, L.weg)) + (A0 ? ' ' + A0 : ''), w = (c, b, x) => `<path d="${e}" fill="none" stroke="${c}" stroke-width="${b}" stroke-linejoin="round" ${x || ''}/>`;
-        s += `<g transform="translate(5 11)" opacity=".28">${w('#0E3F6B', 50)}</g>` + w('#5A3518', 60, 'stroke-dasharray="11 74" stroke-dashoffset="-30"') + w('#5A3518', 48) + w('#B9834F', 42) + w('#C99663', 42, 'stroke-dasharray="17 19"') + w('#7A4B26', 42, 'stroke-dasharray="2 16"');
+        if (L.stegBild) s += `<image href="bilder/${L.stegBild}.webp?v=3" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`; // gemalter Steg: das Bild folgt genau diesem Weg, wer den Weg ändert, muss es neu bauen
+        else s += `<g transform="translate(5 11)" opacity=".28">${w('#0E3F6B', 50)}</g>` + w('#5A3518', 60, 'stroke-dasharray="11 74" stroke-dashoffset="-30"') + w('#5A3518', 48) + w('#B9834F', 42) + w('#C99663', 42, 'stroke-dasharray="17 19"') + w('#7A4B26', 42, 'stroke-dasharray="2 16"');
         L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${px(p[0], i)} ${py(p[1], i)} L${px(q[0], i)} ${py(q[1], i)}`).join(' ')}" fill="none" stroke="#FFF4DC" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
         return;
       }
@@ -368,7 +369,7 @@
     // Schild mit Figurenwahl (A.wahl, 24.12.: „Die Fleißigen“ im Mäusehafen): Sterne erst, wenn alle Stufen geschafft sind
     const alle = A.wahl ? A.wahl.flatMap(k => k.ids) : null, da = alle ? alle.filter(id => sterne(id)).length : 0;
     if (alle) Z.n = da === alle.length ? Math.min(...alle.map(sterne)) : 0;
-    const zeile = Z.n ? STERN(Z.n) : !Z.auf ? 'noch zu' : da ? `${da} von ${alle.length} ${A.beben ? 'Beben' : 'Stufen'}` : Z.frei ? 'freiwillig' : 'für die Brücke';
+    const zeile = Z.n ? STERN(Z.n) : !Z.auf ? 'noch zu' : da ? `${da} von ${alle.length} ${A.paar ? A.paar.wort : A.beben ? 'Beben' : 'Stufen'}` : Z.frei ? 'freiwillig' : 'für die Brücke';
     const cls = ['kd-abs', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt ? 'jetzt' : '', wackel === A.id ? 'wackeln' : ''].join(' ');
     const pos = `left:${px(x, l)}px;top:${py(y, l)}px;width:${w}px;height:${h}px`;
     const titel = `aria-label="${esc(A.wahl ? A.name : st.titel)}${Z.auf ? '' : ' (noch zu)'}" data-kd="${A.id}"`;
@@ -382,7 +383,7 @@
     const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : st.typ === 'torwart' ? (CA.progress().rekorde || {})[A.id + '-gehalten'] || 0 : 0;
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
-    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
+    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=1" alt="" draggable="false" style="left:${-px(x, l)}px;top:${555 - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
     if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=1" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
@@ -408,18 +409,23 @@
       const O = ort(T, l), hecke = !O && HECKE[T.symbol], klein = hecke && !/^lab|thron/.test(T.symbol);
       const inhalt = O ? ortBild(O) + (nr ? `<small class="kd-nr">${nr}</small>` : '') : hecke ? `<img src="bilder/${hecke}.webp?v=1" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
         : T.symbol ? SYMBOL[T.symbol] : erster && demo ? SYMBOL.vor : T.krone && letzter ? SYMBOL.krone : `<span>${nr || (demo ? k : k + 1)}</span>`;
-      const cls = ['kd-stein', O ? 'ort' : '', T.ortBild ? 'allein' : '', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
+      const cls = ['kd-stein', O ? 'ort' : '', T.ortBild ? 'allein' : '', T.pfosten ? 'boot' : '', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + T.nr[0] + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
-      h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="--gr:${gr}px;${O ? `--b:${O.b}px;` : ''}left:${X - gr / 2}px;top:${Y - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
+      if (T.pfosten) { // Pfosten auf dem Steg, daran ist das Boot festgebunden
+        const PX = px(T.pfosten[0], l), PY = py(T.pfosten[1], l), hb = (T.symbol === 'pruef' ? 1.8 : 1.62) * GR, bx = X + hb * .475, by = Y + gr / 2 - hb * .3;
+        const seil = `M${bx - PX} ${by - PY}Q${(bx - PX) * .5} ${by - PY + 12} -8 -14`;
+        h += `<div class="kd-pfosten" aria-hidden="true" style="left:${PX}px;top:${PY}px"><img src="bilder/hafen-pfosten.webp?v=1" alt="" draggable="false"><svg width="1" height="1"><path d="${seil}" fill="none" stroke="#4A2A14" stroke-width="6.5" stroke-linecap="round"/><path d="${seil}" fill="none" stroke="#E9CB8E" stroke-width="3.6" stroke-linecap="round"/></svg></div>`;
+      }
+      h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="--gr:${gr}px;${O ? `--b:${O.b}px;` : ''}${T.pfosten ? `--w:${(-(x * 7 + y) % 40) / 10}s;` : ''}left:${X - gr / 2}px;top:${Y - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
       if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="${namePos(X, Y, gr, hecke, T.nb)}">${esc(titel)}</span>`;
       // Stufen als kleine Pfoten über dem Stein (Mike 25.12.): Jede geschaffte Stufe färbt eine Pfote golden
-      if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${X - 60}px;top:${Y - gr / 2 - 27}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}">${(window.BUEHNE || {}).PFOTE || ''}</i>`).join('')}</span>`;
+      if (viele && !Z.n) h += `<span class="kd-stufen${Z.auf ? '' : ' zu'}" aria-hidden="true" style="left:${X - 60}px;top:${T.ortBild ? Y + gr / 2 - O.h - 26 : Y - gr / 2 - 27}px">${T.stufen.map(id => `<i class="${sterne(id) ? 'da' : id === T.id && Z.jetzt ? 'dran' : ''}">${(window.BUEHNE || {}).PFOTE || ''}</i>`).join('')}</span>`;
       // Bei den Steinen 0–4 stehen die Sterne über dem Stein, damit sie nicht in den Namen darunter rutschen
-      if (letzter && Z.n) h += `<span class="kd-sterne${O ? ' ort' : ''}" style="z-index:2;left:${X - 48}px;top:${O ? Y + gr / 2 - O.h - 22 : T.nr || cfg.geo ? Math.max(4, Y - gr / 2 - (klein ? 28 : hecke ? 40 : 26) * (cfg.geo ? 0.8 : 1)) : Y + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
+      if (letzter && Z.n) h += `<span class="kd-sterne${O ? ' ort' : ''}" style="z-index:2;left:${X - 48}px;top:${T.pfosten && T.symbol === 'pruef' ? Y + gr / 2 + 34 : O ? Y + gr / 2 - O.h - 22 : T.nr || cfg.geo ? Math.max(4, Y - gr / 2 - (klein ? 28 : hecke ? 40 : 26) * (cfg.geo ? 0.8 : 1)) : Y + gr / 2 + (erster ? (titel.length > 20 ? 42 : 26) : 4)}px">${STERN(Z.n)}</span>`;
     });
     return h;
   }
-  const ortBild = O => `<img src="bilder/${O.bild}.webp?v=${O.stand || window.STATIONSBILDER.stand}" alt="" draggable="false" style="width:${O.b}px;height:${O.h}px">`;
+  const ortBild = O => `<img src="bilder/${O.bild}.webp?v=${O.stand || window.STATIONSBILDER.stand}" alt="" draggable="false" style="width:${O.b * (O.y == null ? 1 : 2)}px;height:${O.h * (O.y == null ? 1 : 2)}px${O.y == null ? '' : `;object-fit:cover;object-position:0 ${O.y}%`}">`; // y: Ausschnitt aus einem Sammelbild (alle Boote untereinander), doppelt groß angelegt und per Stil halbiert, damit es auf dem iPad beim Schaukeln scharf bleibt
   function vorfuehrStein(T, l) {
     const O = ort(T, l);
     const st = stat(T.id), auf = offen(T.id), da = I.demoGesehen(st), jetzt = auf && !da && ziel(l) === T.id, [x, y] = T.steine[0], id = DEMO + T.id;
@@ -470,6 +476,7 @@
   // Das Kätzchen setzt sich neben seinen Stein, und zwar dorthin, wo es am wenigsten verdeckt
   function katzenPlatz([x, y], l) {
     const X = px(x, l), Y = py(y, l);
+    { const T = LAENDER[l].teile.find(t => t.pfosten && t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21); if (T) return [px(T.pfosten[0], l) + 4, py(T.pfosten[1], l) - 62]; } // Hafen: neben dem Pfosten auf dem Steg
     if (cfg.neugier) { // Arena (Johannes 26.12.): Das Kätzchen steht rechts neben der Bühne auf dem Boden, so verdeckt es keinen Namen und kommt mit der Tatze hin
       const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21), O = T && ort(T, l); if (O) return [X + O.b / 2 + 2, Y + (T.symbol === 'pruef' ? 20 + GR * 0.705 : GR / 2) - 78];
     }
@@ -483,13 +490,13 @@
     const l = land, [x, y] = katzenPlatz(katzenStelle(l), l);
     // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
     const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
-    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen || cfg.neugier ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}</span>`;
+    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen || cfg.neugier || cfg.wasser ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}${cfg.wasser ? `<span class="kd-nass"><img src="bilder/kz-${v.id}-staunt.webp?v=1" alt="" draggable="false"><b>Nass!</b></span>` : ''}${cfg.neugier ? `<span class="kd-kampf"><img src="bilder/kz-${v.id}-rennt.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-jubelt.webp?v=1" alt="" draggable="false"></span>` : ''}</span>`;
   }
   // Lehrkraft 26.12.: Das Kätzchen ist neugierig auf den nächsten Stein: erst beschnuppern, dann dreimal mit der Tatze antippen und zurückhüpfen.
   // Es wartet, bis auf der Karte alles ruhig ist, hält nichts auf und macht es höchstens viermal, damit es nicht ablenkt.
   let neugierNr = 0;
   function neugier() {
-    const nr = ++neugierNr, z = (cfg.wappen || cfg.neugier) && ziel(land); let ruhe = false; try { ruhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { ruhe = true; }
+    const nr = ++neugierNr, z = (cfg.wappen || cfg.neugier || cfg.wasser) && ziel(land); let ruhe = false; try { ruhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { ruhe = true; }
     if (!z || ruhe || !Element.prototype.animate) return;
     const da = () => nr === neugierNr && aktiv === api && ansicht === 'land' && !!document.querySelector('#app .kd-katze'), warte = ms => new Promise(w => setTimeout(w, ms));
     const still = k => !document.hidden && !document.querySelector('.overlay, .bn-ebene, .bn-noch-zu, .bn-stern, .bn-unfertig') && !geht && !k.getAnimations().length && !k.closest('.kd-welt').getAnimations().length;
@@ -501,21 +508,68 @@
         const k = document.querySelector('#app .kd-katze'), stein = steinEl(demoDran(z) ? DEMO + z : z), t = k.querySelector('.kd-tatze'); if (!stein || !t) return;
         if (!still(k)) { mal--; continue; }
         const a = k.getBoundingClientRect(), b = stein.getBoundingClientRect(), g = groesse || 1, weit = (b.left + b.width / 2 - a.left - a.width / 2) / g, nach = weit < 0 ? -1 : 1;
-        const vor = Math.max(-12, Math.min(34, Math.abs(weit) - 0.3 * (cfg.neugier ? stein.querySelector('img') : stein).getBoundingClientRect().width / g - 58)), hin = d => `translateX(${d * nach}px) scaleX(${nach})`, [nase, pfote] = t.children;
+        const vor = Math.max(-12, Math.min(34, Math.abs(weit) - 0.3 * (cfg.neugier || cfg.wasser ? stein.querySelector('img') : stein).getBoundingClientRect().width / g - 58)), hin = d => `translate(${d * nach}px, ${cfg.wasser ? 17 : 0}px) scaleX(${nach})`, [nase, pfote] = t.children;
         const spiel = (el, bilder, ms) => { const x = el.animate(bilder, { duration: ms, easing: 'ease-in-out' }); return warte(ms); };
+        if (cfg.neugier) { await kampf(k, stein, t, nach, weit, vor, da, warte); await warte(10000); continue; }
         t.style.transform = hin(vor); k.classList.add('schnuppert');
         t.animate([{ transform: hin(vor - 16) }, { transform: hin(vor) }], { duration: 260, easing: 'ease-out' });
         await spiel(nase, [0, 5, 1, 6, 2, 5, 0].map((x, i) => ({ transform: `translateX(${x}px) rotate(${i % 2 ? 1.5 : 0}deg)` })), 1050);
         for (let i = 0; i < 3 && da() && k.isConnected; i++) {
           k.classList.replace('schnuppert', 'tatzt');
           setTimeout(() => { if (stein.isConnected) stein.animate([{ transform: 'none' }, { transform: `translateX(${3 * nach}px) rotate(${2.5 * nach}deg)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }); }, 90);
-          await spiel(pfote, [{ transform: 'rotate(-7deg)' }, { transform: 'rotate(9deg) translateX(3px)', offset: 0.45 }, { transform: 'rotate(-5deg)' }], i === 1 ? 320 : 230);
+          await spiel(pfote, [{ transform: 'rotate(-7deg)' }, { transform: `rotate(${cfg.wasser ? 17 : 9}deg) translateX(3px)`, offset: 0.45 }, { transform: 'rotate(-5deg)' }], i === 1 ? 320 : 230);
         }
+        if (cfg.wasser) { await nass(k, stein, t, nach, da, warte); await warte(11000); continue; }
         k.classList.remove('schnuppert', 'tatzt'); t.style.transform = '';
         if (k.isConnected && !k.getAnimations().length) k.firstElementChild.animate([{ transform: `translateX(${vor * nach / 2}px)` }, { transform: `translate(${-5 * nach}px, -12px)`, offset: 0.45 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
         await warte(9000);
       }
     })();
+  }
+  // Hafen (Johannes 26.12.): Katzen mögen kein Wasser. Das angestupste Boot schwankt, es spritzt, das Kätzchen macht einen Satz zurück und schüttelt sich trocken.
+  function tropfen(k, x, y, n, weite, hoehe) {
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('i'), q = n > 1 ? i / (n - 1) * 2 - 1 : 0, dx = q * weite, h = hoehe * (1 - 0.45 * q * q) * (i % 2 ? 0.75 : 1), g = 5 + (i * 7) % 5; d.className = 'kd-tropfen'; d.style.cssText = `left:${x}px;top:${y}px;width:${g}px;height:${g * 1.3}px`; k.appendChild(d);
+      d.animate([{ transform: 'translate(0, 0) scale(.5)', opacity: 1 }, { transform: `translate(${dx * 0.6}px, ${-h}px) scale(1.1)`, opacity: 1, offset: 0.45, easing: 'ease-in' }, { transform: `translate(${dx}px, ${hoehe * 0.35}px) scale(.8)`, opacity: 0 }], { duration: 620 + (i % 3) * 90, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(() => d.remove(), 850);
+    }
+  }
+  async function nass(k, stein, t, nach, da, warte) {
+    const aus = () => { k.classList.remove('schnuppert', 'tatzt', 'nass'); t.style.transform = ''; }; if (!da() || !k.isConnected) return aus();
+    const sitz = k.firstElementChild, w = k.querySelector('.kd-nass'), B = 66;
+    stein.animate([{ transform: 'none' }, { transform: `translateY(7px) rotate(${9 * nach}deg)`, offset: 0.25 }, { transform: `translateY(-3px) rotate(${-7 * nach}deg)`, offset: 0.55 }, { transform: `rotate(${4 * nach}deg)`, offset: 0.8 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' });
+    await warte(170); tropfen(k, B / 2 + 32 * nach, 104, 11, 34, 74); await warte(190); if (!da() || !k.isConnected) return aus();
+    k.classList.remove('schnuppert', 'tatzt'); t.style.transform = ''; k.classList.add('nass'); // Schreck: hoher Satz weg vom Boot
+    w.animate([{ transform: `translate(${10 * nach}px, 0) scale(1.05, .9)` }, { transform: `translate(${-8 * nach}px, -44px) scale(.95, 1.08)`, offset: 0.42, easing: 'ease-in' }, { transform: `translate(${-14 * nach}px, 0) scale(1.1, .86)`, offset: 0.82 }, { transform: `translate(${-14 * nach}px, 0)` }], { duration: 620, easing: 'ease-out', fill: 'forwards' });
+    await warte(1150); if (!da() || !k.isConnected) return aus();
+    w.getAnimations().forEach(a => a.cancel()); k.classList.remove('nass'); sitz.style.transformOrigin = '50% 96%'; // zurück im Sitzen: trocken schütteln
+    sitz.animate(Array.from({ length: 15 }, (_, i) => ({ transform: i === 0 || i === 14 ? 'none' : `rotate(${(i % 2 ? 7 : -7) * (1 - i / 20)}deg) scale(${i % 2 ? 1.05 : 0.97}, .98)` })), { duration: 1000 });
+    for (let i = 0; i < 3; i++) { if (!k.isConnected) return; tropfen(k, B / 2 - 3, 46, 8, 58, 26); await warte(260); }
+    await warte(300); aus();
+  }
+  // Arena (Johannes 26.12.): Das Kätzchen will auch kämpfen. Es lauert und wackelt mit dem Po, saust zur Bühne, verschwindet in einer Staubwolke und kommt jubelnd zurück.
+  function staub(k, x, y, wort) {
+    const s = document.createElement('span'); s.className = 'kd-staub'; s.style.cssText = `left:${x}px;top:${y}px`;
+    s.innerHTML = [[0, 0, 46], [-30, 8, 34], [30, 6, 36], [-16, -20, 34], [18, -22, 32], [-40, -12, 22], [42, -14, 24], [4, 18, 34]].map(([a, b, g]) => `<i style="left:${a - g / 2}px;top:${b - g / 2}px;width:${g}px;height:${g}px"></i>`).join('') + (wort ? `<b>${wort}</b>` : ''); k.appendChild(s);
+    [...s.children].forEach((c, i) => c.animate(c.tagName === 'B' ? [{ transform: 'translate(-50%, -50%) scale(.2) rotate(-14deg)', opacity: 0 }, { transform: 'translate(-50%, -50%) scale(1.15) rotate(-8deg)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%, -50%) scale(1) rotate(-8deg)', opacity: 1, offset: 0.8 }, { transform: 'translate(-50%, -50%) scale(1) rotate(-8deg)', opacity: 0 }]
+      : [{ transform: 'scale(.2)', opacity: 0.9 }, ...[0, 1, 2, 3].map(n => ({ transform: `translate(${((i + n) % 3 - 1) * 6}px, ${((i * 2 + n) % 3 - 1) * 5}px) scale(${n % 2 ? 1.12 : 0.92})`, opacity: 1 })), { transform: 'scale(1.35)', opacity: 0 }], { duration: 1150, easing: 'ease-out', fill: 'forwards' }));
+    setTimeout(() => s.remove(), 1150);
+  }
+  async function kampf(k, stein, t, nach, weit, vor, da, warte) {
+    const aus = () => { k.classList.remove('schnuppert', 'rennt', 'jubelt', 'weg'); t.style.transform = ''; }, weiter = () => da() && k.isConnected;
+    const w = k.querySelector('.kd-kampf'), lauer = -30, ziel = Math.max(20, Math.abs(weit) - 52), bei = (d, x = '') => `translateX(${d * nach}px) scaleX(${nach}) ${x}`;
+    t.style.transform = bei(lauer, 'scale(1.03, .9)'); k.classList.add('schnuppert'); // ducken und mit dem Po wackeln
+    t.animate(Array.from({ length: 13 }, (_, i) => ({ transform: bei(lauer, `scale(1.03, ${i < 2 ? 0.96 : 0.9}) rotate(${i < 3 ? 0 : i % 2 ? 2.5 : -2.5}deg)`) })), { duration: 1300 });
+    await warte(1300); if (!weiter()) return aus();
+    k.classList.replace('schnuppert', 'rennt'); t.style.transform = '';
+    w.animate([{ transform: bei(lauer) }, { transform: `translate(${ziel * nach * 0.55}px, -30px) scaleX(${nach}) rotate(-8deg)`, offset: 0.55 }, { transform: bei(ziel) }], { duration: 340, easing: 'ease-in', fill: 'forwards' });
+    await warte(320); if (!weiter()) { w.getAnimations().forEach(a => a.cancel()); return aus(); }
+    k.classList.replace('rennt', 'weg'); staub(k, 33 + (ziel + 8) * nach, 62, 'Paff!');
+    stein.animate(Array.from({ length: 11 }, (_, i) => ({ transform: i === 0 || i === 10 ? 'none' : `translateX(${i % 2 ? 3 : -3}px) rotate(${i % 2 ? 1.6 : -1.6}deg)` })), { duration: 800 });
+    await warte(850); w.getAnimations().forEach(a => a.cancel()); if (!weiter()) return aus();
+    k.classList.replace('weg', 'jubelt'); // Sieg! Zurück an den Platz und zweimal hüpfen
+    w.animate([{ transform: `translateX(${ziel * nach}px)` }, { transform: `translate(${ziel * nach * 0.5}px, -34px)`, offset: 0.17 }, { transform: 'none', offset: 0.36 }, { transform: 'scale(1.06, .92)', offset: 0.42 }, { transform: 'translateY(-22px)', offset: 0.55 }, { transform: 'scale(1.06, .92)', offset: 0.68 }, { transform: 'translateY(-18px)', offset: 0.8 }, { transform: 'none' }], { duration: 1500, easing: 'ease-in-out' });
+    await warte(2000); aus();
   }
   function miraText() {
     if (mira) return mira;
@@ -693,12 +747,12 @@
   // Schild „Die Fleißigen“ (24.12.): erst die Figur wählen, dann geht es mit ihrer nächsten offenen Stufe weiter
   const matrosen = A => A.wahl.map(w => ({ name: w.name, da: w.ids.filter(id => sterne(id)).length, von: w.ids.length, auf: offen(w.ids[0]) }));
   function figurenWahl(A) {
-    const los = k => { const w = A.wahl[k], n = A.beben ? w.ids[0] : w.ids.find(id => !sterne(id)); if (n) CA.openStation(ci, idx(n)); else stufenWahl({ stufen: w.ids, titel: `${A.name}: ${w.name}` }); };
+    const los = k => { const w = A.wahl[k], n = A.beben || A.paar ? w.ids[0] : w.ids.find(id => !sterne(id)); if (n) CA.openStation(ci, idx(n)); else stufenWahl({ stufen: w.ids, titel: `${A.name}: ${w.name}` }); };
     if (A.schiff && window.SCHIFF) return SCHIFF.zeige({ name: A.name, figuren: matrosen(A), waehle: los });
     const o = document.createElement('div'); o.className = 'overlay';
-    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(A.name)}"><h3>${esc(A.name)}</h3><p>${A.beben ? 'Welches Beben möchtest du spielen?' : 'Mit welcher Figur willst du weiterüben? Mit jeder Stufe wird es schwerer.'}</p><div class="kd-wahl">${A.wahl.map((w, k) => {
+    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(A.name)}"><h3>${esc(A.name)}</h3><p>${A.paar ? A.paar.frage : A.beben ? 'Welches Beben möchtest du spielen?' : 'Mit welcher Figur willst du weiterüben? Mit jeder Stufe wird es schwerer.'}</p><div class="kd-wahl">${A.wahl.map((w, k) => {
       const da = w.ids.filter(id => sterne(id)).length, auf = offen(w.ids[0]);
-      return `<button class="btn" data-figur="${k}"${auf ? '' : ' disabled style="opacity:.55"'}>${auf ? '' : '🔒 '}${esc(w.name)} ${da === w.ids.length ? `<span class="stars">${STERN(Math.min(...w.ids.map(sterne)))}</span>` : `<small>${A.beben ? 'noch nicht geschafft' : `${da} von ${w.ids.length}`}</small>`}</button>`;
+      return `<button class="btn" data-figur="${k}"${auf ? '' : ' disabled style="opacity:.55"'}>${auf ? '' : '🔒 '}${esc(w.name)} ${da === w.ids.length ? `<span class="stars">${STERN(Math.min(...w.ids.map(sterne)))}</span>` : `<small>${A.beben || A.paar ? 'noch nicht geschafft' : `${da} von ${w.ids.length}`}</small>`}</button>`;
     }).join('')}</div><button class="btn" data-zu="1">Zurück zur Karte</button></div>`;
     o.addEventListener('click', e => {
       const b = e.target.closest('[data-figur],[data-zu]'); if (!b && e.target !== o) return;
@@ -792,17 +846,17 @@
     K2.filter(s => s.bonus && s.basis).forEach(s => { let w = FLEISS.find(x => x.basis === s.basis); if (!w) FLEISS.push(w = { basis: s.basis, name: s.gruppe, ids: [] }); w.ids.push(s.id); });
     // Johannes 25.12.: drei Reihen statt vier. Der Steg endet mit der Prüfung am Ufer und geht direkt in die Brücke über. An der Ecke unten
     // links zweigt die Anlegestelle für Flosses Schiff ab, im freien Wasser darunter liegt das Seepferdchen-Duell.
-    const WEG = [[90, 225], [770, 225], [770, 390], [90, 390], [90, 555], [935, 555]], X5 = [90, 260, 430, 600, 770];
-    const ORT = [...X5.map(x => [x, 225]), ...X5.slice().reverse().map(x => [x, 390]), ...X5.slice(1).map(x => [x, 555])];
-    const HAFEN = { name: 'Mäusehafen', im: 'im Mäusehafen', nom: 'der Mäusehafen', sub: 'Hier lernst du mit allen Figuren schlagen.', tint: '#8CC4EA', muster: 'keins', strasse: ['#B8A27E', '#E9D8B4'], label: [40, 84], figur: 'die Figuren', aus: 555, steg: true,
+    const R1 = 214, R2 = 372, R3 = 526, WEG = [[60, R1], [848, R1], [848, R2], [34, R2], [34, R3], [935, R3]], X5 = [160, 310, 460, 610, 760]; // die senkrechten Stücke liegen ganz außen, damit kein Boot und kein Name darauf liegt; Bild dazu: hafen-steg
+    const ORT = [...X5.map(x => [x, R1]), ...X5.slice().reverse().map(x => [x, R2]), ...X5.slice(1).map(x => [x, R3])], BOOT_H = [.7298, .6351, .6427, .6565, .6427, .6763, .6504, .6748, .6351, .6427, .6137, .6427, .7237, .9069], BOOT_Y = [0, 8.257, 15.456, 22.771, 30.169, 37.591, 45.146, 52.664, 60.062, 67.306, 74.341, 81.535, 89.635, 100];
+    const HAFEN = { name: 'Mäusehafen', im: 'im Mäusehafen', nom: 'der Mäusehafen', sub: 'Hier lernst du mit allen Figuren schlagen.', tint: '#8CC4EA', muster: 'keins', strasse: ['#B8A27E', '#E9D8B4'], label: [40, 84], figur: 'die Figuren', aus: R3, steg: true, stegBild: 'hafen-steg',
       gruppen: ['Schlagen', 'Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Seepferdchen', 'Prüfung'], weg: WEG,
-      teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [ORT[i]], nr: t.s.boss ? undefined : [String(i + 1)],
-        symbol: t.s.boss ? 'pruef' : t.s.typ === 'mower' ? 'fleiss' : t.s.typ === 'zaehlen' ? 'zaehlen' : undefined })),
-      abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', name: 'Seepferdchen-Duell', box: [412, 634, 206, 186], wege: [[[515, 582], [515, 640]]] },
-        ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, box: [52, 616, 256, 194], anleger: [[90, 555], [90, 706]], wege: [], wahl: FLEISS }] : [])] };
+      teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [[ORT[i][0] - 20, ORT[i][1] + (t.s.boss ? 16 : 28)]], pfosten: [ORT[i][0] + 46, ORT[i][1]], nr: t.s.boss ? undefined : [String(i + 1)],
+        symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[i], y: BOOT_Y[i], stand: 2 } })),
+      abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', name: 'Seepferdchen-Duell', box: [446, 634, 206, 186], wege: [] },
+        ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, kai: true, box: [38, 592, 310, 216], anleger: [[34, R3], [34, 742], [180, 742]], wege: [], wahl: FLEISS }] : [])] };
     const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];
-    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', schildX: 925, ANKUNFT: [''],
+    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', wasser: true, schildX: 925, ANKUNFT: [''],
       weiter: naechstes ? { name: naechstes.name.replace(/^Die |^Der |^Das /, ''), kap: naechstes.titel, zum: 'zur ' + naechstes.name.replace(/^Die /, ''), nom: naechstes.name.charAt(0).toLowerCase() + naechstes.name.slice(1) }
         : { name: 'Landkarte', kap: '', zum: 'zur Landkarte', nom: 'die Landkarte' },
       startText: 'Ahoi! Willkommen in meinem Hafen. Hier lernst du schlagen. Tippe auf den leuchtenden Stein!',
@@ -817,7 +871,7 @@
     const ARENA = { name: 'Katzenarena', im: 'in der Katzenarena', nom: 'die Katzenarena', sub: 'Hier spielst du deine ersten Partien.', tint: '#F0D3A0', muster: 'keins', strasse: ['#B8743C', '#E6B36C'], label: [345, 172], figur: 'die Figuren', aus: 440, schritte: true,
       gruppen: [...new Set(CA.KAPITEL[k3].stationen.map(s => s.gruppe))], weg: [[215, 320], [800, 320], [800, 452], [345, 452], [345, 612], [530, 612]],
       teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 339 / 420 } : { bild: 'arena-stein-' + (i + 1), breite: 1.7, seite: HOCH[i] / 440, stand: 3 } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
-      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]] }] };
+      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]], paar: { frage: 'Willst du halten oder stürmen?', wort: 'Spielen' }, wahl: [{ name: 'Tatze im Tor', ids: ['k3-torwart'] }, { name: 'Du stürmst', ids: ['k3-sturm'] }] }] };
     CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', neugier: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
       startText: 'Willkommen in der Katzenarena! Noch schaut kaum jemand zu. Tippe auf den leuchtenden Stein und zeig, was du kannst!',

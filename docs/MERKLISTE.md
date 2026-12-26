@@ -37,7 +37,7 @@
 ## Katzenarena: neues Bonusspiel „Tatze im Tor“ (Johannes 26.12.)
 - [x] `k3-torwart` (`js/torwart.js`, `torwart.css`): Bauern dribbeln aufs Tor zu, der Turm hält und bleibt im Strafraum (Reihen 1 bis 3). Ohne Uhr, nach jedem Zug laufen alle Bauern ein Feld. Ab zehn gehaltenen Bällen kommt die Dame, drei Bälle im Netz sind das Ende. Sterne 1/10/25, freiwillig, nicht für Gold, Rekord auf der Karte
 - [ ] Mike: ausprobieren. Zu leicht oder zu schwer? Lässt es sich austricksen?
-- Idee: Rollentausch „Du stürmst“ (das Kind spielt die Bauern gegen Tatzes Turm)
+- [x] Rollentausch „Du stürmst“ (`k3-sturm`, `js/sturm.js`): acht feste Rätsel, das Kind führt die Bauern, Tatze hält mit dem Turm. Leichter Einstieg: Am Anfang übersieht sie öfter etwas, und vier Tore lang sind bedrohte Felder rot. Danach Profi-Runde mit drei Rätseln gegen die Dame, fehlerfrei gespielt. Jedes Rätsel ist lösbar (`tests/sturm.js`). Auswahl immer am Tor, dazu fragt Tatze nach dem ersten Spiel im Tor
 
 ## Katzenarena: Tor für den Katzenkick, „Springer fangen“ geparkt (Johannes 26.12.)
 - [x] Gemaltes Tor als Kartenbild vom Katzenkick (`karte-katzenkick.webp`), Spiel unverändert

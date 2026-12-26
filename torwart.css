@@ -31,7 +31,19 @@
 @keyframes ti-eng { to { transform: scale(1.22); } }
 @keyframes ti-kommt { from { opacity: 0; } }
 @keyframes ti-weg { to { transform: translate(60%, -220%) scale(.7) rotate(200deg); opacity: 0; } }
-@keyframes ti-wechsel { 0% { scale: .4; } 60% { scale: 1.3; } 100% { scale: 1; } }
+/* transform statt scale und rotate: sonst dreht sich die Figur um die Ecke des Feldes und fliegt weg */
+@keyframes ti-wechsel { 0% { transform: translate(calc(var(--z) * var(--c)), calc(var(--z) * var(--r))) scale(.4); } 60% { transform: translate(calc(var(--z) * var(--c)), calc(var(--z) * var(--r))) scale(1.3); } 100% { transform: translate(calc(var(--z) * var(--c)), calc(var(--z) * var(--r))); } }
 @keyframes ti-nein { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
-@keyframes ti-um { to { rotate: 80deg; opacity: .3; } }
+@keyframes ti-um { to { transform: translate(calc(var(--z) * var(--c)), calc(var(--z) * var(--r))) rotate(80deg); opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .ti-bauer, .ti-figur, .ti-ball { transition: none; animation: none !important; } .ti-bauer svg { animation: none !important; } }
+
+/* Du stürmst (js/sturm.js): dasselbe Feld, das Tor ist oben */
+.ti-platz.sturm .ti-brett { position: relative; top: calc(var(--z) * 1.05); border-radius: 0 0 14px 14px; } .ti-platz.sturm .ti-ebene { top: calc(var(--z) * 1.05); }
+.ti-platz.sturm .ti-tor { top: 0; border-top: calc(var(--z) * .1) solid #FFFDF6; border-bottom: 0; border-radius: 14px 14px 0 0; }
+.ti-platz.sturm .ti-f.ti-f.hell { background: #A9D79B; } .ti-platz.sturm .ti-f.ti-f.dunkel { background: #74B585; } .ti-platz.sturm .ti-f[data-r] { cursor: pointer; box-shadow: none; } .ti-platz.sturm .ti-f[data-r="8"] { box-shadow: inset 0 calc(var(--z) * .07) 0 #FFFDF6; }
+.ti-platz.sturm .ti-f.tipp.tipp { box-shadow: inset 0 0 0 calc(var(--z) * .09) #2F6FD0; }
+.ti-platz.sturm .ti-bauer { z-index: 2; } .ti-platz.sturm .ti-bauer.dran b { filter: drop-shadow(0 0 4px #FFD95A) drop-shadow(0 0 4px #FFD95A); }
+.ti-platz.sturm.jubel .ti-netz { animation: ti-netz .5s ease-out 2; } .ti-platz.sturm.jubel .ti-tatze { animation: ti-staunt .5s ease-in-out 2; }
+@keyframes ti-netz { 30% { transform: translateY(-12%) scale(1.04); } }
+@keyframes ti-staunt { 50% { transform: translateX(-50%) translateY(-8%) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .ti-platz.sturm.jubel .ti-netz, .ti-platz.sturm.jubel .ti-tatze { animation: none; } }

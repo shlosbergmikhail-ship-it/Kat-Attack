@@ -82,6 +82,7 @@ window.KOMPETENZ = {
   'k3-koenige': { f: 'Aktiver König', kann: 'Dein König kämpft mit, ohne auf ein angegriffenes Feld zu ziehen.' },
   'k3-fangen': { f: 'Figuren fangen', kann: 'Du fängst eine Figur, indem du ihr die Felder wegnimmst.' },
   'k3-torwart': { f: 'Felder bewachen', kann: 'Du schlägst Bauern rechtzeitig und stellst dich nie auf ein Feld, das sie angreifen.' },
+  'k3-sturm': { f: 'Bauern führen', kann: 'Du lässt Bauern zusammen laufen und bringst einen durch, auch gegen Turm und Dame.' },
   'k3-kick': { f: 'Passwege', kann: 'Du erkennst, welche Figur den Ball am Hindernis vorbei zum Ziel spielen kann.' },
   'k3-baron': { f: 'Könige und Bauern', kann: 'Du gewinnst mit König und Bauern gegen Tatze und denkst dabei an ihre Züge.' },
   // Kapitel 4

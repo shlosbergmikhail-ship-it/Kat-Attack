@@ -147,17 +147,20 @@
     k10: P => { const [ax, ay] = P(0, 18, 0); return zylinder(P, 0, 0, 30, 18, '#E8D6B0') + `<ellipse cx="${ax}" cy="${ay}" rx="30" ry="17" fill="#8DBB66" ${LINIE}/>`
       + kegel(P, 0, 0, 5, 12, '#F2B33D', 18) + zylinder(P, 0, 0, 5, 4, '#F2B33D', 28) + [[-24, 16], [24, -16], [-24, -16], [24, 16]].map(([x, z], i) => fahne(P, x, z, 18, 16, ['#C2553A', '#3F6F8F', '#4F8A4F', '#8A5AA8'][i])).join(''); }
   };
+  // Johannes 26.12.: gemalte Inseln für die ersten drei Orte (Scenario), nebeneinander in bilder/karte-orte.webp (je 400 × 420); alle anderen bleiben gezeichnet
+  const GEMALT = { k1: 0, k2: 1, k3: 2 };
   const INSEL_FARBE = { k2: '#E8D39E', k6: '#E8D39E', k9: '#8FB070', k5d: '#C9DDA0', kl: '#D7C690', k10: '#C9DDA0' };
   // Ferne Orte liegen im Nebel (Lehrkraft 23.12.), statt grau zu sein
   const NEBEL = (x, y) => `<g class="wk-dunst">${[[-34, 4, 58, 26], [32, 10, 60, 27], [0, -22, 60, 26], [0, 14, 78, 26]].map(([dx, dy, rx, ry], i) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="${rx}" ry="${ry}" fill="url(#wk-dunst)" opacity="${[1, 1, .8, 1][i]}"/>`).join('')}</g>`;
   function bauwerkSvg(id, x, y, O) {
     const P = iso(x, y + 24), zeichner = BAUWERK[id];
     const cls = ['wk-bau', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.fertig ? 'fertig' : ''].join(' ');
-    let s = `<g class="${cls}" data-bau="${id}">` + (O.jetzt ? `<ellipse class="wk-glanz" cx="${x}" cy="${y + 24}" rx="66" ry="31" fill="none" stroke="#FFD36B" stroke-width="6"/>` : '')
-      + insel(x, y + 24, 58, 27, INSEL_FARBE[id] || '#BFCB72');
+    let s = `<g class="${cls}" data-bau="${id}">` + (O.jetzt ? `<ellipse class="wk-glanz" cx="${x}" cy="${y + 24}" rx="${id in GEMALT ? 82 : 66}" ry="${id in GEMALT ? 45 : 31}" fill="none" stroke="#FFD36B" stroke-width="6"/>` : '')
+      + (id in GEMALT ? '' : insel(x, y + 24, 58, 27, INSEL_FARBE[id] || '#BFCB72'));
+    if (id in GEMALT) { const b = 152, h = b * 1.05; s += `<ellipse cx="${x}" cy="${y + 50}" rx="66" ry="20" fill="#4A2A14" opacity=".2"/><svg x="${x - b / 2}" y="${y + 66 - h}" width="${b}" height="${h}" viewBox="${GEMALT[id] * 400} 0 400 420"><image href="bilder/karte-orte.webp?v=1" width="1200" height="420"/></svg>`; } else
     s += zeichner ? zeichner(P) : '';
     if (!O.offen) s += NEBEL(x, y + 24);
-    if (O.fertig) s += fahne(iso(x, y + 24), 30, 14, 0, 30, O.gold ? '#F2B33D' : '#DDE2EA');
+    if (O.fertig && !(id in GEMALT)) s += fahne(iso(x, y + 24), 30, 14, 0, 30, O.gold ? '#F2B33D' : '#DDE2EA');
     return s + '</g>';
   }
   function torSvg(mx, my, offen) {
@@ -207,7 +210,7 @@
       const p = P(ch.id); if (!p) return;
       const [x, y] = p, O = ortStand(ci);
       if (n && n.ci === ci) katze = [x, y];
-      const cls = ['wk-ort', ch.stern ? 'stern' : '', O.fertig ? 'fertig' : '', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.gold ? 'gold' : ''].join(' ');
+      const cls = ['wk-ort', ch.id in GEMALT ? 'gemalt' : '', ch.stern ? 'stern' : '', O.fertig ? 'fertig' : '', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.gold ? 'gold' : ''].join(' ');
       s += `<button type="button" class="${cls}" data-ort="${ci}" aria-label="${esc(ch.titel + ': ' + ch.name + ', ' + O.zeile.replace(/^[^A-Za-zÄÖÜäöüß]+/, ''))}" style="left:${x - 50}px;top:${y - 50}px"><span class="wk-wappen" aria-hidden="true">${O.offen ? (SYMBOL[ch.id] || '🐾') : '🔒'}</span></button>
         <span class="wk-schild${O.offen ? '' : ' zu'}" style="left:${x - 90}px;top:${y + 58}px"><b>${esc(kurzName(ch.name))}</b><small class="${O.fertig ? 'ok' : O.jetzt ? 'weiter' : ''}">${O.zeile}</small></span>`;
     });

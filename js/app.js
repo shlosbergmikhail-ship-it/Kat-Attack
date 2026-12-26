@@ -1002,8 +1002,9 @@
         }
         // Johannes 26.12.: Nach dem großen Erdbeben rumpelt es noch einmal. „Ja!“ führt ins Nachbeben, „Reicht mir“ zurück auf die Karte
         if (choice === 'Weiter' && st.danach && stars > 0 && !training && !starsOf(st.danach.id)) {
-          for (let n = 0; n < 2; n++) { ctx.shake(); if (!await ctx.wait(420)) return; }
-          const S = window.STIMME, sp = S && S.zu(st.danach.frage, 'mira'), antwort = ctx.overlay(`<div class="intro-dialog"><p class="id-mira"><img src="bilder/${SPRECHER.mira.bild}.png?v=1" alt="${SPRECHER.mira.name}"><span>${st.danach.frage}</span></p></div>`, ['Ja!', 'Reicht mir']);
+          const wer = SPRECHER[st.danach.von] ? st.danach.von : 'mira'; // Johannes 26.12.: in der Arena fragt Tatze, ohne Beben
+          for (let n = 0; n < (st.danach.von ? 0 : 2); n++) { ctx.shake(); if (!await ctx.wait(420)) return; }
+          const S = window.STIMME, sp = S && S.zu(st.danach.frage, wer), antwort = ctx.overlay(`<div class="intro-dialog"><p class="id-${wer}"><img src="bilder/${SPRECHER[wer].bild}.png?v=1" alt="${SPRECHER[wer].name}"><span>${st.danach.frage}</span></p></div>`, ['Ja!', 'Reicht mir']);
           if (sp) S.spiele(sp);
           const ja = await antwort; if (!alive()) return;
           if (ja === 0) { openStation(ci, ch.stationen.findIndex(x => x.id === st.danach.id)); return; }
