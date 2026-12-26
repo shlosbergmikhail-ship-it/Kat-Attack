@@ -806,14 +806,14 @@
       fertigText: 'Donnerwetter! Du schlägst mit allen Figuren. Über die Brücke geht es weiter.' });
   }
   // ---------- Kapitel 3: Arena-Karte (Lehrkraft 23.12.2026) ----------
-  // Sandplatz von oben, sechs Steine, zwei Extra-Stationen, rechts das Tor zum Königshof. Auf der Bank oben sitzen die Katzen, die schon zuschauen.
+  // Sandplatz von oben, sechs Steine, eine Extra-Station (Katzenkick), rechts das Tor zum Königshof. Auf der Bank oben sitzen die Katzen, die schon zuschauen.
   const k3 = CA.KAPITEL.findIndex(c => c.id === 'k3');
   if (k3 >= 0) {
     const ORT = [[215, 308], [440, 308], [665, 308], [800, 450], [560, 450], [530, 610]], P3 = CA.KAPITEL[k3].stationen.filter(s => !s.bonus);
     const ARENA = { name: 'Katzenarena', im: 'in der Katzenarena', nom: 'die Katzenarena', sub: 'Hier spielst du deine ersten Partien.', tint: '#F0D3A0', muster: 'keins', strasse: ['#B8743C', '#E6B36C'], label: [345, 172], figur: 'die Figuren', aus: 440, schritte: true,
       gruppen: [...new Set(CA.KAPITEL[k3].stationen.map(s => s.gruppe))], weg: [[215, 308], [800, 308], [800, 450], [345, 450], [345, 610], [530, 610]],
       teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined })),
-      abs: [{ id: 'k3-fangen', form: 'fangen', box: [690, 565, 185, 105], wege: [[[690, 468], [760, 565]]] }, { id: 'k3-kick', form: 'kick', box: [140, 480, 165, 105], wege: [[[345, 530], [305, 530]]] }] };
+      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }] };
     CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-karte', tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
       startText: 'Willkommen in der Katzenarena! Noch schaut kaum jemand zu. Tippe auf den leuchtenden Stein und zeig, was du kannst!',

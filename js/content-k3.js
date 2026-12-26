@@ -43,11 +43,6 @@ window.KAPITEL3 = {
       regeln: 'Jetzt sind die Könige dabei! Der König darf nie auf ein Feld ziehen, das angegriffen wird, und nie eine beschützte Figur schlagen. Wird dein König angegriffen, musst du ihn sofort retten. Kann er sich nicht mehr retten, ist die Partie zu Ende. Mehr dazu lernst du am Königshof und im Mattturm. Sonst gewinnt, wer alle gegnerischen Bauern schlägt. Ein Bauer auf der letzten Reihe verwandelt sich.',
       intro: 'Könige und Bauern. Auch dein König kann mitkämpfen und Bauern schnappen!',
       tipp: 'Dein König ist hier eine starke Figur und steht schon vorn: Lauf mit ihm zu den Bauern, aber nie auf ein angegriffenes Feld.' },
-    { id: 'k3-fangen', bonus: true, titel: 'Springer fangen', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', maxZuege: 80,
-      runden: [{ fen: '2n5/8/8/8/8/8/8/R3Q2R w - - 0 1', zufall: 0 }],
-      intro: 'Zwei Türme und die Dame gegen einen schwarzen Springer. Fang ihn! Aber pass auf: Er schlägt jede Figur, die nicht beschützt ist.',
-      tipp: 'Nimm dem Springer die Felder weg, auf die er springen kann, und lass keine Figur ungeschützt in seiner Nähe.' },
-
     { id: 'k3-kick', bonus: true, ohneGold: true, titel: 'Katzenkick', gruppe: 'Freies Spiel', typ: 'katzenkick', sprecher: 'tatze', coords: false,
       intro: 'Anpfiff! Welche Figur spielt den Ball von 1 zu 2?' },
 
@@ -63,3 +58,11 @@ window.KAPITEL3 = {
       tipp: 'Bring deinen König nach vorn, aber nie auf ein angegriffenes Feld. Lass deine Bauern zusammen laufen und hol dir eine Dame.' }
   ]
 };
+
+// Johannes 26.12.: „Springer fangen“ aus der Katzenarena genommen, liegt jetzt im Parkplatz (nur im Testmodus sichtbar)
+if (window.PARKPLATZ) window.PARKPLATZ.stationen.push(
+    { id: 'k3-fangen', herkunft: 'bisher Kapitel 3', titel: 'Springer fangen', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', maxZuege: 80,
+      runden: [{ fen: '2n5/8/8/8/8/8/8/R3Q2R w - - 0 1', zufall: 0 }],
+      intro: 'Zwei Türme und die Dame gegen einen schwarzen Springer. Fang ihn! Aber pass auf: Er schlägt jede Figur, die nicht beschützt ist.',
+      tipp: 'Nimm dem Springer die Felder weg, auf die er springen kann, und lass keine Figur ungeschützt in seiner Nähe.' }
+);
