@@ -41,7 +41,9 @@
     const antwort1 = (R, a) => { const N = a.i >= 0 ? nach(R, a.i, 0) : R; if (!N.some(Boolean)) return -1; const v = wert(N, a.q); return v > 0 ? v + 1 : v - 1; };
     const gewinner = (R, q) => weiss(R, q).filter(z => zugWert(R, q, z) > 0);
     // Bester Zug für Tatze: halten, wenn es geht; sonst die Falle mit den wenigsten richtigen Antworten
-    function halte(R, q, rnd = Math.random) {
+    // patzer (0 bis 1): so oft übersieht Tatze etwas und lässt ein Tor zu, das sie noch halten könnte (Johannes 26.12.: anfangs zu schwierig)
+    function halte(R, q, rnd = Math.random, patzer = 0) {
+      if (patzer && rnd() < patzer) { const L = schwarz(R, q).filter(a => a.i < 0 && antwort1(R, a) > 0); if (L.length) return L[Math.floor(rnd() * L.length)]; }
       let best = [], w0 = -1e9;
       for (const a of schwarz(R, q)) {
         const v = antwort1(R, a), N = a.i >= 0 ? nach(R, a.i, 0) : R; let w;
@@ -50,19 +52,23 @@
       }
       return best[Math.floor(rnd() * best.length)];
     }
-    return { weiss, schwarz, wert, zugWert, gewinner, halte, nach, stellungen: () => M.size };
+    // Darf Tatze den Bauern nach diesem Zug umsonst schlagen?
+    const umsonst = (R, q, z) => { if (z.schlag || z.tor) return false; const N = nach(R, z.i, z.r); return schwarz(N, q).some(a => a.i === z.i && !weiss(nach(N, a.i, 0), a.q).some(y => y.schlag)); };
+    return { umsonst, weiss, schwarz, wert, zugWert, gewinner, halte, nach, stellungen: () => M.size };
   }
-  // Acht Rätsel, vom Rechner ausgesucht (tests/sturm.js): immer lösbar, und wer nur den vordersten Bauern rennen lässt, scheitert.
-  // art: r = Turm, q = Dame; sp = Spalten der Bauern, R = Reihen, q = Feld des Torwarts
+  // Acht Rätsel, vom Rechner ausgesucht (tests/sturm.js): immer lösbar. Johannes 26.12.: leichter Einstieg, denn am Anfang übersieht Tatze öfter etwas (patzer).
+  // art: r = Turm, q = Dame; sp = Spalten der Bauern, R = Reihen, q = Feld des Torwarts. PROFI: Dame im Tor, Tatze spielt fehlerfrei
   const RAETSEL = [
-    { art: 'r', sp: [1, 6, 7], R: [2, 5, 5], q: 53 }, { art: 'r', sp: [0, 2, 4, 5], R: [2, 2, 5, 5], q: 59 },
-    { art: 'r', sp: [0, 1, 4], R: [5, 4, 2], q: 59 }, { art: 'r', sp: [0, 2, 3, 5], R: [5, 4, 2, 4], q: 49 },
-    { art: 'r', sp: [4, 5], R: [4, 5], q: 52 }, { art: 'r', sp: [2, 3, 4], R: [2, 4, 2], q: 56 },
-    { art: 'q', sp: [1, 2, 4, 6], R: [4, 5, 2, 5], q: 52 }, { art: 'q', sp: [2, 3, 4, 7], R: [3, 5, 5, 3], q: 51 }
+    { art: 'r', sp: [0, 1, 2], R: [2, 5, 5], q: 63, patzer: 0.3 }, { art: 'r', sp: [2, 3, 4, 6], R: [5, 5, 2, 2], q: 55, patzer: 0.3 },
+    { art: 'r', sp: [1, 6, 7], R: [2, 5, 5], q: 53, patzer: 0.2 }, { art: 'r', sp: [4, 5], R: [4, 5], q: 52, patzer: 0.2 },
+    { art: 'r', sp: [0, 2, 4, 5], R: [2, 2, 5, 5], q: 59, patzer: 0.15 }, { art: 'r', sp: [0, 2, 3, 5], R: [5, 4, 2, 4], q: 49, patzer: 0.12 },
+    { art: 'r', sp: [0, 1, 4], R: [5, 4, 2], q: 59, patzer: 0.1 }, { art: 'r', sp: [2, 3, 4], R: [2, 4, 2], q: 56, patzer: 0.1 }
   ];
+  const PROFI = [{ art: 'q', sp: [1, 2, 4, 6], R: [4, 5, 2, 5], q: 52 }, { art: 'q', sp: [2, 3, 4, 7], R: [3, 5, 5, 3], q: 51 }, { art: 'q', sp: [0, 3, 5, 6], R: [5, 5, 4, 3], q: 63 }];
+  const WARNEN = 4; // so viele Tore lang sind Felder rot, auf denen Tatze den Bauern umsonst schlagen kann
   const spiegeln = P => ({ ...P, sp: P.sp.map(c => 7 - c), q: 7 - (P.q & 7) + 8 * (P.q >> 3) });
-  const sterne = f => (f <= 2 ? 3 : f <= 6 ? 2 : 1); // f = gehaltene Schüsse und Tipps zusammen
-  const API = { rechner, RAETSEL, spiegeln, sterne };
+  const sterne = f => (f <= 3 ? 3 : f <= 8 ? 2 : 1); // f = gehaltene Schüsse und Tipps zusammen
+  const API = { rechner, RAETSEL, PROFI, spiegeln, sterne };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Sturm = API;
   const CA = root.CatAttack; if (!CA) return;
@@ -83,19 +89,19 @@
     e.innerHTML = `<div class="ti-tor" aria-hidden="true"><img class="ti-tatze" src="bilder/torwart-tatze.webp?v=1" alt="" draggable="false"><span class="ti-netz"></span></div><div class="ti-brett">${f}</div><div class="ti-ebene" aria-hidden="true"></div>`;
     wrap.appendChild(e);
     const felder = [...e.querySelectorAll('.ti-f')], ebene = e.querySelector('.ti-ebene'), knopf = (c, r) => felder[(8 - r) * 8 + c], ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return true; } };
-    const setz = (el, c, r) => { el.style.setProperty('--c', c); el.style.setProperty('--r', 8 - r); }, P = CA.progress(), merke = () => { P.sturm = { nr, fehler }; CA.store.save(P); };
+    const setz = (el, c, r) => { el.style.setProperty('--c', c); el.style.setProperty('--r', 8 - r); }, P = CA.progress(), merke = () => { if (profi) return; P.sturm = { v: 2, nr, fehler }; CA.store.save(P); };
     const spiegel = CA.starsOf(st.id) > 0 && Math.random() < 0.5; // beim Wiederholen auch einmal gespiegelt
-    let nr = 0, fehler = 0, versuch = 0, K, R, q, art, sp, wahl, sperre, figur, els, gezogen;
-    if (P.sturm && P.sturm.nr > 0 && P.sturm.nr < RAETSEL.length) { nr = P.sturm.nr; fehler = P.sturm.fehler || 0; } // da weitermachen, wo das Kind aufgehört hat
+    let profi = false, liste = RAETSEL, nr = 0, fehler = 0, versuch = 0, K, R, q, art, sp, wahl, sperre, figur, els, gezogen;
+    if (P.sturm && P.sturm.v === 2 && P.sturm.nr > 0 && P.sturm.nr < RAETSEL.length) { nr = P.sturm.nr; fehler = P.sturm.fehler || 0; } // da weitermachen, wo das Kind aufgehört hat
     const steht = (c, r) => sp.findIndex((s, i) => s === c && R[i] === r);
     function zeichne() {
       setz(figur, q & 7, (q >> 3) + 1); sp.forEach((c, i) => { if (els[i]) { if (R[i]) setz(els[i], c, R[i]); els[i].classList.toggle('dran', wahl === i); } });
-      felder.forEach(x => { x.className = x.className.replace(/ (geht|schlag|tipp)/g, ''); });
-      if (!sperre) K.weiss(R, q).filter(z => wahl < 0 || z.i === wahl).forEach(z => (z.schlag ? knopf(q & 7, (q >> 3) + 1).classList.add('schlag') : knopf(sp[z.i], z.r).classList.add('geht')));
-      ctx.counter(`Tor ${nr + 1} von ${RAETSEL.length}`);
+      felder.forEach(x => { x.className = x.className.replace(/ (geht|schlag|tipp|gefahr)/g, ''); });
+      if (!sperre) K.weiss(R, q).filter(z => wahl < 0 || z.i === wahl).forEach(z => (z.schlag ? knopf(q & 7, (q >> 3) + 1).classList.add('schlag') : knopf(sp[z.i], z.r).classList.add('geht', ...(!profi && nr < WARNEN && K.umsonst(R, q, z) ? ['gefahr'] : []))));
+      ctx.counter(`${profi ? 'Profi-Tor' : 'Tor'} ${nr + 1} von ${liste.length}`);
     }
     function aufbau(text) {
-      ctx.bump(); const A = spiegel ? spiegeln(RAETSEL[nr]) : RAETSEL[nr]; ({ art, q } = A); sp = A.sp; R = A.R.slice(); K = rechner(sp, art); wahl = -1; sperre = false; gezogen = false; ebene.innerHTML = '';
+      ctx.bump(); const A = spiegel ? spiegeln(liste[nr]) : liste[nr]; ({ art, q } = A); sp = A.sp; R = A.R.slice(); K = rechner(sp, art); wahl = -1; sperre = false; gezogen = false; ebene.innerHTML = '';
       figur = document.createElement('i'); figur.className = 'ti-figur'; figur.style.backgroundImage = `url('${root.PIECE_IMG[art]}')`; ebene.appendChild(figur);
       els = sp.map((c, i) => { const x = document.createElement('i'); x.className = 'ti-bauer kommt'; x.innerHTML = `<b style="background-image:url('${root.PIECE_IMG.P}')"></b>${ball}`; ebene.appendChild(x); return x; });
       zeichne(); ctx.say(text); ctx.pulse('tip', versuch >= 2);
@@ -110,7 +116,7 @@
       R = K.nach(R, z.i, z.r); zeichne(); if (!await ctx.wait(240 * ms)) return;
       if (z.tor) { await tor(z.i, sp[z.i], ['Tooor! Genau ins Netz!', 'Tooor! Den habe ich nicht mehr erwischt.', 'Tooor! Stark gespielt!'][nr % 3]); return; }
       if (!await ctx.wait(260 * ms)) return;
-      const a = K.halte(R, q); if (a.i >= 0) R = K.nach(R, a.i, 0); q = a.q; zeichne(); if (!await ctx.wait(210 * ms)) return;
+      const a = K.halte(R, q, Math.random, liste[nr].patzer); if (a.i >= 0) R = K.nach(R, a.i, 0); q = a.q; zeichne(); if (!await ctx.wait(210 * ms)) return;
       if (a.i >= 0) { const x = els[a.i]; els[a.i] = null; x.classList.add('gehalten'); setTimeout(() => x.remove(), 420); ton(260, 0.16, 0.07, 0, 150); }
       if (!R.some(Boolean) || !K.weiss(R, q).length) { fehler++; versuch++; merke(); ctx.say(GEHALTEN[(versuch - 1) % GEHALTEN.length], 'bad'); if (!await ctx.wait(2600 * ms + 200)) return; aufbau(versuch > 1 ? 'Neuer Versuch! Schau, wo mein Torwart hinziehen kann.' : 'Noch einmal! Du bist am Zug.'); return; }
       sperre = false; zeichne();
@@ -119,11 +125,16 @@
       const el = els[i], ms = ruhig() ? 0 : 1; if (el) el.classList.add('raus'); const k = document.createElement('span'); k.className = 'ti-ball'; k.innerHTML = ball; setz(k, c, 8); ebene.appendChild(k); void k.offsetWidth; k.style.setProperty('--r', -0.95);
       [523, 659, 784, 1047].forEach((h, j) => ton(h, 0.18, 0.08, j * 0.09)); ctx.say(text, 'good'); e.classList.add('jubel'); if (!await ctx.wait(1700 * ms + 200)) return; e.classList.remove('jubel');
       nr++; versuch = 0;
-      if (nr >= RAETSEL.length) { const n = sterne(fehler); delete P.sturm; CA.store.save(P); nr = RAETSEL.length - 1; const f = fehler; fehler = 0; ctx.finish(n, f ? `Acht Tore! ${f}-mal habe ich gehalten oder dir geholfen.` : 'Acht Tore, und keinen Ball habe ich gehalten!'); return; }
-      merke(); aufbau(nr === 6 ? 'Auswechslung! Jetzt steht die Dame im Tor.' : ['Weiter geht’s! Du bist am Zug.', 'Nächster Angriff!', 'Das nächste Tor wird schwerer.'][nr % 3]);
+      if (nr >= liste.length) {
+        const f = fehler, n = sterne(f), war = profi; if (!war) { delete P.sturm; CA.store.save(P); } nr = liste.length - 1; fehler = 0;
+        const text = war ? 'Drei Profi-Tore gegen die Dame! Das schaffen nur ganz wenige.' : f ? `Acht Tore! ${f}-mal habe ich gehalten oder dir geholfen.` : 'Acht Tore, und keinen Ball habe ich gehalten!';
+        ctx.finish(n, text, { spiel: { titel: war ? 'Profi!' : 'Acht Tore!', zurueck: 'Zur Arena', label: war ? 'Noch einmal' : 'Profi-Runde', start: nochmal => beginne(nochmal ? war : true) } }); return;
+      }
+      merke(); aufbau(['Weiter geht’s! Du bist am Zug.', 'Nächster Angriff!', 'Und gleich noch ein Tor!'][nr % 3] + (!profi && nr === WARNEN ? ' Ab jetzt ohne rote Felder.' : ''));
     }
+    function beginne(p) { profi = p; liste = p ? PROFI : RAETSEL; nr = fehler = versuch = 0; aufbau(p ? 'Auswechslung! Jetzt steht die Dame im Tor, und ich passe genau auf.' : st.intro); }
     e.addEventListener('click', x => { const k = x.target.closest('.ti-f'); if (k) tippe(+k.dataset.c, +k.dataset.r); });
-    e.pruef = () => ({ K, R, q, art, sp, nr, fehler }); e.tippe = tippe; e.frei = () => !sperre; // für Tests
+    e.pruef = () => ({ K, R, q, art, sp, nr, fehler, profi }); e.tippe = tippe; e.frei = () => !sperre; // für Tests
     ctx.buttons({ restart: () => { if (gezogen && !sperre) { fehler++; versuch++; merke(); } aufbau('Von vorn! Du bist am Zug.'); }, tip: () => {
       if (sperre) return; const g = K.gewinner(R, q); fehler++; merke(); ctx.pulse('tip', false);
       if (!g.length) { ctx.say('Hier geht leider kein Tor mehr. Drück auf „Neu“ und versuch es noch einmal.'); ctx.pulse('restart', true); return; }
