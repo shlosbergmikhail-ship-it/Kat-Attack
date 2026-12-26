@@ -1248,3 +1248,24 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .kd-katze.schnuppert > img, .kd-katze.tatzt > img { visibility: hidden; } .kd-katze.schnuppert .kd-tatze img:first-child, .kd-katze.tatzt .kd-tatze img:last-child { visibility: visible; }
 /* 26.12.: Der eingesammelte Fisch war doppelt so groß wie auf dem Brett, weil das Bild keine Größe hatte */
 .bn-holen img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* ----- Vorspann (js/vorspann.js, 26.12.): ganzes Bild, Bedienung neben oder unter dem Film, nie darüber ----- */
+.overlay.vorspann { position: fixed; inset: 0; z-index: 1000; display: grid; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: #1D120B; outline: none; overflow: hidden; gap: 0; place-items: stretch;
+  grid-template: "skip" 68px "bild" minmax(0, 1fr) "leiste" 84px / minmax(0, 1fr); }
+.vs-bild { grid-area: bild; position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; } .vs-bild video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #1D120B; }
+.vs-skip.btn { grid-area: skip; justify-self: end; align-self: center; margin: 0 12px; min-height: 46px; padding: 8px 16px; }
+.vs-leiste { grid-area: leiste; display: flex; justify-content: center; align-items: center; gap: 18px; }
+.vs-k { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #4A2A14; background: #FFF6E2; color: #4A2A14; display: grid; place-items: center; font-size: 19px; cursor: pointer; } .vs-k[hidden] { display: none; } .vs-k[aria-pressed="true"] { background: #FFD155; } .vs-k:focus-visible { outline: 4px solid #F08A3C; outline-offset: 3px; }
+.vs-text { position: absolute; z-index: 2; left: 4%; right: 4%; bottom: 3%; width: fit-content; max-width: 92%; margin: 0 auto; padding: 4px 12px; border-radius: 10px; background: rgba(20, 10, 4, .82); color: #fff; font-size: clamp(18px, 2.6vw, 30px); font-weight: 700; line-height: 1.3; text-align: center; white-space: pre-line; pointer-events: none; } .vs-text[hidden] { display: none; }
+.vs-lade { position: relative; z-index: 2; display: none; margin: 0; padding: 8px 18px; border-radius: 999px; background: rgba(20, 10, 4, .8); color: #FFF6E2; font-weight: 700; } .vorspann.laedt .vs-lade { display: block; }
+.vs-start.btn { position: relative; z-index: 3; } .vs-start[hidden] { display: none; }
+@media (orientation: portrait) { .vs-text { bottom: calc(50% - min(37.5vw, 50%) + 6px); } }
+@media (orientation: landscape) { .overlay.vorspann { grid-template: "bild skip" 72px "bild leiste" minmax(0, 1fr) / minmax(0, 1fr) 156px; } .vs-skip.btn { justify-self: center; margin: 0; } .vs-leiste { flex-direction: column; justify-content: flex-end; padding-bottom: 18px; gap: 14px; } }
+@media (orientation: landscape) and (max-height: 420px) { .vs-k { width: 48px; height: 48px; } .vs-leiste { gap: 10px; padding-bottom: 10px; } }
+/* Ankunft im Zimmer: Mira begrüßt einmal, die Landkarte leuchtet sanft */
+.home.zimmer .zimmer-gruss { max-width: 640px; margin: 0 auto 10px; } .home.zimmer.mit-gruss .raum { width: min(100%, max(300px, calc(100vh - 330px))); }
+.mit-gruss .objekt.karte.neu .wandkarte { animation: gruss-karte 1.8s ease-in-out 5; } @keyframes gruss-karte { 50% { transform: scale(1.035); } }
+@media (max-width: 520px) { .zimmer-kopf h1 { white-space: nowrap; font-size: 25px; } .zimmer-kopf .linkbtn { font-size: 14px; } }
+@media (orientation: landscape) and (max-height: 500px) { .home.zimmer.mit-gruss { grid-template-columns: minmax(0, 1fr) minmax(280px, 48%); } .home.zimmer.mit-gruss .raum { grid-column: 1; grid-row: 2 / 4; width: min(100%, calc(100vh - 100px)); align-self: start; } .home.zimmer .zimmer-gruss { grid-column: 2; grid-row: 2; margin: 0; } .zimmer-gruss .avatar { display: none; } .home.zimmer.mit-gruss .weiterlernen { grid-column: 2; grid-row: 3; } .home.zimmer .zimmer-gruss p { font-size: 15px; } .home.zimmer.mit-gruss .weiterlernen { align-self: start; } }
+.zimmer-kopf h1 { flex: 1; } #z-vorspann { color: inherit; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .mit-gruss .objekt.karte.neu .wandkarte { animation: none; } }

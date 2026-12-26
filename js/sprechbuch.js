@@ -391,6 +391,8 @@ window.SPRECHBUCH = {
   "rutsche-ende": ["mira", "Das Heu ist voll! Jetzt machen wir die Rutschen zu."],
   "rutsche-schneller": ["mira", "Jetzt wird es schneller!"],
   "rutsche-letzter": ["mira", "Aufgepasst! Im Heu ist nur noch ein Platz frei."],
+  "zimmer-gruss": ["mira", "Für das große Katzenturnier brauchst du elf Orden. Deinen ersten kannst du im Katzendorf gewinnen."],
+  "zimmer-gruss-kurz": ["mira", "Tippe auf die Landkarte! Deinen ersten Orden kannst du im Katzendorf gewinnen."],
   "k2-start-1": ["mira", "Der Mäusehafen. Hier wohnen die Fischerkatzen und Krümels Familie."],
   "k2-start-1-rot": ["katze", "Ahoi!"],
   "k2-start-1-grau": ["katze", "Hier riecht’s nach Essen."],
