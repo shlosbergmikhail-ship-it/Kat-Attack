@@ -384,7 +384,7 @@ window.SPRECHBUCH = {
   "rennen-weiter": ["mira", "Weiter, weiter!"],
   "k1-koenig2-intro": ["mira", "Der Baron wirft die Bauern aus der Burg! Fang sie mit dem König auf."],
   "rutsche-1": ["mira", "Schau, wohin der Bauer rutscht! Stell den König davor."],
-  "rutsche-2": ["mira", "Jetzt zählt es! Im Heu ist nur Platz für fünf."],
+  "rutsche-2": ["mira", "Jetzt zählt es! Im Heu ist nur Platz für acht."],
   "rutsche-3": ["mira", "Zwei auf einmal! Wer ist zuerst unten?"],
   "rutsche-gefangen": ["mira", "Gefangen!"],
   "rutsche-heu": ["mira", "Plumps, ins Heu! Das war weich."],

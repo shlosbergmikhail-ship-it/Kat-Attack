@@ -1,6 +1,6 @@
 // Die Bauernrutsche (Idee: Lehrkraft 26.12., nach dem alten Eierfang-Prinzip): Der Baron schubst Bauern auf sechs Rutschen, drei links, drei rechts.
 // Der König steht auf einem 3x3-Brett und fängt sie auf. Er geht immer nur einen Schritt und bleibt stehen, wo er ist: also vorausschauen, nicht nur schnell sein.
-// Lehrkraft 26.12.: Unter dem Brett liegt ein Heubett mit genau fünf Plätzen. Wer nicht gefangen wird, plumpst hinein und bleibt sitzen. Ist das Heu voll,
+// Lehrkraft 26.12.: Unter dem Brett liegt ein Heubett mit genau acht Plätzen, denn ein König hat acht Bauern. Wer nicht gefangen wird, plumpst hinein und bleibt sitzen. Ist das Heu voll,
 // fällt niemand mehr weich: Mira macht die Rutschen zu, das Spiel ist aus. Die erste langsame Runde ist zum Üben, danach wird das Heu wieder leer.
 // Danach wird es Welle für Welle schneller; so gibt es immer ein Ende und einen Rekord zum Überbieten.
 (function (root) {
@@ -9,7 +9,7 @@
   const MITTE = 4, feld = r => (r % 3) * 3 + (r < 3 ? 0 : 2), schritte = (a, b) => Math.max(Math.abs(a % 3 - b % 3), Math.abs((a / 3 | 0) - (b / 3 | 0)));
   const SCHRITT = 650, GNADE = 420; // so viel Zeit bekommt ein Kind je Schritt; so lange wackelt der Bauer noch an der Kante
   const STUFEN = [{ n: 5, dauer: 3800, abstand: 2700, zeigen: true }, { n: 8, dauer: 3100, abstand: 1750 }, { n: 8, dauer: 3300, abstand: 2300, paare: true }];
-  const LEBEN = 5, tempoVon = welle => 1 + 0.12 * Math.max(0, welle - 1), stufeVon = welle => (welle < 3 ? welle : welle % 2 ? 1 : 2); // Welle 0 = Üben, dann einzeln und zu zweit im Wechsel
+  const LEBEN = 8, tempoVon = welle => 1 + 0.15 * Math.max(0, welle - 1), stufeVon = welle => (welle < 3 ? welle : welle % 2 ? 1 : 2); // Welle 0 = Üben, dann einzeln und zu zweit im Wechsel
   // Wann welcher Bauer unten ankommt. Zwischen zwei Ankünften ist immer genug Zeit für die nötigen Schritte.
   function plan(stufe, rnd = Math.random, von = MITTE) {
     const S = STUFEN[stufe], L = []; let t = S.dauer, ort = von, alt = -1;
@@ -20,7 +20,7 @@
     }
     return L;
   }
-  const sterne = gefangen => (gefangen >= 30 ? 3 : gefangen >= 15 ? 2 : 1);
+  const sterne = gefangen => (gefangen >= 40 ? 3 : gefangen >= 20 ? 2 : 1);
   const API = { feld, schritte, plan, sterne, STUFEN, SCHRITT, GNADE, LEBEN, tempoVon, stufeVon, MITTE };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Bauernrutsche = API;
@@ -39,8 +39,8 @@
   const BAHN = [[0.86, 0.13], [0.68, 0.34], [0.5, 0.58], [0.34, 0.77], [0.2, 0.86], [0.07, 0.9]];
   const bahn = p => { const x = Math.min(0.9999, Math.max(0, p)) * (BAHN.length - 1), i = x | 0, t = x - i; return [0, 1].map(k => BAHN[i][k] + (BAHN[i + 1][k] - BAHN[i][k]) * t); };
 
-  // Das Heubett: fünf Plätze unter dem Brett (Feldbreiten von links), Höhe des Heus
-  const NEST = [1.41, 2.13, 2.85, 3.57, 4.29], HEU = 4.5, SCHWERE = 13;
+  // Das Heubett: acht Plätze unter dem Brett (Feldbreiten von links), Höhe des Heus
+  const NEST = [0.75, 1.35, 1.95, 2.55, 3.15, 3.75, 4.35, 4.95], HEU = 4.5, SCHWERE = 13;
 
   CA.TYPES.rutsche = (ctx, st) => {
     const wrap = document.querySelector('#app .board-wrap'), alt = wrap.querySelector('#board'); if (alt) alt.hidden = true;
@@ -135,7 +135,7 @@
       if (L.every(b => b.weg)) { laeuft = false; zeichne(); ctx.later(naechste, 1100); return; }
       root.requestAnimationFrame(t => { if (meins === nr) bild(t); });
     }
-    const SAETZE = ['Schau, wohin der Bauer rutscht! Stell den König davor.', 'Jetzt zählt es! Im Heu ist nur Platz für fünf.', 'Zwei auf einmal! Wer ist zuerst unten?'];
+    const SAETZE = ['Schau, wohin der Bauer rutscht! Stell den König davor.', 'Jetzt zählt es! Im Heu ist nur Platz für acht.', 'Zwei auf einmal! Wer ist zuerst unten?'];
     function beginnen() { L = plan(stufe, Math.random, koenig); uhr = 0; laeuft = true; letzte = performance.now(); ctx.say(welle < 3 ? SAETZE[welle] : 'Jetzt wird es schneller!'); root.requestAnimationFrame(t => { letzte = t; bild(t); }); }
     function naechste() { welle++; stufe = stufeVon(welle); tempo = tempoVon(welle); if (welle === 1) heuLeer(); zaehle(); ctx.say(welle < 3 ? SAETZE[welle] : 'Jetzt wird es schneller!'); ctx.later(beginnen, welle < 3 ? 900 : 300); }
     function ende() {
