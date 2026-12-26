@@ -335,4 +335,4 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_hoUhG7funnBBEDvctc7Qorao`, Seed 261
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_zcZGP5GWgyPjTuaeWdbRKuyD`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Gerade gezogen und entlang des Weges zusammengesetzt in `bilder/hafen-steg.webp`; wer den Weg in `js/katzendorf.js` (HAFEN) ändert, muss dieses Bild neu bauen. Datei: `docs/bilder/figuren/hafen-steg.jpg`.
 
 **63. Kai mit Kran, Kisten, Laterne und Poller**  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_awTXR6cbva1kmEJ54HcvfLet`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 62. Kran, Kisten, Laterne und Poller einzeln ausgeschnitten und auf den Kai in `bilder/hafen-steg.webp` gesetzt (Flosses Schiff). Datei: `docs/bilder/figuren/hafen-kai.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_awTXR6cbva1kmEJ54HcvfLet`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 62. Kran, Kisten, Laterne und Poller einzeln ausgeschnitten und auf den Kai `bilder/hafen-kai.webp` gesetzt, der vor Flosses Schiff liegt. Am selben Tag: `hafen-bucht.webp` scharf aus dem Original (Bild 3) neu gebaut. Datei: `docs/bilder/figuren/hafen-kai.jpg`.

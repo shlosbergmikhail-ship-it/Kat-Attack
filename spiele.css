@@ -217,7 +217,11 @@
 @media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { .br-buehne { --z: min(calc((100vh - 92px) / 4.85), calc(60vw / 5.7), 170px); } }
 @media (prefers-reduced-motion: reduce) { .br-koenig, .br-baron { animation: none !important; transition: none; } }
 /* Mäusehafen (Johannes 26.12.): Boote schaukeln in den Wellen, jedes in seinem eigenen Takt; festgebunden am Pfosten */
-.kd-stein.boot img { transform-origin: 50% 82%; animation: kd-schaukel 4s ease-in-out infinite; animation-delay: var(--w, 0s); }
-@keyframes kd-schaukel { 0%, 100% { transform: translateX(-50%) rotate(-2deg) translateY(-1px); } 50% { transform: translateX(-50%) rotate(2deg) translateY(3px); } }
+.kd-stein.boot img { transform-origin: 50% 100%; transform: translateX(-50%) scale(.5); animation: kd-schaukel 4s ease-in-out infinite; animation-delay: var(--w, 0s); } .kd-stein.boot.jetzt img { filter: drop-shadow(0 0 10px rgba(255, 214, 90, .95)); }
+@keyframes kd-schaukel { 0%, 100% { transform: translateX(-50%) translateY(-1px) rotate(-2deg) scale(.5); } 50% { transform: translateX(-50%) translateY(3px) rotate(2deg) scale(.5); } }
+/* Flosses Schiff liegt hinter dem Kai: Der Kai (hafen-kai) verdeckt den unteren Teil des Rumpfs */
+.kd-kai { position: absolute; width: 420px; height: 170px; max-width: none; pointer-events: none; } .kd-schiff.mit-kai .kd-schiff-wasser { display: none; }
+.kd-schiff.mit-kai .sf-schiff { position: absolute; left: 18px; top: -13px; width: 205px; transform-origin: 50% 90%; animation: kd-schiff-wiegen 5s ease-in-out infinite; } .kd-schiff.mit-kai.lockt { animation: none; }
+@keyframes kd-schiff-wiegen { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg) translateY(2px); } }
 .kd-pfosten { position: absolute; z-index: 1; pointer-events: none; width: 0; height: 0; } .kd-pfosten img { position: absolute; left: -12px; top: -40px; width: 25px; height: auto; } .kd-pfosten svg { position: absolute; left: 0; top: 0; overflow: visible; }
-@media (prefers-reduced-motion: reduce) { .kd-stein.boot img { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .kd-stein.boot img, .kd-schiff.mit-kai .sf-schiff { animation: none; } }
