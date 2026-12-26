@@ -1,5 +1,9 @@
 # Merkliste (Stand 24.12.2026)
 
+## Vorspann als Film (Auftrag `claude/vorspann.md`, 26.12., übernommen)
+- [x] Film nach der Kätzchenwahl (`js/vorspann.js`), Gruß im Zimmer mit elf Orden, „Vorspann ansehen“ im Zimmer, Bildergeschichte als Ersatz
+- Offen: Ton und Abspielen auf echtem iPhone, iPad und Android; Musik von Benni
+
 ## Prototyp „Die Bauernrutsche“ (Idee der Lehrkraft, 26.12., übernommen)
 - [x] Ersetzt das Schneckenrennen (`k1-koenig2`, Bonus): sechs Rutschen, 3x3-Brett, König geht immer einen Schritt und bleibt stehen; Schluss, wenn die acht Plätze im Heu voll sind (ein König hat acht Bauern), Übungsrunde zählt nicht, danach immer schneller; Rekord auf der Karte, Sterne ab 1/20/40 geretteten (`js/bauernrutsche.js`)
 - Offen: gefällt es im Test? Tempo auf dem iPad; gerade hoch und runter als eigene Rutschen?
