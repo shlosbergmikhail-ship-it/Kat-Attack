@@ -214,7 +214,7 @@ window.ABZEICHEN = [
   { id: 'faenger', icon: '🪤', name: 'Kluger Fänger', text: 'Du schlägst mit jeder Figur, auch mit dem König.', stationen: ['k2-schlagen', 'k2-schlagen-laeufer', 'k2-schlagen-dame', 'k2-koenig', 'k2-schlagen-springer', 'k2-schlagen-bauer'] }, // Vorsicht 1/2 im Parkplatz (9.12.)
   { id: 'verteidigung', icon: '🛡️', name: 'Meister der Verteidigung', text: 'Du beschützt deine Figuren und deinen König.', stationen: ['k4-flieht', 'k4-schlagen', 'k4-dazwischen'] }, // Beschützt/In Sicherheit im Parkplatz (9.12.)
   { id: 'tausch', icon: '⚖️', name: 'Tauschprofi', text: 'Du weißt, was eine Figur wert ist und ob ein Tausch sich lohnt.', stationen: ['k2-werte', 'k2-tausch'] },
-  { id: 'arena', icon: '🏟️', name: 'Arenakämpfer', text: 'Du gewinnst die Mini-Partien der Arena.', stationen: ['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-fangen'] },
+  { id: 'arena', icon: '🏟️', name: 'Arenakämpfer', text: 'Du gewinnst die Mini-Partien der Arena.', stationen: ['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige'] },
   { id: 'schach', icon: '⚔️', name: 'Schachgeber', text: 'Du gibst sicheres Schach.', stationen: ['k4-geben0', 'k4-geben1'] },
   { id: 'matt', icon: '👑', name: 'Mattmeister', text: 'Du kennst die wichtigsten Mattbilder.', stationen: ['k5-grundreihe', 'k5-todeskuss', 'k5-treppe'] },
   { id: 'treppe', icon: '🪜', name: 'Treppenbauer', text: 'Du setzt mit zwei Türmen matt, Stufe für Stufe.', stationen: ['kt-treppe', 'kt-gefahr', 'kt-boss'] },

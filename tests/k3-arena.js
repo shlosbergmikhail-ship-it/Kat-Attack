@@ -48,11 +48,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const knopf = re => [...doc.querySelectorAll('.overlay button')].find(x => re.test(x.textContent));
   const oeffne = async id => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(250); };
 
-  t(JSON.stringify(K3.stationen.map(s => s.id)) === JSON.stringify(['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-fangen', 'k3-kick', 'k3-baron']), 'Katzenarena: neue Folge der Stationen, Prüfung am Ende');
+  t(JSON.stringify(K3.stationen.map(s => s.id)) === JSON.stringify(['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige', 'k3-kick', 'k3-baron']), 'Katzenarena: neue Folge der Stationen, Prüfung am Ende');
   const kick = CA.findStation('k3-kick');
   t(kick.st.bonus && kick.st.ohneGold && typeof CA.TYPES.katzenkick === 'function', 'Katzenkick ist freiwillig und registriert');
   const fens = K3.stationen.filter(s => s.typ === 'minigame').flatMap(s => (s.runden || [{ fen: s.fen }]).map(r => r.fen));
-  t(fens.length === 11 && fens.every(f => { const b = C.parseFEN(f).b; return b.filter(Boolean).length >= 2; }), '11 Stellungen (aus den Lichess-Adressen der Lehrkraft) lassen sich lesen');
+  t(fens.length === 10 && fens.every(f => { const b = C.parseFEN(f).b; return b.filter(Boolean).length >= 2; }), '10 Stellungen (aus den Lichess-Adressen der Lehrkraft) lassen sich lesen');
 
   { // Lehrkraft 25.12.: neue Stellungen; Dame und Türme bleiben
     const f = id => { const s = K3.stationen.find(x => x.id === id); return s.runden.map(r => r.fen.split(' ')[0]).join(' '); };
@@ -67,9 +67,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     P.stars['k3-koenige'] = 1;
     t(CA.intern.unlocked(K3, kick.i) && CA.intern.unlocked(K3, CA.findStation('k3-baron').i), 'Katzenkick und Prüfung sind unabhängig voneinander offen');
     P.stars['k3-baron'] = 3;
-    t(!CA.intern.kapitelGold(K3), 'Springer fangen bleibt für Gold nötig');
-    P.stars['k3-fangen'] = 1;
-    t(CA.intern.kapitelGold(K3), 'Gold bleibt auch ohne Katzenkick erhalten');
+    t(CA.intern.kapitelGold(K3) && !P.stars['k3-fangen'], 'Gold geht ohne Katzenkick und ohne „Springer fangen“ (seit 26.12. im Parkplatz)');
     P.stars = vorher;
   }
 
@@ -135,9 +133,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const b = brett();
     t(b[idx('e1')] === 'K' && b[idx('e8')] === 'k' && b.filter(p => p === 'P').length === 8 && b.filter(p => p === 'p').length === 8, 'Prüfung: König und acht Bauern auf jeder Seite');
   }
-  // Springer fangen
+  // Springer fangen (seit 26.12. im Parkplatz, nur im Testmodus)
   {
-    await oeffne('k3-fangen'); knopf(/Los geht es/).click(); await sleep(200);
+    t(w.PARKPLATZ.stationen.some(s => s.id === 'k3-fangen') && !K3.stationen.some(s => s.id === 'k3-fangen'), 'Springer fangen liegt im Parkplatz');
+    await oeffne('k3-fangen'); await sleep(200); // im Parkplatz ohne Regelfenster des Kapitels
     t(brett()[idx('c8')] === 'n' && brett()[idx('e1')] === 'Q' && brett()[idx('a1')] === 'R' && brett()[idx('h1')] === 'R', 'Springer fangen: Türme a1/h1, Dame e1 gegen Springer c8');
   }
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));

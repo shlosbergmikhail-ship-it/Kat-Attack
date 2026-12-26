@@ -46,7 +46,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // seit PR #50 (Lehrkraft 12.12. abends): Sicheres Schach und beide Blitz-Runden sind immer freiwillig, auch ohne 3 Sterne
     ['k4-ziel', 'k4-koenig', 'k4-fischduell', 'k4-erkennen'].forEach(id => { P.stars[id] = 1; }); P.stars['k4-geben0'] = 1; karte();
     t(offen(3, 'k4-flieht') && ['k4-geben1', 'k4-blitz1'].every(id => knopf(3, id).classList.contains('bonus')), 'K4: Sicheres Schach und Blitz sind freiwillig, „Der König flieht“ ist ohne sie offen');
-    t(['k3-fangen', 'k4-geben1', 'k4-blitz1', 'k4-blitz2'].every(id => CA.findStation(id).st.bonus === true), 'Freiwillig bis zur ersten Partie: Springer fangen, Sicheres Schach, beide Blitz-Runden (PR #50)');
+    t(['k4-geben1', 'k4-blitz1', 'k4-blitz2'].every(id => CA.findStation(id).st.bonus === true), 'Freiwillig bis zur ersten Partie: Sicheres Schach, beide Blitz-Runden (PR #50)');
   }
   // 4c. Kapitel 5 (12.12.): Matt in 1 ist Übung nach den Mattbildern
   {

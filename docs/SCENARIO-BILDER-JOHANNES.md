@@ -47,6 +47,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 28 | Seepferdchen (Seepferdchen-Duell) | `seepferd-weiss.webp`, `seepferd-schwarz.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
 | 29 | Seeigel (Seepferdchen-Duell) | `seeigel.webp`, `seeigel-orange.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
 | 40 | Rettungsring (Hafenbecken) | `ring-hinten.webp`, `ring-vorn.webp` | 26.12. |
+| 56 | Katzenkick-Tor (Katzenarena) | `karte-katzenkick.webp` | 25.12. |
 
 Hinweise:
 
@@ -308,3 +309,6 @@ Modell `bfl-flux-2-klein-9b`, je 1 Credit, zusammen 3. Kennungen `asset_JoFWszKo
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_6WdaQ9Xto48oXgQEbJyUsFor`, Seed 2612, 26.12.2026, 1 Credit, Tarif `cu-basic`
 
 > A single classic lifebuoy ring floating flat, seen from a low three-quarter angle so the ring appears as a wide flat ellipse (about twice as wide as high) with a big clearly open hole in the middle. Fat round tube, four broad red segments alternating with four cream-white segments, a thin beige rope looped loosely around the outside, held at the white segments. Hand-drawn children's storybook game icon style: thick clean dark brown outlines, soft flat cel shading, gentle highlight on top, warm colours. No text, no letters, no water, no shadow, no character. Centered, completely visible with generous margin. Plain uniform solid bright green background (#00FF00), the same green visible through the hole.
+
+**56. Katzenkick-Tor (Karte der Katzenarena)**  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_TfTEaDWb6w85cjbDa3RUzYSL`, Seed 3107, 25.12.2026, 1 Credit. Der Prompt steht bei Scenario als Textdatei (`asset_T46Mv2PNLSHrZBVVcpLm4R7W`). Holztor mit Netz, Wimpelkette, Laterne und Fußball. Vorlage: `docs/bilder/figuren/katzenkick-tor.jpg`. Freigestellt, die vordere Querlatte ist nachträglich ergänzt (26.12., ohne Scenario).

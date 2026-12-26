@@ -28,6 +28,10 @@
 - [x] Falscher Zug mit Hilfe: grüne Pfeile zeigen alle Richtungen; Springer und Pferd: das L. Katzen-Disco: beim ersten Besuch zeigen Pfeile, dass jeder Läufer auf seiner Farbe bleibt. Grundstellung: vier kurze Sätze, dazu Feld und Pfeile
 - Was danach noch aus wechselnden Teilen besteht, steht in `vertonung/k1/dynamisch.csv`
 
+## Katzenarena: Tor für den Katzenkick, „Springer fangen“ geparkt (Johannes 26.12.)
+- [x] Gemaltes Tor als Kartenbild vom Katzenkick (`karte-katzenkick.webp`), Spiel unverändert
+- [x] „Springer fangen“ (`k3-fangen`) liegt im Parkplatz und zählt nicht mehr für Gold und „Arenakämpfer“
+
 ## Katzenarena: neue Stellungen (Lehrkraft 25.12., übernommen)
 - Bauernschlacht (drei Runden), „Springer, Läufer, Bauern“ (früher „Springer und Bauern“, zwei Runden) und „Könige und Bauern“. Dame, Türme, „Springer fangen“ und die Prüfung sind unverändert
 
