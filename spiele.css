@@ -101,7 +101,12 @@
 .app[data-welt="hafen"] .co { color: #123A5C !important; }
 .hafenbecken { position: relative; flex: none; box-sizing: border-box; margin: 6px auto 0; height: 50px; width: var(--hb); border: 3px solid #4A2A14; border-radius: 16px; overflow: hidden; background: linear-gradient(#D5EEF8 0 22%, #7CC0E6 22%, #4590C6); box-shadow: 0 4px 0 #4A2A14; }
 .hb-figuren { position: absolute; left: 10px; right: 10px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-start; gap: 2px; }
-.hb-figur { position: relative; flex: 0 1 40px; height: 40px; background: center / contain no-repeat; animation: hb-schwimmt 3s ease-in-out infinite; }
+.hb-figur { position: relative; flex: 0 1 40px; height: 40px; animation: hb-schwimmt 3s ease-in-out infinite; } .hb-koerper { position: absolute; inset: 0; background: center / contain no-repeat; }
+/* Rettungsring: hintere Hälfte hinter der Figur, vordere davor (bilder/ring-*.webp) */
+.hb-figur.mit-ring { flex-basis: 50px; height: 44px; transform-origin: 50% 75%; animation-name: hb-ring-schwimmt; } .mit-ring .hb-koerper { inset: 2px 0 auto; height: 38px; clip-path: inset(0 0 13% 0); }
+.hb-ring { position: absolute; left: 50%; bottom: 0; width: min(100%, 50px); aspect-ratio: 260 / 149; translate: -50% 0; background: url(bilder/ring-hinten.webp?v=1) center / 100% 100% no-repeat; } .hb-ring.vorn { background-image: url(bilder/ring-vorn.webp?v=1); }
+@keyframes hb-ring-schwimmt { 0%, 100% { transform: translateY(1px) rotate(-5deg); } 50% { transform: translateY(-2px) rotate(5deg); } }
+.hafenbecken:has(.mit-ring) .hb-welle { height: 9px; background-size: 60px 21px; background-position: 0 0; }
 @keyframes hb-schwimmt { 0%, 100% { transform: translateY(2px) rotate(-9deg); } 50% { transform: translateY(-3px) rotate(9deg); } }
 .hb-welle { position: absolute; left: -60px; right: 0; bottom: 0; will-change: transform; /* 25.12.: bewegt sich über transform; mit background-position malte das iPad ständig alles neu, und Figuren blieben sichtbar stehen */ height: 21px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='21'%3E%3Cpath d='M0 7q15-9 30 0t30 0v14H0z' fill='%234590C6' opacity='.88'/%3E%3Cpath d='M0 7q15-9 30 0t30 0' fill='none' stroke='%23E8F8FF' stroke-width='2'/%3E%3C/svg%3E") repeat-x; animation: hb-welle 4s linear infinite; }
 @keyframes hb-welle { to { transform: translateX(60px); } }
