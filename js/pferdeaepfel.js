@@ -57,7 +57,7 @@
     const LEICHT = CA.starsOf && CA.starsOf(st.id) ? 0.3 : 0.5;
     let s, busy = false, gewaehlt = -1, spiele = 0, niederlagen = 0, tipps = 0;
     function draw() {
-      const items = {}; s.aepfel.forEach(q => { items[q] = 'seeigel'; });
+      const items = {}; s.aepfel.forEach(q => { items[q] = (s.farbe || {})[q] === 'w' ? 'seeigelKind' : 'seeigel'; }); // Johannes 26.12.: orange vom Kind, lila vom Computer
       const marks = {}; if (s.turn === 'w' && gewaehlt >= 0) zuege(s).filter(m => m.von === gewaehlt).forEach(m => { marks[m.nach] = m.schlag ? 'cap' : 'dot'; });
       b.set({ pieces: s.w.map((q, j) => ({ id: 1 + j, p: 'N', sq: q })).concat(s.b.map((q, j) => ({ id: 11 + j, p: 'n', sq: q }))), items, marks });
       b.select(s.turn === 'w' && !busy ? gewaehlt : -1);

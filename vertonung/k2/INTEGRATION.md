@@ -16,5 +16,4 @@ Marken sind Wörter, bei denen auf dem Brett etwas geschieht. Ohne Aufnahme werd
 | k2-schlagen-demo-3 | Ich ziehe auf sein Feld und … | Bei „auf“ zeigt ein Pfeil zum Läufer. Direkt danach zieht der Turm d2 nach d6. |
 | k2-schlagen-demo-4 | Zack! Der Läufer ist weg! | Der Läufer fliegt ins Hafenbecken. |
 | k2-schlagen-demo-5 | Jetzt ist Schwarz dran. | Direkt danach springt der Springer g8 nach f6. |
-| k2-schlagen-demo-6 | Oh! Den kann ich auch schlagen! | Bei „kann“ zeigt ein Pfeil zum Springer. Danach schlägt der Turm d6 nach f6. |
 | k2-schlagen-demo-7 | Und jetzt bist du dran! | Der Springer platscht ins Wasser, die eigene Aufgabe baut sich auf. |
