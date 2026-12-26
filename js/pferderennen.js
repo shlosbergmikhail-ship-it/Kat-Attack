@@ -114,7 +114,7 @@
     const bahn = document.createElement('div'); bahn.className = 'pr-bahn';
     bahn.innerHTML = '<div class="pr-brett" aria-label="Rennbahn rund um den Teich">'
       + BAHN.map(q => `<i class="pr-rand" style="${platz(q)}"></i>`).join('') + BAHN.map(q => `<i class="pr-rand innen" style="${platz(q)}"></i>`).join('')
-      + BAHN.map(q => `<button type="button" class="pr-f ${(reihe(q) + spalte(q)) % 2 ? 'dunkel' : 'hell'}${START.includes(q) ? ' linie' : ''}" style="${platz(q)}${START.includes(q) ? `;--platz:${START.indexOf(q)}` : ''}${q in PFEILE ? `;--dreh:${PFEILE[q]}deg` : ''}" data-q="${q}" aria-label="Feld"></button>`).join('')
+      + BAHN.map(q => `<button type="button" class="pr-f ${(reihe(q) + spalte(q)) % 2 ? 'dunkel' : 'hell'}${START.includes(q) ? ' linie' : ''}" style="${platz(q)}${START.includes(q) ? `;--platz:${START.indexOf(q)}` : ''}${q in PFEILE ? `;--dreh:${PFEILE[q]}deg` : ''}" data-q="${q}"${START.includes(q) ? ` data-ziel="${'ZIEL'[START.indexOf(q)]}" aria-label="Zielfeld"` : ' aria-label="Feld"'}></button>`).join('')
       + `<div class="pr-teich" role="status">${['w', 'b'].map(t => `<span class="pr-stand ${t}"><i class="pr-kopf ${KOPF[t]}"></i>${bild('kranz', 'pr-kranz')}</span>`).join(bild('brunnen', 'pr-brunnen'))}</div><button type="button" class="pr-hilfe"></button></div>`;
     wrap.appendChild(bahn);
     const brett = bahn.querySelector('.pr-brett'), see = bahn.querySelector('.pr-teich'), hilfe = bahn.querySelector('.pr-hilfe'), zelle = {}, stand = { w: bahn.querySelector('.pr-stand.w'), b: bahn.querySelector('.pr-stand.b') };

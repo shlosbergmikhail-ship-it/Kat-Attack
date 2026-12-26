@@ -381,6 +381,7 @@ window.SPRECHBUCH = {
   "disco-tipp-hell": ["kruemel", "Die Tanzfläche ist hell. Schau, wer hinkommt!"],
   "disco-tipp-dunkel": ["kruemel", "Die Tanzfläche ist dunkel. Schau, wer hinkommt!"],
   "kekse-sprung": ["brezel", "Schau, so springt das Pferd!"],
+  "rennen-weiter": ["mira", "Weiter, weiter!"],
   "k2-start-1": ["mira", "Der Mäusehafen. Hier wohnen die Fischerkatzen und Krümels Familie."],
   "k2-start-1-rot": ["katze", "Ahoi!"],
   "k2-start-1-grau": ["katze", "Hier riecht’s nach Essen."],

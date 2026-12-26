@@ -51,12 +51,12 @@
     if (schlag) setz('blitz', b.col, b.row, 1.7, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.15)' }], { delay: ms * 0.72, duration: 420, easing: 'ease-out' });
   }
 
-  // Eingesammelt: Fische fliegen zur Anzeige oben, Mäuse flitzen davon
+  // Eingesammelt: Fische fliegen klein und schnell zur Anzeige oben, Mäuse flitzen davon (Lehrkraft 26.12.: der Fisch darf das Brett nicht verdecken)
   function geholt(kind, r, bild) {
     if (ruhig() || (kind !== 'fish' && kind !== 'mouse')) return;
     const e = document.createElement('i'); e.className = 'bn-ding bn-holen'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = bild; e.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.appendChild(e);
     const z = document.querySelector('#app .counter:not([hidden])'), q = (z || document.querySelector('#app .topbar') || document.body).getBoundingClientRect(), [zx, zy] = mitte(q), [x, y] = [zx - r.left - r.width / 2, zy - r.top - r.height / 2];
-    const an = kind === 'fish' ? e.animate([{ transform: 'none' }, { transform: 'translateY(-30%) scale(1.25)', offset: 0.25 }, { transform: `translate(${x * 0.6}px, ${y * 0.7 - 20}px) scale(.8) rotate(-20deg)`, opacity: 1, offset: 0.75 }, { transform: `translate(${x}px, ${y}px) scale(.35)`, opacity: 0 }], { duration: 620, easing: 'ease-in-out' })
+    const an = kind === 'fish' ? e.animate([{ transform: 'none' }, { transform: 'translateY(-12%) scale(.62)', offset: 0.2 }, { transform: `translate(${x * 0.6}px, ${y * 0.7 - 12}px) scale(.38) rotate(-20deg)`, opacity: 1, offset: 0.75 }, { transform: `translate(${x}px, ${y}px) scale(.25)`, opacity: 0 }], { duration: 480, easing: 'ease-in-out' })
       : e.animate([{ transform: 'none' }, { transform: 'translateY(-20%) scale(1.1)', offset: 0.2 }, { transform: `translate(${x > 0 ? 160 : -160}px, 10px) scale(.7)`, opacity: 0 }], { duration: 480, easing: 'ease-in' });
     an.onfinish = an.oncancel = () => e.remove();
   }
