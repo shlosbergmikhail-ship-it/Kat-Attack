@@ -96,6 +96,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   k2(/^Weiter$/).click(); await sleep(100);
   t(/Ein Geschenk von Bäckerin Brezel/.test(d2.querySelector('.overlay').textContent), 'Nach dem Orden: Bäckerin Brezel schenkt die Glücksbrezel (21.12.)');
   k2(/^In den Schrank$/).click(); await sleep(100);
+  { // 26.12.: dazwischen kommen einmal der Hafenfilm und seine Titel
+    for (let k = 0; k < 40 && !d2.querySelector('.vorspann-titel'); k++) { const s = d2.querySelector('.vs-skip'); if (s) s.click(); await sleep(50); }
+    const b = d2.querySelector('.vorspann-titel button'); t(!!b, 'Nach dem Geschenk: Hafenfilm und Titel'); if (b) b.click(); await sleep(100); }
   t(!!d2.querySelector('.zimmer'), 'Nach der Ordensvergabe und dem Geschenk: zurück ins Zimmer');
   t(/1 von 11 Orden/.test(d2.querySelector('#z-regal').textContent) && d2.querySelector('#z-regal').classList.contains('neu'), 'Zimmer: Regal „1 von 11 Orden“, einmal hervorgehoben');
   t(/Nächster Ort: (Der )?Mäusehafen/.test(d2.querySelector('#z-karte').textContent) && d2.querySelector('#z-karte').classList.contains('neu'), 'Zimmer: Landkarte „Nächster Ort: Mäusehafen“, einmal hervorgehoben');
