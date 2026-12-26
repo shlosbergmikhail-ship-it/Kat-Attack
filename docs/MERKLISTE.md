@@ -1,7 +1,7 @@
 # Merkliste (Stand 24.12.2026)
 
 ## Prototyp „Die Bauernrutsche“ (Idee der Lehrkraft, 26.12., nur Prüfseite, Zweig `k1-rutsche`)
-- [ ] Ersetzt das Schneckenrennen (`k1-koenig2`, Bonus): sechs Rutschen, 3x3-Brett, König geht immer einen Schritt und bleibt stehen; 19 Bauern in drei Runden, wer durchrutscht, fällt ins Heu; nach Fehlern wird es langsamer (`js/bauernrutsche.js`)
+- [ ] Ersetzt das Schneckenrennen (`k1-koenig2`, Bonus): sechs Rutschen, 3x3-Brett, König geht immer einen Schritt und bleibt stehen; Schluss bei fünf Bauern im Heu, Übungsrunde zählt nicht, danach immer schneller; Rekord auf der Karte, Sterne ab 1/15/30 geretteten (`js/bauernrutsche.js`)
 - Offen: gefällt es im Test? Tempo auf dem iPad; gerade hoch und runter als eigene Rutschen?
 
 ## Nur noch Kapitel 1 zum Testen (Lehrkraft 26.12.): andere Kapitel vorerst nicht anfassen
