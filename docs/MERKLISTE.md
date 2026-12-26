@@ -32,6 +32,7 @@
 - [x] Schachrasen in der Mitte (`arena-schachrasen.webp`), Prüfung als Siegerpodest (`karte-podest.webp`)
 - [x] Fünf gemalte Steine: Holzbühnen mit kleinen Szenen, Bauernschlacht mit Staubwolke (`arena-stein-1.webp` bis `-5.webp`)
 - [x] Die Katzen auf der Tribüne feuern immer wieder an (Welle, kurze Rufe), auf der Karte und bei den Partien
+- [x] Das Kätzchen beschnuppert den nächsten Stein und tippt ihn an wie in Kapitel 1. Es steht dafür rechts neben der Bühne (`neugier: true`)
 
 ## Katzenarena: neues Bonusspiel „Tatze im Tor“ (Johannes 26.12.)
 - [x] `k3-torwart` (`js/torwart.js`, `torwart.css`): Bauern dribbeln aufs Tor zu, der Turm hält und bleibt im Strafraum (Reihen 1 bis 3). Ohne Uhr, nach jedem Zug laufen alle Bauern ein Feld. Ab zehn gehaltenen Bällen kommt die Dame, drei Bälle im Netz sind das Ende. Sterne 1/10/25, freiwillig, nicht für Gold, Rekord auf der Karte

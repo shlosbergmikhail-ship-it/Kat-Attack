@@ -469,7 +469,11 @@
   }
   // Das Kätzchen setzt sich neben seinen Stein, und zwar dorthin, wo es am wenigsten verdeckt
   function katzenPlatz([x, y], l) {
-    const X = px(x, l), Y = py(y, l); if (cfg.bucht) return [X + 40, Y - 70]; if (!hoch() && format !== 'flach') return [X + 26, Y - 76];
+    const X = px(x, l), Y = py(y, l);
+    if (cfg.neugier) { // Arena (Johannes 26.12.): Das Kätzchen steht rechts neben der Bühne auf dem Boden, so verdeckt es keinen Namen und kommt mit der Tatze hin
+      const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21), O = T && ort(T, l); if (O) return [X + O.b / 2 + 2, Y + (T.symbol === 'pruef' ? 20 + GR * 0.705 : GR / 2) - 78];
+    }
+    if (cfg.bucht) return [X + 40, Y - 70]; if (!hoch() && format !== 'flach') return [X + 26, Y - 76];
     const g = GR / 2, R = belegt(l, [x, y]).map(q => [...q, q[3] < 80 && q[2] < 200 ? 4 : 1]), xa = hoch() ? 4 : l * LW - 40, xe = hoch() ? LW - 4 : (l + 1) * LW + 46; if (hoch()) R.push([px(LAENDER[l].aus, l) - 46, (l + 1) * HH - 62, 92, 124], [0, (l + 1) * HH - 46, LW, 200, .5], [0, l * HH - 60, LW, 100, .5], ...(l > 0 ? [[px(LAENDER[l - 1].aus, l) - 52, l * HH - 62, 104, 128, 3]] : [])); else if (l > 0) R.push([l * LW - 64, py(LAENDER[l - 1].aus, l) - 34, 128, 72]);
     const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && t.steine[0][1] === y), O = T && ort(T, l), w = O ? O.b / 2 : g; if (!T && torHier(l) && !ziel(l) && brueckeOffen(l)) { const [mx, my] = torMitte(l); const unten = hoch() && LAENDER[l].teile.some(q => Math.abs(px(q.steine[0][0], l) - mx) < 80 && my - TOR.schwelle - py(q.steine[0][1], l) < 130); return hoch() ? (unten ? [mx - 290, my - 138] : [mx + 30, my - TOR.schwelle - 66]) : [mx - 166, my - 104]; } if (!T && !hoch()) return [X - 62, Y - 72]; // vor der offenen Brücke: auf dem Weg, nicht im Wasser
     return [[w - 2, -52], [-w - 64, -52], [w - 2, -20], [-w - 64, -20], [w - 2, 4], [-w - 64, 4], [-w - 62, 20], [w - 4, 20], [g - 8, -g - 42], [-g - 56, -g - 42], [g + 4, -48], [g + 12, -26], [-g - 70, -48], [g - 4, -6], [-g - 60, -6], [-33, -g - 92]].map(([a, b], i) => { const kx = X + a, ky = Y + b, voll = R.reduce((m, q) => m + Math.max(0, Math.min(kx + 72, q[0] + q[2]) - Math.max(kx - 6, q[0])) * Math.max(0, Math.min(ky + 104, q[1] + q[3]) - Math.max(ky - 4, q[1])) * (q[4] || 1), 0);
@@ -479,13 +483,13 @@
     const l = land, [x, y] = katzenPlatz(katzenStelle(l), l);
     // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
     const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
-    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}</span>`;
+    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen || cfg.neugier ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}</span>`;
   }
   // Lehrkraft 26.12.: Das Kätzchen ist neugierig auf den nächsten Stein: erst beschnuppern, dann dreimal mit der Tatze antippen und zurückhüpfen.
   // Es wartet, bis auf der Karte alles ruhig ist, hält nichts auf und macht es höchstens viermal, damit es nicht ablenkt.
   let neugierNr = 0;
   function neugier() {
-    const nr = ++neugierNr, z = cfg.wappen && ziel(land); let ruhe = false; try { ruhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { ruhe = true; }
+    const nr = ++neugierNr, z = (cfg.wappen || cfg.neugier) && ziel(land); let ruhe = false; try { ruhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { ruhe = true; }
     if (!z || ruhe || !Element.prototype.animate) return;
     const da = () => nr === neugierNr && aktiv === api && ansicht === 'land' && !!document.querySelector('#app .kd-katze'), warte = ms => new Promise(w => setTimeout(w, ms));
     const still = k => !document.hidden && !document.querySelector('.overlay, .bn-ebene, .bn-noch-zu, .bn-stern, .bn-unfertig') && !geht && !k.getAnimations().length && !k.closest('.kd-welt').getAnimations().length;
@@ -497,7 +501,7 @@
         const k = document.querySelector('#app .kd-katze'), stein = steinEl(demoDran(z) ? DEMO + z : z), t = k.querySelector('.kd-tatze'); if (!stein || !t) return;
         if (!still(k)) { mal--; continue; }
         const a = k.getBoundingClientRect(), b = stein.getBoundingClientRect(), g = groesse || 1, weit = (b.left + b.width / 2 - a.left - a.width / 2) / g, nach = weit < 0 ? -1 : 1;
-        const vor = Math.max(-12, Math.min(34, Math.abs(weit) - 0.3 * b.width / g - 58)), hin = d => `translateX(${d * nach}px) scaleX(${nach})`, [nase, pfote] = t.children;
+        const vor = Math.max(-12, Math.min(34, Math.abs(weit) - 0.3 * (cfg.neugier ? stein.querySelector('img') : stein).getBoundingClientRect().width / g - 58)), hin = d => `translateX(${d * nach}px) scaleX(${nach})`, [nase, pfote] = t.children;
         const spiel = (el, bilder, ms) => { const x = el.animate(bilder, { duration: ms, easing: 'ease-in-out' }); return warte(ms); };
         t.style.transform = hin(vor); k.classList.add('schnuppert');
         t.animate([{ transform: hin(vor - 16) }, { transform: hin(vor) }], { duration: 260, easing: 'ease-out' });
@@ -814,7 +818,7 @@
       gruppen: [...new Set(CA.KAPITEL[k3].stationen.map(s => s.gruppe))], weg: [[215, 320], [800, 320], [800, 452], [345, 452], [345, 612], [530, 612]],
       teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 339 / 420 } : { bild: 'arena-stein-' + (i + 1), breite: 1.7, seite: HOCH[i] / 440, stand: 3 } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
       abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]] }] };
-    CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
+    CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', neugier: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
       startText: 'Willkommen in der Katzenarena! Noch schaut kaum jemand zu. Tippe auf den leuchtenden Stein und zeig, was du kannst!',
       pruefText: 'Jetzt spielst du gegen mich! Ein König und acht Bauern für jeden. Gewinnst du, bekommst du den nächsten Orden.',
