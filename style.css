@@ -1374,3 +1374,14 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 }
 @media (max-width: 520px) and (max-aspect-ratio: 1/1) { .home.zimmer .raum { width: min(100%, calc((100vh - 226px) * .753)); }
   .home.zimmer.mit-gruss .raum { min-width: 0; width: min(100%, max(262px, calc((100vh - 316px) * .753))); } .home.zimmer .zimmer-gruss p { font-size: 15.5px; line-height: 1.32; } .home.zimmer .zimmer-gruss { padding-top: 8px; padding-bottom: 8px; } .home.zimmer.mit-gruss .btn.weiterlernen { margin-top: 10px; min-height: 62px; } }
+/* Der Gag mit der Kiste: nur die Ohren schauen heraus, beim Antippen ein Schreck */
+.mein-kaetzchen .kz-figur { transition: transform .35s ease-in; }
+.home.zimmer .mein-kaetzchen.ohren .kz-figur { transform: translateY(50%); animation: zi-ohren 5s ease-in-out 1s infinite; }
+.home.zimmer .mein-kaetzchen.ohren .kz-figur > img { clip-path: inset(0 0 62% 0); transition-delay: 0s; } .mein-kaetzchen.ohren .kz-trage { display: none; }
+@keyframes zi-ohren { 0%, 62%, 100% { transform: translateY(50%); } 68%, 80% { transform: translateY(38%); } 72%, 76% { transform: translateY(38%) rotate(-3deg); } 74%, 78% { transform: translateY(38%) rotate(3deg); } 88% { transform: translateY(51%); } }
+.home.zimmer .mein-kaetzchen.schreck { width: 27%; animation: zi-vorn .95s both; } @keyframes zi-vorn { 0%, 14% { z-index: 3; } 15%, 100% { z-index: 8; } } .home.zimmer .mein-kaetzchen.schreck .kz-figur { animation: zi-schreck .95s both; }
+@keyframes zi-schreck { 0% { transform: translateY(40%) scale(.9, .7); } 22% { transform: translateY(-62%) scale(1.02, 1.12); } 32% { transform: translateY(-72%) rotate(-5deg); } 42% { transform: translateY(-74%) rotate(5deg); } 52% { transform: translateY(-74%) rotate(-5deg); } 62% { transform: translateY(-74%) rotate(4deg); } 74% { transform: translateY(-70%); } 100% { transform: translateY(-30%) scale(.8, .74); } }
+.mein-kaetzchen.schreck::after { content: '!'; position: absolute; left: 92%; bottom: 128%; font-size: clamp(34px, 11cqw, 84px); font-weight: 900; line-height: 1; color: #f08a3c; -webkit-text-stroke: 2px #4a2208; animation: zi-ausruf .95s both; }
+@keyframes zi-ausruf { 0%, 22% { opacity: 0; transform: scale(.2); } 34% { opacity: 1; transform: scale(1.25) rotate(8deg); } 42%, 74% { opacity: 1; transform: rotate(8deg); } 90%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .home.zimmer .mein-kaetzchen.ohren .kz-figur { animation: none; } }
+@media (min-aspect-ratio: 1/1) { .home.zimmer .mein-kaetzchen.schreck { width: 18%; } .mein-kaetzchen.schreck::after { font-size: clamp(30px, 7cqw, 72px); } }

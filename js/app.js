@@ -590,15 +590,26 @@
     const sprungbild = new Image(); sprungbild.src = `bilder/kz-${variante().id || 'rot'}-jubelt.webp?v=1`; // liegt bereit, wenn das Kätzchen aus dem Fenster springt
     const kz = $('#z-katze'); let landung = null;
     katzeLegen(kz, katzenHaltung(platz));
+    // Kiste (Lehrkraft 27.12., ein Gag): Manchmal schauen nur die Ohren heraus. Beim Antippen schießt das Kätzchen heraus und erschrickt vor sich selbst.
+    const ducken = () => { if (kz.isConnected && kz.dataset.platz === 'karton') kz.classList.add('ohren'); };
+    if (platz === 'karton' && !ankunft && !hallo && Math.random() < .6) ducken();
+    const schreck = new Image(); schreck.src = `bilder/kz-${variante().id || 'rot'}-staunt.webp?v=1`;
+    const erschrecken = () => { // true: der Schreck läuft, danach hüpft es weiter
+      if (!kz.classList.contains('ohren') || !kz.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return false;
+      kz.classList.remove('ohren'); kz.classList.add('springt', 'schreck'); kz.querySelector('.kz-figur > img').src = schreck.src;
+      landung = setTimeout(() => { kz.classList.remove('springt', 'schreck'); if (kz.isConnected) kz.click(); }, 950);
+      return true;
+    };
     kz.addEventListener('click', () => { // aufwachen, hüpfen, am neuen Platz wieder hinlegen
-      clearTimeout(landung); kz.classList.remove('huepft'); void kz.offsetWidth;
+      if (kz.classList.contains('schreck') || erschrecken()) return;
+      clearTimeout(landung); kz.classList.remove('huepft', 'ohren'); void kz.offsetWidth;
       katzeLegen(kz, 'sitzt'); kz.dataset.platz = katzenPlatz(); kz.classList.add('huepft');
-      const h = katzenHaltung(platz); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); }, 900);
+      const h = katzenHaltung(platz); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); if (platz === 'karton' && Math.random() < .7) landung = setTimeout(ducken, 1100); }, 900);
     });
     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
     $('#z-karte').addEventListener('click', () => {
       const hin = () => showHome({ zoom: true }); if (!CatAttack.fenster) return hin();
-      clearTimeout(landung); stopSpeak(); if (window.STIMME) STIMME.still();
+      clearTimeout(landung); kz.classList.remove('ohren', 'schreck'); stopSpeak(); if (window.STIMME) STIMME.still();
       const b = kz.querySelector('.kz-figur > img'); if (kz.animate) { kz.dataset.haltung = 'sitzt'; b.src = sprungbild.src; }
       CatAttack.fenster.sprung(hin);
     });
