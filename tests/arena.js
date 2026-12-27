@@ -28,7 +28,7 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   // Karte: sechs Steine, zwei Extra-Stationen, Weg bis zur Prüfung, Katzen auf der Bank
   doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.KAPITEL.slice(0, CA.arenakarte.ci).forEach(c => c.stationen.forEach(s => { P.stars[s.id] = 3; })); CA.arenakarte.start(); await sleep(50);
   t(doc.querySelectorAll('.kd-stein').length === 6 && doc.querySelectorAll('.kd-abs').length === 2 && doc.querySelectorAll('.ar-karte').length === 1, 'Arena-Karte: 6 Steine, 2 Extra-Stationen, eine Katze auf der Bank');
-  t(['k3-damejagd', 'k3-bauernschlacht', 'k3-tuerme'].every((id, i) => (e => e && e.outerHTML.includes('arena-stein-' + [2, 1, 3][i]))(doc.querySelector(`.kd-stein[data-kd="${id}"]`))), 'Erst die Dame, dann die Bauernschlacht, jede Bühne mit ihrem eigenen Bild');
+  t(['k3-damejagd', 'k3-tuerme', 'k3-bauernschlacht'].every((id, i) => (e => e && e.outerHTML.includes('arena-stein-' + [2, 3, 1][i]))(doc.querySelector(`.kd-stein[data-kd="${id}"]`))), 'Erst Dame und Türme, dann die Bauernschlacht, jede Bühne mit ihrem eigenen Bild');
   const weg = []; for (let n = 0; n < 12; n++) { const j = doc.querySelector('.kd-stein.jetzt'); if (!j) break; weg.push(j.dataset.kd); P.stars[j.dataset.kd] = 2; CA.arenakarte.start(); await sleep(5); }
   t(JSON.stringify(weg) === JSON.stringify(K.stationen.filter(s => !s.bonus).map(s => s.id)), 'Der leuchtende Stein führt der Reihe nach bis zur Prüfung');
   t(doc.querySelector('.kd-bruecke').classList.contains('auf') && doc.querySelectorAll('.ar-karte').length === 7, 'Nach der Prüfung ist das Tor offen, sieben Katzen sitzen auf der Bank');
