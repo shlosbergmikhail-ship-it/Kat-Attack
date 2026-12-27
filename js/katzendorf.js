@@ -115,6 +115,19 @@
       L.weg = g.weg; L.aus = g.aus; L.label = g.label; L.haus = g.haus; L.extra = g.extra;
       L.teile.forEach((T, k) => { T.steine = [g.st[k]]; T.nb = (g.nb || {})[k]; }); L.abs.forEach((A, k) => { A.box = g.abs[k].slice(0, 4); A.wege = g.abs[k][4]; }); });
   }
+  // Hafenkarte hochkant (Johannes 27.12.): cfg.lang = eigene Anordnung für Handy und Tablet hochkant, damit niemand mehr seitlich wischen muss
+  const lang = () => format === 'lang', schildX = () => (!lang() ? cfg.schildX : cfg.lang.schildR ? LW - cfg.lang.schildR : cfg.lang.schildX + ex); // schildR: Abstand vom rechten Rand
+  function setzeLang(an, breite) {
+    const A = cfg.lang, L = LAENDER[0]; if (!A.quer) A.quer = { weg: L.weg, aus: L.aus, label: L.label, teile: L.teile.map(T => [T.steine[0], T.pfosten]), abs: L.abs.map(a => ({ box: a.box, anleger: a.anleger, pfad: a.pfad, kaiY: a.kaiY, wege: a.wege })) };
+    const G = an ? A : A.quer; format = an ? 'lang' : 'quer'; HH = an ? A.HH : FORMATE.quer.HH; OBEN = an ? 0 : FORMATE.quer.oben; GR = an ? A.gr : 68; LW = an ? Math.max(A.LW, Math.min(A.breit, breite)) : 1000; ex = an ? Math.min(A.rand, (LW - A.LW) / 2) : 0;
+    Object.assign(L, { weg: G.weg, aus: G.aus, label: G.label }); L.teile.forEach((T, k) => { T.steine = [G.teile[k][0]]; T.pfosten = G.teile[k][1]; T.nb = G.teile[k][2]; }); L.abs.forEach((a, k) => Object.assign(a, { anleger: undefined, pfad: undefined, kaiY: undefined }, G.abs[k]));
+  }
+  // Zuschauer Nummer i auf der Bank der hohen Arena: Die Plätze folgen dem Bogen, von der Mitte aus gleichmäßig verteilt (Johannes 27.12.)
+  function bankplatz(i) {
+    const A = cfg.lang, ab = Math.max(0, (A.LW + 60 - LW) / 2), l = A.bank.map(([x, y]) => [x < A.breit / 2 ? x - ab : x + LW - A.breit + ab, y, x < A.breit / 2]).filter(([x, , links]) => (links ? x < LW / 2 : x > LW / 2)), d = l.slice(1).map((p, k) => Math.hypot(p[0] - l[k][0], p[1] - l[k][1]));
+    let s = d.reduce((a, b) => a + b, 0) / 2 + (i - 4.5) * 60, k = 0; while (k < d.length - 1 && s > d[k]) s -= d[k++];
+    const t = s / d[k]; return [l[k][0] + (l[k + 1][0] - l[k][0]) * t - 26, l[k][1] + (l[k + 1][1] - l[k][1]) * t - 42];
+  }
   const ch = () => CA.KAPITEL[ci];
   const idx = id => ch().stationen.findIndex(s => s.id === String(id).replace('demo:', ''));
   const stat = id => ch().stationen[idx(id)];
@@ -136,7 +149,7 @@
   const STERN = n => '★'.repeat(n);
   // Gemalter Stationsstein (js/stationsbilder.js, 25.12.): Maße in Kartenpunkten; null = runder Stein wie bisher
   const NEU = l => { const S = window.STATIONSBILDER; return !!(S && S.an && cfg.geo && S.laender.includes(LAENDER[l].name)); };
-  const ort = (T, l) => { const O = T.ortBild || (NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]); return O ? { bild: O.bild, b: O.breite * GR, h: O.breite * O.seite * GR, stand: O.stand, y: O.y } : null; };
+  const ort = (T, l) => { const O = T.ortBild || (NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]); const br = O && (lang() && T.symbol === 'pruef' && cfg.lang.podest || O.breite); return O ? { bild: O.bild, b: br * GR, h: br * O.seite * GR, stand: O.stand, y: O.y } : null; };
 
   let land = 0, ansicht = 'dorf', mira = '', wackel = null, groesse = null;
 
@@ -295,12 +308,17 @@
     const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
     LAENDER.forEach((L, i) => { if (torHier(i)) s += landsaum(i); });
     let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
-    if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=4" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
+    if (lang() && cfg.lang.halb) { // Arena: linke und rechte Hälfte desselben Bildes, je nach Breite weit auseinander oder zusammengeschoben, in der Mitte weich überblendet; darauf der Rasen
+      const A = cfg.lang, ab = Math.max(0, (A.LW + 60 - LW) / 2), m = LW / 2, [rx, ry, rb] = A.rasen, b = (x, t) => `<image href="bilder/${A.bild}.webp?v=1" x="${x}" y="0" width="${A.breit}" height="${H}" preserveAspectRatio="none"${t}/>`;
+      s += `<defs><linearGradient id="kd-naht"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="kd-halb" maskUnits="userSpaceOnUse" x="0" y="0" width="${LW}" height="${H}"><rect x="${m - 40}" y="0" width="80.5" height="${H}" fill="url(#kd-naht)"/><rect x="${m + 40}" y="0" width="${m}" height="${H}" fill="#fff"/></mask></defs>${b(-ab, '')}<g mask="url(#kd-halb)">${b(LW - A.breit + ab, '')}</g><image href="bilder/arena-rasen.webp?v=1" x="${rx + ex}" y="${ry}" width="${rb}"/>`;
+    } else if (lang()) s += `<image href="bilder/${cfg.lang.bild}.webp?v=1" x="${ex - cfg.lang.rand}" y="0" width="${cfg.lang.breit}" height="${H}" preserveAspectRatio="none"/>`; // Wasser, Ufer, Stege und Trittsteine in einem Bild (tools/hafen-neu/hoch.py)
+    else if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=4" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) baeche += torHier(i) ? mauer(i) : `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
     else { s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) baeche += torHier(i) ? mauer(i) : bach(i * LW + LW, H); if (!cfg.geo) { s += baeche; baeche = ''; } }
     LAENDER.forEach((L, i) => {
+      if (lang() && L.steg) return;
       if (L.steg) { // Holzsteg (Entwurf: Johannes): Schatten, Pfosten, Rand, Bretter; folgt immer dem Weg
         const A0 = L.abs.filter(A => A.anleger).map(A => linie(P(i, A.anleger))).join(' '); // Anlegestelle: ein Stück Steg zum Schiff
         const e = linie(P(i, L.weg)) + (A0 ? ' ' + A0 : ''), w = (c, b, x) => `<path d="${e}" fill="none" stroke="${c}" stroke-width="${b}" stroke-linejoin="round" ${x || ''}/>`;
@@ -383,7 +401,7 @@
     const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : st.typ === 'torwart' ? (CA.progress().rekorde || {})[A.id + '-gehalten'] || 0 : 0;
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
-    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=2" alt="" draggable="false" style="left:${-px(x, l)}px;top:${555 - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
+    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=2" alt="" draggable="false" style="left:${px(0, l) - px(x, l)}px;top:${(A.kaiY || 555) - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
     if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=${A.v || 1}" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
@@ -451,7 +469,7 @@
     let h = '';
     for (let i = 0; i < NL; i++) {
       if (torHier(i)) { h += torKnopf(i); continue; }
-      const H0 = hoch(), y = H0 ? (i + 1) * HH : py(LAENDER[i].aus, i), x = cfg.bucht ? cfg.schildX : H0 ? px(LAENDER[i].aus, i) - 46 : (i + 1) * LW - 64, auf = brueckeOffen(i);
+      const H0 = hoch(), y = H0 ? (i + 1) * HH : py(LAENDER[i].aus, i), x = cfg.bucht ? schildX() : H0 ? px(LAENDER[i].aus, i) - 46 : (i + 1) * LW - 64, auf = brueckeOffen(i);
       const zeile = i === NL - 1 ? (auf ? cfg.weiter.zum : 'nach der Prüfung') : land === i + 1 ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
       const [zk, zug] = zugbruecke(i, auf);
       h += `<button type="button" class="kd-bruecke${zk}${cfg.tor ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - (H0 ? 62 : 30)}px">${zug}
@@ -470,7 +488,7 @@
   function katzenStelle(l) {
     const z = ziel(l), L = LAENDER[l];
     if (z) return stelle(z);
-    if (brueckeOffen(l)) return hoch() ? [L.aus - 10, HH - ey - 40] : format === 'flach' ? [LW - ex - 68, L.aus - 18] : [cfg.bucht ? cfg.schildX - 56 : LW - 120, L.aus];
+    if (brueckeOffen(l)) return hoch() ? [L.aus - 10, HH - ey - 40] : format === 'flach' ? [LW - ex - 68, L.aus - 18] : [cfg.bucht ? (lang() ? schildX() - ex - 52 : cfg.schildX - 56) : LW - 120, L.aus];
     const T = L.teile[L.teile.length - 1]; return T.steine[T.steine.length - 1];
   }
   // Das Kätzchen setzt sich neben seinen Stein, und zwar dorthin, wo es am wenigsten verdeckt
@@ -478,9 +496,9 @@
     const X = px(x, l), Y = py(y, l);
     { const T = LAENDER[l].teile.find(t => t.pfosten && t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21); if (T) return [px(T.pfosten[0], l) + 4, py(T.pfosten[1], l) - 62]; } // Hafen: neben dem Pfosten auf dem Steg
     if (cfg.neugier) { // Arena (Johannes 26.12.): Das Kätzchen steht rechts neben der Bühne auf dem Boden, so verdeckt es keinen Namen und kommt mit der Tatze hin
-      const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21), O = T && ort(T, l); if (O) return [X + O.b / 2 + 2, Y + (T.symbol === 'pruef' ? 20 + GR * 0.705 : GR / 2) - 78];
+      const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21), O = T && ort(T, l); if (O) return [lang() && X > LW / 2 && LW < 760 ? X - O.b / 2 - 62 : X + O.b / 2 + 2, Y + (T.symbol === 'pruef' ? 20 + GR * 0.705 : GR / 2) - 78];
     }
-    if (cfg.bucht) return [X + 40, Y - 70]; if (!hoch() && format !== 'flach') return [X + 26, Y - 76];
+    if (cfg.bucht) return [X + 40, Y - (lang() ? 54 : 70)]; if (!hoch() && format !== 'flach') return [X + 26, Y - 76];
     const g = GR / 2, R = belegt(l, [x, y]).map(q => [...q, q[3] < 80 && q[2] < 200 ? 4 : 1]), xa = hoch() ? 4 : l * LW - 40, xe = hoch() ? LW - 4 : (l + 1) * LW + 46; if (hoch()) R.push([px(LAENDER[l].aus, l) - 46, (l + 1) * HH - 62, 92, 124], [0, (l + 1) * HH - 46, LW, 200, .5], [0, l * HH - 60, LW, 100, .5], ...(l > 0 ? [[px(LAENDER[l - 1].aus, l) - 52, l * HH - 62, 104, 128, 3]] : [])); else if (l > 0) R.push([l * LW - 64, py(LAENDER[l - 1].aus, l) - 34, 128, 72]);
     const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && t.steine[0][1] === y), O = T && ort(T, l), w = O ? O.b / 2 : g; if (!T && torHier(l) && !ziel(l) && brueckeOffen(l)) { const [mx, my] = torMitte(l); const unten = hoch() && LAENDER[l].teile.some(q => Math.abs(px(q.steine[0][0], l) - mx) < 80 && my - TOR.schwelle - py(q.steine[0][1], l) < 130); return hoch() ? (unten ? [mx - 290, my - 138] : [mx + 30, my - TOR.schwelle - 66]) : [mx - 166, my - 104]; } if (!T && !hoch()) return [X - 62, Y - 72]; // vor der offenen Brücke: auf dem Weg, nicht im Wasser
     return [[w - 2, -52], [-w - 64, -52], [w - 2, -20], [-w - 64, -20], [w - 2, 4], [-w - 64, 4], [-w - 62, 20], [w - 4, 20], [g - 8, -g - 42], [-g - 56, -g - 42], [g + 4, -48], [g + 12, -26], [-g - 70, -48], [g - 4, -6], [-g - 60, -6], [-33, -g - 92]].map(([a, b], i) => { const kx = X + a, ky = Y + b, voll = R.reduce((m, q) => m + Math.max(0, Math.min(kx + 72, q[0] + q[2]) - Math.max(kx - 6, q[0])) * Math.max(0, Math.min(ky + 104, q[1] + q[3]) - Math.max(ky - 4, q[1])) * (q[4] || 1), 0);
@@ -651,7 +669,7 @@
     LAENDER.forEach((L, i) => { if (format === 'quer' || i === land) h += `<span class="kd-land-name${L.bild ? ' tafel' : ''}" style="left:${px(L.label[0], i)}px;top:${py(L.label[1], i)}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
     if (!cfg.bucht) h += `<span class="kd-land-name kd-hafen" style="${hoch() ? `left:16px;top:${NL * HH + 60}px` : `left:${NL * LW + 30}px;top:20px`}"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
     LAENDER.forEach((L, i) => { L.abs.forEach(A => { h += abstecher(A, i); }); L.teile.forEach(T => { h += steine(T, i); }); });
-    h += (cfg.extra ? cfg.extra() : '') + bruecken() + katze();
+    h += (cfg.extra ? cfg.extra(lang() && cfg.lang.bank ? bankplatz : undefined) : '') + bruecken() + katze();
     for (let l = 0; l < NL; l++) if (!landOffen(l)) h += `<span class="kd-nebel" style="${hoch() ? `left:0;width:${LW}px;top:${l * HH + 64}px;height:${l === NL - 1 ? HH + 136 : HH}px` : `left:${l * LW + 64}px;width:${l === NL - 1 ? LW + 136 : LW}px;height:${HH}px`}"></span>`;
     return h;
   }
@@ -660,6 +678,18 @@
     const app = $('#app'), fenster = app.querySelector('.kd-fenster'), rahmen = app.querySelector('.kd-rahmen'), w = app.querySelector('.kd-welt');
     if (!fenster) return;
     if (cfg.geo && fenster.clientWidth) return passeGeo(vorher, app, fenster, rahmen, w);
+    if (cfg.lang && fenster.clientWidth) {
+      // Hochkant: genommen wird die Anordnung mit den größeren Booten. Am Handy füllt sie die Breite, nach unten rollt die Seite wie gewohnt; auf dem Tablet passt alles auf einmal hinein
+      const A = cfg.lang, B = fenster.clientWidth, kopfH = (app.querySelector('.kd-kopf') || {}).offsetHeight || 64, miraH = (app.querySelector('.kd-mira') || {}).offsetHeight || 110, steht = window.innerHeight > window.innerWidth;
+      const frei = window.innerHeight - kopfH - miraH, sl = Math.min(1.2, B / A.LW, steht && B < 700 ? 9 : frei / A.HH), sq = Math.min(1.15, B / 1080, (window.innerHeight - 184) / 756), an = steht && sl * A.gr > sq * 68, neu = an ? 'lang' + Math.round(B / sl) : 'quer';
+      if ((w.dataset.format || (lang() ? '' : 'quer')) !== neu) { setzeLang(an, B / sl); neuZeichnen(); w.dataset.format = neu; }
+      w.classList.toggle('lang', an); app.querySelector('.kd').classList.toggle('kd-lang', an);
+      if (an) {
+        groesse = sl; rahmen.style.width = LW * sl + 'px'; rahmen.style.height = HH * sl + 'px'; w.style.transform = `scale(${sl})`;
+        const k = app.querySelector('.kd-katze'); if (k && HH * sl > frei + 4) setTimeout(() => { if (aktiv === api && k.isConnected) window.scrollTo(0, Math.max(0, parseFloat(k.style.top) * sl + 60 - frei / 2)); }, 0);
+        return;
+      }
+    }
     // Sichtbar ist das Land mit einem Rand links und rechts, damit beide Brücken ganz zu sehen sind
     const RAND = cfg.bucht ? 0 : 80, SICHT = cfg.bucht ? 1080 : LW + 2 * RAND;
     const B = fenster.clientWidth || SICHT, schmal = B < 700, H = (window.innerHeight || 900) - 64 - (schmal ? 190 : 120);
@@ -854,9 +884,14 @@
         symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[i], y: BOOT_Y[i], stand: 3 } })),
       abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', v: 3, name: 'Seepferdchen-Duell', box: [496, 620, 230, 200], wege: [], pfad: ['hafen-trittsteine', 407, 696, 106] },
         ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, kai: true, box: [38, 592, 310, 216], anleger: [[34, R3], [34, 742], [180, 742]], wege: [], wahl: FLEISS }] : [])] };
+    // Hochkant (Johannes 27.12.): fünf Reihen zu drei Booten, unten Flosses Schiff und die Seepferdchen-Insel. Wer hier etwas verschiebt, muss bilder/hafen-hoch.webp neu bauen (tools/hafen-neu/hoch.py)
+    const Q = [158, 330, 502, 674, 890], XL = [146, 312, 478], OL = [...XL.map(x => [x, Q[0]]), ...XL.slice().reverse().map(x => [x, Q[1]]), ...XL.map(x => [x, Q[2]]), ...XL.slice().reverse().map(x => [x, Q[3]]), [146, Q[4]], [326, Q[4]]];
+    const HAFEN_LANG = { bild: 'hafen-hoch', LW: 600, HH: 1450, gr: 88, breit: 1120, rand: 260, schildX: 462, aus: Q[4], label: [18, 22], weg: [[50, Q[0]], [574, Q[0]], [574, Q[1]], [26, Q[1]], [26, Q[2]], [574, Q[2]], [574, Q[3]], [26, Q[3]], [26, Q[4]], [590, Q[4]]],
+      teile: STEINE.map((t, i) => [[OL[i][0] - 26, OL[i][1] + (t.s.boss ? 22 : 36)], [OL[i][0] + (t.s.boss ? 72 : 60), OL[i][1]]]),
+      abs: [{ box: [368, 1238, 228, 204] }, { box: [38, 1042, 310, 216], anleger: [[26, Q[4]], [26, 1182], [180, 1182]], kaiY: 1069 }] };
     const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];
-    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', wasser: true, schildX: 925, ANKUNFT: [''],
+    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', wasser: true, schildX: 925, lang: HAFEN_LANG, ANKUNFT: [''],
       weiter: naechstes ? { name: naechstes.name.replace(/^Die |^Der |^Das /, ''), kap: naechstes.titel, zum: 'zur ' + naechstes.name.replace(/^Die /, ''), nom: naechstes.name.charAt(0).toLowerCase() + naechstes.name.slice(1) }
         : { name: 'Landkarte', kap: '', zum: 'zur Landkarte', nom: 'die Landkarte' },
       startText: 'Ahoi! Willkommen in meinem Hafen. Hier lernst du schlagen. Tippe auf den leuchtenden Stein!',
@@ -871,9 +906,12 @@
     const BUEHNE = ['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige'], bn = s => BUEHNE.indexOf(s.id); // welches Bild (arena-stein-1 bis -5) zu welcher Station gehört, unabhängig von der Reihenfolge
     const ARENA = { name: 'Katzenarena', im: 'in der Katzenarena', nom: 'die Katzenarena', sub: 'Hier spielst du deine ersten Partien.', tint: '#F0D3A0', muster: 'keins', strasse: ['#B8743C', '#E6B36C'], label: [345, 172], figur: 'die Figuren', aus: 440, schritte: true,
       gruppen: [...new Set(CA.KAPITEL[k3].stationen.map(s => s.gruppe))], weg: [[215, 320], [800, 320], [800, 452], [345, 452], [345, 612], [530, 612]],
-      teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 390 / 420, stand: 'neu1' } : { bild: 'arena-stein-' + (bn(s) + 1), breite: 1.7, seite: HOCH[bn(s)] / 440, stand: 'neu1' } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
+      teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 1.9, seite: 390 / 420, stand: 'neu1' } : { bild: 'arena-stein-' + (bn(s) + 1), breite: 1.7, seite: HOCH[bn(s)] / 440, stand: 'neu1' } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
       abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', v: 2, name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', v: 2, name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]], paar: { frage: 'Willst du halten oder stürmen?', wort: 'Spielen' }, wahl: [{ name: 'Tatze im Tor', ids: ['k3-torwart'] }, { name: 'Du stürmst', ids: ['k3-sturm'] }] }] };
-    CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', neugier: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
+    // Hochkant (Johannes 27.12.): zwei Bühnen je Reihe, unten die beiden Tore. Das Tor zum Königshof sitzt im Bild auf der Höhe von AQ[2] (tools/arena-neu/hoch.py)
+    const AQ = [314, 514, 765], ARENA_LANG = { bild: 'arena-hoch', halb: true, rasen: [130, 372, 340], LW: 600, HH: 1270, gr: 88, breit: 1080, rand: 240, schildR: 134, podest: 1.7, bank: [[62, 262], [75, 215], [97, 170], [130, 128], [180, 98], [230, 80], [280, 73], [340, 68], [480, 64], [600, 64], [700, 67], [780, 72], [850, 88], [905, 118], [945, 158], [975, 210], [992, 262]], aus: AQ[2] + 4, label: [160, 124], weg: [[160, AQ[0]], [440, AQ[0]], [440, AQ[1]], [160, AQ[1]], [160, AQ[2]], [330, AQ[2]]],
+      teile: [[[160, AQ[0]], undefined, 200], [[440, AQ[0]]], [[440, AQ[1]]], [[160, AQ[1]]], [[148, AQ[2]]], [[338, AQ[2]]]], abs: [{ box: [74, 900, 222, 214], wege: [] }, { box: [308, 900, 216, 208], wege: [] }] };
+    CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', neugier: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], lang: ARENA_LANG, extra: o => (window.ARENA_KARTE ? window.ARENA_KARTE(o) : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
       startText: 'Willkommen in der Katzenarena! Noch schaut kaum jemand zu. Tippe auf den leuchtenden Stein und zeig, was du kannst!',
       pruefText: 'Jetzt spielst du gegen mich! Ein König und acht Bauern für jeden. Gewinnst du, bekommst du den nächsten Orden.',

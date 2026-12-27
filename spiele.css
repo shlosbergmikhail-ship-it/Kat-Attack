@@ -237,3 +237,8 @@
 .kd-staub b { position: absolute; left: 0; top: -4px; white-space: nowrap; font-size: 24px; font-weight: 900; line-height: 1; color: #FFD23F; -webkit-text-stroke: 5px #4A2A14; paint-order: stroke fill; }
 /* Landkarte: Bei den gemalten Orten sitzt das Wappen links unten, damit es kein Haus verdeckt */
 .wk-ort.gemalt .wk-wappen { right: auto; left: -30px; top: 58px; }
+/* Hafenkarte hochkant (Johannes 27.12.): größere Schrift, weil die Karte am Handy verkleinert wird; Flosses Sprechblase bleibt unten stehen, während die Karte rollt */
+.kd-welt.lang { width: auto; height: auto; } .kd-welt.lang .kd-boden { overflow: visible; } .kd-welt.lang .kd-name { font-size: 20px; line-height: 1.08; z-index: 1; } .kd-welt.lang .kd-sterne { font-size: 25px; }
+.kd-welt.lang .kd-haus-schild b { font-size: 20px; } .kd-welt.lang .kd-haus-schild small, .kd-welt.lang .kd-bruecke-zeile { font-size: 16px; } .kd-welt.lang .kd-stein.ort .kd-nr { width: 34px; height: 34px; line-height: 28px; font-size: 19px; }
+.kd-welt.lang .kd-pfosten img { width: 31px; left: -15px; top: -48px; } .kd-welt.lang .kd-land-name small { font-size: 18px; }
+@media (max-width: 699px) { .kd-lang .kd-mira { position: sticky; bottom: 0; z-index: 5; box-sizing: border-box; } }
