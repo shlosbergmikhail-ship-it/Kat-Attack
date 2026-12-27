@@ -17,7 +17,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 
 | Nr. | Was | Dateien in `bilder/` | erstellt |
 |---|---|---|---|
-| 1 | Kapitän Flosse, ganze Figur | `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
+| 1 | Kapitän Flosse, ganze Figur | `videos/maeusehafen.mp4` (Hafenfilm, von Mike aus dem Bild gemacht), `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
 | 2 | **Ersetzt am 27.12.** Brettrahmen Mäusehafen | `brett-hafen.webp` | 23.12. |
 | 3 | **Ersetzt am 27.12.** Hafenkarte (Bucht) | `hafen-bucht.webp` | 23.12. |
 | 4 | Backhaus | `karte-backhaus.webp` | 24.12. |
@@ -96,6 +96,10 @@ Wie beim Mäusehafen: Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 1 Credit pro 
 - vier Vorstufen von Kapitän Flosse (23.12.)
 - Baron im Tellerschrank, erste Probe (24.12.)
 - kleiner Stall für „Pferde parken“ (24.12.)
+
+## Abgleich mit dem Konto (27.12.2026)
+
+Alle Bilder im Konto von Johannes (52 vor dem Starter-Tarif erzeugte und 5 hochgeladene Vorlagen) wurden per Bilderkennung mit allen Dateien im Spiel und beiden Filmen verglichen. Der Verbrauch im Konto passt zur Zahl der Bilder, es fehlt also kein gelöschtes. Einziger neuer Fund: Flosse im Hafenfilm. Nicht im Spiel: getigerte Katzen, Torwartkätzchen, Springer am Netz, Porträt einer alten Frau.
 
 ## Noch offen: Bilder von Mike
 
