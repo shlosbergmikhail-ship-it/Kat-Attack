@@ -64,6 +64,16 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   t([...doc.querySelectorAll('[data-stufe]')].map(x => x.textContent.match(/Stufe \d/)[0]).join() === 'Stufe 3,Stufe 4,Stufe 5', 'Fertige Figur: Auswahl der Stufen 3 bis 5');
   doc.querySelectorAll('.overlay').forEach(x => x.remove());
   { const fs = require('fs'), B = Object.values(w.STORY.k2).flat().map(x => x.bild); t(B.length === 11 && B.every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Alle 11 Szenen von Kapitel 2 haben ein Bild'); }
+  // Mike 27.12.: Auch der erste Schlag ab Runde 2 ist ein Zug (kein Neuaufbau), und bis die letzte Figur versorgt ist, wartet die nächste Runde
+  { P.stars['k2-was-schlagen'] = 1; await auf('k2-was-schlagen'); const los = doc.querySelector('[data-los]'); if (los) los.click(); await sleep(60);
+    const bd = doc.querySelector('#board'), R = () => ({ left: 0, top: 0, width: 400, height: 400 }), wo = () => [...doc.querySelectorAll('#board .piece.pw')].map(e => e.dataset.sq).join(); bd.getBoundingClientRect = R; bd.querySelectorAll('*').forEach(e => { if (/layer/.test(e.className)) e.getBoundingClientRect = R; });
+    const tippe = q => { const o = { bubbles: true, clientX: (q.charCodeAt(0) - 97) * 50 + 25, clientY: (8 - q[1]) * 50 + 25, button: 0 }; ['pointerdown', 'pointerup'].forEach(n => bd.dispatchEvent(new w.MouseEvent(n, o))); };
+    const warte = async f => { for (let k = 0; k < 60 && !f(); k++) await sleep(50); };
+    tippe('e2'); tippe('e6'); const eins = becken(); await warte(() => wo() === 'c1'); const zwei = becken(); tippe('c1'); tippe('g5'); const drei = becken();
+    t(eins === 1 && zwei === 0 && drei === 1, `„Was heißt Schlagen?“: in jeder Runde landet die geschlagene Figur im Becken (${eins}, ${zwei}, ${drei})`);
+    const H = w.HAFEN(halter), an = w.Element.prototype.animate; w.Element.prototype.animate = () => ({}); w.Element.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, right: 9, width: 9, height: 9 }); const mm = w.matchMedia; w.matchMedia = () => ({ matches: false });
+    const ruht = H.nochUnterwegs(); H.geschlagen('p', { left: 0, top: 0, width: 9, height: 9 }); t(!ruht && H.nochUnterwegs(), 'Solange die geschlagene Figur fliegt, wartet das Spiel'); await sleep(1900); t(!H.nochUnterwegs(), 'danach geht es weiter');
+    if (an) w.Element.prototype.animate = an; else delete w.Element.prototype.animate; w.matchMedia = mm; doc.querySelectorAll('.hb-flug').forEach(e => e.remove()); }
   // Drei Sterne: Flosse erscheint an der Ergebniskarte, bei weniger Sternen nicht
   { const o = doc.createElement('div'); o.className = 'overlay'; o.innerHTML = '<div class="card"></div>'; doc.body.appendChild(o); W.fertig(2); await sleep(20); const zwei = o.querySelector('.hb-flosse'); W.fertig(3); await sleep(20);
     t(!zwei && !!o.querySelector('.hb-flosse'), 'Flosse mit Seifenblasen nur bei drei Sternen'); o.remove(); }

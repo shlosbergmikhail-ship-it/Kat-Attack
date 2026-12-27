@@ -12,14 +12,7 @@ window.KAPITEL3 = {
   regelnKurz: 'Schlag alle schwarzen Figuren. Und denk dran: berührt, geführt!',
   stationen: [
     // Lehrkraft 25.12.: neue Stellungen für Bauernschlacht, Springer/Läufer und Könige (docs/MERKLISTE.md); Dame und Türme unverändert
-    { id: 'k3-bauernschlacht', titel: 'Bauernschlacht', gruppe: 'Bauern gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
-      runden: [
-        { fen: '8/1p1p1p2/8/8/8/8/1PPPPPP1/8 w - - 0 1', zufall: 0.35 },
-        { fen: '8/1p1pp1p1/8/8/8/3P3P/PP1PPP2/8 w - - 0 1', zufall: 0.3, intro: 'Etwas schwerer, dieselbe Aufgabe: Hol dir eine Dame und schlag alle Bauern.' },
-        { fen: '8/1pppppp1/8/8/8/8/PPPPPPPP/8 w - - 0 1', zufall: 0.3, intro: 'Jetzt sind es noch mehr Bauern. Dieselbe Aufgabe!' }
-      ],
-      intro: 'Bauern gegen Bauern. Bring einen Bauern auf die letzte Reihe, dort verwandelt er sich, am besten in eine Dame. Dann schlag mit ihr alle schwarzen Bauern!',
-      tipp: 'Lass deine Bauern zusammen laufen: Ein Bauer beschützt den Bauern, der schräg vor ihm steht.' },
+    // Mike 27.12.: erst Dame und Türme gegen Bauern, dann Bauern gegen Bauern
     { id: 'k3-damejagd', titel: 'Die Dame räumt auf', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 140,
       runden: [
         { fen: '8/pp1pp1pp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.65 },
@@ -31,6 +24,14 @@ window.KAPITEL3 = {
       runden: [{ fen: '8/pppppppp/8/8/8/8/8/R6R w - - 0 1', zufall: 0.65 }],
       intro: 'Zwei Türme gegen acht Bauern. Auf einer Reihe oder Linie schützen sich die Türme gegenseitig, wenn nichts dazwischensteht.',
       tipp: 'Stell einen Turm hinter die Bauern. Von dort schlägt er sie, ohne geschlagen zu werden.' },
+    { id: 'k3-bauernschlacht', titel: 'Bauernschlacht', gruppe: 'Bauern gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
+      runden: [
+        { fen: '8/1p1p1p2/8/8/8/8/1PPPPPP1/8 w - - 0 1', zufall: 0.35 },
+        { fen: '8/1p1pp1p1/8/8/8/3P3P/PP1PPP2/8 w - - 0 1', zufall: 0.3, intro: 'Etwas schwerer, dieselbe Aufgabe: Hol dir eine Dame und schlag alle Bauern.' },
+        { fen: '8/1pppppp1/8/8/8/8/PPPPPPPP/8 w - - 0 1', zufall: 0.3, intro: 'Jetzt sind es noch mehr Bauern. Dieselbe Aufgabe!' }
+      ],
+      intro: 'Bauern gegen Bauern. Bring einen Bauern auf die letzte Reihe, dort verwandelt er sich, am besten in eine Dame. Dann schlag mit ihr alle schwarzen Bauern!',
+      tipp: 'Lass deine Bauern zusammen laufen: Ein Bauer beschützt den Bauern, der schräg vor ihm steht.' },
     { id: 'k3-springer', titel: 'Springer, Läufer, Bauern', gruppe: 'Mit Figuren und Bauern', typ: 'minigame', weiter: true, maxZuege: 160,
       runden: [
         { fen: '8/1pp2pp1/8/p6p/8/B4N2/PPPPPPPP/8 w - - 0 1', zufall: 0.3 },

@@ -438,8 +438,9 @@
     }
     const rest = () => V.b.filter(p => p && !isW(p)).length;
     function load() {
-      const R = st.runden[ri]; V.load(fen(R)); b.clearArrows(); if (ctx.buehne) { b.neueAufgabe(); knoepfe(); } V.draw(); busy = false;
-      ctx.counter(`Runde ${ri + 1}/${st.runden.length}`);
+      const R = st.runden[ri]; V.load(fen(R)); b.clearArrows(); if (ctx.buehne) { b.neueAufgabe(); knoepfe(); }
+      ctx.counter(`Runde ${ri + 1}/${st.runden.length}`); // vor dem Zeichnen: Der Zähler meldet dem Brett die neue Runde, sonst gilt der erste Zug des Kindes als Neuaufbau und die Figur zieht nicht
+      V.draw(); busy = false;
       ctx.say(R.text || (ri === 0 ? st.intro : `Schlag mit ${DEM[R.figur]} eine schwarze Figur. Danach zieht Schwarz.`));
       ctx.select(q => !busy && isW(V.b[q]), (f, t) => legalMoves(mk(V.b, 'w')).some(m => m.from === f && m.to === t), () => (busy ? -1 : V.b.findIndex(isW)));
     }
@@ -454,7 +455,7 @@
       if (!rest()) {
         ctx.say('Alle geschlagen!', 'good'); ri++;
         ctx.later(() => {
-          if (ri < st.runden.length) return load();
+          if (ri < st.runden.length) return ctx.ausklang().then(da => { if (da) load(); }); // erst die Bewegung zu Ende, dann die nächste Runde
           const stars = CA.sterneNachFehlern(fehler);
           ctx.finish(stars, fehler ? CA.fehlerText(fehler) : 'Alles auf Anhieb geschlagen!');
         }, ctx.buehne ? 0 : 1300); // mit Übergängen: erst speichern, dann feiern
@@ -800,7 +801,7 @@
       ctx.say(`Richtig! Der König schnappt sich ${NAME_AKK[cap0.toLowerCase()]}.`, 'good');
       k++;
       ctx.later(() => {
-        if (k < st.aufgaben.length) return load();
+        if (k < st.aufgaben.length) return ctx.ausklang().then(da => { if (da) load(); });
         const stars = CA.sterneNachFehlern(verboten);
         ctx.finish(stars, verboten ? CA.fehlerText(verboten) : 'Alles auf Anhieb richtig!');
       }, ctx.buehne ? 0 : 1700);

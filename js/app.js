@@ -860,6 +860,8 @@
       pfeil() { return new Promise(res => { const e = epoch, b = ctx.tray('<button class="btn primary bn-weiter">Weiter</button>').querySelector('button'); b.addEventListener('click', () => { if (e !== epoch || !alive()) return res(false); ctx.tray(null); res(true); }, { once: true }); }); },
       alive() { return alive(); },
       later(fn, ms) { const e = epoch; setTimeout(() => { if (alive() && e === epoch) fn(); }, ms); },
+      // wartet, bis in der Welt des Kapitels die letzte geschlagene Figur versorgt ist; false, wenn die Station inzwischen weg ist
+      async ausklang() { for (let n = 0; n < 60 && welt.nochUnterwegs && welt.nochUnterwegs(); n++) if (!await ctx.wait(60)) return false; return alive(); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
       say(t, kind = '', eigen = '') { const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); if (kind === 'good' && welt.gut) welt.gut(); },
       // Prüfung: ✓ / ✗ je Aufgabe statt Herzen
@@ -951,6 +953,7 @@
         // die Ergebniskarte kommt erst, wenn der ganze Stein geschafft ist.
         const buehneAn = buehne && stars > 0; let fest = null;
         if (buehneAn) {
+          await ctx.ausklang(); if (!alive()) return; // gespeichert ist schon alles
           await buehne.teil(); if (!alive()) return;
           const j = naechsteStufe();
           if (j >= 0 && !goldHtml && !extra.html) {
@@ -1729,7 +1732,7 @@
       pos = to; mice = mice.filter(x => x !== to); b.clearArrows(); draw();
       if (!mice.length) {
         k++;
-        if (k < st.maeuse.length) { ctx.say(W.fertig, 'good'); busy = true; ctx.later(load, 900); }
+        if (k < st.maeuse.length) { ctx.say(W.fertig, 'good'); busy = true; ctx.later(() => ctx.ausklang().then(da => da && load()), 900); }
         else { lost += umsonst; const stars = pfeilDeckel(failed ? 1 : B ? CA_STERNE(lost) : lost === 0 ? 3 : lost <= 2 ? 2 : 1, pfeilIn); ctx.finish(stars, lost ? (B ? window.CatAttack.fehlerText(lost) : `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.`) : 'Kein einziger Fehlversuch!'); }
         return;
       }

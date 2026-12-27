@@ -34,6 +34,13 @@
 - [x] Die Katzen auf der Tribüne feuern immer wieder an (Welle, kurze Rufe), auf der Karte und bei den Partien
 - [x] Das Kätzchen beschnuppert den nächsten Stein und tippt ihn an wie in Kapitel 1. Es steht dafür rechts neben der Bühne (`neugier: true`)
 
+## Mäusehafen: jeder Schlag ganz zu sehen (Mike 27.12.)
+- [x] „Was heißt Schlagen?“: Ab Runde 2 zog die Figur beim ersten Schlag nicht (der Zähler meldete die neue Runde erst nach dem Zeichnen)
+- [x] Auch die letzte geschlagene Figur fliegt, platscht und bekommt ihren Rettungsring; erst dann kommt die nächste Runde oder Stufe (`ctx.ausklang`, gespeichert ist da schon alles). Gilt für alle Stationen im Hafen
+
+## Katzenarena: Reihenfolge (Mike 27.12.)
+- [x] Erst „Die Dame räumt auf“, dann „Das Turm-Team“, dann „Bauernschlacht“ (Bauern gegen Bauern). Kennungen und Sterne unverändert
+
 ## Katzenarena: neues Bonusspiel „Tatze im Tor“ (Johannes 26.12.)
 - [x] `k3-torwart` (`js/torwart.js`, `torwart.css`): Bauern dribbeln aufs Tor zu, der Turm hält und bleibt im Strafraum (Reihen 1 bis 3). Ohne Uhr, nach jedem Zug laufen alle Bauern ein Feld. Ab zehn gehaltenen Bällen kommt die Dame, drei Bälle im Netz sind das Ende. Sterne 1/10/25, freiwillig, nicht für Gold, Rekord auf der Karte
 - [ ] Mike: ausprobieren. Zu leicht oder zu schwer? Lässt es sich austricksen?
