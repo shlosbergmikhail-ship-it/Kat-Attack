@@ -580,6 +580,7 @@
       </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;
+    if (CatAttack.fenster) CatAttack.fenster.probeKnopf($('.raum'));
     const sprungbild = new Image(); sprungbild.src = `bilder/kz-${variante().id || 'rot'}-jubelt.webp?v=1`; // liegt bereit, wenn das Kätzchen aus dem Fenster springt
     const kz = $('#z-katze'); let landung = null;
     katzeLegen(kz, katzenHaltung(platz));

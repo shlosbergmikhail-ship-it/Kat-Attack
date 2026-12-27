@@ -4,8 +4,58 @@
 (function () {
   const CA = window.CatAttack; if (!CA) return;
   const AUSSICHT = () => (window.PRUEF_BILD || {})['fenster-aussicht'] || 'bilder/fenster-aussicht.webp?v=1';
-  // Nebel über Orten, die noch zu sind: Mitte und Größe in Prozent der Aussicht. Das Dorf vorn ist immer klar.
-  const NEBEL = { k2: [[13, 53, 34, 30]], k3: [[75, 67, 34, 24]], k4: [[79, 35, 36, 40]], k5: [[95, 26, 15, 34]] };
+  // Aussicht 872 × 764. Nebel über Orten, die noch zu sind: Mitte und Halbachsen. Das Dorf vorn ist immer klar.
+  const NEBEL = { k2: [113, 405, 150, 115], k3: [654, 512, 150, 92], k4: [689, 267, 157, 153], k5: [828, 199, 66, 130] };
+
+  // ---------- Tageszeit (Idee der Lehrkraft 27.12.) ----------
+  // Die Uhr des Geräts entscheidet. Sonnenauf- und -untergang werden für die Mitte Deutschlands (51° Nord, 10° Ost) aus dem Datum
+  // berechnet, damit es im Fenster dunkel wird, wenn es draußen dunkel wird: im Dezember um vier, im Juni erst nach neun.
+  const NAMEN = { morgen: 'Morgen', tag: 'Tag', abend: 'Abend', nacht: 'Nacht' };
+  let laeuft = false;
+  let probe = null; // nur im Testmodus: von Hand gewählte Tageszeit
+  function sonne(d) {
+    const tag = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / 864e5);
+    const neigung = -23.44 * Math.cos(2 * Math.PI * (tag + 11) / 365.25) * Math.PI / 180, breite = 51 * Math.PI / 180;
+    const halb = Math.acos((Math.sin(-.0145) - Math.sin(breite) * Math.sin(neigung)) / (Math.cos(breite) * Math.cos(neigung))) * 12 / Math.PI;
+    const winter = Math.max(new Date(d.getFullYear(), 0, 1).getTimezoneOffset(), new Date(d.getFullYear(), 6, 1).getTimezoneOffset());
+    const mittag = 12.35 + (d.getTimezoneOffset() < winter ? 1 : 0); // Sommerzeit
+    return [mittag - halb, mittag + halb];
+  }
+  function zeit(d) {
+    if (!d && probe) return probe;
+    d = d || new Date(); const u = d.getHours() + d.getMinutes() / 60, [auf, unter] = sonne(d);
+    return u < auf - .6 || u >= unter + .6 ? 'nacht' : u < auf + 1 ? 'morgen' : u >= unter - 1 ? 'abend' : 'tag';
+  }
+  const verlauf = (id, stufen) => `<linearGradient id="fe-${id}" x1="0" y1="0" x2="0" y2="1">${stufen.map(([o, f]) => `<stop offset="${o}" stop-color="${f}"/>`).join('')}</linearGradient>`;
+  const DEFS = '<defs>' + verlauf('morgen', [[0, '#b4bdf0'], [.3, '#ffc3b8'], [.4, '#ffb9a0'], [.42, '#e6cfe0'], [1, '#efd3cf']])
+    + verlauf('abend', [[0, '#8c7cc4'], [.22, '#f39a94'], [.4, '#ff9a5c'], [.42, '#d99aa0'], [1, '#dc9f92']])
+    + verlauf('nacht', [[0, '#1c2a60'], [.3, '#34508f'], [.4, '#4a6aa6'], [.42, '#3f5a99'], [1, '#46558f']])
+    + '<radialGradient id="fe-dunst"><stop offset="0" stop-color="#fffbf0" stop-opacity=".9"/><stop offset=".55" stop-color="#fffaee" stop-opacity=".72"/><stop offset="1" stop-color="#fffaee" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="fe-schein"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd36b" stop-opacity=".45"/><stop offset="1" stop-color="#ffc04a" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="fe-strahl"><stop offset="0" stop-color="#fff3bf" stop-opacity=".75"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></linearGradient>'
+    + '<clipPath id="fe-meer"><path d="M0 0H872V307H0Z"/></clipPath><clipPath id="fe-huegel"><path d="M0 0H620V280L575 279 466 307H275L270 305 250 296 212 289 150 296 100 278 40 265 0 270Z"/></clipPath></defs>';
+  const schein = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#fe-schein)"/>`;
+  // Lichter in den Dorfhäusern (mit Sprossen), im Schloss und im Leuchtturm
+  const DORF = [[80, 722, 122, 705, 122, 764, 80, 764], [263, 727, 296, 713, 296, 748, 263, 757], [381, 692, 391, 687, 391, 712, 381, 716], [588, 708, 605, 716, 605, 752, 588, 744], [702, 738, 729, 747, 729, 764, 702, 764]];
+  const dorf = DORF.map(p => { const mx = (p[0] + p[2]) / 2, ol = (p[1] + p[3]) / 2, ul = (p[5] + p[7]) / 2; return schein(mx, (ol + ul) / 2, 46)
+    + `<path d="M${p[0]} ${p[1]} ${p[2]} ${p[3]} ${p[4]} ${p[5]} ${p[6]} ${p[7]}Z" fill="#ffd873" stroke="#4a2208" stroke-width="2.5"/><path d="M${mx} ${ol}V${ul}M${p[0]} ${(p[1] + p[7]) / 2} ${p[2]} ${(p[3] + p[5]) / 2}" stroke="#6b3a14" stroke-width="2.5"/>`; }).join('');
+  const schloss = schein(686, 300, 110) + [[617, 278], [629, 279], [646, 276], [669, 235], [695, 235], [729, 285], [741, 285], [753, 285], [770, 272], [783, 272], [631, 312], [664, 328], [702, 329], [676, 294, 9, 13], [676, 311, 9, 10], [817, 224]].map(([x, y, b = 5, h = 9]) => `<rect x="${x - b / 2}" y="${y}" width="${b}" height="${h}" rx="2" fill="#ffdf7e"/>`).join('');
+  const STERNE = [[40, 40], [95, 24], [262, 60], [310, 120], [352, 190], [300, 210], [240, 190], [418, 160], [448, 245], [585, 205], [560, 60], [505, 30], [610, 40], [848, 40], [838, 190], [30, 200], [92, 215], [160, 190], [205, 232], [380, 260], [560, 250], [180, 30], [410, 70]];
+  const sterne = STERNE.map(([x, y], i) => `<circle class="fe-stern s${i % 3}" cx="${x}" cy="${y}" r="${i % 4 ? 2.2 : 3.4}" fill="#fff8dc"/>`).join('');
+  const LICHT = {
+    morgen: '<g clip-path="url(#fe-huegel)">' + schein(205, 270, 150) + '<circle cx="205" cy="272" r="33" fill="#fff0b8"/></g>',
+    tag: '',
+    abend: '<g clip-path="url(#fe-meer)">' + schein(410, 292, 190) + '<circle cx="410" cy="290" r="40" fill="#ffe08a"/></g><path d="M372 316h76M384 328h54M376 341h66M392 354h38" stroke="#ffd98a" stroke-width="5" stroke-linecap="round" opacity=".75"/>' + dorf + schein(117, 382, 34),
+    nacht: sterne + schein(480, 212, 92) + '<circle cx="480" cy="212" r="31" fill="#fff6d2"/><circle cx="470" cy="204" r="6" fill="#ecdcae"/><circle cx="490" cy="221" r="8" fill="#ecdcae"/><circle cx="488" cy="199" r="4" fill="#ecdcae"/><path d="M455 322h50M464 334h34M452 347h56M468 360h28" stroke="#fff6d2" stroke-width="4" stroke-linecap="round" opacity=".5"/>'
+      + '<g class="fe-strahl"><path d="M117 382 410 330V428Z" fill="url(#fe-strahl)"/></g>' + schein(117, 382, 52) + '<circle cx="117" cy="382" r="7" fill="#fff6d2"/>' + schloss + dorf
+  };
+  // Die ganze Aussicht als ein Bild, damit Lichter und Himmel in jeder Größe richtig sitzen (Fenster und ganzer Bildschirm)
+  function aussicht() {
+    const z = zeit(), zu = id => { const i = CA.KAPITEL.findIndex(k => k.id === id); return i < 0 || !CA.kapitelOffen(i); };
+    const nebel = Object.keys(NEBEL).filter(zu).map(id => { const [x, y, a, b] = NEBEL[id]; return `<ellipse class="fe-nebel" data-ort="${id}" cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#fe-dunst)"${z === 'nacht' ? ' opacity=".5"' : ''}/>`; }).join('');
+    return `<svg class="fe-bild" data-zeit="${z}" viewBox="0 0 872 764" preserveAspectRatio="xMidYMid slice">${DEFS}<image href="${AUSSICHT()}" width="872" height="764"/>${z === 'tag' ? '' : `<rect width="872" height="764" fill="url(#fe-${z})" style="mix-blend-mode:multiply"/>`}${LICHT[z]}${nebel}</svg>`;
+  }
+
   const L = 'stroke="#4a2208" stroke-linejoin="round"';
   // Rahmen 450 × 420, Öffnung 44…406 × 50…360
   const RAHMEN = `<svg class="fe-rahmen" viewBox="0 0 450 420" aria-hidden="true"><path fill-rule="evenodd" d="M14 22h422v362H14Z M44 50v310h362V50Z" fill="#9a5b2c" ${L} stroke-width="4"/>`
@@ -15,13 +65,24 @@
     + '<g ' + L + ' stroke-width="3.5"><path d="M352 326h46l-6 44h-34Z" fill="#c2553a"/><path d="M348 318h54v12h-54Z" fill="#d9713f"/>'
     + '<path d="M375 318c-4-14-22-18-30-10 8 10 18 12 30 10Zm0 0c4-16 22-20 30-11-8 11-18 13-30 11Zm0 0c-9-12-6-28 2-34 9 8 9 24-2 34Z" fill="#6b9a45"/>'
     + '<circle cx="354" cy="299" r="8" fill="#fff4e0"/><circle cx="378" cy="286" r="9" fill="#ffd36b"/><circle cx="399" cy="300" r="8" fill="#fff4e0"/></g></svg>';
-  function html() {
-    const zu = id => { const i = CA.KAPITEL.findIndex(k => k.id === id); return i < 0 || !CA.kapitelOffen(i); };
-    const nebel = Object.keys(NEBEL).filter(zu).map(id => NEBEL[id].map(([x, y, b, h]) => `<i class="fe-nebel" data-ort="${id}" style="left:${x - b / 2}%;top:${y - h / 2}%;width:${b}%;height:${h}%"></i>`).join('')).join('');
-    return `<span class="fe-blick" style="background-image:url(${AUSSICHT()})">${nebel}</span>${RAHMEN}`;
+  const html = () => `<span class="fe-blick">${aussicht()}</span>${RAHMEN}`;
+  // Bleibt das Zimmer lange offen, wandert die Tageszeit mit
+  function auffrischen() {
+    const b = document.querySelector('.fe-blick'), w = document.querySelector('#weltkarte'), z = zeit();
+    if (b && !laeuft && b.firstElementChild.dataset.zeit !== z) b.innerHTML = aussicht();
+    if (w) w.dataset.zeit = z;
+  }
+  if (Element.prototype.animate) setInterval(auffrischen, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) auffrischen(); });
+  // Nur im Testmodus: alle Tageszeiten der Reihe nach ansehen
+  function probeKnopf(raum) {
+    if (!CA.intern.TEST || !raum) return;
+    const b = document.createElement('button'), wort = () => { b.textContent = '🕒 ' + (probe ? NAMEN[probe] : 'Jetzt: ' + NAMEN[zeit()]); };
+    b.type = 'button'; b.className = 'fe-probe'; b.id = 'fe-probe'; b.title = 'Nur im Testmodus: Tageszeit im Fenster ansehen'; wort();
+    b.addEventListener('click', () => { const R = [null, 'morgen', 'tag', 'abend', 'nacht']; probe = R[(R.indexOf(probe) + 1) % R.length]; wort(); auffrischen(); });
+    raum.appendChild(b);
   }
   const ruhig = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let laeuft = false;
   function sprung(weiter) {
     if (laeuft) return;
     const raum = document.querySelector('.home.zimmer .raum'), blick = raum && raum.querySelector('.fe-blick'), kz = raum && raum.querySelector('#z-katze');
@@ -51,11 +112,11 @@
       A.forEach(a => a.cancel());
       if (!raum.isConnected) return; // inzwischen woanders
       let decke = null;
-      if (weich) { decke = document.createElement('div'); decke.className = 'fe-decke'; decke.style.backgroundImage = `url(${AUSSICHT()})`; document.body.appendChild(decke); }
+      if (weich) { decke = document.createElement('div'); decke.className = 'fe-decke'; decke.innerHTML = aussicht(); document.body.appendChild(decke); }
       weiter();
       if (decke) { decke.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.12)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' }); setTimeout(() => decke.remove(), 330); }
     }
     setTimeout(() => { if (!fertig) document.addEventListener('click', tipp, true); }, 0);
   }
-  CA.fenster = { html, sprung };
+  CA.fenster = { html, sprung, zeit, sonne, probeKnopf };
 })();

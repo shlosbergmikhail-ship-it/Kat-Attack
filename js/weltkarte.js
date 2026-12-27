@@ -235,6 +235,7 @@
     const L = B / H < 0.85 ? HOCH : QUER, rx = 0, ry = 0, LW = L.w + 2 * rx, LH = L.h + 2 * ry, s = L === HOCH ? Math.min(B / LW, 1.25) : Math.min(B / LW, H / LH, 1.25);
     el.style.height = Math.round(LH * s) + 'px';
     el.innerHTML = `<div class="wk-flaeche${opts.zoom ? ' wk-zoom' : ''}" style="width:${L.w}px;height:${L.h}px;transform:scale(${s});left:${Math.max(0, (B - LW * s) / 2) + rx * s}px;top:${ry * s}px">${karteHtml(L)}</div><div class="wk-hinweis" id="wk-hinweis" aria-live="polite" hidden></div>`;
+    if (CA.fenster) el.dataset.zeit = CA.fenster.zeit(); // draußen ist dieselbe Tageszeit wie im Fenster
     el.dataset.lage = L === HOCH ? 'hoch' : 'quer';
     el.querySelectorAll('.wk-ort').forEach(b => b.addEventListener('click', () => ortTippen(+b.dataset.ort, b)));
     const tor = el.querySelector('#wk-tor'); if (tor) tor.addEventListener('click', () => torTippen(tor));

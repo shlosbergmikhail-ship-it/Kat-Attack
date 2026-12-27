@@ -117,6 +117,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(/✓ geschafft · ♞ Orden/.test(kap[0].textContent) && /Hier geht’s weiter/.test(kap[1].textContent) && kap[1].classList.contains('aktuell'), 'Landkarte: Katzendorf geschafft (mit Orden), am Mäusehafen „Hier geht’s weiter“');
   d2.querySelector('#z-zimmer').click(); await sleep(50);
   t(!d2.querySelector('#z-karte').classList.contains('neu'), 'Nach dem Besuch ist die Landkarte nicht mehr hervorgehoben');
+  // Tageszeit im Fenster (27.12.): nach der Uhr des Geräts und dem Sonnenstand
+  { const F = C2.fenster, um = (m, h) => F.zeit(new Date(2026, m, 21, h, 0));
+    t(['nacht', 'tag', 'nacht'].join() === [2, 12, 23].map(h => um(11, h)).join() && um(5, 19) === 'tag' && um(11, 19) === 'nacht', 'Fenster: mittags Tag, nachts Nacht, um 19 Uhr im Juni hell und im Dezember dunkel'); }
   // Schrank: Kätzchen und Spitzname ändern
   d2.querySelector('#z-schrank').click(); await sleep(50);
   t(/Schrank/.test(d2.querySelector('h1').textContent) && d2.querySelector('#kz-name').value === 'Kralle', 'Schrank: Kätzchen und Spitzname ändern');

@@ -146,3 +146,4 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - [ ] Disco-Musik auf einem echten Gerät anhören
 - [ ] Begrüßung, Bild 3 (`pro-3`): Kätzchen fehlt dort aus Platzgründen
 - [ ] Probe seit 27.12. auf der Prüfseite (Zweig `zimmer-fenster`): Fenster statt Landkarte im Zimmer, das Kätzchen springt hinaus, die Karte ist offene Landschaft ohne Pergament. Offen: Gefällt es? Vor oder nach dem Kindertest übernehmen (Lehrkraft und Johannes)?
+- [ ] Probe seit 27.12. (gleicher Zweig): Tageszeit im Fenster und auf der Karte nach der Uhr des Geräts, mit echtem Sonnenauf- und -untergang für Deutschland (`js/fenster.js`). Im Testmodus schaltet der Knopf 🕒 unten rechts im Zimmer die Tageszeiten durch; Kinder sehen ihn nicht.
