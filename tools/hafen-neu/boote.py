@@ -25,7 +25,7 @@ exec(T2)
 def pruefung(hi,vo):
     o=Image.new('RGBA',hi.size); w=640; im=wasser(SEGEL,8); im=im.resize((w,round(SEGEL.height*w/SEGEL.width)),Image.LANCZOS); x0=round(CX-w*.47); y0=round(CY+160-im.height); o.alpha_composite(im,(x0,max(0,y0))); print('Segel',im.size,y0)
     a=np.array(im); yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]]; t=(xx/a.shape[1]-.455)/.455; fr=im.height*(.755+.055*np.sqrt(np.clip(1-t*t,0,1))); v=a.copy(); v[...,3]=np.where(yy>=fr,v[...,3],0)
-    im_boot(o,'P',-.42,225,0,tief=62); im_boot(o,'N',.40,255,0,tief=62); o.alpha_composite(Image.fromarray(v),(x0,max(0,y0))); m=Image.open(BI+'orden-k2.webp').convert('RGBA'); m=m.crop(m.getbbox()); m=m.resize((round(215*m.width/m.height),215),Image.LANCZOS); o.alpha_composite(m,(round(CX-235),round(CY-345))); return o
+    im_boot(o,'P',-.42,225,0,tief=62); im_boot(o,'N',.40,255,0,tief=62); o.alpha_composite(Image.fromarray(v),(x0,max(0,y0))); m=Image.open(BI+'../docs/bilder/orden/orden-k2.webp').convert('RGBA'); m=m.crop(m.getbbox()); m=m.resize((round(215*m.width/m.height),215),Image.LANCZOS); o.alpha_composite(m,(round(CX-235),round(CY-345))); return o
 exec(T3)
 G={}
 for n,(f,g) in sorted(Z.items()):

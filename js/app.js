@@ -333,7 +333,9 @@
   const katze = () => progress.kaetzchen || null;
   const variante = () => KAETZCHEN.find(v => katze() && v.id === katze().variante) || KAETZCHEN[0] || { art: 'Kater', name: '', farbe: '#999' };
   // Lehrkraft 24.12.: gemalte Orden (bilder/orden-<kapitel>.webp in Silber, -gold in Gold) und gemalter Pokal
-  const ordenBild = (o, gold) => `<img class="orden-bild" src="bilder/orden-${o.kap}${gold ? '-gold' : ''}.webp?v=1" alt="" draggable="false">`;
+  // Seit 27.12. liegen alle 22 Orden in einem Bild (tools/orden/sammeln.py): oben silbern, unten golden
+  const ORDEN_REIHE = ['k1', 'k2', 'k3', 'k4', 'k5', 'k5d', 'k5t', 'k6', 'k7', 'k8', 'k9'];
+  const ordenBild = (o, gold) => `<svg class="orden-bild" viewBox="${ORDEN_REIHE.indexOf(o.kap) * 174} ${gold ? 193 : 0} 168 187" aria-hidden="true"><image href="bilder/orden-alle.webp?v=1" width="1914" height="386"/></svg>`;
   const POKAL_BILD = '<img class="orden-bild" src="bilder/orden-pokal.webp?v=1" alt="" draggable="false">';
   const ordenTitel = o => o.titel[variante().art === 'Katze' ? 1 : 0];
   const kapIndex = id => KAPITEL.findIndex(ch => ch.id === id);
@@ -419,7 +421,7 @@
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic" data-licht="${p.bild === 'k4-ende-2' ? 'nacht' : /^k5(-(baron-1|dank|ende-kruemel|ende-3)|c-start-1|c-ende-2|t-.*|b-ende-[12])$/.test(p.bild) ? 'arena' : { k2: 'hafen', k3: 'arena', k4: 'saal', k5: 'saal', k5c: 'saal', k5b: 'saal' }[chId] || 'dorf'}"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kz ? kzHtml(p.kz) : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
+          <div class="scene-pic" data-licht="${p.bild === 'k4-ende-2' ? 'nacht' : /^k5(-(baron-1|dank|ende-kruemel|ende-3)|c-start-1|c-ende-2|t-.*|b-ende-[12])$/.test(p.bild) ? 'arena' : { k2: 'hafen', k3: 'arena', k4: 'saal', k5: 'saal', k5c: 'saal', k5b: 'saal', k6: 'hafen' }[chId] || 'dorf'}"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kz ? kzHtml(p.kz) : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
           <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, gesichter)}">${window.kopfText(sp, gesichter)}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
