@@ -161,8 +161,17 @@ Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 4 Credits (vier Entwürfe), keine V
 | 119 | Marktfrau Makrele, ratlos, leerer Korb; Vorlage: `makrele.jpg` (Kapitel 6, noch nicht im Spiel) | noch keine | – | `asset_XXrc4maH96C7bURC2Jr9Jdcn` | 3601 | `docs/bilder/figuren/makrele-ratlos.png` |
 | 120 | Marktfrau Makrele, schlau, mit Preisschildern; Vorlage: `makrele.jpg` (Kapitel 6, noch nicht im Spiel) | noch keine | – | `asset_4U1yKR9Ts3nUQCn7tx2UTGjz` | 3602 | `docs/bilder/figuren/makrele-preisschilder.png` |
 | 121 | Marktfrau Makrele, strahlend, mit Orden; Vorlage: `makrele.jpg` (Kapitel 6, noch nicht im Spiel) | noch keine | – | `asset_eLuEr946NQqoLEjvPEFr94u4` | 3603 | `docs/bilder/figuren/makrele-orden.png` |
+| 122 | Pirouette, sitzt traurig, zwei Bälle; Vorlage: `pirouette.jpg` (Kapitel 7, noch nicht im Spiel) | noch keine | – | `asset_T1o7M4s4BucRxs7Moe9UdVvb` | 3611 | `docs/bilder/figuren/pirouette-traurig.png` |
+| 123 | Pirouette, stolz mit Reifen; Vorlage: `pirouette.jpg` (Kapitel 7, noch nicht im Spiel) | noch keine | – | `asset_vcwnf95WD2Z6pB33Qnn9vLzg` | 3612 | `docs/bilder/figuren/pirouette-reifen.png` |
+| 124 | Pirouette, jongliert, Orden am Schwanz; Vorlage: `pirouette.jpg` (Kapitel 7, noch nicht im Spiel) | noch keine | – | `asset_LZHL4VZA8PdM66KEESSzrfbf` | 3613 | `docs/bilder/figuren/pirouette-orden.png` |
+| 125 | Komet, ratlos am Fernrohr; Vorlage: `komet.jpg` (Kapitel 8, noch nicht im Spiel) | noch keine | – | `asset_ici8fZ8bKqFWJbUw9AWpPQ1D` | 3621 | `docs/bilder/figuren/komet-ratlos.png` |
+| 126 | Komet, mit sechs Sternenkarten, Stift im Haar; Vorlage: `komet.jpg` (Kapitel 8, noch nicht im Spiel) | noch keine | – | `asset_hXFEwqFNZUjoV2x2Lffzhans` | 3622 | `docs/bilder/figuren/komet-sternenkarten.png` |
+| 127 | Komet, glücklich, hält den Orden fest; Vorlage: `komet.jpg` (Kapitel 8, noch nicht im Spiel) | noch keine | – | `asset_cRhcjyHhDYmHWse9shu4bYaS` | 3623 | `docs/bilder/figuren/komet-orden.png` |
+| 128 | Moos, mit leuchtender Laterne; Vorlage: `moos.jpg` (Kapitel 9, noch nicht im Spiel) | noch keine | – | `asset_TwnEvXJU44EGhnLfG9S7sdRh` | 3631 | `docs/bilder/figuren/moos-laterne.png` |
+| 129 | Moos, mit leerem Schachbrett; Vorlage: `moos.jpg` (Kapitel 9, noch nicht im Spiel) | noch keine | – | `asset_4RqafVi8en1s6HMMJGetrgXF` | 3632 | `docs/bilder/figuren/moos-schachbrett.png` |
+| 130 | Moos, mit Laterne und Orden; Vorlage: `moos.jpg` (Kapitel 9, noch nicht im Spiel) | noch keine | – | `asset_95qRR9gNNKid2qcmwp8HbVwB` | 3633 | `docs/bilder/figuren/moos-orden.png` |
 
-Nr. 108 bis 110: zusammen 12 Credits (je vier Entwürfe). Bauskript: `tools/hof-bonus/bonus.py`. Nr. 119 bis 121: zusammen 12 Credits (je vier Entwürfe). Nr. 111 bis 118: zusammen 16 Credits, Bauskript `tools/hof-steine/steine.py`. Die hohe Karte `hof-hoch.webp` ist ohne neue Credits aus `hof-karte.webp` gebaut (`tools/hof-steine/hoch.py`).
+Nr. 108 bis 110: zusammen 12 Credits (je vier Entwürfe). Bauskript: `tools/hof-bonus/bonus.py`. Nr. 119 bis 121: zusammen 12 Credits (je vier Entwürfe). Nr. 122 bis 130: zusammen 36 Credits (je vier Entwürfe); von Hand ausgebessert: zweiter Stift bei Komet entfernt, Schachbrett von Moos mit richtigen 8 mal 8 Feldern neu gezeichnet, Fransen am Ordensband entfernt. Nr. 111 bis 118: zusammen 16 Credits, Bauskript `tools/hof-steine/steine.py`. Die hohe Karte `hof-hoch.webp` ist ohne neue Credits aus `hof-karte.webp` gebaut (`tools/hof-steine/hoch.py`).
 
 ## Erstellt, aber nicht im Spiel
 
