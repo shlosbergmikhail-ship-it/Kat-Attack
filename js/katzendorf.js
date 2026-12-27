@@ -918,15 +918,16 @@
       fertigText: 'Was für ein Spiel, die Tribüne tobt! Durch das Tor geht es weiter zum Königshof.' });
   }
   // ---------- Kapitel 4: Schlosskarte (Lehrkraft 24.12.2026) ----------
-  // Schlosshof von oben, elf Steine, vier Extra-Stationen, rechts das Tor zum Mattturm; vor der unteren Mauer stehen die Wachen.
+  // Schlosshof von oben, elf Steine, zwei Bonuskarten mit je zwei Übungen, rechts das Tor zum Mattturm; vor der unteren Mauer stehen die Wachen.
   const k4 = CA.KAPITEL.findIndex(c => c.id === 'k4');
   if (k4 >= 0) {
     const ORT = [[318, 298], [444, 298], [570, 298], [695, 298], [695, 440], [525, 440], [355, 440], [185, 440], [185, 595], [355, 595], [530, 595]], P4 = CA.KAPITEL[k4].stationen.filter(s => !s.bonus);
     const HOF = { name: 'Königshof', im: 'am Königshof', nom: 'der Königshof', sub: 'Schach! Hier geht es um den König.', tint: '#DDD0E8', muster: 'keins', strasse: ['#6A4696', '#B79AD6'], label: [440, 158], figur: 'den König', aus: 434, schritte: true,
       gruppen: [...new Set(CA.KAPITEL[k4].stationen.map(s => s.gruppe))], weg: [[185, 298], [695, 298], [695, 440], [185, 440], [185, 595], [530, 595]],
       teile: [{ id: P4[0].id, demo: true, steine: [[185, 298]], nr: ['▶'] }, ...P4.map((s, i) => ({ id: s.id, steine: [ORT[i]], nb: i < 4 ? 122 : undefined, nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined }))], // ▶ zuerst: die Vorführung zum Angreifen (Johannes 27.12.)
-      abs: [{ id: 'k4-geben1', form: 'sicher', name: 'Sicheres Schach', box: [780, 196, 168, 106], wege: [[[712, 335], [780, 275]]] }, { id: 'k4-blitz1', form: 'blitz', name: 'Blitz: Schach', box: [780, 324, 136, 104], wege: [[[712, 372], [780, 376]]] },
-        { id: 'k4-raus2', form: 'wege', name: 'Finde alle Wege', box: [622, 544, 158, 106], wege: [[[578, 596], [625, 598]]] }, { id: 'k4-blitz2', form: 'blitz', name: 'Blitz: Raus!', box: [800, 544, 140, 106], wege: [[[780, 598], [800, 598]]] }] };
+      // Je zwei Übungen teilen sich eine Bonuskarte mit Auswahl, wie „Tatze im Tor“ und „Du stürmst“ (Johannes 27.12.)
+      abs: [{ id: 'k4-geben1', form: 'sicher', name: 'Schach geben', box: [768, 214, 184, 118], wege: [[[722, 424], [800, 334]]], paar: { frage: 'Willst du in Ruhe üben oder gegen die Uhr spielen?', wort: 'Übungen' }, wahl: [{ name: 'Sicheres Schach', ids: ['k4-geben1'] }, { name: 'Blitz: Schach geben', ids: ['k4-blitz1'] }] },
+        { id: 'k4-raus2', form: 'wege', name: 'Raus aus dem Schach', box: [676, 536, 204, 118], wege: [[[578, 596], [676, 596]]], paar: { frage: 'Willst du in Ruhe üben oder gegen die Uhr spielen?', wort: 'Übungen' }, wahl: [{ name: 'Finde alle Wege', ids: ['k4-raus2'] }, { name: 'Blitz: Raus aus dem Schach', ids: ['k4-blitz2'] }] }] };
     CA.schlosskarte = karte({ ci: k4, LAENDER: [HOF], sprecher: 'koenigin', bucht: 'hof-karte', tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.HOF_KARTE ? window.HOF_KARTE() : ''),
       weiter: { name: 'Mattturm', kap: 'Kapitel 5', zum: 'zum Mattturm', nom: 'der Mattturm' },
       startText: 'Willkommen an meinem Hof! Meine Wachen sind völlig durcheinander. Tippe auf den leuchtenden Stein und hilf ihnen!',
