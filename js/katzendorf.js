@@ -907,12 +907,12 @@
     // Johannes 25.12.: drei Reihen statt vier. Der Steg endet mit der Prüfung am Ufer und geht direkt in die Brücke über. An der Ecke unten
     // links zweigt die Anlegestelle für Flosses Schiff ab, im freien Wasser darunter liegt das Seepferdchen-Duell.
     const R1 = 214, R2 = 372, R3 = 526, WEG = [[60, R1], [848, R1], [848, R2], [34, R2], [34, R3], [935, R3]], X4 = [170, 370, 570, 760]; // die senkrechten Stücke liegen ganz außen, damit kein Boot und kein Name darauf liegt; Bild dazu: hafen-steg
-    // Seit 27.12. neun Boote: vier, drei und zwei (die Prüfung zuletzt). BILD = welches der 14 gemalten Boote zu welchem Stein gehört; die fünf „fleißigen“ Bilder ruhen
-    const BILD = [0, 1, 3, 5, 7, 8, 10, 12, 13], ORT = [...X4.map(x => [x, R1]), [710, R2], [440, R2], [170, R2], [340, R3], [700, R3]], BOOT_H = [.7298, .6122, .6198, .6336, .6198, .6534, .6275, .6519, .6122, .6198, .5908, .6198, .7008, .8122], BOOT_Y = [0, 8.594, 15.818, 23.161, 30.592, 38.049, 45.641, 53.197, 60.626, 67.896, 74.946, 82.167, 90.334, 100];
+    // Seit 27.12. neun Boote: vier, drei und zwei (die Prüfung zuletzt); Bilder aus tools/hafen-neu/boote-ruhig.py
+    const ORT = [...X4.map(x => [x, R1]), [710, R2], [440, R2], [170, R2], [340, R3], [700, R3]], BOOT_H = [0.6763, 0.6275, 0.6534, 0.6656, 0.6824, 0.5786, 0.5786, 0.7008, 0.8122], BOOT_Y = [0.0, 12.646, 24.498, 36.86, 49.553, 61.245, 71.966, 84.602, 100.0];
     const HAFEN = { name: 'Mäusehafen', im: 'im Mäusehafen', nom: 'der Mäusehafen', sub: 'Hier lernst du mit allen Figuren schlagen.', tint: '#8CC4EA', muster: 'keins', strasse: ['#B8A27E', '#E9D8B4'], label: [40, 84], figur: 'die Figuren', aus: R3, steg: true, stegBild: 'hafen-steg',
       gruppen: ['Schlagen', 'Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Seepferdchen', 'Prüfung'], weg: WEG,
       teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [[ORT[i][0] - 20, ORT[i][1] + (t.s.boss ? 16 : 28)]], pfosten: [ORT[i][0] + 46, ORT[i][1]], nr: t.s.boss ? undefined : [String(i + 1)],
-        symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[BILD[i]], y: BOOT_Y[BILD[i]], stand: 3 } })),
+        symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[i], y: BOOT_Y[i], stand: 4 } })),
       abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', v: 3, name: 'Seepferdchen-Duell', box: [496, 620, 230, 200], wege: [], pfad: ['hafen-trittsteine', 407, 696, 106] },
         ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, kai: true, box: [38, 592, 310, 216], anleger: [[34, R3], [34, 742], [180, 742]], wege: [], wahl: FLEISS }] : [])] };
     // Hochkant (Johannes 27.12., seit neun Booten kürzer): drei Reihen zu drei Booten, unten Flosses Schiff und die Seepferdchen-Insel. Wer hier etwas verschiebt, muss bilder/hafen-hoch.webp neu bauen (tools/hafen-neu/hoch.py)
