@@ -874,7 +874,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .thron-baron::before { content: ''; position: absolute; left: -6px; right: -6px; top: 34px; height: 26px; border-bottom: 9px solid #7A4320; background: radial-gradient(ellipse 34% 11px at 50% 100%, #fff 0 62%, #7FA6C9 64% 84%, #4A2A14 86% 100%, transparent 101%) 6px 0 / calc((100% - 12px) / 8) 100% repeat-x; box-sizing: border-box; }
 .thron-baron img { height: 70px; width: auto; max-width: none; top: 0; left: 0; transform: translateX(-50%); filter: drop-shadow(0 2px 2px rgba(40, 20, 10, .4)); }
 .thron-baron i { width: 17px; height: 20px; top: 56px; left: -36px; border: 2px solid #4A2A14; border-radius: 9px 9px 10px 10px; background: #fff; box-sizing: border-box; }
-.thron-baron b { width: 40px; height: 24px; top: 46px; margin-left: -20px; background: url(bilder/teller.webp?v=1) 0 0 / 300% 100% no-repeat; z-index: 3; transform-origin: 50% 90%; animation: tb-kipp .5s ease-in-out infinite alternate; }
+.thron-baron b { width: 40px; height: 24px; top: 46px; margin-left: -20px; background: url(bilder/teller.webp?v=2) 0 0 / 300% 100% no-repeat; z-index: 3; transform-origin: 50% 90%; animation: tb-kipp .5s ease-in-out infinite alternate; }
 @keyframes tb-kipp { from { transform: translateY(0) rotate(-7deg); } to { transform: translateY(4px) rotate(11deg); } }
 .thron-baron b[hidden] { display: none; }
 .thron-baron i + i { left: 18px; }
@@ -884,9 +884,9 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .tb-blase[hidden] { display: none; }
 .thron-baron.rechts .tb-blase { left: auto; right: calc(100% * (7.5 - var(--spalte)) / 8 + 46px); }
 .item.it-teller svg, .item.it-thron svg { visibility: hidden; }
-.item.it-teller::after, .item.it-thron::after { content: ''; position: absolute; inset: 0; background: url(bilder/teller.webp?v=1) 0 0 / 300% 100% no-repeat; }
+.item.it-teller::after, .item.it-thron::after { content: ''; position: absolute; inset: 0; background: url(bilder/teller.webp?v=2) 0 0 / 300% 100% no-repeat; }
 .item.it-teller::after { inset: 4%; filter: drop-shadow(0 2px 2px rgba(40, 20, 10, .35)); animation: thron-wackel 1s ease-in-out infinite alternate; }
-.item.it-thron::after { inset: -6% 0 0; background: url(bilder/thron.webp?v=1) center bottom / contain no-repeat; }
+.item.it-thron::after { inset: -6% 0 0; background: url(bilder/thron.webp?v=2) center bottom / contain no-repeat; }
 [data-menue="1"] .item.it-teller::after, [data-menue="1"] .thron-baron b { background-position: 50% 0; }
 [data-menue="2"] .item.it-teller::after, [data-menue="2"] .thron-baron b { background-position: 100% 0; }
 @media (prefers-reduced-motion: reduce) { .item.it-teller svg, .item.it-teller::after, .sq.m-klirr, .thron-baron.schubst i, .thron-baron b { animation: none; } }
@@ -1189,7 +1189,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .sq.m-fehlt { box-shadow: inset 0 0 0 5px #4A2A14, inset 0 0 0 100px #FFD42E; } /* vergessenes Feld: klar gelb, auch auf Blau */
 .sq.m-zuviel { box-shadow: inset 0 0 0 5px #4A2A14, inset 0 0 0 100px #E2503C; } .sq.m-zuviel::after { content: '✕'; color: #FFF6E2 !important; } .topbar .counter:empty { display: none; }
 .sq.m-fehlt::after { content: '?'; } .sq.m-fehlt::after, .sq.m-zuviel::after { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 6cqw; color: #4A2A14; z-index: 3; }
-.board.seepferd .piece[data-p] { background-size: contain; background-position: center; } .board.seepferd .piece[data-p=N] { background-image: url(bilder/seepferd-weiss.webp?v=1) !important; } .board.seepferd .piece[data-p=n] { background-image: url(bilder/seepferd-schwarz.webp?v=1) !important; }
+.board.seepferd .piece[data-p] { background-size: contain; background-position: center; } .board.seepferd .piece[data-p=N] { background-image: url(bilder/seepferd-weiss.webp?v=2) !important; } .board.seepferd .piece[data-p=n] { background-image: url(bilder/seepferd-schwarz.webp?v=2) !important; }
 .item.it-seeigel img { width: 88%; height: 88%; margin: 6%; display: block; object-fit: contain; }
 .intro-dialog { display: grid; gap: 12px; margin: 14px 0 4px; } .intro-dialog p { display: flex; align-items: center; gap: 12px; margin: 0; text-align: left; font-weight: 700; } .intro-dialog img { flex: none; width: 62px; height: 62px; object-fit: contain; } .intro-dialog span { background: #FFF; border: 2.5px solid #4A2A14; border-radius: 16px; padding: 9px 13px; }
 .intro-dialog p:nth-child(even) { flex-direction: row-reverse; }

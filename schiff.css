@@ -1,5 +1,5 @@
 /* Flosses Schiff (Johannes 25.12.2026), gehört zu js/schiff.js */
-.sf-schiff { position: relative; display: block; width: 100%; aspect-ratio: 830 / 650; }
+.sf-schiff { position: relative; display: block; width: 100%; aspect-ratio: 830 / 650; background: url(bilder/schiff-innen.webp?v=1) 0 0 / 100% 100% no-repeat; } /* innen: Deck und hintere Reling, davor stehen Mast und Mannschaft, ganz vorn der Rumpf */
 .sf-schiff > img, .sf-schiff > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .sf-schiff > .sf-flosse { inset: auto; left: 23.5%; top: 50%; width: 23%; height: auto; }
 .sf-segel { transform-origin: 50% 14%; } .sf-segel.s1 { transform: scaleY(.24); } .sf-segel.s2 { transform: scaleY(.6); }

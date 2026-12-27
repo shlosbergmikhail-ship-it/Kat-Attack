@@ -27,18 +27,18 @@
       weg: [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420], [390, 280], [560, 280], [560, 170], [940, 170]],
       // Lehrkraft 22.12.: Stein 3 der Großputz (seit 23.12., vorher Farbroller), Stein 4 ein Labyrinth (hell, hell, dunkel); bewusst andere Reihenfolge als beim Läufer
       teile: steinFolge(['k1-turm1', 'k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab'], [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420]], 'lab', [null, 'mopp', 'lab']),
-      abs: [{ id: 'k1-turm2', form: 'bild', bild: 'karte-lorenbahn', name: 'Lorenrennen', box: [612, 196, 262, 276], wege: [[[700, 170], [700, 262]]] }] },
+      abs: [{ id: 'k1-turm2', form: 'bild', bild: 'karte-lorenbahn', v: 2, name: 'Lorenrennen', box: [612, 196, 262, 276], wege: [[[700, 170], [700, 262]]] }] },
     { name: 'Läufer-Land', im: 'im Läufer-Land', nom: 'das Läufer-Land', sub: 'Hier gehen alle Wege schräg.', tint: '#ECE8D2', muster: 'schraeg', strasse: ['#B9B08A', '#E2DCB8'], label: [90, 690], bild: 'land-laeufer', belag: 'erde',
       figur: 'den Läufer', gruppen: ['Läufer'], aus: 360,
       weg: [[60, 170], [150, 170], [250, 270], [350, 170], [450, 270], [550, 370], [650, 470], [760, 360], [940, 360]],
       // Lehrkraft 22.12.: Stein 3 ein Labyrinth (hell, hell, dunkel), Stein 4 die Katzen-Disco
       teile: steinFolge(['k1-laeufer1', 'k1-laeufer1b', 'k1-laeufer-lab', 'k1-laeufer-disco'], [[150, 170], [250, 270], [350, 170], [450, 270], [550, 370]], 'lab_raute', [null, 'lab_raute', 'disco']),
-      abs: [{ id: 'k1-laeufer2', form: 'bild', bild: 'karte-seilbahn', name: 'Seilbahnrennen', box: [690, 68, 215, 268], wege: [[[908, 360], [880, 290]]] }] },
+      abs: [{ id: 'k1-laeufer2', form: 'bild', bild: 'karte-seilbahn', v: 2, name: 'Seilbahnrennen', box: [690, 68, 215, 268], wege: [[[908, 360], [880, 290]]] }] },
     { name: 'Damen-Land', im: 'im Damen-Land', nom: 'das Damen-Land', sub: 'Gerade und schräg, so weit sie will.', tint: '#F0E2C6', muster: 'stern', strasse: ['#7E2236', '#E9DCC3'], label: [70, 88], bild: 'land-dame', belag: 'marmor', rand: '#7E2236',
       figur: 'die Dame', gruppen: ['Dame'], aus: 640,
       weg: [[60, 360], [150, 360], [270, 240], [450, 240], [570, 120], [750, 120], [870, 240], [870, 640], [940, 640]],
       teile: steinFolge(['k1-dame1', 'k1-dame1b', 'k1-dame2', 'k1-dame2d'], [[150, 360], [270, 240], [450, 240], [570, 120], [750, 120]], 'lab'),
-      abs: [{ id: 'k1-dame-rennen', form: 'bild', bild: 'karte-karussell', name: 'Karussellrennen', box: [595, 372, 215, 356], wege: [[[870, 560], [806, 560]]] }] },
+      abs: [{ id: 'k1-dame-rennen', form: 'bild', bild: 'karte-karussell', v: 2, name: 'Karussellrennen', box: [595, 372, 215, 356], wege: [[[870, 560], [806, 560]]] }] },
     { name: 'Königs-Land', im: 'im Königs-Land', nom: 'das Königs-Land', sub: 'Immer nur ein Schritt.', tint: '#E6E4F2', muster: 'punkte', strasse: ['#A7A2C6', '#DCD9EE'], label: [90, 88], bild: 'land-koenig', belag: 'platten',
       figur: 'den König', gruppen: ['König'], aus: 180, schritte: true,
       weg: [[60, 640], [150, 640], [260, 560], [370, 560], [480, 480], [590, 480], [700, 400], [860, 400], [860, 180], [940, 180]],
@@ -51,7 +51,7 @@
       // Lehrkraft 21.12.: ▶0+1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen; Brezels Buchstabenkekse als Extra-Station daneben
       teile: steinFolge(['k1-springer1', 'k1-springer2', 'k1-springer-parken', 'k1-pferderennen'], [[150, 180], [270, 240], [330, 360], [450, 420], [570, 480]], null, ['ziel', 'park', 'renn']),
       // Lehrkraft 24.12.: Brezels Backhaus als gezeichnetes Gebäude statt Kasten (A.bild); antippen öffnet die Buchstabenkekse
-      abs: [{ id: 'k1-kekse', form: 'kekse', bild: 'karte-backhaus', box: [678, 160, 240, 334], wege: [[[798, 540], [798, 494]]] }] },
+      abs: [{ id: 'k1-kekse', form: 'kekse', bild: 'karte-backhaus', v: 2, box: [678, 160, 240, 334], wege: [[[798, 540], [798, 494]]] }] },
     { name: 'Bauern-Feld', im: 'auf dem Bauern-Feld', nom: 'das Bauern-Feld', sub: 'Immer nur nach vorn.', tint: '#F3EBC9', muster: 'streifen', strasse: ['#C8B36E', '#EEDFA9'], label: [260, 300], bild: 'land-bauer', belag: 'erde',
       figur: 'den Bauern', gruppen: ['Bauer'], aus: 150,
       weg: [[60, 540], [100, 540], [100, 680], [150, 680], [150, 150], [940, 150]],
@@ -66,7 +66,7 @@
       teile: [{ id: 'k1-aufstellung', steine: [[220, 150]], symbol: 'grund' }, { id: 'k1-boss', steine: [[440, 400]], symbol: 'pruef' }],
       // Lehrkraft 21.12.: großes Erdbeben und Nachbeben als Extra-Stationen neben der Grundstellung
       // Johannes 26.12.: ein Gebäude für beide. Erst das Beben, danach fragt Mira nach dem Nachbeben (danach in content-k1.js); später wählt das Kind hier aus
-      abs: [{ id: 'k1-erdbeben', form: 'beben', bild: 'karte-erdbeben', name: 'Das große Erdbeben', beben: true, box: [90, 260, 300, 300], wege: [], wahl: [{ name: 'Das große Erdbeben', ids: ['k1-erdbeben'] }, { name: 'Das Nachbeben', ids: ['k1-nachbeben'] }] }] }
+      abs: [{ id: 'k1-erdbeben', form: 'beben', bild: 'karte-erdbeben', v: 2, name: 'Das große Erdbeben', beben: true, box: [90, 260, 300, 300], wege: [], wahl: [{ name: 'Das große Erdbeben', ids: ['k1-erdbeben'] }, { name: 'Das Nachbeben', ids: ['k1-nachbeben'] }] }] }
   ];
   // Lehrkraft 24.12.2026 („Responsive Design“, „die Steinbuttons sind zu klein, zu viele Leerflächen“): Kapitel 1 hat drei Formate.
   // hoch = Handy und Tablet hochkant (die Länder liegen untereinander, die Brücke unten), flach = quer und Laptop, quer = der frühere Aufbau (Grundmaße).
@@ -295,7 +295,7 @@
     const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
     LAENDER.forEach((L, i) => { if (torHier(i)) s += landsaum(i); });
     let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
-    if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=2" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
+    if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=4" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) baeche += torHier(i) ? mauer(i) : `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
     else { s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
@@ -304,7 +304,7 @@
       if (L.steg) { // Holzsteg (Entwurf: Johannes): Schatten, Pfosten, Rand, Bretter; folgt immer dem Weg
         const A0 = L.abs.filter(A => A.anleger).map(A => linie(P(i, A.anleger))).join(' '); // Anlegestelle: ein Stück Steg zum Schiff
         const e = linie(P(i, L.weg)) + (A0 ? ' ' + A0 : ''), w = (c, b, x) => `<path d="${e}" fill="none" stroke="${c}" stroke-width="${b}" stroke-linejoin="round" ${x || ''}/>`;
-        if (L.stegBild) s += `<image href="bilder/${L.stegBild}.webp?v=3" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`; // gemalter Steg: das Bild folgt genau diesem Weg, wer den Weg ändert, muss es neu bauen
+        if (L.stegBild) s += `<image href="bilder/${L.stegBild}.webp?v=4" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`; // gemalter Steg: das Bild folgt genau diesem Weg, wer den Weg ändert, muss es neu bauen
         else s += `<g transform="translate(5 11)" opacity=".28">${w('#0E3F6B', 50)}</g>` + w('#5A3518', 60, 'stroke-dasharray="11 74" stroke-dashoffset="-30"') + w('#5A3518', 48) + w('#B9834F', 42) + w('#C99663', 42, 'stroke-dasharray="17 19"') + w('#7A4B26', 42, 'stroke-dasharray="2 16"');
         L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${px(p[0], i)} ${py(p[1], i)} L${px(q[0], i)} ${py(q[1], i)}`).join(' ')}" fill="none" stroke="#FFF4DC" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
         return;
@@ -383,8 +383,8 @@
     const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : st.typ === 'torwart' ? (CA.progress().rekorde || {})[A.id + '-gehalten'] || 0 : 0;
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
-    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=1" alt="" draggable="false" style="left:${-px(x, l)}px;top:${555 - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
-    if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=1" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
+    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=2" alt="" draggable="false" style="left:${-px(x, l)}px;top:${555 - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
+    if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=${A.v || 1}" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
   }
@@ -407,14 +407,14 @@
       const gr = T.symbol === 'pruef' ? Math.round(GR * 1.41) : GR, X = px(x, l), Y = py(y, l), erster = k === 0, letzter = k === T.steine.length - 1;
       const nr = T.nr ? T.nr[k] : null;
       const O = ort(T, l), hecke = !O && HECKE[T.symbol], klein = hecke && !/^lab|thron/.test(T.symbol);
-      const inhalt = O ? ortBild(O) + (nr ? `<small class="kd-nr">${nr}</small>` : '') : hecke ? `<img src="bilder/${hecke}.webp?v=1" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
+      const inhalt = O ? ortBild(O) + (nr ? `<small class="kd-nr">${nr}</small>` : '') : hecke ? `<img src="bilder/${hecke}.webp?v=2" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
         : T.symbol ? SYMBOL[T.symbol] : erster && demo ? SYMBOL.vor : T.krone && letzter ? SYMBOL.krone : `<span>${nr || (demo ? k : k + 1)}</span>`;
       const cls = ['kd-stein', O ? 'ort' : '', T.ortBild ? 'allein' : '', T.pfosten ? 'boot' : '', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + T.nr[0] + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
       if (T.pfosten) { // Pfosten auf dem Steg, daran ist das Boot festgebunden
         const PX = px(T.pfosten[0], l), PY = py(T.pfosten[1], l), hb = (T.symbol === 'pruef' ? 1.8 : 1.62) * GR, bx = X + hb * .475, by = Y + gr / 2 - hb * .3;
         const seil = `M${bx - PX} ${by - PY}Q${(bx - PX) * .5} ${by - PY + 12} -8 -14`;
-        h += `<div class="kd-pfosten" aria-hidden="true" style="left:${PX}px;top:${PY}px"><img src="bilder/hafen-pfosten.webp?v=1" alt="" draggable="false"><svg width="1" height="1"><path d="${seil}" fill="none" stroke="#4A2A14" stroke-width="6.5" stroke-linecap="round"/><path d="${seil}" fill="none" stroke="#E9CB8E" stroke-width="3.6" stroke-linecap="round"/></svg></div>`;
+        h += `<div class="kd-pfosten" aria-hidden="true" style="left:${PX}px;top:${PY}px"><img src="bilder/hafen-pfosten.webp?v=2" alt="" draggable="false"><svg width="1" height="1"><path d="${seil}" fill="none" stroke="#4A2A14" stroke-width="6.5" stroke-linecap="round"/><path d="${seil}" fill="none" stroke="#E9CB8E" stroke-width="3.6" stroke-linecap="round"/></svg></div>`;
       }
       h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="--gr:${gr}px;${O ? `--b:${O.b}px;` : ''}${T.pfosten ? `--w:${(-(x * 7 + y) % 40) / 10}s;` : ''}left:${X - gr / 2}px;top:${Y - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
       if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="${namePos(X, Y, gr, hecke, T.nb)}">${esc(titel)}</span>`;
@@ -847,12 +847,12 @@
     // Johannes 25.12.: drei Reihen statt vier. Der Steg endet mit der Prüfung am Ufer und geht direkt in die Brücke über. An der Ecke unten
     // links zweigt die Anlegestelle für Flosses Schiff ab, im freien Wasser darunter liegt das Seepferdchen-Duell.
     const R1 = 214, R2 = 372, R3 = 526, WEG = [[60, R1], [848, R1], [848, R2], [34, R2], [34, R3], [935, R3]], X5 = [160, 310, 460, 610, 760]; // die senkrechten Stücke liegen ganz außen, damit kein Boot und kein Name darauf liegt; Bild dazu: hafen-steg
-    const ORT = [...X5.map(x => [x, R1]), ...X5.slice().reverse().map(x => [x, R2]), ...X5.slice(1).map(x => [x, R3])], BOOT_H = [.7298, .6351, .6427, .6565, .6427, .6763, .6504, .6748, .6351, .6427, .6137, .6427, .7237, .9069], BOOT_Y = [0, 8.257, 15.456, 22.771, 30.169, 37.591, 45.146, 52.664, 60.062, 67.306, 74.341, 81.535, 89.635, 100];
+    const ORT = [...X5.map(x => [x, R1]), ...X5.slice().reverse().map(x => [x, R2]), ...X5.slice(1).map(x => [x, R3])], BOOT_H = [.7298, .6122, .6198, .6336, .6198, .6534, .6275, .6519, .6122, .6198, .5908, .6198, .7008, .8122], BOOT_Y = [0, 8.594, 15.818, 23.161, 30.592, 38.049, 45.641, 53.197, 60.626, 67.896, 74.946, 82.167, 90.334, 100];
     const HAFEN = { name: 'Mäusehafen', im: 'im Mäusehafen', nom: 'der Mäusehafen', sub: 'Hier lernst du mit allen Figuren schlagen.', tint: '#8CC4EA', muster: 'keins', strasse: ['#B8A27E', '#E9D8B4'], label: [40, 84], figur: 'die Figuren', aus: R3, steg: true, stegBild: 'hafen-steg',
       gruppen: ['Schlagen', 'Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Seepferdchen', 'Prüfung'], weg: WEG,
       teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [[ORT[i][0] - 20, ORT[i][1] + (t.s.boss ? 16 : 28)]], pfosten: [ORT[i][0] + 46, ORT[i][1]], nr: t.s.boss ? undefined : [String(i + 1)],
-        symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[i], y: BOOT_Y[i], stand: 2 } })),
-      abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', name: 'Seepferdchen-Duell', box: [446, 634, 206, 186], wege: [] },
+        symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[i], y: BOOT_Y[i], stand: 3 } })),
+      abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', v: 2, name: 'Seepferdchen-Duell', box: [446, 634, 206, 186], wege: [] },
         ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, kai: true, box: [38, 592, 310, 216], anleger: [[34, R3], [34, 742], [180, 742]], wege: [], wahl: FLEISS }] : [])] };
     const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];
@@ -867,12 +867,12 @@
   // Sandplatz von oben, sechs Steine, zwei Extra-Stationen (Katzenkick, Tatze im Tor), rechts das Tor zum Königshof. Auf der Bank oben sitzen die Katzen, die schon zuschauen.
   const k3 = CA.KAPITEL.findIndex(c => c.id === 'k3');
   if (k3 >= 0) {
-    const HOCH = [400, 369, 373, 365, 365], ORT = [[215, 320], [440, 320], [665, 320], [800, 452], [560, 452], [530, 612]], P3 = CA.KAPITEL[k3].stationen.filter(s => !s.bonus);
+    const HOCH = [377, 367, 367, 367, 367], ORT = [[215, 320], [440, 320], [665, 320], [800, 452], [560, 452], [530, 612]], P3 = CA.KAPITEL[k3].stationen.filter(s => !s.bonus);
     const BUEHNE = ['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige'], bn = s => BUEHNE.indexOf(s.id); // welches Bild (arena-stein-1 bis -5) zu welcher Station gehört, unabhängig von der Reihenfolge
     const ARENA = { name: 'Katzenarena', im: 'in der Katzenarena', nom: 'die Katzenarena', sub: 'Hier spielst du deine ersten Partien.', tint: '#F0D3A0', muster: 'keins', strasse: ['#B8743C', '#E6B36C'], label: [345, 172], figur: 'die Figuren', aus: 440, schritte: true,
       gruppen: [...new Set(CA.KAPITEL[k3].stationen.map(s => s.gruppe))], weg: [[215, 320], [800, 320], [800, 452], [345, 452], [345, 612], [530, 612]],
-      teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 339 / 420 } : { bild: 'arena-stein-' + (bn(s) + 1), breite: 1.7, seite: HOCH[bn(s)] / 440, stand: 3 } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
-      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]], paar: { frage: 'Willst du halten oder stürmen?', wort: 'Spielen' }, wahl: [{ name: 'Tatze im Tor', ids: ['k3-torwart'] }, { name: 'Du stürmst', ids: ['k3-sturm'] }] }] };
+      teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 390 / 420, stand: 'neu1' } : { bild: 'arena-stein-' + (bn(s) + 1), breite: 1.7, seite: HOCH[bn(s)] / 440, stand: 'neu1' } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
+      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', v: 2, name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', v: 2, name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]], paar: { frage: 'Willst du halten oder stürmen?', wort: 'Spielen' }, wahl: [{ name: 'Tatze im Tor', ids: ['k3-torwart'] }, { name: 'Du stürmst', ids: ['k3-sturm'] }] }] };
     CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', neugier: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
       startText: 'Willkommen in der Katzenarena! Noch schaut kaum jemand zu. Tippe auf den leuchtenden Stein und zeig, was du kannst!',

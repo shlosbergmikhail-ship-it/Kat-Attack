@@ -1,6 +1,6 @@
 # Bilder von Johannes aus Scenario
 
-Stand 25.12.2026. Alle Bilder hier sind mit dem **Gratis-Zugang** von Scenario entstanden: 29 Bilder, daraus 51 Dateien im Ordner `bilder/`.
+Stand 25.12.2026. Alle Bilder hier sind mit dem **Gratis-Zugang** von Scenario entstanden, außer dem Abschnitt „Neu im Starter-Tarif“: 29 Bilder, daraus 51 Dateien im Ordner `bilder/`.
 
 ## Warum diese Liste
 
@@ -17,40 +17,40 @@ Das ist eine Übersicht, keine Rechtsberatung.
 
 | Nr. | Was | Dateien in `bilder/` | erstellt |
 |---|---|---|---|
-| 1 | Kapitän Flosse, ganze Figur | `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
-| 2 | Brettrahmen Mäusehafen | `brett-hafen.webp` | 23.12. |
-| 3 | Hafenkarte (Bucht) | `hafen-bucht.webp`, `hafen-bucht-frei.webp` | 23.12. |
-| 4 | Backhaus | `karte-backhaus.webp` | 24.12. |
-| 5 | Schneckenrennen | `karte-schnecke.webp` | 24.12. |
-| 6 | Lorenrennen | `karte-lorenbahn.webp` | 24.12. |
-| 7 | Seilbahnrennen | `karte-seilbahn.webp` | 24.12. |
-| 8 | Karussell | `karte-karussell.webp` | 24.12. |
-| 9 | Das große Erdbeben | `karte-erdbeben.webp` | 24.12. |
-| 10 | Das Nachbeben | `karte-nachbeben.webp` | 24.12. |
-| 11 | Thron im Tellerspiel und Kartenstein „Zum Thron!“ | `thron.webp`, `karte-thron.webp` | 24.12. |
-| 12 | Teller im Tellerspiel | `teller.webp` | 24.12. |
-| 13 | Zum Thron, Szene 1 (Brezel) | `k1-thron-1.webp` | 24.12. |
-| 14 | Zum Thron, Szene 2 (Baron) | `k1-thron-2.webp` | 24.12. |
-| 15 | Zum Thron, Szene 3 (Mira) | `k1-thron-3.webp` | 24.12. |
-| 16 | Heckenlabyrinth | `karte-hecke.webp` | 24.12. |
-| 17 | Heckenlabyrinth im Dunkeln | `karte-hecke-nacht.webp` | 24.12. |
-| 18 | Großputz | `karte-putz.webp` | 24.12. |
-| 19 | Katzen-Disco | `karte-disco.webp` | 24.12. |
-| 20 | Springer-Ziele | `karte-ziel.webp` | 24.12. |
-| 21 | Pferderennen | `karte-renn.webp` | 24.12. |
-| 22 | Flosses Schiff | `schiff-rumpf.webp`, `schiff-mast-1.webp`, `schiff-mast-2.webp`, `schiff-mast-3.webp`, `schiff-segel.webp`, `schiff-rad-1.webp`, `schiff-rad-2.webp`, `schiff-rad-3.webp`, `schiff-kiste-1.webp`, `schiff-kiste-2.webp`, `schiff-kiste-3.webp` | 25.12. |
-| 23 | Fünf Matrosen (nur die Maus mit Mopp verwendet) | `matrose-bauer.webp` | 25.12. |
-| 24 | Matrosen Turm, Dame, Springer | `matrose-turm.webp`, `matrose-dame.webp`, `matrose-springer.webp` | 25.12. |
-| 25 | Matrose Läufer | `matrose-laeufer.webp` | 25.12. |
-| 26 | Leuchtturm (Nachtwache) | `karte-leuchtturm.webp` | 25.12. |
-| 27 | Fischdiebe (Nachtwache) | `dieb-schleicht.webp`, `dieb-ertappt.webp` | 25.12. |
-| 28 | Seepferdchen (Seepferdchen-Duell) | `seepferd-weiss.webp`, `seepferd-schwarz.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
-| 29 | Seeigel (Seepferdchen-Duell) | `seeigel.webp`, `seeigel-orange.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
-| 40 | Rettungsring (Hafenbecken) | `ring-hinten.webp`, `ring-vorn.webp` | 26.12. |
-| 56 | Katzenkick-Tor (Katzenarena) | `karte-katzenkick.webp`, `karte-torwart.webp` (gespiegelt, mit Tatze) | 25.12. |
-| 57 | Siegerpodest (Prüfung der Katzenarena) | `karte-podest.webp` | 26.12. |
-| 58 | Schachrasen (Mitte der Katzenarena) | `arena-schachrasen.webp` | 26.12. |
-| 59 | Holzbühne und Staubwolke (fünf Steine der Katzenarena) | `arena-stein-1.webp` bis `arena-stein-5.webp` | 26.12. |
+| 1 | Kapitän Flosse, ganze Figur | `videos/maeusehafen.mp4` (Hafenfilm, von Mike aus dem Bild gemacht), `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
+| 2 | **Ersetzt am 27.12.** Brettrahmen Mäusehafen | `brett-hafen.webp` | 23.12. |
+| 3 | **Ersetzt am 27.12.** Hafenkarte (Bucht) | `hafen-bucht.webp` | 23.12. |
+| 4 | **Ersetzt am 27.12.** Backhaus | `karte-backhaus.webp` | 24.12. |
+| 5 | **Gelöscht am 27.12., war unbenutzt.** Schneckenrennen | `karte-schnecke.webp` | 24.12. |
+| 6 | **Ersetzt am 27.12.** Lorenrennen | `karte-lorenbahn.webp` | 24.12. |
+| 7 | **Ersetzt am 27.12.** Seilbahnrennen | `karte-seilbahn.webp` | 24.12. |
+| 8 | **Ersetzt am 27.12.** Karussell | `karte-karussell.webp` | 24.12. |
+| 9 | **Ersetzt am 27.12.** Das große Erdbeben | `karte-erdbeben.webp` | 24.12. |
+| 10 | **Gelöscht am 27.12., war unbenutzt.** Das Nachbeben | `karte-nachbeben.webp` | 24.12. |
+| 11 | **Ersetzt am 27.12.** Thron im Tellerspiel und Kartenstein „Zum Thron!“ | `thron.webp`, `karte-thron.webp` | 24.12. |
+| 12 | **Ersetzt am 27.12.** Teller im Tellerspiel | `teller.webp` | 24.12. |
+| 13 | **Ersetzt am 27.12.** Zum Thron, Szene 1 (Brezel) | `k1-thron-1.webp` | 24.12. |
+| 14 | **Ersetzt am 27.12.** Zum Thron, Szene 2 (Baron) | `k1-thron-2.webp` | 24.12. |
+| 15 | **Ersetzt am 27.12.** Zum Thron, Szene 3 (Mira) | `k1-thron-3.webp` | 24.12. |
+| 16 | **Ersetzt am 27.12.** Heckenlabyrinth | `karte-hecke.webp` | 24.12. |
+| 17 | **Ersetzt am 27.12.** Heckenlabyrinth im Dunkeln | `karte-hecke-nacht.webp` | 24.12. |
+| 18 | **Ersetzt am 27.12.** Großputz | `karte-putz.webp` | 24.12. |
+| 19 | **Ersetzt am 27.12.** Katzen-Disco | `karte-disco.webp` | 24.12. |
+| 20 | **Ersetzt am 27.12.** Springer-Ziele | `karte-ziel.webp` | 24.12. |
+| 21 | **Ersetzt am 27.12.** Pferderennen | `karte-renn.webp` | 24.12. |
+| 22 | **Ersetzt am 27.12.** Flosses Schiff | `schiff-rumpf.webp`, `schiff-mast-1.webp`, `schiff-mast-2.webp`, `schiff-mast-3.webp`, `schiff-segel.webp`, `schiff-rad-1.webp`, `schiff-rad-2.webp`, `schiff-rad-3.webp`, `schiff-kiste-1.webp`, `schiff-kiste-2.webp`, `schiff-kiste-3.webp` | 25.12. |
+| 23 | **Ersetzt am 27.12.** Fünf Matrosen (nur die Maus mit Mopp verwendet) | `matrose-bauer.webp` | 25.12. |
+| 24 | **Ersetzt am 27.12.** Matrosen Turm, Dame, Springer | `matrose-turm.webp`, `matrose-dame.webp`, `matrose-springer.webp` | 25.12. |
+| 25 | **Ersetzt am 27.12.** Matrose Läufer | `matrose-laeufer.webp` | 25.12. |
+| 26 | **Gelöscht am 27.12., war unbenutzt.** Leuchtturm (Nachtwache) | `karte-leuchtturm.webp` | 25.12. |
+| 27 | **Ersetzt am 27.12.** Fischdiebe (Nachtwache) | `dieb-schleicht.webp`, `dieb-ertappt.webp` | 25.12. |
+| 28 | **Ersetzt am 27.12.** Seepferdchen (Seepferdchen-Duell) | `seepferd-weiss.webp`, `seepferd-schwarz.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
+| 29 | **Ersetzt am 27.12.** Seeigel (Seepferdchen-Duell) | `seeigel.webp`, `seeigel-orange.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
+| 40 | **Ersetzt am 27.12.** Rettungsring (Hafenbecken) | `ring-hinten.webp`, `ring-vorn.webp` | 26.12. |
+| 56 | **Ersetzt am 27.12.** Katzenkick-Tor (Katzenarena) | `karte-katzenkick.webp`, `karte-torwart.webp` (gespiegelt, mit Tatze) | 25.12. |
+| 57 | **Ersetzt am 27.12.** Siegerpodest (Prüfung der Katzenarena) | `karte-podest.webp` | 26.12. |
+| 58 | **Ersetzt am 27.12.** Schachrasen (Mitte der Katzenarena) | `arena-schachrasen.webp` | 26.12. |
+| 59 | **Ersetzt am 27.12.** Holzbühne und Staubwolke (fünf Steine der Katzenarena) | `arena-stein-1.webp` bis `arena-stein-5.webp` | 26.12. |
 
 Hinweise:
 
@@ -58,11 +58,80 @@ Hinweise:
 - Zu den Thron-Szenen (`k1-thron-1` bis `-3`) hat Mike später das Kätzchen ergänzt. Die Grundlage ist weiterhin Scenario.
 - Viele Dateien sind nachbearbeitet (freigestellt, umgefärbt, zerlegt). Das ändert nichts an der Herkunft.
 
+## Neu im Starter-Tarif: Mäusehafen (27.12.2026)
+
+Diese Bilder sind mit dem **bezahlten Starter-Tarif** neu entstanden, ohne die alten Gratis-Bilder als Vorlage. Modell `bfl-flux-2-klein-9b`, 1 Credit pro Bild. Bauskripte: `tools/hafen-neu/`. Die Schachfiguren in den Booten stammen weiter aus `stationen-figuren-gold.jpg`, Kapitän Flosse aus Bild 1; beide sind noch nicht ersetzt.
+
+| Nr. | Was | Dateien in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
+|---|---|---|---|---|---|---|
+| 67 | Ruderboot im Mäusehafen | `hafen-boote.webp` | 60 | `asset_JPAE23SVuzDpbWH8MPGgSZby` | 2701 | `docs/bilder/figuren/hafen2-ruderboot.jpg` |
+| 68 | Segelboot und Pfosten | `hafen-boote.webp`, `hafen-pfosten.webp` | 61 | `asset_eR5jZJuWBfQMHLnuY9cZVwxV` | 2702 | `docs/bilder/figuren/hafen2-segelboot-pfosten.jpg` |
+| 69 | Steg und Kaiboden | `hafen-steg.webp`, `hafen-kai.webp` | 62 | `asset_g2wMXLM1padLRYWA27HMWVv3` | 2703 | `docs/bilder/figuren/hafen2-steg.jpg` |
+| 70 | Kran, Laterne, Kisten, Poller | `hafen-kai.webp` | 63 | `asset_fq8CVgfXccAHXyk34GKbehfq` | 2704 | `docs/bilder/figuren/hafen2-kai.jpg` |
+| 71 | Flosses Schiff: Rumpf | `schiff-rumpf.webp` (vorn), `schiff-innen.webp` (Deck, hinten) | 22 | `asset_fHy2uYCYVbHgwRnCX1UDaeCq` | 2705 | `docs/bilder/figuren/hafen2-schiffsrumpf.jpg` |
+| 72 | Flosses Schiff: Segel, Mast, Steuerrad, Kisten | `schiff-segel.webp`, `schiff-mast-*.webp`, `schiff-rad-*.webp`, `schiff-kiste-*.webp` | 22 | `asset_NcPphK9wLXoCBVrhLYyMD9c2` | 2706 | `docs/bilder/figuren/hafen2-schiffsteile.jpg` |
+| 73 | Brettrahmen Mäusehafen | `brett-hafen.webp` | 2 | `asset_4qA8mqLJD9u4n9aLkUzboKJ9` | 2707 | `docs/bilder/figuren/hafen2-brettrahmen.jpg` |
+| 74 | Seepferdchen | `seepferd-weiss.webp`, `seepferd-schwarz.webp`, `karte-seepferdchen.webp` | 28 | `asset_EpQwWjE6kPyiNiCMd71gAENR` | 2708 | `docs/bilder/figuren/hafen2-seepferdchen.jpg` |
+| 75 | Seeigel | `seeigel.webp`, `seeigel-orange.webp`, `karte-seepferdchen.webp` | 29 | `asset_rh3xpqJh34M7oxdjhPTCGJsc` | 2709 | `docs/bilder/figuren/hafen2-seeigel.jpg` |
+| 76 | Rettungsring | `ring-hinten.webp`, `ring-vorn.webp` | 40 | `asset_ppuMtDc4vQjkDSWxnktCJDMt` | 2710 | `docs/bilder/figuren/hafen2-rettungsring.jpg` |
+| 77 | Hafenkarte (Bucht) | `hafen-bucht.webp` | 3 | `asset_2KvnPi7dkjfVXSht6asKZEqE` | 2712 | `docs/bilder/figuren/hafen2-bucht.jpg` |
+
+## Neu im Starter-Tarif: Katzenarena und Landkarte (27.12.2026)
+
+Wie beim Mäusehafen: Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 1 Credit pro Bild, keine alten Bilder als Vorlage. Bauskripte: `tools/arena-neu/`. Die Schachfiguren auf den Bühnen, Trainerin Tatze und der Grund der Arena-Karte sind noch nicht ersetzt.
+
+| Nr. | Was | Dateien in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
+|---|---|---|---|---|---|---|
+| 78 | Tor der Katzenarena | `karte-katzenkick.webp`, `karte-torwart.webp` | 56 | `asset_iETr68sRSz7Jopx44VHUAH4N` | 2801 | `docs/bilder/figuren/arena2-tor.jpg` |
+| 79 | Siegerpodest | `karte-podest.webp` | 57 | `asset_ysHkLFBLNmRDQyKK8k39q8t3` | 2802 | `docs/bilder/figuren/arena2-podest.jpg` |
+| 80 | Rasen (Felder hell und dunkel nachgefärbt) | `arena-schachrasen.webp` | 58 | `asset_sBRRdJppyPpKStx7PNasF4CH` | 2803 | `docs/bilder/figuren/arena2-rasen.jpg` |
+| 81 | Holzbühne | `arena-stein-1.webp` bis `arena-stein-5.webp` | 59 | `asset_ebqnDaj2XrCqTLHeHSBzU8mz` | 2804 | `docs/bilder/figuren/arena2-buehne.jpg` |
+| 82 | Staubwolke | `arena-stein-1.webp` bis `arena-stein-5.webp` | 59 | `asset_i4xMQ3JNfexprkgEWeLrwcjx` | 2805 | `docs/bilder/figuren/arena2-staubwolke.jpg` |
+| 83 | Landkarte: Katzendorf | `karte-orte.webp` | 64 | `asset_hYKfHyu21TeLsZ7diN3NUUEP` | 2806 | `docs/bilder/figuren/ort2-katzendorf.jpg` |
+| 84 | Landkarte: Mäusehafen | `karte-orte.webp` | 65 | `asset_bYGdyguwBdTSZFrH5PAf7tKt` | 2807 | `docs/bilder/figuren/ort2-maeusehafen.jpg` |
+| 85 | Landkarte: Katzenarena | `karte-orte.webp` | 66 | `asset_5n5u2UiWuQS4mHnB9ijp8dT2` | 2808 | `docs/bilder/figuren/ort2-katzenarena.jpg` |
+
+## Neu im Starter-Tarif: Kapitel 1, Matrosen, Fischdiebe (27.12.2026)
+
+Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 1 Credit pro Bild, keine alten Bilder als Vorlage. Bauskript: `tools/kapitel1-neu/kap1.py` (nutzt `cut.py` und `teile.py` aus `tools/hafen-neu/`).
+
+| Nr. | Was | Dateien in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
+|---|---|---|---|---|---|---|
+| 86 | Backhaus | `karte-backhaus.webp` | 4 | `asset_iFDbw1r3K6bAVjaq6FDiJvUv` | Probe | `docs/bilder/figuren/neu-backhaus.jpg` |
+| 87 | Lorenrennen | `karte-lorenbahn.webp` | 6 | `asset_dWz4rxTNhoiEj3WjUw4ko4w1` | 2901 | `docs/bilder/figuren/neu-lorenbahn.jpg` |
+| 88 | Seilbahnrennen | `karte-seilbahn.webp` | 7 | `asset_C79c8SBUJjrscFPEBTjmUNCP` | 2902 | `docs/bilder/figuren/neu-seilbahn.jpg` |
+| 89 | Karussell | `karte-karussell.webp` | 8 | `asset_6RPJfia6eeFiuezbzEPWr758` | 2903 | `docs/bilder/figuren/neu-karussell.jpg` |
+| 90 | Das große Erdbeben | `karte-erdbeben.webp` | 9 | `asset_kSFjJPZStrzN4r415qNPakuw` | 2904 | `docs/bilder/figuren/neu-erdbeben.jpg` |
+| 91 | Thron | `thron.webp`, `karte-thron.webp` | 11 | `asset_EVVTxA1Va4S7asR32b8JzYtu` | 2905 | `docs/bilder/figuren/neu-thron.jpg` |
+| 92 | Teller | `teller.webp`, `karte-thron.webp` | 12 | `asset_39gXyoMbKhNx5VJZQkE8bgKZ` | 2906 | `docs/bilder/figuren/neu-teller.jpg` |
+| 93 | Heckenlabyrinth (Nacht: umgefärbt) | `karte-hecke.webp`, `karte-hecke-nacht.webp` | 16, 17 | `asset_YzYqbS7ZJ6KiYq295mmc16WW` | 2907 | `docs/bilder/figuren/neu-hecke.jpg` |
+| 94 | Großputz | `karte-putz.webp` | 18 | `asset_R5hxkeNm1X4hrsDoecH68FhC` | 2908 | `docs/bilder/figuren/neu-putz.jpg` |
+| 95 | Katzen-Disco | `karte-disco.webp` | 19 | `asset_xRrG5LDbEJf2cdMC5zSQ4HDc` | 2909 | `docs/bilder/figuren/neu-disco.jpg` |
+| 96 | Springer-Ziele | `karte-ziel.webp` | 20 | `asset_wXQLY8F6JDVLGFhcqaVSMG33` | 2910 | `docs/bilder/figuren/neu-ziel.jpg` |
+| 97 | Pferderennen | `karte-renn.webp` | 21 | `asset_mjxUR68myarUzV2wz5Wrk4iG` | 2911 | `docs/bilder/figuren/neu-renn.jpg` |
+| 98 | Matrosen Turm, Läufer, Dame, Springer | `matrose-turm.webp`, `matrose-laeufer.webp`, `matrose-dame.webp`, `matrose-springer.webp` | 24, 25 | `asset_ZHo4EoxBoUAFSLphwuDRVBXq` | 2912 | `docs/bilder/figuren/neu-matrosen.jpg` |
+| 99 | Matrose Bauer | `matrose-bauer.webp` | 23 | `asset_xhfcwaUXjwHc1R65AvkNu1jA` | 2912 | `docs/bilder/figuren/neu-matrose-bauer.jpg` |
+| 100 | Fischdiebe | `dieb-schleicht.webp`, `dieb-ertappt.webp` | 27 | `asset_MfvgewmqsatdisVH8CxkcgTf` | 2913 | `docs/bilder/figuren/neu-diebe.jpg` |
+
+## Neu im Starter-Tarif: Szenen vor „Zum Thron!“ (27.12.2026)
+
+Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 1 Credit pro Bild. Vorlagen für das Aussehen: Mikes Figuren Brezel, Baron und Mira (Herkunft mit Mike klären), dazu der neue Thron. Bauskript: `tools/kapitel1-neu/thron-szenen.py`.
+
+| Nr. | Was | Datei in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
+|---|---|---|---|---|---|---|
+| 101 | Zum Thron, Szene 1 (Brezel) | `k1-thron-1.webp` | 13 | `asset_vTKGyUtVySR7oXkfJxF2nnVb` | 3001 | `docs/bilder/figuren/neu-thron-szene-1.jpg` |
+| 102 | Zum Thron, Szene 2 (Baron) | `k1-thron-2.webp` | 14 | `asset_jfzxaRi5XcTRRJomEK6W3yjh` | 3002 | `docs/bilder/figuren/neu-thron-szene-2.jpg` |
+| 103 | Zum Thron, Szene 3 (Mira) | `k1-thron-3.webp` | 15 | `asset_ESkYQyNmVKBiUfzG2X9CavYw` | 3003 | `docs/bilder/figuren/neu-thron-szene-3.jpg` |
+
 ## Erstellt, aber nicht im Spiel
 
 - vier Vorstufen von Kapitän Flosse (23.12.)
 - Baron im Tellerschrank, erste Probe (24.12.)
 - kleiner Stall für „Pferde parken“ (24.12.)
+
+## Abgleich mit dem Konto (27.12.2026)
+
+Alle Bilder im Konto von Johannes (52 vor dem Starter-Tarif erzeugte und 5 hochgeladene Vorlagen) wurden per Bilderkennung mit allen Dateien im Spiel und beiden Filmen verglichen. Der Verbrauch im Konto passt zur Zahl der Bilder, es fehlt also kein gelöschtes. Einziger neuer Fund: Flosse im Hafenfilm. Nicht im Spiel: getigerte Katzen, Torwartkätzchen, Springer am Netz, Porträt einer alten Frau.
 
 ## Noch offen: Bilder von Mike
 
@@ -90,17 +159,17 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_aUEQGJCSGhrb2xaguTFw8Avh`
 
 > Edit this image, keep the character, clothes, coat, cap, beard, boots, tail, pose, art style and background exactly the same. Change only three things. 1) Remove the dark red scar completely; instead a single short, thin, pale light-grey healed line through the fur of the eyebrow on the right, no red, no blood. 2) Friendlier, mischievous expression: open warm amber eyes with small white highlights, the eyebrow on the right raised high in a playful arch, the other eyebrow relaxed and not frowning, a warm lopsided smile with one tiny fang. He looks like a charming, kind-hearted adventurer, not a villain. 3) Remove the spyglass from behind his shoulder, leaving clean background and coat there; instead a small closed brass spyglass is tucked diagonally into his brown belt at his hip, next to the buckle. No text, no outlines.
 
-**2. Brettrahmen Mäusehafen**  
+**2. Brettrahmen Mäusehafen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_VMrGaEAdwWoZdq2qi9xQGWYx`
 
 > A perfectly square decorative frame seen exactly from above, flat top-down orthographic view, filling the whole image edge to edge. The frame is made of weathered brown harbour dock planks, straight and equally wide on all four sides, about one tenth of the image width. A thick twisted beige rope runs neatly along the inner edge of the frame as a straight square border. In each corner a round wooden mooring post top with rope wound around it. Small harbour details lie only on the wooden frame: a little orange fish, a starfish, a seashell, a small brass anchor, a piece of fishing net. The large inner area is one completely empty, flat, plain, uniform teal-green square with nothing on it. Smooth stylised children's game art, clean angular facets, soft gradients, warm soft light, brown, cream, teal and orange colours. Symmetrical, straight edges, no perspective, no chess squares, no text, no characters.
 
-**3. Hafenkarte (Bucht)**  
+**3. Hafenkarte (Bucht)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_sJsjmsdtxMEBGog5MF5PF59J`
 
 > Background map for a children's game: a cosy harbour bay of a cat village, seen from high above at a slight angle. About three quarters of the picture, the whole left and centre, is one large, calm, open, almost empty water surface in soft light teal, with only a few faint, low-contrast ripple lines. The coast runs only along the right edge as a narrow strip from top to bottom and along the top right corner: sandy shore, green grass, a red and white striped lighthouse in the top right corner, two small timber-framed fisher houses with red roofs, stacked wooden crates, barrels, fishing nets, baskets of orange fish. One wooden fishing boat with a cream sail is moored at the lower right shore. Two very small sailing boats and three tiny orange and white buoys far apart on the water. Hand-painted storybook style, clean angular shapes, soft gradients, thin dark brown outlines on the buildings, warm friendly daylight, colours teal, cream, warm brown, brick red and a little orange. No pier, no jetty, no bridge, no path on the water, no characters, no text, no letters, no flags with symbols.
 
-**4. Backhaus**  
+**4. Backhaus** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_gyeWKeqLsTGmboZdUYRXQEHA`
 
 > A single cozy village bakery building as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the houses in the reference image: same half-timbered cream walls, same red tiled roof, same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. The bakery has a round stone oven with a brick chimney on the left side and a small curl of steam, a large golden pretzel hanging as the shop sign above an open wooden door, a striped red and cream awning over a window counter with bread loaves. In front of the door lies a tipped-over metal baking tray with many big round golden cookies spilled on the ground. A sack of flour and a basket of bread stand beside the door. Only the bakery and these objects, centred, fully visible with margin on all sides. Plain solid pure white background, no ground, no grass, no water, no boats, no lighthouse, no people, no animals, no text, no letters.
@@ -110,22 +179,22 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_aj7gethyW32jckfXMj4xL1Z4`
 
 > A tiny royal snail race track as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the reference image: same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. A small oval race track made of pale lavender stone slabs with a low trimmed green hedge around it and a green lawn in the middle. On the track in the front one big cute smiling snail with a purple spiral shell wears a small golden crown and crawls towards a black and white checkered finish line. Over the finish line stands a small wooden arch with purple pennants. On the lawn in the middle stands one large wooden hourglass with golden sand. Next to the track stands a woven basket full of silver fish. Colours: lavender, purple, gold, green. No house, no bakery, no bread, no cookies. Only this race track, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no cats, no text, no letters, no numbers.
 
-**6. Lorenrennen**  
+**6. Lorenrennen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_emivgtPpHe3kESzQYo5YLZKc`
 
 > A small mine cart railway as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the reference images: same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. One perfectly straight short railway track with wooden sleepers and iron rails on a flat bed of sandy cobblestones. On the rails one sturdy wooden mine cart with iron wheels, heaped full of silver fish. At the far end of the track a small wooden arch with red pennants and a black and white checkered finish banner. Beside the track stands one large wooden hourglass with golden sand. A few grey stone blocks at the edge. Colours: warm sand, grey stone, brown wood, red and blue accents. No house, no hedge, no snail, no bread. Only this railway, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no animals except the fish, no text, no letters, no numbers.
 
-**7. Seilbahnrennen**  
+**7. Seilbahnrennen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_ZGK5NdABacrSN7KUhiWi9TuK`
 
 > A small vineyard cable car as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the reference images: same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. A low wooden station platform at the bottom left and a taller wooden tower with a green pointed roof at the top right, connected by one straight rope that runs diagonally upwards. On the rope hang two woven baskets full of silver fish. Between them a small green grassy slope with a few grapevines with purple grapes. At the tower hang green pennants and a black and white checkered finish banner. On the grass stands one large wooden hourglass with golden sand. Colours: green, brown wood, purple grapes, gold. No bakery, no hedge, no snail, no bread. Only this cable car on its small hill, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no animals except the fish, no text, no letters, no numbers.
 
-**8. Karussell**  
+**8. Karussell** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_EkCXQc8EeKKXSaU3zSKea6ci`
 
 > A small elegant carousel as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the reference images: same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. A round merry-go-round with a pink and cream striped domed roof, golden trim, a small golden crown on top and white columns. Instead of horses, big cute silver-blue fish with little saddles ride up and down on golden poles. The round platform is cream marble with pink diamond tiles. A string of pink pennants hangs around the roof. In front of the carousel stands one large wooden hourglass with golden sand and a few red roses. Colours: pink, cream, gold, rose red. No house, no hedge, no snail, no bread, no horses. Only this carousel, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no cats, no text, no letters, no numbers.
 
-**9. Das große Erdbeben**  
+**9. Das große Erdbeben** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_poDLvwA6D3qDZVgCcW5mSZBG`
 
 > A village stone chessboard after an earthquake as an isolated game map icon, drawn in exactly the same hand-drawn storybook style as the reference images: same clean dark brown outlines, same soft flat shading, same elevated three-quarter view from above. One square raised chessboard made of cream and brown stone tiles with a thick grey stone border. A big jagged dark crack runs right across the middle of the board, the two halves are slightly shifted and tilted. Large wooden chess pieces are in a mess on the board: one white rook tilts and wobbles, one white knight and two pawns have toppled over and lie on their sides, one black king leans. Small curved wobble lines beside the leaning pieces, little puffs of dust and a few small stones around the border. Colours: cream, warm brown, grey stone. No hourglass, no flags, no fish, no house, no hedge, no snail. Only this chessboard, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no cats, no text, no letters, no numbers.
@@ -135,77 +204,77 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_7VHpDxFQDt3Rwp5bAcckRq3x`
 
 > The same square raised stone chessboard as in the first reference image, same cream and brown tiles, same grey stone border, same camera angle, same hand-drawn storybook style with clean dark brown outlines and soft flat shading, as an isolated game map icon. The crack is now narrow. Several big grey boulders and one thick fallen tree trunk with a few green leaves lie across the middle of the board and block the way. Behind the tree trunk stands one upright white wooden chess rook, and in front stands one upright white wooden chess knight, looking for a way through. Only these two chess pieces, both standing upright. A few small stones and one little puff of dust. Colours: cream, warm brown, grey stone, a little green. No hourglass, no flags, no fish, no house, no hedge, no snail. Only this chessboard, centred, fully visible with margin on all sides. Plain solid pure white background, no people, no cats, no text, no letters, no numbers.
 
-**11. Thron im Tellerspiel und Kartenstein „Zum Thron!“**  
+**11. Thron im Tellerspiel und Kartenstein „Zum Thron!“** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_Chmn4Ss8Yi8WZXrBL8eexmwx`
 
 > Children's game item sprite, one single royal throne for a chess king, front view, centered, full object visible. Golden carved wooden frame, plush red velvet backrest and seat with button tufting, a small golden crown with a cat-ear shape on top of the backrest, rounded armrests, short sturdy golden feet. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright green background #00FF00, no floor, no shadow, no text.
 
-**12. Teller im Tellerspiel**  
+**12. Teller im Tellerspiel** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_qAHnadDhPRXHBo1EuLXPPH6e`
 
 > Children's game item sprites, exactly three separate round porcelain plates side by side in one horizontal row with wide gaps between them, same size, seen from slightly above. Each plate is white porcelain with a cobalt blue decorated rim. Left plate: orange pumpkin soup with a cream swirl. Middle plate: two big round golden dumplings in brown gravy. Right plate: one slice of pink strawberry cake with a red cherry on top. Food is large and fills the plate. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright green background #00FF00, no table, no shadow, no cutlery, no text.
 
-**13. Zum Thron, Szene 1 (Brezel)**  
+**13. Zum Thron, Szene 1 (Brezel)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_Ukh3P72QyNQhGR4DGSgUc8hH`
 
 > Children's storybook game scene, wide shot. The chubby baker cat from the reference image, exactly same design: cream and dark brown face, white chef hat, white apron over mustard skirt, orange arms, striped tail, brown boots. She stands happily on the right side in a warm castle dining hall, full body visible, eyes closed laughing, holding a big silver tray with a shiny silver dome cover. On the left an empty royal throne with golden carved frame and red velvet with a small crown on top. Behind her a tall wooden cupboard with white and blue porcelain plates. Red carpet, warm evening window light. Clean polished cartoon vector style with soft shading, warm colors, no people, no text.
 
-**14. Zum Thron, Szene 2 (Baron)**  
+**14. Zum Thron, Szene 2 (Baron)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_8UgKi6NGsuA1bvzfg3vTv7bD`
 
 > Children's storybook game scene. The white aristocratic cat from the reference image, exactly same design: white angular fur, black ears with pink inside, golden monocle with chain, thin curled black moustache, small black goatee, burgundy jacket, cream cravat. He lies relaxed on top of a tall wooden cupboard in a warm castle dining hall, looking away innocently, while one white paw pushes a white plate with blue rim over the edge of the cupboard. The plate tips and is about to fall. Below on the cupboard shelves are stacked white and blue porcelain plates. Red curtains, warm evening window light. Clean polished cartoon vector style with soft shading, warm colors, exactly one cat, no text.
 
-**15. Zum Thron, Szene 3 (Mira)**  
+**15. Zum Thron, Szene 3 (Mira)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_TzTJU8RJuUq7qpxx2Xt2yqkJ`
 
 > Children's storybook game scene, wide shot. The black cat teacher from the reference image, exactly same design: black angular fur, round red glasses, green eyes, long teal cloak with golden trim over a cream dress, brown boots, red ribbon on tail. She stands on the right in a warm castle dining hall, full body visible, and points with her paw down at one round dark shadow on the stone floor in the middle. On the left stands a large white wooden chess king piece with a cross on top, about as tall as her waist. Red carpet, tall wooden cupboard with white and blue plates in the background, warm evening window light. Clean polished cartoon vector style with soft shading, warm colors, exactly one cat, no text.
 
-**16. Heckenlabyrinth**  
+**16. Heckenlabyrinth** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_Jgp7hRmW57CU4hHLUsQWWYUk`
 
 > Children's game map icon: one small round garden hedge maze, seen from above at a slight angle, centered, full object visible. Thick lush green clipped hedges forming only a few wide simple maze rings with light sandy paths between them, one clear entrance at the front, a tiny red flag in the middle. Sunny daylight. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright magenta background #FF00FF, no ground, no shadow, no text.
 
-**17. Heckenlabyrinth im Dunkeln**  
+**17. Heckenlabyrinth im Dunkeln** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_NFvMHJTWCasyzJf4nvcPNTx9`
 
 > Children's game map icon: one small round garden hedge maze at night, seen from above at a slight angle, centered, full object visible. Thick clipped hedges in dark blue green moonlight colors forming only a few wide simple maze rings with violet blue paths between them, one clear entrance at the front, four small lanterns glowing warm yellow on the hedges, a tiny red flag in the middle. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright green background #00FF00, no ground, no shadow, no text.
 
-**18. Großputz**  
+**18. Großputz** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_xbo3ZLstH8C1Tr2Eb3wYAaTU`
 
 > Children's game map icon: a cleaning scene, one wooden bucket with teal metal bands full of white soap foam, a mop with a wooden handle leaning in it, a few big soap bubbles and a small round puddle of clean water under it, seen from slightly above, centered, full object visible. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright magenta background #FF00FF, no floor, no shadow, no text.
 
-**19. Katzen-Disco**  
+**19. Katzen-Disco** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_A6NwSAuAP4Uvi37jLo4sjFeV`
 
 > Children's game map icon: a small round disco dance floor with glowing colorful square tiles in pink, yellow, turquoise and violet, a big silver mirror ball hanging above it from a small wooden arch, two small loudspeakers left and right, seen from slightly above, centered, full object visible. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright green background #00FF00, no light rays outside, no ground, no shadow, no text.
 
-**20. Springer-Ziele**  
+**20. Springer-Ziele** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_1LmUHJrGELY44U4kDBjyV6Ai`
 
 > Children's game map icon: a round red and white archery target made of straw, standing on a short wooden stand, one golden horseshoe hanging exactly in the center of the target, two small hay bales at its feet, front view, centered, full object visible. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright magenta background #FF00FF, no ground, no shadow, no arrows, no text.
 
-**21. Pferderennen**  
+**21. Pferderennen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_j2QaWvkoXNpBbxb4yj6VR7Ef`
 
 > Children's game map icon: a small oval sandy horse race track around a tiny blue pond, a black and white checkered finish flag on a pole at the front, one white and one dark brown wooden chess knight piece racing side by side on the track, low hay bales around the edge, seen from slightly above, centered, full object visible. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright magenta background #FF00FF, no ground, no shadow, no text.
 
-**22. Flosses Schiff**  
+**22. Flosses Schiff** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_RARaTZEMU2K3LbbP4rFWpN2R`
 
 > Children's cartoon game illustration of a cute stout wooden sailing ship, exact flat side view, bow pointing right, whole ship fully visible and centered with margin. Warm brown plank hull with a thick dark brown outline, a red stripe along the hull and a small round anchor emblem. The deck is long, open and flat, with a low railing. Exactly one single tall wooden mast in the middle of the deck, carrying one big cream-colored square sail with two wide blue stripes, and a small red pennant on top. At the back left on the raised stern stands one large wooden ship's steering wheel, fully visible above the railing. At the front right on the deck stands a stack of three wooden crates full of silver fish, fully visible above the railing. Wide empty space between the steering wheel, the mast and the crates. No people, no animals, no ropes, no water. Clean bold dark brown outlines, soft cel shading, warm colors, polished mobile game asset. Isolated on a perfectly uniform solid flat magenta background #FF00FF, no shadow, no ground, no text.
 
-**23. Fünf Matrosen (nur die Maus mit Mopp verwendet)**  
+**23. Fünf Matrosen (nur die Maus mit Mopp verwendet)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_H6nxXPLxR9dbzZB6VDHksjCb`
 
 > Children's cartoon game character sheet: exactly five different cute little mouse sailors standing side by side in one row, full body from ears to feet, front view, equal size, clearly separated with wide gaps between them, not overlapping. All wear blue and white striped sailor shirts. From left to right: 1) a strong grey mouse with a red bandana, carrying a wooden mallet; 2) a slim light brown mouse with a white sailor cap, holding a coiled rope; 3) an elegant white girl mouse with a red bow, holding a small golden compass; 4) a cheeky dark brown mouse with a yellow neckerchief, carrying a small crate of silver fish; 5) a tiny round grey mouse with a blue knit cap, holding a mop. Big friendly eyes, happy smiles, pink ears, thin pink tails. Clean bold dark brown outlines, soft cel shading, warm colors, polished mobile game asset. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text, no numbers.
 
-**24. Matrosen Turm, Dame, Springer**  
+**24. Matrosen Turm, Dame, Springer** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_s7r3xMvYVZjPR6u4pZ9oxsLW`
 
 > (Vorlage: Bild 23) Keep exactly these five mouse sailors in the same style, same clothes, same colors, same objects and same order. Spread them out over the wider canvas with large empty green gaps between them, so that no mouse, ear, tail or object touches or overlaps a neighbour. Every ear and tail is complete. All mice the same size, feet on the same line. Perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.
 
-**25. Matrose Läufer**  
+**25. Matrose Läufer** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_Bh538wca1jPdWLLYPAJE9BMv`
 
 > (Vorlage: Bild 23) Show only the second mouse from the left, alone and centered: the light brown mouse with the white sailor cap, blue and white striped sailor shirt, holding the coiled rope. Same style, same face, same colors. Full body from ears to feet, both round pink ears complete, tail complete. Remove all other mice. Perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.
@@ -215,17 +284,17 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_6zunD27jCwbignDXW7zwqhyF`
 
 > Children's game map icon: one stout round lighthouse with red and white stripes standing on a small rocky grassy mound, a warm glowing yellow lantern room on top with a tiny red roof, a small wooden door, a little wooden crate with fish and a coiled rope at its foot. Seen from the front slightly above, centered, full object visible. No light beams, no people, no animals. Warm hand-painted cartoon style, thick clean dark brown outlines, soft cel shading, polished mobile game asset. Isolated on a perfectly uniform solid flat magenta background #FF00FF, no shadow, no text.
 
-**27. Fischdiebe (Nachtwache)**  
+**27. Fischdiebe (Nachtwache)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_tRZV5eh3FdgNhNesXaYf9hzU`
 
 > Children's cartoon game character sheet with exactly two poses of the same funny sneaky thief sailor cat side by side, wide gap between them, equal size, full body from ears to feet, not overlapping. The cat is a small black cat with a dark burgundy striped sailor shirt, a black eye mask and a tiny black sailor cap. Left pose: tiptoeing sneakily to the right, cheeky grin, hugging one silver fish in his arms. Right pose: caught and startled, both paws up in the air, wide round eyes, open mouth, the silver fish falling beside him. Harmless and funny, suitable for young children. Clean bold dark brown outlines, soft cel shading, polished mobile game asset. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.
 
-**28. Seepferdchen (Seepferdchen-Duell)**  
+**28. Seepferdchen (Seepferdchen-Duell)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_xmSfs9HYBRWMwy6xqhMJ2wZc`
 
 > Children's cartoon chess game asset: one single chess knight piece carved as a seahorse, exact side view facing left. Clearly a chess knight: proud curved horse neck, horse head with long snout, small mane made of rounded fins, standing on a round turned chess piece base with two rings. The lower body curls into a seahorse tail just above the base. Material: smooth ivory cream wood, simple flat cel shading, very thick clean dark brown outline, one small dark eye. Few big shapes, easily readable at small size. Whole piece fully visible, centered, with margin. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no text.
 
-**29. Seeigel (Seepferdchen-Duell)**  
+**29. Seeigel (Seepferdchen-Duell)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_KWDnyJmNZBdvN3o8qLj8uXVt`
 
 > Children's cartoon game asset: one single cute round sea urchin, front view, ball shaped body with about sixteen short thick pointed spikes all around, purple body with lighter violet spike tips, slightly grumpy funny little face with two small eyes. Soft cel shading, very thick clean dark brown outline, few big shapes, easily readable at small size. Whole sea urchin fully visible, centered, with margin. Isolated on a perfectly uniform solid flat bright green background #00FF00, no shadow, no ground, no water, no text.
@@ -308,40 +377,40 @@ Modell `bfl-flux-2-klein-9b`, je 1 Credit. Schwarz-weiß `asset_Hy3QgPz2rseLa6WP
 **55. Bauernrutsche (Prototyp): Rutsche mit Heu, Kulisse Burghof, Turm für die Karte**  
 Modell `bfl-flux-2-klein-9b`, je 1 Credit, zusammen 3. Kennungen `asset_JoFWszKozbXf5goNqTX8FRaA` (`rutsche-dinge.jpg`), `asset_pJ9xiW8SJKtsbEPHNosnzEKJ` (`kulisse-burghof.jpg`), `asset_3znmBhBftmRaxe3R3AWx58rr` (`karte-rutsche.jpg`), alle in `docs/bilder/figuren/`. Ausgeschnitten mit `tools/rutsche-bilder.py`.
 
-**40. Rettungsring**  
+**40. Rettungsring** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_6WdaQ9Xto48oXgQEbJyUsFor`, Seed 2612, 26.12.2026, 1 Credit, Tarif `cu-basic`
 
 > A single classic lifebuoy ring floating flat, seen from a low three-quarter angle so the ring appears as a wide flat ellipse (about twice as wide as high) with a big clearly open hole in the middle. Fat round tube, four broad red segments alternating with four cream-white segments, a thin beige rope looped loosely around the outside, held at the white segments. Hand-drawn children's storybook game icon style: thick clean dark brown outlines, soft flat cel shading, gentle highlight on top, warm colours. No text, no letters, no water, no shadow, no character. Centered, completely visible with generous margin. Plain uniform solid bright green background (#00FF00), the same green visible through the hole.
 
-**56. Katzenkick-Tor (Karte der Katzenarena)**  
+**56. Katzenkick-Tor (Karte der Katzenarena)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_TfTEaDWb6w85cjbDa3RUzYSL`, Seed 3107, 25.12.2026, 1 Credit. Der Prompt steht bei Scenario als Textdatei (`asset_T46Mv2PNLSHrZBVVcpLm4R7W`). Holztor mit Netz, Wimpelkette, Laterne und Fußball. Vorlage: `docs/bilder/figuren/katzenkick-tor.jpg`. Freigestellt, die vordere Querlatte ist nachträglich ergänzt (26.12., ohne Scenario).
 
-**57. Siegerpodest**  
+**57. Siegerpodest** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_9r3x4NSfnN81DnFBj5dhCz6w`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Holzpodest mit drei Stufen, roten Teppichen und Pokal mit Katzenohren. Datei: `docs/bilder/figuren/arena-podest.jpg`.
 
-**58. Schachrasen**  
+**58. Schachrasen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_GiwVimMGhdf4uJ4LWbc7aNyU`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Gemähter Rasen von oben; aus den gemalten Feldern als genaues 8x8-Brett zusammengesetzt und in `arena-karte.webp` eingefügt. Datei: `docs/bilder/figuren/arena-rasen.jpg`.
 
-**59. Holzbühne und Staubwolke**  
+**59. Holzbühne und Staubwolke** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_GPc4ssB5R27c86hoxGibJ6Yc`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Die Figuren darauf stammen aus `stationen-figuren-gold.jpg` (Kapitel 1), schwarze Figuren umgefärbt. Datei: `docs/bilder/figuren/arena-buehne-staubwolke.jpg`.
 
-**60. Ruderboot im Mäusehafen**  
+**60. Ruderboot im Mäusehafen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_VUk6XnTdRvnLGYxXKVJbv1Yh`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Der Streifen ist je nach Aufgabe umgefärbt, die Figuren stammen aus `stationen-figuren-gold.jpg` (Kapitel 1). Zusammengesetzt in `bilder/hafen-boote.webp` (14 Boote untereinander). Datei: `docs/bilder/figuren/hafen-ruderboot.jpg`.
 
-**61. Segelboot, Pfosten und Wasserspritzer**  
+**61. Segelboot, Pfosten und Wasserspritzer** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_hoUhG7funnBBEDvctc7Qorao`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Segelboot für die Prüfung, Pfosten als `bilder/hafen-pfosten.webp`. Datei: `docs/bilder/figuren/hafen-segelboot-pfosten-spritzer.jpg`.
 
-**62. Steg im Mäusehafen**  
+**62. Steg im Mäusehafen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_zcZGP5GWgyPjTuaeWdbRKuyD`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Gerade gezogen und entlang des Weges zusammengesetzt in `bilder/hafen-steg.webp`; wer den Weg in `js/katzendorf.js` (HAFEN) ändert, muss dieses Bild neu bauen. Datei: `docs/bilder/figuren/hafen-steg.jpg`.
 
-**63. Kai mit Kran, Kisten, Laterne und Poller**  
+**63. Kai mit Kran, Kisten, Laterne und Poller** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_awTXR6cbva1kmEJ54HcvfLet`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 62. Kran, Kisten, Laterne und Poller einzeln ausgeschnitten und auf den Kai `bilder/hafen-kai.webp` gesetzt, der vor Flosses Schiff liegt. Am selben Tag: `hafen-bucht.webp` scharf aus dem Original (Bild 3) neu gebaut. Datei: `docs/bilder/figuren/hafen-kai.jpg`.
 
-**64. Landkarte: Katzendorf**  
+**64. Landkarte: Katzendorf** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_AieHe24jGdwb3aQRq5se92ny`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-katzendorf.jpg`.
 
-**65. Landkarte: Mäusehafen**  
+**65. Landkarte: Mäusehafen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_c5Sc1q8AkrSfa9vb87m9YNeV`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-maeusehafen.jpg`.
 
-**66. Landkarte: Katzenarena**  
+**66. Landkarte: Katzenarena** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_QPGp2pCziYa3PpajkLoP82ou`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-katzenarena.jpg`.
