@@ -17,7 +17,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 
 | Nr. | Was | Dateien in `bilder/` | erstellt |
 |---|---|---|---|
-| 1 | Kapitän Flosse, ganze Figur | `videos/maeusehafen.mp4` (Hafenfilm, von Mike aus dem Bild gemacht), `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
+| 1 | **Ersetzt am 27.12., außer im Film.** Kapitän Flosse, ganze Figur | `videos/maeusehafen.mp4` (Hafenfilm, von Mike aus dem Bild gemacht), `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
 | 2 | **Ersetzt am 27.12.** Brettrahmen Mäusehafen | `brett-hafen.webp` | 23.12. |
 | 3 | **Ersetzt am 27.12.** Hafenkarte (Bucht) | `hafen-bucht.webp` | 23.12. |
 | 4 | **Ersetzt am 27.12.** Backhaus | `karte-backhaus.webp` | 24.12. |
@@ -122,6 +122,14 @@ Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 1 Credit pro Bild. Vorlagen für da
 | 101 | Zum Thron, Szene 1 (Brezel) | `k1-thron-1.webp` | 13 | `asset_vTKGyUtVySR7oXkfJxF2nnVb` | 3001 | `docs/bilder/figuren/neu-thron-szene-1.jpg` |
 | 102 | Zum Thron, Szene 2 (Baron) | `k1-thron-2.webp` | 14 | `asset_jfzxaRi5XcTRRJomEK6W3yjh` | 3002 | `docs/bilder/figuren/neu-thron-szene-2.jpg` |
 | 103 | Zum Thron, Szene 3 (Mira) | `k1-thron-3.webp` | 15 | `asset_ESkYQyNmVKBiUfzG2X9CavYw` | 3003 | `docs/bilder/figuren/neu-thron-szene-3.jpg` |
+
+## Neu im Starter-Tarif: Kapitän Flosse (27.12.2026)
+
+Starter-Tarif, Modell `bfl-flux-2-klein-9b`, insgesamt 12 Credits. Zuerst nur nach Beschreibung erzeugt (`asset_SKX1PPuwp4S1udubd9CR7gV4`, Seed 3101), dann daraus verfeinert. Kein altes Gratis-Bild als Vorlage. Pfeife und Seifenblasen sind im Programm gezeichnet. In den vier Szenen ist nur Flosse ausgetauscht. Bauskripte: `tools/flosse-neu/`. **Noch alt: Flosse im Hafenfilm `videos/maeusehafen.mp4`.**
+
+| Nr. | Was | Dateien in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
+|---|---|---|---|---|---|---|
+| 104 | Kapitän Flosse | `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 1 | `asset_r3cP5KLe6QRWPL11JiiimaEo` | 3103 | `docs/bilder/figuren/neu-flosse.jpg` |
 
 ## Erstellt, aber nicht im Spiel
 
@@ -383,34 +391,34 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_6WdaQ9Xto48oXgQEbJyUsFor`, Seed 261
 > A single classic lifebuoy ring floating flat, seen from a low three-quarter angle so the ring appears as a wide flat ellipse (about twice as wide as high) with a big clearly open hole in the middle. Fat round tube, four broad red segments alternating with four cream-white segments, a thin beige rope looped loosely around the outside, held at the white segments. Hand-drawn children's storybook game icon style: thick clean dark brown outlines, soft flat cel shading, gentle highlight on top, warm colours. No text, no letters, no water, no shadow, no character. Centered, completely visible with generous margin. Plain uniform solid bright green background (#00FF00), the same green visible through the hole.
 
 **56. Katzenkick-Tor (Karte der Katzenarena)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_TfTEaDWb6w85cjbDa3RUzYSL`, Seed 3107, 25.12.2026, 1 Credit. Der Prompt steht bei Scenario als Textdatei (`asset_T46Mv2PNLSHrZBVVcpLm4R7W`). Holztor mit Netz, Wimpelkette, Laterne und Fußball. Vorlage: `docs/bilder/figuren/katzenkick-tor.jpg`. Freigestellt, die vordere Querlatte ist nachträglich ergänzt (26.12., ohne Scenario).
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_TfTEaDWb6w85cjbDa3RUzYSL`, Seed 3107, 25.12.2026, 1 Credit. Der Prompt steht bei Scenario als Textdatei (`asset_T46Mv2PNLSHrZBVVcpLm4R7W`). Holztor mit Netz, Wimpelkette, Laterne und Fußball. Vorlage: `katzenkick-tor.jpg` (alte Vorlage, am 27.12.2026 gelöscht). Freigestellt, die vordere Querlatte ist nachträglich ergänzt (26.12., ohne Scenario).
 
 **57. Siegerpodest** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_9r3x4NSfnN81DnFBj5dhCz6w`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Holzpodest mit drei Stufen, roten Teppichen und Pokal mit Katzenohren. Datei: `docs/bilder/figuren/arena-podest.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_9r3x4NSfnN81DnFBj5dhCz6w`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Holzpodest mit drei Stufen, roten Teppichen und Pokal mit Katzenohren. Datei: `arena-podest.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
 
 **58. Schachrasen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_GiwVimMGhdf4uJ4LWbc7aNyU`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Gemähter Rasen von oben; aus den gemalten Feldern als genaues 8x8-Brett zusammengesetzt und in `arena-karte.webp` eingefügt. Datei: `docs/bilder/figuren/arena-rasen.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_GiwVimMGhdf4uJ4LWbc7aNyU`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Gemähter Rasen von oben; aus den gemalten Feldern als genaues 8x8-Brett zusammengesetzt und in `arena-karte.webp` eingefügt. Datei: `arena-rasen.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
 
 **59. Holzbühne und Staubwolke** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_GPc4ssB5R27c86hoxGibJ6Yc`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Die Figuren darauf stammen aus `stationen-figuren-gold.jpg` (Kapitel 1), schwarze Figuren umgefärbt. Datei: `docs/bilder/figuren/arena-buehne-staubwolke.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_GPc4ssB5R27c86hoxGibJ6Yc`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Die Figuren darauf stammen aus `stationen-figuren-gold.jpg` (Kapitel 1), schwarze Figuren umgefärbt. Datei: `arena-buehne-staubwolke.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
 
 **60. Ruderboot im Mäusehafen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_VUk6XnTdRvnLGYxXKVJbv1Yh`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Der Streifen ist je nach Aufgabe umgefärbt, die Figuren stammen aus `stationen-figuren-gold.jpg` (Kapitel 1). Zusammengesetzt in `bilder/hafen-boote.webp` (14 Boote untereinander). Datei: `docs/bilder/figuren/hafen-ruderboot.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_VUk6XnTdRvnLGYxXKVJbv1Yh`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Der Streifen ist je nach Aufgabe umgefärbt, die Figuren stammen aus `stationen-figuren-gold.jpg` (Kapitel 1). Zusammengesetzt in `bilder/hafen-boote.webp` (14 Boote untereinander). Datei: `hafen-ruderboot.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
 
 **61. Segelboot, Pfosten und Wasserspritzer** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_hoUhG7funnBBEDvctc7Qorao`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Segelboot für die Prüfung, Pfosten als `bilder/hafen-pfosten.webp`. Datei: `docs/bilder/figuren/hafen-segelboot-pfosten-spritzer.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_hoUhG7funnBBEDvctc7Qorao`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Segelboot für die Prüfung, Pfosten als `bilder/hafen-pfosten.webp`. Datei: `hafen-segelboot-pfosten-spritzer.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
 
 **62. Steg im Mäusehafen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_zcZGP5GWgyPjTuaeWdbRKuyD`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Gerade gezogen und entlang des Weges zusammengesetzt in `bilder/hafen-steg.webp`; wer den Weg in `js/katzendorf.js` (HAFEN) ändert, muss dieses Bild neu bauen. Datei: `docs/bilder/figuren/hafen-steg.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_zcZGP5GWgyPjTuaeWdbRKuyD`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Gerade gezogen und entlang des Weges zusammengesetzt in `bilder/hafen-steg.webp`; wer den Weg in `js/katzendorf.js` (HAFEN) ändert, muss dieses Bild neu bauen. Datei: `hafen-steg.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
 
 **63. Kai mit Kran, Kisten, Laterne und Poller** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_awTXR6cbva1kmEJ54HcvfLet`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 62. Kran, Kisten, Laterne und Poller einzeln ausgeschnitten und auf den Kai `bilder/hafen-kai.webp` gesetzt, der vor Flosses Schiff liegt. Am selben Tag: `hafen-bucht.webp` scharf aus dem Original (Bild 3) neu gebaut. Datei: `docs/bilder/figuren/hafen-kai.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_awTXR6cbva1kmEJ54HcvfLet`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 62. Kran, Kisten, Laterne und Poller einzeln ausgeschnitten und auf den Kai `bilder/hafen-kai.webp` gesetzt, der vor Flosses Schiff liegt. Am selben Tag: `hafen-bucht.webp` scharf aus dem Original (Bild 3) neu gebaut. Datei: `hafen-kai.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
 
 **64. Landkarte: Katzendorf** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_AieHe24jGdwb3aQRq5se92ny`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-katzendorf.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_AieHe24jGdwb3aQRq5se92ny`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `ort-katzendorf.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
 
 **65. Landkarte: Mäusehafen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_c5Sc1q8AkrSfa9vb87m9YNeV`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-maeusehafen.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_c5Sc1q8AkrSfa9vb87m9YNeV`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `ort-maeusehafen.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
 
 **66. Landkarte: Katzenarena** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
-Modell `bfl-flux-2-klein-9b`, Kennung `asset_QPGp2pCziYa3PpajkLoP82ou`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-katzenarena.jpg`.
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_QPGp2pCziYa3PpajkLoP82ou`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `ort-katzenarena.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
