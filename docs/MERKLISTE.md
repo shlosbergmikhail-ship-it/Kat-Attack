@@ -39,6 +39,7 @@
 - [x] „Die Boote oben sind eingesperrt“ (Mike 27.12.): Zwischen den Stegen hängt jetzt eine Hängebrücke, ein leeres Boot fährt darunter hinaus. Auch die Brücke zur Katzenarena ist eine Hängebrücke, darunter fließt ein Bach statt Wiese (`gemalt` in `HAFEN_BREIT`)
 - [x] Neun Boote statt vierzehn (Mike 27.12.): „Der fleißige …“ und Flosses Matrosen waren dieselbe Übung. Stufe 1 ist jetzt die letzte Runde im Boot der Figur (`stein` in `js/content-k2.js`), Stufe 2 bis 5 sind freiwillig auf dem Schiff und gleich nach dem Boot offen. Alle IDs, Aufgaben und Sterne sind geblieben (147). Mit der vierten Stufe geht der Matrose an Bord
 - [x] Freigabe von Mike (27.12.)
+- [x] Ruhigere Boote (Mike 27.12.: „wirkt überladen“, Zweig `boote-ruhig`): eine Figur je Boot, nur das erste zeigt den geschlagenen Bauern im Rettungsring (`tools/hafen-neu/boote-ruhig.py`, keine Credits)
 - [ ] Danach Katzenarena und Königshof mit derselben Technik (`cfg.breit`)
 
 ## Mäusehafen: jeder Schlag ganz zu sehen (Mike 27.12.)

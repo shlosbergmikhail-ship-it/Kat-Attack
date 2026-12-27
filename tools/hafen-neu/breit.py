@@ -66,7 +66,7 @@ def senk(x,y0,y1,s=300): leg(np.rot90(lang((y1-y0)*Z,s)[:DH]).copy(),x-24,y0)
 UFER=144
 waag(UFER,RE+24,R1,0,True,True); waag(UFER,RE+24,R2,420,True,True); senk(RE,R2+24,KAI-20,120)
 # --- Hängebrücken (Mike 27.12.): rechts zwischen den Stegen, damit die obere Bootsreihe hinausfahren kann, links über dem Bach. Ein leeres Boot fährt gerade durch.
-b=np.array(Image.open(B+'hafen-boote.webp').convert('RGBA'))[2375:2532,:655].astype(f); re_=b[:,436:].copy(); m_=b[:,219:436].copy(); innen=np.repeat(re_[:,:6].mean(1,keepdims=True),217,1); v=np.arange(157)<78; m_[v]=innen[v]; b=np.concatenate([re_[:,::-1],m_,re_],1); b[:22]=0; n_,l_,s_n,_=cv2.connectedComponentsWithStats((b[...,3]>90).astype(np.uint8)); b[cv2.dilate((l_==1+np.argmax(s_n[1:,4])).astype(np.uint8),np.ones((3,3)))==0]=0; b[...,:3]*=b[...,3:]/255
+b=np.array(Image.open(B+'../docs/bilder/figuren/hafen-boot-leer.png').convert('RGBA')).astype(f); b[...,:3]*=b[...,3:]/255
 bk=124*Z/655; b=cv2.resize(b,None,fx=bk,fy=bk,interpolation=cv2.INTER_AREA); BX,BY=RE-26,166; X,Y=round((BX+RX)*Z),round((BY+RY)*Z); m=b[...,3:]/255; v=w[Y:Y+b.shape[0],X:X+b.shape[1]]; v[:]=v*(1-m)+b[...,:3]; w=np.ascontiguousarray(w)
 for (x0,y,n) in ((BX+16,BY+31,34),(BX+62,BY+34,30),(BX+102,BY+28,26),(BX+30,BY+38,16),(BX+118,BY+22,12)): strich([(x0+k,y+1.6*np.sin(k/5.)) for k in range(0,n+1,2)],(196,228,248),3)
 rng=np.random.default_rng(8); PF=lambda p: np.round((np.array(p,float)+(RX,RY))*Z*16).astype(np.int32)
