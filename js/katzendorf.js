@@ -313,7 +313,7 @@
     if (lang() && cfg.lang.halb) { // Arena und Schlosshof: linke und rechte Hälfte desselben Bildes, je nach Breite weit auseinander oder zusammengeschoben, in der Mitte weich überblendet; in der Arena darauf der Rasen
       const A = cfg.lang, ab = Math.max(0, (A.LW + (A.schnitt || 60) - LW) / 2), m = LW / 2, [rx, ry, rb] = A.rasen || [], b = (x, t) => `<image href="bilder/${A.bild}.webp?v=1" x="${x}" y="0" width="${A.breit}" height="${H}" preserveAspectRatio="none"${t}/>`;
       s += `<defs><linearGradient id="kd-naht"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="kd-halb" maskUnits="userSpaceOnUse" x="0" y="0" width="${LW}" height="${H}"><rect x="${m - 40}" y="${A.kante || 0}" width="80.5" height="${H}" fill="url(#kd-naht)"/>${A.kante ? `<rect x="${m - 4}" y="0" width="50" height="${A.kante}" fill="#fff"/>` : ''}<rect x="${m + 40}" y="0" width="${m}" height="${H}" fill="#fff"/></mask></defs>${b(-ab, '')}<g mask="url(#kd-halb)">${b(LW - A.breit + ab, '')}</g>${A.rasen ? `<image href="bilder/arena-rasen.webp?v=1" x="${rx + ex}" y="${ry}" width="${rb}"/>` : ''}`;
-    } else if (lang()) s += `<image href="bilder/${LG.bild}.webp?v=2" x="${ex - LG.rand}" y="${ey - (LG.randY || 0)}" width="${LG.breit}" height="${LG.HH + 2 * (LG.randY || 0)}" preserveAspectRatio="none"/>`; // Wasser, Ufer, Stege und Trittsteine in einem Bild (tools/hafen-neu/hoch.py)
+    } else if (lang()) s += `<image href="bilder/${LG.bild}.webp?v=3" x="${ex - LG.rand}" y="${ey - (LG.randY || 0)}" width="${LG.breit}" height="${LG.HH + 2 * (LG.randY || 0)}" preserveAspectRatio="none"/>`; // Wasser, Ufer, Stege und Trittsteine in einem Bild (tools/hafen-neu/hoch.py)
     else if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=4" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) baeche += torHier(i) ? mauer(i) : `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
@@ -474,7 +474,7 @@
       const H0 = hoch(), y = H0 ? (i + 1) * HH : py(LAENDER[i].aus, i), x = cfg.bucht ? schildX() : H0 ? px(LAENDER[i].aus, i) - 46 : (i + 1) * LW - 64, auf = brueckeOffen(i);
       const zeile = i === NL - 1 ? (auf ? cfg.weiter.zum : 'nach der Prüfung') : land === i + 1 ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
       const [zk, zug] = zugbruecke(i, auf);
-      h += `<button type="button" class="kd-bruecke${zk}${cfg.tor ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - (H0 ? 62 : 30)}px">${zug}
+      h += `<button type="button" class="kd-bruecke${zk}${breitwand() && LG.gemalt ? ' gemalt' : ''}${cfg.tor ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - (H0 ? 62 : 30)}px">${zug}
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg>${cfg.tor ? `<span>${cfg.tor}</span>` : ''}</button>
         <span class="kd-bruecke-zeile" style="${H0 ? (LAENDER[i].aus > 340 ? `left:${x - (zug ? 214 : 202)}px;text-align:right` : `left:${x + (zug ? 118 : 106)}px`) : `left:${format === 'flach' && land === i ? x - 88 : breitwand() ? x - 6 : x - 30}px`};top:${H0 ? y - 14 : y + 36}px">${zeile}</span>`;
     }
@@ -920,7 +920,7 @@
     // Breit für Laptop und Tablet quer (Mike 27.12.): zwei lange Stege mit je sieben Booten. Sie beginnen links am Ufer und führen dorthin zurück, rechts Flosses Schiff und die Seepferdchen-Insel.
     // Wer hier etwas verschiebt, muss bilder/hafen-breit.webp neu bauen (tools/hafen-neu/breit.py)
     const B1 = 92, B2 = 266, OB = [...[0, 1, 2, 3, 4, 5, 6].map(k => [254 + k * 132, B1]), ...[0, 1, 2, 3, 4, 5].map(k => [1046 - k * 130, B2]), [246, B2]];
-    const HAFEN_BREIT = { bild: 'hafen-breit', LW: 1500, HH: 440, gr: 84, podest: 1.75, breit: 2020, rand: 260, randY: 230, schildX: 12, aus: B2, label: [0, -400], weg: [[170, B1], [1118, B1], [1118, B2], [170, B2]],
+    const HAFEN_BREIT = { bild: 'hafen-breit', gemalt: true, LW: 1500, HH: 440, gr: 84, podest: 1.75, breit: 2020, rand: 260, randY: 230, schildX: 12, aus: B2, label: [0, -400], weg: [[170, B1], [1118, B1], [1118, B2], [170, B2]],
       teile: STEINE.map((t, i) => [[OB[i][0] - 24, OB[i][1] + (t.s.boss ? 21 : 34)], [OB[i][0] + (t.s.boss ? 68 : 57), OB[i][1]], t.s.boss ? 176 : 128]),
       abs: [{ box: [1236, 6, 228, 204] }, { box: [1130, 226, 310, 216], anleger: [[1118, B2], [1118, 366], [1270, 366]], kaiY: 253 }] };
     const LAENDER_K2 = [HAFEN];
