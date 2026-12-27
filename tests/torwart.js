@@ -24,7 +24,7 @@ const root = path.join(__dirname, '..'), sleep = ms => new Promise(r => setTimeo
   const w = dom.window, doc = w.document; await new Promise(r => w.addEventListener('load', r)); await sleep(200);
   const CA = w.CatAttack, P = CA.progress(), f = CA.findStation('k3-torwart'); P.seen = P.seen || {}; CA.KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => { P.seen[ch.id + '-' + x] = 1; })); CA.openStation(f.ci, f.i); await sleep(300);
   const e = doc.querySelector('.ti-platz'), sag = () => doc.querySelector('.say').textContent, frei = async () => { for (let i = 0; i < 100 && !e.frei(); i++) await sleep(10); };
-  t(!!e && f.st.bonus && f.st.ohneGold && e.querySelectorAll('.ti-f').length === 64 && e.querySelectorAll('.ti-f.geht').length === 9, 'Station offen: 64 Felder, neun Züge für den Turm');
+  t(!!e && f.st.bonus && f.st.ohneGold && e.querySelector('#board') && e.querySelectorAll('.sq').length === 64 && e.querySelectorAll('.sq.m-dot').length === 9 && e.querySelectorAll('.sq.sel').length === 1 && e.querySelectorAll('.co-f').length === 8, 'Station offen: normales Brett mit Feldnamen, Turm gelb, neun Züge');
   await e.tippe(3, 7); t(/Strafraum/.test(sag()) && e.pruef().r === 1, 'Zu weit oben getippt: Tatze erklärt den Strafraum');
   let n = 0; while (e.pruef().tore < T.LEBEN && n++ < 400) { const z = w.Torwart.ziele(e.pruef()); const m = e.pruef().gehalten < 11 ? w.Torwart.rat(e.pruef()) : z[n % z.length]; await e.tippe(m.c, m.r); if (e.pruef().tore < T.LEBEN) await frei(); }
   const g = e.pruef().gehalten; await sleep(1900); const o = doc.querySelector('.overlay');

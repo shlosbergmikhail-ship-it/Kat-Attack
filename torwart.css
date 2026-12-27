@@ -1,49 +1,28 @@
-/* Tatze im Tor (js/torwart.js): eigenes Feld, acht mal acht und darunter das Tor. --z = ein Feld */
-.ti-platz { --z: min(calc((100vw - 16px) / 8), calc((100vh - 285px) / 9.1), 76px); position: relative; width: calc(var(--z) * 8); height: calc(var(--z) * 9.05); margin: 0 auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-@supports (height: 100dvh) { .ti-platz { --z: min(calc((100vw - 16px) / 8), calc((100dvh - 285px) / 9.1), 76px); } }
-@media (orientation: landscape) { .ti-platz { --z: min(calc(56vw / 8), calc((100vh - 96px) / 9.2), 78px); } @supports (height: 100dvh) { .ti-platz { --z: min(calc(56vw / 8), calc((100dvh - 96px) / 9.2), 78px); } } }
-.ti-brett { display: grid; grid-template-columns: repeat(8, var(--z)); grid-auto-rows: var(--z); border-radius: 14px 14px 0 0; overflow: hidden; box-shadow: 0 0 0 4px #4A2A14; }
-.ti-f { position: relative; border: 0; padding: 0; margin: 0; border-radius: 0; cursor: pointer; }
-.ti-f.hell { background: #A9D79B; } .ti-f.dunkel { background: #74B585; }
-.ti-f[data-r="1"] { box-shadow: inset 0 calc(var(--z) * -.07) 0 #FFFDF6; }
-.ti-f.geht::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgba(38, 60, 40, .42); }
-.ti-f.schlag::after { content: ''; position: absolute; inset: 5%; border-radius: 50%; border: calc(var(--z) * .075) solid #FFD95A; box-shadow: 0 0 0 1.5px rgba(74, 42, 20, .55), inset 0 0 0 1.5px rgba(74, 42, 20, .4); }
-.ti-f.gefahr.geht::after { background: #D8452E; } .ti-f.gefahr.schlag::after { border-color: #D8452E; }
-.ti-f.tipp { box-shadow: inset 0 0 0 calc(var(--z) * .09) #2F6FD0; }
-.ti-f:focus-visible { outline: 3px solid #153F72; outline-offset: -3px; }
-.ti-raum { position: absolute; left: 0; right: 0; top: calc(var(--z) * 5); height: calc(var(--z) * 3); border: calc(var(--z) * .07) solid #FFFDF6; border-bottom: 0; pointer-events: none; }
-.ti-raum::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: calc(var(--z) * 2.4); height: calc(var(--z) * .75); margin-left: calc(var(--z) * -1.2); border: calc(var(--z) * .07) solid #FFFDF6; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
-.ti-f:not([data-r="1"], [data-r="2"], [data-r="3"]) { cursor: default; } .ti-f.hell:not([data-r="1"], [data-r="2"], [data-r="3"]) { background: #93C48B; } .ti-f.dunkel:not([data-r="1"], [data-r="2"], [data-r="3"]) { background: #63A277; }
-.ti-tor { position: absolute; left: 0; right: 0; top: calc(var(--z) * 8); height: calc(var(--z) * 1.05); background: #2F5B50; border: calc(var(--z) * .1) solid #FFFDF6; border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 0 0 4px #4A2A14; overflow: hidden; }
+/* Tatze im Tor und Du stürmst (js/torwart.js, js/sturm.js): das normale Brett als Rasen, dazu ein Tor am Brettrand. --ab = Brettbreite */
+[data-welt="arena"]:has(.ti-platz) { --ab: min(96vw, calc((100vh - 290px) * .885), 600px); }
+@supports (height: 100dvh) { [data-welt="arena"]:has(.ti-platz) { --ab: min(96vw, calc((100dvh - 290px) * .885), 600px); } }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="arena"]:has(.ti-platz) { --ab: min(calc((100vh - 96px) * .885), 56vw, 660px); } }
+.ti-platz { --tor: calc(var(--ab) * .115); position: relative; width: var(--ab); margin: 0 auto 9px; }
+.app.station-view[data-welt="arena"] .ti-platz .board { margin: 0; box-shadow: none; border-radius: 16px 16px 0 0; } .app.station-view[data-welt="arena"] .ti-platz.sturm .board { border-radius: 0 0 16px 16px; }
+.ti-platz { filter: drop-shadow(0 7px 0 #4A2A14); }
+.ti-platz .sq.light { background: #A9D79B; } .ti-platz .sq.dark { background: #74B585; } .app .ti-platz .co { color: #1F4A33 !important; }
+.ti-platz:not(.sturm) .sq:nth-child(-n+40).light { background: #93C48B; } .ti-platz:not(.sturm) .sq:nth-child(-n+40).dark { background: #63A277; } /* außerhalb des Strafraums dunkler */
+.ti-platz .piece[data-p="p"], .ti-platz.sturm .piece[data-p="P"] { animation: ti-kommt .3s ease-out; }
+.ti-platz .piece[data-p="p"]::after, .ti-platz.sturm .piece[data-p="P"]::after { content: ''; position: absolute; right: 2%; bottom: 0; width: 38%; height: 38%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' stroke='%2326323b' stroke-width='3' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23fffdf6'/%3E%3Cpath d='M32 20 44 29 39 42H25L20 29Z M5 23 14 23 16 12 11 13Z M26 4 32 10 39 4Z M50 12 50 23 59 24Z M9 49 20 49 22 59Z M43 59 44 49 55 49Z' fill='%2326323b'/%3E%3C/svg%3E") center / contain no-repeat; }
+.ti-platz .sq.m-rot.m-dot::after { background: #E0563F; } .ti-platz .sq.m-rot.m-cap::after { border-color: #D8452E; }
+.ti-raum { position: absolute; left: 0; right: 0; bottom: 0; height: 37.5%; border: .8cqw solid #FFFDF6; border-bottom: 0; pointer-events: none; z-index: 2; }
+.ti-raum::before { content: ''; position: absolute; left: 35%; bottom: 100%; width: 30%; height: 25%; border: .8cqw solid #FFFDF6; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; } .ti-platz.sturm .ti-raum { display: none; }
+.ti-tor { position: relative; box-sizing: border-box; width: 100%; height: var(--tor); border: 5px solid #FFFDF6; border-top: 0; border-radius: 0 0 14px 14px; outline: 3px solid #4A2A14; outline-offset: -1px; background: #2F5B50; }
+.ti-platz.sturm .ti-tor { border-top: 5px solid #FFFDF6; border-bottom: 0; border-radius: 14px 14px 0 0; }
+.ti-netz-box { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .ti-tatze { position: absolute; left: 50%; bottom: -4%; height: 104%; transform: translateX(-50%); }
-.ti-netz { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .42) 0 1.5px, transparent 1.5px calc(var(--z) * .2)), repeating-linear-gradient(-45deg, rgba(255, 255, 255, .42) 0 1.5px, transparent 1.5px calc(var(--z) * .2)); }
-.ti-ebene { position: absolute; inset: 0; pointer-events: none; }
-.ti-bauer, .ti-figur, .ti-ball { position: absolute; left: 0; top: 0; width: var(--z); height: var(--z); transform: translate(calc(var(--z) * var(--c)), calc(var(--z) * var(--r))); transition: transform .19s ease-in-out; }
-.ti-figur { background: center / 108% no-repeat; z-index: 3; filter: drop-shadow(0 3px 2px rgba(30, 40, 20, .4)); }
-.ti-bauer b { position: absolute; inset: 0 0 6% 0; background: center / 104% no-repeat; }
-.ti-bauer svg { position: absolute; width: 36%; right: 3%; bottom: 1%; }
-.ti-bauer.eng svg { animation: ti-eng .7s ease-in-out infinite alternate; }
-.ti-bauer.kommt { animation: ti-kommt .3s ease-out; }
-.ti-bauer.gehalten { transition: opacity .35s, transform .19s; opacity: 0; } .ti-bauer.gehalten b { opacity: 0; } .ti-bauer.gehalten svg { animation: ti-weg .4s ease-out forwards; }
-.ti-bauer.raus { opacity: 0; transition: opacity .4s; } .ti-bauer.raus svg { visibility: hidden; }
-.ti-ball { display: grid; place-items: center; transition: transform .45s ease-out; } .ti-ball svg { width: 52%; }
-.ti-figur.wechsel { animation: ti-wechsel .7s ease-out; } .ti-figur.nein { animation: ti-nein .3s; } .ti-figur.umgerannt { animation: ti-um .33s ease-in forwards; }
-@keyframes ti-eng { to { transform: scale(1.22); } }
+.ti-netz { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .42) 0 1.5px, transparent 1.5px calc(var(--tor) * .2)), repeating-linear-gradient(-45deg, rgba(255, 255, 255, .42) 0 1.5px, transparent 1.5px calc(var(--tor) * .2)); }
+.ti-ball { position: absolute; left: calc(var(--c) * 12.5%); top: 0; width: 12.5%; height: 100%; display: grid; place-items: center; z-index: 5; transform: translateY(-115%); transition: transform .45s ease-out, left .45s ease-out; } .ti-platz.sturm .ti-ball { transform: translateY(115%); } .ti-platz .ti-ball.drin { transform: none; }
+.ti-ball svg { height: 62%; } .ti-weg { position: absolute; width: 12.5%; height: 12.5%; display: grid; place-items: center; z-index: 5; pointer-events: none; } .ti-weg svg { width: 42%; animation: ti-weg .45s ease-out forwards; }
+.ti-platz.jubel .ti-netz { animation: ti-netz .5s ease-out 2; } .ti-platz.jubel .ti-tatze { animation: ti-staunt .5s ease-in-out 2; }
 @keyframes ti-kommt { from { opacity: 0; } }
-@keyframes ti-weg { to { transform: translate(60%, -220%) scale(.7) rotate(200deg); opacity: 0; } }
-/* transform statt scale und rotate: sonst dreht sich die Figur um die Ecke des Feldes und fliegt weg */
-@keyframes ti-wechsel { 0% { transform: translate(calc(var(--z) * var(--c)), calc(var(--z) * var(--r))) scale(.4); } 60% { transform: translate(calc(var(--z) * var(--c)), calc(var(--z) * var(--r))) scale(1.3); } 100% { transform: translate(calc(var(--z) * var(--c)), calc(var(--z) * var(--r))); } }
-@keyframes ti-nein { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
-@keyframes ti-um { to { transform: translate(calc(var(--z) * var(--c)), calc(var(--z) * var(--r))) rotate(80deg); opacity: .3; } }
-@media (prefers-reduced-motion: reduce) { .ti-bauer, .ti-figur, .ti-ball { transition: none; animation: none !important; } .ti-bauer svg { animation: none !important; } }
-
-/* Du stürmst (js/sturm.js): dasselbe Feld, das Tor ist oben */
-.ti-platz.sturm .ti-brett { position: relative; top: calc(var(--z) * 1.05); border-radius: 0 0 14px 14px; } .ti-platz.sturm .ti-ebene { top: calc(var(--z) * 1.05); }
-.ti-platz.sturm .ti-tor { top: 0; border-top: calc(var(--z) * .1) solid #FFFDF6; border-bottom: 0; border-radius: 14px 14px 0 0; }
-.ti-platz.sturm .ti-f.ti-f.hell { background: #A9D79B; } .ti-platz.sturm .ti-f.ti-f.dunkel { background: #74B585; } .ti-platz.sturm .ti-f[data-r] { cursor: pointer; box-shadow: none; } .ti-platz.sturm .ti-f[data-r="8"] { box-shadow: inset 0 calc(var(--z) * .07) 0 #FFFDF6; }
-.ti-platz.sturm .ti-f.tipp.tipp { box-shadow: inset 0 0 0 calc(var(--z) * .09) #2F6FD0; }
-.ti-platz.sturm .ti-bauer { z-index: 2; } .ti-platz.sturm .ti-bauer.dran b { filter: drop-shadow(0 0 4px #FFD95A) drop-shadow(0 0 4px #FFD95A); }
-.ti-platz.sturm.jubel .ti-netz { animation: ti-netz .5s ease-out 2; } .ti-platz.sturm.jubel .ti-tatze { animation: ti-staunt .5s ease-in-out 2; }
+@keyframes ti-weg { to { transform: translate(110%, -300%) scale(.8) rotate(200deg); opacity: 0; } }
 @keyframes ti-netz { 30% { transform: translateY(-12%) scale(1.04); } }
 @keyframes ti-staunt { 50% { transform: translateX(-50%) translateY(-8%) rotate(4deg); } }
-@media (prefers-reduced-motion: reduce) { .ti-platz.sturm.jubel .ti-netz, .ti-platz.sturm.jubel .ti-tatze { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ti-platz .piece, .ti-weg svg, .ti-platz.jubel .ti-netz, .ti-platz.jubel .ti-tatze { animation: none !important; } .ti-ball { transition: none; } }
+.ti-platz .sq.m-hint { box-shadow: inset 0 0 0 .6cqw #FFFDF6, inset 0 0 0 100px rgba(14, 112, 44, .8); } /* Tipp: auf dem Rasen kräftigeres Grün mit weißem Rand */
