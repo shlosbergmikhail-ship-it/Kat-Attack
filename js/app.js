@@ -383,7 +383,7 @@
   // Nummer im Titel: in Kapitel 1 je Gebiet neu und gleich der Zahl auf dem Stein, in den anderen Kapiteln laufend; Extra-Stationen ohne Nummer
   function stationsNummer(ch, i) {
     const st = ch.stationen[i]; if (st.bonus) return '';
-    if (ch.id === 'k2') return st.boss ? '' : new Set(ch.stationen.slice(0, i + 1).filter(x => !x.bonus).map(x => x.basis || x.id)).size; // Hafenkarte: alle Stufen eines Steins haben dieselbe Nummer, die Prüfung keine
+    if (ch.id === 'k2') return st.boss ? '' : new Set(ch.stationen.slice(0, i + 1).filter(x => !x.bonus).map(STEIN_VON)).size; // Hafenkarte: alle Stufen eines Steins haben dieselbe Nummer, die Prüfung keine
     if (ch.id !== 'k1') return ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length;
     return st.boss || st.gruppe === 'Aufstellung' ? '' : ch.stationen.slice(0, i + 1).filter(x => !x.bonus && x.gruppe === st.gruppe).length;
   }
@@ -939,7 +939,7 @@
         const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
         const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
-        const naechsteStufe = () => (st.basis && imDorf(ci, opts) ? ch.stationen.findIndex((x, k) => k > i && x.basis === st.basis && !!x.bonus === !!st.bonus && !starsOf(x.id)) : -1);
+        const naechsteStufe = () => (st.basis && imDorf(ci, opts) ? ch.stationen.findIndex((x, k) => k > i && STEIN_VON(x) === STEIN_VON(st) && !!x.bonus === !!st.bonus && !starsOf(x.id)) : -1);
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
         const i0 = buehne ? ch.stationen.findIndex(x => x.id === buehne.alle[0]) : i; // mit Übergängen kommt der Hinweis gesammelt am Ende des Steins
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation

@@ -38,30 +38,30 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   // Johannes 26.12.: Rettungsring um jede Figur, nur Seepferdchen schwimmen ohne
   W.geschlagen('q', { left: 0, top: 0, width: 50, height: 50 }); const R = halter.querySelector('.hb-figur'); t([...R.children].map(e => e.className).join('|') === 'hb-ring hinten|hb-koerper|hb-ring vorn' && /url/.test(R.querySelector('.hb-koerper').style.backgroundImage), 'Rettungsring: hintere Hälfte, Figur, vordere Hälfte');
   { const bb = doc.createElement('div'); bb.className = 'board seepferd'; doc.body.appendChild(bb); W.geschlagen('n', { left: 0, top: 0, width: 50, height: 50 }); t(!halter.querySelectorAll('.hb-figur')[1].querySelector('.hb-ring'), 'Seepferdchen brauchen keinen Ring'); bb.remove(); }
-  // Karte: 14 Steine, alle Pflichtaufgaben erreichbar, Stufen nacheinander
+  // Karte: 9 Steine, alle Pflichtaufgaben erreichbar, Stufen nacheinander
   const K2 = CA.KAPITEL.find(c => c.id === 'k2'), ci = CA.KAPITEL.indexOf(K2), pflicht = K2.stationen.filter(s => !s.bonus);
   doc.querySelectorAll('.overlay').forEach(x => x.remove()); P.stars = {}; CA.KAPITEL[0].stationen.forEach(s => { P.stars[s.id] = 3; });
   CA.KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(x => { P.seen = P.seen || {}; P.seen[ch.id + '-' + x] = 1; }));
   CA.maeusehafen.start(); await sleep(100);
   const T = CA.maeusehafen.LAENDER[0].teile, alle = T.flatMap(x => x.stufen);
-  t(doc.querySelectorAll('.kd-stein').length === 14 && JSON.stringify(alle) === JSON.stringify(pflicht.map(s => s.id)), `Hafenkarte: 14 Steine enthalten alle ${pflicht.length} Pflichtaufgaben in der richtigen Reihenfolge`);
+  t(doc.querySelectorAll('.kd-stein').length === 9 && JSON.stringify(alle) === JSON.stringify(pflicht.map(s => s.id)), `Hafenkarte: 9 Steine enthalten alle ${pflicht.length} Pflichtaufgaben in der richtigen Reihenfolge`);
   const reihe = []; for (let n = 0; n < 60; n++) { const j = doc.querySelector('.kd-stein.jetzt'); if (!j) break; reihe.push(j.dataset.kd); P.stars[j.dataset.kd] = 1; CA.maeusehafen.start(); await sleep(5); }
   t(JSON.stringify(reihe) === JSON.stringify(alle), 'Der leuchtende Stein führt durch alle Stufen bis zur Prüfung (' + reihe.length + ')');
-  doc.querySelectorAll('.kd-stein')[2].click(); await sleep(50);
-  t(doc.querySelectorAll('[data-stufe]').length === 2, 'Fertiger Stein: Auswahl der zwei Pflichtstufen');
-  doc.querySelectorAll('[data-stufe]')[1].click(); await sleep(150);
-  t(/^Stufe 2 von 2$/.test(doc.querySelector('.counter').getAttribute('aria-label')) && /fleißige Turm$/.test(doc.querySelector('.topbar .title').textContent) && !doc.querySelector('.kd-wahl'), 'Gewählte Stufe öffnet sich');
-  // Schild von Johannes (24.12.): Stufen 3 bis 5 der fleißigen Stationen, erst die Figur wählen
+  doc.querySelectorAll('.kd-stein')[1].click(); await sleep(50);
+  t([...doc.querySelectorAll('[data-stufe]')].map(x => x.textContent.match(/Stufe \d/)[0]).join() === 'Stufe 1,Stufe 2,Stufe 3,Stufe 4', 'Fertiges Boot: Auswahl der vier Runden');
+  doc.querySelectorAll('[data-stufe]')[3].click(); await sleep(150);
+  t(/^Stufe 4 von 4$/.test(doc.querySelector('.counter').getAttribute('aria-label')) && /Der Turm schlägt$/.test(doc.querySelector('.topbar .title').textContent) && doc.querySelectorAll('#board [data-p=p]').length === 3 && !doc.querySelector('.kd-wahl'), 'Runde 4 im Boot „Der Turm schlägt“ ist das leichteste Fleißige');
+  // Schild von Johannes (24.12., seit 27.12. Stufen 2 bis 5) der fleißigen Stationen, erst die Figur wählen
   CA.maeusehafen.start(); await sleep(50);
   const schild = () => [...doc.querySelectorAll('.kd-abs')].find(x => /Matrosen/.test(x.getAttribute('aria-label')));
   schild().click(); await sleep(50);
   t(doc.querySelectorAll('[data-figur]').length === 5, 'Schild „Flosses fleißige Matrosen“: Auswahl der fünf Figuren');
   doc.querySelector('[data-figur="0"]').click(); await sleep(150);
-  t(/fleißige Turm$/.test(doc.querySelector('.topbar .title').textContent) && /^Stufe 3/.test(doc.querySelector('.say').textContent), 'Figur gewählt: ihre nächste offene Stufe öffnet sich');
-  ['k1-turm3-3', 'k1-turm3-4', 'k1-turm3-5'].forEach(id => { P.stars[id] = 2; }); CA.maeusehafen.start(); await sleep(50);
-  t(/3 von 15/.test(schild().textContent), 'Schild zählt die geschafften Stufen'); schild().click(); await sleep(50);
+  t(/fleißige Turm$/.test(doc.querySelector('.topbar .title').textContent) && /^Stufe 2/.test(doc.querySelector('.say').textContent), 'Figur gewählt: ihre nächste offene Stufe öffnet sich');
+  ['k1-turm3-2', 'k1-turm3-3', 'k1-turm3-4', 'k1-turm3-5'].forEach(id => { P.stars[id] = 2; }); CA.maeusehafen.start(); await sleep(50);
+  t(/4 von 20/.test(schild().textContent), 'Schild zählt die geschafften Stufen'); schild().click(); await sleep(50);
   doc.querySelector('[data-figur="0"]').click(); await sleep(50);
-  t([...doc.querySelectorAll('[data-stufe]')].map(x => x.textContent.match(/Stufe \d/)[0]).join() === 'Stufe 3,Stufe 4,Stufe 5', 'Fertige Figur: Auswahl der Stufen 3 bis 5');
+  t([...doc.querySelectorAll('[data-stufe]')].map(x => x.textContent.match(/Stufe \d/)[0]).join() === 'Stufe 2,Stufe 3,Stufe 4,Stufe 5', 'Fertige Figur: Auswahl der Stufen 2 bis 5');
   doc.querySelectorAll('.overlay').forEach(x => x.remove());
   { const fs = require('fs'), B = Object.values(w.STORY.k2).flat().map(x => x.bild); t(B.length === 11 && B.every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Alle 11 Szenen von Kapitel 2 haben ein Bild'); }
   // Mike 27.12.: Auch der erste Schlag ab Runde 2 ist ein Zug (kein Neuaufbau), und bis die letzte Figur versorgt ist, wartet die nächste Runde
