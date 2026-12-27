@@ -11,7 +11,14 @@ def frei(im):  # Magenta → durchsichtig, Saum entfärben
     return np.dstack([aus, a])
 def speichern(n, im, q=84): cv2.imwrite(B + n + '.webp', im, [cv2.IMWRITE_WEBP_QUALITY, q])
 # hoch: 1024 × 1360
-h = cv2.imread(D + 'zimmer-fensterplatz-hoch.jpg'); speichern('zimmer-hoch', frei(h))
+h = cv2.imread(D + 'zimmer-fensterplatz-hoch.jpg'); hf = frei(h)
+# Das Kissen rückt nach rechts, weil links jetzt der Schrank an der Wand steht (er verdeckt die alte Stelle)
+km = np.full(h.shape[:2], cv2.GC_BGD, np.uint8); kp = np.array([(134, 627), (170, 628), (225, 622), (262, 613), (270, 650), (296, 733), (240, 744), (172, 758), (155, 715)], np.int32); ki = np.zeros_like(km); cv2.fillPoly(ki, [kp], 1)
+km[cv2.dilate(ki, np.ones((9, 9), np.uint8)) > 0] = cv2.GC_PR_BGD; km[ki > 0] = cv2.GC_PR_FGD; km[cv2.erode(ki, np.ones((13, 13), np.uint8)) > 0] = cv2.GC_FGD
+cv2.grabCut(h.copy(), km, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK); ka = np.where((km == 1) | (km == 3), 255, 0).astype(np.uint8); ka = cv2.GaussianBlur(cv2.morphologyEx(ka, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)), (3, 3), 0)
+KX, KY = 112, 4; y0, y1, x0, x1 = 600, 770, 120, 306; al = (ka[y0:y1, x0:x1] / 255.)[..., None]; ziel = hf[y0 + KY:y1 + KY, x0 + KX:x1 + KX].astype(float)
+ziel[..., :3] = h[y0:y1, x0:x1] * al + ziel[..., :3] * (1 - al); ziel[..., 3:] = 255 * al + ziel[..., 3:] * (1 - al); hf[y0 + KY:y1 + KY, x0 + KX:x1 + KX] = ziel.astype(np.uint8)
+speichern('zimmer-hoch', hf)
 # breit: Mittelpfosten weg, Boden nach vorn verlängern (Fluchtpunkt), Fenster und Bank um 70 Punkte breiter
 w = cv2.imread(D + 'zimmer-fensterplatz-breit.jpg'); H, W = w.shape[:2]
 w[101:402, 496:528] = w[250, 440]
