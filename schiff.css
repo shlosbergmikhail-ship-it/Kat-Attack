@@ -3,7 +3,7 @@
 .sf-schiff > img, .sf-schiff > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .sf-schiff > .sf-flosse { inset: auto; left: 23.5%; top: 50%; width: 23%; height: auto; }
 .sf-segel { transform-origin: 50% 14%; } .sf-segel.s1 { transform: scaleY(.24); } .sf-segel.s2 { transform: scaleY(.6); }
-.sf-crew img { position: absolute; top: 50.500%; height: 22%; width: auto; } .sf-crew img:nth-child(1) { left: 49.500%; } .sf-crew img:nth-child(2) { left: 55.500%; } .sf-crew img:nth-child(3) { left: 61%; } .sf-crew img:nth-child(4) { left: 66%; } .sf-crew img:nth-child(5) { left: 84%; top: 44%; height: 20%; }
+.sf-crew img { position: absolute; top: 50.500%; height: 22%; width: auto; } .sf-crew :nth-child(1) { left: 49.500%; } .sf-crew :nth-child(2) { left: 55.500%; } .sf-crew :nth-child(3) { left: 61%; } .sf-crew :nth-child(4) { left: 66%; } .sf-crew :nth-child(5) { left: 84%; top: 44%; height: 20%; }
 .sf-neu { animation: sf-neu .8s cubic-bezier(.3, 1.5, .5, 1) .35s both; }
 @keyframes sf-neu { from { opacity: .2; translate: 0 -7%; } to { opacity: 1; translate: none; } }
 .sf-glanz path { animation: sf-glanz 2.4s ease-in-out infinite; } .sf-glanz path:nth-child(even) { animation-delay: 1.2s; }
@@ -33,3 +33,4 @@
 .kd-schiff-wasser { position: absolute; left: 0; width: 100%; bottom: 30px; }
 .kd-schiff.zu .sf-schiff { filter: grayscale(.7); } .kd-schiff.fertig .kd-haus-schild { background: #FBE3A0; } .kd-schiff.zu .kd-haus-schild { background: #E6DBC8; } .kd-schiff.lockt { animation: kd-lockt 2.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sf-boot, .sf-wellen, .sf-neu, .sf-glanz path, .sf-szene.fahrt .sf-boot, .kd-schiff.lockt { animation: none; } }
+@media (max-width: 480px) { .sf-punkte { gap: 2px; } .sf-punkte i { width: 11px; height: 11px; border-width: 2px; } }

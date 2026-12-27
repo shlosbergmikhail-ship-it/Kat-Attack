@@ -32,7 +32,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 1. Reihenfolge und Parkplatz
   {
-    t(JSON.stringify([...new Set(K2.stationen.map(s => s.basis || s.id))]) === JSON.stringify(['k2-was-schlagen', 'k2-schlagen', 'k1-turm3', 'k2-schlagen-laeufer', 'k1-laeufer3', 'k2-schlagen-dame', 'k1-dame3', 'k2-koenig', 'k2-schlagen-springer', 'k2-springer-fleiss', 'k2-aepfel', 'k2-schlagen-bauer', 'k1-bauer2', 'k2-zaehlen-kurz', 'k2-boss']) && K2.stationen.filter(s => s.bonus && !s.basis).map(s => s.id).join() === 'k2-aepfel' && K2.stationen.filter(s => s.typ === 'mower').every(s => (s.stufe < 3 ? s.pflicht && !s.bonus : s.bonus && !s.pflicht)) && ['k2-werte', 'k2-tausch'].every(id => CA.findStation(id).st && CA.KAPITEL[CA.findStation(id).ci].id === 'k6'), 'Kapitel 2 (11.12. abends): je Figur „… schlägt“ und „Der fleißige …“ (Stufe 1 und 2 Pflicht, ab 3 Bonus); dann Werte, Tausch, Prüfung');
+    t(JSON.stringify([...new Set(K2.stationen.map(s => s.basis || s.id))]) === JSON.stringify(['k2-was-schlagen', 'k2-schlagen', 'k1-turm3', 'k2-schlagen-laeufer', 'k1-laeufer3', 'k2-schlagen-dame', 'k1-dame3', 'k2-koenig', 'k2-schlagen-springer', 'k2-springer-fleiss', 'k2-aepfel', 'k2-schlagen-bauer', 'k1-bauer2', 'k2-zaehlen-kurz', 'k2-boss']) && K2.stationen.filter(s => s.bonus && !s.basis).map(s => s.id).join() === 'k2-aepfel' && K2.stationen.filter(s => s.typ === 'mower').every(s => (s.stufe < 2 ? s.pflicht && !s.bonus && w.STEIN_VON(s) !== s.id : s.bonus && !s.pflicht)) && ['k2-werte', 'k2-tausch'].every(id => CA.findStation(id).st && CA.KAPITEL[CA.findStation(id).ci].id === 'k6'), 'Kapitel 2 (11.12. abends): je Figur „… schlägt“ und „Der fleißige …“ (Stufe 1 Pflicht im selben Boot, ab 2 Bonus; Mike 27.12.); dann Werte, Tausch, Prüfung');
     const geparkt = PARK.stationen.map(s => s.id);
     t(['k2-angegriffen', 'k2-beschuetzt', 'k2-bedroht', 'k2-angreifen', 'k2-sicher', 'k2-vorsicht1', 'k2-vorsicht2', 'k2-armee1', 'k2-armee2', 'k1-koenig4', 'k1-zaehlen', 'k2-nachtwache'].every(id => geparkt.includes(id)) && !K1.stationen.some(s => s.id === 'k1-koenig4'), 'Parkplatz: neun K2-Stationen und „Sicherer König“ aus K1');
     t(PARK.stationen.find(s => s.id === 'k2-vorsicht1').titel === 'Die rasenden Figuren', 'Vorsicht 1 heißt jetzt „Die rasenden Figuren“ (Notiz 7.12.)');
@@ -64,22 +64,27 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await oeffne('k2-schlagen', 300); t(!/Beispiel/.test(zaehler()) && brett().includes('R') && ![...doc.querySelectorAll('.actions .btn')].some(b => /Vorführung|Beispiel/.test(b.textContent)), 'Der Turm schlägt: startet sofort, ohne Vorführung');
     const M = S.marken('k2-schlagen-demo-3', 3000); S.AUFNAHME['k2-schlagen-demo-3'] = { datei: 'x.mp3', marken: { los: 777 } };
     t(M.los > 500 && M.los < 2000 && S.marken('k2-schlagen-demo-3', 3000).los === 777 && !/[{}]/.test(S.text('k2-schlagen-demo-3')), 'Marken: erst geschätzt, mit Aufnahme genau; im Text nicht zu sehen'); delete S.AUFNAHME['k2-schlagen-demo-3'];
-    for (let i = 0; i < 80 && !/1\/3/.test(zaehler()); i++) await sleep(200);
-    t(/^1\/3$/.test(zaehler().trim()), 'Danach selbst: Stufe 1 von 3 (24.12., Pilot der Übergänge: Pfoten statt „Runde 1/1“)');
+    for (let i = 0; i < 80 && !/1\/4/.test(zaehler()); i++) await sleep(200);
+    t(/^1\/4$/.test(zaehler().trim()), 'Danach selbst: Stufe 1 von 4 (24.12., Pilot der Übergänge: Pfoten statt „Runde 1/1“)');
     const dasBrett = doc.querySelector('#board');
     const lage = () => { const bb = brett(); return Object.assign(C.parseFEN(C.toFEN({ b: bb, turn: 'w', castle: '', ep: -1, half: 0, full: 1 })), { variant: 'army' }); };
     const ohne = C.legalMoves(lage()).find(m => !m.cap);
     zug(ohne.from, ohne.to); await sleep(60); zug(ohne.from, ohne.to); await sleep(60); // zwei Fehlversuche: erst der zweite kostet einen Stern
     t(/kein Schlag/.test(sag()), 'Zug ohne Schlag wird abgelehnt: „Das war kein Schlag“');
     let immerEiner = true, schritte = 0;
+    // Runde 4 ist „Der fleißige Turm“: Jeder Zug schlägt einen Bauern, hier muss man die Reihenfolge planen
+    const plan = (von, rest) => { if (!rest.size) return []; for (const z of w.eval('soloMoves')('r', von, new w.Set(), new w.Set(rest))) if (rest.has(z)) { const r = new Set(rest); r.delete(z); const p = plan(z, r); if (p) return [z, ...p]; } return null; };
+    let fleissig = 0;
     for (let n = 0; n < 40; n++) {
       if (doc.querySelector('.overlay')) break;
+      if (/^4\/4$/.test(zaehler().trim())) { const bb = brett(), von = bb.indexOf('R'), ziele = new Set(bb.map((p, q) => (p === 'p' ? q : -1)).filter(q => q >= 0)), p = plan(von, ziele); if (!p || !p.length) { await sleep(200); continue; } zug(von, p[0]); fleissig++; await sleep(900); continue; }
       const caps = C.legalMoves(lage()).filter(x => x.cap);
       if (!caps.length) { await sleep(300); continue; }
       if (caps.length !== 1) immerEiner = false;
       zug(caps[0].from, caps[0].to); schritte++; await sleep(1500);
     }
     await sleep(800);
+    t(fleissig === 3 && CA.starsOf('k1-turm3') === 3, `Runde 4: „Der fleißige Turm“ auf demselben Brett, drei Züge, drei Bauern (${fleissig}, ${CA.starsOf('k1-turm3')} Sterne)`);
     t(immerEiner && schritte >= 2, `Jedes Mal genau ein möglicher Schlag, Schwarz hat sich immer sofort geopfert (${schritte} Schläge)`);
     t(CA.starsOf('k2-schlagen') === 2, 'Stufe 1 geschafft (zwei Fehlversuche → 2 Sterne): ' + CA.starsOf('k2-schlagen'));
     // 24.12.: Pilot der Übergänge (js/buehne.js): alle Stufen auf demselben Brett, jede behält ihre eigenen Sterne
@@ -87,7 +92,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const fest = doc.querySelector('.bn-fest');
     t(!!fest && doc.querySelectorAll('.overlay').length === 1 && fest.querySelectorAll('.an').length === 2 && /Stufe 1 noch einmal/.test(fest.textContent) && ['Weiter', 'Nochmal', 'Übersicht'].every(x => knopf(new RegExp('^' + x))), 'Eine Ergebniskarte am Ende des Steins: zwei Sterne, Hinweis auf Stufe 1, drei Knöpfe');
     CA.progress().stars['k2-was-schlagen'] = 3; const vorher = JSON.stringify(CA.progress().stars); knopf(/^Weiter/).click(); await sleep(200);
-    t(!!doc.querySelector('.kd-stein.jetzt[data-kd="k1-turm3"]') && !doc.querySelector('.overlay, .bn-ebene, .bn-ding') && JSON.stringify(CA.progress().stars) === vorher, 'Weiter: Hafenkarte, der nächste Stein leuchtet, nichts bleibt liegen');
+    t(!!doc.querySelector('.kd-stein.jetzt[data-kd="k2-schlagen-laeufer"]') && !doc.querySelector('.overlay, .bn-ebene, .bn-ding') && JSON.stringify(CA.progress().stars) === vorher, 'Weiter: Hafenkarte, der nächste Stein leuchtet, nichts bleibt liegen');
     await oeffne('k2-schlagen-2', 200); doc.querySelector('.back').click(); await sleep(200);
     t(!!doc.querySelector('.kd-stein') && JSON.stringify(CA.progress().stars) === vorher, 'Zurück aus der Stufe: Karte, keine neuen Sterne');
     await oeffne('k2-schlagen-springer', 300);

@@ -73,6 +73,8 @@ window.KAPITEL2 = {
 (function () {
   const K = window.KAPITEL2, raus = [];
   const ART = { schlagfolge: 'schwarz', mower: 'maeuse', koenigschlag: 'aufgaben' };
+  // Mike 27.12.: neun Boote statt vierzehn. Die leichteste fleißige Stufe ist die letzte Runde im Boot derselben Figur (`stein`), Stufe 2 bis 5 warten auf Flosses Schiff
+  const BOOT = { 'k1-turm3': 'k2-schlagen', 'k1-laeufer3': 'k2-schlagen-laeufer', 'k1-dame3': 'k2-schlagen-dame', 'k2-springer-fleiss': 'k2-schlagen-springer', 'k1-bauer2': 'k2-schlagen-bauer' };
   const ZAHL = ['', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs']; // Zahlen als Wort: so werden sie auch gesprochen
   K.stationen.forEach(st => {
     const feld = ART[st.typ] || (st.id === 'k2-zaehlen-kurz' ? 'runden' : null);
@@ -88,12 +90,13 @@ window.KAPITEL2 = {
         if (st.typ === 'mower') s.intro = `Stufe ${i + 1}! ${ZAHL[wert]} schwarze Bauern. Kein Zug umsonst!`;
         if (st.typ === 'koenigschlag') s.intro = `Stufe ${i + 1}! Welche Figur darf dein König schlagen?`;
       }
-      // 24.12.: „Der fleißige …“: Stufe 1 und 2 sind immer Pflicht, ab Stufe 3 freiwillig (Schild „Die Fleißigen“, js/katzendorf.js)
-      if (st.typ === 'mower') { if (i < 2) s.pflicht = true; else { s.bonus = true; s.nach = 'k2-springer-fleiss-2'; } } // seit 25.12. ab der Anlegestelle, also nach dem zehnten Stein
+      // „Der fleißige …“: Stufe 1 ist Pflicht und gehört zum Boot der Figur, ab Stufe 2 freiwillig auf Flosses Schiff, offen gleich nach dem Boot (Mike 27.12.)
+      if (st.typ === 'mower') { if (i < 1) { s.pflicht = true; s.stein = BOOT[st.id]; } else { s.bonus = true; s.nach = st.id; } }
       raus.push(s);
     });
   });
   K.stationen = raus;
+  window.STEIN_VON = x => x.stein || x.basis || x.id; // alle Runden mit demselben Wert liegen auf einem Stein der Karte
 })();
 
 // ===== Parkplatz: ausgeklammerte Stationen (Lehrkraft 9.12.2026: „ich weiß noch nicht sicher, wohin“) =====

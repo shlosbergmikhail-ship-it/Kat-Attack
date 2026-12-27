@@ -151,7 +151,7 @@
   const STERN = n => '★'.repeat(n);
   // Gemalter Stationsstein (js/stationsbilder.js, 25.12.): Maße in Kartenpunkten; null = runder Stein wie bisher
   const NEU = l => { const S = window.STATIONSBILDER; return !!(S && S.an && cfg.geo && S.laender.includes(LAENDER[l].name)); };
-  const ort = (T, l) => { const O = T.ortBild || (NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]); const br = O && (lang() && T.symbol === 'pruef' && LG.podest || O.breite); return O ? { bild: O.bild, b: br * GR, h: br * O.seite * GR, stand: O.stand, y: O.y } : null; };
+  const ort = (T, l) => { const O = T.ortBild || (NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]); const br = O && (lang() && T.symbol === 'pruef' && LG.podest || lang() && LG.boot || O.breite); return O ? { bild: O.bild, b: br * GR, h: br * O.seite * GR, stand: O.stand, y: O.y } : null; };
 
   let land = 0, ansicht = 'dorf', mira = '', wackel = null, groesse = null;
 
@@ -622,6 +622,8 @@
       const T = L.teile.find(t => !t.demo && t.id === z), titel = st.titel.replace(/ · Stufe \d+$/, '');
       if (demoDran(z)) return st.demo === true ? `Willkommen ${L.im}! Tippe auf den Stein mit dem Pfeil.` : cfg.startText && demoStein(z) === L.teile[0] ? cfg.startText : 'Jetzt zeige ich dir noch etwas. Tippe auf den leuchtenden Stein!';
       if (T && cfg.startText && l === 0 && T === L.teile[0] && !sterne(z)) return cfg.startText;
+      // Das erste Fleißige ist geschafft: Flosse zeigt einmal auf sein Schiff (Mike 27.12.); ein Satz, eine Aufnahme (k2-schiff-mehr)
+      if (T && z === 'k2-schlagen-laeufer' && !LAENDER[l].abs.some(a => a.schiff && a.wahl.some(w => w.ids.some(id => sterne(id))))) return 'Mehr davon gibt’s auf meinem Schiff! Oder komm zum leuchtenden Stein: „Der Läufer schlägt“.';
       if (T) return ch().id === 'k1' ? 'Weiter geht’s beim leuchtenden Stein!' : `Weiter geht es beim leuchtenden Stein: „${titel}“.`; // Kapitel 1: ein Satz, eine Aufnahme (25.12.); der Titel steht am Stein
       const erste = L.teile[0].id;
       return `Jetzt kommt ${st.typ === 'kekse' ? 'Brezels Keksblech' : st.titel === 'Pferdeäpfel' ? 'die Pferdeäpfel-Wiese' : st.typ === 'race' ? 'das Rennen' : st.titel.includes('Ziele') ? 'die Zielscheibe' : 'das Labyrinth'}. Danach geht die Brücke auf.`;
@@ -798,11 +800,11 @@
   // Alle Stufen geschafft: Welche noch einmal?
   function stufenWahl(T) {
     const o = document.createElement('div'); o.className = 'overlay';
-    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(T.titel || stat(T.stufen[0]).titel)}"><h3>${esc(T.titel || stat(T.stufen[0]).titel)}</h3><p>Alles geschafft! Welche Stufe willst du noch einmal spielen?</p><div class="kd-wahl">${T.stufen.map((id, k) => `<button class="btn" data-stufe="${id}">Stufe ${stat(id).stufe || k + 1} <span class="stars">${STERN(sterne(id))}</span></button>`).join('')}</div><button class="btn" data-zu="1">Zurück zur Karte</button></div>`;
+    o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(T.titel || stat(T.stufen[0]).titel)}"><h3>${esc(T.titel || stat(T.stufen[0]).titel)}</h3><p>Alles geschafft! Welche Stufe willst du noch einmal spielen?</p><div class="kd-wahl">${T.stufen.map((id, k) => `<button class="btn" data-stufe="${id}">Stufe ${(!T.steine && stat(id).stufe) || k + 1} <span class="stars">${STERN(sterne(id))}</span></button>`).join('')}</div><button class="btn" data-zu="1">Zurück zur Karte</button></div>`;
     o.addEventListener('click', e => { const b = e.target.closest('[data-stufe],[data-zu]'); if (!b && e.target !== o) return; o.remove(); if (b && b.dataset.stufe) CA.openStation(ci, idx(b.dataset.stufe)); });
     document.body.appendChild(o); const b = o.querySelector('button'); if (b) b.focus();
   }
-  // Schild „Die Fleißigen“ (24.12.): erst die Figur wählen, dann geht es mit ihrer nächsten offenen Stufe weiter
+  // Flosses Schiff (24.12.): erst die Figur wählen, dann geht es mit ihrer nächsten offenen Stufe weiter
   const matrosen = A => A.wahl.map(w => ({ name: w.name, da: w.ids.filter(id => sterne(id)).length, von: w.ids.length, auf: offen(w.ids[0]) }));
   function figurenWahl(A) {
     const los = k => { const w = A.wahl[k], n = A.beben || A.paar ? w.ids[0] : w.ids.find(id => !sterne(id)); if (n) CA.openStation(ci, idx(n)); else stufenWahl({ stufen: w.ids, titel: `${A.name}: ${w.name}` }); };
@@ -898,30 +900,31 @@
     // Lehrkraft 23.12.: eine Karte für den ganzen Hafen nach dem Entwurf von Johannes (Bucht, Steg, 14 Steine). Jeder Stein ist eine
     // Station; ihre Stufen (seit 22.12. einzelne Aufgaben mit eigenen Sternen) stehen als Punkte darüber und kommen nacheinander dran.
     const K2 = CA.KAPITEL[k2].stationen, STEINE = [];
-    K2.filter(s => !s.bonus).forEach(s => { const b = s.basis || s.id, t = STEINE.find(x => x.basis === b); if (t) t.stufen.push(s.id); else STEINE.push({ basis: b, s, stufen: [s.id] }); });
-    // 24.12.: Die Stufen 3 bis 5 der fleißigen Stationen sind freiwillig und liegen gemeinsam auf dem Schild „Die Fleißigen“
+    K2.filter(s => !s.bonus).forEach(s => { const b = window.STEIN_VON(s), t = STEINE.find(x => x.basis === b); if (t) t.stufen.push(s.id); else STEINE.push({ basis: b, s, stufen: [s.id] }); });
+    // Die Stufen 2 bis 5 der fleißigen Stationen sind freiwillig und liegen gemeinsam auf Flosses Schiff (Mike 27.12.; Stufe 1 ist die letzte Runde im Boot der Figur)
     const FLEISS = [];
     K2.filter(s => s.bonus && s.basis).forEach(s => { let w = FLEISS.find(x => x.basis === s.basis); if (!w) FLEISS.push(w = { basis: s.basis, name: s.gruppe, ids: [] }); w.ids.push(s.id); });
     // Johannes 25.12.: drei Reihen statt vier. Der Steg endet mit der Prüfung am Ufer und geht direkt in die Brücke über. An der Ecke unten
     // links zweigt die Anlegestelle für Flosses Schiff ab, im freien Wasser darunter liegt das Seepferdchen-Duell.
-    const R1 = 214, R2 = 372, R3 = 526, WEG = [[60, R1], [848, R1], [848, R2], [34, R2], [34, R3], [935, R3]], X5 = [160, 310, 460, 610, 760]; // die senkrechten Stücke liegen ganz außen, damit kein Boot und kein Name darauf liegt; Bild dazu: hafen-steg
-    const ORT = [...X5.map(x => [x, R1]), ...X5.slice().reverse().map(x => [x, R2]), ...X5.slice(1).map(x => [x, R3])], BOOT_H = [.7298, .6122, .6198, .6336, .6198, .6534, .6275, .6519, .6122, .6198, .5908, .6198, .7008, .8122], BOOT_Y = [0, 8.594, 15.818, 23.161, 30.592, 38.049, 45.641, 53.197, 60.626, 67.896, 74.946, 82.167, 90.334, 100];
+    const R1 = 214, R2 = 372, R3 = 526, WEG = [[60, R1], [848, R1], [848, R2], [34, R2], [34, R3], [935, R3]], X4 = [170, 370, 570, 760]; // die senkrechten Stücke liegen ganz außen, damit kein Boot und kein Name darauf liegt; Bild dazu: hafen-steg
+    // Seit 27.12. neun Boote: vier, drei und zwei (die Prüfung zuletzt). BILD = welches der 14 gemalten Boote zu welchem Stein gehört; die fünf „fleißigen“ Bilder ruhen
+    const BILD = [0, 1, 3, 5, 7, 8, 10, 12, 13], ORT = [...X4.map(x => [x, R1]), [710, R2], [440, R2], [170, R2], [340, R3], [700, R3]], BOOT_H = [.7298, .6122, .6198, .6336, .6198, .6534, .6275, .6519, .6122, .6198, .5908, .6198, .7008, .8122], BOOT_Y = [0, 8.594, 15.818, 23.161, 30.592, 38.049, 45.641, 53.197, 60.626, 67.896, 74.946, 82.167, 90.334, 100];
     const HAFEN = { name: 'Mäusehafen', im: 'im Mäusehafen', nom: 'der Mäusehafen', sub: 'Hier lernst du mit allen Figuren schlagen.', tint: '#8CC4EA', muster: 'keins', strasse: ['#B8A27E', '#E9D8B4'], label: [40, 84], figur: 'die Figuren', aus: R3, steg: true, stegBild: 'hafen-steg',
       gruppen: ['Schlagen', 'Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Seepferdchen', 'Prüfung'], weg: WEG,
       teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [[ORT[i][0] - 20, ORT[i][1] + (t.s.boss ? 16 : 28)]], pfosten: [ORT[i][0] + 46, ORT[i][1]], nr: t.s.boss ? undefined : [String(i + 1)],
-        symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[i], y: BOOT_Y[i], stand: 3 } })),
+        symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[BILD[i]], y: BOOT_Y[BILD[i]], stand: 3 } })),
       abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', v: 3, name: 'Seepferdchen-Duell', box: [496, 620, 230, 200], wege: [], pfad: ['hafen-trittsteine', 407, 696, 106] },
         ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, kai: true, box: [38, 592, 310, 216], anleger: [[34, R3], [34, 742], [180, 742]], wege: [], wahl: FLEISS }] : [])] };
-    // Hochkant (Johannes 27.12.): fünf Reihen zu drei Booten, unten Flosses Schiff und die Seepferdchen-Insel. Wer hier etwas verschiebt, muss bilder/hafen-hoch.webp neu bauen (tools/hafen-neu/hoch.py)
-    const Q = [158, 330, 502, 674, 890], XL = [146, 312, 478], OL = [...XL.map(x => [x, Q[0]]), ...XL.slice().reverse().map(x => [x, Q[1]]), ...XL.map(x => [x, Q[2]]), ...XL.slice().reverse().map(x => [x, Q[3]]), [146, Q[4]], [326, Q[4]]];
-    const HAFEN_LANG = { bild: 'hafen-hoch', LW: 600, HH: 1450, gr: 88, breit: 1120, rand: 260, schildX: 462, aus: Q[4], label: [18, 22], weg: [[50, Q[0]], [574, Q[0]], [574, Q[1]], [26, Q[1]], [26, Q[2]], [574, Q[2]], [574, Q[3]], [26, Q[3]], [26, Q[4]], [590, Q[4]]],
-      teile: STEINE.map((t, i) => [[OL[i][0] - 26, OL[i][1] + (t.s.boss ? 22 : 36)], [OL[i][0] + (t.s.boss ? 72 : 60), OL[i][1]]]),
-      abs: [{ box: [368, 1238, 228, 204] }, { box: [38, 1042, 310, 216], anleger: [[26, Q[4]], [26, 1182], [180, 1182]], kaiY: 1069 }] };
-    // Breit für Laptop und Tablet quer (Mike 27.12.): zwei lange Stege mit je sieben Booten. Sie beginnen links am Ufer und führen dorthin zurück, rechts Flosses Schiff und die Seepferdchen-Insel.
+    // Hochkant (Johannes 27.12., seit neun Booten kürzer): drei Reihen zu drei Booten, unten Flosses Schiff und die Seepferdchen-Insel. Wer hier etwas verschiebt, muss bilder/hafen-hoch.webp neu bauen (tools/hafen-neu/hoch.py)
+    const Q = [158, 330, 546], XL = [146, 312, 478], OL = [...XL.map(x => [x, Q[0]]), ...XL.slice().reverse().map(x => [x, Q[1]]), [132, Q[2]], [264, Q[2]], [406, Q[2]]];
+    const HAFEN_LANG = { bild: 'hafen-hoch', LW: 600, HH: 1106, gr: 88, podest: 1.72, breit: 1120, rand: 260, schildX: 462, aus: Q[2], label: [18, 22], weg: [[50, Q[0]], [574, Q[0]], [574, Q[1]], [26, Q[1]], [26, Q[2]], [590, Q[2]]],
+      teile: STEINE.map((t, i) => [[OL[i][0] - 26, OL[i][1] + (t.s.boss ? 26 : 36)], [OL[i][0] + 60 - (i === 6 ? 4 : 0), OL[i][1]], [134, 156, 170][i - 6]]),
+      abs: [{ box: [368, 894, 228, 204] }, { box: [38, 698, 310, 216], anleger: [[26, Q[2]], [26, 838], [180, 838]], kaiY: 725 }] };
+    // Breit für Laptop und Tablet quer (Mike 27.12.): zwei lange Stege, oben fünf Boote, unten drei und das Prüfungsboot. Sie beginnen links am Ufer und führen dorthin zurück, rechts Flosses Schiff und die Seepferdchen-Insel.
     // Wer hier etwas verschiebt, muss bilder/hafen-breit.webp neu bauen (tools/hafen-neu/breit.py)
-    const B1 = 92, B2 = 266, OB = [...[0, 1, 2, 3, 4, 5, 6].map(k => [254 + k * 132, B1]), ...[0, 1, 2, 3, 4, 5].map(k => [1046 - k * 130, B2]), [246, B2]];
-    const HAFEN_BREIT = { bild: 'hafen-breit', gemalt: true, LW: 1500, HH: 440, gr: 84, podest: 1.75, breit: 2020, rand: 260, randY: 230, schildX: 12, aus: B2, label: [0, -400], weg: [[170, B1], [1118, B1], [1118, B2], [170, B2]],
-      teile: STEINE.map((t, i) => [[OB[i][0] - 24, OB[i][1] + (t.s.boss ? 21 : 34)], [OB[i][0] + (t.s.boss ? 68 : 57), OB[i][1]], t.s.boss ? 176 : 128]),
+    const B1 = 92, B2 = 266, OB = [...[0, 1, 2, 3, 4].map(k => [280 + k * 188, B1]), [1026, B2], [820, B2], [610, B2], [372, B2]];
+    const HAFEN_BREIT = { bild: 'hafen-breit', gemalt: true, LW: 1500, HH: 440, gr: 84, podest: 2.1, boot: 1.9, breit: 2020, rand: 260, randY: 230, schildX: 12, aus: B2, label: [0, -400], weg: [[170, B1], [1118, B1], [1118, B2], [170, B2]],
+      teile: STEINE.map((t, i) => [[OB[i][0] - 24, OB[i][1] + (t.s.boss ? 21 : 36)], [OB[i][0] + (t.s.boss ? 78 : 72), OB[i][1]], 184]),
       abs: [{ box: [1236, 6, 228, 204] }, { box: [1130, 226, 310, 216], anleger: [[1118, B2], [1118, 366], [1270, 366]], kaiY: 253 }] };
     const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];

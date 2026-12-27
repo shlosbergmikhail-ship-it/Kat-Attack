@@ -37,6 +37,7 @@
 ## Mäusehafen: breite Karte für Laptop und Tablet quer (Mike 27.12., Zweig `hafen-breit`)
 - [x] Zwei Stege mit je sieben Booten, füllt die ganze Breite, kein Rollen (`HAFEN_BREIT` in `js/katzendorf.js`, Bild `tools/hafen-neu/breit.py`, keine Credits). Das Ufer liegt links, damit die erste Reihe von links nach rechts läuft und der Steg am Ende zum Land zurückführt
 - [x] „Die Boote oben sind eingesperrt“ (Mike 27.12.): Zwischen den Stegen hängt jetzt eine Hängebrücke, ein leeres Boot fährt darunter hinaus. Auch die Brücke zur Katzenarena ist eine Hängebrücke, darunter fließt ein Bach statt Wiese (`gemalt` in `HAFEN_BREIT`)
+- [x] Neun Boote statt vierzehn (Mike 27.12.): „Der fleißige …“ und Flosses Matrosen waren dieselbe Übung. Stufe 1 ist jetzt die letzte Runde im Boot der Figur (`stein` in `js/content-k2.js`), Stufe 2 bis 5 sind freiwillig auf dem Schiff und gleich nach dem Boot offen. Alle IDs, Aufgaben und Sterne sind geblieben (147). Mit der vierten Stufe geht der Matrose an Bord
 - [ ] Freigabe von Mike, dann mergen; danach Katzenarena und Königshof mit derselben Technik (`cfg.breit`)
 
 ## Mäusehafen: jeder Schlag ganz zu sehen (Mike 27.12.)
