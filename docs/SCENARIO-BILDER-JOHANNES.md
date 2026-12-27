@@ -17,7 +17,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 
 | Nr. | Was | Dateien in `bilder/` | erstellt |
 |---|---|---|---|
-| 1 | Kapitän Flosse, ganze Figur | `videos/maeusehafen.mp4` (Hafenfilm, von Mike aus dem Bild gemacht), `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
+| 1 | **Ersetzt am 27.12., außer im Film.** Kapitän Flosse, ganze Figur | `videos/maeusehafen.mp4` (Hafenfilm, von Mike aus dem Bild gemacht), `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
 | 2 | **Ersetzt am 27.12.** Brettrahmen Mäusehafen | `brett-hafen.webp` | 23.12. |
 | 3 | **Ersetzt am 27.12.** Hafenkarte (Bucht) | `hafen-bucht.webp` | 23.12. |
 | 4 | **Ersetzt am 27.12.** Backhaus | `karte-backhaus.webp` | 24.12. |
@@ -122,6 +122,14 @@ Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 1 Credit pro Bild. Vorlagen für da
 | 101 | Zum Thron, Szene 1 (Brezel) | `k1-thron-1.webp` | 13 | `asset_vTKGyUtVySR7oXkfJxF2nnVb` | 3001 | `docs/bilder/figuren/neu-thron-szene-1.jpg` |
 | 102 | Zum Thron, Szene 2 (Baron) | `k1-thron-2.webp` | 14 | `asset_jfzxaRi5XcTRRJomEK6W3yjh` | 3002 | `docs/bilder/figuren/neu-thron-szene-2.jpg` |
 | 103 | Zum Thron, Szene 3 (Mira) | `k1-thron-3.webp` | 15 | `asset_ESkYQyNmVKBiUfzG2X9CavYw` | 3003 | `docs/bilder/figuren/neu-thron-szene-3.jpg` |
+
+## Neu im Starter-Tarif: Kapitän Flosse (27.12.2026)
+
+Starter-Tarif, Modell `bfl-flux-2-klein-9b`, insgesamt 12 Credits. Zuerst nur nach Beschreibung erzeugt (`asset_SKX1PPuwp4S1udubd9CR7gV4`, Seed 3101), dann daraus verfeinert. Kein altes Gratis-Bild als Vorlage. Pfeife und Seifenblasen sind im Programm gezeichnet. In den vier Szenen ist nur Flosse ausgetauscht. Bauskripte: `tools/flosse-neu/`. **Noch alt: Flosse im Hafenfilm `videos/maeusehafen.mp4`.**
+
+| Nr. | Was | Dateien in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
+|---|---|---|---|---|---|---|
+| 104 | Kapitän Flosse | `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 1 | `asset_r3cP5KLe6QRWPL11JiiimaEo` | 3103 | `docs/bilder/figuren/neu-flosse.jpg` |
 
 ## Erstellt, aber nicht im Spiel
 

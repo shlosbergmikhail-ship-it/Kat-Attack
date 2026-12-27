@@ -7,7 +7,7 @@
   const ruhig = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
   // Alles hängt an der Ergebniskarte: Wird sie geschlossen, ist auch Flosse weg. Knöpfe bleiben immer bedienbar.
   function flosse(o) {
-    const f = document.createElement('div'); f.className = 'hb-flosse'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = '<img alt="" src="bilder/flosse-pfeife.webp?v=1">';
+    const f = document.createElement('div'); f.className = 'hb-flosse'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = '<img alt="" src="bilder/flosse-pfeife.webp?v=2">';
     o.prepend(f);
     if (ruhig() || !f.animate) return;
     f.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(-4%)', offset: 0.7 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
