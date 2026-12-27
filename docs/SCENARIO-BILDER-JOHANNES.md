@@ -488,3 +488,6 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_5tCUaVzFZ2WsNriGkHGFyvBZ`, Seed 271
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_4ifSzhUAowCuj6nTB5cec3a1`, Seed 2715, 27.12.2026, 1 Bild, ohne Stilvorlage. Freigestellt in `bilder/zimmer-baum.webp`, Katzenohren am Häuschen entfernt. Datei: `zimmer-katzenbaum.jpg`. Das Schachbrett (`bilder/zimmer-brett.webp`) stammt aus `stationen-dinge.jpg`.
 
 Nachtrag 28.12.2026: Der Schachtisch im Zimmer (`bilder/zimmer-tisch.webp` mit leerem Brett, `bilder/zimmer-tisch-voll.webp` mit Figuren) ist aus `kruemel-denkt.png` herausgelöst (`tools/zimmer-neu/bauen.py`); `bilder/zimmer-brett.webp` gibt es nicht mehr.
+
+**Zimmer: Stuhl am Schachtisch** (Probe, 28.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_SkfeSV844isqn1xWnHmJkPFS`, Seed 2716, 28.12.2026, 1 Bild, ohne Stilvorlage. Freigestellt und im Holzton des Tisches in `bilder/zimmer-stuhl.webp`. Datei: `zimmer-stuhl.jpg`.

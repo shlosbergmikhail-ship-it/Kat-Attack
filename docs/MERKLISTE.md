@@ -155,3 +155,4 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - 28.12.: Schrank steht an der Wand neben der Fensterbank, nur noch ein Buntstiftbild (Kätzchen mit Pokal, klein der Baron). Idee offen: Geschenke aus den Kapiteln tauchen im Zimmer auf (Mütze am Schrank, Krone auf dem Kissen).
 - 28.12.: Der Spitzname steht ohne weißes Schild direkt auf der Kiste, der Ehrentitel oben neben „Mein Zimmer“. Schachtisch statt Schachbrett: Spielpferd hüpft Springerzüge; ab dem Schachcafé (Kapitel 6) stehen alle Figuren und eine Tasse da, und der Tisch führt ins Schachcafé.
 - [ ] Test `disco`: sehr selten (einmal in 3000 Zufallspartys) stehen am Ende nicht zwölf Katzen auf der Tanzfläche; ansehen.
+- 28.12.: Schachtisch groß mit Stuhl; der Knopf 🕒 für die Tageszeit ist weg (Lehrkraft). Zum Prüfen geht `CatAttack.fenster.probe('abend')` in der Konsole.

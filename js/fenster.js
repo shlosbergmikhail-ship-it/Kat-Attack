@@ -10,9 +10,8 @@
   // ---------- Tageszeit (Idee der Lehrkraft 27.12.) ----------
   // Die Uhr des Geräts entscheidet. Sonnenauf- und -untergang werden für die Mitte Deutschlands (51° Nord, 10° Ost) aus dem Datum
   // berechnet, damit es im Fenster dunkel wird, wenn es draußen dunkel wird: im Dezember um vier, im Juni erst nach neun.
-  const NAMEN = { morgen: 'Morgen', tag: 'Tag', abend: 'Abend', nacht: 'Nacht' };
   let laeuft = false;
-  let probe = null; // nur im Testmodus: von Hand gewählte Tageszeit
+  let probe = null; // nur zum Prüfen: CatAttack.fenster.probe('abend') in der Konsole
   function sonne(d) {
     const tag = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / 864e5);
     const neigung = -23.44 * Math.cos(2 * Math.PI * (tag + 11) / 365.25) * Math.PI / 180, breite = 51 * Math.PI / 180;
@@ -72,14 +71,6 @@
   }
   if (Element.prototype.animate) setInterval(auffrischen, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) auffrischen(); });
-  // Nur im Testmodus: alle Tageszeiten der Reihe nach ansehen
-  function probeKnopf(raum) {
-    if (!CA.intern.TEST || !raum) return;
-    const b = document.createElement('button'), wort = () => { b.textContent = '🕒 ' + (probe ? NAMEN[probe] : 'Jetzt: ' + NAMEN[zeit()]); };
-    b.type = 'button'; b.className = 'fe-probe'; b.id = 'fe-probe'; b.title = 'Nur im Testmodus: Tageszeit im Fenster ansehen'; wort();
-    b.addEventListener('click', () => { const R = [null, 'morgen', 'tag', 'abend', 'nacht']; probe = R[(R.indexOf(probe) + 1) % R.length]; wort(); auffrischen(); });
-    raum.appendChild(b);
-  }
   const ruhig = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function sprung(weiter) {
     if (laeuft) return;
@@ -116,8 +107,8 @@
     }
     setTimeout(() => { if (!fertig) document.addEventListener('click', tipp, true); }, 0);
   }
-  CA.fenster = { html, sprung, zeit, sonne, probeKnopf };
+  CA.fenster = { html, sprung, zeit, sonne, probe: z => { probe = z || null; auffrischen(); } };
   // Beim Start zeigt die App das Zimmer schon, bevor diese Datei geladen ist: dann das Fenster nachreichen
   const raum = document.querySelector('.home.zimmer .raum');
-  if (raum && !raum.querySelector('.fe-blick')) { raum.insertAdjacentHTML('afterbegin', html()); raum.dataset.zeit = zeit(); probeKnopf(raum); }
+  if (raum && !raum.querySelector('.fe-blick')) { raum.insertAdjacentHTML('afterbegin', html()); raum.dataset.zeit = zeit(); }
 })();

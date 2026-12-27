@@ -21,14 +21,14 @@
   const wolle = () => `<button type="button" class="zi-wolle" id="z-wolle" aria-label="Wollknäuel"><svg viewBox="0 0 150 90" aria-hidden="true"><path class="faden" d="M52 78C78 90 92 66 112 76S140 82 146 70" fill="none" stroke="#4a2208" stroke-width="6.5" stroke-linecap="round"/><path class="faden" d="M52 78C78 90 92 66 112 76S140 82 146 70" fill="none" stroke="#5b8fd0" stroke-width="3.5" stroke-linecap="round"/><g class="knaeuel"><circle cx="44" cy="46" r="36" fill="#5b8fd0" stroke="#4a2208" stroke-width="4"/><path d="M14 32C30 18 54 16 74 30M9 46C28 30 58 30 79 46M12 60C30 46 58 46 76 60M30 14C22 34 24 60 40 80M52 12C42 32 46 60 62 76" fill="none" stroke="#33619c" stroke-width="3.2" stroke-linecap="round"/><path d="M24 26c8-7 18-9 27-8" fill="none" stroke="#a9cbf2" stroke-width="4" stroke-linecap="round"/></g></svg></button>`;
   // Der Schachtisch: Das Spielpferd hüpft Springerzüge, zwei Felder gerade und eins zur Seite (Feldmitten in % des Tischbilds aus
   // tools/zimmer-neu/bauen.py). Nach vier Zügen steht es wieder am Anfang.
-  const RUNDE = [[[51.6, 28.4], [43.2, 25.6]], [[47.9, 23.4], [57.2, 19.3]], [[61.3, 20.6], [69.9, 23.3]], [[65.4, 25.4], [56, 29.9]]]; // Feld, dann das Feld an der Ecke des Winkels
+  const RUNDE = [[[51.6, 23.1], [43.2, 20.8]], [[47.9, 19.0], [57.2, 15.7]], [[61.3, 16.7], [69.9, 18.9]], [[65.4, 20.7], [56, 24.3]]]; // Feld, dann das Feld an der Ecke des Winkels
   const stelle = (el, [x, y]) => { el.style.left = x + '%'; el.style.top = y + '%'; };
   function springe(el, i) {
     if (!el || (el.getAnimations && el.getAnimations().length)) return i;
     const n = (i + 1) % 4, [von, ecke] = RUNDE[i], nach = RUNDE[n][0]; stelle(el, nach);
     if (!el.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return n;
     const mitte = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], B = (p, hoch, r, o, easing) => Object.assign({ left: p[0] + '%', top: p[1] - hoch + '%', transform: `translate(-50%, -93%) rotate(${r}deg)`, offset: o }, easing ? { easing } : {});
-    el.animate([B(von, 0, 0, 0, 'ease-out'), B(mitte(von, ecke), 17, -8, .3, 'ease-in'), B(ecke, 0, 0, .56, 'ease-out'), B(mitte(ecke, nach), 11, 8, .78, 'ease-in'), B(nach, 0, 0, 1)], { duration: 760 });
+    el.animate([B(von, 0, 0, 0, 'ease-out'), B(mitte(von, ecke), 14, -8, .3, 'ease-in'), B(ecke, 0, 0, .56, 'ease-out'), B(mitte(ecke, nach), 9, 8, .78, 'ease-in'), B(nach, 0, 0, 1)], { duration: 760 });
     return n;
   }
   // Ist das Schachcafé erreicht, dampft eine Tasse auf dem Tisch
