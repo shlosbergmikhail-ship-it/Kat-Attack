@@ -36,8 +36,8 @@ const K5B = win.KAPITEL_MATT2;
 const ALLE5 = [...win.KAPITEL5.stationen, ...K5B.stationen, ...win.KAPITEL_TREPPE.stationen, ...win.KAPITEL_DAME.stationen], stat = id => ALLE5.find(x => x.id === id);
 const KT = win.KAPITEL_TREPPE, KD = win.KAPITEL_DAME, idsT = KT.stationen.map(s => s.id), idsD = KD.stationen.map(s => s.id);
 // Lehrkraft 18.12.: Fluchtfelder, vier Mattbilder (Grundreihe, Todeskuss, Treppe, König+Dame/Turm), Matt oder nicht?, Prüfung
-t(K5.stationen.map(s => s.id).join() === ['k5-flucht', 'k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach', 'k5-matt-schach', 'k5-boss'].join() && !K5.stationen.some(s => s.bonus), 'Kapitel 5 (18.12.): Fluchtfelder, vier Mattbilder mit Vorführung, Matt oder nicht?, Prüfung');
-t(['k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach'].every(id => stat(id).erklaeren), 'Jedes Mattbild wird geführt erklärt (Lehrkraft 18.12.: das Kind macht den Mattzug selbst)');
+t(K5.stationen.filter(s => !s.bonus).map(s => s.id).join() === ['k5-flucht', 'k5-mattbilder', 'k5-matt-schach', 'k5-boss'].join() && K5.stationen.filter(s => s.bonus).map(s => s.id).join() === 'k5-mattfalle,k5-turmsturm', 'Kapitel 5 (18.12.): Fluchtfelder, vier Mattbilder mit Vorführung, Matt oder nicht?, Prüfung; dazu zwei Bonuslevel (Johannes 27.12.)');
+t(stat('k5-mattbilder').erklaeren.join() === 'grundreihe,kuss,treppe,einfach' && stat('k5-mattbilder').erklaeren.every(m => stat('k5-mattbilder').einleitung[m].length === 2), 'Jedes Mattbild wird geführt erklärt (Lehrkraft 18.12.: das Kind macht den Mattzug selbst)');
 { // Die Lehrstellungen: genau der angesagte Zug setzt matt, nur Turm, Dame und Könige (und beim Grundreihenmatt drei Bauern)
   global.window = global.window || global; const G = (() => { const src = require('fs').readFileSync(require('path').join(__dirname, '../js/k5.js'), 'utf8'); const m = src.match(/const GEFUEHRT = (\{[\s\S]*?\n  \});/); const reihe = r => Array.from({ length: 8 }, (_, f) => C.sqName(r * 8 + f)); return eval('(' + m[1] + ')'); })();
   const alle = Object.values(G).flat();
@@ -46,7 +46,6 @@ t(['k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach'].every(id => stat(
   t(['grundreihe', 'kuss', 'treppe'].every(k => G[k].length === 1) && G.einfach.length === 2 && /Dame/.test(G.einfach[0].zieh) && /Turm/.test(G.einfach[1].zieh), 'Je Mattbild ein Beispiel; Matt am Rand: erst die Dame, dann der Turm');
 t(alle.filter(B => !B.ohneCheck).every(B => B.weg && B.schlagen && B.dazwischen && /^Nein/.test(B.weg) && /^Nein/.test(B.schlagen) && /^Nein/.test(B.dazwischen)), 'Miras Matt-Check: zu jedem Mattbild die Antworten auf die drei Rettungswege (wegziehen, schlagen, dazwischen)');
 }
-t(stat('k5-grundreihe').stufen.every(x => x === 1), 'Grundreihenmatt so simpel wie möglich (nur Stufe 1)');
 t(K5B.stationen.map(s => s.id).join() === ['k5b-mattbilder', 'k5-matt-turm', 'k5-matt-dame', 'k5-matt-laeufer', 'k5-matt-springer', 'k5-matt-bauer', 'k5-pfad1-1', 'k5b-boss'].join(), 'Mattturm II: Mattbilder wiederholen, Matt mit jeder Figur, Schachpfad, Prüfung');
 // Lehrkraft 12.12. (abends): je Figur 4–5 Buchaufgaben, nur diese Figur setzt matt, freiwillig
 {
@@ -61,8 +60,7 @@ t(K5B.stationen.map(s => s.id).join() === ['k5b-mattbilder', 'k5-matt-turm', 'k5
     t(gut, `${id}: Mattturm II (${frei ? 'freiwillig' : 'Hauptweg'}), ${st ? st.fest.length : 0} leichte Aufgaben (höchstens 6 Figuren), je genau ein Matt und nur mit ${fig}`);
   }
 }
-t(pos('k5-matt-schach') > pos('k5-einfach') && K5.stationen[pos('k5-matt-schach')].arten.join() === 'matt,schach', 'Erst Mattbilder vorführen und setzen, dann Matt erkennen (ohne Patt; Lehrkraft 18.12.)');
-t(K5.stationen[pos('k5-einfach')].einfach.every(([f, bl]) => 'QR'.includes(f) && bl === 0), 'König und Dame/Turm: nur die Könige und die eine Figur (Lehrkraft 18.12.)');
+t(pos('k5-matt-schach') > pos('k5-mattbilder') && K5.stationen[pos('k5-matt-schach')].arten.join() === 'matt,schach', 'Erst Mattbilder vorführen und setzen, dann Matt erkennen (ohne Patt; Lehrkraft 18.12.)');
 t(!K5.stationen.some(s => /Patt/.test(s.intro || '') || s.typ === 'pattfalle' || (s.arten || []).includes('patt')), 'In Kapitel 5 kein Patt mehr');
 { const b = K5B.stationen.map(s => s.id); t(new Set([...ids, ...b, ...idsT, ...idsD]).size === ids.length + b.length + idsT.length + idsD.length, 'keine Kennung doppelt'); }
 t(pos('k5-flucht') === 0 && K5.stationen[0].demo === true, 'Einstieg: Fluchtfelder, mit Vorführung');
@@ -76,7 +74,7 @@ t(idsD.join() === ['k5-kuss', 'k5-damen-1', 'k5-erkennen', 'k5-pattfalle', 'k5-d
 t(['k5-damen-1', 'k5-damen-2', 'k5-damen-3'].every(id => { const st = KD.stationen.find(x => x.id === id); return st.typ === 'mattlehrgang' && !st.ohneVorfuehrung && st.hilfen.length === 2; }), 'Damenmatt 1 bis 3: mit Vorführung, je zwei Runden');
 t(KD.stationen.find(x => x.id === 'k5-damenmatt').hilfen.join() === 'kasten,ohne', 'Damenmatt allein: erst mit Kasten, dann ohne Hilfe');
 t(KD.stationen.find(x => x.id === 'kd-boss').typ === 'damenpruefung', 'Prüfung des Damenschlosses: Damenmatt ohne Hilfe');
-t(!/#/.test(K5.stationen[pos('k5-grundreihe')].intro), 'kein Notationszeichen im Pflichtweg');
+t(!/#/.test(K5.stationen[pos('k5-mattbilder')].intro), 'kein Notationszeichen im Pflichtweg');
 
 // ---------- 3. Lehrbuch-Stellungen: gültig, eindeutig, richtiges Mattbild, keine Voraussetzungen, natürliche Struktur ----------
 const rnd = rng(20261204);
@@ -110,7 +108,7 @@ for (const motiv of ['grundreihe', 'treppe', 'kuss', 'erstickt']) for (const stu
   if (motiv === 'treppe') t(stufe === 3 ? dame > 0 : dame === 0, `Treppenmatt Stufe ${stufe}: ${stufe === 3 ? 'jetzt auch mit Dame' : 'nur Türme, wie in der Vorführung'} (${dame} mit Dame)`);
 }
 // Die Vorführung ist Stufe 1; die Stationen beginnen mit Stufe 1 (nachmachen) und steigern sich
-for (const m of ['k5-treppe', 'k5-kuss']) { const st = stat(m), stufen = st.stufen || [1, 2, 3]; t(stufen[0] === 1 && stufen[stufen.length - 1] !== 1 && (m !== 'k5-kuss' ? stufen[stufen.length - 1] === 3 : stufen.includes('laeufer')) && st.anzahl >= stufen.length, `${m}: erste Aufgabe wie die Vorführung, letzte variiert${m === 'k5-kuss' ? ' (Todeskuss: einfache Varianten, Läufer als Beschützer)' : ''}`); }
+for (const m of ['k5-kuss']) { const st = stat(m), stufen = st.stufen || [1, 2, 3]; t(stufen[0] === 1 && stufen[stufen.length - 1] !== 1 && (m !== 'k5-kuss' ? stufen[stufen.length - 1] === 3 : stufen.includes('laeufer')) && st.anzahl >= stufen.length, `${m}: erste Aufgabe wie die Vorführung, letzte variiert${m === 'k5-kuss' ? ' (Todeskuss: einfache Varianten, Läufer als Beschützer)' : ''}`); }
 
 // ---------- 4. Fluchtfelder ----------
 for (const stufe of [1, 2, 3]) {

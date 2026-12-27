@@ -155,7 +155,11 @@
       if (st.demo) ctx.board.set({ lens: CA.k4.kingLens(pos.s, 'b') }); // die Lupe zeigt, warum
       ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + (P.erkl || ERKL[P.art]), ok ? 'good' : 'bad');
       const w = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Weiter</button>');
-      w.querySelector('button').addEventListener('click', () => { ctx.tray(null); k++; if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); });
+      w.querySelector('button').addEventListener('click', () => {
+        ctx.tray(null); k++; ctx.board.set({ lens: null });
+        const weiter = () => { if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, faellt = P.art === 'matt' && CA.koenigFaellt ? CA.koenigFaellt() : 0;
+        if (faellt) ctx.later(weiter, faellt); else weiter();
+      });
     }
     ctx.buttons({});
     if (st.demo) vorfuehrung().then(ok => { if (ok) show(); }); else show();
@@ -420,9 +424,10 @@
     return true;
   }
   // Ein Beispiel: Stellung zeigen und erklären, dann leuchten Figur und Zielfeld, das Kind zieht selbst, dann „Matt!“
-  async function gefuehrt(ctx, beispiele, schluss) {
+  async function gefuehrt(ctx, beispiele, schluss, ab = 0, W = {}) { // ab: ab welchem Beispiel; W.vor(n) vor, W.nach(n) nach jedem Beispiel
     const pos = position(ctx), b = ctx.board;
-    for (let n = 0; n < beispiele.length; n++) {
+    for (let n = ab; n < beispiele.length; n++) {
+      if (W.vor && !await W.vor(n)) return false;
       const B = beispiele[n], von = S(B.zug.slice(0, 2)), nach = S(B.zug.slice(2, 4));
       const mk = extra => { const m = {}; (B.zone || []).forEach(q => { m[S(q)] = 'zone'; }); (B.gut || []).forEach(q => { m[S(q)] = 'good'; }); return { ...m, ...extra }; };
       ctx.counter(beispiele.length > 1 ? `Beispiel ${n + 1}/${beispiele.length}` : 'Erklärung');
@@ -455,15 +460,27 @@
       });
       if (!ok) return false;
       if (!B.ohneCheck && B.weg) { if (!await knopf(ctx, 'Prüfen')) return false; if (!await mattCheck(ctx, pos, B)) return false; }
+      if (W.nach) W.nach(n);
       if (!await knopf(ctx, n + 1 < beispiele.length ? 'Weiter' : schluss)) return false;
       b.set({ lens: null });
+      const faellt = CA.koenigFaellt ? CA.koenigFaellt() : 0; if (faellt && !await ctx.wait(faellt)) return false; // erst die Erklärung lesen, dann kullert er
     }
     return true;
   }
   CA.k5fuehren = gefuehrt;
+  // Alle Mattbilder in einer Station (Johannes 27.12.): Jedes Bild stellt sich vor; der Stand bleibt gespeichert, bis alle geschafft sind
+  async function mattbilder(ctx, st) {
+    const liste = st.erklaeren.flatMap(m => GEFUEHRT[m].map((B, i) => ({ ...B, bild: m, erstes: i === 0 }))), P = CA.progress(), ab = Math.min(liste.length - 1, Math.max(0, Math.round(Number(P.mattbild)) || 0));
+    const ok = await gefuehrt(ctx, liste, 'Verstanden', ab, {
+      async vor(n) { if (!liste[n].erstes || !n) return true; const [name, text] = st.einleitung[liste[n].bild]; const k = await ctx.overlay(`<h3>${name}</h3><p>${text}</p>`, ['Los!']); return ctx.alive() && k >= 0; },
+      nach(n) { P.mattbild = n + 1 < liste.length ? n + 1 : 0; CA.store.save(P); }
+    });
+    if (ok) ctx.finish(3, st.fertigText);
+  }
   TYPES.mate = async (ctx, st) => {
     // Lehrkraft 18.12.: Mattbilder im Mattturm werden nur erklärt, das Kind macht den Mattzug selbst (keine Übungsserie).
     // Im Training (kurz) gibt es stattdessen drei kurze Aufgaben zum Mattbild.
+    if (Array.isArray(st.erklaeren) && !st.kurz) return mattbilder(ctx, st);
     if (st.erklaeren && !st.kurz) {
       // Lehrkraft 18.12. nachmittags: auch „Matt am Rand“ nur erklären; geübt wird danach mit „Matt oder nur Schach?“
       if (!await gefuehrt(ctx, GEFUEHRT[st.erklaeren], 'Verstanden')) return;
@@ -474,7 +491,8 @@
     const D = window.K5DATEN;
     let list;
     const stufen = st.stufen || [1, 2, 3]; // Stufe je Aufgabe: erst wie in der Vorführung, dann variieren
-    if (st.einfach) list = st.einfach.map(([f, bl]) => () => einfachAufgabe(f, bl));
+    if (Array.isArray(st.erklaeren)) list = [() => einfachAufgabe('Q', 0), () => einfachAufgabe('R', 0), ...['grundreihe', 'kuss', 'treppe'].map(m => () => motivAufgabe(m, 1))]; // Training: jedes Mattbild einmal
+    else if (st.einfach) list = st.einfach.map(([f, bl]) => () => einfachAufgabe(f, bl));
     // feste Buchaufgaben mit Lösung (Lehrkraft 12.12. abends: „Matt mit dem Turm“ usw. als freiwillige Vertiefung)
     else if (st.fest) list = st.fest.map(([fen, loesung]) => () => ({ fen: fen.includes(' ') ? fen : fen + ' w - - 0 1', loesung, matts: [loesung], motiv: 'fest' }));
     else if (st.motiv) list = Array.from({ length: st.anzahl }, (_, i) => () => motivAufgabe(st.motiv, stufen[Math.min(i, stufen.length - 1)]));
@@ -509,7 +527,7 @@
             return { ok: true, blitzKing: true, text: 'Matt!', frage: { text: 'Welches Mattbild war das?', optionen, erklaerung: `Das war ein ${nameOf(motiv)}. ${MB.MOTIVE[motiv].erklaerung}` } };
           }
           const bild = motiv && !['andere', 'leicht'].includes(motiv) && !st.motiv ? ` Das war ein ${nameOf(motiv)}.` : '';
-          return { ok: true, blitzKing: true, text: 'Matt!' + bild };
+          return { ok: true, matt: true, blitzKing: true, text: 'Matt!' + bild };
         }
         if (inCheck(after)) {
           const esc = legalMoves(after)[0];
@@ -522,8 +540,8 @@
       lensRescue: 'b',
       tip1: (P, s) => { const L = CA.k4.kingLens(s, 'b'), v = profi(P); return { lens: 'b', text: CA.k4.lensText(L ? L.n : 0) + (v.length ? ' ' + HINWEIS[v[0]] : '') }; },
       // Nachtraining nach der Prüfung: Fluchtfelder, Matt erkennen und das Mattbild der verpassten Aufgabe
-      art: P => { if (P.einfach) return 'k5-einfach'; const m = MB.classify(P.fen, P.loesung); return { grundreihe: 'k5-grundreihe', treppe: 'k5-treppe', kuss: 'k5-todeskuss', erstickt: 'k5-erstickt', leicht: 'k5-pfad1-1' }[m] || 'k5-flucht'; },
-      nachtraining: { 'k5-einfach': ['k5-einfach'], 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-todeskuss': ['k5-todeskuss'], 'k5-erstickt': ['k5-erstickt'], 'k5-pfad1-1': ['k5-pfad1-1'], 'k5-flucht': ['k5-flucht', 'k5-matt-schach'] }
+      art: P => { if (P.einfach) return 'k5-mattbilder'; const m = MB.classify(P.fen, P.loesung); return { grundreihe: 'k5-mattbilder', treppe: 'k5-mattbilder', kuss: 'k5-mattbilder', erstickt: 'k5-erstickt', leicht: 'k5-pfad1-1' }[m] || 'k5-flucht'; },
+      nachtraining: { 'k5-mattbilder': ['k5-mattbilder'], 'k5-erstickt': ['k5-erstickt'], 'k5-pfad1-1': ['k5-pfad1-1'], 'k5-flucht': ['k5-flucht', 'k5-matt-schach'] }
     });
   };
 
@@ -534,7 +552,7 @@
   // matt innerhalb von 50 eigenen Zügen (mattlehrgang-station.js, CA.damenmattPruefung).
   // Ein bestandener Teil wird gespeichert und bei einem neuen Versuch nicht noch einmal geprüft; beide Teile werden
   // immer gespielt, damit jeder Teil für sich nachgewiesen werden kann. Nach dem Bestehen wird der Speicher geleert.
-  const TEIL1_NACH = { 'k5-grundreihe': ['k5-grundreihe'], 'k5-treppe': ['k5-treppe'], 'k5-kuss': ['k5-kuss'], 'k5-pattfalle': ['k5-pattfalle'], 'k5-flucht': ['k5-flucht', 'k5-erkennen'] };
+  const TEIL1_NACH = { 'k5-grundreihe': ['k5-mattbilder'], 'k5-treppe': ['k5-mattbilder'], 'k5-kuss': ['k5-kuss'], 'k5-pattfalle': ['k5-pattfalle'], 'k5-flucht': ['k5-flucht', 'k5-erkennen'] };
   function teil1(ctx, st) {
     return new Promise(res => {
       const list = pruefungsAufgaben();

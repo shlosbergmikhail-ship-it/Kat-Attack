@@ -51,7 +51,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 4c. Kapitel 5 (12.12.): Matt in 1 ist Übung nach den Mattbildern
   {
     CA.KAPITEL.slice(0, 4).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 1; }));
-    ['k5-flucht', 'k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach', 'k5-matt-schach'].forEach(id => { P.stars[id] = 1; }); karte();
+    ['k5-flucht', 'k5-mattbilder', 'k5-matt-schach'].forEach(id => { P.stars[id] = 1; }); karte();
     t(offen(4, 'k5-boss'), 'K5 (Lehrkraft 18.12.): nach den Mattbildern und „Matt oder nicht?“ ist die Prüfung offen');
     const ci7 = CA.KAPITEL.findIndex(c => c.id === 'k5b');
     t(ci7 === 6 && ['k5-matt-laeufer', 'k5-matt-springer', 'k5-matt-bauer'].every(id => knopf(ci7, id).classList.contains('bonus')) && !['k5-matt-turm', 'k5-matt-dame'].some(id => knopf(ci7, id).classList.contains('bonus')), 'Mattturm II: Turm und Dame Pflicht; Läufer, Springer, Bauer freiwillig');

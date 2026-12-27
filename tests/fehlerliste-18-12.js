@@ -27,10 +27,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const avatar = () => (doc.querySelector('.say-row .avatar').getAttribute('style').match(/kopf-(\w+)\.png/) || [])[1]; // seit 24.12. gemalte Gesichter statt Buchstaben
 
   // F1: Todeskuss – ein anderes Matt wird gelobt, ein bloßes Schach bekommt eine eigene Antwort
-  await oeffne('k5-todeskuss');
+  CA.progress().mattbild = 1; await oeffne('k5-mattbilder'); { const los = [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!'); if (los) { los.click(); await sleep(150); } }
   knopf(/^Weiter$/).click(); await sleep(150);
   await zieh('h4', 'h8');
-  t(/^Auch Matt/.test(sag()) && CA.starsOf('k5-todeskuss') === 0, 'F1: Dh8 ist auch Matt und wird gelobt („' + sag().slice(0, 30) + '“), die Station läuft weiter');
+  t(/^Auch Matt/.test(sag()) && CA.starsOf('k5-mattbilder') === 0, 'F1: Dh8 ist auch Matt und wird gelobt („' + sag().slice(0, 30) + '“), die Station läuft weiter');
   await zieh('h4', 'a4');
   t(/Schach, aber noch kein Matt/.test(sag()), 'F1: Da4 ist nur Schach und bekommt eine eigene Antwort');
   await zieh('h4', 'h3');
