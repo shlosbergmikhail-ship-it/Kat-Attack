@@ -158,8 +158,13 @@ Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 4 Credits (vier Entwürfe), keine V
 | 116 | Stein 7 (Schwerter und Turm), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_UTPQE1hauS2FWezKZ3ZRcuei` | 3503 | `docs/bilder/figuren/hof-steine-c3.jpg` |
 | 117 | Steine 9 und 10 (Wegweiser, Plan), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_SKojB7p3S3zRyTFbqncYNaWx` | 3504 | `docs/bilder/figuren/hof-steine-d1.jpg` |
 | 118 | Prüfung (Krone auf Samtkissen), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_aLLASSEQ4TgigrJdAq9xNK29` | 3504 | `docs/bilder/figuren/hof-steine-d2.jpg` |
+| 133 | Kapitän Flosse wie im Hafenfilm V17, ganze Figur mit Pfeife; Vorlagen: zwei Einzelbilder aus dem Film (`asset_C7Rv3wG5nX7vhnvuknqvaDpY`, `asset_q9K9SGrtJQQbRWTuQhETrVAf`) | `kopf-flosse.png`, `flosse-pfeife.webp` | 2 | `asset_pbywj3oU6mQYLHeufR9p11gb` | 3651 | `docs/bilder/figuren/flosse-film-pfeife.jpg` |
+| 134 | Flosse ruft empört; Vorlage: Bild 133 | `k2-start-3.webp` | 2 | `asset_T83Rw6wapza42GVG6UUVBAxp` | 3652 | `docs/bilder/figuren/flosse-film-ruft.jpg` |
+| 135 | Flosse lacht und hält fest; Vorlage: Bild 133 | `k2-start-4.webp` | 2 | `asset_votoS7Lq877T6dspTbBVGTwS` | 3653 | `docs/bilder/figuren/flosse-film-lacht.jpg` |
+| 136 | Flosse zeigt aufs Boot; Vorlage: Bild 133 | `k2-baron-2.webp` | 2 | `asset_V3Kr1eKZFu7xPnncNGWbAs9T` | 3654 | `docs/bilder/figuren/flosse-film-zeigt.jpg` |
+| 137 | Flosse salutiert mit Orden; Vorlage: Bild 133 | `k2-dank.webp` | 2 | `asset_TXXWyNnJF2ycmLp335pVioNW` | 3655 | `docs/bilder/figuren/flosse-film-orden.jpg` |
 
-Nr. 108 bis 110: zusammen 12 Credits (je vier Entwürfe). Bauskript: `tools/hof-bonus/bonus.py`. Nr. 111 bis 118: zusammen 16 Credits, Bauskript `tools/hof-steine/steine.py`. Die hohe Karte `hof-hoch.webp` ist ohne neue Credits aus `hof-karte.webp` gebaut (`tools/hof-steine/hoch.py`).
+Nr. 108 bis 110: zusammen 12 Credits (je vier Entwürfe). Bauskript: `tools/hof-bonus/bonus.py`. Nr. 133 bis 137: zusammen 20 Credits (je vier Entwürfe), Bauskripte `tools/flosse-film/`; ersetzt Bild 104 im Spiel. Nr. 119 bis 132 liegen noch in anderen Zweigen. Nr. 111 bis 118: zusammen 16 Credits, Bauskript `tools/hof-steine/steine.py`. Die hohe Karte `hof-hoch.webp` ist ohne neue Credits aus `hof-karte.webp` gebaut (`tools/hof-steine/hoch.py`).
 
 ## Erstellt, aber nicht im Spiel
 

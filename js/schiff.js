@@ -14,7 +14,7 @@
     bauer: ['Schrubb, schrubb! Der erste Dreck ist weg.', 'Schon fast sauber!', 'Alles blitzblank!', 'Der Bauer kommt an Bord!']
   };
   const OHNE_MAST = 'Das Segel liegt bereit. Jetzt brauchen wir noch den Mast!';
-  const img = (name, cls = '') => `<img class="${cls}" src="bilder/${name}.webp?v=${/^schiff|^matrose|^flosse/.test(name) ? 2 : 1}" alt="" draggable="false">`;
+  const img = (name, cls = '') => `<img class="${cls}" src="bilder/${name}.webp?v=${/^flosse/.test(name) ? 3 : /^schiff|^matrose/.test(name) ? 2 : 1}" alt="" draggable="false">`;
   // Solange der Mast nicht steht, liegt das Segel gerollt an Deck: je Stufe eine Rolle mehr
   const ROLLE = (n, neu) => `<svg class="sf-rolle${neu ? ' sf-neu' : ''}" viewBox="0 0 830 650" aria-hidden="true">${[[430, 420], [446, 396], [462, 372]].slice(0, n).map(([x, y]) =>
     `<g transform="translate(${x} ${y})"><rect width="150" height="26" rx="13" fill="#FFF3CF" stroke="#3A1808" stroke-width="5"/><path d="M34 2.500h24v21H34zM92 2.500h24v21H92z" fill="#1E97E8"/><rect width="150" height="26" rx="13" fill="none" stroke="#3A1808" stroke-width="5"/></g>`).join('')}</svg>`;
