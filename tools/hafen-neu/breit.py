@@ -57,9 +57,23 @@ def ende(Q,l,r):
 def waag(x0,x1,y,s=0,l=False,r=False): leg(ende(lang((x1-x0)*Z,s),l,r),x0,y-24)
 def senk(x,y0,y1,s=300): leg(np.rot90(lang((y1-y0)*Z,s)[:DH]).copy(),x-24,y0)
 UFER=144
-waag(UFER,RE+24,R1,0,True,True); senk(RE,R1+24,R2-22); waag(UFER,RE+24,R2,420,True,True); senk(RE,R2+24,KAI-20,120)
+waag(UFER,RE+24,R1,0,True,True); waag(UFER,RE+24,R2,420,True,True); senk(RE,R2+24,KAI-20,120)
+# --- Gewölbte Brücke statt eines flachen Verbindungsstegs: Darunter fahren die Boote der oberen Reihe hinaus (Mike 27.12.: „die Boote oben sind eingesperrt“). Ein leeres Boot fährt gerade durch.
+def malen(farbe,m):
+    global w; w=w*(1-m[...,None])+np.array(farbe,f)*m[...,None]
+by0,by1=R1+22,R2-20; BY=188; b=np.array(Image.open(B+'hafen-boote.webp').convert('RGBA'))[2380:2532,:655].astype(f); b[:,:436]=0; b[...,:3]*=b[...,3:]/255 # Rumpf vom Boot „Die Dame schlägt“, die Mitte mit den Figuren liegt unter der Brücke
+bk=136*Z/655; b=cv2.resize(b,None,fx=bk,fy=bk,interpolation=cv2.INTER_AREA); X,Y=round((RE+25-436*136/655+RX)*Z),round((BY-18+RY)*Z); m=b[...,3:]/255; v=w[Y:Y+b.shape[0],X:X+b.shape[1]]; v[:]=v*(1-m)+b[...,:3]
+w=np.ascontiguousarray(w)
+for (x0,y,n) in ((1152,207,38),(1196,201,16),(1160,215,22),(1078,226,12)): strich([(x0+k,y+1.6*np.sin(k/5.)) for k in range(0,n+1,2)],(196,228,248),3)
+hy=np.arange(by0*Z,by1*Z); t=(hy-hy[0])/(len(hy)-1); auf=np.sin(np.pi*t); D=np.rot90(lang(len(hy),300)[:DH]).copy(); BB=DH+44; mx=np.zeros((len(hy),BB),f); my=np.repeat(np.arange(len(hy),dtype=f)[:,None],BB,1)
+for i,a in enumerate(auf): halb=DH/2+12*a; mx[i]=(np.arange(BB)-BB/2)/halb*(DH/2)+DH/2
+D=cv2.remap(D,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT); D[...,:3]=np.minimum(D[...,:3]*(.86+.26*auf[:,None,None]),D[...,3:])
+sb=np.zeros((H,W),f); y=int((by0+RY)*Z); x=int((RE+RX)*Z-BB/2)
+for i,a in enumerate(auf): sb[y+i+int(14*a),x+int(34*a):x+int(34*a)+BB]=np.maximum(sb[y+i+int(14*a),x+int(34*a):x+int(34*a)+BB],D[i,:,3]/255)
+malen((14,58,102),cv2.GaussianBlur(cv2.morphologyEx(sb,cv2.MORPH_CLOSE,np.ones((5,5))),(0,0),5)*.42)
 A=O[...,3]/255; sch=cv2.GaussianBlur(np.roll(np.roll(A,14,0),6,1),(0,0),7)*.42
 w=w*(1-sch[...,None])+np.array((18,70,118),f)*sch[...,None]; w=w*(1-A[...,None])+O[...,:3]
+m=D[...,3:]/255; v=w[y:y+len(hy),x:x+BB]; v[:]=v*(1-m)+D[...,:3]
 # --- Trittsteine vom oberen Steg zur Seepferdchen-Insel
 T=np.array(Image.open(B+'hafen-trittsteine.webp').convert('RGBA')); n,l,s,_=cv2.connectedComponentsWithStats((T[...,3]>60).astype(np.uint8)); st=sorted([i for i in range(1,n) if s[i,4]>2000],key=lambda i:s[i,0])
 for i,(x,y) in zip(st,((1168,100),(1206,112),(1244,122))):
