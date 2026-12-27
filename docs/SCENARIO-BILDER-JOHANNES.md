@@ -29,9 +29,9 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 10 | **Gelöscht am 27.12., war unbenutzt.** Das Nachbeben | `karte-nachbeben.webp` | 24.12. |
 | 11 | **Ersetzt am 27.12.** Thron im Tellerspiel und Kartenstein „Zum Thron!“ | `thron.webp`, `karte-thron.webp` | 24.12. |
 | 12 | **Ersetzt am 27.12.** Teller im Tellerspiel | `teller.webp` | 24.12. |
-| 13 | Zum Thron, Szene 1 (Brezel) | `k1-thron-1.webp` | 24.12. |
-| 14 | Zum Thron, Szene 2 (Baron) | `k1-thron-2.webp` | 24.12. |
-| 15 | Zum Thron, Szene 3 (Mira) | `k1-thron-3.webp` | 24.12. |
+| 13 | **Ersetzt am 27.12.** Zum Thron, Szene 1 (Brezel) | `k1-thron-1.webp` | 24.12. |
+| 14 | **Ersetzt am 27.12.** Zum Thron, Szene 2 (Baron) | `k1-thron-2.webp` | 24.12. |
+| 15 | **Ersetzt am 27.12.** Zum Thron, Szene 3 (Mira) | `k1-thron-3.webp` | 24.12. |
 | 16 | **Ersetzt am 27.12.** Heckenlabyrinth | `karte-hecke.webp` | 24.12. |
 | 17 | **Ersetzt am 27.12.** Heckenlabyrinth im Dunkeln | `karte-hecke-nacht.webp` | 24.12. |
 | 18 | **Ersetzt am 27.12.** Großputz | `karte-putz.webp` | 24.12. |
@@ -112,6 +112,16 @@ Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 1 Credit pro Bild, keine alten Bild
 | 98 | Matrosen Turm, Läufer, Dame, Springer | `matrose-turm.webp`, `matrose-laeufer.webp`, `matrose-dame.webp`, `matrose-springer.webp` | 24, 25 | `asset_ZHo4EoxBoUAFSLphwuDRVBXq` | 2912 | `docs/bilder/figuren/neu-matrosen.jpg` |
 | 99 | Matrose Bauer | `matrose-bauer.webp` | 23 | `asset_xhfcwaUXjwHc1R65AvkNu1jA` | 2912 | `docs/bilder/figuren/neu-matrose-bauer.jpg` |
 | 100 | Fischdiebe | `dieb-schleicht.webp`, `dieb-ertappt.webp` | 27 | `asset_MfvgewmqsatdisVH8CxkcgTf` | 2913 | `docs/bilder/figuren/neu-diebe.jpg` |
+
+## Neu im Starter-Tarif: Szenen vor „Zum Thron!“ (27.12.2026)
+
+Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 1 Credit pro Bild. Vorlagen für das Aussehen: Mikes Figuren Brezel, Baron und Mira (Herkunft mit Mike klären), dazu der neue Thron. Bauskript: `tools/kapitel1-neu/thron-szenen.py`.
+
+| Nr. | Was | Datei in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
+|---|---|---|---|---|---|---|
+| 101 | Zum Thron, Szene 1 (Brezel) | `k1-thron-1.webp` | 13 | `asset_vTKGyUtVySR7oXkfJxF2nnVb` | 3001 | `docs/bilder/figuren/neu-thron-szene-1.jpg` |
+| 102 | Zum Thron, Szene 2 (Baron) | `k1-thron-2.webp` | 14 | `asset_jfzxaRi5XcTRRJomEK6W3yjh` | 3002 | `docs/bilder/figuren/neu-thron-szene-2.jpg` |
+| 103 | Zum Thron, Szene 3 (Mira) | `k1-thron-3.webp` | 15 | `asset_ESkYQyNmVKBiUfzG2X9CavYw` | 3003 | `docs/bilder/figuren/neu-thron-szene-3.jpg` |
 
 ## Erstellt, aber nicht im Spiel
 
@@ -204,17 +214,17 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_qAHnadDhPRXHBo1EuLXPPH6e`
 
 > Children's game item sprites, exactly three separate round porcelain plates side by side in one horizontal row with wide gaps between them, same size, seen from slightly above. Each plate is white porcelain with a cobalt blue decorated rim. Left plate: orange pumpkin soup with a cream swirl. Middle plate: two big round golden dumplings in brown gravy. Right plate: one slice of pink strawberry cake with a red cherry on top. Food is large and fills the plate. Warm hand-painted cartoon style, thick clean dark brown outline, soft shading, chunky simple shapes readable at tiny size. Completely flat uniform bright green background #00FF00, no table, no shadow, no cutlery, no text.
 
-**13. Zum Thron, Szene 1 (Brezel)**  
+**13. Zum Thron, Szene 1 (Brezel)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_Ukh3P72QyNQhGR4DGSgUc8hH`
 
 > Children's storybook game scene, wide shot. The chubby baker cat from the reference image, exactly same design: cream and dark brown face, white chef hat, white apron over mustard skirt, orange arms, striped tail, brown boots. She stands happily on the right side in a warm castle dining hall, full body visible, eyes closed laughing, holding a big silver tray with a shiny silver dome cover. On the left an empty royal throne with golden carved frame and red velvet with a small crown on top. Behind her a tall wooden cupboard with white and blue porcelain plates. Red carpet, warm evening window light. Clean polished cartoon vector style with soft shading, warm colors, no people, no text.
 
-**14. Zum Thron, Szene 2 (Baron)**  
+**14. Zum Thron, Szene 2 (Baron)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_8UgKi6NGsuA1bvzfg3vTv7bD`
 
 > Children's storybook game scene. The white aristocratic cat from the reference image, exactly same design: white angular fur, black ears with pink inside, golden monocle with chain, thin curled black moustache, small black goatee, burgundy jacket, cream cravat. He lies relaxed on top of a tall wooden cupboard in a warm castle dining hall, looking away innocently, while one white paw pushes a white plate with blue rim over the edge of the cupboard. The plate tips and is about to fall. Below on the cupboard shelves are stacked white and blue porcelain plates. Red curtains, warm evening window light. Clean polished cartoon vector style with soft shading, warm colors, exactly one cat, no text.
 
-**15. Zum Thron, Szene 3 (Mira)**  
+**15. Zum Thron, Szene 3 (Mira)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_TzTJU8RJuUq7qpxx2Xt2yqkJ`
 
 > Children's storybook game scene, wide shot. The black cat teacher from the reference image, exactly same design: black angular fur, round red glasses, green eyes, long teal cloak with golden trim over a cream dress, brown boots, red ribbon on tail. She stands on the right in a warm castle dining hall, full body visible, and points with her paw down at one round dark shadow on the stone floor in the middle. On the left stands a large white wooden chess king piece with a cross on top, about as tall as her waist. Red carpet, tall wooden cupboard with white and blue plates in the background, warm evening window light. Clean polished cartoon vector style with soft shading, warm colors, exactly one cat, no text.
