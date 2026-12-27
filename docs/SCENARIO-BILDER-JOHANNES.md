@@ -17,7 +17,7 @@ Das ist eine Übersicht, keine Rechtsberatung.
 
 | Nr. | Was | Dateien in `bilder/` | erstellt |
 |---|---|---|---|
-| 1 | **Ersetzt am 27.12., außer im Film.** Kapitän Flosse, ganze Figur | `videos/maeusehafen.mp4` (Hafenfilm, von Mike aus dem Bild gemacht), `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
+| 1 | **Ersetzt am 27.12.** (auch im Film, seit Fassung V17 von Mike) Kapitän Flosse, ganze Figur | `videos/maeusehafen.mp4` (Hafenfilm, früher von Mike aus dem Bild gemacht), `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 23.12. |
 | 2 | **Ersetzt am 27.12.** Brettrahmen Mäusehafen | `brett-hafen.webp` | 23.12. |
 | 3 | **Ersetzt am 27.12.** Hafenkarte (Bucht) | `hafen-bucht.webp` | 23.12. |
 | 4 | **Ersetzt am 27.12.** Backhaus | `karte-backhaus.webp` | 24.12. |
