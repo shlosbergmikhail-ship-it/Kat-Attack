@@ -545,12 +545,13 @@
     $('#kz-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#kz-los').click(); });
     window.scrollTo(0, 0);
   }
-  // Lehrkraft 23.12.: Das Kätzchen sitzt bei jedem Besuch woanders: im Karton, auf dem Schrank oder auf dem Katzenbaum
-  const PLAETZE = ['karton', 'schrank', 'baum'];
+  // Lehrkraft 23.12.: Das Kätzchen sitzt bei jedem Besuch woanders: im Karton, auf dem Schrank oder auf der Fensterbank
+  // Seit dem Fensterplatz (27.12.) liegt es am liebsten auf der Bank am Fenster; abends und nachts schläft es dort eingerollt
+  const PLAETZE = ['karton', 'schrank', 'bank', 'bank'];
   let platz = null;
   function katzenPlatz() { const frei = PLAETZE.filter(p => p !== platz); return (platz = frei[Math.floor(Math.random() * frei.length)]); }
-  // Haltung je Platz: im Karton sitzt es, auf dem Schrank liegt es ausgestreckt, auf dem Katzenbaum schläft es eingerollt (oder sitzt)
-  const katzenHaltung = p => p === 'schrank' ? 'lang' : p === 'baum' && Math.random() < .7 ? 'rolle' : 'sitzt';
+  // Haltung je Platz: im Karton sitzt es, auf dem Schrank liegt es ausgestreckt, auf der Fensterbank schläft es eingerollt (oder sitzt)
+  const katzenHaltung = p => p === 'schrank' ? 'lang' : p === 'bank' && Math.random() < (CatAttack.fenster && /abend|nacht/.test(CatAttack.fenster.zeit()) ? 1 : .45) ? 'rolle' : 'sitzt';
   function katzeLegen(k, haltung) {
     k.dataset.haltung = haltung;
     k.querySelector('.kz-figur > img').src = `bilder/kaetzchen-${variante().id || 'rot'}${haltung === 'sitzt' ? '.png' : '-' + haltung + '.webp'}?v=1`;
@@ -569,14 +570,19 @@
     const neuOrden = hat.some(o => !(progress.ordenGesehen || []).includes(o.kap));
     const neuOrt = !!n && n.ci > (progress.karteGesehen || 0);
     const schild = namensschild(), hallo = gruss(), ankunft = !!(opts && opts.ankunft);
+    // Nur eine Sache leuchtet: erst der neue Orden, dann der neue Ort, dann der Schrank (beim Gruß immer das Fenster)
+    const blickfang = hallo ? 'karte' : neuOrden ? 'regal' : neuOrt ? 'karte' : schrankNeu() ? 'schrank' : '';
+    const raumBild = b => (window.PRUEF_BILD || {})[b] || `bilder/${b}.webp?v=1`;
     const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : NUR_K1 ? 'Kapitel 1 geschafft! Auf der Landkarte kannst du alles wiederholen.' : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer${hallo ? ' mit-gruss' : ''}">
       <div class="zimmer-kopf${kapitelGeschafft(KAPITEL[0]) ? ' filme' : ''}"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-vorspann">▶ Vorspann${kapitelGeschafft(KAPITEL[0]) ? '' : ' ansehen'}</button>${window.Vorspann && kapitelGeschafft(KAPITEL[0]) ? '<button class="linkbtn" id="z-hafenfilm">▶ Hafenfilm</button>' : ''}<button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
-      <div class="raum">
-        <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small></span>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="fenster" aria-hidden="true">${CatAttack.fenster ? CatAttack.fenster.html() : ''}</span><span class="schildchen"><b>Fenster</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : NUR_K1 ? 'Katzendorf geschafft' : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${ordenBild(o, ordenGold(o))}</i>` : '<i></i>').join('')}${pokalGewonnen() ? `<i class="pokal-da">${POKAL_BILD}</i>` : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small></span>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <img class="karton hinten" src="bilder/karton-hinten.webp?v=1" alt="" draggable="false"><button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${ankunft ? (platz = 'karton') : katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button><img class="karton vorn" src="bilder/karton-vorn.webp?v=1" alt="" draggable="false">${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}
+      <div class="raum" data-neu="${blickfang}"${CatAttack.fenster ? ` data-zeit="${CatAttack.fenster.zeit()}"` : ''}>
+        ${CatAttack.fenster ? CatAttack.fenster.html() : ''}<picture class="zi-bild"><source media="(min-aspect-ratio: 1/1)" srcset="${raumBild('zimmer-breit')}"><img src="${raumBild('zimmer-hoch')}" alt="" draggable="false"></picture>
+        <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="schildchen"><b>Fenster</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : NUR_K1 ? 'Katzendorf geschafft' : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
+        <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><i class="zi-moebel" style="background-image:url(${raumBild('zimmer-moebel')})"></i><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
+        <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><i class="zi-moebel" style="background-image:url(${raumBild('zimmer-moebel')})"></i><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${ordenBild(o, ordenGold(o))}</i>` : '<i></i>').join('')}${pokalGewonnen() ? `<i class="pokal-da">${POKAL_BILD}</i>` : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
+        <img class="karton hinten" src="bilder/karton-hinten.webp?v=1" alt="" draggable="false"><button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${ankunft ? (platz = 'karton') : katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button><img class="karton vorn" src="bilder/karton-vorn.webp?v=1" alt="" draggable="false">
+        <span class="zi-sonne" aria-hidden="true"></span><span class="zi-licht" aria-hidden="true"></span>${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}
       </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;

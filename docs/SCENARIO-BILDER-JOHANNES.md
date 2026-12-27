@@ -474,3 +474,9 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_QPGp2pCziYa3PpajkLoP82ou`, Seed 261
 
 **Fenster im Zimmer: Aussicht über das Land** (Probe, 27.12.2026)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_ewhHPe2UfZ579my2KT5MbttM`, Seed 2712, 27.12.2026, 1 Bild, ohne Stilvorlage. Ohne den mitgemalten Rahmen zugeschnitten in `bilder/fenster-aussicht.webp`. Datei: `fenster-aussicht.jpg` (Vorschaugröße 1024 × 853).
+
+**Zimmer mit Fensterplatz, breit** (Probe, 27.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_iqTMMKYRcy11CnmgLYJoew52`, Seed 2713, 27.12.2026, 1 Bild, ohne Stilvorlage. Mit `tools/zimmer-neu/bauen.py` freigestellt und verbreitert zu `bilder/zimmer-breit.webp`. Datei: `zimmer-fensterplatz-breit.jpg`.
+
+**Zimmer mit Fensterplatz, hoch** (Probe, 27.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_XHEde5xWm7Pwb1aY7831nhCe`, Seed 2713, 27.12.2026, 1 Bild, ohne Stilvorlage. Freigestellt in `bilder/zimmer-hoch.webp`; der Teppich liegt auch in der breiten Fassung. Datei: `zimmer-fensterplatz-hoch.jpg`. Schrank und Regal (`bilder/zimmer-moebel.webp`) stammen aus dem alten Zimmerbild.

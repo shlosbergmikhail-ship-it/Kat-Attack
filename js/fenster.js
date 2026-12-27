@@ -56,20 +56,11 @@
     return `<svg class="fe-bild" data-zeit="${z}" viewBox="0 0 872 764" preserveAspectRatio="xMidYMid slice">${DEFS}<image href="${AUSSICHT()}" width="872" height="764"/>${z === 'tag' ? '' : `<rect width="872" height="764" fill="url(#fe-${z})" style="mix-blend-mode:multiply"/>`}${LICHT[z]}${nebel}</svg>`;
   }
 
-  const L = 'stroke="#4a2208" stroke-linejoin="round"';
-  // Rahmen 450 × 420, Öffnung 44…406 × 50…360
-  const RAHMEN = `<svg class="fe-rahmen" viewBox="0 0 450 420" aria-hidden="true"><path fill-rule="evenodd" d="M14 22h422v362H14Z M44 50v310h362V50Z" fill="#9a5b2c" ${L} stroke-width="4"/>`
-    + '<path d="M20 28h410v8H20Z M20 28h8v330h-8Z" fill="#c98a4e"/><path d="M44 50h362v11H44Z M44 50h9v310h-9Z" fill="#4a2208" opacity=".28"/>'
-    + `<path d="M14 22 44 50M436 22 406 50" ${L} stroke-width="2.5"/>`
-    + `<path d="M2 360h446l-9 27H11Z" fill="#c98a4e" ${L} stroke-width="4"/><path d="M11 387h428v15H11Z" fill="#8a4d22" ${L} stroke-width="4"/><path d="M14 366h422" stroke="#e8b67c" stroke-width="4" stroke-linecap="round"/>`
-    + '<g ' + L + ' stroke-width="3.5"><path d="M352 326h46l-6 44h-34Z" fill="#c2553a"/><path d="M348 318h54v12h-54Z" fill="#d9713f"/>'
-    + '<path d="M375 318c-4-14-22-18-30-10 8 10 18 12 30 10Zm0 0c4-16 22-20 30-11-8 11-18 13-30 11Zm0 0c-9-12-6-28 2-34 9 8 9 24-2 34Z" fill="#6b9a45"/>'
-    + '<circle cx="354" cy="299" r="8" fill="#fff4e0"/><circle cx="378" cy="286" r="9" fill="#ffd36b"/><circle cx="399" cy="300" r="8" fill="#fff4e0"/></g></svg>';
-  const html = () => `<span class="fe-blick">${aussicht()}</span>${RAHMEN}`;
+  const html = () => `<span class="fe-blick">${aussicht()}</span>`;
   // Bleibt das Zimmer lange offen, wandert die Tageszeit mit
   function auffrischen() {
     const b = document.querySelector('.fe-blick'), w = document.querySelector('#weltkarte'), z = zeit();
-    if (b && !laeuft && b.firstElementChild.dataset.zeit !== z) b.innerHTML = aussicht();
+    if (b && !laeuft && b.firstElementChild.dataset.zeit !== z) { b.innerHTML = aussicht(); b.parentNode.dataset.zeit = z; }
     if (w) w.dataset.zeit = z;
   }
   if (Element.prototype.animate) setInterval(auffrischen, 60000);
@@ -119,4 +110,7 @@
     setTimeout(() => { if (!fertig) document.addEventListener('click', tipp, true); }, 0);
   }
   CA.fenster = { html, sprung, zeit, sonne, probeKnopf };
+  // Beim Start zeigt die App das Zimmer schon, bevor diese Datei geladen ist: dann das Fenster nachreichen
+  const raum = document.querySelector('.home.zimmer .raum');
+  if (raum && !raum.querySelector('.fe-blick')) { raum.insertAdjacentHTML('afterbegin', html()); raum.dataset.zeit = zeit(); probeKnopf(raum); }
 })();
