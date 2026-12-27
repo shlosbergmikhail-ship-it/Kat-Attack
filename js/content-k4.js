@@ -24,6 +24,9 @@ window.KAPITEL4 = {
       intro: 'Jetzt ein sicheres Schach: so, dass Schwarz deine Figur nicht schlagen kann.' },
     { id: 'k4-blitz1', uebung: true, bonus: true, titel: 'Blitz: Schach geben', gruppe: 'Schach', typ: 'givecheck', blitz: 60, sterne: [4, 7, 10], aufgaben: ['R', 'B', 'Q', 'N', 'RB', 'QN', 'RN'],
       intro: 'Wie oft schaffst du ein sicheres Schach in 60 Sekunden? Du hast 9 Leben wie eine Katze: Jeder Fehler kostet eins.' },
+    // Johannes 27.12.: freies Bonusspiel, zählt nicht für Gold
+    { id: 'k4-jagd', bonus: true, ohneGold: true, titel: 'Königsjagd', gruppe: 'Schach', typ: 'koenigsjagd',
+      intro: 'Jag den schwarzen König! Gib bei jedem Zug ein sicheres Schach. Er läuft jedes Mal weg. Drei Pfoten hast du.' },
     { id: 'k4-flieht', titel: 'Der König flieht', gruppe: 'Aus dem Schach', typ: 'escape', weg: 'weg', aufgaben: [['R', 'R'], ['B', 'QB'], ['RN', 'R'], ['Q', 'RB']],
       kurz: 'Schach! Lauf weg: Zieh deinen König auf ein sicheres Feld.',
       intro: 'Dein König steht im Schach! Erster Rettungsweg: Lauf weg! Rette dein Fell! Wie eine Katze, wenn der Hund bellt. Zieh den König auf ein sicheres Feld.' },

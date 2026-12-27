@@ -147,6 +147,10 @@ Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 4 Credits (vier Entwürfe), keine V
 | Nr. | Was | Dateien in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
 |---|---|---|---|---|---|---|
 | 107 | Zeichen der drei Rettungswege (Weglaufen, Schlagen, Dazwischenstellen) | `rettungswege.webp` | – | `asset_PU8ZNEKfHoB29DSZQL2XphBe` | 3401 | `docs/bilder/figuren/neu-rettungswege.jpg` |
+| 108 | Bonuskarte „Schach geben“ (Übungsplatz der Wachen), Vorlage für den Stil: Bild 78 | `karte-hofbonus.webp` | – | `asset_ZHhFgFm8L2WZM1dZ92sz2NJo` | 3402 | `docs/bilder/figuren/hof-uebungsplatz.jpg` |
+| 109 | Bonuskarte „Raus aus dem Schach“ (Geheimgang), Vorlage für den Stil: Bild 78 | `karte-hofbonus.webp` | – | `asset_JrmH1RDDZfQqprfG63uvDDf8` | 3403 | `docs/bilder/figuren/hof-geheimgang.jpg` |
+
+Nr. 108 und 109: zusammen 8 Credits (je vier Entwürfe). Bauskript: `tools/hof-bonus/bonus.py`. Der dritte Teil des Sammelbilds (Königsjagd) ist nicht aus Scenario, sondern aus den Spielfiguren gebaut.
 
 ## Erstellt, aber nicht im Spiel
 

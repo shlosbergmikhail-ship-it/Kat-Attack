@@ -398,11 +398,11 @@
       return `<button type="button" class="${cls} kd-renn${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${rennbahn(A.form, w, h, wiese)}${bonus}<span class="kd-renn-text" style="left:${(w - tw) / 2}px;top:${h / 2 - 30}px;width:${tw}px"><b>Rennbahn</b><small>${zeile}</small></span></button>`;
     }
     // Lehrkraft 24.12.: Wer ein Rennen gespielt hat, sieht hier den eigenen Rekord (gefangene Fische, wie im Rennen)
-    const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : st.typ === 'torwart' ? (CA.progress().rekorde || {})[A.id + '-gehalten'] || 0 : 0;
+    const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : st.typ === 'koenigsjagd' ? (CA.progress().rekorde || {})[A.id + '-serie'] || 0 : st.typ === 'torwart' ? (CA.progress().rekorde || {})[A.id + '-gehalten'] || 0 : 0;
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
     if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=2" alt="" draggable="false" style="left:${px(0, l) - px(x, l)}px;top:${(A.kaiY || 555) - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
-    if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=${A.v || 1}" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
+    if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${A.teil == null ? `<img src="bilder/${A.bild}.webp?v=${A.v || 1}" alt="" draggable="false">` : `<i class="kd-teil" aria-hidden="true" style="background-image:url(bilder/${A.bild}.webp?v=${A.v || 1});background-position:${A.teil * 50}% 0"></i>`}<span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
   }
@@ -918,7 +918,7 @@
       fertigText: 'Was für ein Spiel, die Tribüne tobt! Durch das Tor geht es weiter zum Königshof.' });
   }
   // ---------- Kapitel 4: Schlosskarte (Lehrkraft 24.12.2026) ----------
-  // Schlosshof von oben, elf Steine, zwei Bonuskarten mit je zwei Übungen, rechts das Tor zum Mattturm; vor der unteren Mauer stehen die Wachen.
+  // Schlosshof von oben, elf Steine, zwei Bonuskarten mit je zwei Übungen, dazu die Königsjagd, rechts das Tor zum Mattturm; vor der unteren Mauer stehen die Wachen.
   const k4 = CA.KAPITEL.findIndex(c => c.id === 'k4');
   if (k4 >= 0) {
     const ORT = [[318, 298], [444, 298], [570, 298], [695, 298], [695, 440], [525, 440], [355, 440], [185, 440], [185, 595], [355, 595], [530, 595]], P4 = CA.KAPITEL[k4].stationen.filter(s => !s.bonus);
@@ -926,8 +926,9 @@
       gruppen: [...new Set(CA.KAPITEL[k4].stationen.map(s => s.gruppe))], weg: [[185, 298], [695, 298], [695, 440], [185, 440], [185, 595], [530, 595]],
       teile: [{ id: P4[0].id, demo: true, steine: [[185, 298]], nr: ['▶'] }, ...P4.map((s, i) => ({ id: s.id, steine: [ORT[i]], nb: i < 4 ? 122 : undefined, nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined }))], // ▶ zuerst: die Vorführung zum Angreifen (Johannes 27.12.)
       // Je zwei Übungen teilen sich eine Bonuskarte mit Auswahl, wie „Tatze im Tor“ und „Du stürmst“ (Johannes 27.12.)
-      abs: [{ id: 'k4-geben1', form: 'sicher', name: 'Schach geben', box: [768, 214, 184, 118], wege: [[[722, 424], [800, 334]]], paar: { frage: 'Willst du in Ruhe üben oder gegen die Uhr spielen?', wort: 'Übungen' }, wahl: [{ name: 'Sicheres Schach', ids: ['k4-geben1'] }, { name: 'Blitz: Schach geben', ids: ['k4-blitz1'] }] },
-        { id: 'k4-raus2', form: 'wege', name: 'Raus aus dem Schach', box: [676, 536, 204, 118], wege: [[[578, 596], [676, 596]]], paar: { frage: 'Willst du in Ruhe üben oder gegen die Uhr spielen?', wort: 'Übungen' }, wahl: [{ name: 'Finde alle Wege', ids: ['k4-raus2'] }, { name: 'Blitz: Raus aus dem Schach', ids: ['k4-blitz2'] }] }] };
+      abs: [{ id: 'k4-geben1', form: 'sicher', bild: 'karte-hofbonus', teil: 0, name: 'Schach geben', box: [764, 176, 186, 190], wege: [[[722, 424], [792, 366]]], paar: { frage: 'Willst du in Ruhe üben oder gegen die Uhr spielen?', wort: 'Übungen' }, wahl: [{ name: 'Sicheres Schach', ids: ['k4-geben1'] }, { name: 'Blitz: Schach geben', ids: ['k4-blitz1'] }] },
+        { id: 'k4-raus2', form: 'wege', bild: 'karte-hofbonus', teil: 1, name: 'Raus aus dem Schach', box: [594, 482, 196, 186], wege: [[[578, 596], [622, 596]]], paar: { frage: 'Willst du in Ruhe üben oder gegen die Uhr spielen?', wort: 'Übungen' }, wahl: [{ name: 'Finde alle Wege', ids: ['k4-raus2'] }, { name: 'Blitz: Raus aus dem Schach', ids: ['k4-blitz2'] }] },
+        { id: 'k4-jagd', form: 'jagd', bild: 'karte-hofbonus', teil: 2, name: 'Königsjagd', box: [808, 500, 160, 168], wege: [[[728, 454], [862, 540]]] }] };
     CA.schlosskarte = karte({ ci: k4, LAENDER: [HOF], sprecher: 'koenigin', bucht: 'hof-karte', tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.HOF_KARTE ? window.HOF_KARTE() : ''),
       weiter: { name: 'Mattturm', kap: 'Kapitel 5', zum: 'zum Mattturm', nom: 'der Mattturm' },
       startText: 'Willkommen an meinem Hof! Meine Wachen sind völlig durcheinander. Tippe auf den leuchtenden Stein und hilf ihnen!',
