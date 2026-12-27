@@ -95,7 +95,7 @@
     'Die Dame leuchtet gerade und schräg. Erwischst du alle drei?',
     'Achtung, Kisten werfen Schatten! Dahinter kommt kein Licht hin.',
     'Vier Diebe, zwei Figuren! Turm und Läufer halten zusammen Wache.'];
-  const dieb = art => `<img class="nw-dieb ${art}" src="bilder/dieb-${art === 'ertappt' ? 'ertappt' : 'schleicht'}.webp?v=1" alt="Fischdieb" draggable="false">`;
+  const dieb = art => `<img class="nw-dieb ${art}" src="bilder/dieb-${art === 'ertappt' ? 'ertappt' : 'schleicht'}.webp?v=2" alt="Fischdieb" draggable="false">`;
   CA.TYPES.nachtwache = (ctx, st) => {
     const b = ctx.board, app = document.querySelector('#app'); app.dataset.kulisse = 'nacht';
     let nr = 0, A, stand, wer, an = false, busy = true, fehler = 0, patzer = 0, tipps = 0, zeig = null, weg = LEER;

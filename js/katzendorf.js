@@ -27,18 +27,18 @@
       weg: [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420], [390, 280], [560, 280], [560, 170], [940, 170]],
       // Lehrkraft 22.12.: Stein 3 der Großputz (seit 23.12., vorher Farbroller), Stein 4 ein Labyrinth (hell, hell, dunkel); bewusst andere Reihenfolge als beim Läufer
       teile: steinFolge(['k1-turm1', 'k1-turm1b', 'k1-turm-farbroller', 'k1-turm-lab'], [[110, 700], [110, 560], [250, 560], [250, 420], [390, 420]], 'lab', [null, 'mopp', 'lab']),
-      abs: [{ id: 'k1-turm2', form: 'bild', bild: 'karte-lorenbahn', name: 'Lorenrennen', box: [612, 196, 262, 276], wege: [[[700, 170], [700, 262]]] }] },
+      abs: [{ id: 'k1-turm2', form: 'bild', bild: 'karte-lorenbahn', v: 2, name: 'Lorenrennen', box: [612, 196, 262, 276], wege: [[[700, 170], [700, 262]]] }] },
     { name: 'Läufer-Land', im: 'im Läufer-Land', nom: 'das Läufer-Land', sub: 'Hier gehen alle Wege schräg.', tint: '#ECE8D2', muster: 'schraeg', strasse: ['#B9B08A', '#E2DCB8'], label: [90, 690], bild: 'land-laeufer', belag: 'erde',
       figur: 'den Läufer', gruppen: ['Läufer'], aus: 360,
       weg: [[60, 170], [150, 170], [250, 270], [350, 170], [450, 270], [550, 370], [650, 470], [760, 360], [940, 360]],
       // Lehrkraft 22.12.: Stein 3 ein Labyrinth (hell, hell, dunkel), Stein 4 die Katzen-Disco
       teile: steinFolge(['k1-laeufer1', 'k1-laeufer1b', 'k1-laeufer-lab', 'k1-laeufer-disco'], [[150, 170], [250, 270], [350, 170], [450, 270], [550, 370]], 'lab_raute', [null, 'lab_raute', 'disco']),
-      abs: [{ id: 'k1-laeufer2', form: 'bild', bild: 'karte-seilbahn', name: 'Seilbahnrennen', box: [690, 68, 215, 268], wege: [[[908, 360], [880, 290]]] }] },
+      abs: [{ id: 'k1-laeufer2', form: 'bild', bild: 'karte-seilbahn', v: 2, name: 'Seilbahnrennen', box: [690, 68, 215, 268], wege: [[[908, 360], [880, 290]]] }] },
     { name: 'Damen-Land', im: 'im Damen-Land', nom: 'das Damen-Land', sub: 'Gerade und schräg, so weit sie will.', tint: '#F0E2C6', muster: 'stern', strasse: ['#7E2236', '#E9DCC3'], label: [70, 88], bild: 'land-dame', belag: 'marmor', rand: '#7E2236',
       figur: 'die Dame', gruppen: ['Dame'], aus: 640,
       weg: [[60, 360], [150, 360], [270, 240], [450, 240], [570, 120], [750, 120], [870, 240], [870, 640], [940, 640]],
       teile: steinFolge(['k1-dame1', 'k1-dame1b', 'k1-dame2', 'k1-dame2d'], [[150, 360], [270, 240], [450, 240], [570, 120], [750, 120]], 'lab'),
-      abs: [{ id: 'k1-dame-rennen', form: 'bild', bild: 'karte-karussell', name: 'Karussellrennen', box: [595, 372, 215, 356], wege: [[[870, 560], [806, 560]]] }] },
+      abs: [{ id: 'k1-dame-rennen', form: 'bild', bild: 'karte-karussell', v: 2, name: 'Karussellrennen', box: [595, 372, 215, 356], wege: [[[870, 560], [806, 560]]] }] },
     { name: 'Königs-Land', im: 'im Königs-Land', nom: 'das Königs-Land', sub: 'Immer nur ein Schritt.', tint: '#E6E4F2', muster: 'punkte', strasse: ['#A7A2C6', '#DCD9EE'], label: [90, 88], bild: 'land-koenig', belag: 'platten',
       figur: 'den König', gruppen: ['König'], aus: 180, schritte: true,
       weg: [[60, 640], [150, 640], [260, 560], [370, 560], [480, 480], [590, 480], [700, 400], [860, 400], [860, 180], [940, 180]],
@@ -51,7 +51,7 @@
       // Lehrkraft 21.12.: ▶0+1 Fische, 2 Ziele, 3 Parken, 4 Pferderennen; Brezels Buchstabenkekse als Extra-Station daneben
       teile: steinFolge(['k1-springer1', 'k1-springer2', 'k1-springer-parken', 'k1-pferderennen'], [[150, 180], [270, 240], [330, 360], [450, 420], [570, 480]], null, ['ziel', 'park', 'renn']),
       // Lehrkraft 24.12.: Brezels Backhaus als gezeichnetes Gebäude statt Kasten (A.bild); antippen öffnet die Buchstabenkekse
-      abs: [{ id: 'k1-kekse', form: 'kekse', bild: 'karte-backhaus', box: [678, 160, 240, 334], wege: [[[798, 540], [798, 494]]] }] },
+      abs: [{ id: 'k1-kekse', form: 'kekse', bild: 'karte-backhaus', v: 2, box: [678, 160, 240, 334], wege: [[[798, 540], [798, 494]]] }] },
     { name: 'Bauern-Feld', im: 'auf dem Bauern-Feld', nom: 'das Bauern-Feld', sub: 'Immer nur nach vorn.', tint: '#F3EBC9', muster: 'streifen', strasse: ['#C8B36E', '#EEDFA9'], label: [260, 300], bild: 'land-bauer', belag: 'erde',
       figur: 'den Bauern', gruppen: ['Bauer'], aus: 150,
       weg: [[60, 540], [100, 540], [100, 680], [150, 680], [150, 150], [940, 150]],
@@ -66,7 +66,7 @@
       teile: [{ id: 'k1-aufstellung', steine: [[220, 150]], symbol: 'grund' }, { id: 'k1-boss', steine: [[440, 400]], symbol: 'pruef' }],
       // Lehrkraft 21.12.: großes Erdbeben und Nachbeben als Extra-Stationen neben der Grundstellung
       // Johannes 26.12.: ein Gebäude für beide. Erst das Beben, danach fragt Mira nach dem Nachbeben (danach in content-k1.js); später wählt das Kind hier aus
-      abs: [{ id: 'k1-erdbeben', form: 'beben', bild: 'karte-erdbeben', name: 'Das große Erdbeben', beben: true, box: [90, 260, 300, 300], wege: [], wahl: [{ name: 'Das große Erdbeben', ids: ['k1-erdbeben'] }, { name: 'Das Nachbeben', ids: ['k1-nachbeben'] }] }] }
+      abs: [{ id: 'k1-erdbeben', form: 'beben', bild: 'karte-erdbeben', v: 2, name: 'Das große Erdbeben', beben: true, box: [90, 260, 300, 300], wege: [], wahl: [{ name: 'Das große Erdbeben', ids: ['k1-erdbeben'] }, { name: 'Das Nachbeben', ids: ['k1-nachbeben'] }] }] }
   ];
   // Lehrkraft 24.12.2026 („Responsive Design“, „die Steinbuttons sind zu klein, zu viele Leerflächen“): Kapitel 1 hat drei Formate.
   // hoch = Handy und Tablet hochkant (die Länder liegen untereinander, die Brücke unten), flach = quer und Laptop, quer = der frühere Aufbau (Grundmaße).
@@ -407,7 +407,7 @@
       const gr = T.symbol === 'pruef' ? Math.round(GR * 1.41) : GR, X = px(x, l), Y = py(y, l), erster = k === 0, letzter = k === T.steine.length - 1;
       const nr = T.nr ? T.nr[k] : null;
       const O = ort(T, l), hecke = !O && HECKE[T.symbol], klein = hecke && !/^lab|thron/.test(T.symbol);
-      const inhalt = O ? ortBild(O) + (nr ? `<small class="kd-nr">${nr}</small>` : '') : hecke ? `<img src="bilder/${hecke}.webp?v=1" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
+      const inhalt = O ? ortBild(O) + (nr ? `<small class="kd-nr">${nr}</small>` : '') : hecke ? `<img src="bilder/${hecke}.webp?v=2" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
         : T.symbol ? SYMBOL[T.symbol] : erster && demo ? SYMBOL.vor : T.krone && letzter ? SYMBOL.krone : `<span>${nr || (demo ? k : k + 1)}</span>`;
       const cls = ['kd-stein', O ? 'ort' : '', T.ortBild ? 'allein' : '', T.pfosten ? 'boot' : '', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + T.nr[0] + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
