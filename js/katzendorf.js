@@ -105,7 +105,7 @@
   // Format der Karte (siehe FORMATE): px/py rechnen Landkoordinaten in die Welt um; ex, ey = Rand links und oben, wenn mehr Platz ist, als das Land braucht
   let format = 'quer', LW = 1000, HH = 756, OBEN = 64, GR = cfg.geo ? FORMATE.quer.gr : 68, ex = 0, ey = 0;
   const UFER = 50; // so viel vom Bach ist an den Rändern zu sehen
-  const hoch = () => format === 'hoch', px = (x, l) => (hoch() ? x + ex : x + l * LW + ex + (format === 'lang' && cfg.lang.spreizen ? (x - cfg.lang.LW / 2) * cfg.lang.spreizen * ex / cfg.lang.rand : 0)), py = (y, l) => y - OBEN + ey + (hoch() ? l * HH : 0);
+  const hoch = () => format === 'hoch', px = (x, l) => (hoch() ? x + ex : x + l * LW + ex + (format === 'lang' && LG.spreizen ? (x - LG.LW / 2) * LG.spreizen * ex / LG.rand : 0)), py = (y, l) => y - OBEN + ey + (hoch() ? l * HH : 0);
   const P = (l, pts) => pts.map(([x, y]) => [format === 'flach' && (x === 0 || x === 1000) ? (l + x / 1000) * LW : px(x, l), hoch() && (y === 0 || y === 720) ? (l + y / 720) * HH : py(y, l)]); // Wege am Rand reichen immer bis zur Brücke
   if (cfg.geo) cfg.geo.quer = LAENDER.map(L => ({ weg: L.weg, st: L.teile.map(T => T.steine[0]), aus: L.aus, label: L.label, abs: L.abs.map(A => [...A.box, A.wege]) }));
   function setzeFormat(f, breite, hoehe) {
@@ -116,10 +116,12 @@
       L.teile.forEach((T, k) => { T.steine = [g.st[k]]; T.nb = (g.nb || {})[k]; }); L.abs.forEach((A, k) => { A.box = g.abs[k].slice(0, 4); A.wege = g.abs[k][4]; }); });
   }
   // Hafenkarte hochkant (Johannes 27.12.): cfg.lang = eigene Anordnung für Handy und Tablet hochkant, damit niemand mehr seitlich wischen muss
-  const lang = () => format === 'lang', schildX = () => (!lang() ? cfg.schildX : cfg.lang.schildR ? LW - cfg.lang.schildR : cfg.lang.schildX + ex); // schildR: Abstand vom rechten Rand
-  function setzeLang(an, breite) {
-    const A = cfg.lang, L = LAENDER[0]; if (!A.quer) A.quer = { weg: L.weg, aus: L.aus, label: L.label, teile: L.teile.map(T => [T.steine[0], T.pfosten]), abs: L.abs.map(a => ({ box: a.box, anleger: a.anleger, pfad: a.pfad, kaiY: a.kaiY, wege: a.wege })) };
-    const G = an ? A : A.quer; format = an ? 'lang' : 'quer'; HH = an ? A.HH : FORMATE.quer.HH; OBEN = an ? 0 : FORMATE.quer.oben; GR = an ? A.gr : 68; LW = an ? Math.max(A.LW, Math.min(A.breit, breite)) : 1000; ex = an ? Math.min(A.rand, (LW - A.LW) / 2) : 0;
+  // Breit (Mike 27.12.): cfg.breit = dieselbe Technik für Laptop und Tablet quer; LG ist die Anordnung, die gerade gilt
+  let LG = cfg.lang;
+  const lang = () => format === 'lang', breitwand = () => lang() && LG === cfg.breit, schildX = () => (!lang() ? cfg.schildX : LG.schildR ? LW - LG.schildR : LG.schildX + ex); // schildR: Abstand vom rechten Rand
+  function setzeLang(an, breite, hoehe) {
+    LG = an || cfg.lang; const A = LG, L = LAENDER[0]; if (!cfg.quer) cfg.quer = { weg: L.weg, aus: L.aus, label: L.label, teile: L.teile.map(T => [T.steine[0], T.pfosten]), abs: L.abs.map(a => ({ box: a.box, anleger: a.anleger, pfad: a.pfad, kaiY: a.kaiY, wege: a.wege })) };
+    const G = an ? A : cfg.quer; format = an ? 'lang' : 'quer'; HH = an ? Math.max(A.HH, Math.min(A.HH + 2 * (A.randY || 0), hoehe || 0)) : FORMATE.quer.HH; ey = an ? (HH - A.HH) / 2 : 0; OBEN = an ? 0 : FORMATE.quer.oben; GR = an ? A.gr : 68; LW = an ? Math.max(A.LW, Math.min(A.breit, breite)) : 1000; ex = an ? Math.min(A.rand, (LW - A.LW) / 2) : 0;
     Object.assign(L, { weg: G.weg, aus: G.aus, label: G.label }); L.teile.forEach((T, k) => { T.steine = [G.teile[k][0]]; T.pfosten = G.teile[k][1]; T.nb = G.teile[k][2]; }); L.abs.forEach((a, k) => Object.assign(a, { anleger: undefined, pfad: undefined, kaiY: undefined }, G.abs[k]));
   }
   // Zuschauer Nummer i auf der Bank der hohen Arena: Die Plätze folgen dem Bogen, von der Mitte aus gleichmäßig verteilt (Johannes 27.12.)
@@ -149,7 +151,7 @@
   const STERN = n => '★'.repeat(n);
   // Gemalter Stationsstein (js/stationsbilder.js, 25.12.): Maße in Kartenpunkten; null = runder Stein wie bisher
   const NEU = l => { const S = window.STATIONSBILDER; return !!(S && S.an && cfg.geo && S.laender.includes(LAENDER[l].name)); };
-  const ort = (T, l) => { const O = T.ortBild || (NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]); const br = O && (lang() && T.symbol === 'pruef' && cfg.lang.podest || O.breite); return O ? { bild: O.bild, b: br * GR, h: br * O.seite * GR, stand: O.stand, y: O.y } : null; };
+  const ort = (T, l) => { const O = T.ortBild || (NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]); const br = O && (lang() && T.symbol === 'pruef' && LG.podest || O.breite); return O ? { bild: O.bild, b: br * GR, h: br * O.seite * GR, stand: O.stand, y: O.y } : null; };
 
   let land = 0, ansicht = 'dorf', mira = '', wackel = null, groesse = null;
 
@@ -311,7 +313,7 @@
     if (lang() && cfg.lang.halb) { // Arena und Schlosshof: linke und rechte Hälfte desselben Bildes, je nach Breite weit auseinander oder zusammengeschoben, in der Mitte weich überblendet; in der Arena darauf der Rasen
       const A = cfg.lang, ab = Math.max(0, (A.LW + (A.schnitt || 60) - LW) / 2), m = LW / 2, [rx, ry, rb] = A.rasen || [], b = (x, t) => `<image href="bilder/${A.bild}.webp?v=1" x="${x}" y="0" width="${A.breit}" height="${H}" preserveAspectRatio="none"${t}/>`;
       s += `<defs><linearGradient id="kd-naht"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="kd-halb" maskUnits="userSpaceOnUse" x="0" y="0" width="${LW}" height="${H}"><rect x="${m - 40}" y="${A.kante || 0}" width="80.5" height="${H}" fill="url(#kd-naht)"/>${A.kante ? `<rect x="${m - 4}" y="0" width="50" height="${A.kante}" fill="#fff"/>` : ''}<rect x="${m + 40}" y="0" width="${m}" height="${H}" fill="#fff"/></mask></defs>${b(-ab, '')}<g mask="url(#kd-halb)">${b(LW - A.breit + ab, '')}</g>${A.rasen ? `<image href="bilder/arena-rasen.webp?v=1" x="${rx + ex}" y="${ry}" width="${rb}"/>` : ''}`;
-    } else if (lang()) s += `<image href="bilder/${cfg.lang.bild}.webp?v=1" x="${ex - cfg.lang.rand}" y="0" width="${cfg.lang.breit}" height="${H}" preserveAspectRatio="none"/>`; // Wasser, Ufer, Stege und Trittsteine in einem Bild (tools/hafen-neu/hoch.py)
+    } else if (lang()) s += `<image href="bilder/${LG.bild}.webp?v=1" x="${ex - LG.rand}" y="${ey - (LG.randY || 0)}" width="${LG.breit}" height="${LG.HH + 2 * (LG.randY || 0)}" preserveAspectRatio="none"/>`; // Wasser, Ufer, Stege und Trittsteine in einem Bild (tools/hafen-neu/hoch.py)
     else if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=4" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) baeche += torHier(i) ? mauer(i) : `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
@@ -401,7 +403,7 @@
     const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : st.typ === 'koenigsjagd' ? (CA.progress().rekorde || {})[A.id + '-serie'] || 0 : st.typ === 'torwart' ? (CA.progress().rekorde || {})[A.id + '-gehalten'] || 0 : 0;
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
-    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=2" alt="" draggable="false" style="left:${px(0, l) - px(x, l)}px;top:${(A.kaiY || 555) - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
+    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=2" alt="" draggable="false" style="left:-38px;top:${(A.kaiY || 555) + ey - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
     if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${A.teil == null ? `<img src="bilder/${A.bild}.webp?v=${A.v || 1}" alt="" draggable="false">` : `<i class="kd-teil" aria-hidden="true" style="background-image:url(bilder/${A.bild}.webp?v=${A.v || 1});background-position:${A.teil * 50}% 0"></i>`}<span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
@@ -474,7 +476,7 @@
       const [zk, zug] = zugbruecke(i, auf);
       h += `<button type="button" class="kd-bruecke${zk}${cfg.tor ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - (H0 ? 62 : 30)}px">${zug}
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg>${cfg.tor ? `<span>${cfg.tor}</span>` : ''}</button>
-        <span class="kd-bruecke-zeile" style="${H0 ? (LAENDER[i].aus > 340 ? `left:${x - (zug ? 214 : 202)}px;text-align:right` : `left:${x + (zug ? 118 : 106)}px`) : `left:${format === 'flach' && land === i ? x - 88 : x - 30}px`};top:${H0 ? y - 14 : y + 36}px">${zeile}</span>`;
+        <span class="kd-bruecke-zeile" style="${H0 ? (LAENDER[i].aus > 340 ? `left:${x - (zug ? 214 : 202)}px;text-align:right` : `left:${x + (zug ? 118 : 106)}px`) : `left:${format === 'flach' && land === i ? x - 88 : breitwand() ? x - 6 : x - 30}px`};top:${H0 ? y - 14 : y + 36}px">${zeile}</span>`;
     }
     return h;
   }
@@ -488,13 +490,13 @@
   function katzenStelle(l) {
     const z = ziel(l), L = LAENDER[l];
     if (z) return stelle(z);
-    if (brueckeOffen(l)) return hoch() ? [L.aus - 10, HH - ey - 40] : format === 'flach' ? [LW - ex - 68, L.aus - 18] : [cfg.bucht ? (lang() ? schildX() - ex - 52 - (cfg.lang.spreizen ? 90 * ex / cfg.lang.rand : 0) : cfg.schildX - 56) : LW - 120, L.aus];
+    if (brueckeOffen(l)) return hoch() ? [L.aus - 10, HH - ey - 40] : format === 'flach' ? [LW - ex - 68, L.aus - 18] : [cfg.bucht ? (lang() ? schildX() - ex - (breitwand() ? -44 : 52) - (LG.spreizen ? 90 * ex / LG.rand : 0) : cfg.schildX - 56) : LW - 120, L.aus];
     const T = L.teile[L.teile.length - 1]; return T.steine[T.steine.length - 1];
   }
   // Das Kätzchen setzt sich neben seinen Stein, und zwar dorthin, wo es am wenigsten verdeckt
   function katzenPlatz([x, y], l) {
     const X = px(x, l), Y = py(y, l);
-    { const T = LAENDER[l].teile.find(t => t.pfosten && t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21); if (T) return [px(T.pfosten[0], l) + 4, py(T.pfosten[1], l) - 62]; } // Hafen: neben dem Pfosten auf dem Steg
+    { const T = LAENDER[l].teile.find(t => t.pfosten && t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21); if (T) return [px(T.pfosten[0], l) - (breitwand() ? 10 : -4), py(T.pfosten[1], l) - 62]; } // Hafen: neben dem Pfosten auf dem Steg
     if (cfg.neugier || cfg.krone) { // Arena und Königshof (Johannes 26.12.): Das Kätzchen steht rechts neben der Bühne auf dem Boden, so verdeckt es keinen Namen und kommt mit der Tatze hin
       const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21), O = T && ort(T, l); if (O) return [lang() && X > LW / 2 && LW < 760 ? X - O.b / 2 - 62 : X + O.b / 2 + 2, Y + (T.symbol === 'pruef' ? 20 + GR * 0.705 : GR / 2) - 78];
     }
@@ -702,9 +704,14 @@
     if (cfg.lang && fenster.clientWidth) {
       // Hochkant: genommen wird die Anordnung mit den größeren Booten. Am Handy füllt sie die Breite, nach unten rollt die Seite wie gewohnt; auf dem Tablet passt alles auf einmal hinein
       const A = cfg.lang, B = fenster.clientWidth, kopfH = (app.querySelector('.kd-kopf') || {}).offsetHeight || 64, miraH = (app.querySelector('.kd-mira') || {}).offsetHeight || 110, steht = window.innerHeight > window.innerWidth;
-      const frei = window.innerHeight - kopfH - miraH, sl = Math.min(1.2, B / A.LW, steht && B < 700 ? 9 : frei / A.HH), sq = Math.min(1.15, B / 1080, (window.innerHeight - 184) / 756), an = steht && sl * A.gr * (A.vorzug || 1) > sq * 68, neu = an ? 'lang' + Math.round(B / sl) : 'quer';
-      if ((w.dataset.format || (lang() ? '' : 'quer')) !== neu) { setzeLang(an, B / sl); neuZeichnen(); w.dataset.format = neu; }
-      w.classList.toggle('lang', an); app.querySelector('.kd').classList.toggle('kd-lang', an);
+      const frei = window.innerHeight - kopfH - miraH, sl = Math.min(1.2, B / A.LW, steht && B < 700 ? 9 : frei / A.HH), sq = Math.max(B < 700 ? 0 : 0.55, Math.min(1.15, B / 1080, (window.innerHeight - 184) / 756)), an = steht && sl * A.gr * (A.vorzug || 1) > sq * 68;
+      // Quer und Laptop: die breite Anordnung füllt das ganze Fenster und passt samt Sprechblase ohne Rollen hinein
+      const MI = app.querySelector('.kd-mira'), platz = Math.max(220, MI && MI.getBoundingClientRect().top < kopfH - 4 ? window.innerHeight - kopfH : frei); // Handy quer: die Sprechblase sitzt in der Kopfzeile
+      const C = !steht && cfg.breit, sb = C ? Math.min(1.7, B / C.LW, platz / C.HH) : 0, weit = !!C && sb * C.gr >= Math.min(sq, 1.15) * 68, bw = weit ? B / sb : 0, bh = weit ? platz / sb : 0;
+      const neu = an ? 'lang' + Math.round(B / sl) : weit ? 'breit' + [bw, bh].map(Math.round) : 'quer';
+      if ((w.dataset.format || (lang() ? '' : 'quer')) !== neu) { if (weit) setzeLang(C, bw, bh); else setzeLang(an && A, B / sl); neuZeichnen(); w.dataset.format = neu; }
+      w.classList.toggle('lang', an || weit); w.classList.toggle('breit', weit); app.querySelector('.kd').classList.toggle('kd-lang', an);
+      if (weit) { groesse = sb; rahmen.style.width = Math.min(B, LW * sb) + 'px'; rahmen.style.height = HH * sb + 'px'; w.style.transform = `scale(${sb})`; return; }
       if (an) {
         groesse = sl; rahmen.style.width = LW * sl + 'px'; rahmen.style.height = HH * sl + 'px'; w.style.transform = `scale(${sl})`;
         const k = app.querySelector('.kd-katze'); if (k && HH * sl > frei + 4) setTimeout(() => { if (aktiv === api && k.isConnected) window.scrollTo(0, Math.max(0, parseFloat(k.style.top) * sl + 60 - frei / 2)); }, 0);
@@ -910,9 +917,15 @@
     const HAFEN_LANG = { bild: 'hafen-hoch', LW: 600, HH: 1450, gr: 88, breit: 1120, rand: 260, schildX: 462, aus: Q[4], label: [18, 22], weg: [[50, Q[0]], [574, Q[0]], [574, Q[1]], [26, Q[1]], [26, Q[2]], [574, Q[2]], [574, Q[3]], [26, Q[3]], [26, Q[4]], [590, Q[4]]],
       teile: STEINE.map((t, i) => [[OL[i][0] - 26, OL[i][1] + (t.s.boss ? 22 : 36)], [OL[i][0] + (t.s.boss ? 72 : 60), OL[i][1]]]),
       abs: [{ box: [368, 1238, 228, 204] }, { box: [38, 1042, 310, 216], anleger: [[26, Q[4]], [26, 1182], [180, 1182]], kaiY: 1069 }] };
+    // Breit für Laptop und Tablet quer (Mike 27.12.): zwei lange Stege mit je sieben Booten. Sie beginnen links am Ufer und führen dorthin zurück, rechts Flosses Schiff und die Seepferdchen-Insel.
+    // Wer hier etwas verschiebt, muss bilder/hafen-breit.webp neu bauen (tools/hafen-neu/breit.py)
+    const B1 = 92, B2 = 266, OB = [...[0, 1, 2, 3, 4, 5, 6].map(k => [254 + k * 132, B1]), ...[0, 1, 2, 3, 4, 5].map(k => [1046 - k * 130, B2]), [246, B2]];
+    const HAFEN_BREIT = { bild: 'hafen-breit', LW: 1500, HH: 440, gr: 84, podest: 1.75, breit: 2020, rand: 260, randY: 230, schildX: 12, aus: B2, label: [0, -400], weg: [[170, B1], [1118, B1], [1118, B2], [170, B2]],
+      teile: STEINE.map((t, i) => [[OB[i][0] - 24, OB[i][1] + (t.s.boss ? 21 : 34)], [OB[i][0] + (t.s.boss ? 68 : 57), OB[i][1]], t.s.boss ? 176 : 128]),
+      abs: [{ box: [1236, 6, 228, 204] }, { box: [1130, 226, 310, 216], anleger: [[1118, B2], [1118, 366], [1270, 366]], kaiY: 253 }] };
     const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];
-    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', wasser: true, schildX: 925, lang: HAFEN_LANG, ANKUNFT: [''],
+    CA.maeusehafen = karte({ ci: k2, LAENDER: LAENDER_K2, sprecher: 'flosse', bucht: 'hafen-bucht', wasser: true, schildX: 925, lang: HAFEN_LANG, breit: HAFEN_BREIT, ANKUNFT: [''],
       weiter: naechstes ? { name: naechstes.name.replace(/^Die |^Der |^Das /, ''), kap: naechstes.titel, zum: 'zur ' + naechstes.name.replace(/^Die /, ''), nom: naechstes.name.charAt(0).toLowerCase() + naechstes.name.slice(1) }
         : { name: 'Landkarte', kap: '', zum: 'zur Landkarte', nom: 'die Landkarte' },
       startText: 'Ahoi! Willkommen in meinem Hafen. Hier lernst du schlagen. Tippe auf den leuchtenden Stein!',

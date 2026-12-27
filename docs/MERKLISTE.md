@@ -34,6 +34,10 @@
 - [x] Die Katzen auf der Tribüne feuern immer wieder an (Welle, kurze Rufe), auf der Karte und bei den Partien
 - [x] Das Kätzchen beschnuppert den nächsten Stein und tippt ihn an wie in Kapitel 1. Es steht dafür rechts neben der Bühne (`neugier: true`)
 
+## Mäusehafen: breite Karte für Laptop und Tablet quer (Mike 27.12., Zweig `hafen-breit`)
+- [x] Zwei Stege mit je sieben Booten, füllt die ganze Breite, kein Rollen (`HAFEN_BREIT` in `js/katzendorf.js`, Bild `tools/hafen-neu/breit.py`, keine Credits). Das Ufer liegt links, damit die erste Reihe von links nach rechts läuft und der Steg am Ende zum Land zurückführt
+- [ ] Freigabe von Mike, dann mergen; danach Katzenarena und Königshof mit derselben Technik (`cfg.breit`)
+
 ## Mäusehafen: jeder Schlag ganz zu sehen (Mike 27.12.)
 - [x] „Was heißt Schlagen?“: Ab Runde 2 zog die Figur beim ersten Schlag nicht (der Zähler meldete die neue Runde erst nach dem Zeichnen)
 - [x] Auch die letzte geschlagene Figur fliegt, platscht und bekommt ihren Rettungsring; erst dann kommt die nächste Runde oder Stufe (`ctx.ausklang`, gespeichert ist da schon alles). Gilt für alle Stationen im Hafen
