@@ -1189,7 +1189,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .sq.m-fehlt { box-shadow: inset 0 0 0 5px #4A2A14, inset 0 0 0 100px #FFD42E; } /* vergessenes Feld: klar gelb, auch auf Blau */
 .sq.m-zuviel { box-shadow: inset 0 0 0 5px #4A2A14, inset 0 0 0 100px #E2503C; } .sq.m-zuviel::after { content: '✕'; color: #FFF6E2 !important; } .topbar .counter:empty { display: none; }
 .sq.m-fehlt::after { content: '?'; } .sq.m-fehlt::after, .sq.m-zuviel::after { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 6cqw; color: #4A2A14; z-index: 3; }
-.board.seepferd .piece[data-p] { background-size: contain; background-position: center; } .board.seepferd .piece[data-p=N] { background-image: url(bilder/seepferd-weiss.webp?v=1) !important; } .board.seepferd .piece[data-p=n] { background-image: url(bilder/seepferd-schwarz.webp?v=1) !important; }
+.board.seepferd .piece[data-p] { background-size: contain; background-position: center; } .board.seepferd .piece[data-p=N] { background-image: url(bilder/seepferd-weiss.webp?v=2) !important; } .board.seepferd .piece[data-p=n] { background-image: url(bilder/seepferd-schwarz.webp?v=2) !important; }
 .item.it-seeigel img { width: 88%; height: 88%; margin: 6%; display: block; object-fit: contain; }
 .intro-dialog { display: grid; gap: 12px; margin: 14px 0 4px; } .intro-dialog p { display: flex; align-items: center; gap: 12px; margin: 0; text-align: left; font-weight: 700; } .intro-dialog img { flex: none; width: 62px; height: 62px; object-fit: contain; } .intro-dialog span { background: #FFF; border: 2.5px solid #4A2A14; border-radius: 16px; padding: 9px 13px; }
 .intro-dialog p:nth-child(even) { flex-direction: row-reverse; }

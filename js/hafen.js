@@ -45,7 +45,7 @@
         if (p !== p.toLowerCase()) return;
         // Rettungsring (Johannes 26.12., Hinweis einer Lehrerin): Niemand geht unter. Der Ring fliegt gleich hinterher und legt sich um den Bauch; Seepferdchen können schwimmen
         const taucht = !!document.querySelector('.board.seepferd'), f = document.createElement('span'); f.className = 'hb-figur' + (taucht ? '' : ' mit-ring');
-        const bild = taucht ? 'url("bilder/seepferd-schwarz.webp?v=1")' : `url("${(window.PIECE_IMG || {})[p] || ''}")`; f.style.animationDelay = `-${(reihe.children.length * 0.7) % 3}s`;
+        const bild = taucht ? 'url("bilder/seepferd-schwarz.webp?v=2")' : `url("${(window.PIECE_IMG || {})[p] || ''}")`; f.style.animationDelay = `-${(reihe.children.length * 0.7) % 3}s`;
         f.innerHTML = (taucht ? '' : '<i class="hb-ring hinten"></i>') + '<i class="hb-koerper"></i>' + (taucht ? '' : '<i class="hb-ring vorn"></i>'); const koerper = f.querySelector('.hb-koerper'); koerper.style.backgroundImage = bild;
         reihe.appendChild(f);
         const z = f.getBoundingClientRect();

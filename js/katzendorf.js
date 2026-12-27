@@ -295,7 +295,7 @@
     const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
     LAENDER.forEach((L, i) => { if (torHier(i)) s += landsaum(i); });
     let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
-    if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=2" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
+    if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=3" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) baeche += torHier(i) ? mauer(i) : `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
     else { s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
@@ -304,7 +304,7 @@
       if (L.steg) { // Holzsteg (Entwurf: Johannes): Schatten, Pfosten, Rand, Bretter; folgt immer dem Weg
         const A0 = L.abs.filter(A => A.anleger).map(A => linie(P(i, A.anleger))).join(' '); // Anlegestelle: ein Stück Steg zum Schiff
         const e = linie(P(i, L.weg)) + (A0 ? ' ' + A0 : ''), w = (c, b, x) => `<path d="${e}" fill="none" stroke="${c}" stroke-width="${b}" stroke-linejoin="round" ${x || ''}/>`;
-        if (L.stegBild) s += `<image href="bilder/${L.stegBild}.webp?v=3" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`; // gemalter Steg: das Bild folgt genau diesem Weg, wer den Weg ändert, muss es neu bauen
+        if (L.stegBild) s += `<image href="bilder/${L.stegBild}.webp?v=4" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`; // gemalter Steg: das Bild folgt genau diesem Weg, wer den Weg ändert, muss es neu bauen
         else s += `<g transform="translate(5 11)" opacity=".28">${w('#0E3F6B', 50)}</g>` + w('#5A3518', 60, 'stroke-dasharray="11 74" stroke-dashoffset="-30"') + w('#5A3518', 48) + w('#B9834F', 42) + w('#C99663', 42, 'stroke-dasharray="17 19"') + w('#7A4B26', 42, 'stroke-dasharray="2 16"');
         L.abs.forEach(A => { s += `<path d="${A.wege.map(([p, q]) => `M${px(p[0], i)} ${py(p[1], i)} L${px(q[0], i)} ${py(q[1], i)}`).join(' ')}" fill="none" stroke="#FFF4DC" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`; });
         return;
@@ -383,8 +383,8 @@
     const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : st.typ === 'torwart' ? (CA.progress().rekorde || {})[A.id + '-gehalten'] || 0 : 0;
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
-    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=1" alt="" draggable="false" style="left:${-px(x, l)}px;top:${555 - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
-    if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=1" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
+    if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=2" alt="" draggable="false" style="left:${-px(x, l)}px;top:${555 - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
+    if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=${A.v || 1}" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
   }
@@ -414,7 +414,7 @@
       if (T.pfosten) { // Pfosten auf dem Steg, daran ist das Boot festgebunden
         const PX = px(T.pfosten[0], l), PY = py(T.pfosten[1], l), hb = (T.symbol === 'pruef' ? 1.8 : 1.62) * GR, bx = X + hb * .475, by = Y + gr / 2 - hb * .3;
         const seil = `M${bx - PX} ${by - PY}Q${(bx - PX) * .5} ${by - PY + 12} -8 -14`;
-        h += `<div class="kd-pfosten" aria-hidden="true" style="left:${PX}px;top:${PY}px"><img src="bilder/hafen-pfosten.webp?v=1" alt="" draggable="false"><svg width="1" height="1"><path d="${seil}" fill="none" stroke="#4A2A14" stroke-width="6.5" stroke-linecap="round"/><path d="${seil}" fill="none" stroke="#E9CB8E" stroke-width="3.6" stroke-linecap="round"/></svg></div>`;
+        h += `<div class="kd-pfosten" aria-hidden="true" style="left:${PX}px;top:${PY}px"><img src="bilder/hafen-pfosten.webp?v=2" alt="" draggable="false"><svg width="1" height="1"><path d="${seil}" fill="none" stroke="#4A2A14" stroke-width="6.5" stroke-linecap="round"/><path d="${seil}" fill="none" stroke="#E9CB8E" stroke-width="3.6" stroke-linecap="round"/></svg></div>`;
       }
       h += `<button type="button" class="${cls}" data-kd="${T.id}" aria-label="${esc(aria)}" style="--gr:${gr}px;${O ? `--b:${O.b}px;` : ''}${T.pfosten ? `--w:${(-(x * 7 + y) % 40) / 10}s;` : ''}left:${X - gr / 2}px;top:${Y - gr / 2}px;width:${gr}px;height:${gr}px">${inhalt}</button>`;
       if (erster && T.name !== false) h += `<span class="kd-name${Z.auf ? '' : ' zu'}" style="${namePos(X, Y, gr, hecke, T.nb)}">${esc(titel)}</span>`;
@@ -847,12 +847,12 @@
     // Johannes 25.12.: drei Reihen statt vier. Der Steg endet mit der Prüfung am Ufer und geht direkt in die Brücke über. An der Ecke unten
     // links zweigt die Anlegestelle für Flosses Schiff ab, im freien Wasser darunter liegt das Seepferdchen-Duell.
     const R1 = 214, R2 = 372, R3 = 526, WEG = [[60, R1], [848, R1], [848, R2], [34, R2], [34, R3], [935, R3]], X5 = [160, 310, 460, 610, 760]; // die senkrechten Stücke liegen ganz außen, damit kein Boot und kein Name darauf liegt; Bild dazu: hafen-steg
-    const ORT = [...X5.map(x => [x, R1]), ...X5.slice().reverse().map(x => [x, R2]), ...X5.slice(1).map(x => [x, R3])], BOOT_H = [.7298, .6351, .6427, .6565, .6427, .6763, .6504, .6748, .6351, .6427, .6137, .6427, .7237, .9069], BOOT_Y = [0, 8.257, 15.456, 22.771, 30.169, 37.591, 45.146, 52.664, 60.062, 67.306, 74.341, 81.535, 89.635, 100];
+    const ORT = [...X5.map(x => [x, R1]), ...X5.slice().reverse().map(x => [x, R2]), ...X5.slice(1).map(x => [x, R3])], BOOT_H = [.7298, .6122, .6198, .6336, .6198, .6534, .6275, .6519, .6122, .6198, .5908, .6198, .7008, .8122], BOOT_Y = [0, 8.594, 15.818, 23.161, 30.592, 38.049, 45.641, 53.197, 60.626, 67.896, 74.946, 82.167, 90.334, 100];
     const HAFEN = { name: 'Mäusehafen', im: 'im Mäusehafen', nom: 'der Mäusehafen', sub: 'Hier lernst du mit allen Figuren schlagen.', tint: '#8CC4EA', muster: 'keins', strasse: ['#B8A27E', '#E9D8B4'], label: [40, 84], figur: 'die Figuren', aus: R3, steg: true, stegBild: 'hafen-steg',
       gruppen: ['Schlagen', 'Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Seepferdchen', 'Prüfung'], weg: WEG,
       teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [[ORT[i][0] - 20, ORT[i][1] + (t.s.boss ? 16 : 28)]], pfosten: [ORT[i][0] + 46, ORT[i][1]], nr: t.s.boss ? undefined : [String(i + 1)],
-        symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[i], y: BOOT_Y[i], stand: 2 } })),
-      abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', name: 'Seepferdchen-Duell', box: [446, 634, 206, 186], wege: [] },
+        symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[i], y: BOOT_Y[i], stand: 3 } })),
+      abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', v: 2, name: 'Seepferdchen-Duell', box: [446, 634, 206, 186], wege: [] },
         ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, kai: true, box: [38, 592, 310, 216], anleger: [[34, R3], [34, 742], [180, 742]], wege: [], wahl: FLEISS }] : [])] };
     const LAENDER_K2 = [HAFEN];
     const naechstes = CA.KAPITEL[k2 + 1];
