@@ -18,6 +18,11 @@ const lade = async stand => {
   t(nr('k2-was-schlagen') === 1 && nr('k2-schlagen-3') === 2 && nr('k2-zaehlen-kurz-3') === 13 && nr('k2-boss') === '', 'Nummern wie auf der Karte: 1 bis 13, die Prüfung ohne Nummer');
   CA.maeusehafen.start(); await sleep(100);
   const L = CA.maeusehafen.LAENDER[0]; t(L.teile.length === 14 && new Set(L.teile.map(x => x.pfosten[1])).size === 3 && L.weg[L.weg.length - 1][1] === L.aus, 'Karte: 14 Steine in drei Reihen, der Steg endet auf Höhe der Brücke');
+  { // Hochkant (Johannes 27.12.): eigene Anordnung ohne seitliches Wischen, beim Drehen wieder die breite
+    const maess = (b, h) => { Object.defineProperty(w.HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => b }); w.innerWidth = b; w.innerHeight = h; CA.maeusehafen.start(); return { form: $('.kd-welt').dataset.format || 'quer', reihen: new Set(L.teile.map(x => x.pfosten[1])).size, bild: $('.kd-boden image').getAttribute('href'), rahmen: parseFloat($('.kd-rahmen').style.width), alle: doc.querySelectorAll('.kd-stein.boot').length }; };
+    const h = maess(390, 844), p = maess(820, 1180), q = maess(1180, 820); delete w.HTMLElement.prototype.clientWidth;
+    t(/^lang/.test(h.form) && h.reihen === 5 && /hafen-hoch/.test(h.bild) && h.rahmen <= 390.5 && h.alle === 14 && /^lang/.test(p.form) && p.rahmen <= 820.5, 'Handy und Tablet hochkant: fünf Reihen, alles passt in die Breite');
+    t(q.form === 'quer' && q.reihen === 3 && /hafen-bucht/.test(q.bild) && q.alle === 14 && L.weg[L.weg.length - 1][1] === L.aus, 'Quer: wieder drei Reihen wie bisher'); CA.maeusehafen.start(); await sleep(50); }
   t(!/Brücke/.test($('.kd-bruecke').textContent) && /Brücke/.test($('.kd-bruecke').getAttribute('aria-label')), 'Auf der Brücke steht kein Wort mehr (Vorlesehilfe bleibt)');
   t(doc.querySelectorAll('.kd-stufen i svg').length > 20, 'Stufen als kleine Pfoten');
   for (const s of pflicht) { if ((s.basis || s.id) === 'k2-springer-fleiss') break; P.stars[s.id] = 1; }
