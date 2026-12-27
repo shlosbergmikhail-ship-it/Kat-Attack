@@ -122,6 +122,12 @@
     const G = an ? A : A.quer; format = an ? 'lang' : 'quer'; HH = an ? A.HH : FORMATE.quer.HH; OBEN = an ? 0 : FORMATE.quer.oben; GR = an ? A.gr : 68; LW = an ? Math.max(A.LW, Math.min(A.breit, breite)) : 1000; ex = an ? Math.min(A.rand, (LW - A.LW) / 2) : 0;
     Object.assign(L, { weg: G.weg, aus: G.aus, label: G.label }); L.teile.forEach((T, k) => { T.steine = [G.teile[k][0]]; T.pfosten = G.teile[k][1]; T.nb = G.teile[k][2]; }); L.abs.forEach((a, k) => Object.assign(a, { anleger: undefined, pfad: undefined, kaiY: undefined }, G.abs[k]));
   }
+  // Zuschauer Nummer i auf der Bank der hohen Arena: Die Plätze folgen dem Bogen, von der Mitte aus gleichmäßig verteilt (Johannes 27.12.)
+  function bankplatz(i) {
+    const A = cfg.lang, ab = Math.max(0, (A.LW + 60 - LW) / 2), l = A.bank.map(([x, y]) => [x < A.breit / 2 ? x - ab : x + LW - A.breit + ab, y, x < A.breit / 2]).filter(([x, , links]) => (links ? x < LW / 2 : x > LW / 2)), d = l.slice(1).map((p, k) => Math.hypot(p[0] - l[k][0], p[1] - l[k][1]));
+    let s = d.reduce((a, b) => a + b, 0) / 2 + (i - 4.5) * 60, k = 0; while (k < d.length - 1 && s > d[k]) s -= d[k++];
+    const t = s / d[k]; return [l[k][0] + (l[k + 1][0] - l[k][0]) * t - 26, l[k][1] + (l[k + 1][1] - l[k][1]) * t - 42];
+  }
   const ch = () => CA.KAPITEL[ci];
   const idx = id => ch().stationen.findIndex(s => s.id === String(id).replace('demo:', ''));
   const stat = id => ch().stationen[idx(id)];
@@ -143,7 +149,7 @@
   const STERN = n => '★'.repeat(n);
   // Gemalter Stationsstein (js/stationsbilder.js, 25.12.): Maße in Kartenpunkten; null = runder Stein wie bisher
   const NEU = l => { const S = window.STATIONSBILDER; return !!(S && S.an && cfg.geo && S.laender.includes(LAENDER[l].name)); };
-  const ort = (T, l) => { const O = T.ortBild || (NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]); return O ? { bild: O.bild, b: O.breite * GR, h: O.breite * O.seite * GR, stand: O.stand, y: O.y } : null; };
+  const ort = (T, l) => { const O = T.ortBild || (NEU(l) && window.STATIONSBILDER.bilder[(T.demo ? DEMO : '') + T.id]); const br = O && (lang() && T.symbol === 'pruef' && cfg.lang.podest || O.breite); return O ? { bild: O.bild, b: br * GR, h: br * O.seite * GR, stand: O.stand, y: O.y } : null; };
 
   let land = 0, ansicht = 'dorf', mira = '', wackel = null, groesse = null;
 
@@ -663,7 +669,7 @@
     LAENDER.forEach((L, i) => { if (format === 'quer' || i === land) h += `<span class="kd-land-name${L.bild ? ' tafel' : ''}" style="left:${px(L.label[0], i)}px;top:${py(L.label[1], i)}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
     if (!cfg.bucht) h += `<span class="kd-land-name kd-hafen" style="${hoch() ? `left:16px;top:${NL * HH + 60}px` : `left:${NL * LW + 30}px;top:20px`}"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
     LAENDER.forEach((L, i) => { L.abs.forEach(A => { h += abstecher(A, i); }); L.teile.forEach(T => { h += steine(T, i); }); });
-    h += (cfg.extra ? cfg.extra(lang() ? [LW / 2 - 258, 52] : undefined) : '') + bruecken() + katze();
+    h += (cfg.extra ? cfg.extra(lang() && cfg.lang.bank ? bankplatz : undefined) : '') + bruecken() + katze();
     for (let l = 0; l < NL; l++) if (!landOffen(l)) h += `<span class="kd-nebel" style="${hoch() ? `left:0;width:${LW}px;top:${l * HH + 64}px;height:${l === NL - 1 ? HH + 136 : HH}px` : `left:${l * LW + 64}px;width:${l === NL - 1 ? LW + 136 : LW}px;height:${HH}px`}"></span>`;
     return h;
   }
@@ -903,7 +909,7 @@
       teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 390 / 420, stand: 'neu1' } : { bild: 'arena-stein-' + (bn(s) + 1), breite: 1.7, seite: HOCH[bn(s)] / 440, stand: 'neu1' } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
       abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', v: 2, name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', v: 2, name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]], paar: { frage: 'Willst du halten oder stürmen?', wort: 'Spielen' }, wahl: [{ name: 'Tatze im Tor', ids: ['k3-torwart'] }, { name: 'Du stürmst', ids: ['k3-sturm'] }] }] };
     // Hochkant (Johannes 27.12.): zwei Bühnen je Reihe, unten die beiden Tore. Das Tor zum Königshof sitzt im Bild auf der Höhe von AQ[2] (tools/arena-neu/hoch.py)
-    const AQ = [314, 514, 765], ARENA_LANG = { bild: 'arena-hoch', halb: true, rasen: [130, 372, 340], LW: 600, HH: 1270, gr: 88, breit: 1080, rand: 240, schildR: 134, aus: AQ[2] + 4, label: [160, 124], weg: [[160, AQ[0]], [440, AQ[0]], [440, AQ[1]], [160, AQ[1]], [160, AQ[2]], [330, AQ[2]]],
+    const AQ = [314, 514, 765], ARENA_LANG = { bild: 'arena-hoch', halb: true, rasen: [130, 372, 340], LW: 600, HH: 1270, gr: 88, breit: 1080, rand: 240, schildR: 134, podest: 1.7, bank: [[62, 262], [75, 215], [97, 170], [130, 128], [180, 98], [230, 80], [280, 73], [340, 68], [480, 64], [600, 64], [700, 67], [780, 72], [850, 88], [905, 118], [945, 158], [975, 210], [992, 262]], aus: AQ[2] + 4, label: [160, 124], weg: [[160, AQ[0]], [440, AQ[0]], [440, AQ[1]], [160, AQ[1]], [160, AQ[2]], [330, AQ[2]]],
       teile: [[[160, AQ[0]], undefined, 200], [[440, AQ[0]]], [[440, AQ[1]]], [[160, AQ[1]]], [[148, AQ[2]]], [[338, AQ[2]]]], abs: [{ box: [74, 900, 222, 214], wege: [] }, { box: [308, 900, 216, 208], wege: [] }] };
     CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', neugier: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], lang: ARENA_LANG, extra: o => (window.ARENA_KARTE ? window.ARENA_KARTE(o) : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },

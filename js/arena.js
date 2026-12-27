@@ -16,7 +16,7 @@
   // Auf der Arena-Karte (js/katzendorf.js) sitzen dieselben Katzen auf der oberen Bank
   // Johannes 26.12.: Sie feuern immer wieder an. Eine Welle hüpft durch die Reihe, und ab und zu ruft eine etwas (spiele.css)
   const RUF = ['Hopp!', 'Miau!', 'Los!', 'Juhu!', 'Weiter!', 'Miau!', 'Super!', 'Hopp!', 'Los!'];
-  window.ARENA_KARTE = ([x0, dx] = [290, 60]) => Array.from({ length: besucher() }, (_, i) => `<span class="ar-karte" aria-hidden="true" style="left:${x0 + i * dx}px;--i:${i}"><b class="ar-ruf">${RUF[i % RUF.length]}</b><img alt="" src="bilder/rang-${FELL[i % 4]}.webp?v=1"></span>`).join('');
+  window.ARENA_KARTE = (platz = i => [290 + i * 60, 22]) => Array.from({ length: besucher() }, (_, i) => `<span class="ar-karte" aria-hidden="true" style="left:${platz(i)[0]}px;top:${platz(i)[1]}px;--i:${i}"><b class="ar-ruf">${RUF[i % RUF.length]}</b><img alt="" src="bilder/rang-${FELL[i % 4]}.webp?v=1"></span>`).join('');
 
   function jubel(o) { // drei Sterne: Tatze schaut hinter der Karte hervor, Konfetti fällt (nimmt keine Tipps an)
     const t = document.createElement('div'); t.className = 'hb-flosse'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<img alt="" src="bilder/tatze-jubelt.webp?v=1">'; o.prepend(t);
