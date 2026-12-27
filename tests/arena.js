@@ -33,5 +33,9 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   t(JSON.stringify(weg) === JSON.stringify(K.stationen.filter(s => !s.bonus).map(s => s.id)), 'Der leuchtende Stein führt der Reihe nach bis zur Prüfung');
   t(doc.querySelector('.kd-bruecke').classList.contains('auf') && doc.querySelectorAll('.ar-karte').length === 7, 'Nach der Prüfung ist das Tor offen, sieben Katzen sitzen auf der Bank');
   t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
+  { // Hochkant (Johannes 27.12.): zwei Bühnen je Reihe, ohne seitliches Wischen, beim Drehen wieder die breite Arena
+    const HP = w.HTMLElement.prototype, maess = (b, h) => { Object.defineProperty(HP, 'clientWidth', { configurable: true, get: () => b }); w.innerWidth = b; w.innerHeight = h; CA.arenakarte.start(); return [doc.querySelector('.kd-welt').dataset.format || 'quer', doc.querySelectorAll('.kd-boden image[href*="arena-hoch"]').length, parseFloat(doc.querySelector('.kd-rahmen').style.width), doc.querySelectorAll('.kd-stein').length]; };
+    const h = maess(390, 844), p = maess(820, 1180), q = maess(1180, 820); delete HP.clientWidth;
+    t(/^lang/.test(h[0]) && h[1] === 2 && h[2] <= 390.5 && h[3] === 6 && /^lang/.test(p[0]) && p[2] <= 820.5 && q[0] === 'quer' && !q[1] && q[3] === 6, 'Hochkant passt die Arena in die Breite, quer bleibt sie wie bisher'); }
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();
