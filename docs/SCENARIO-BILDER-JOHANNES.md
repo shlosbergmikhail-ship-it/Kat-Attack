@@ -471,3 +471,6 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_c5Sc1q8AkrSfa9vb87m9YNeV`, Seed 261
 
 **66. Landkarte: Katzenarena** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_QPGp2pCziYa3PpajkLoP82ou`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `ort-katzenarena.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
+
+**Fenster im Zimmer: Aussicht über das Land** (Probe, 27.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_ewhHPe2UfZ579my2KT5MbttM`, Seed 2712, 27.12.2026, 1 Bild, ohne Stilvorlage. Ohne den mitgemalten Rahmen zugeschnitten in `bilder/fenster-aussicht.webp`. Datei: `fenster-aussicht.jpg` (Vorschaugröße 1024 × 853).

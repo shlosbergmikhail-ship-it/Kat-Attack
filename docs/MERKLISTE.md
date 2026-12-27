@@ -145,3 +145,4 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - [ ] Ausrufe des Kätzchens werden noch nicht vorgelesen
 - [ ] Disco-Musik auf einem echten Gerät anhören
 - [ ] Begrüßung, Bild 3 (`pro-3`): Kätzchen fehlt dort aus Platzgründen
+- [ ] Probe seit 27.12. auf der Prüfseite (Zweig `zimmer-fenster`): Fenster statt Landkarte im Zimmer, das Kätzchen springt hinaus, die Karte ist offene Landschaft ohne Pergament. Offen: Gefällt es? Vor oder nach dem Kindertest übernehmen (Lehrkraft und Johannes)?
