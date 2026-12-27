@@ -41,7 +41,7 @@
 - [x] Freigabe von Mike (27.12.)
 - [x] Ruhigere Boote (Mike 27.12.: „wirkt überladen“, Zweig `boote-ruhig`): eine Figur je Boot, nur das erste zeigt den geschlagenen Bauern im Rettungsring (`tools/hafen-neu/boote-ruhig.py`, keine Credits)
 - [x] Katzenarena und Königshof mit derselben Technik (Mike 27.12., Zweig `arena-hof-breit`): `ARENA_BREIT`, `HOF_BREIT`, Bilder `tools/arena-neu/breit.py` und `tools/hof-steine/breit.py`, keine Credits. Bande und Mauer passen sich der Fensterhöhe an (`scheiben()` in `js/katzendorf.js`)
-- [ ] Freigabe von Mike für Arena und Hof, dann mergen
+- [x] Freigabe von Mike für Arena und Hof (27.12.)
 
 ## Mäusehafen: jeder Schlag ganz zu sehen (Mike 27.12.)
 - [x] „Was heißt Schlagen?“: Ab Runde 2 zog die Figur beim ersten Schlag nicht (der Zähler meldete die neue Runde erst nach dem Zeichnen)
