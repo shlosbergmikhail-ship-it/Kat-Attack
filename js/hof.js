@@ -10,7 +10,7 @@
   const wache = (i, gut) => `<span class="ho-wache${gut ? ' stramm' : ''}" style="--i:${i}"><img alt="" src="bilder/wache-${gut ? 'stramm' : 'ratlos'}.webp?v=1"></span>`;
   const reihe = n => pflicht().map((_, i) => wache(i, i < n)).join('');
   // Auf der Schlosskarte (js/katzendorf.js) stehen dieselben Wachen vor der unteren Mauer
-  window.HOF_KARTE = lang => `<span class="ho-karte" aria-hidden="true"${lang ? ` style="left:${Math.max(70, lang[0] * .17)}px;top:${lang[1] - 106}px;width:${lang[0] - 2 * Math.max(70, lang[0] * .17)}px"` : ''}>${reihe(stramm())}</span>`;
+  window.HOF_KARTE = lang => `<span class="ho-karte" aria-hidden="true"${lang ? ` style="left:${Math.max(70, lang[0] * .17)}px;top:${lang[1] - (lang[2] || 106)}px;width:${lang[0] - 2 * Math.max(70, lang[0] * .17)}px"` : ''}>${reihe(stramm())}</span>`;
 
   function empfang(o) { // drei Sterne: Die Königin winkt hinter der Karte hervor, goldene Kronen und Pfoten regnen (nimmt keine Tipps an)
     const q = document.createElement('div'); q.className = 'hb-flosse'; q.setAttribute('aria-hidden', 'true'); q.innerHTML = '<img alt="" src="bilder/koenigin-winkt.webp?v=1">';
