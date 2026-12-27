@@ -27,7 +27,7 @@ window.SPRECHER = {
 };
 // Lehrkraft 22.12.2026: gezeichnete Gesichter statt der Buchstaben, sobald es ein Kopfbild gibt (bilder/kopf-….png). Seit 24.12. haben alle zwölf Figuren eins
 ['mira', 'kruemel', 'baron', 'brezel', 'flosse', 'tatze', 'koenigin', 'wolke', 'makrele', 'pirouette', 'komet', 'moos'].forEach(k => { if (window.SPRECHER[k]) window.SPRECHER[k].gesicht = true; });
-window.kopfStil = (sp, k1) => (k1 && sp && sp.gesicht ? `background:#fbf0df url(bilder/${sp.bild}.png?v=${sp.bild === 'kopf-flosse' ? 4 : 3}) center/cover no-repeat` : `background:${(sp || {}).farbe || '#777'}`);
+window.kopfStil = (sp, k1) => (k1 && sp && sp.gesicht ? `background:#fbf0df url(bilder/${sp.bild}.png?v=${sp.bild === 'kopf-flosse' ? 5 : 3}) center/cover no-repeat` : `background:${(sp || {}).farbe || '#777'}`);
 window.kopfText = (sp, k1) => (k1 && sp && sp.gesicht ? '' : (sp || {}).kurz || '');
 // Lehrkraft 24.12.: Das gewählte Kätzchen spielt in jeder Szene mit. `kz`: Pose (bilder/kz-<kätzchen>-<pose>.webp; „sitzt“ = Auswahlbild), x = linker Rand
 // in Prozent, dreh = schaut nach links, breit = Platz für den Ausruf in Prozent, h = Höhe in Prozent, steg = Holzsteg unter dem Kätzchen (Wasser), oben = Ausruf ganz oben,
@@ -219,10 +219,10 @@ window.STORY = {
   },
   k6: {
     start: [
-      { bild: 'k6-start-1', sprecher: 'mira', motiv: 'Bunter Fischmarkt mit vielen Ständen, Katzen feilschen, Fischkisten aus Flosses Hafen, Waagen, Wimpel', text: 'Auf dem Fischmarkt bezahlen wir mit Fischen. Makrele kennt jeden Preis.' },
-      { bild: 'k6-start-2', sprecher: 'makrele', motiv: 'Marktfrau Makrele (Kopftuch, Gummistiefel) steht ratlos vor ihrem leeren Stand, daneben ein Schild mit durchgestrichenen Preisen (ohne Schrift, nur Fischsymbole)', text: 'Der Baron hat alle Figuren aufgekauft. Jetzt verlangt er zehn Fische für einen einzigen Bauern!' },
+      { bild: 'k6-start-1', kz: { pose: 'winkt', x: 9, h: 46 }, sprecher: 'mira', motiv: 'Bunter Fischmarkt mit vielen Ständen, Katzen feilschen, Fischkisten aus Flosses Hafen, Waagen, Wimpel', text: 'Auf dem Fischmarkt bezahlen wir mit Fischen. Makrele kennt jeden Preis.' },
+      { bild: 'k6-start-2', kz: { pose: 'staunt', x: 28, h: 42 }, sprecher: 'makrele', motiv: 'Marktfrau Makrele (Kopftuch, Gummistiefel) steht ratlos vor ihrem leeren Stand, daneben ein Schild mit durchgestrichenen Preisen (ohne Schrift, nur Fischsymbole)', text: 'Der Baron hat alle Figuren aufgekauft. Jetzt verlangt er zehn Fische für einen einzigen Bauern!' },
       { bild: 'k6-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel zählt begeistert Fische an seinen Pfoten ab', text: 'Zehn Fische? Ist da die ganze Mannschaft in der Tüte?' },
-      { bild: 'k6-start-3', sprecher: 'mira', motiv: 'Mira hält eine Tafel mit Figuren und Fischsymbolen hoch: ein Fisch beim Bauern, drei bei Springer und Läufer, fünf beim Turm, neun bei der Dame', text: 'Ein Bauer, Krümel. Der kostet sonst einen einzigen Fisch.' }
+      { bild: 'k6-start-3', kz: { pose: 'sitzt', x: 80, dreh: 1, h: 33 }, sprecher: 'mira', motiv: 'Mira hält eine Tafel mit Figuren und Fischsymbolen hoch: ein Fisch beim Bauern, drei bei Springer und Läufer, fünf beim Turm, neun bei der Dame', text: 'Ein Bauer, Krümel. Der kostet sonst einen einzigen Fisch.' }
     ],
     vorPruefung: [
       { bild: 'k6-baron-1', sprecher: 'baron', motiv: 'Der Baron sitzt hinter einem Marktstand voller Schachfiguren und hält lächelnd zwei Bauern hin', text: 'Ein Angebot nur für dich. Meine zwei Bauern für deinen einen Turm. Zwei für einen!' },

@@ -333,7 +333,9 @@
   const katze = () => progress.kaetzchen || null;
   const variante = () => KAETZCHEN.find(v => katze() && v.id === katze().variante) || KAETZCHEN[0] || { art: 'Kater', name: '', farbe: '#999' };
   // Lehrkraft 24.12.: gemalte Orden (bilder/orden-<kapitel>.webp in Silber, -gold in Gold) und gemalter Pokal
-  const ordenBild = (o, gold) => `<img class="orden-bild" src="bilder/orden-${o.kap}${gold ? '-gold' : ''}.webp?v=1" alt="" draggable="false">`;
+  // Seit 27.12. liegen alle 22 Orden in einem Bild (tools/orden/sammeln.py): oben silbern, unten golden
+  const ORDEN_REIHE = ['k1', 'k2', 'k3', 'k4', 'k5', 'k5d', 'k5t', 'k6', 'k7', 'k8', 'k9'];
+  const ordenBild = (o, gold) => `<svg class="orden-bild" viewBox="${ORDEN_REIHE.indexOf(o.kap) * 174} ${gold ? 193 : 0} 168 187" aria-hidden="true"><image href="bilder/orden-alle.webp?v=1" width="1914" height="386"/></svg>`;
   const POKAL_BILD = '<img class="orden-bild" src="bilder/orden-pokal.webp?v=1" alt="" draggable="false">';
   const ordenTitel = o => o.titel[variante().art === 'Katze' ? 1 : 0];
   const kapIndex = id => KAPITEL.findIndex(ch => ch.id === id);
@@ -383,7 +385,7 @@
   // Nummer im Titel: in Kapitel 1 je Gebiet neu und gleich der Zahl auf dem Stein, in den anderen Kapiteln laufend; Extra-Stationen ohne Nummer
   function stationsNummer(ch, i) {
     const st = ch.stationen[i]; if (st.bonus) return '';
-    if (ch.id === 'k2') return st.boss ? '' : new Set(ch.stationen.slice(0, i + 1).filter(x => !x.bonus).map(x => x.basis || x.id)).size; // Hafenkarte: alle Stufen eines Steins haben dieselbe Nummer, die Prüfung keine
+    if (ch.id === 'k2') return st.boss ? '' : new Set(ch.stationen.slice(0, i + 1).filter(x => !x.bonus).map(STEIN_VON)).size; // Hafenkarte: alle Stufen eines Steins haben dieselbe Nummer, die Prüfung keine
     if (ch.id !== 'k1') return ch.stationen.slice(0, i + 1).filter(x => !x.bonus).length;
     return st.boss || st.gruppe === 'Aufstellung' ? '' : ch.stationen.slice(0, i + 1).filter(x => !x.bonus && x.gruppe === st.gruppe).length;
   }
@@ -401,7 +403,7 @@
     // aus anderen Orten hat. So passt sein Wandel zu jeder Reihenfolge der Sternorte.
     const spaet = STERN.filter(c => c.id !== chId && kapitelGeschafft(c)).length >= 3;
     // Lehrkraft 23.12.: Bilder ruckelten beim Laden. Jetzt WebP, und alle Bilder einer Szene werden sofort im Voraus geholt.
-    const bildVon = p => `bilder/${p.bild}.webp?v=${/^k1-thron|^k2-(start-[34]|baron-2|dank)$/.test(p.bild) ? 2 : 1}`;
+    const bildVon = p => `bilder/${p.bild}.webp?v=${/^k2-(start-[34]|baron-2|dank)$/.test(p.bild) ? 3 : /^k1-thron/.test(p.bild) ? 2 : 1}`;
     // Lehrkraft 24.12.: Das gewählte Kätzchen reagiert auf die Szene, jedes nach seinem Wesen (kz in js/story.js)
     const kzId = variante().id || 'rot', kzBild = z => z.pose === 'sitzt' ? `bilder/kaetzchen-${kzId}.png?v=1` : `bilder/kz-${kzId}-${z.pose}.webp?v=1`;
     const kzHtml = z => { const h = z.h || 56, art = `${z.pose}${z.dreh ? ' dreh' : ''}`;
@@ -419,7 +421,7 @@
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic" data-licht="${p.bild === 'k4-ende-2' ? 'nacht' : /^k5(-(baron-1|dank|ende-kruemel|ende-3)|c-start-1|c-ende-2|t-.*|b-ende-[12])$/.test(p.bild) ? 'arena' : { k2: 'hafen', k3: 'arena', k4: 'saal', k5: 'saal', k5c: 'saal', k5b: 'saal' }[chId] || 'dorf'}"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kz ? kzHtml(p.kz) : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
+          <div class="scene-pic" data-licht="${p.bild === 'k4-ende-2' ? 'nacht' : /^k5(-(baron-1|dank|ende-kruemel|ende-3)|c-start-1|c-ende-2|t-.*|b-ende-[12])$/.test(p.bild) ? 'arena' : { k2: 'hafen', k3: 'arena', k4: 'saal', k5: 'saal', k5c: 'saal', k5b: 'saal', k6: 'hafen' }[chId] || 'dorf'}"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kz ? kzHtml(p.kz) : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
           <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, gesichter)}">${window.kopfText(sp, gesichter)}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
@@ -939,7 +941,7 @@
         const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
         const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
-        const naechsteStufe = () => (st.basis && imDorf(ci, opts) ? ch.stationen.findIndex((x, k) => k > i && x.basis === st.basis && !!x.bonus === !!st.bonus && !starsOf(x.id)) : -1);
+        const naechsteStufe = () => (st.basis && imDorf(ci, opts) ? ch.stationen.findIndex((x, k) => k > i && STEIN_VON(x) === STEIN_VON(st) && !!x.bonus === !!st.bonus && !starsOf(x.id)) : -1);
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
         const i0 = buehne ? ch.stationen.findIndex(x => x.id === buehne.alle[0]) : i; // mit Übergängen kommt der Hinweis gesammelt am Ende des Steins
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
@@ -1008,7 +1010,7 @@
         if (choice === 'Weiter' && st.danach && stars > 0 && !training && !starsOf(st.danach.id)) {
           const wer = SPRECHER[st.danach.von] ? st.danach.von : 'mira'; // Johannes 26.12.: in der Arena fragt Tatze, ohne Beben
           for (let n = 0; n < (st.danach.von ? 0 : 2); n++) { ctx.shake(); if (!await ctx.wait(420)) return; }
-          const S = window.STIMME, sp = S && S.zu(st.danach.frage, wer), antwort = ctx.overlay(`<div class="intro-dialog"><p class="id-${wer}"><img src="bilder/${SPRECHER[wer].bild}.png?v=${wer === 'flosse' ? 2 : 1}" alt="${SPRECHER[wer].name}"><span>${st.danach.frage}</span></p></div>`, ['Ja!', 'Reicht mir']);
+          const S = window.STIMME, sp = S && S.zu(st.danach.frage, wer), antwort = ctx.overlay(`<div class="intro-dialog"><p class="id-${wer}"><img src="bilder/${SPRECHER[wer].bild}.png?v=${wer === 'flosse' ? 3 : 1}" alt="${SPRECHER[wer].name}"><span>${st.danach.frage}</span></p></div>`, ['Ja!', 'Reicht mir']);
           if (sp) S.spiele(sp);
           const ja = await antwort; if (!alive()) return;
           if (ja === 0) { openStation(ci, ch.stationen.findIndex(x => x.id === st.danach.id)); return; }
@@ -1069,7 +1071,7 @@
       // Längere Erklärungen stehen in einem Fenster mit „Los!“, damit sie nicht nach zwei Sekunden verschwinden (Fable W2)
       if (alive() && st.intro && INTRO_FENSTER(st) && !st.automat && !st.demoTitel && !(buehne && st.sprechdemo) && !(bleib && bleib.intro === st.intro)) {
         // Kleines Gespräch vor der Erklärung (dialog: [[Sprecher, Satz], …], zum Beispiel beim Seepferdchen-Duell)
-        if (st.dialog) await ctx.overlay(`<h3>${st.titel}</h3><div class="intro-dialog">${st.dialog.map(([w, t]) => `<p class="id-${w}"><img src="bilder/${SPRECHER[w].bild}.png?v=${w === 'flosse' ? 2 : 1}" alt="${SPRECHER[w].name}"><span>${t}</span></p>`).join('')}</div>`, ['Weiter']);
+        if (st.dialog) await ctx.overlay(`<h3>${st.titel}</h3><div class="intro-dialog">${st.dialog.map(([w, t]) => `<p class="id-${w}"><img src="bilder/${SPRECHER[w].bild}.png?v=${w === 'flosse' ? 3 : 1}" alt="${SPRECHER[w].name}"><span>${t}</span></p>`).join('')}</div>`, ['Weiter']);
         if (!alive()) return;
         const teile = introTeile(st.intro);
         if (teile.length < 2) await ctx.overlay(`<h3>${st.titel}</h3><p class="einfuehrung">${st.intro}</p>`, ['Los!']);

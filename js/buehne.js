@@ -106,12 +106,12 @@
     const marke = nurDemo ? 'demo:' + st.id : st.id; // ▶-Stein: nur zusehen, keine Sterne
     const karte = (CA().karten || {})[ci];
     if (!normal || !karte || !(AN[CA().KAPITEL[ci].id] || (() => false))(st)) return null;
-    const alle = CA().KAPITEL[ci].stationen.filter(x => (x.basis || x.id) === (st.basis || st.id) && !!x.bonus === !!st.bonus).map(x => x.id);
+    const alle = CA().KAPITEL[ci].stationen.filter(x => STEIN_VON(x) === STEIN_VON(st) && !!x.bonus === !!st.bonus).map(x => x.id);
     const k = alle.indexOf(st.id), app = document.querySelector('#app');
     const wert = () => { const s = alle.map(CA().starsOf); return s.every(Boolean) ? Math.min(...s) : 0; }; // so viele Sterne zeigt der Stein auf der Karte
     const B = { ci, id: st.id, alle, k, karte, vorherWert: wert(), wert };
     const pfoten = () => app.querySelectorAll('.bn-pf');
-    const nr = id => CA().KAPITEL[ci].stationen.find(x => x.id === id).stufe || alle.indexOf(id) + 1;
+    const nr = id => (st.bonus && CA().KAPITEL[ci].stationen.find(x => x.id === id).stufe) || alle.indexOf(id) + 1;
     B.titel = `${st.bonus ? '+ ' : ''}${(karte.steinNr(st.id) ? karte.steinNr(st.id) + '. ' : '')}${CA().KAPITEL[ci].stationen.find(x => x.id === alle[0]).titel.replace(/ · Stufe \d+$/, '')}`;
     B.zaehler = () => `${alle.map((id, j) => `<i class="bn-pf${CA().starsOf(id) ? ' da' : ''}${j === k ? ' jetzt' : ''}">${PFOTE}</i>`).join('')}${st.bonus ? '' : `<b>${k + 1}/${alle.length}</b>`}`;
     // Stein mit mehreren Runden (Kapitel 1): eine Pfote je Runde. Ergebnis true = neue Runde auf demselben Brett

@@ -502,6 +502,7 @@ window.SPRECHBUCH = {
   "k2-schlagen-weg": ["flosse", "Weiter geht es beim leuchtenden Stein: „Der Turm schlägt“."],
   "k2-was-schlagen-weg": ["flosse", "Weiter geht es beim leuchtenden Stein: „Was heißt Schlagen?“."],
   "k1-turm3-weg": ["flosse", "Weiter geht es beim leuchtenden Stein: „Der fleißige Turm“."],
+  "k2-schiff-mehr": ["flosse", "Mehr davon gibt’s auf meinem Schiff! Oder komm zum leuchtenden Stein: „Der Läufer schlägt“."],
   "k2-schlagen-laeufer-weg": ["flosse", "Weiter geht es beim leuchtenden Stein: „Der Läufer schlägt“."],
   "k1-laeufer3-weg": ["flosse", "Weiter geht es beim leuchtenden Stein: „Der fleißige Läufer“."],
   "k2-schlagen-dame-weg": ["flosse", "Weiter geht es beim leuchtenden Stein: „Die Dame schlägt“."],

@@ -34,6 +34,15 @@
 - [x] Die Katzen auf der Tribüne feuern immer wieder an (Welle, kurze Rufe), auf der Karte und bei den Partien
 - [x] Das Kätzchen beschnuppert den nächsten Stein und tippt ihn an wie in Kapitel 1. Es steht dafür rechts neben der Bühne (`neugier: true`)
 
+## Mäusehafen: breite Karte für Laptop und Tablet quer (Mike 27.12., Zweig `hafen-breit`)
+- [x] Zwei Stege mit je sieben Booten, füllt die ganze Breite, kein Rollen (`HAFEN_BREIT` in `js/katzendorf.js`, Bild `tools/hafen-neu/breit.py`, keine Credits). Das Ufer liegt links, damit die erste Reihe von links nach rechts läuft und der Steg am Ende zum Land zurückführt
+- [x] „Die Boote oben sind eingesperrt“ (Mike 27.12.): Zwischen den Stegen hängt jetzt eine Hängebrücke, ein leeres Boot fährt darunter hinaus. Auch die Brücke zur Katzenarena ist eine Hängebrücke, darunter fließt ein Bach statt Wiese (`gemalt` in `HAFEN_BREIT`)
+- [x] Neun Boote statt vierzehn (Mike 27.12.): „Der fleißige …“ und Flosses Matrosen waren dieselbe Übung. Stufe 1 ist jetzt die letzte Runde im Boot der Figur (`stein` in `js/content-k2.js`), Stufe 2 bis 5 sind freiwillig auf dem Schiff und gleich nach dem Boot offen. Alle IDs, Aufgaben und Sterne sind geblieben (147). Mit der vierten Stufe geht der Matrose an Bord
+- [x] Freigabe von Mike (27.12.)
+- [x] Ruhigere Boote (Mike 27.12.: „wirkt überladen“, Zweig `boote-ruhig`): eine Figur je Boot, nur das erste zeigt den geschlagenen Bauern im Rettungsring (`tools/hafen-neu/boote-ruhig.py`, keine Credits)
+- [x] Katzenarena und Königshof mit derselben Technik (Mike 27.12., Zweig `arena-hof-breit`): `ARENA_BREIT`, `HOF_BREIT`, Bilder `tools/arena-neu/breit.py` und `tools/hof-steine/breit.py`, keine Credits. Bande und Mauer passen sich der Fensterhöhe an (`scheiben()` in `js/katzendorf.js`)
+- [x] Freigabe von Mike für Arena und Hof (27.12.)
+
 ## Mäusehafen: jeder Schlag ganz zu sehen (Mike 27.12.)
 - [x] „Was heißt Schlagen?“: Ab Runde 2 zog die Figur beim ersten Schlag nicht (der Zähler meldete die neue Runde erst nach dem Zeichnen)
 - [x] Auch die letzte geschlagene Figur fliegt, platscht und bekommt ihren Rettungsring; erst dann kommt die nächste Runde oder Stufe (`ctx.ausklang`, gespeichert ist da schon alles). Gilt für alle Stationen im Hafen
