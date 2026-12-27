@@ -295,7 +295,7 @@
         const s = { ...parseFEN('8/8/8/8/8/8/8/8 w - - 0 1'), b: b.map(p => p || '') }, S1 = parseFEN(toFEN(s));
         if (!inCheck(S1, 'b') && !inCheck(S1, 'w') && !legalMoves({ ...S1, turn: 'b' }).some(m => S1.b[m.to]) && JAGD.sicher(S1).length >= 2) return toFEN(S1);
       }
-      return '8/8/8/3k4/8/8/8/K6Q w - - 0 1';
+      return '8/8/8/3k4/8/8/8/K5Q1 w - - 0 1';
     }
   };
   window.KOENIGSJAGD = JAGD;
@@ -333,7 +333,7 @@
         pos.load(vorher); busy = false; zeigen(); ctx.say('Versuch es noch einmal: Gib ein sicheres Schach!'); ctx.pulse('tip'); return;
       }
       n++; hilfe = 0; serie++; beste = Math.max(beste, serie); const fertig = n % JAGD.JE === 0;
-      b.flash(pos.s.b.indexOf('k'), 'bad', 600); CA.ruf && CA.ruf('Schach!'); if (n < G) tafel(fertig); else { n--; tafel(true); n++; }
+      b.flash(pos.s.b.indexOf('k'), 'bad', 600); CA.ruf && CA.ruf('Schach!'); if (!fertig) tafel(); else { n--; tafel(true); n++; }
       if (fertig) {
         ctx.say(n < G ? `Jagd geschafft! Weiter geht es mit ${JAGD.NAME[teil()]}.` : 'Alle drei Jagden geschafft! Der König gibt auf.', 'good');
         if (!await ctx.wait(1900)) return;
