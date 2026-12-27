@@ -150,8 +150,16 @@ Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 4 Credits (vier Entwürfe), keine V
 | 108 | Bonuskarte „Schach geben“ (Übungsplatz der Wachen), Vorlage für den Stil: Bild 78 | `karte-hofbonus.webp` | – | `asset_ZHhFgFm8L2WZM1dZ92sz2NJo` | 3402 | `docs/bilder/figuren/hof-uebungsplatz.jpg` |
 | 109 | Bonuskarte „Raus aus dem Schach“ (Geheimgang), Vorlage für den Stil: Bild 78 | `karte-hofbonus.webp` | – | `asset_JrmH1RDDZfQqprfG63uvDDf8` | 3403 | `docs/bilder/figuren/hof-geheimgang.jpg` |
 | 110 | Bonuskarte „Königsjagd“ (Dame jagt König auf dem Teppich), Vorlage für den Stil: Bild 108; die Damenkrone ist nachträglich selbst gemalt, weil Scenario ein Königskreuz gezeichnet hatte | `karte-hofbonus.webp` | – | `asset_zC1UnBjCwKKL3v4mXT1LHV5G` | 3404 | `docs/bilder/figuren/hof-koenigsjagd.jpg` |
+| 111 | Steine ▶, 1 und 2 (Fernrohr, Zielscheibe, König in der Ringmauer), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_Gb8trzgT7DMzVCyHVKdEhmgd` | 3501 | `docs/bilder/figuren/hof-steine-a.jpg` |
+| 112 | Steine 3 und 5 (Fischduell, Lupe), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_4cvjXopvVZjXq4jbKx8Pcjp9` | 3502 | `docs/bilder/figuren/hof-steine-b.jpg` |
+| 113 | Stein 4 (Fanfare, auf den Sockel gesetzt), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_Rpy5sVSJ8WUiKg6u8PS3giaU` | 3502 | `docs/bilder/figuren/hof-steine-b2.jpg` |
+| 114 | Stein 6 (König flieht), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_9vy8YT1AaCkgRTZxPAZUyQYm` | 3503 | `docs/bilder/figuren/hof-steine-c1.jpg` |
+| 115 | Stein 8 (Schild; Kreuz auf dem schwarzen Turm übermalt), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_EAA9ZaFjAMZzCBRhnA4bEMNA` | 3503 | `docs/bilder/figuren/hof-steine-c2.jpg` |
+| 116 | Stein 7 (Schwerter und Turm), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_UTPQE1hauS2FWezKZ3ZRcuei` | 3503 | `docs/bilder/figuren/hof-steine-c3.jpg` |
+| 117 | Steine 9 und 10 (Wegweiser, Plan), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_SKojB7p3S3zRyTFbqncYNaWx` | 3504 | `docs/bilder/figuren/hof-steine-d1.jpg` |
+| 118 | Prüfung (Krone auf Samtkissen), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_aLLASSEQ4TgigrJdAq9xNK29` | 3504 | `docs/bilder/figuren/hof-steine-d2.jpg` |
 
-Nr. 108 bis 110: zusammen 12 Credits (je vier Entwürfe). Bauskript: `tools/hof-bonus/bonus.py`.
+Nr. 108 bis 110: zusammen 12 Credits (je vier Entwürfe). Bauskript: `tools/hof-bonus/bonus.py`. Nr. 111 bis 118: zusammen 16 Credits, Bauskript `tools/hof-steine/steine.py`. Die hohe Karte `hof-hoch.webp` ist ohne neue Credits aus `hof-karte.webp` gebaut (`tools/hof-steine/hoch.py`).
 
 ## Erstellt, aber nicht im Spiel
 

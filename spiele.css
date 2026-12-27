@@ -271,3 +271,10 @@
 .kj-kronen { display: flex; justify-content: center; gap: 3px; min-width: 0; } .kj-kronen i { flex: 0 1 24px; min-width: 0; } .kj-kronen svg { display: block; width: 100%; } .kj-kronen path { fill: #EADFD0; stroke: #B7A48C; stroke-width: 2; stroke-linejoin: round; } .kj-kronen .da path { fill: #F2B33D; stroke: #9A6412; }
 .kj-kronen .neu { animation: fd-fang .5s cubic-bezier(.3, 1.6, .6, 1); } @media (prefers-reduced-motion: reduce) { .kj-kronen .neu { animation: none; } }
 .kj-serie { display: grid; font-size: 14px; font-weight: 700; line-height: 1.25; text-align: right; } .kj-serie b { font-size: 17px; }
+/* Königshof: gemalte Steine aus einem Sammelbild, doppelt groß angelegt wie die Boote */
+.kd-stein.sammel img { transform-origin: 50% 100%; transform: translateX(-50%) scale(.5); } .kd-stein.sammel .kd-nr { right: -4px; bottom: -6px; width: 28px; height: 28px; line-height: 22px; font-size: 16px; z-index: 1; } .kd-stein.sammel.fertig .kd-nr { background: #F2B33D; }
+.kd-welt.lang .ho-karte .ho-wache { flex: 1 1 0; height: 72px; }
+.ho-karte.gruss .ho-wache { animation: ho-gruss .42s ease-out 4; animation-delay: calc(var(--i) * 45ms); }
+/* Das Kätzchen und die viel zu große Krone */
+.kd-krone { position: absolute; left: 50%; top: -37px; width: 68px; height: 68px; margin-left: -34px; visibility: hidden; } .kd-katze .kd-krone img { width: 100%; height: 100%; object-fit: contain; } .kd-katze.gekroent .kd-krone img { visibility: visible; } .kd-krone img, .kd-krone b { visibility: hidden; }
+.kd-krone b { position: absolute; left: 50%; bottom: 100%; padding: 1px 9px 2px; border: 2.5px solid #4A2A14; border-radius: 12px; background: #FFFDF6; color: #4A2A14; font-size: 15px; line-height: 19px; white-space: nowrap; transform: translateX(-50%); } .kd-katze.ruft .kd-krone b { visibility: visible; } .kd-katze:is(.schnuppert, .tatzt, .gekroent) { z-index: 4; }
