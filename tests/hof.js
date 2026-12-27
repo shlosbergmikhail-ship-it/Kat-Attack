@@ -33,6 +33,7 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
       o.querySelector('[data-zu]').click(); P.stars[zwei] = 2; CA.schlosskarte.start(); await sleep(20); t(/1 von 2 Übungen/.test(karteVon(id).textContent), 'Eine von zwei Übungen geschafft: steht auf der Karte');
       P.stars[id] = 3; CA.schlosskarte.start(); await sleep(20); t(karteVon(id).classList.contains('fertig'), 'Beide geschafft: Karte ist golden');
       const z = await wahl(id); z.n[1].click(); await sleep(150); t(doc.querySelector('.topbar .title').textContent.includes(B2), 'Die zweite Wahl öffnet ' + B2); } }
+  doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.schlosskarte.start(); await sleep(30);
   t(doc.querySelectorAll('.kd-stein.sammel img[src*="hof-steine"]').length === 12 && !!doc.querySelector('.kd-katze .kd-krone img') && ['hof-steine', 'hof-hoch', 'karte-hofbonus'].every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Zwölf gemalte Steine, hohe Karte und die Krone fürs Kätzchen sind da');
   t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
