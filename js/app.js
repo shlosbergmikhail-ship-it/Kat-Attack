@@ -817,7 +817,7 @@
     const app = $('#app'); app.classList.remove('kd-view', 'wk-view'); app.classList.add('station-view');
     // Kulisse des Spiels (spiele.css): Kapitel 1, alles andere bleibt auf Pergament
     if (!bleib) {
-    const kulisse = ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse; delete app.dataset.welt;
+    const kulisse = ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] : ''; if (kulisse) app.dataset.kulisse = kulisse; else delete app.dataset.kulisse; delete app.dataset.welt; delete app.dataset.weg;
     app.innerHTML = `<div class="topbar"><button class="back" aria-label="Zurück">‹</button><div class="title">${training && trainingRun ? `Training ${trainingRun.k + 1}/${trainingRun.items.length}: ` : nurDemo ? '▶\uFE0E ' : st.bonus ? '+ ' : stationsNummer(ch, i) ? stationsNummer(ch, i) + '. ' : ''}${nurDemo ? st.demoTitel : st.titel}</div>${TEST && !nurDemo ? '<button class="btn" data-a="testok" title="Testmodus: Station als geschafft markieren" style="width:auto;height:auto;padding:4px 10px">✓</button>' : ''}
       <span class="hearts" hidden></span><span class="counter" hidden></span><span class="timer" hidden></span></div>
       <div class="say-row"><span class="avatar" style="${window.kopfStil(sprecher, true)}" title="${sprecher.name}">${window.kopfText(sprecher, true)}</span><div class="say" aria-live="polite"></div>${speakBtn()}</div><div class="board-wrap"><div id="board"></div></div><div class="tray" hidden></div>
@@ -873,12 +873,13 @@
       // Versuche (seit dem Testbericht): drei Pfoten pro Aufgabe, bei jeder neuen Aufgabe wieder voll
       hearts(n, max = VERSUCHE) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; const z = buehne ? '♥' : '🐾'; /* Pfoten zeigen dort die Stufen */ e.classList.toggle('bn-herzen', !!buehne); e.innerHTML = z.repeat(Math.max(0, n)) + '<span class="off">' + z.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Versuche'); e.title = 'Versuche für diese Aufgabe'; },
       // Blitz-Runden: 9 Leben wie eine Katze
-      leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.textContent = `🐈 ${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
+      leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.innerHTML = `<img class="zaehler-katze" src="bilder/rang-rot.webp?v=1" alt="">${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
       counter(t) {
         const e = app.querySelector('.counter'), r = buehne && buehne.alle.length < 2 && /^(?:Runde )?(\d+)\/([2-5])$/.exec(t || ''), pf = !!buehne && (!!r || (buehne.alle.length > 1 && t != null && t !== 'Beispiel')); e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
         if (r) { if (buehne.runde(+r[1], +r[2], e)) board.neueAufgabe(); } // neue Runde auf demselben Brett: Pfote für die alte, die nächste baut sich auf
         else if (pf) { e.innerHTML = buehne.zaehler(); e.setAttribute('aria-label', buehne.zaehlerText); } else if (t != null) {
           e.textContent = t; e.removeAttribute('aria-label');
+          if (/^⚡ /.test(t)) { e.innerHTML = '<svg class="zaehler-blitz" viewBox="0 0 20 26" aria-hidden="true"><path d="M12 1 2 15h6L6 25 18 10h-7z" fill="#F9BE2E" stroke="#4A2A14" stroke-width="2" stroke-linejoin="round"/></svg>'; e.append(String(t).slice(2)); }
           if (/^🐟 /.test(t)) { const f = document.createElement('img'); f.src = 'bilder/ding-fisch.webp?v=1'; f.alt = 'Fische: '; f.className = 'zaehler-fisch'; e.textContent = String(t).slice(3); e.prepend(f); } // gemalter Fisch statt Emoji
         }
       },
@@ -1465,6 +1466,18 @@
 
   // Vorführungen vor einzelnen Runden einer Sammelstation
   const VORFUEHRUNG = {
+    // Kapitel 4: Angreifen heißt nicht draufziehen (bis 27.12. am Anfang von „Ziel angreifen“, dort wurde der Knopf „Jetzt du!“ am Handy übersehen)
+    async angreifen(ctx, gesehen = () => {}) {
+      const b = ctx.board, Z = S('e5'), zeige = q => b.set({ pieces: [{ id: 1, p: 'R', sq: S(q) }], items: { [Z]: 'target' }, marks: {} });
+      b.on('move', () => {}); b.on('tap', () => {}); b.on('select', () => {}); ctx.select(() => false); b.select(-1); zeige('a1');
+      ctx.say('Schau zu! Angreifen heißt nicht draufziehen. Mira nimmt die Zielscheibe aus der Ferne ins Visier.');
+      if (!await ctx.wait(3000)) return;
+      zeige('a5'); if (!await ctx.wait(900)) return;
+      b.arrow(S('a5'), Z, 'bad', 5200); b.flash(Z, 'bad', 900); ruf('Angriff!');
+      ctx.say('Siehst du? Der Turm kann die Zielscheibe jetzt treffen, sogar von ganz weit weg. Er greift sie an.', 'good');
+      if (!await ctx.wait(5000)) return;
+      gesehen();
+    },
     async zweiBauern(ctx, gesehen = () => {}) {
       const b = ctx.board;
       b.on('move', () => {}); b.on('tap', () => {}); b.on('select', () => {}); ctx.select(() => false); b.select(-1);

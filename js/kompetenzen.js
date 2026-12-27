@@ -99,6 +99,7 @@ window.KOMPETENZ = {
   'k4-schlagen': { f: 'Angreifer schlagen', kann: 'Du rettest den König, indem du den Angreifer schlägst.' },
   'k4-dazwischen': { f: 'Dazwischenstellen', kann: 'Du rettest den König, indem du eine Figur dazwischenstellst.' },
   'k4-raus1': { f: 'Aus dem Schach', kann: 'Du findest den richtigen der drei Rettungswege.' },
+  'k4-jagd': { f: 'Sicheres Schach', kann: 'Du gibst dem König immer wieder ein sicheres Schach.' },
   'k4-raus2': { f: 'Aus dem Schach', kann: 'Du findest alle Züge, die deinen König retten.' },
   'k4-rochade': { f: 'Rochade', kann: 'Du kannst rochieren und weißt, wann es nicht erlaubt ist.' },
   'k4-ep': { f: 'En passant', kann: 'Du schlägst en passant und weißt, dass es nur sofort geht.' },

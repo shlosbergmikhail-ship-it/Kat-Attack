@@ -24,16 +24,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!/Noch enger, und es wäre Patt/.test(src('mattlehrgang.js')) && /Lass dem König jetzt seine zwei Felder/.test(src('mattlehrgang.js')), 'Damenmatt Phase 2: methodenbezogener Satz statt „Noch enger, und es wäre Patt“');
   t(/Auch das ist Schach! Aber Schwarz kann deine Figur schlagen/.test(src('k4.js')), 'Unsicheres Schach: „Auch das ist Schach! …“');
   t(/Gegen einen Springer geht das nicht/.test(st('k4-dazwischen').intro) && /Gegen einen Springer kann man nichts dazwischenstellen/.test(src('k4.js')), 'Springerschach: Hinweis in der Einführung und im Tipp');
-  t(['k4-flieht', 'k4-schlagen', 'k4-dazwischen'].every((id, i) => st(id).intro.includes(['🏃', '⚔️', '🛡️'][i])), 'Rettungsweg-Symbole 🏃 ⚔️ 🛡️ in Kapitel 4');
+  t(!/[\u{1F300}-\u{1FAFF}\u2694\u26A1]/u.test(JSON.stringify(CA.KAPITEL[3].stationen)), 'Kapitel 4: keine Emojis in den Texten (Johannes 27.12.)');
   t(CA.KAPITEL[4].stationen.map(s => s.gruppe).filter((g, i, a) => a.indexOf(g) === i).join('|') === 'Erdgeschoss: Was ist Matt?|1. Stock: Mattbilder|2. Stock: Matt oder nicht?|Prüfung' && CA.KAPITEL[6].stationen.map(s => s.gruppe).filter((g, i, a) => a.indexOf(g) === i).join('|') === 'Erdgeschoss: Wiederholen|1. Stock: Matt mit jeder Figur|2. Stock: Echte Aufgaben|Prüfung', 'Mattturm I und II: Gruppen als Turmstockwerke (18.12.)');
 
   // Ziel angreifen: Vorführung
   await oeffne('k4-ziel', 300);
-  t(/Beispiel/.test(zaehler()) && /Angreifen heißt nicht draufziehen/.test(sag()), 'Ziel angreifen: Vorführung beginnt');
-  for (let i = 0; i < 30 && !knopf(/^Jetzt du!$/); i++) await sleep(200);
-  t(/Er greift sie an/.test(sag()) && doc.querySelectorAll('#board [data-p="R"]').length === 1, 'Mira zeigt den Angriff, dann „Jetzt du!“');
-  knopf(/^Jetzt du!$/).click(); await sleep(200);
-  t(/^1\/6/.test(zaehler()), 'Danach selbst: 1/6');
+  t(/Angreifen heißt nicht draufziehen/.test(sag()), 'Vorführung beginnt');
+  for (let i = 0; i < 60 && !/Er greift sie an/.test(sag()); i++) await sleep(200);
+  t(/Er greift sie an/.test(sag()) && doc.querySelectorAll('#board [data-p="R"]').length === 1, 'Mira zeigt den Angriff');
+  for (let i = 0; i < 60 && !/Jetzt bist du dran/.test((doc.querySelector('.overlay') || {}).textContent || ''); i++) await sleep(200);
+  t(/Auf Stein 1 wartet/.test((doc.querySelector('.overlay') || {}).textContent || ''), 'Danach geht es zu Stein 1'); await oeffne('k4-ziel', 300);
+  t(/^1\/6/.test(zaehler()), 'Ziel angreifen: nach der Vorführung (eigener ▶-Stein) gleich selbst');
 
   // Matt oder nur Schach? mit Miras Matt-Check
   await oeffne('k5-matt-schach', 300);

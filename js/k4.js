@@ -272,23 +272,93 @@
       },
       restart: () => { if (!busy) { pos = P.start; moves = 0; draw(); } }
     });
-    // Kurze Vorführung (Lehrkraft 12.12., Rückmeldung ChatGPT): Mira zieht den Turm, die Angriffslinie erscheint, dann ist das Kind dran
-    if (!st.vorfuehrung || st.kurz) { load(); return; }
-    busy = true; ctx.counter('Beispiel');
-    const A = 0, Z = 36; // Turm a1, Zielscheibe e5
-    b.set({ pieces: [{ id: 1, p: 'R', sq: A }], items: { [Z]: 'target' }, marks: {} });
-    ctx.say('Schau zu! Angreifen heißt nicht draufziehen. Mira nimmt die Zielscheibe aus der Ferne ins Visier.');
-    ctx.later(() => {
-      if (!ctx.alive()) return;
-      b.set({ pieces: [{ id: 1, p: 'R', sq: 32 }], items: { [Z]: 'target' }, marks: {} }); // Turm nach a5
-      ctx.later(() => {
-        if (!ctx.alive()) return;
-        b.arrow(32, Z, 'bad', 4000); b.flash(Z, 'bad', 900);
-        ctx.say('Siehst du? Der Turm kann die Zielscheibe jetzt treffen, sogar von ganz weit weg. Er greift sie an. Jetzt bist du dran!', 'good'); CA.ruf && CA.ruf('Angriff!');
-        const t = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Jetzt du!</button>');
-        t.querySelector('button').addEventListener('click', () => { ctx.tray(null); b.clearArrows(); load(); });
-      }, 900);
-    }, 2600);
+    load(); // Die Vorführung ist seit 27.12. ein eigener ▶-Stein (js/app.js, VORFUEHRUNG.angreifen)
+  };
+
+  // ---------- Königsjagd (Johannes 27.12.): jeder Zug ein sicheres Schach, der schwarze König läuft jedes Mal weiter ----------
+  // Drei Jagden zu je acht Schachs (Dame, Turm und Läufer, Turm und Springer), jede geschaffte Jagd ein Stern; drei Fehler, dann ist er entwischt.
+  const JAGD = {
+    TEILE: [['Q'], ['R', 'B'], ['R', 'N']], NAME: ['deiner Dame', 'Turm und Läufer', 'Turm und Springer'], JE: 8,
+    // sicher = Schach, und Schwarz kann die Figur nicht schlagen
+    sicher: s => legalMoves(s).filter(m => { const n = makeMove(s, m); return inCheck(n, 'b') && !legalMoves(n).some(x => x.cap || n.b[x.to]); }),
+    // Der König läuft nur dorthin, wo es noch ein sicheres Schach gibt. leicht: viele Möglichkeiten, sonst etwa drei, nur im Notfall eine einzige
+    flucht(s, leicht, zurueck) {
+      const L = legalMoves(s).filter(m => !s.b[m.to]).map(m => ({ m, n: JAGD.sicher(makeMove(s, m)).length })).filter(x => x.n);
+      if (!L.length) return null;
+      const w = x => (leicht ? -Math.min(x.n, 5) : Math.abs(x.n - 3) + (x.n === 1 ? 2 : 0)) + (x.m.to === zurueck ? 3 : 0) + Math.random() * 1.5;
+      return L.map(x => [w(x), x.m]).sort((a, c) => a[0] - c[0])[0][1];
+    },
+    start(teil) {
+      for (let v = 0; v < 400; v++) {
+        const b = Array(64).fill(null), frei = () => { let q; do q = Math.floor(Math.random() * 64); while (b[q]); return q; };
+        b[pick([0, 1, 6, 7])] = 'K'; let k; do k = 16 + Math.floor(Math.random() * 40); while (b[k]); b[k] = 'k'; JAGD.TEILE[teil].forEach(p => { b[frei()] = p; });
+        const s = { ...parseFEN('8/8/8/8/8/8/8/8 w - - 0 1'), b: b.map(p => p || '') }, S1 = parseFEN(toFEN(s));
+        if (!inCheck(S1, 'b') && !inCheck(S1, 'w') && !legalMoves({ ...S1, turn: 'b' }).some(m => S1.b[m.to]) && JAGD.sicher(S1).length >= 2) return toFEN(S1);
+      }
+      return '8/8/8/3k4/8/8/8/K5Q1 w - - 0 1';
+    }
+  };
+  window.KOENIGSJAGD = JAGD;
+  TYPES.koenigsjagd = (ctx, st) => {
+    const b = ctx.board, pos = position(ctx), G = JAGD.TEILE.length * JAGD.JE;
+    let n = 0, serie = 0, beste = 0, pfoten = CA.VERSUCHE, busy = true, hilfe = 0, letzte = -1, sel = -1;
+    const alt = (CA.progress().rekorde || {})[st.id + '-serie'] || 0, teil = () => Math.min(JAGD.TEILE.length - 1, Math.floor(n / JAGD.JE));
+    const KRONE = '<svg viewBox="0 0 36 30" aria-hidden="true"><path d="M3 27h30l3-21-9 9-9-14-9 14-9-9z"/></svg>';
+    // Tafel: womit gejagt wird, acht Kronen für acht Schachs, dazu Serie und Rekord
+    function tafel(voll) {
+      const t = teil(), da = voll ? JAGD.JE : n - t * JAGD.JE, r = Math.max(alt, beste);
+      ctx.counter(`Jagd ${t + 1}/${JAGD.TEILE.length}`);
+      ctx.tray(`<div class="fd-tafel kj-tafel" role="status" aria-label="${da} von ${JAGD.JE} Schachs, Serie ${serie}"><div class="kj-jaeger">${JAGD.TEILE[t].map(p => `<img src="${window.PIECE_IMG[p]}" alt="">`).join('')}</div><div class="kj-kronen">${Array.from({ length: JAGD.JE }, (_, i) => `<i class="${i < da ? 'da' : ''}${i === da - 1 && serie ? ' neu' : ''}">${KRONE}</i>`).join('')}</div><div class="kj-serie"><span>Serie <b>${serie}</b></span><span>Rekord <b>${r}</b></span></div></div>`);
+    }
+    function zeigen(q = -1, marks = {}) { sel = q; pos.draw(marks, q); }
+    function neueJagd(text) { pos.load(JAGD.start(teil())); letzte = -1; hilfe = 0; busy = false; b.clearArrows(); zeigen(); tafel(); ctx.say(text); }
+    function ende(vorwort) {
+      const sterne = Math.min(3, Math.floor(n / JAGD.JE)), a = CA.rekord(st.id + '-serie', beste);
+      ctx.finish(sterne, `${vorwort}${n} ${n === 1 ? 'Schach' : 'Schachs'}, längste Serie: ${beste}.` + (sterne ? '' : ` Für einen Stern brauchst du ${JAGD.JE}.`), beste > a && beste > 1 ? { html: '<p class="kann">Neuer Rekord!</p>' } : {});
+    }
+    ctx.select(q => !busy && isW(pos.s.b[q]), (from, to) => legalMoves(pos.s).some(m => m.from === from && m.to === to));
+    b.on('select', q => zeigen(q)); b.on('tap', () => {});
+    b.on('move', async (from, to) => {
+      if (busy || !isW(pos.s.b[from])) return;
+      const m = legalMoves(pos.s).find(x => x.from === from && x.to === to);
+      if (!m) { if (isW(pos.s.b[to])) { zeigen(to); return; } ctx.shake(); ctx.say(whyIllegal(pos.s, from, to), 'bad'); zeigen(from); return; }
+      const vorher = toFEN(pos.s), gut = JAGD.sicher(pos.s).some(x => x.from === from && x.to === to);
+      busy = true; b.clearArrows(); ctx.pulse('tip', false); pos.apply(m); zeigen();
+      if (!gut) {
+        const schach = inCheck(pos.s, 'b'), r = legalMoves(pos.s).find(x => pos.s.b[x.to]);
+        serie = 0; pfoten--; ctx.hearts(pfoten); tafel(); if (schach && r) b.arrow(r.from, r.to, 'bad', 1900);
+        ctx.say(schach ? 'Schach, aber nicht sicher! Der König kann deine Figur schlagen.' : 'Das ist kein Schach. Greif den schwarzen König an!', 'bad');
+        if (!await ctx.wait(2100)) return;
+        if (pfoten <= 0) { ende('Der König ist entwischt! '); return; }
+        pos.load(vorher); busy = false; zeigen(); ctx.say('Versuch es noch einmal: Gib ein sicheres Schach!'); ctx.pulse('tip'); return;
+      }
+      n++; hilfe = 0; serie++; beste = Math.max(beste, serie); const fertig = n % JAGD.JE === 0;
+      b.flash(pos.s.b.indexOf('k'), 'bad', 600); CA.ruf && CA.ruf('Schach!'); if (!fertig) tafel(); else { n--; tafel(true); n++; }
+      if (fertig) {
+        ctx.say(n < G ? `Jagd geschafft! Weiter geht es mit ${JAGD.NAME[teil()]}.` : 'Alle drei Jagden geschafft! Der König gibt auf.', 'good');
+        if (!await ctx.wait(1900)) return;
+        if (n >= G) ende('Du bist ein Meister der Königsjagd! '); else neueJagd(`Jetzt jagst du mit ${JAGD.NAME[teil()]}. Gib ein sicheres Schach!`);
+        return;
+      }
+      ctx.say(serie > 1 ? `Schach! Serie: ${serie}` : 'Schach!', 'good');
+      if (!await ctx.wait(650)) return;
+      const f = JAGD.flucht(pos.s, n % JAGD.JE < 3, letzte);
+      if (!f) { // Matt oder kein Weg mehr mit einem Schach danach
+        ctx.say(legalMoves(pos.s).length ? 'Der König rennt aus dem Saal! Such ihn im nächsten.' : 'Der König findet kein Feld mehr! Das heißt Schachmatt. Mehr dazu lernst du im Mattturm.', 'good');
+        if (!await ctx.wait(legalMoves(pos.s).length ? 1500 : 2800)) return;
+        neueJagd('Da ist er wieder! Gib ein sicheres Schach!'); return;
+      }
+      letzte = f.from; pos.apply(f); zeigen(); if (!await ctx.wait(350)) return;
+      busy = false; ctx.say('Er läuft weg! Hinterher: Gib wieder Schach!');
+    });
+    ctx.buttons({
+      tip: () => {
+        if (busy) return; const L = JAGD.sicher(pos.s); if (!L.length) return; hilfe++;
+        if (hilfe === 1) { const marks = {}; L.forEach(m => { marks[m.to] = 'hint'; }); zeigen(sel, marks); ctx.say('Auf den grünen Feldern gibt eine deiner Figuren sicher Schach. Welche?'); return; }
+        serie = 0; tafel(); b.arrow(L[0].from, L[0].to, 'good', 2500); ctx.say('Der grüne Pfeil zeigt ein sicheres Schach. Deine Serie fängt neu an.');
+      }, restart: null
+    });
+    ctx.hearts(pfoten); neueJagd(st.intro);
   };
 
   // ---------- Der König in Sicherheit: nie auf ein angegriffenes Feld ----------
@@ -311,7 +381,7 @@
     const gefahrMark = arten => ['gefahr', ...arten.slice(0, 3).map((a, i) => `g${i + 1}-${a}`), arten.length > 1 ? `gz${Math.min(3, arten.length)}` : ''].filter(Boolean).join(' ');
     function legende() {
       const da = new Set(T.bd.filter(p => p && p !== 'K').map(p => p.toLowerCase()));
-      const html = ['q', 'r', 'b', 'n', 'p'].filter(a => da.has(a)).map(a => `<span class="gefahr-leg"><i class="g1-${a}"></i>${FARBNAME[a]}</span>`).join('');
+      const html = ['q', 'r', 'b', 'n', 'p'].filter(a => da.has(a)).map(a => `<span class="gefahr-leg"><i class="g1-${a}"></i><img src="${window.PIECE_IMG[a]}" alt="">${FARBNAME[a]}</span>`).join('');
       ctx.tray(showDanger && html ? `<div class="gefahr-legende">${html}</div>` : null);
     }
     function dist(bd, from, to, bad) {
@@ -499,24 +569,24 @@
   };
 
   // ---------- Aus dem Schach ----------
-  const KIND = { weg: '🏃 Weggelaufen! Fell gerettet.', dazwischen: '🛡️ Dazwischengestellt!', schlagen: '⚔️ Angreifer geschlagen!' }; // Rettungsweg-Symbole (Lehrkraft 12.12.), kommen in K5 im Matt-Check wieder
-  const WEG = { weg: '🏃 Lauf weg! Rette dein Fell.', dazwischen: '🛡️ Stell eine Figur dazwischen.', schlagen: '⚔️ Wehr dich! Schlag den Angreifer.' };
+  const KIND = { weg: 'Weggelaufen! Fell gerettet.', dazwischen: 'Dazwischengestellt!', schlagen: 'Angreifer geschlagen!' }; // Rettungsweg-Symbole (Lehrkraft 12.12.), kommen in K5 im Matt-Check wieder
+  const WEG = { weg: 'Lauf weg! Rette dein Fell.', dazwischen: 'Stell eine Figur dazwischen.', schlagen: 'Wehr dich! Schlag den Angreifer.' };
   function makeEscape(pair, maxSol = 3) { return retry(() => escapePuzzleGenerate(pair[0], pair[1], maxSol, Math.random), () => escapePuzzleGenerate('R', 'R', 4, Math.random)); }
   const escapeTip = (P, s) => {
     const kq = s.b.indexOf('K'), c = checkers(s);
     const marks = {}; c.forEach(q => marks[q] = 'threat');
-    return { marks, lens: 'w', arrow: c.length ? [c[0], kq] : null, text: 'Der rote Pfeil zeigt, wer angreift. Die Lupe zeigt die Felder um deinen König: grün ✓ ist frei, ✗ angegriffen. Kannst du 🏃 wegziehen, 🛡️ dazwischengehen oder ⚔️ den Angreifer schlagen?' + (c.length && s.b[c[0]] === 'n' ? ' Achtung: Gegen einen Springer kann man nichts dazwischenstellen, er springt über alles.' : '') };
+    return { marks, lens: 'w', arrow: c.length ? [c[0], kq] : null, text: 'Der rote Pfeil zeigt, wer angreift. Die Lupe zeigt die Felder um deinen König: grün ✓ ist frei, ✗ angegriffen. Kannst du wegziehen, dazwischengehen oder den Angreifer schlagen?' + (c.length && s.b[c[0]] === 'n' ? ' Achtung: Gegen einen Springer kann man nichts dazwischenstellen, er springt über alles.' : '') };
   };
   TYPES.escape = (ctx, st) => {
-    let found = new Set();
+    let found = new Set(); const app = document.querySelector('#app'), zeichen = w => { app.dataset.weg = w; }; // gemalte Zeichen der Rettungswege vor dem Text (spiele.css); Johannes 27.12.: statt der Emojis
     series(ctx, st, {
       count: st.aufgaben.length, blitz: st.blitz, illegalHeart: true,
-      make: k => { found = new Set(); if (st.blitz) return makeEscape(pick(st.aufgaben));
+      make: k => { found = new Set(); zeichen(st.weg || 'alle'); if (st.blitz) return makeEscape(pick(st.aufgaben));
         if (st.weg) return retry(() => { const p = escapePuzzleGenerate(st.aufgaben[k][0], st.aufgaben[k][1], 3, Math.random, st.weg); return p && p.solutions.some(x => x.kind === st.weg) ? p : null; }, () => makeEscape(st.aufgaben[k]));
         if (!st.alle) return makeEscape(st.aufgaben[k]); for (let t = 0; t < 200; t++) { const p = makeEscape(st.aufgaben[k]); if (p.solutions.length >= 2) return p; } return makeEscape(st.aufgaben[k]); },
-      task: P => st.alle ? `Rette deinen König! Gefunden: ${found.size} von ${P.solutions.length}.` : st.weg ? `Rette deinen König: ${WEG[st.weg]}` : 'Rette deinen König!',
+      task: P => zeichen(st.weg || 'alle') || st.alle ? `Rette deinen König! Gefunden: ${found.size} von ${P.solutions.length}.` : st.weg ? `Rette deinen König: ${WEG[st.weg]}` : 'Rette deinen König!',
       judge: (P, m, before) => {
-        const kind = escapeKind(before, m), text = KIND[kind];
+        const kind = escapeKind(before, m), text = KIND[kind]; if (!st.weg) zeichen(kind);
         if (st.weg && kind !== st.weg) return { ok: false, heart: false, text: `Das rettet den König auch. Aber hier üben wir: ${WEG[st.weg]}` };
         if (!st.alle) return { ok: true, text };
         const u = uci(m);
@@ -707,7 +777,15 @@
       const items = {}, marks = {}; fische.forEach(q => items[q] = 'fish');
       if (showDots) for (const q of schritte(s)) if (q !== w) marks[q] = 'danger';
       b.set({ pieces: [{ id: 1, p: 'K', sq: w }, { id: 2, p: 'k', sq: s }], items, marks });
-      b.select(busy ? -1 : w); ctx.counter(`${k + 1}/${runden} · 🐟 Du ${du} : ${er} Schwarz`);
+      b.select(busy ? -1 : w); ctx.counter(`Runde ${k + 1}/${runden}`); tafel();
+    }
+    // Anzeigetafel (Johannes 27.12.): beide Könige, ihre gefangenen Fische und groß der Stand; wer vorn liegt, leuchtet
+    let stand = '';
+    function tafel() {
+      const neu = `${du}:${er}`; if (neu === stand && document.querySelector('#app .fd-tafel')) return;
+      const [d0, e0] = stand.split(':').map(Number), fisch = (n, alt) => Array.from({ length: n }, (_, j) => `<img class="${j >= alt ? 'neu' : ''}" src="bilder/ding-fisch.webp?v=1" alt="">`).join('');
+      const seite = (p, name, n, alt, vorn) => `<div class="fd-seite${vorn ? ' vorn' : ''}"><img class="fd-koenig" src="${window.PIECE_IMG[p]}" alt=""><b>${name}</b><span>${fisch(n, alt)}</span></div>`;
+      ctx.tray(`<div class="fd-tafel" role="status" aria-label="Fische: Du ${du}, Schwarz ${er}">${seite('K', 'Du', du, d0 || 0, du > er)}<strong>${du}<i>:</i>${er}</strong>${seite('k', 'Schwarz', er, e0 || 0, er > du)}</div>`); stand = neu;
     }
     function reset(text) { [w, s] = P; fische = P.slice(2); du = 0; er = 0; ruhe = 0; busy = false; draw(); ctx.say(text); }
     function load() { P = reihe[k % reihe.length]; showDots = k === 0 && !st.ohneHilfe; reset(k === 0 ? st.intro : 'Neue Runde! Du fängst an.'); }

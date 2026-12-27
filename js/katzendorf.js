@@ -105,7 +105,7 @@
   // Format der Karte (siehe FORMATE): px/py rechnen Landkoordinaten in die Welt um; ex, ey = Rand links und oben, wenn mehr Platz ist, als das Land braucht
   let format = 'quer', LW = 1000, HH = 756, OBEN = 64, GR = cfg.geo ? FORMATE.quer.gr : 68, ex = 0, ey = 0;
   const UFER = 50; // so viel vom Bach ist an den Rändern zu sehen
-  const hoch = () => format === 'hoch', px = (x, l) => (hoch() ? x + ex : x + l * LW + ex), py = (y, l) => y - OBEN + ey + (hoch() ? l * HH : 0);
+  const hoch = () => format === 'hoch', px = (x, l) => (hoch() ? x + ex : x + l * LW + ex + (format === 'lang' && cfg.lang.spreizen ? (x - cfg.lang.LW / 2) * cfg.lang.spreizen * ex / cfg.lang.rand : 0)), py = (y, l) => y - OBEN + ey + (hoch() ? l * HH : 0);
   const P = (l, pts) => pts.map(([x, y]) => [format === 'flach' && (x === 0 || x === 1000) ? (l + x / 1000) * LW : px(x, l), hoch() && (y === 0 || y === 720) ? (l + y / 720) * HH : py(y, l)]); // Wege am Rand reichen immer bis zur Brücke
   if (cfg.geo) cfg.geo.quer = LAENDER.map(L => ({ weg: L.weg, st: L.teile.map(T => T.steine[0]), aus: L.aus, label: L.label, abs: L.abs.map(A => [...A.box, A.wege]) }));
   function setzeFormat(f, breite, hoehe) {
@@ -308,9 +308,9 @@
     const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
     LAENDER.forEach((L, i) => { if (torHier(i)) s += landsaum(i); });
     let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
-    if (lang() && cfg.lang.halb) { // Arena: linke und rechte Hälfte desselben Bildes, je nach Breite weit auseinander oder zusammengeschoben, in der Mitte weich überblendet; darauf der Rasen
-      const A = cfg.lang, ab = Math.max(0, (A.LW + 60 - LW) / 2), m = LW / 2, [rx, ry, rb] = A.rasen, b = (x, t) => `<image href="bilder/${A.bild}.webp?v=1" x="${x}" y="0" width="${A.breit}" height="${H}" preserveAspectRatio="none"${t}/>`;
-      s += `<defs><linearGradient id="kd-naht"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="kd-halb" maskUnits="userSpaceOnUse" x="0" y="0" width="${LW}" height="${H}"><rect x="${m - 40}" y="0" width="80.5" height="${H}" fill="url(#kd-naht)"/><rect x="${m + 40}" y="0" width="${m}" height="${H}" fill="#fff"/></mask></defs>${b(-ab, '')}<g mask="url(#kd-halb)">${b(LW - A.breit + ab, '')}</g><image href="bilder/arena-rasen.webp?v=1" x="${rx + ex}" y="${ry}" width="${rb}"/>`;
+    if (lang() && cfg.lang.halb) { // Arena und Schlosshof: linke und rechte Hälfte desselben Bildes, je nach Breite weit auseinander oder zusammengeschoben, in der Mitte weich überblendet; in der Arena darauf der Rasen
+      const A = cfg.lang, ab = Math.max(0, (A.LW + (A.schnitt || 60) - LW) / 2), m = LW / 2, [rx, ry, rb] = A.rasen || [], b = (x, t) => `<image href="bilder/${A.bild}.webp?v=1" x="${x}" y="0" width="${A.breit}" height="${H}" preserveAspectRatio="none"${t}/>`;
+      s += `<defs><linearGradient id="kd-naht"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="kd-halb" maskUnits="userSpaceOnUse" x="0" y="0" width="${LW}" height="${H}"><rect x="${m - 40}" y="${A.kante || 0}" width="80.5" height="${H}" fill="url(#kd-naht)"/>${A.kante ? `<rect x="${m - 4}" y="0" width="50" height="${A.kante}" fill="#fff"/>` : ''}<rect x="${m + 40}" y="0" width="${m}" height="${H}" fill="#fff"/></mask></defs>${b(-ab, '')}<g mask="url(#kd-halb)">${b(LW - A.breit + ab, '')}</g>${A.rasen ? `<image href="bilder/arena-rasen.webp?v=1" x="${rx + ex}" y="${ry}" width="${rb}"/>` : ''}`;
     } else if (lang()) s += `<image href="bilder/${cfg.lang.bild}.webp?v=1" x="${ex - cfg.lang.rand}" y="0" width="${cfg.lang.breit}" height="${H}" preserveAspectRatio="none"/>`; // Wasser, Ufer, Stege und Trittsteine in einem Bild (tools/hafen-neu/hoch.py)
     else if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=4" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
@@ -398,11 +398,11 @@
       return `<button type="button" class="${cls} kd-renn${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${rennbahn(A.form, w, h, wiese)}${bonus}<span class="kd-renn-text" style="left:${(w - tw) / 2}px;top:${h / 2 - 30}px;width:${tw}px"><b>Rennbahn</b><small>${zeile}</small></span></button>`;
     }
     // Lehrkraft 24.12.: Wer ein Rennen gespielt hat, sieht hier den eigenen Rekord (gefangene Fische, wie im Rennen)
-    const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : st.typ === 'torwart' ? (CA.progress().rekorde || {})[A.id + '-gehalten'] || 0 : 0;
+    const rek = st.typ === 'race' ? CA.fischRekord(st) : st.typ === 'rutsche' ? (CA.progress().rekorde || {})[A.id + '-bauern'] || 0 : st.typ === 'koenigsjagd' ? (CA.progress().rekorde || {})[A.id + '-serie'] || 0 : st.typ === 'torwart' ? (CA.progress().rekorde || {})[A.id + '-gehalten'] || 0 : 0;
     const rekord = rek ? `<span class="kd-rekord" aria-label="Dein Rekord: ${rek}"><i aria-hidden="true">🏅</i>Rekord <b>${rek}</b></span>` : '';
     // Abstecher mit eigenem Bild: ein Gebäude auf der Karte, darunter ein Schild mit Name und Stand
     if (A.schiff && window.SCHIFF) return `<button type="button" class="${cls} kd-schiff${A.kai ? ' mit-kai' : ''}${Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${SCHIFF.bild(SCHIFF.zaehle(matrosen(A)))}${A.kai ? `<img class="kd-kai" src="bilder/hafen-kai.webp?v=2" alt="" draggable="false" style="left:${px(0, l) - px(x, l)}px;top:${(A.kaiY || 555) - py(y, l)}px">` : ''}<svg class="kd-schiff-wasser" viewBox="0 0 250 34" aria-hidden="true"><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v5q-60 16-112 16T14 18z" fill="#6FB2E0"/><path d="M14 13q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#DDF1FB" stroke-width="3" stroke-linecap="round"/></svg><span class="kd-haus-schild"><b>${A.name}</b><small>★ Bonus · ${zeile}</small></span></button>`;
-    if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}"><img src="bilder/${A.bild}.webp?v=${A.v || 1}" alt="" draggable="false"><span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
+    if (A.bild) return `<button type="button" class="${cls} kd-haus${NEU(l) ? ' ort' : ''}${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos}">${A.teil == null ? `<img src="bilder/${A.bild}.webp?v=${A.v || 1}" alt="" draggable="false">` : `<i class="kd-teil" aria-hidden="true" style="background-image:url(bilder/${A.bild}.webp?v=${A.v || 1});background-position:${A.teil * 50}% 0"></i>`}<span class="kd-haus-schild"><b>${A.name || NAME_ABS[A.form]}</b><small>${st.bonus ? '★ Bonus · ' : ''}${zeile}</small></span>${rekord}</button>`;
     const band = st.bonus ? `<span class="kd-bonus-band" aria-hidden="true">★ Bonus${st.ohneGold ? '' : ' · für Gold'}</span>` : '';
     return `<button type="button" class="${cls} kd-kasten${st.bonus ? ' bonus' : ''}${st.bonus && Z.auf && !Z.n ? ' lockt' : ''}" ${titel} style="${pos};border-color:${RAND[A.form]}">${band}<svg width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">${ICON[A.form]}</svg><b>${A.name || NAME_ABS[A.form]}</b><small>${zeile}</small></button>`;
   }
@@ -427,7 +427,7 @@
       const O = ort(T, l), hecke = !O && HECKE[T.symbol], klein = hecke && !/^lab|thron/.test(T.symbol);
       const inhalt = O ? ortBild(O) + (nr ? `<small class="kd-nr">${nr}</small>` : '') : hecke ? `<img src="bilder/${hecke}.webp?v=2" alt="" draggable="false"><small class="kd-nr">${nr}</small>` : ICON[T.symbol] ? `<svg width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">${ICON[T.symbol]}</svg><small class="kd-nr">${nr}</small>`
         : T.symbol ? SYMBOL[T.symbol] : erster && demo ? SYMBOL.vor : T.krone && letzter ? SYMBOL.krone : `<span>${nr || (demo ? k : k + 1)}</span>`;
-      const cls = ['kd-stein', O ? 'ort' : '', T.ortBild ? 'allein' : '', T.pfosten ? 'boot' : '', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
+      const cls = ['kd-stein', O ? 'ort' : '', T.ortBild ? 'allein' : '', T.pfosten ? 'boot' : O && O.y != null ? 'sammel' : '', hecke ? 'hecke' + (klein ? ' klein' : '') : '', T.symbol === 'lab_dunkel' ? 'dunkel' : '', Z.n ? 'fertig' : '', Z.auf ? '' : 'zu', Z.jetzt && erster ? 'jetzt' : '', !Z.n && !erster ? 'spaeter' : '', T.symbol === 'pruef' ? 'gross' : '', wackel === T.id ? 'wackeln' : ''].join(' ');
       const aria = erster ? `${T.nr ? 'Stein ' + T.nr[0] + ': ' : ''}${titel}${viele ? `, ${geschafft} von ${T.stufen.length} Stufen geschafft` : ''}${Z.n ? ', ' + Z.n + ' Sterne' : Z.auf ? '' : ' (noch zu)'}` : T.nr ? `Stein ${nr}: ${st.titel}` : `${st.titel}, Runde ${demo ? k : k + 1}`;
       if (T.pfosten) { // Pfosten auf dem Steg, daran ist das Boot festgebunden
         const PX = px(T.pfosten[0], l), PY = py(T.pfosten[1], l), hb = (T.symbol === 'pruef' ? 1.8 : 1.62) * GR, bx = X + hb * .475, by = Y + gr / 2 - hb * .3;
@@ -447,8 +447,8 @@
   function vorfuehrStein(T, l) {
     const O = ort(T, l);
     const st = stat(T.id), auf = offen(T.id), da = I.demoGesehen(st), jetzt = auf && !da && ziel(l) === T.id, [x, y] = T.steine[0], id = DEMO + T.id;
-    const cls = ['kd-stein', 'vorfuehrung', O ? 'ort' : '', da ? 'gesehen' : '', auf ? '' : 'zu', jetzt ? 'jetzt' : '', wackel === id ? 'wackeln' : ''].join(' ');
-    return `<button type="button" class="${cls}" data-kd="${id}" aria-label="${esc(`Vorführung: ${st.demoTitel}${da ? ', schon gesehen' : auf ? '' : ' (noch zu)'}`)}" style="--gr:${GR}px;${O ? `--b:${O.b}px;` : ''}left:${px(x, l) - GR / 2}px;top:${py(y, l) - GR / 2}px;width:${GR}px;height:${GR}px">${O ? ortBild(O) + (da ? '<small class="kd-nr da">✓</small>' : '') : SYMBOL.vor}</button>`
+    const cls = ['kd-stein', 'vorfuehrung', O ? 'ort' : '', T.ortBild ? 'allein sammel' : '', da ? 'gesehen' : '', auf ? '' : 'zu', jetzt ? 'jetzt' : '', wackel === id ? 'wackeln' : ''].join(' ');
+    return `<button type="button" class="${cls}" data-kd="${id}" aria-label="${esc(`Vorführung: ${st.demoTitel}${da ? ', schon gesehen' : auf ? '' : ' (noch zu)'}`)}" style="--gr:${GR}px;${O ? `--b:${O.b}px;` : ''}left:${px(x, l) - GR / 2}px;top:${py(y, l) - GR / 2}px;width:${GR}px;height:${GR}px">${O ? ortBild(O) + (da ? '<small class="kd-nr da">✓</small>' : T.ortBild ? '<small class="kd-nr">▶</small>' : '') : SYMBOL.vor}</button>`
       + `<span class="kd-name${auf ? '' : ' zu'}" style="${namePos(px(x, l), py(y, l), GR, false)}">${esc(st.demoTitel)}</span>`;
   }
   // Zugbrücke (Lehrkraft 25.12.): Solange das Land nicht geschafft ist, steht sie hochgeklappt; sobald sie aufgeht, senkt sie sich einmal
@@ -488,14 +488,14 @@
   function katzenStelle(l) {
     const z = ziel(l), L = LAENDER[l];
     if (z) return stelle(z);
-    if (brueckeOffen(l)) return hoch() ? [L.aus - 10, HH - ey - 40] : format === 'flach' ? [LW - ex - 68, L.aus - 18] : [cfg.bucht ? (lang() ? schildX() - ex - 52 : cfg.schildX - 56) : LW - 120, L.aus];
+    if (brueckeOffen(l)) return hoch() ? [L.aus - 10, HH - ey - 40] : format === 'flach' ? [LW - ex - 68, L.aus - 18] : [cfg.bucht ? (lang() ? schildX() - ex - 52 - (cfg.lang.spreizen ? 90 * ex / cfg.lang.rand : 0) : cfg.schildX - 56) : LW - 120, L.aus];
     const T = L.teile[L.teile.length - 1]; return T.steine[T.steine.length - 1];
   }
   // Das Kätzchen setzt sich neben seinen Stein, und zwar dorthin, wo es am wenigsten verdeckt
   function katzenPlatz([x, y], l) {
     const X = px(x, l), Y = py(y, l);
     { const T = LAENDER[l].teile.find(t => t.pfosten && t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21); if (T) return [px(T.pfosten[0], l) + 4, py(T.pfosten[1], l) - 62]; } // Hafen: neben dem Pfosten auf dem Steg
-    if (cfg.neugier) { // Arena (Johannes 26.12.): Das Kätzchen steht rechts neben der Bühne auf dem Boden, so verdeckt es keinen Namen und kommt mit der Tatze hin
+    if (cfg.neugier || cfg.krone) { // Arena und Königshof (Johannes 26.12.): Das Kätzchen steht rechts neben der Bühne auf dem Boden, so verdeckt es keinen Namen und kommt mit der Tatze hin
       const T = LAENDER[l].teile.find(t => t.steine[0][0] === x && Math.abs(t.steine[0][1] - y) < 21), O = T && ort(T, l); if (O) return [lang() && X > LW / 2 && LW < 760 ? X - O.b / 2 - 62 : X + O.b / 2 + 2, Y + (T.symbol === 'pruef' ? 20 + GR * 0.705 : GR / 2) - 78];
     }
     if (cfg.bucht) return [X + 40, Y - (lang() ? 54 : 70)]; if (!hoch() && format !== 'flach') return [X + 26, Y - 76];
@@ -508,13 +508,13 @@
     const l = land, [x, y] = katzenPlatz(katzenStelle(l), l);
     // Lehrkraft 23.12.: das gewählte Kätzchen, gezeichnet
     const v = (window.KAETZCHEN || []).find(k => k.id === (CA.progress().kaetzchen || {}).variante) || { id: 'rot' };
-    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen || cfg.neugier || cfg.wasser ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}${cfg.wasser ? `<span class="kd-nass"><img src="bilder/kz-${v.id}-staunt.webp?v=1" alt="" draggable="false"><b>Nass!</b></span>` : ''}${cfg.neugier ? `<span class="kd-kampf"><img src="bilder/kz-${v.id}-rennt.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-jubelt.webp?v=1" alt="" draggable="false"></span>` : ''}</span>`;
+    return `<span class="kd-katze" aria-hidden="true" style="left:${x}px;top:${y}px"><img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">${cfg.wappen || cfg.neugier || cfg.wasser || cfg.krone ? `<span class="kd-tatze"><img src="bilder/kz-${v.id}-schnuppert.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-tatzt.webp?v=1" alt="" draggable="false"></span>` : ''}${cfg.wasser ? `<span class="kd-nass"><img src="bilder/kz-${v.id}-staunt.webp?v=1" alt="" draggable="false"><b>Nass!</b></span>` : ''}${cfg.neugier ? `<span class="kd-kampf"><img src="bilder/kz-${v.id}-rennt.webp?v=1" alt="" draggable="false"><img src="bilder/kz-${v.id}-jubelt.webp?v=1" alt="" draggable="false"></span>` : ''}${cfg.krone ? '<span class="kd-krone"><img src="bilder/stueck-krone.webp?v=1" alt="" draggable="false"><b>Ich, der König!</b></span>' : ''}</span>`;
   }
   // Lehrkraft 26.12.: Das Kätzchen ist neugierig auf den nächsten Stein: erst beschnuppern, dann dreimal mit der Tatze antippen und zurückhüpfen.
   // Es wartet, bis auf der Karte alles ruhig ist, hält nichts auf und macht es höchstens viermal, damit es nicht ablenkt.
   let neugierNr = 0;
   function neugier() {
-    const nr = ++neugierNr, z = (cfg.wappen || cfg.neugier || cfg.wasser) && ziel(land); let ruhe = false; try { ruhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { ruhe = true; }
+    const nr = ++neugierNr, z = (cfg.wappen || cfg.neugier || cfg.wasser || cfg.krone) && ziel(land); let ruhe = false; try { ruhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { ruhe = true; }
     if (!z || ruhe || !Element.prototype.animate) return;
     const da = () => nr === neugierNr && aktiv === api && ansicht === 'land' && !!document.querySelector('#app .kd-katze'), warte = ms => new Promise(w => setTimeout(w, ms));
     const still = k => !document.hidden && !document.querySelector('.overlay, .bn-ebene, .bn-noch-zu, .bn-stern, .bn-unfertig') && !geht && !k.getAnimations().length && !k.closest('.kd-welt').getAnimations().length;
@@ -526,7 +526,7 @@
         const k = document.querySelector('#app .kd-katze'), stein = steinEl(demoDran(z) ? DEMO + z : z), t = k.querySelector('.kd-tatze'); if (!stein || !t) return;
         if (!still(k)) { mal--; continue; }
         const a = k.getBoundingClientRect(), b = stein.getBoundingClientRect(), g = groesse || 1, weit = (b.left + b.width / 2 - a.left - a.width / 2) / g, nach = weit < 0 ? -1 : 1;
-        const vor = Math.max(-12, Math.min(34, Math.abs(weit) - 0.3 * (cfg.neugier || cfg.wasser ? stein.querySelector('img') : stein).getBoundingClientRect().width / g - 58)), hin = d => `translate(${d * nach}px, ${cfg.wasser ? 17 : 0}px) scaleX(${nach})`, [nase, pfote] = t.children;
+        const vor = Math.max(-12, Math.min(34, Math.abs(weit) - 0.3 * (cfg.neugier || cfg.wasser || cfg.krone ? stein.querySelector('img') || stein : stein).getBoundingClientRect().width / g - 58)), hin = d => `translate(${d * nach}px, ${cfg.wasser ? 17 : 0}px) scaleX(${nach})`, [nase, pfote] = t.children;
         const spiel = (el, bilder, ms) => { const x = el.animate(bilder, { duration: ms, easing: 'ease-in-out' }); return warte(ms); };
         if (cfg.neugier) { await kampf(k, stein, t, nach, weit, vor, da, warte); await warte(10000); continue; }
         t.style.transform = hin(vor); k.classList.add('schnuppert');
@@ -537,6 +537,7 @@
           setTimeout(() => { if (stein.isConnected) stein.animate([{ transform: 'none' }, { transform: `translateX(${3 * nach}px) rotate(${2.5 * nach}deg)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }); }, 90);
           await spiel(pfote, [{ transform: 'rotate(-7deg)' }, { transform: `rotate(${cfg.wasser ? 17 : 9}deg) translateX(3px)`, offset: 0.45 }, { transform: 'rotate(-5deg)' }], i === 1 ? 320 : 230);
         }
+        if (cfg.krone) { await kroenung(k, t, nach, da, warte); await warte(11000); continue; }
         if (cfg.wasser) { await nass(k, stein, t, nach, da, warte); await warte(11000); continue; }
         k.classList.remove('schnuppert', 'tatzt'); t.style.transform = '';
         if (k.isConnected && !k.getAnimations().length) k.firstElementChild.animate([{ transform: `translateX(${vor * nach / 2}px)` }, { transform: `translate(${-5 * nach}px, -12px)`, offset: 0.45 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
@@ -564,6 +565,26 @@
     sitz.animate(Array.from({ length: 15 }, (_, i) => ({ transform: i === 0 || i === 14 ? 'none' : `rotate(${(i % 2 ? 7 : -7) * (1 - i / 20)}deg) scale(${i % 2 ? 1.05 : 0.97}, .98)` })), { duration: 1000 });
     for (let i = 0; i < 3; i++) { if (!k.isConnected) return; tropfen(k, B / 2 - 3, 46, 8, 58, 26); await warte(260); }
     await warte(300); aus();
+  }
+  // Königshof (Johannes 27.12.): Dem Kätzchen plumpst eine viel zu große Krone auf den Kopf und rutscht über die Augen. Es stolziert, die Wachen grüßen, dann kullert die Krone davon.
+  async function kroenung(k, t, nach, da, warte) {
+    const w = k.querySelector('.kd-krone'), [kr, ruf] = w.children, sitz = k.firstElementChild, wachen = document.querySelector('#app .ho-karte'), weiter = () => da() && k.isConnected;
+    const aus = () => { k.classList.remove('schnuppert', 'tatzt', 'gekroent', 'ruft'); t.style.transform = ''; [kr, sitz].forEach(e => e.getAnimations().forEach(a => a.cancel())); if (wachen) wachen.classList.remove('gruss'); };
+    if (!weiter()) return aus();
+    k.classList.remove('schnuppert', 'tatzt'); t.style.transform = ''; k.classList.add('gekroent'); sitz.style.transformOrigin = '50% 96%';
+    kr.animate([{ transform: 'translateY(-150px) rotate(-14deg)', opacity: 0 }, { transform: 'translateY(-110px) rotate(-10deg)', opacity: 1, offset: 0.2 }, { transform: 'translateY(-15px)', opacity: 1, offset: 0.7, easing: 'ease-out' }, { transform: 'translateY(-26px) rotate(5deg)', offset: 0.84, easing: 'ease-in' }, { transform: 'translateY(-15px)' }], { duration: 760, easing: 'ease-in', fill: 'forwards' });
+    await warte(530); if (!weiter()) return aus();
+    sitz.animate([{ transform: 'none' }, { transform: 'scale(1.1, .86)' }, { transform: 'scale(.97, 1.04)' }, { transform: 'none' }], { duration: 380 });
+    await warte(560); if (!weiter()) return aus();
+    kr.animate([{ transform: 'translateY(-15px)' }, { transform: 'translateY(0) rotate(-5deg)', offset: 0.7 }, { transform: 'translateY(0) rotate(-3deg)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' }); // rutscht über die Augen
+    await warte(620); if (!weiter()) return aus();
+    k.classList.add('ruft'); if (wachen) wachen.classList.add('gruss');
+    const gang = Array.from({ length: 13 }, (_, i) => { const e = i === 0 || i === 12, x = e ? 0 : [7, 13, 8, 0, -7, -3][i % 6] * -nach; return [x, i % 2 ? -7 : 0, e ? 0 : i % 2 ? 5 : -5]; }), an = z => gang.map(([x, y, d]) => ({ transform: `translate(${x}px, ${y}px) rotate(${d}deg)${z}` }));
+    sitz.animate(an(''), { duration: 2300, easing: 'ease-in-out' }); kr.style.transformOrigin = '50% 145%'; kr.animate(an(' rotate(-3deg)'), { duration: 2300, easing: 'ease-in-out', fill: 'forwards' });
+    await warte(2450); if (!weiter()) { kr.style.transformOrigin = ''; return aus(); }
+    k.classList.remove('ruft'); kr.style.transformOrigin = '50% 65%'; const v = -nach; // kullert vom Stein weg
+    kr.animate([{ transform: 'rotate(-3deg)', opacity: 1 }, { transform: `translate(${16 * v}px, -12px) rotate(${50 * v}deg)`, offset: 0.2 }, { transform: `translate(${34 * v}px, 58px) rotate(${170 * v}deg)`, offset: 0.5 }, { transform: `translate(${46 * v}px, 46px) rotate(${250 * v}deg)`, offset: 0.65 }, { transform: `translate(${62 * v}px, 58px) rotate(${360 * v}deg)`, opacity: 1, offset: 0.85 }, { transform: `translate(${70 * v}px, 58px) rotate(${400 * v}deg)`, opacity: 0 }], { duration: 1250, easing: 'ease-in-out', fill: 'forwards' });
+    await warte(1300); kr.style.transformOrigin = ''; aus();
   }
   // Arena (Johannes 26.12.): Das Kätzchen will auch kämpfen. Es lauert und wackelt mit dem Po, saust zur Bühne, verschwindet in einer Staubwolke und kommt jubelnd zurück.
   function staub(k, x, y, wort) {
@@ -597,7 +618,7 @@
       if (st.boss) return cfg.pruefText;
       if (st.typ === 'setup') return 'Stell alle Figuren an ihren richtigen Platz!';
       const T = L.teile.find(t => !t.demo && t.id === z), titel = st.titel.replace(/ · Stufe \d+$/, '');
-      if (demoDran(z)) return st.demo === true ? `Willkommen ${L.im}! Tippe auf den Stein mit dem Pfeil.` : 'Jetzt zeige ich dir noch etwas. Tippe auf den leuchtenden Stein!';
+      if (demoDran(z)) return st.demo === true ? `Willkommen ${L.im}! Tippe auf den Stein mit dem Pfeil.` : cfg.startText && demoStein(z) === L.teile[0] ? cfg.startText : 'Jetzt zeige ich dir noch etwas. Tippe auf den leuchtenden Stein!';
       if (T && cfg.startText && l === 0 && T === L.teile[0] && !sterne(z)) return cfg.startText;
       if (T) return ch().id === 'k1' ? 'Weiter geht’s beim leuchtenden Stein!' : `Weiter geht es beim leuchtenden Stein: „${titel}“.`; // Kapitel 1: ein Satz, eine Aufnahme (25.12.); der Titel steht am Stein
       const erste = L.teile[0].id;
@@ -666,10 +687,10 @@
   function welt() {
     stufenStellen();
     let h = boden();
-    LAENDER.forEach((L, i) => { if (format === 'quer' || i === land) h += `<span class="kd-land-name${L.bild ? ' tafel' : ''}" style="left:${px(L.label[0], i)}px;top:${py(L.label[1], i)}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
+    LAENDER.forEach((L, i) => { if (format === 'quer' || i === land) h += `<span class="kd-land-name${L.bild || L.tafel && !lang() ? ' tafel' : ''}" style="left:${px(L.label[0], i)}px;top:${py(L.label[1], i)}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
     if (!cfg.bucht) h += `<span class="kd-land-name kd-hafen" style="${hoch() ? `left:16px;top:${NL * HH + 60}px` : `left:${NL * LW + 30}px;top:20px`}"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
     LAENDER.forEach((L, i) => { L.abs.forEach(A => { h += abstecher(A, i); }); L.teile.forEach(T => { h += steine(T, i); }); });
-    h += (cfg.extra ? cfg.extra(lang() && cfg.lang.bank ? bankplatz : undefined) : '') + bruecken() + katze();
+    h += (cfg.extra ? cfg.extra(lang() && cfg.lang.bank ? bankplatz : undefined, lang() ? [LW, HH] : null) : '') + bruecken() + katze();
     for (let l = 0; l < NL; l++) if (!landOffen(l)) h += `<span class="kd-nebel" style="${hoch() ? `left:0;width:${LW}px;top:${l * HH + 64}px;height:${l === NL - 1 ? HH + 136 : HH}px` : `left:${l * LW + 64}px;width:${l === NL - 1 ? LW + 136 : LW}px;height:${HH}px`}"></span>`;
     return h;
   }
@@ -681,7 +702,7 @@
     if (cfg.lang && fenster.clientWidth) {
       // Hochkant: genommen wird die Anordnung mit den größeren Booten. Am Handy füllt sie die Breite, nach unten rollt die Seite wie gewohnt; auf dem Tablet passt alles auf einmal hinein
       const A = cfg.lang, B = fenster.clientWidth, kopfH = (app.querySelector('.kd-kopf') || {}).offsetHeight || 64, miraH = (app.querySelector('.kd-mira') || {}).offsetHeight || 110, steht = window.innerHeight > window.innerWidth;
-      const frei = window.innerHeight - kopfH - miraH, sl = Math.min(1.2, B / A.LW, steht && B < 700 ? 9 : frei / A.HH), sq = Math.min(1.15, B / 1080, (window.innerHeight - 184) / 756), an = steht && sl * A.gr > sq * 68, neu = an ? 'lang' + Math.round(B / sl) : 'quer';
+      const frei = window.innerHeight - kopfH - miraH, sl = Math.min(1.2, B / A.LW, steht && B < 700 ? 9 : frei / A.HH), sq = Math.min(1.15, B / 1080, (window.innerHeight - 184) / 756), an = steht && sl * A.gr * (A.vorzug || 1) > sq * 68, neu = an ? 'lang' + Math.round(B / sl) : 'quer';
       if ((w.dataset.format || (lang() ? '' : 'quer')) !== neu) { setzeLang(an, B / sl); neuZeichnen(); w.dataset.format = neu; }
       w.classList.toggle('lang', an); app.querySelector('.kd').classList.toggle('kd-lang', an);
       if (an) {
@@ -918,16 +939,24 @@
       fertigText: 'Was für ein Spiel, die Tribüne tobt! Durch das Tor geht es weiter zum Königshof.' });
   }
   // ---------- Kapitel 4: Schlosskarte (Lehrkraft 24.12.2026) ----------
-  // Schlosshof von oben, elf Steine, vier Extra-Stationen, rechts das Tor zum Mattturm; vor der unteren Mauer stehen die Wachen.
+  // Schlosshof von oben, elf Steine, zwei Bonuskarten mit je zwei Übungen, dazu die Königsjagd, rechts das Tor zum Mattturm; vor der unteren Mauer stehen die Wachen.
   const k4 = CA.KAPITEL.findIndex(c => c.id === 'k4');
   if (k4 >= 0) {
-    const ORT = [[185, 298], [355, 298], [525, 298], [695, 298], [695, 440], [525, 440], [355, 440], [185, 440], [185, 595], [355, 595], [530, 595]], P4 = CA.KAPITEL[k4].stationen.filter(s => !s.bonus);
-    const HOF = { name: 'Königshof', im: 'am Königshof', nom: 'der Königshof', sub: 'Schach! Hier geht es um den König.', tint: '#DDD0E8', muster: 'keins', strasse: ['#6A4696', '#B79AD6'], label: [370, 158], figur: 'den König', aus: 434, schritte: true,
-      gruppen: [...new Set(CA.KAPITEL[k4].stationen.map(s => s.gruppe))], weg: [[185, 298], [695, 298], [695, 440], [185, 440], [185, 595], [530, 595]],
-      teile: P4.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined })),
-      abs: [{ id: 'k4-geben1', form: 'sicher', name: 'Sicheres Schach', box: [780, 196, 168, 106], wege: [[[712, 335], [780, 275]]] }, { id: 'k4-blitz1', form: 'blitz', name: 'Blitz: Schach', box: [780, 324, 136, 104], wege: [[[712, 372], [780, 376]]] },
-        { id: 'k4-raus2', form: 'wege', name: 'Finde alle Wege', box: [622, 544, 158, 106], wege: [[[578, 596], [625, 598]]] }, { id: 'k4-blitz2', form: 'blitz', name: 'Blitz: Raus!', box: [800, 544, 140, 106], wege: [[[780, 598], [800, 598]]] }] };
-    CA.schlosskarte = karte({ ci: k4, LAENDER: [HOF], sprecher: 'koenigin', bucht: 'hof-karte', tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.HOF_KARTE ? window.HOF_KARTE() : ''),
+    const ORT = [[150, 288], [290, 288], [430, 288], [570, 288], [710, 288], [710, 444], [524, 444], [337, 444], [150, 444], [150, 604], [318, 604], [492, 598]], P4 = CA.KAPITEL[k4].stationen.filter(s => !s.bonus);
+    // Gemalte Steine (Johannes 27.12.): ein Sammelbild mit zwölf Teilen untereinander, Höhen und Lagen kommen aus tools/hof-steine/steine.py
+    const HOF_H = [0.9337, 1.0051, 0.977, 0.8878, 0.8214, 0.9413, 0.773, 0.9311, 0.8265, 0.9286, 0.8571, 0.9541], HOF_Y = [0.0, 9.497, 19.664, 29.308, 37.978, 46.739, 55.311, 63.997, 72.63, 81.72, 90.44, 100.0], steinBild = i => ({ bild: 'hof-steine', breite: i === 11 ? 1.95 : 1.62, seite: HOF_H[i], y: HOF_Y[i], stand: 1 });
+    const HOF = { name: 'Königshof', im: 'am Königshof', nom: 'der Königshof', sub: 'Schach! Hier geht es um den König.', tint: '#DDD0E8', muster: 'keins', strasse: ['#6A4696', '#B79AD6'], label: [408, 98], tafel: true, figur: 'den König', aus: 434, schritte: true,
+      gruppen: [...new Set(CA.KAPITEL[k4].stationen.map(s => s.gruppe))], weg: [[150, 288], [710, 288], [710, 444], [150, 444], [150, 604], [492, 604]],
+      teile: [{ id: P4[0].id, demo: true, steine: [ORT[0]], nb: 132, nr: ['▶'], ortBild: steinBild(0) }, ...P4.map((s, i) => ({ id: s.id, steine: [ORT[i + 1]], nb: i < 4 ? 132 : undefined, nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: steinBild(i + 1) }))], // ▶ zuerst: die Vorführung zum Angreifen (Johannes 27.12.)
+      // Je zwei Übungen teilen sich eine Bonuskarte mit Auswahl, wie „Tatze im Tor“ und „Du stürmst“ (Johannes 27.12.)
+      abs: [{ id: 'k4-geben1', form: 'sicher', bild: 'karte-hofbonus', v: 2, teil: 0, name: 'Schach geben', box: [764, 176, 186, 190], wege: [[[738, 424], [800, 366]]], paar: { frage: 'Willst du in Ruhe üben oder gegen die Uhr spielen?', wort: 'Übungen' }, wahl: [{ name: 'Sicheres Schach', ids: ['k4-geben1'] }, { name: 'Blitz: Schach geben', ids: ['k4-blitz1'] }] },
+        { id: 'k4-raus2', form: 'wege', bild: 'karte-hofbonus', v: 2, teil: 1, name: 'Raus aus dem Schach', box: [594, 482, 196, 186], wege: [[[548, 604], [622, 604]]], paar: { frage: 'Willst du in Ruhe üben oder gegen die Uhr spielen?', wort: 'Übungen' }, wahl: [{ name: 'Finde alle Wege', ids: ['k4-raus2'] }, { name: 'Blitz: Raus aus dem Schach', ids: ['k4-blitz2'] }] },
+        { id: 'k4-jagd', form: 'jagd', bild: 'karte-hofbonus', v: 2, teil: 2, name: 'Königsjagd', box: [800, 484, 176, 184], wege: [[[742, 458], [846, 526]]] }] };
+    // Hochkant (Johannes 27.12.): je zwei Steine nebeneinander, die Prüfung am Tor, unten die Bonusbilder und die Wachen. Bild und Maße: tools/hof-steine/hoch.py 1740 1356
+    const HQ = [234, 438, 616, 794, 972, 1150, 1332], HL = 166, HRE = 434, HOF_LANG = { bild: 'hof-hoch', halb: true, LW: 600, HH: 1740, gr: 88, breit: 1080, rand: 240, schnitt: 100, kante: 140, vorzug: 1.12, schildR: 134, spreizen: .55, podest: 1.95, aus: 1356, label: [262, 190], weg: [[HL, HQ[0]], [HL, HQ[1]], [HRE, HQ[1]], [HRE, HQ[2]], [HL, HQ[2]], [HL, HQ[3]], [HRE, HQ[3]], [HRE, HQ[4]], [HL, HQ[4]], [HL, HQ[5]], [HRE, HQ[5]], [HRE, 1290], [380, 1290], [380, 1356]],
+      teile: [[HL, 0], [HL, 1], [HRE, 1], [HRE, 2], [HL, 2], [HL, 3], [HRE, 3], [HRE, 4], [HL, 4], [HL, 5], [HRE, 5], [380, 6]].map(([x, k]) => [[x, HQ[k]], undefined, 246]),
+      abs: [{ box: [86, 1430, 204, 198], wege: [] }, { box: [70, 1222, 204, 200], wege: [[[262, 1360], [300, 1360]]] }, { box: [322, 1430, 200, 198], wege: [] }] };
+    CA.schlosskarte = karte({ ci: k4, LAENDER: [HOF], sprecher: 'koenigin', bucht: 'hof-karte', krone: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], lang: HOF_LANG, extra: (o, lang) => (window.HOF_KARTE ? window.HOF_KARTE(lang) : ''),
       weiter: { name: 'Mattturm', kap: 'Kapitel 5', zum: 'zum Mattturm', nom: 'der Mattturm' },
       startText: 'Willkommen an meinem Hof! Meine Wachen sind völlig durcheinander. Tippe auf den leuchtenden Stein und hilf ihnen!',
       pruefText: 'Jetzt prüfe ich dich persönlich: Gib dreimal Schach und rette dreimal deinen König.',

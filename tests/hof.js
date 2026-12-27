@@ -21,10 +21,20 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   W.gut(); t(app.querySelector('.ho-garde').classList.contains('gruss'), 'Richtiger Zug: Die Wachen salutieren');
   const B = Object.values(w.STORY.k4).flat().map(x => x.bild); t(B.length === 11 && B.every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Alle 11 Szenen von Kapitel 4 haben ein Bild');
   P.stars = {}; CA.KAPITEL.slice(0, CA.schlosskarte.ci).forEach(c => c.stationen.forEach(s => { P.stars[s.id] = 3; })); doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.schlosskarte.start(); await sleep(50);
-  t(doc.querySelectorAll('.kd-stein').length === 11 && doc.querySelectorAll('.kd-abs').length === 4 && doc.querySelectorAll('.ho-karte .ho-wache').length === 11, 'Schlosskarte: 11 Steine, 4 Extra-Stationen, 11 Wachen');
+  t(doc.querySelectorAll('.kd-stein:not(.vorfuehrung)').length === 11 && doc.querySelectorAll('.kd-stein.vorfuehrung').length === 1 && doc.querySelectorAll('.kd-abs').length === 3 && doc.querySelectorAll('.ho-karte .ho-wache').length === 11, 'Schlosskarte: ein ▶-Stein, 11 Steine, 3 Bonuskarten, 11 Wachen');
+  t(doc.querySelector('.kd-stein.jetzt').dataset.kd === 'demo:k4-ziel' && /Willkommen an meinem Hof/.test(doc.querySelector('#kd-mira').textContent), 'Zuerst leuchtet die Vorführung, die Königin begrüßt'); P.seen = P.seen || {}; P.seen['demo-angreifen'] = 1; CA.schlosskarte.start(); await sleep(5);
   const weg = []; for (let n = 0; n < 20; n++) { const j = doc.querySelector('.kd-stein.jetzt'); if (!j) break; weg.push(j.dataset.kd); P.stars[j.dataset.kd] = 2; CA.schlosskarte.start(); await sleep(5); }
   t(JSON.stringify(weg) === JSON.stringify(PF.map(s => s.id)), 'Der leuchtende Stein führt der Reihe nach bis zur Prüfung');
   t(doc.querySelector('.kd-bruecke').classList.contains('auf') && doc.querySelectorAll('.ho-karte .stramm').length === 11, 'Nach der Prüfung: Tor offen, alle Wachen stramm');
+  { const karteVon = id => doc.querySelector(`.kd-abs[data-kd="${id}"]`), wahl = async id => { karteVon(id).click(); await sleep(30); const o = [...doc.querySelectorAll('.overlay')].pop(), n = o ? [...o.querySelectorAll('[data-figur]')] : []; return { o, n }; };
+    for (const [id, zwei, A, B2] of [['k4-geben1', 'k4-blitz1', 'Sicheres Schach', 'Blitz: Schach geben'], ['k4-raus2', 'k4-blitz2', 'Finde alle Wege', 'Blitz: Raus aus dem Schach']]) {
+      delete P.stars[id]; delete P.stars[zwei]; doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.schlosskarte.start(); await sleep(20);
+      const { o, n } = await wahl(id); t(n.length === 2 && n[0].textContent.includes(A) && n[1].textContent.includes(B2) && n.every(b => !b.disabled), 'Bonuskarte mit Auswahl: ' + A + ' oder ' + B2);
+      o.querySelector('[data-zu]').click(); P.stars[zwei] = 2; CA.schlosskarte.start(); await sleep(20); t(/1 von 2 Übungen/.test(karteVon(id).textContent), 'Eine von zwei Übungen geschafft: steht auf der Karte');
+      P.stars[id] = 3; CA.schlosskarte.start(); await sleep(20); t(karteVon(id).classList.contains('fertig'), 'Beide geschafft: Karte ist golden');
+      const z = await wahl(id); z.n[1].click(); await sleep(150); t(doc.querySelector('.topbar .title').textContent.includes(B2), 'Die zweite Wahl öffnet ' + B2); } }
+  doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.schlosskarte.start(); await sleep(30);
+  t(doc.querySelectorAll('.kd-stein.sammel img[src*="hof-steine"]').length === 12 && !!doc.querySelector('.kd-katze .kd-krone img') && ['hof-steine', 'hof-hoch', 'karte-hofbonus'].every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Zwölf gemalte Steine, hohe Karte und die Krone fürs Kätzchen sind da');
   t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();
