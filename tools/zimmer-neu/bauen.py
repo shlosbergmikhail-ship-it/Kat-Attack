@@ -58,6 +58,27 @@ def moebel(datei, x0=0, y0=0, x1=None, y1=None):
 baum = moebel('zimmer-katzenbaum.jpg'); ohr = np.zeros(baum.shape[:2], np.uint8)  # ohne Katzenohren am Häuschen
 for p in ([(300, 1180), (426, 1180), (426, 1236), (330, 1316), (300, 1330)], [(604, 1180), (722, 1180), (722, 1330), (694, 1312), (604, 1240)]): cv2.fillPoly(ohr, [np.array(p, np.int32)], 255)
 baum[..., 3] = np.minimum(baum[..., 3], 255 - cv2.GaussianBlur(ohr, (3, 3), 0)); speichern('zimmer-baum', cv2.resize(baum[138:1692, 150:790], (320, 777), interpolation=cv2.INTER_AREA), 86)
-d = cv2.imread(D + 'stationen-dinge.jpg'); print('Dinge', d.shape); H, W = d.shape[:2]
-brett = moebel('stationen-dinge.jpg', int(W * .655), int(H * .54), int(W * .955), int(H * .945)); k = np.argwhere(brett[..., 3] > 40); (y0, x0), (y1, x1) = k.min(0), k.max(0) + 1; brett = brett[y0:y1, x0:x1]; print('Brett', brett.shape)
-speichern('zimmer-brett', cv2.resize(brett, (240, round(240 * brett.shape[0] / brett.shape[1])), interpolation=cv2.INTER_AREA), 88)
+# Schachtisch aus Krümels Cafébild: Krümel weg, verdecktes Bein ergänzt; einmal mit allen Figuren, einmal mit leerem Brett (für das Spielpferd)
+q = cv2.imread(D + 'kruemel-denkt.png', cv2.IMREAD_UNCHANGED); F = 717 / 1150
+P = lambda pts: np.array([((x - 730) * F + 307, y * F + 542) for x, y in pts], np.float32)
+def maske(pts): m = np.zeros(q.shape[:2], np.uint8); cv2.fillPoly(m, [np.round(P(pts) * 16).astype(np.int32)], 255, cv2.LINE_AA, 4); return m
+TISCH = [(935, 218), (1001, 205), (1328, 115), (1617, 174), (1665, 187), (1664, 242), (1592, 264), (1592, 414), (1562, 421), (1524, 415), (1516, 284), (1291, 344), (1290, 510), (1250, 524), (1207, 511), (1205, 352), (1100, 316), (936, 262)]
+koerper = maske(TISCH); hsv = q[..., :3].astype(int); hell, dunkel = hsv.min(-1), hsv.max(-1)
+fig = (((dunkel < 62) & (maske([(1166, 74), (1560, 74), (1560, 185), (1166, 172)]) > 0)) | ((hell > 165) & (maske([(1084, 130), (1410, 130), (1410, 215), (1084, 215)]) > 0))).astype(np.uint8) * 255
+fig = cv2.GaussianBlur(cv2.dilate(cv2.morphologyEx(fig, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)), np.ones((3, 3), np.uint8)), (3, 3), 0)
+def tisch(figuren):
+    b = q[..., :3].copy(); a1 = np.minimum(koerper, 255) if not figuren else np.maximum(koerper, fig); a1 = np.minimum(a1, q[..., 3])
+    bein = maske([(1516, 262), (1592, 262), (1592, 414), (1562, 421), (1524, 415)]); M = np.float32([[1, 0, -562 * F], [0, 1, 12 * F]])
+    bb, ba = cv2.warpAffine(b, M, b.shape[1::-1]), cv2.warpAffine(np.minimum(bein, q[..., 3]), M, b.shape[1::-1])
+    if not figuren:  # Brett neu zeichnen
+        G = 4; g = cv2.resize(b, None, fx=G, fy=G, interpolation=cv2.INTER_CUBIC); r = P([(1000, 206), (1328, 116), (1618, 175), (1298, 282)]) * G; e = P([(1042, 206), (1327, 130), (1580, 177), (1297, 264)]) * G
+        cv2.fillPoly(g, [r.astype(np.int32)], (38, 78, 128), cv2.LINE_AA); cv2.polylines(g, [r.astype(np.int32)], True, (20, 38, 66), 6, cv2.LINE_AA)
+        H = cv2.getPerspectiveTransform(np.float32([[0, 0], [8, 0], [8, 8], [0, 8]]), e)
+        for x in range(8):
+            for y in range(8): cv2.fillPoly(g, [cv2.perspectiveTransform(np.float32([[[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]]]), H)[0].astype(np.int32)], (168, 210, 240) if (x + y) % 2 else (44, 72, 108), cv2.LINE_AA)
+        cv2.polylines(g, [e.astype(np.int32)], True, (20, 38, 66), 5, cv2.LINE_AA); b = cv2.resize(g, b.shape[1::-1], interpolation=cv2.INTER_AREA)
+        x0, y0, x1, y1 = AUS; print('Felder in %:', {f: [round(float(v), 1) for v in ((cv2.perspectiveTransform(np.float32([[[f[0] + .5, f[1] + .5]]]), H)[0, 0] / G - [x0, y0]) / [x1 - x0, y1 - y0] * 100)] for f in ((3, 4), (4, 2), (6, 3), (5, 5), (3, 2), (6, 2), (6, 5), (3, 5))})
+    A = a1[..., None] / 255.; al = np.maximum(a1, ba); c = b * A + bb * (1 - A); rand = cv2.GaussianBlur(cv2.dilate(al, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))), (3, 3), 0); L = al[..., None] / 255.
+    return np.dstack([(c * L + np.array([10, 30, 62]) * (1 - L)).astype(np.uint8), rand])  # dunkle Umrisslinie wie bei den anderen Möbeln
+eck = P([(928, 70), (1672, 530)]); AUS = [int(eck[0][0]), int(eck[0][1]), int(eck[1][0]), int(eck[1][1])]
+for n, f in (('zimmer-tisch', False), ('zimmer-tisch-voll', True)): t = tisch(f)[AUS[1]:AUS[3], AUS[0]:AUS[2]]; print(n, t.shape); speichern(n, t, 88)
