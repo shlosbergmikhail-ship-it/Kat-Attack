@@ -33,15 +33,11 @@ tep = h[960:1312, 98:918]; tm = tm[960:1312, 98:918]; g = (680, 168); tep = cv2.
 tx, ty = 536 - g[0] // 2, 597; sch = np.zeros((Z, N), np.uint8); cv2.ellipse(sch, (536, ty + 90), (346, 84), 0, 0, 360, 110, -1); sch = cv2.GaussianBlur(sch, (13, 13), 0)[..., None] / 255.
 w = (w * (1 - sch) + np.array([18, 44, 84]) * sch).astype(np.uint8); al = (tm / 255.)[..., None]; w[ty:ty + g[1], tx:tx + g[0]] = (tep * al + w[ty:ty + g[1], tx:tx + g[0]] * (1 - al)).astype(np.uint8)
 speichern('zimmer-breit', frei(w[:766]))
-# Möbel: ein Streifen mit Schrank (0…224) und Regal (224…520), Höhe 576
-a = cv2.imread(D + 'zimmer.png')[..., :3]; s = cv2.imread(D + 'zimmer-sofa.jpg'); a = a.copy(); a[:684, 690:1000] = s[:684, 690:1000]
-a[676:704, 742:784] = a[676:704, 790:832]  # Rest der Spielmaus
-def stueck(x0, y0, x1, y1, poly):
-    t = a[y0:y1, x0:x1]; m = np.full(t.shape[:2], cv2.GC_BGD, np.uint8); p = np.array(poly, np.int32) - [x0, y0]
-    innen = np.zeros_like(m); cv2.fillPoly(innen, [p], 1); m[cv2.dilate(innen, np.ones((9, 9), np.uint8)) > 0] = cv2.GC_PR_BGD; m[innen > 0] = cv2.GC_PR_FGD; m[cv2.erode(innen, np.ones((9, 9), np.uint8)) > 0] = cv2.GC_FGD
-    cv2.grabCut(t, m, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK)
-    k = np.where((m == 1) | (m == 3), 255, 0).astype(np.uint8); k = cv2.GaussianBlur(cv2.morphologyEx(k, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), (3, 3), 0)
-    return np.dstack([t, k])
-schrank = stueck(0, 244, 216, 820, [(6, 284), (108, 268), (150, 254), (180, 264), (206, 300), (202, 312), (196, 330), (198, 756), (188, 764), (182, 744), (120, 794), (114, 808), (104, 790), (30, 772), (18, 784), (12, 744), (18, 324), (4, 308)])
-regal = stueck(696, 272, 992, 784, [(708, 302), (728, 286), (982, 286), (986, 300), (978, 312), (976, 770), (960, 770), (948, 752), (752, 756), (744, 770), (718, 770), (718, 316), (708, 312)])
-st = np.zeros((576, 520, 4), np.uint8); st[:, :216] = schrank; st[64:, 224:520] = regal; speichern('zimmer-moebel', st, 88)
+# Möbel von vorn (Schrank 0…446, Regal 446…842, Höhe 584): Magenta nur vom Rand her entfernen, damit die bunten Kleider bleiben
+def moebel(datei):
+    m = cv2.imread(D + datei); b, g, r = [m[..., i].astype(int) for i in range(3)]
+    rosa = ((np.minimum(r, b) - g) > 60).astype(np.uint8); n, marken = cv2.connectedComponents(rosa); aussen = (marken == marken[2, 2]).astype(np.uint8) * 255
+    aussen = cv2.dilate(aussen, np.ones((3, 3), np.uint8)); band = cv2.dilate(aussen, np.ones((5, 5), np.uint8)); m[(band > 0) & ((np.minimum(r, b) - g) > 12)] = (14, 34, 66)
+    return np.dstack([m, 255 - cv2.GaussianBlur(aussen, (3, 3), 0)])
+m = moebel('zimmer-schrank-regal.jpg'); st = np.zeros((584, 842, 4), np.uint8); st[:, :446] = m[60:644, 65:511]; st[:, 446:] = m[60:644, 554:950]; speichern('zimmer-moebel', st, 88)
+baum = moebel('zimmer-katzenbaum.jpg')[138:1692, 150:790]; speichern('zimmer-baum', cv2.resize(baum, (320, 777), interpolation=cv2.INTER_AREA), 86)

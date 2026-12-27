@@ -480,3 +480,9 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_iqTMMKYRcy11CnmgLYJoew52`, Seed 271
 
 **Zimmer mit Fensterplatz, hoch** (Probe, 27.12.2026)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_XHEde5xWm7Pwb1aY7831nhCe`, Seed 2713, 27.12.2026, 1 Bild, ohne Stilvorlage. Freigestellt in `bilder/zimmer-hoch.webp`; der Teppich liegt auch in der breiten Fassung. Datei: `zimmer-fensterplatz-hoch.jpg`. Schrank und Regal (`bilder/zimmer-moebel.webp`) stammen aus dem alten Zimmerbild.
+
+**Zimmer: Schrank und Regal mit Katzenohren** (Probe, 27.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_5tCUaVzFZ2WsNriGkHGFyvBZ`, Seed 2714, 27.12.2026, 1 Bild, ohne Stilvorlage. Freigestellt in `bilder/zimmer-moebel.webp` (ersetzt Schrank und Regal aus dem alten Zimmer). Datei: `zimmer-schrank-regal.jpg`.
+
+**Zimmer: Katzenbaum** (Probe, 27.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_4ifSzhUAowCuj6nTB5cec3a1`, Seed 2715, 27.12.2026, 1 Bild, ohne Stilvorlage. Freigestellt in `bilder/zimmer-baum.webp`. Datei: `zimmer-katzenbaum.jpg`.

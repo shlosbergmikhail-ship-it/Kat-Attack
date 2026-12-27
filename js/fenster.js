@@ -49,11 +49,18 @@
     nacht: sterne + schein(480, 212, 92) + '<circle cx="480" cy="212" r="31" fill="#fff6d2"/><circle cx="470" cy="204" r="6" fill="#ecdcae"/><circle cx="490" cy="221" r="8" fill="#ecdcae"/><circle cx="488" cy="199" r="4" fill="#ecdcae"/><path d="M455 322h50M464 334h34M452 347h56M468 360h28" stroke="#fff6d2" stroke-width="4" stroke-linecap="round" opacity=".5"/>'
       + '<g class="fe-strahl"><path d="M117 382 410 330V428Z" fill="url(#fe-strahl)"/></g>' + schein(117, 382, 52) + '<circle cx="117" cy="382" r="7" fill="#fff6d2"/>' + schloss + dorf
   };
+  // Wegweiser statt Schild: Über dem nächsten Ort hüpft eine goldene Pfote. Ferne Orte: am Ende des Weges.
+  const ZIEL = { k1: [205, 568], k2: [117, 362], k3: [656, 452], k4: [684, 160] };
+  function pfote() {
+    const n = CA.naechsteStation && CA.naechsteStation(); if (!n) return '';
+    const [x, y] = ZIEL[CA.KAPITEL[n.ci].id] || [470, 392];
+    return `<g class="fe-pfote" transform="translate(${x} ${y})"><ellipse class="fe-welle" rx="30" ry="10" fill="none" stroke="#ffe082" stroke-width="6"/><g class="fe-huepf"><path d="M0 0C-9-22-46-36-46-72a46 46 0 0 1 92 0C46-36 9-22 0 0Z" fill="#ffc83d" stroke="#4a2208" stroke-width="6" stroke-linejoin="round"/><circle cy="-72" r="33" fill="#fff6dc"/><g fill="#7a3d14"><path d="M0-76c12 0 21 11 19 20-2 8-11 5-19 5s-17 3-19-5c-2-9 7-20 19-20Z"/><ellipse cx="-20" cy="-79" rx="6" ry="8"/><ellipse cx="-8" cy="-90" rx="6" ry="9"/><ellipse cx="8" cy="-90" rx="6" ry="9"/><ellipse cx="20" cy="-79" rx="6" ry="8"/></g></g></g>`;
+  }
   // Die ganze Aussicht als ein Bild, damit Lichter und Himmel in jeder Größe richtig sitzen (Fenster und ganzer Bildschirm)
   function aussicht() {
     const z = zeit(), zu = id => { const i = CA.KAPITEL.findIndex(k => k.id === id); return i < 0 || !CA.kapitelOffen(i); };
     const nebel = Object.keys(NEBEL).filter(zu).map(id => { const [x, y, a, b] = NEBEL[id]; return `<ellipse class="fe-nebel" data-ort="${id}" cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#fe-dunst)"${z === 'nacht' ? ' opacity=".5"' : ''}/>`; }).join('');
-    return `<svg class="fe-bild" data-zeit="${z}" viewBox="0 0 872 764" preserveAspectRatio="xMidYMid slice">${DEFS}<image href="${AUSSICHT()}" width="872" height="764"/>${z === 'tag' ? '' : `<rect width="872" height="764" fill="url(#fe-${z})" style="mix-blend-mode:multiply"/>`}${LICHT[z]}${nebel}</svg>`;
+    return `<svg class="fe-bild" data-zeit="${z}" viewBox="0 0 872 764" preserveAspectRatio="xMidYMid slice">${DEFS}<image href="${AUSSICHT()}" width="872" height="764"/>${z === 'tag' ? '' : `<rect width="872" height="764" fill="url(#fe-${z})" style="mix-blend-mode:multiply"/>`}${LICHT[z]}${nebel}${pfote()}</svg>`;
   }
 
   const html = () => `<span class="fe-blick">${aussicht()}</span>`;

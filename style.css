@@ -1306,74 +1306,91 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .weltkarte[data-zeit=nacht] { background: #626673; } .weltkarte[data-zeit=nacht] .wk-boden text { fill: #fff6dc; }
 .home.zimmer .fe-probe { position: absolute; left: 2%; top: 2%; z-index: 5; min-height: 0; margin: 0; padding: 4px 9px; font-size: 13px; line-height: 1.2; font-weight: 700; color: var(--ink); background: #fff4e0; border: 2px dashed var(--ink); border-radius: 12px; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .fe-stern, .fe-strahl { animation: none; } }
+.home.zimmer { --vh: 100vh; } @supports (height: 100svh) { .home.zimmer { --vh: 100svh; } } /* iPhone: Höhe ohne die Leisten von Safari */
 /* ----- Fensterplatz: das Zimmer neu geordnet (Lehrkraft 27.12.: „klar strukturiert, nicht zu viel, aber einladend“) -----
    Drei Plätze: Schrank links, Fensterbank in der Mitte, Regal rechts. Hochkant 1024 × 1360 (js: zimmer-hoch), quer 1094 × 766 (zimmer-breit).
    Reihenfolge: Aussicht, Raum, Möbel, Katze, Licht (dunkelt Raum und Möbel ab), Schilder. */
-.home.zimmer .raum { width: min(100%, 760px, calc((100vh - 205px) * .753)); min-width: min(100%, 300px); aspect-ratio: 1024 / 1360; background: #e9d3ab;
-  --bx: 26.4%; --by: 21.5%; --bw: 47.5%; --bh: 27.8%; --lx: 85.3%; --ly: 22.6%; --med: 6.1cqw; }
-.home.zimmer.mit-gruss .raum { width: min(100%, 760px, calc((100vh - 330px) * .753)); }
+.home.zimmer .raum { width: min(100%, 760px, calc((var(--vh) - 205px) * .753)); min-width: min(100%, 300px); aspect-ratio: 1024 / 1360; background: #e9d3ab;
+  --bx: 26.4%; --by: 21.5%; --bw: 47.5%; --bh: 27.8%; --lx: 85.3%; --ly: 22.6%; --med: 5.7cqw; }
+.home.zimmer.mit-gruss .raum { width: min(100%, 760px, calc((var(--vh) - 330px) * .753)); }
 .fe-blick { position: absolute; left: var(--bx); top: var(--by); width: var(--bw); height: var(--bh); overflow: hidden; background: #bfe3ea; }
 .zi-bild { position: absolute; inset: 0; pointer-events: none; } .zi-bild img { display: block; width: 100%; height: 100%; user-select: none; }
 .zi-moebel { position: absolute; inset: 0; background-repeat: no-repeat; filter: drop-shadow(0 1cqw .9cqw rgba(50, 22, 4, .4)); }
-.schrank .zi-moebel { background-size: 240.74% 100%; background-position: 0 0; } .regal-moebel .zi-moebel { background-size: 175.68% 112.5%; background-position: 100% 100%; }
+.schrank .zi-moebel { background-size: 188.79% 100%; background-position: 0 0; } .regal-moebel .zi-moebel { background-size: 212.63% 100%; background-position: 100% 0; }
 .home.zimmer .objekt { z-index: auto; }
 .home.zimmer .objekt.karte { left: 18%; top: 17%; width: 62%; height: 51%; }
-.home.zimmer .objekt.schrank { left: -.8%; top: 50.6%; width: 23.4%; height: 46.8%; }
-.home.zimmer .objekt.regal-moebel { left: 69%; top: 55.7%; width: 31.8%; height: 41.4%; }
+.home.zimmer .objekt.schrank { left: .4%; top: 62.6%; width: 35%; height: 34.5%; }
+.home.zimmer .objekt.regal-moebel { left: 68%; top: 62.6%; width: 31%; height: 34.5%; }
 @media (hover: hover) { .home.zimmer .objekt:hover { background: none; } .home.zimmer .objekt:hover .schildchen { background: #fffaf0; } }
-.regal-faecher { left: 18.5%; top: 9.5%; width: 70%; height: 83%; } .regal-faecher i { width: var(--med); height: var(--med); margin-bottom: 14%; font-size: calc(var(--med) * .62); } .regal-faecher i:not(.da):not(.pokal-da) { background: none; }
-.regal-faecher { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); } .regal-faecher i.da, .regal-faecher i.da.gold, .regal-faecher i.pokal-da { width: var(--med); height: calc(var(--med) * 1.12); margin-bottom: 12%; } .regal-faecher i.pokal-da { font-size: var(--med); }
-/* Kleine Holzschilder statt großer Tafeln */
-.home.zimmer .objekt .schildchen { z-index: 7; left: 50%; right: auto; top: auto; bottom: 7%; transform: translateX(-50%); width: max-content; min-width: 0; max-width: none; padding: 3px 9px 4px; background: linear-gradient(#f7dfae, #eccb8d); border: 2px solid #5a3216; border-radius: 7px; box-shadow: 0 2px 0 #5a3216, 0 4px 6px rgba(50, 22, 4, .25); white-space: nowrap; }
-.home.zimmer .schildchen b { font-size: clamp(14px, 2.7cqw, 18px); color: #4a2208; } .home.zimmer .schildchen small { font-size: clamp(11px, 2.1cqw, 14px); color: #5a3216; }
-.home.zimmer .objekt.schrank .schildchen small { display: none; } .ort-vor { display: inline; }
-.home.zimmer .objekt.karte .schildchen { left: 52%; bottom: 6.5%; }
-.home.zimmer .objekt.schrank .schildchen { bottom: 8%; left: 57%; } .home.zimmer .objekt.regal-moebel .schildchen { bottom: -1%; left: 46%; width: max-content; } .home.zimmer .objekt.regal-moebel .schildchen .neu-mark { right: auto; left: -14px; transform: rotate(-8deg); }
-/* Pro Moment nur ein Blickfang */
-.home.zimmer .objekt.neu:not(.karte) { box-shadow: none; } .home.zimmer .objekt .neu-mark { display: none; }
-.raum[data-neu=karte] .karte .neu-mark, .raum[data-neu=schrank] .schrank .neu-mark, .raum[data-neu=regal] .regal-moebel .neu-mark { display: block; }
-.home.zimmer .objekt .schildchen .neu-mark { top: -15px; right: -14px; left: auto; bottom: auto; font-size: 12px; padding: 1px 7px; transform: rotate(8deg); }
-.raum[data-neu=karte] .karte .schildchen, .raum[data-neu=schrank] .schrank .schildchen, .raum[data-neu=regal] .regal-moebel .schildchen { box-shadow: 0 2px 0 #5a3216, 0 0 0 4px #ffe082, 0 0 18px 6px rgba(255, 214, 102, .85); }
-.mit-gruss .raum .karte .schildchen { animation: zi-puls 1.8s ease-in-out 5; } @keyframes zi-puls { 50% { transform: translateX(-50%) scale(1.09); } }
+.regal-faecher { left: 12%; top: 14%; width: 73.5%; height: 76%; } .regal-faecher i { width: var(--med); height: var(--med); margin-bottom: 14%; font-size: calc(var(--med) * .62); } .regal-faecher i:not(.da):not(.pokal-da) { width: calc(var(--med) * .74); height: calc(var(--med) * .74); margin-bottom: 8%; background: rgba(255, 214, 140, .1); border: max(1px, .3cqw) dashed rgba(255, 220, 150, .5); box-sizing: border-box; }
+.regal-faecher { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 106fr 100fr 105fr 128fr; } .regal-faecher i.da, .regal-faecher i.da.gold, .regal-faecher i.pokal-da { width: var(--med); height: calc(var(--med) * 1.12); margin-bottom: 3%; } .regal-faecher i.pokal-da { font-size: var(--med); }
+/* Keine Schilder: Die Dinge laden selbst ein. Der Name bleibt für Vorleseprogramme da. */
+.home.zimmer .objekt .schildchen { position: absolute; width: 1px; height: 1px; min-width: 0; padding: 0; margin: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home.zimmer .objekt.neu:not(.karte) { box-shadow: none; }
+.objekt.schrank, .objekt.regal-moebel { transform-origin: 50% 100%; } .home.zimmer .objekt.schrank, .home.zimmer .objekt.regal-moebel { transition: transform .16s ease-out; }
+@media (hover: hover) { .home.zimmer .objekt.schrank:hover, .home.zimmer .objekt.regal-moebel:hover { transform: scale(1.045); filter: none; } }
+.home.zimmer .objekt.schrank:active, .home.zimmer .objekt.regal-moebel:active { transform: scale(.95, .93); }
+/* Einladen, immer nur eins: die Pfote im Fenster hüpft, ab und zu wackelt der Schrank, dann blinkt das Regal. Gibt es etwas Neues, lockt nur das. */
+.fe-huepf { animation: fe-huepf 1.5s cubic-bezier(.35, 0, .65, 1) infinite alternate; } @keyframes fe-huepf { from { transform: translateY(4px); } to { transform: translateY(-20px); } }
+.fe-welle { animation: fe-welle 3s ease-out infinite; } @keyframes fe-welle { 0% { transform: scale(.4); opacity: 0; } 25% { opacity: .95; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
+.schrank .zi-moebel { transform-origin: 50% 100%; animation: zi-wackeln 14s ease-in-out 4s infinite; } @keyframes zi-wackeln { 0%, 7%, 100% { transform: none; } 1.5%, 4.5% { transform: rotate(-1.8deg) scale(1.02); } 3%, 6% { transform: rotate(1.8deg) scale(1.02); } }
+.regal-moebel::after { content: ''; position: absolute; left: 11%; top: 13%; width: 76%; height: 78%; border-radius: 40% 40% 6% 6% / 22% 22% 4% 4%; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255, 244, 200, .6) 50%, transparent 58%) 160% 0 / 260% 100% no-repeat; animation: zi-schimmer 14s ease-in-out 9s infinite; } @keyframes zi-schimmer { 0% { background-position: 160% 0; } 10%, 100% { background-position: -60% 0; } }
+.raum[data-neu=schrank] .regal-moebel::after, .raum[data-neu=regal] .schrank .zi-moebel, .raum[data-neu=karte] .schrank .zi-moebel, .raum[data-neu=karte] .regal-moebel::after { animation: none; } .raum[data-neu=schrank] .fe-huepf, .raum[data-neu=regal] .fe-huepf, .raum[data-neu=schrank] .fe-welle, .raum[data-neu=regal] .fe-welle { animation-play-state: paused; }
+.raum[data-neu=schrank] .schrank .zi-moebel, .raum[data-neu=regal] .regal-moebel .zi-moebel { filter: drop-shadow(0 0 .8cqw #fff0b0) drop-shadow(0 0 2.2cqw #ffcf4d); transform-origin: 50% 100%; animation: zi-locken 2.2s ease-in-out infinite; } @keyframes zi-locken { 0%, 60%, 100% { transform: none; } 15%, 45% { transform: scale(1.03, 1.045); } 30% { transform: scale(1.03, 1.045) rotate(1.2deg); } }
+.raum[data-neu=karte] .fe-huepf { animation-duration: .75s; }
 /* Karton mit Namensschild und die Plätze des Kätzchens */
-.zimmer .karton { left: 32.2%; top: auto; bottom: 4.6%; width: 28%; }
-.home.zimmer .namensschild { left: 46.2%; bottom: 1.9%; z-index: 7; font-size: clamp(12px, 2.4cqw, 16px); padding: 2px 10px 3px; }
-.home.zimmer .mein-kaetzchen[data-platz=karton] { left: 46.2%; bottom: 9.6%; width: 16.2%; }
-.home.zimmer .mein-kaetzchen[data-platz=bank] { left: 40%; bottom: 43.6%; width: 14.5%; } .home.zimmer .mein-kaetzchen[data-platz=bank][data-haltung=rolle] { left: 45%; width: 19%; }
-.home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 9.6%; bottom: 46.2%; width: 18%; }
+.zimmer .karton { left: 37.6%; top: auto; bottom: 4.4%; width: 28%; }
+.home.zimmer .namensschild { left: 51.6%; bottom: 1.9%; z-index: 7; font-size: clamp(12px, 2.4cqw, 16px); padding: 2px 10px 3px; }
+.home.zimmer .mein-kaetzchen[data-platz=karton] { left: 51.6%; bottom: 9.4%; width: 16.2%; }
+.home.zimmer .mein-kaetzchen[data-platz=bank] { left: 59%; bottom: 43%; width: 15.5%; } .home.zimmer .mein-kaetzchen[data-platz=bank][data-haltung=rolle] { left: 55%; bottom: 42.4%; width: 22%; }
+.home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 17.6%; bottom: 35.9%; width: 21%; }
+/* Katzenbaum mit Spielmaus, Laterne zum Knipsen */
+.zi-baum { position: absolute; left: -.6%; top: 36.5%; width: 21.6%; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 .8cqw .8cqw rgba(50, 22, 4, .35)); }
+.home.zimmer .mein-kaetzchen[data-platz=baum] { left: 11%; bottom: 60.4%; width: 11.5%; } .home.zimmer .mein-kaetzchen[data-platz=baum][data-haltung=rolle] { bottom: 59.6%; width: 17%; } .home.zimmer .mein-kaetzchen.tatzt { width: 17.5%; bottom: 59.8%; z-index: 3; }
+.zi-maus, .zi-lampe { position: absolute; margin: 0; padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; cursor: pointer; z-index: 4; }
+.zi-maus { left: 1.6%; top: 41%; width: 7%; } .zi-maus svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 0; animation: zi-pendel 3.4s ease-in-out infinite alternate; } .zi-maus::after { content: ''; position: absolute; inset: -2cqw -2.5cqw; }
+@keyframes zi-pendel { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.zi-maus.schaukelt svg { animation: zi-schaukel 1.7s ease-out; } @keyframes zi-schaukel { 0%, 100% { transform: rotate(0); } 12% { transform: rotate(38deg); } 32% { transform: rotate(-30deg); } 52% { transform: rotate(21deg); } 70% { transform: rotate(-12deg); } 86% { transform: rotate(6deg); } }
+.zi-lampe { left: 79%; top: 12%; width: 13%; height: 15.5%; }
+.mein-kaetzchen.tatzt .kz-figur { animation: zi-tatzen .42s ease-in-out 4 alternate; } @media (max-aspect-ratio: 1/1) { .home.zimmer .mein-kaetzchen.tatzt .kz-figur > img { transform: scaleX(-1); } } @keyframes zi-tatzen { from { transform: rotate(-3deg); } to { transform: rotate(5deg) translateX(3%); } }
 /* Licht: Sonne auf dem Teppich, abends Dämmerung mit warmer Laterne */
 .zi-licht, .zi-sonne { position: absolute; inset: 0; pointer-events: none; z-index: 5; } .zi-sonne { z-index: 0; }
 .zi-sonne { opacity: 0; background: linear-gradient(rgba(255, 244, 200, .5), rgba(255, 238, 180, .22)); -webkit-mask: radial-gradient(ellipse 30% 13% at 47% 83%, #000 35%, transparent); mask: radial-gradient(ellipse 30% 13% at 47% 83%, #000 35%, transparent); }
 .raum[data-zeit=tag] .zi-sonne { opacity: .75; } .raum[data-zeit=morgen] .zi-sonne { opacity: .8; background: linear-gradient(rgba(255, 205, 150, .55), rgba(255, 196, 150, .25)); }
-.zi-licht { mix-blend-mode: multiply; } .raum[data-zeit=abend] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #fff6e0 0 8%, #ffdcae 26%, #dfa27c 62%, #c98a78 100%); }
+.zi-licht { mix-blend-mode: multiply; -webkit-clip-path: inset(0 round 20px); clip-path: inset(0 round 20px); } .zi-bild { border-radius: 20px; overflow: hidden; } .raum[data-zeit=abend] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #fff6e0 0 8%, #ffdcae 26%, #dfa27c 62%, #c98a78 100%); }
 .raum[data-zeit=nacht] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #fff4d8 0 9%, #f3c795 24%, #a98290 58%, #7c6c98 100%); }
+.raum[data-lampe=aus] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #a79a8c 0, #d8cbb8 12%, #efe6d8 30%, #f3ece0 100%); }
+.raum[data-lampe=aus][data-zeit=abend] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #7d6d72 0, #b48a80 16%, #c08a80 100%); } .raum[data-lampe=aus][data-zeit=nacht] .zi-licht { background: radial-gradient(ellipse 60% 45% at 50% 50%, #8a87b8 0, #5a5888 70%, #4a4878 100%); }
 .fe-blick { z-index: 0; } .zi-bild { z-index: 0; }
 .raum[data-zeit=abend] .fe-blick, .raum[data-zeit=nacht] .fe-blick { filter: brightness(1.35); }
-.fe-flug .zi-bild, .fe-flug .objekt, .fe-flug .karton, .fe-flug .zi-licht, .fe-flug .zi-sonne { opacity: 0 !important; transition: opacity .28s .82s; }
+.fe-flug .fe-pfote { opacity: 0; transition: opacity .2s; }
+.fe-flug .zi-bild, .fe-flug .objekt, .fe-flug .karton, .fe-flug .zi-baum, .fe-flug .zi-maus, .fe-flug .zi-licht, .fe-flug .zi-sonne { opacity: 0 !important; transition: opacity .28s .82s; }
 @media (min-aspect-ratio: 1/1) {
   .app:has(> .home.zimmer) { max-width: 1040px; }
-  .home.zimmer .raum { width: min(100%, calc((100vh - 190px) * 1.428)); aspect-ratio: 1094 / 766; --bx: 33.1%; --by: 12.4%; --bw: 33%; --bh: 40.6%; --lx: 78.7%; --ly: 15.4%; --med: 3.9cqw; }
-  .home.zimmer.mit-gruss .raum { width: min(100%, calc((100vh - 305px) * 1.428)); }
-  .home.zimmer .objekt.karte { left: 19%; top: 6%; width: 58%; height: 70%; } .home.zimmer .objekt.karte .schildchen { left: 38%; bottom: 3%; }
-  .home.zimmer .objekt.schrank { left: 1%; top: 22.8%; width: 15.8%; height: 60.2%; } .home.zimmer .objekt.regal-moebel { left: 79.2%; top: 32%; width: 20.5%; height: 50.7%; }
-  .zimmer .karton { left: 50.5%; bottom: 3.4%; width: 19%; } .home.zimmer .namensschild { left: 60%; bottom: 1.2%; }
-  .home.zimmer .mein-kaetzchen[data-platz=karton] { left: 60%; bottom: 8.6%; width: 11%; }
-  .home.zimmer .mein-kaetzchen[data-platz=bank] { left: 41%; bottom: 36.6%; width: 9.6%; } .home.zimmer .mein-kaetzchen[data-platz=bank][data-haltung=rolle] { left: 46%; width: 13%; }
-  .home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 8.6%; bottom: 73.4%; width: 13%; }
+  .home.zimmer .raum { width: min(100%, calc((var(--vh) - 190px) * 1.428)); aspect-ratio: 1094 / 766; --bx: 33.1%; --by: 12.4%; --bw: 33%; --bh: 40.6%; --lx: 78.7%; --ly: 15.4%; --med: 3.8cqw; }
+  .home.zimmer.mit-gruss .raum { width: min(100%, calc((var(--vh) - 305px) * 1.428)); }
+  .home.zimmer .objekt.karte { left: 19%; top: 6%; width: 58%; height: 70%; }
+  .home.zimmer .objekt.schrank { left: .6%; top: 40.5%; width: 24%; height: 44.9%; } .home.zimmer .objekt.regal-moebel { left: 77.6%; top: 40.5%; width: 21.3%; height: 44.9%; }
+  .zimmer .karton { left: 34%; bottom: 3.4%; width: 20%; } .home.zimmer .namensschild { left: 44%; bottom: 1.2%; }
+  .home.zimmer .mein-kaetzchen[data-platz=karton] { left: 44%; bottom: 8.8%; width: 11.6%; }
+  .home.zimmer .mein-kaetzchen[data-platz=bank] { left: 52%; bottom: 36.4%; width: 10%; } .home.zimmer .mein-kaetzchen[data-platz=bank][data-haltung=rolle] { left: 51.5%; bottom: 36%; width: 14.5%; }
+  .home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 12%; bottom: 57.4%; width: 13%; }
+  .zi-baum { left: 63.6%; top: auto; bottom: 7.5%; width: 14.6%; } .home.zimmer .mein-kaetzchen[data-platz=baum] { left: 71.6%; bottom: 53%; width: 8.4%; } .home.zimmer .mein-kaetzchen[data-platz=baum][data-haltung=rolle] { bottom: 52%; width: 12%; } .home.zimmer .mein-kaetzchen.tatzt { width: 12.5%; bottom: 52.5%; }
+  .zi-maus { left: 74.2%; top: 48.6%; width: 4.6%; } .zi-lampe { left: 74.5%; top: 6%; width: 9%; height: 15%; }
   .zi-sonne { -webkit-mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); }
   .home.zimmer .btn.weiterlernen { min-height: 58px; margin-top: 12px; max-width: 640px; margin-left: auto; margin-right: auto; } .home.zimmer .zimmer-kopf { margin-bottom: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .mit-gruss .raum .karte .schildchen { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fe-huepf, .fe-welle, .zi-maus svg, .mein-kaetzchen.tatzt .kz-figur, .home.zimmer .objekt .zi-moebel, .home.zimmer .regal-moebel::after { animation: none !important; } }
 /* Flache Bildschirme (Laptop, Handy quer): Das Zimmer nutzt die ganze Höhe, Mira und „Weiterlernen“ stehen rechts daneben */
 @media (orientation: landscape) and (max-height: 700px) {
   .home.zimmer, .home.zimmer.mit-gruss { display: grid; grid-template-columns: minmax(0, auto) minmax(170px, 270px); grid-template-rows: auto 1fr auto; justify-content: center; column-gap: 20px; padding-top: 8px; padding-bottom: 8px; }
   .home.zimmer .zimmer-kopf { grid-column: 1 / -1; grid-row: 1; margin: 0 0 6px; }
-  .home.zimmer .raum, .home.zimmer.mit-gruss .raum { grid-column: 1; grid-row: 2 / 4; margin: 0; width: min(100vw - 250px, calc((100vh - 84px) * 1.428)); }
+  .home.zimmer .raum, .home.zimmer.mit-gruss .raum { grid-column: 1; grid-row: 2 / 4; margin: 0; width: min(100vw - 250px, calc((var(--vh) - 84px) * 1.428)); }
   .home.zimmer .zimmer-gruss { grid-column: 2; grid-row: 2; margin: 0; align-self: start; } .home.zimmer .zimmer-gruss .avatar { display: none; } .home.zimmer .zimmer-gruss p { font-size: 16px; }
   .home.zimmer .btn.weiterlernen, .home.zimmer.mit-gruss .weiterlernen { grid-column: 2; grid-row: 3; align-self: end; margin: 0 0 6px; min-height: 120px; width: 100%; }
 }
-@media (max-width: 520px) and (max-aspect-ratio: 1/1) { .home.zimmer .raum { width: min(100%, calc((100vh - 226px) * .753)); }
-  .home.zimmer.mit-gruss .raum { min-width: 0; width: min(100%, max(262px, calc((100vh - 316px) * .753))); } .home.zimmer .zimmer-gruss p { font-size: 15.5px; line-height: 1.32; } .home.zimmer .zimmer-gruss { padding-top: 8px; padding-bottom: 8px; } .home.zimmer.mit-gruss .btn.weiterlernen { margin-top: 10px; min-height: 62px; } }
+@media (max-width: 520px) and (max-aspect-ratio: 1/1) { .home.zimmer .raum { width: min(100%, calc((var(--vh) - 226px) * .753)); }
+  .home.zimmer.mit-gruss .raum { min-width: 0; width: min(100%, max(262px, calc((var(--vh) - 316px) * .753))); } .home.zimmer .zimmer-gruss p { font-size: 15.5px; line-height: 1.32; } .home.zimmer .zimmer-gruss { padding-top: 8px; padding-bottom: 8px; } .home.zimmer.mit-gruss .btn.weiterlernen { margin-top: 10px; min-height: 62px; } }
 /* Der Gag mit der Kiste: nur die Ohren schauen heraus, beim Antippen ein Schreck */
 .mein-kaetzchen .kz-figur { transition: transform .35s ease-in; }
 .home.zimmer .mein-kaetzchen.ohren .kz-figur { transform: translateY(50%); animation: zi-ohren 5s ease-in-out 1s infinite; }
@@ -1385,3 +1402,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 @keyframes zi-ausruf { 0%, 22% { opacity: 0; transform: scale(.2); } 34% { opacity: 1; transform: scale(1.25) rotate(8deg); } 42%, 74% { opacity: 1; transform: rotate(8deg); } 90%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .home.zimmer .mein-kaetzchen.ohren .kz-figur { animation: none; } }
 @media (min-aspect-ratio: 1/1) { .home.zimmer .mein-kaetzchen.schreck { width: 18%; } .mein-kaetzchen.schreck::after { font-size: clamp(30px, 7cqw, 72px); } }
+/* Abends und nachts leuchtet es aus dem offenen Schrank */
+.raum[data-zeit=abend] .schrank::before, .raum[data-zeit=nacht] .schrank::before { content: ''; position: absolute; left: 24%; top: 4%; width: 76%; height: 92%; z-index: 6; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255, 196, 84, .62), rgba(255, 170, 60, .3) 50%, transparent); }
+.fe-flug .schrank::before { opacity: 0; }
+.home.zimmer .fe-flug .objekt.schrank, .home.zimmer .fe-flug .objekt.regal-moebel { transition: opacity .28s .82s; }
