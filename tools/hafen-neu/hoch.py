@@ -1,17 +1,17 @@
 # Hohe Hafenkarte für Handy und Tablet hochkant (Johannes 27.12.): Wasser, Ufer, Stege und Trittsteine als ein Bild. Alles aus vorhandenen Starter-Bildern, keine neuen Credits.
-# Wer in js/katzendorf.js die Maße von HAFEN_LANG ändert, muss dieses Bild neu bauen. Einheiten: Kartenpunkte, Z = Bildpunkte je Kartenpunkt, X0 = Rand links vom 600 breiten Kern
+# Wer in js/katzendorf.js die Maße von HAFEN_LANG ändert, muss dieses Bild neu bauen. Das Bild ist oben und unten je randY (120) höher als die Karte. Einheiten: Kartenpunkte, Z = Bildpunkte je Kartenpunkt, X0 = Rand links vom 600 breiten Kern
 # Seit 27.12. drei Reihen statt fünf (Mike: neun Boote). Aufruf: python3 tools/hafen-neu/hoch.py
 import os,cv2,numpy as np
 from PIL import Image
 from scipy.interpolate import PchipInterpolator
-Z=2; X0=260; BW,HH=1120,1106; R=[158,330,546]; KAI=838; LI,RE=26,574
+Z=2; X0=260; BW,HH=1120,1070; R=[210,380,558]; KAI=830; LI,RE=26,574
 B=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','bilder',''); W,H=BW*Z,HH*Z
 o=np.array(Image.open(B+'hafen-bucht.webp').convert('RGB')); f=np.float32
 # --- Wasser: ruhige Fläche der bisherigen Karte, zweimal übereinander mit weichem Übergang
 L=1600; n=H-L; q=cv2.resize(o[330:1512,0:1160],(W,L),interpolation=cv2.INTER_CUBIC).astype(f); u=q[:,::-1][L-n-300:]; w=np.zeros((H,W,3),f); w[:L]=q; t=np.linspace(0,1,300)[:,None,None]
 w[L-300:L]=w[L-300:L]*(1-t)+u[:300]*t; w[L:]=u[300:]
 # --- Ufer
-ys=np.arange(H); S=PchipInterpolator(np.array([-20,40,100,150,190,300,400,486,550,616,686,761,906,1106]),np.array([400,432,478,540,604,634,626,592,562,566,612,640,646,632]))(ys/Z)+4*np.sin(ys/Z/23.)
+ys=np.arange(H); S=PchipInterpolator(np.array([-20,92,152,202,242,350,430,500,562,628,700,775,900,1040]),np.array([400,432,478,540,604,634,626,592,562,566,612,640,646,632]))(ys/Z)+4*np.sin(ys/Z/23.)
 xx=np.arange(W)[None,:]; d=(xx/Z-X0)-S[:,None]          # Abstand vom Ufer in Kartenpunkten (rechts positiv)
 g=np.array([1.5*np.sin(y/Z/5.)+3*np.sin(y/Z/17.+1) for y in ys]); G=d-46-g[:,None]-8*np.sin(ys/Z/60.)[:,None]
 def misch(farbe,m): 
@@ -39,7 +39,7 @@ def ding(x0,y0,x1,y1):
 def setz(D,x,y,k):  # x,y = linke obere Ecke im Kern, k = Größe
     p,m=D; h,b=p.shape[:2]; p,m=[cv2.resize(v,(round(b*k),round(h*k)),interpolation=cv2.INTER_AREA) for v in (p,m)]; X,Y=round((X0+x)*Z),round(y*Z); h=min(m.shape[0],H-Y); b=min(m.shape[1],W-X); p,m=p[:h,:b],m[:h,:b]
     sch=np.zeros_like(m); sch[8:,7:]=m[:-8,:-7]; sch=cv2.GaussianBlur(sch,(0,0),4)*.25; z=w[Y:Y+h,X:X+b]; z[:]=z*(1-sch[...,None]); z[:]=z*(1-m[...,None])+p*m[...,None]
-setz(ding(1850,24,2035,362),522,2,.80); setz(ding(1725,370,2160,815),642.5,262,1); setz(ding(1895,815,2160,1215),727.5,560,1)
+setz(ding(1850,24,2035,362),522,54,.80); setz(ding(1725,370,2160,815),642.5,300,1); setz(ding(1895,815,2160,1215),727.5,590,1)
 # --- Stege: gleiche Streifen wie in steg.py
 st=np.array(Image.open(B+'hafen-steg.webp').convert('RGBA')).astype(f); y0=(214-64-24)*2; S0=st[y0:y0+118,60:1600].copy(); al=np.clip((S0[...,3]-150)/90,0,1); S0[...,3]=al*255; S0[...,:3]*=al[...,None]; DH=96; O=np.zeros((H,W,4),f)
 def lang(n,start=0):
@@ -53,13 +53,20 @@ def waag(x0,x1,y,start=0,l=True,r=True):
         if an: Q[2:DH-4,xa:xa+9]=(58,30,18,255); Q[5:DH-7,xa+3:xa+6]=(176,112,62,255)
     leg(Q,x0,y-24)
 def senk(x,y0,y1,start=300): leg(np.rot90(lang((y1-y0)*Z,start)[:DH]).copy(),x-24,y0)
-for i,y in enumerate(R): waag(LI-24,RE+24 if i<2 else 590,y,(0,210,420)[i],r=i<2)
-for i in range(2): senk(RE if i==0 else LI,R[i]+24,R[i+1]-21,(300,120)[i])
+for i,y in enumerate(R): waag(LI-24,RE+24 if i<2 else 470,y,(0,210,420)[i])
 senk(LI,R[2]+24,KAI-22,560)
-O=O[:H]; A=O[...,3]/255; sch=cv2.GaussianBlur(np.roll(np.roll(A,14,0),6,1),(0,0),7)*.42
-w=w*(1-sch[...,None])+np.array((18,70,118),f)*sch[...,None]; w=w*(1-A[...,None])+O[...,:3]
+O=O[:H]; # --- Hängebrücken wie auf der breiten Karte (Mike 27.12.: „Die Boote sind wieder gefangen“): Zeichenfunktionen aus breit.py, darunter fährt je ein leeres Boot hinaus
+q=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'breit.py')).read(); RX,RY=X0,0; exec(q[q.index("rng=np.random.default_rng(8)"):q.index("A=O[...,3]/255; sch=")])
+LEER=np.array(Image.open(B+'../docs/bilder/figuren/hafen-boot-leer.png').convert('RGBA')).astype(f); LEER[...,:3]*=LEER[...,3:]/255
+def leer(x,y,br=112,um=False):
+    global w
+    k=br*Z/LEER.shape[1]; t=cv2.resize(LEER,None,fx=k,fy=k,interpolation=cv2.INTER_AREA); t=t[:,::-1] if um else t; X,Y=round((X0+x)*Z),round(y*Z); v=w[Y:Y+t.shape[0],X:X+t.shape[1]]; v[:]=v*(1-t[...,3:]/255)+t[...,:3]; w=np.ascontiguousarray(w)
+    for a,b_,n in ((12,.24*br,30),(.45*br,.27*br,28),(.72*br,.2*br,22)): cv2.polylines(w,[PF([(x+a+e,y+b_+1.6*np.sin(e/5.)) for e in range(0,n+1,2)])],False,(196,228,248),3,cv2.LINE_AA,4)
+A=O[...,3]/255; sch=cv2.GaussianBlur(np.roll(np.roll(A,14,0),6,1),(0,0),7)*.42
+leer(538,304); leer(-52,478,um=True); w=w*(1-sch[...,None])+np.array((18,70,118),f)*sch[...,None]; w=w*(1-A[...,None])+O[...,:3]
+w=np.ascontiguousarray(w.clip(0,255).astype(np.uint8)); bruecke_senk(570,R[0]+29,R[1]-27); bruecke_senk(30,R[1]+29,R[2]-27); bruecke_waag(468,592,R[2]); w=np.ascontiguousarray(w.astype(f))
 # --- Trittsteine vom Kai zur Insel
 T=np.array(Image.open(B+'hafen-trittsteine.webp').convert('RGBA')); n,l,s,_=cv2.connectedComponentsWithStats((T[...,3]>60).astype(np.uint8)); st=sorted([i for i in range(1,n) if s[i,4]>2000],key=lambda i:s[i,0]); print('Steine',len(st))
-for i,(x,y) in zip(st,((372,896),(360,934),(374,974))):
+for i,(x,y) in zip(st,((500,664),(516,700),(500,736))):
     a,b,c,e,_=s[i]; t=T[b:b+e,a:a+c].astype(f); t=cv2.resize(t,(38*Z,round(38*Z*e/c)),interpolation=cv2.INTER_AREA); m=t[...,3:]/255; Y,X=y*Z-t.shape[0]//2,(X0+x)*Z-t.shape[1]//2; v=w[Y:Y+t.shape[0],X:X+t.shape[1]]; v[:]=v*(1-m)+t[...,:3]*m
 im=Image.fromarray(w.clip(0,255).astype(np.uint8)); im.resize((round(BW*1.8),round(HH*1.8)),Image.LANCZOS).save(B+'hafen-hoch.webp',quality=84,method=6); im.resize((BW,HH)).save('/tmp/hh.png')
