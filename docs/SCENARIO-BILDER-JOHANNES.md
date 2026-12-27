@@ -158,8 +158,11 @@ Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 4 Credits (vier Entwürfe), keine V
 | 116 | Stein 7 (Schwerter und Turm), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_UTPQE1hauS2FWezKZ3ZRcuei` | 3503 | `docs/bilder/figuren/hof-steine-c3.jpg` |
 | 117 | Steine 9 und 10 (Wegweiser, Plan), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_SKojB7p3S3zRyTFbqncYNaWx` | 3504 | `docs/bilder/figuren/hof-steine-d1.jpg` |
 | 118 | Prüfung (Krone auf Samtkissen), Vorlage für den Stil: Bild 108 | `hof-steine.webp` | – | `asset_aLLASSEQ4TgigrJdAq9xNK29` | 3504 | `docs/bilder/figuren/hof-steine-d2.jpg` |
+| 119 | Marktfrau Makrele, ratlos, leerer Korb; Vorlage: `makrele.jpg` (Kapitel 6, noch nicht im Spiel) | noch keine | – | `asset_XXrc4maH96C7bURC2Jr9Jdcn` | 3601 | `docs/bilder/figuren/makrele-ratlos.png` |
+| 120 | Marktfrau Makrele, schlau, mit Preisschildern; Vorlage: `makrele.jpg` (Kapitel 6, noch nicht im Spiel) | noch keine | – | `asset_4U1yKR9Ts3nUQCn7tx2UTGjz` | 3602 | `docs/bilder/figuren/makrele-preisschilder.png` |
+| 121 | Marktfrau Makrele, strahlend, mit Orden; Vorlage: `makrele.jpg` (Kapitel 6, noch nicht im Spiel) | noch keine | – | `asset_eLuEr946NQqoLEjvPEFr94u4` | 3603 | `docs/bilder/figuren/makrele-orden.png` |
 
-Nr. 108 bis 110: zusammen 12 Credits (je vier Entwürfe). Bauskript: `tools/hof-bonus/bonus.py`. Nr. 111 bis 118: zusammen 16 Credits, Bauskript `tools/hof-steine/steine.py`. Die hohe Karte `hof-hoch.webp` ist ohne neue Credits aus `hof-karte.webp` gebaut (`tools/hof-steine/hoch.py`).
+Nr. 108 bis 110: zusammen 12 Credits (je vier Entwürfe). Bauskript: `tools/hof-bonus/bonus.py`. Nr. 119 bis 121: zusammen 12 Credits (je vier Entwürfe). Nr. 111 bis 118: zusammen 16 Credits, Bauskript `tools/hof-steine/steine.py`. Die hohe Karte `hof-hoch.webp` ist ohne neue Credits aus `hof-karte.webp` gebaut (`tools/hof-steine/hoch.py`).
 
 ## Erstellt, aber nicht im Spiel
 
