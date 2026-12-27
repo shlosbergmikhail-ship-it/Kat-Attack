@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom'), root = path.join(__dirname, '..'), sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const errors = []; let ok = 0, fail = 0; const t = (c, m) => { if (c) { ok++; console.log('OK  ', m); } else { fail++; console.log('FEHL', m); } };
-  t(fs.statSync(path.join(root, 'videos/maeusehafen.mp4')).size === 9676263 && (fs.readFileSync(path.join(root, 'videos/maeusehafen.vtt'), 'utf8').match(/-->/g) || []).length === 7, 'Film V6 und sieben Untertitel sind da');
+  t(fs.statSync(path.join(root, 'videos/maeusehafen.mp4')).size === 14196567 && (fs.readFileSync(path.join(root, 'videos/maeusehafen.vtt'), 'utf8').match(/-->/g) || []).length === 7, 'Film V17 und sieben Untertitel sind da');
   t(/location\.protocol !== 'file:'\) window\.KAT_FORTSETZUNG = true;/.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8').split('js/vorspann.js')[0]), 'Öffentliche Seite: Schalter „Fortsetzung folgt“ steht vor den Skripten');
   async function start(vorher, kind) {
     const log = { play: 0 }, dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html') + (kind ? '' : '?test=turnier2027'),
@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom'), 
     delete gesehen.fertig;
   }
   { const S = await start(), { w, doc, CA, P, log } = S; t(!doc.querySelector('#z-hafenfilm') && !!doc.querySelector('#z-vorspann'), 'Vor dem Orden: im Zimmer nur der Vorspann'); await pruefung(S);
-    t(!!film(doc) && film(doc).getAttribute('src') === 'videos/maeusehafen.mp4?v=6' && film(doc).querySelector('track').getAttribute('src') === 'videos/maeusehafen.vtt?v=6' && log.play === 1, 'Nach der Feier startet der Hafenfilm von selbst'); const x = gesehen.join(' ');
+    t(!!film(doc) && film(doc).getAttribute('src') === 'videos/maeusehafen.mp4?v=17' && film(doc).querySelector('track').getAttribute('src') === 'videos/maeusehafen.vtt?v=17' && log.play === 1, 'Nach der Feier startet der Hafenfilm von selbst'); const x = gesehen.join(' ');
     t(/Lauf nur!/.test(x) && /Orden vom Katzendorf/.test(x) && /Ein Geschenk von/.test(x), 'Abschlussgeschichte, Orden und Geschenk kommen vorher vollständig'); t(CA.starsOf('k1-boss') > 0 && !!P.seen.hafenfilm && !!P.seen['k1-ende'], 'Orden und Merker sind vor dem Abspielen gespeichert');
     const v = film(doc); w.KAT_FORTSETZUNG = 1; v.dispatchEvent(new w.Event('ended')); v.dispatchEvent(new w.Event('error')); await sleep(60); const T = doc.querySelectorAll('.vorspann-titel');
     t(T.length === 1 && !film(doc) && [...T[0].querySelectorAll('p')].map(p => p.textContent).join('|') === 'Kapitel 2|Mäusehafen|Fortsetzung folgt …', 'Ein Abschluss, dann die drei Titel'); const b = T[0].querySelector('button'); t(b.textContent === 'Zurück ins Katzenzimmer', 'Knopf zurück ins Zimmer'); b.click(); b.click(); await sleep(60);

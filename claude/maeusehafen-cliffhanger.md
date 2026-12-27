@@ -1,3 +1,5 @@
+> **Seit 27.12.2026 ist Fassung V17 eingebaut** (neuer Flosse, von Mike): 14 196 567 Bytes, 960 × 720, 508 Bilder bei 24 fps, 21,167 s, SHA-256 `698e31a29ef73f2c2490ec75a17f512b4fa742a78bc9b1f669d3a5453710a94c`. Ton und Sprechzeiten sind bis 17 s unverändert, darum gelten die Untertitel weiter. Die Angaben unten beschreiben V6.
+
 # Eine kleine Stärkung – freigegebene Fassung V6 für Claude
 
 Mike hat den Film abgenommen. Bitte nach Abschluss deiner laufenden Arbeit **nur auf der Prüfseite** einbauen und testen. Kein Merge nach main, keine Veröffentlichung auf der Kinderseite. Keine neuen Bilder, Stimmen, Musik oder Renderings. Keine Scenario-Credits ausgeben.
