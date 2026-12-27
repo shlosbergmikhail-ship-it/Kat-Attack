@@ -272,23 +272,7 @@
       },
       restart: () => { if (!busy) { pos = P.start; moves = 0; draw(); } }
     });
-    // Kurze Vorführung (Lehrkraft 12.12., Rückmeldung ChatGPT): Mira zieht den Turm, die Angriffslinie erscheint, dann ist das Kind dran
-    if (!st.vorfuehrung || st.kurz) { load(); return; }
-    busy = true; ctx.counter('Beispiel');
-    const A = 0, Z = 36; // Turm a1, Zielscheibe e5
-    b.set({ pieces: [{ id: 1, p: 'R', sq: A }], items: { [Z]: 'target' }, marks: {} });
-    ctx.say('Schau zu! Angreifen heißt nicht draufziehen. Mira nimmt die Zielscheibe aus der Ferne ins Visier.');
-    ctx.later(() => {
-      if (!ctx.alive()) return;
-      b.set({ pieces: [{ id: 1, p: 'R', sq: 32 }], items: { [Z]: 'target' }, marks: {} }); // Turm nach a5
-      ctx.later(() => {
-        if (!ctx.alive()) return;
-        b.arrow(32, Z, 'bad', 4000); b.flash(Z, 'bad', 900);
-        ctx.say('Siehst du? Der Turm kann die Zielscheibe jetzt treffen, sogar von ganz weit weg. Er greift sie an. Jetzt bist du dran!', 'good'); CA.ruf && CA.ruf('Angriff!');
-        const t = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Jetzt du!</button>');
-        t.querySelector('button').addEventListener('click', () => { ctx.tray(null); b.clearArrows(); load(); });
-      }, 900);
-    }, 2600);
+    load(); // Die Vorführung ist seit 27.12. ein eigener ▶-Stein (js/app.js, VORFUEHRUNG.angreifen)
   };
 
   // ---------- Der König in Sicherheit: nie auf ein angegriffenes Feld ----------
@@ -499,24 +483,24 @@
   };
 
   // ---------- Aus dem Schach ----------
-  const KIND = { weg: '🏃 Weggelaufen! Fell gerettet.', dazwischen: '🛡️ Dazwischengestellt!', schlagen: '⚔️ Angreifer geschlagen!' }; // Rettungsweg-Symbole (Lehrkraft 12.12.), kommen in K5 im Matt-Check wieder
-  const WEG = { weg: '🏃 Lauf weg! Rette dein Fell.', dazwischen: '🛡️ Stell eine Figur dazwischen.', schlagen: '⚔️ Wehr dich! Schlag den Angreifer.' };
+  const KIND = { weg: 'Weggelaufen! Fell gerettet.', dazwischen: 'Dazwischengestellt!', schlagen: 'Angreifer geschlagen!' }; // Rettungsweg-Symbole (Lehrkraft 12.12.), kommen in K5 im Matt-Check wieder
+  const WEG = { weg: 'Lauf weg! Rette dein Fell.', dazwischen: 'Stell eine Figur dazwischen.', schlagen: 'Wehr dich! Schlag den Angreifer.' };
   function makeEscape(pair, maxSol = 3) { return retry(() => escapePuzzleGenerate(pair[0], pair[1], maxSol, Math.random), () => escapePuzzleGenerate('R', 'R', 4, Math.random)); }
   const escapeTip = (P, s) => {
     const kq = s.b.indexOf('K'), c = checkers(s);
     const marks = {}; c.forEach(q => marks[q] = 'threat');
-    return { marks, lens: 'w', arrow: c.length ? [c[0], kq] : null, text: 'Der rote Pfeil zeigt, wer angreift. Die Lupe zeigt die Felder um deinen König: grün ✓ ist frei, ✗ angegriffen. Kannst du 🏃 wegziehen, 🛡️ dazwischengehen oder ⚔️ den Angreifer schlagen?' + (c.length && s.b[c[0]] === 'n' ? ' Achtung: Gegen einen Springer kann man nichts dazwischenstellen, er springt über alles.' : '') };
+    return { marks, lens: 'w', arrow: c.length ? [c[0], kq] : null, text: 'Der rote Pfeil zeigt, wer angreift. Die Lupe zeigt die Felder um deinen König: grün ✓ ist frei, ✗ angegriffen. Kannst du wegziehen, dazwischengehen oder den Angreifer schlagen?' + (c.length && s.b[c[0]] === 'n' ? ' Achtung: Gegen einen Springer kann man nichts dazwischenstellen, er springt über alles.' : '') };
   };
   TYPES.escape = (ctx, st) => {
-    let found = new Set();
+    let found = new Set(); const app = document.querySelector('#app'), zeichen = w => { app.dataset.weg = w; }; // gemalte Zeichen der Rettungswege vor dem Text (spiele.css); Johannes 27.12.: statt der Emojis
     series(ctx, st, {
       count: st.aufgaben.length, blitz: st.blitz, illegalHeart: true,
-      make: k => { found = new Set(); if (st.blitz) return makeEscape(pick(st.aufgaben));
+      make: k => { found = new Set(); zeichen(st.weg || 'alle'); if (st.blitz) return makeEscape(pick(st.aufgaben));
         if (st.weg) return retry(() => { const p = escapePuzzleGenerate(st.aufgaben[k][0], st.aufgaben[k][1], 3, Math.random, st.weg); return p && p.solutions.some(x => x.kind === st.weg) ? p : null; }, () => makeEscape(st.aufgaben[k]));
         if (!st.alle) return makeEscape(st.aufgaben[k]); for (let t = 0; t < 200; t++) { const p = makeEscape(st.aufgaben[k]); if (p.solutions.length >= 2) return p; } return makeEscape(st.aufgaben[k]); },
-      task: P => st.alle ? `Rette deinen König! Gefunden: ${found.size} von ${P.solutions.length}.` : st.weg ? `Rette deinen König: ${WEG[st.weg]}` : 'Rette deinen König!',
+      task: P => zeichen(st.weg || 'alle') || st.alle ? `Rette deinen König! Gefunden: ${found.size} von ${P.solutions.length}.` : st.weg ? `Rette deinen König: ${WEG[st.weg]}` : 'Rette deinen König!',
       judge: (P, m, before) => {
-        const kind = escapeKind(before, m), text = KIND[kind];
+        const kind = escapeKind(before, m), text = KIND[kind]; if (!st.weg) zeichen(kind);
         if (st.weg && kind !== st.weg) return { ok: false, heart: false, text: `Das rettet den König auch. Aber hier üben wir: ${WEG[st.weg]}` };
         if (!st.alle) return { ok: true, text };
         const u = uci(m);
@@ -707,7 +691,15 @@
       const items = {}, marks = {}; fische.forEach(q => items[q] = 'fish');
       if (showDots) for (const q of schritte(s)) if (q !== w) marks[q] = 'danger';
       b.set({ pieces: [{ id: 1, p: 'K', sq: w }, { id: 2, p: 'k', sq: s }], items, marks });
-      b.select(busy ? -1 : w); ctx.counter(`${k + 1}/${runden} · 🐟 Du ${du} : ${er} Schwarz`);
+      b.select(busy ? -1 : w); ctx.counter(`Runde ${k + 1}/${runden}`); tafel();
+    }
+    // Anzeigetafel (Johannes 27.12.): beide Könige, ihre gefangenen Fische und groß der Stand; wer vorn liegt, leuchtet
+    let stand = '';
+    function tafel() {
+      const neu = `${du}:${er}`; if (neu === stand && document.querySelector('#app .fd-tafel')) return;
+      const [d0, e0] = stand.split(':').map(Number), fisch = (n, alt) => Array.from({ length: n }, (_, j) => `<img class="${j >= alt ? 'neu' : ''}" src="bilder/ding-fisch.webp?v=1" alt="">`).join('');
+      const seite = (p, name, n, alt, vorn) => `<div class="fd-seite${vorn ? ' vorn' : ''}"><img class="fd-koenig" src="${window.PIECE_IMG[p]}" alt=""><b>${name}</b><span>${fisch(n, alt)}</span></div>`;
+      ctx.tray(`<div class="fd-tafel" role="status" aria-label="Fische: Du ${du}, Schwarz ${er}">${seite('K', 'Du', du, d0 || 0, du > er)}<strong>${du}<i>:</i>${er}</strong>${seite('k', 'Schwarz', er, e0 || 0, er > du)}</div>`); stand = neu;
     }
     function reset(text) { [w, s] = P; fische = P.slice(2); du = 0; er = 0; ruhe = 0; busy = false; draw(); ctx.say(text); }
     function load() { P = reihe[k % reihe.length]; showDots = k === 0 && !st.ohneHilfe; reset(k === 0 ? st.intro : 'Neue Runde! Du fängst an.'); }

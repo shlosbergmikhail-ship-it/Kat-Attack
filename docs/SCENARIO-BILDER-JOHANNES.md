@@ -140,6 +140,14 @@ Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 8 Credits (je vier Entwürfe). Kein
 | 105 | Sandinsel mit Korallen | `karte-seepferdchen.webp` | – | `asset_XYwFUsBqJtfaRv5hUP9k26mp` | – | `docs/bilder/figuren/neu-sandinsel.jpg` |
 | 106 | Trittsteine vom Kai zur Insel | `hafen-trittsteine.webp` | – | `asset_N6FpuaqcwrHxNW9ES9sndmMC` | – | `docs/bilder/figuren/neu-trittsteine.jpg` |
 
+## Neu im Starter-Tarif: Königshof (27.12.2026)
+
+Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 4 Credits (vier Entwürfe), keine Vorlage.
+
+| Nr. | Was | Dateien in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
+|---|---|---|---|---|---|---|
+| 107 | Zeichen der drei Rettungswege (Weglaufen, Schlagen, Dazwischenstellen) | `rettungswege.webp` | – | `asset_PU8ZNEKfHoB29DSZQL2XphBe` | 3401 | `docs/bilder/figuren/neu-rettungswege.jpg` |
+
 ## Erstellt, aber nicht im Spiel
 
 - vier Vorstufen von Kapitän Flosse (23.12.)

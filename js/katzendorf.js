@@ -597,7 +597,7 @@
       if (st.boss) return cfg.pruefText;
       if (st.typ === 'setup') return 'Stell alle Figuren an ihren richtigen Platz!';
       const T = L.teile.find(t => !t.demo && t.id === z), titel = st.titel.replace(/ · Stufe \d+$/, '');
-      if (demoDran(z)) return st.demo === true ? `Willkommen ${L.im}! Tippe auf den Stein mit dem Pfeil.` : 'Jetzt zeige ich dir noch etwas. Tippe auf den leuchtenden Stein!';
+      if (demoDran(z)) return st.demo === true ? `Willkommen ${L.im}! Tippe auf den Stein mit dem Pfeil.` : cfg.startText && demoStein(z) === L.teile[0] ? cfg.startText : 'Jetzt zeige ich dir noch etwas. Tippe auf den leuchtenden Stein!';
       if (T && cfg.startText && l === 0 && T === L.teile[0] && !sterne(z)) return cfg.startText;
       if (T) return ch().id === 'k1' ? 'Weiter geht’s beim leuchtenden Stein!' : `Weiter geht es beim leuchtenden Stein: „${titel}“.`; // Kapitel 1: ein Satz, eine Aufnahme (25.12.); der Titel steht am Stein
       const erste = L.teile[0].id;
@@ -921,10 +921,10 @@
   // Schlosshof von oben, elf Steine, vier Extra-Stationen, rechts das Tor zum Mattturm; vor der unteren Mauer stehen die Wachen.
   const k4 = CA.KAPITEL.findIndex(c => c.id === 'k4');
   if (k4 >= 0) {
-    const ORT = [[185, 298], [355, 298], [525, 298], [695, 298], [695, 440], [525, 440], [355, 440], [185, 440], [185, 595], [355, 595], [530, 595]], P4 = CA.KAPITEL[k4].stationen.filter(s => !s.bonus);
-    const HOF = { name: 'Königshof', im: 'am Königshof', nom: 'der Königshof', sub: 'Schach! Hier geht es um den König.', tint: '#DDD0E8', muster: 'keins', strasse: ['#6A4696', '#B79AD6'], label: [370, 158], figur: 'den König', aus: 434, schritte: true,
+    const ORT = [[318, 298], [444, 298], [570, 298], [695, 298], [695, 440], [525, 440], [355, 440], [185, 440], [185, 595], [355, 595], [530, 595]], P4 = CA.KAPITEL[k4].stationen.filter(s => !s.bonus);
+    const HOF = { name: 'Königshof', im: 'am Königshof', nom: 'der Königshof', sub: 'Schach! Hier geht es um den König.', tint: '#DDD0E8', muster: 'keins', strasse: ['#6A4696', '#B79AD6'], label: [440, 158], figur: 'den König', aus: 434, schritte: true,
       gruppen: [...new Set(CA.KAPITEL[k4].stationen.map(s => s.gruppe))], weg: [[185, 298], [695, 298], [695, 440], [185, 440], [185, 595], [530, 595]],
-      teile: P4.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined })),
+      teile: [{ id: P4[0].id, demo: true, steine: [[185, 298]], nr: ['▶'] }, ...P4.map((s, i) => ({ id: s.id, steine: [ORT[i]], nb: i < 4 ? 122 : undefined, nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined }))], // ▶ zuerst: die Vorführung zum Angreifen (Johannes 27.12.)
       abs: [{ id: 'k4-geben1', form: 'sicher', name: 'Sicheres Schach', box: [780, 196, 168, 106], wege: [[[712, 335], [780, 275]]] }, { id: 'k4-blitz1', form: 'blitz', name: 'Blitz: Schach', box: [780, 324, 136, 104], wege: [[[712, 372], [780, 376]]] },
         { id: 'k4-raus2', form: 'wege', name: 'Finde alle Wege', box: [622, 544, 158, 106], wege: [[[578, 596], [625, 598]]] }, { id: 'k4-blitz2', form: 'blitz', name: 'Blitz: Raus!', box: [800, 544, 140, 106], wege: [[[780, 598], [800, 598]]] }] };
     CA.schlosskarte = karte({ ci: k4, LAENDER: [HOF], sprecher: 'koenigin', bucht: 'hof-karte', tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.HOF_KARTE ? window.HOF_KARTE() : ''),
