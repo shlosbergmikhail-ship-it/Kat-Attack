@@ -1,5 +1,7 @@
 # Kat-Attack · Auftrag an Claude für den Vorspann
 
+> **Stand 27.12.: Im Spiel läuft jetzt Fassung V13** (31,33 Sekunden, 960 × 720, 12.881.832 Bytes, `?v=13` an Film und Untertiteln). Die 13 Untertitel sind über die Tonspur an den neuen Schnitt angepasst. Der Auftrag darunter beschreibt die erste Fassung V3.
+
 Bitte integriere den fertigen Film nach Abschluss deiner laufenden Aufgabe zunächst nur auf der Prüfseite. Lass die öffentliche Version unverändert. Kein Merge nach `main`.
 
 ## Übergabe

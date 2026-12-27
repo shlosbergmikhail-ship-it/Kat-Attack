@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom'), root = path.join(__dirname, '..'), sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const errors = []; let ok = 0, fail = 0; const t = (c, m) => { if (c) { ok++; console.log('OK  ', m); } else { fail++; console.log('FEHL', m); } };
-  t(fs.statSync(path.join(root, 'videos/vorspann.mp4')).size === 10500698 && (fs.readFileSync(path.join(root, 'videos/vorspann.vtt'), 'utf8').match(/-->/g) || []).length === 13, 'Film V3 und 13 Untertitel sind da');
+  t(fs.statSync(path.join(root, 'videos/vorspann.mp4')).size === 12881832 && (fs.readFileSync(path.join(root, 'videos/vorspann.vtt'), 'utf8').match(/-->/g) || []).length === 13, 'Film V13 und 13 Untertitel sind da');
   async function start(play) {
     const log = { play: 0, pause: 0 }, dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html'),
       beforeParse(w) { w.addEventListener('error', e => errors.push(e.message)); w.HTMLCanvasElement.prototype.getContext = () => null; w.scrollTo = () => {}; const M = w.HTMLMediaElement.prototype; M.canPlayType = () => 'probably'; M.load = () => {}; M.pause = () => { log.pause++; }; M.play = function () { log.play++; return play(w, log); }; } });
@@ -13,7 +13,7 @@ const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom'), 
     doc.querySelector('.kz-btn[data-v="grau"]').click(); doc.querySelector('#kz-name').value = '<i>Mark</i>'; const los = doc.querySelector('#kz-los'); los.click(); const sofort = log.play; los.click(); await sleep(50);
     t(sofort === 1 && log.play === 1 && doc.querySelectorAll('.vorspann').length === 1, 'play() noch im Antippen; Doppeltippen startet nur einen Film');
     t(CA.progress().kaetzchen.variante === 'grau' && !!CA.progress().seen['prolog-start'], 'Auswahl und Prologstatus sofort gespeichert');
-    const v = film(doc); t(v.hasAttribute('playsinline') && !v.muted && v.getAttribute('src') === 'videos/vorspann.mp4' && v.querySelector('track[srclang="de"]').getAttribute('src') === 'videos/vorspann.vtt' && /Überspringen/.test(doc.querySelector('.vs-skip').textContent), 'playsinline, mit Ton, relative Pfade, deutsche Textspur, Überspringen sofort da');
+    const v = film(doc); t(v.hasAttribute('playsinline') && !v.muted && v.getAttribute('src') === 'videos/vorspann.mp4?v=13' && v.querySelector('track[srclang="de"]').getAttribute('src') === 'videos/vorspann.vtt?v=13' && /Überspringen/.test(doc.querySelector('.vs-skip').textContent), 'playsinline, mit Ton, relative Pfade, deutsche Textspur, Überspringen sofort da');
     v.dispatchEvent(new w.Event('ended')); v.dispatchEvent(new w.Event('error')); await sleep(80);
     const g = doc.querySelector('.zimmer-gruss p'); t(!doc.querySelector('.overlay') && g && g.textContent === 'Willkommen, <i>Mark</i>! Für das große Katzenturnier brauchst du elf Orden. Deinen ersten kannst du im Katzendorf gewinnen.' && !g.children.length, 'Ende und Fehler zugleich: ein Abschluss, Zimmer mit Gruß, Name als Text');
     t(doc.querySelector('#z-katze').dataset.platz === 'karton' && /kaetzchen-grau\.png/.test(doc.querySelector('#z-katze img').src) && doc.querySelector('#z-karte').classList.contains('neu'), 'Das gewählte Kätzchen sitzt da, die Landkarte leuchtet');
