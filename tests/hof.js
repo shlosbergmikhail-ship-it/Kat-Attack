@@ -35,6 +35,15 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
       const z = await wahl(id); z.n[1].click(); await sleep(150); t(doc.querySelector('.topbar .title').textContent.includes(B2), 'Die zweite Wahl öffnet ' + B2); } }
   doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.schlosskarte.start(); await sleep(30);
   t(doc.querySelectorAll('.kd-stein.sammel img[src*="hof-steine"]').length === 12 && !!doc.querySelector('.kd-katze .kd-krone img') && ['hof-steine', 'hof-hoch', 'karte-hofbonus'].every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Zwölf gemalte Steine, hohe Karte und die Krone fürs Kätzchen sind da');
+  { // Breit für Laptop und Tablet quer (Mike 27.12.): Arena und Hof füllen die Breite, beim Drehen kommt die Hochkant-Karte
+    for (const [f, bild, n] of [['arenakarte', 'arena-breit', 6], ['schlosskarte', 'hof-breit', 12]]) {
+      const mess = (b, h) => { Object.defineProperty(w.HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => b }); w.innerWidth = b; w.innerHeight = h; CA[f].start(); const r = { form: $('.kd-welt').dataset.format, rahmen: parseFloat($('.kd-rahmen').style.width), steine: doc.querySelectorAll('.kd-stein').length, tor: parseFloat($('.kd-bruecke').style.left), html: $('.kd-boden').innerHTML, dehn: doc.querySelectorAll('.kd-boden svg').length }; delete w.HTMLElement.prototype.clientWidth; return r; };
+      const quer = [[1257, 543], [1366, 650], [1180, 820], [844, 390]].map(([b, h]) => [mess(b, h), b]), hoch = mess(390, 844);
+      t(quer.every(([r, b]) => /^breit/.test(r.form) && Math.abs(r.rahmen - b) < 1.5 && r.steine === n && r.tor < 120 && r.html.includes(bild)) && fs.existsSync(path.join(root, 'bilder', bild + '.webp')), `${bild}: volle Breite auf vier Bildschirmgrößen, ${n} Steine, das Tor links`);
+      t(quer[2][0].dehn > quer[0][0].dehn && /^lang/.test(hoch.form) && !hoch.html.includes(bild), `${bild}: hohe Fenster dehnen nur die Ränder am Tor, hochkant bleibt die eigene Karte`);
+    }
+    w.innerWidth = 1024; w.innerHeight = 768; CA.schlosskarte.start(); await sleep(20);
+  }
   t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();

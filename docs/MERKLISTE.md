@@ -40,7 +40,8 @@
 - [x] Neun Boote statt vierzehn (Mike 27.12.): „Der fleißige …“ und Flosses Matrosen waren dieselbe Übung. Stufe 1 ist jetzt die letzte Runde im Boot der Figur (`stein` in `js/content-k2.js`), Stufe 2 bis 5 sind freiwillig auf dem Schiff und gleich nach dem Boot offen. Alle IDs, Aufgaben und Sterne sind geblieben (147). Mit der vierten Stufe geht der Matrose an Bord
 - [x] Freigabe von Mike (27.12.)
 - [x] Ruhigere Boote (Mike 27.12.: „wirkt überladen“, Zweig `boote-ruhig`): eine Figur je Boot, nur das erste zeigt den geschlagenen Bauern im Rettungsring (`tools/hafen-neu/boote-ruhig.py`, keine Credits)
-- [ ] Danach Katzenarena und Königshof mit derselben Technik (`cfg.breit`)
+- [x] Katzenarena und Königshof mit derselben Technik (Mike 27.12., Zweig `arena-hof-breit`): `ARENA_BREIT`, `HOF_BREIT`, Bilder `tools/arena-neu/breit.py` und `tools/hof-steine/breit.py`, keine Credits. Bande und Mauer passen sich der Fensterhöhe an (`scheiben()` in `js/katzendorf.js`)
+- [ ] Freigabe von Mike für Arena und Hof, dann mergen
 
 ## Mäusehafen: jeder Schlag ganz zu sehen (Mike 27.12.)
 - [x] „Was heißt Schlagen?“: Ab Runde 2 zog die Figur beim ersten Schlag nicht (der Zähler meldete die neue Runde erst nach dem Zeichnen)

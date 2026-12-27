@@ -105,7 +105,7 @@
   // Format der Karte (siehe FORMATE): px/py rechnen Landkoordinaten in die Welt um; ex, ey = Rand links und oben, wenn mehr Platz ist, als das Land braucht
   let format = 'quer', LW = 1000, HH = 756, OBEN = 64, GR = cfg.geo ? FORMATE.quer.gr : 68, ex = 0, ey = 0;
   const UFER = 50; // so viel vom Bach ist an den Rändern zu sehen
-  const hoch = () => format === 'hoch', px = (x, l) => (hoch() ? x + ex : x + l * LW + ex + (format === 'lang' && LG.spreizen ? (x - LG.LW / 2) * LG.spreizen * ex / LG.rand : 0)), py = (y, l) => y - OBEN + ey + (hoch() ? l * HH : 0);
+  const hoch = () => format === 'hoch', px = (x, l) => (hoch() ? x + ex : x + l * LW + ex + (format === 'lang' && LG.spreizen ? (x - LG.LW / 2) * LG.spreizen * ex / LG.rand : 0)), py = (y, l) => y - OBEN + ey + (hoch() ? l * HH : 0) + (format === 'lang' && LG.streck ? (y - LG.HH / 2) * 2 * ey / LG.HH * LG.streck : 0); // streck: Reihen rücken auf hohen Fenstern auseinander
   const P = (l, pts) => pts.map(([x, y]) => [format === 'flach' && (x === 0 || x === 1000) ? (l + x / 1000) * LW : px(x, l), hoch() && (y === 0 || y === 720) ? (l + y / 720) * HH : py(y, l)]); // Wege am Rand reichen immer bis zur Brücke
   if (cfg.geo) cfg.geo.quer = LAENDER.map(L => ({ weg: L.weg, st: L.teile.map(T => T.steine[0]), aus: L.aus, label: L.label, abs: L.abs.map(A => [...A.box, A.wege]) }));
   function setzeFormat(f, breite, hoehe) {
@@ -118,14 +118,25 @@
   // Hafenkarte hochkant (Johannes 27.12.): cfg.lang = eigene Anordnung für Handy und Tablet hochkant, damit niemand mehr seitlich wischen muss
   // Breit (Mike 27.12.): cfg.breit = dieselbe Technik für Laptop und Tablet quer; LG ist die Anordnung, die gerade gilt
   let LG = cfg.lang;
-  const lang = () => format === 'lang', breitwand = () => lang() && LG === cfg.breit, schildX = () => (!lang() ? cfg.schildX : LG.schildR ? LW - LG.schildR : LG.schildX + ex); // schildR: Abstand vom rechten Rand
+  const lang = () => format === 'lang', breitwand = () => lang() && LG === cfg.breit, schildX = () => (!lang() ? cfg.schildX : breitwand() && LG.scheiben ? bildX() + (LG.schildX + LG.rand) * bildB() / LG.breit : LG.schildR ? LW - LG.schildR : LG.schildX + ex); // schildR: Abstand vom rechten Rand
+  const bildB = () => Math.max(LG.breit, LW), bildX = () => (LW > LG.breit ? 0 : ex - LG.rand); // Bande und Mauer reichen immer bis an den Fensterrand
   function setzeLang(an, breite, hoehe) {
     LG = an || cfg.lang; const A = LG, L = LAENDER[0]; if (!cfg.quer) cfg.quer = { weg: L.weg, aus: L.aus, label: L.label, teile: L.teile.map(T => [T.steine[0], T.pfosten]), abs: L.abs.map(a => ({ box: a.box, anleger: a.anleger, pfad: a.pfad, kaiY: a.kaiY, wege: a.wege })) };
-    const G = an ? A : cfg.quer; format = an ? 'lang' : 'quer'; HH = an ? Math.max(A.HH, Math.min(A.HH + 2 * (A.randY || 0), hoehe || 0)) : FORMATE.quer.HH; ey = an ? (HH - A.HH) / 2 : 0; OBEN = an ? 0 : FORMATE.quer.oben; GR = an ? A.gr : 68; LW = an ? Math.max(A.LW, Math.min(A.breit, breite)) : 1000; ex = an ? Math.min(A.rand, (LW - A.LW) / 2) : 0;
+    const G = an ? A : cfg.quer; format = an ? 'lang' : 'quer'; HH = an ? Math.max(A.HH, Math.min(A.HH + 2 * (A.randY || 0), hoehe || 0)) : FORMATE.quer.HH; ey = an ? (HH - A.HH) / 2 : 0; OBEN = an ? 0 : FORMATE.quer.oben; GR = an ? Math.round(A.gr * (1 + Math.min(A.wachs || 0, ey / A.HH))) : 68; LW = an ? Math.max(A.LW, Math.min(A.breit * (A.scheiben ? 1.2 : 1), breite)) : 1000; ex = an ? Math.min(A.scheiben ? 1e4 : A.rand, (LW - A.LW) / 2) : 0;
     Object.assign(L, { weg: G.weg, aus: G.aus, label: G.label }); L.teile.forEach((T, k) => { T.steine = [G.teile[k][0]]; T.pfosten = G.teile[k][1]; T.nb = G.teile[k][2]; }); L.abs.forEach((a, k) => Object.assign(a, { anleger: undefined, pfad: undefined, kaiY: undefined }, G.abs[k]));
+  }
+  // Breite Arena und breiter Schlosshof (Mike 27.12.): ringsum läuft eine Bande oder Mauer, darum bleibt oben und unten das Bild, wie es ist, und das Tor sitzt in der Mitte.
+  // LG.scheiben = [bis, ab]: oberhalb und unterhalb des Tors wird je ein schmaler Streifen gedehnt, bis die Höhe stimmt. In der Arena liegt darauf der Schachrasen
+  function scheiben() {
+    const A = LG, [a, b] = A.scheiben, B = A.breit, x = bildX(), teil = (von, bis, y, h) => `<svg x="${x}" y="${y}" width="${bildB()}" height="${h}" viewBox="0 ${von} ${B} ${bis - von}" preserveAspectRatio="none"><use href="#kd-breit"/></svg>`;
+    const [rx, rb] = A.rasen || [], g = rb + ey * .9;
+    return `<defs><image id="kd-breit" href="${`bilder/${A.bild}.webp?v=1`}" x="0" y="0" width="${B}" height="${A.HH}" preserveAspectRatio="none"/></defs>`
+      + teil(0, A.HH, 0, HH) + (ey > 0 ? teil(a - 1, a + 1, a - 1, ey + 2) + teil(b - 1, b + 1, b + ey - 1, ey + 2) : '') + teil(0, a, 0, a) + teil(a, b, a + ey, b - a) + teil(b, A.HH, b + 2 * ey, A.HH - b)
+      + (A.rasen ? `<image href="bilder/arena-rasen.webp?v=1" x="${px(rx, 0) - g / 2}" y="${HH / 2 - g * .468 + 4}" width="${g}"/>` : '');
   }
   // Zuschauer Nummer i auf der Bank der hohen Arena: Die Plätze folgen dem Bogen, von der Mitte aus gleichmäßig verteilt (Johannes 27.12.)
   function bankplatz(i) {
+    if (breitwand()) return [LW / 2 + (i - 4.5) * LG.bank[1] - 26, LG.bank[0]]; // gerade Bank
     const A = cfg.lang, ab = Math.max(0, (A.LW + 60 - LW) / 2), l = A.bank.map(([x, y]) => [x < A.breit / 2 ? x - ab : x + LW - A.breit + ab, y, x < A.breit / 2]).filter(([x, , links]) => (links ? x < LW / 2 : x > LW / 2)), d = l.slice(1).map((p, k) => Math.hypot(p[0] - l[k][0], p[1] - l[k][1]));
     let s = d.reduce((a, b) => a + b, 0) / 2 + (i - 4.5) * 60, k = 0; while (k < d.length - 1 && s > d[k]) s -= d[k++];
     const t = s / d[k]; return [l[k][0] + (l[k + 1][0] - l[k][0]) * t - 26, l[k][1] + (l[k + 1][1] - l[k][1]) * t - 42];
@@ -310,7 +321,8 @@
     const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
     LAENDER.forEach((L, i) => { if (torHier(i)) s += landsaum(i); });
     let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
-    if (lang() && cfg.lang.halb) { // Arena und Schlosshof: linke und rechte Hälfte desselben Bildes, je nach Breite weit auseinander oder zusammengeschoben, in der Mitte weich überblendet; in der Arena darauf der Rasen
+    if (breitwand() && LG.scheiben) s += scheiben();
+    else if (lang() && cfg.lang.halb) { // Arena und Schlosshof: linke und rechte Hälfte desselben Bildes, je nach Breite weit auseinander oder zusammengeschoben, in der Mitte weich überblendet; in der Arena darauf der Rasen
       const A = cfg.lang, ab = Math.max(0, (A.LW + (A.schnitt || 60) - LW) / 2), m = LW / 2, [rx, ry, rb] = A.rasen || [], b = (x, t) => `<image href="bilder/${A.bild}.webp?v=1" x="${x}" y="0" width="${A.breit}" height="${H}" preserveAspectRatio="none"${t}/>`;
       s += `<defs><linearGradient id="kd-naht"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="kd-halb" maskUnits="userSpaceOnUse" x="0" y="0" width="${LW}" height="${H}"><rect x="${m - 40}" y="${A.kante || 0}" width="80.5" height="${H}" fill="url(#kd-naht)"/>${A.kante ? `<rect x="${m - 4}" y="0" width="50" height="${A.kante}" fill="#fff"/>` : ''}<rect x="${m + 40}" y="0" width="${m}" height="${H}" fill="#fff"/></mask></defs>${b(-ab, '')}<g mask="url(#kd-halb)">${b(LW - A.breit + ab, '')}</g>${A.rasen ? `<image href="bilder/arena-rasen.webp?v=1" x="${rx + ex}" y="${ry}" width="${rb}"/>` : ''}`;
     } else if (lang()) s += `<image href="bilder/${LG.bild}.webp?v=3" x="${ex - LG.rand}" y="${ey - (LG.randY || 0)}" width="${LG.breit}" height="${LG.HH + 2 * (LG.randY || 0)}" preserveAspectRatio="none"/>`; // Wasser, Ufer, Stege und Trittsteine in einem Bild (tools/hafen-neu/hoch.py)
@@ -694,7 +706,7 @@
     LAENDER.forEach((L, i) => { if (format === 'quer' || i === land) h += `<span class="kd-land-name${L.bild || L.tafel && !lang() ? ' tafel' : ''}" style="left:${px(L.label[0], i)}px;top:${py(L.label[1], i)}px"><b>${L.name}</b><small>${L.sub}</small></span>`; });
     if (!cfg.bucht) h += `<span class="kd-land-name kd-hafen" style="${hoch() ? `left:16px;top:${NL * HH + 60}px` : `left:${NL * LW + 30}px;top:20px`}"><b>${cfg.weiter.name}</b><small>${cfg.weiter.kap}</small></span>`;
     LAENDER.forEach((L, i) => { L.abs.forEach(A => { h += abstecher(A, i); }); L.teile.forEach(T => { h += steine(T, i); }); });
-    h += (cfg.extra ? cfg.extra(lang() && cfg.lang.bank ? bankplatz : undefined, lang() ? [LW, HH] : null) : '') + bruecken() + katze();
+    h += (cfg.extra ? cfg.extra(lang() && LG.bank ? bankplatz : undefined, lang() ? [LW, HH, LG.wachen] : null) : '') + bruecken() + katze();
     for (let l = 0; l < NL; l++) if (!landOffen(l)) h += `<span class="kd-nebel" style="${hoch() ? `left:0;width:${LW}px;top:${l * HH + 64}px;height:${l === NL - 1 ? HH + 136 : HH}px` : `left:${l * LW + 64}px;width:${l === NL - 1 ? LW + 136 : LW}px;height:${HH}px`}"></span>`;
     return h;
   }
@@ -709,7 +721,7 @@
       const frei = window.innerHeight - kopfH - miraH, sl = Math.min(1.2, B / A.LW, steht && B < 700 ? 9 : frei / A.HH), sq = Math.max(B < 700 ? 0 : 0.55, Math.min(1.15, B / 1080, (window.innerHeight - 184) / 756)), an = steht && sl * A.gr * (A.vorzug || 1) > sq * 68;
       // Quer und Laptop: die breite Anordnung füllt das ganze Fenster und passt samt Sprechblase ohne Rollen hinein
       const MI = app.querySelector('.kd-mira'), platz = Math.max(220, MI && MI.getBoundingClientRect().top < kopfH - 4 ? window.innerHeight - kopfH : frei); // Handy quer: die Sprechblase sitzt in der Kopfzeile
-      const C = !steht && cfg.breit, sb = C ? Math.min(1.7, B / C.LW, platz / C.HH) : 0, weit = !!C && sb * C.gr >= Math.min(sq, 1.15) * 68, bw = weit ? B / sb : 0, bh = weit ? platz / sb : 0;
+      const C = !steht && cfg.breit, sb = C ? Math.min(1.7, B / C.LW, platz / C.HH) : 0, weit = !!C && sb * C.gr * (1 + Math.min(C.wachs || 0, Math.max(0, platz / sb / C.HH - 1) / 2)) >= Math.min(sq, 1.15) * 68, bw = weit ? B / sb : 0, bh = weit ? platz / sb : 0;
       const neu = an ? 'lang' + Math.round(B / sl) : weit ? 'breit' + [bw, bh].map(Math.round) : 'quer';
       if ((w.dataset.format || (lang() ? '' : 'quer')) !== neu) { if (weit) setzeLang(C, bw, bh); else setzeLang(an && A, B / sl); neuZeichnen(); w.dataset.format = neu; }
       w.classList.toggle('lang', an || weit); w.classList.toggle('breit', weit); app.querySelector('.kd').classList.toggle('kd-lang', an);
@@ -948,7 +960,11 @@
     // Hochkant (Johannes 27.12.): zwei Bühnen je Reihe, unten die beiden Tore. Das Tor zum Königshof sitzt im Bild auf der Höhe von AQ[2] (tools/arena-neu/hoch.py)
     const AQ = [314, 514, 765], ARENA_LANG = { bild: 'arena-hoch', halb: true, rasen: [130, 372, 340], LW: 600, HH: 1270, gr: 88, breit: 1080, rand: 240, schildR: 134, podest: 1.7, bank: [[62, 262], [75, 215], [97, 170], [130, 128], [180, 98], [230, 80], [280, 73], [340, 68], [480, 64], [600, 64], [700, 67], [780, 72], [850, 88], [905, 118], [945, 158], [975, 210], [992, 262]], aus: AQ[2] + 4, label: [160, 124], weg: [[160, AQ[0]], [440, AQ[0]], [440, AQ[1]], [160, AQ[1]], [160, AQ[2]], [330, AQ[2]]],
       teile: [[[160, AQ[0]], undefined, 200], [[440, AQ[0]]], [[440, AQ[1]]], [[160, AQ[1]]], [[148, AQ[2]]], [[338, AQ[2]]]], abs: [{ box: [74, 900, 222, 214], wege: [] }, { box: [308, 900, 216, 208], wege: [] }] };
-    CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', neugier: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], lang: ARENA_LANG, extra: o => (window.ARENA_KARTE ? window.ARENA_KARTE(o) : ''),
+    // Breit für Laptop und Tablet quer (Mike 27.12.): zwei Reihen zu drei Bühnen, rechts die beiden Tore, links das Tor zum Königshof. Bild: tools/arena-neu/breit.py
+    const AB = [154, 340], ARENA_BREIT = { bild: 'arena-breit', LW: 1560, HH: 470, gr: 84, boot: 1.8, podest: 1.62, breit: 1600, rand: 20, randY: 260, scheiben: [160, 310], streck: .55, rasen: [640, 300], bank: [16, 66], wachs: .24, schildX: 4, aus: 235, label: [0, -900],
+      weg: [[340, AB[0]], [1060, AB[0]], [1060, AB[1]], [160, AB[1]], [160, 235], [40, 235]],
+      teile: [[340, AB[0]], [640, AB[0]], [940, AB[0]], [940, AB[1]], [640, AB[1]], [340, AB[1] - 8]].map(p => [p, undefined, 250]), abs: [{ box: [1112, 88, 196, 190], wege: [] }, { box: [1300, 184, 196, 190], wege: [] }] };
+    CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', neugier: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], lang: ARENA_LANG, breit: ARENA_BREIT, extra: o => (window.ARENA_KARTE ? window.ARENA_KARTE(o) : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
       startText: 'Willkommen in der Katzenarena! Noch schaut kaum jemand zu. Tippe auf den leuchtenden Stein und zeig, was du kannst!',
       pruefText: 'Jetzt spielst du gegen mich! Ein König und acht Bauern für jeden. Gewinnst du, bekommst du den nächsten Orden.',
@@ -972,7 +988,12 @@
     const HQ = [234, 438, 616, 794, 972, 1150, 1332], HL = 166, HRE = 434, HOF_LANG = { bild: 'hof-hoch', halb: true, LW: 600, HH: 1740, gr: 88, breit: 1080, rand: 240, schnitt: 100, kante: 140, vorzug: 1.12, schildR: 134, spreizen: .55, podest: 1.95, aus: 1356, label: [262, 190], weg: [[HL, HQ[0]], [HL, HQ[1]], [HRE, HQ[1]], [HRE, HQ[2]], [HL, HQ[2]], [HL, HQ[3]], [HRE, HQ[3]], [HRE, HQ[4]], [HL, HQ[4]], [HL, HQ[5]], [HRE, HQ[5]], [HRE, 1290], [380, 1290], [380, 1356]],
       teile: [[HL, 0], [HL, 1], [HRE, 1], [HRE, 2], [HL, 2], [HL, 3], [HRE, 3], [HRE, 4], [HL, 4], [HL, 5], [HRE, 5], [380, 6]].map(([x, k]) => [[x, HQ[k]], undefined, 246]),
       abs: [{ box: [86, 1430, 204, 198], wege: [] }, { box: [70, 1222, 204, 200], wege: [[[262, 1360], [300, 1360]]] }, { box: [322, 1430, 200, 198], wege: [] }] };
-    CA.schlosskarte = karte({ ci: k4, LAENDER: [HOF], sprecher: 'koenigin', bucht: 'hof-karte', krone: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], lang: HOF_LANG, extra: (o, lang) => (window.HOF_KARTE ? window.HOF_KARTE(lang) : ''),
+    // Breit für Laptop und Tablet quer (Mike 27.12.): zwei Reihen zu sechs Steinen, rechts die drei Bonusbilder, links das Tor zum Mattturm, unten die Wachen. Bild: tools/hof-steine/breit.py
+    const HB = [172, 378], HOF_BREIT = { bild: 'hof-breit', LW: 1800, HH: 540, gr: 84, boot: 1.6, podest: 1.85, breit: 1840, rand: 20, randY: 260, scheiben: [200, 340], streck: .6, wachs: .24, wachen: 68, schildX: 4, aus: 270, label: [0, -900],
+      weg: [[290, HB[0]], [1352, HB[0]], [1352, HB[1]], [166, HB[1]], [166, 270], [30, 270]],
+      teile: [...[0, 1, 2, 3, 4, 5].map(k => [290 + k * 190, HB[0]]), ...[5, 4, 3, 2, 1, 0].map(k => [290 + k * 190, HB[1] - (k ? 0 : 6)])].map(p => [p, undefined, 190]),
+      abs: [{ box: [1392, 92, 186, 184], wege: [] }, { box: [1572, 186, 186, 178], wege: [] }, { box: [1392, 284, 186, 180], wege: [] }] };
+    CA.schlosskarte = karte({ ci: k4, LAENDER: [HOF], sprecher: 'koenigin', bucht: 'hof-karte', krone: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], lang: HOF_LANG, breit: HOF_BREIT, extra: (o, lang) => (window.HOF_KARTE ? window.HOF_KARTE(lang) : ''),
       weiter: { name: 'Mattturm', kap: 'Kapitel 5', zum: 'zum Mattturm', nom: 'der Mattturm' },
       startText: 'Willkommen an meinem Hof! Meine Wachen sind völlig durcheinander. Tippe auf den leuchtenden Stein und hilf ihnen!',
       pruefText: 'Jetzt prüfe ich dich persönlich: Gib dreimal Schach und rette dreimal deinen König.',
