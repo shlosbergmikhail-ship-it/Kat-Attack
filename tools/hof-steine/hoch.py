@@ -1,5 +1,6 @@
 # Hoher Schlosshof für Handy und Tablet hochkant (Johannes 27.12.): Mauern und Pflaster werden stückweise wiederholt statt gestreckt, die Nähte sucht das Skript selbst. Keine neuen Credits.
 # Wer in js/katzendorf.js die Maße von HOF_LANG ändert (HH, aus), muss das Bild neu bauen. Schmale Schirme zeigen die linke und die rechte Hälfte zusammengeschoben (halb).
+# Seit 27.12. abends kürzer und gespiegelt (Mike: am Handy ohne Scrollen, das Tor links wie auf den breiten Karten). Aufruf: python3 tools/hof-steine/hoch.py 1080 690
 import os,sys,cv2,numpy as np
 B=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','bilder/'); HH,AUS=int(sys.argv[1]),int(sys.argv[2]); Z=1.5
 o=cv2.resize(cv2.imread(B+'hof-karte.webp'),None,fx=Z,fy=Z,interpolation=cv2.INTER_CUBIC).astype(np.float32); q=lambda v:round(v*Z)
@@ -55,5 +56,5 @@ for i,yy in enumerate([450,830,2000,AUS-210]):
     if yy>AUS-180 and i<3: continue
     Y=q(yy); sch=np.roll(np.roll(m,q(7),0),-q(6),1); sch=cv2.GaussianBlur(sch[...,0],(0,0),q(4))[...,None]*.28; a=R[Y:Y+u.shape[0],bx]; a=a*(1-sch); R[Y:Y+u.shape[0],bx]=a*(1-m)+u*m
 print(L.shape,R.shape,q(HH)); h=max(len(L),len(R)); auf=lambda b:np.concatenate([b,np.repeat(b[-1:],h-len(b),0)]); O=np.zeros((h,W,3),np.float32); O[:,:X]=auf(L)[:,:X]; t=np.clip((np.arange(W)-q(480))/q(120),0,1)[None,:,None]; F=np.zeros_like(O); F[:,W-X:]=auf(R); O=O*(1-t)+F*t
-O=cv2.resize(O.clip(0,255).astype(np.uint8),(q(1080),q(HH)),interpolation=cv2.INTER_AREA); cv2.imwrite(B+'hof-hoch.webp',O,[cv2.IMWRITE_WEBP_QUALITY,84])
+O=cv2.resize(O.clip(0,255).astype(np.uint8),(q(1080),q(HH)),interpolation=cv2.INTER_AREA); O=O[:,::-1]; cv2.imwrite(B+'hof-hoch.webp',O,[cv2.IMWRITE_WEBP_QUALITY,84])
 cv2.imwrite('/tmp/hh.png',cv2.resize(O,None,fx=.55,fy=.55,interpolation=cv2.INTER_AREA))

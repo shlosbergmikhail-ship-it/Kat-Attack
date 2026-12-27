@@ -42,6 +42,8 @@
 - [x] Ruhigere Boote (Mike 27.12.: „wirkt überladen“, Zweig `boote-ruhig`): eine Figur je Boot, nur das erste zeigt den geschlagenen Bauern im Rettungsring (`tools/hafen-neu/boote-ruhig.py`, keine Credits)
 - [x] Katzenarena und Königshof mit derselben Technik (Mike 27.12., Zweig `arena-hof-breit`): `ARENA_BREIT`, `HOF_BREIT`, Bilder `tools/arena-neu/breit.py` und `tools/hof-steine/breit.py`, keine Credits. Bande und Mauer passen sich der Fensterhöhe an (`scheiben()` in `js/katzendorf.js`)
 - [x] Freigabe von Mike für Arena und Hof (27.12.)
+- [x] Handy hochkant (Mike 27.12. abends, Zweig `handy-karten`): alle drei Karten möglichst ohne Scrollen. Hafen mit Hängebrücken (`tools/hafen-neu/hoch.py`), Arena und Hof kürzer (`tools/arena-neu/hoch.py`, `tools/hof-steine/hoch.py 1080 690`), im Hof drei Steine je Reihe und das Tor links. `mindest`: so weit darf die Karte kleiner werden, damit alles aufs Bild passt. Keine Credits
+- [x] Freigabe von Mike für die Handykarten (27.12.)
 
 ## Mäusehafen: jeder Schlag ganz zu sehen (Mike 27.12.)
 - [x] „Was heißt Schlagen?“: Ab Runde 2 zog die Figur beim ersten Schlag nicht (der Zähler meldete die neue Runde erst nach dem Zeichnen)

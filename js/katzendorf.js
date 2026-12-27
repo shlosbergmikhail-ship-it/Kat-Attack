@@ -118,7 +118,7 @@
   // Hafenkarte hochkant (Johannes 27.12.): cfg.lang = eigene Anordnung für Handy und Tablet hochkant, damit niemand mehr seitlich wischen muss
   // Breit (Mike 27.12.): cfg.breit = dieselbe Technik für Laptop und Tablet quer; LG ist die Anordnung, die gerade gilt
   let LG = cfg.lang;
-  const lang = () => format === 'lang', breitwand = () => lang() && LG === cfg.breit, schildX = () => (!lang() ? cfg.schildX : breitwand() && LG.scheiben ? bildX() + (LG.schildX + LG.rand) * bildB() / LG.breit : LG.schildR ? LW - LG.schildR : LG.schildX + ex); // schildR: Abstand vom rechten Rand
+  const lang = () => format === 'lang', breitwand = () => lang() && LG === cfg.breit, schildX = () => (!lang() ? cfg.schildX : breitwand() && LG.scheiben ? bildX() + (LG.schildX + LG.rand) * bildB() / LG.breit : LG.schildR ? LW - LG.schildR : LG.links ? LG.schildX : LG.schildX + ex); // schildR: Abstand vom rechten Rand
   const bildB = () => Math.max(LG.breit, LW), bildX = () => (LW > LG.breit ? 0 : ex - LG.rand); // Bande und Mauer reichen immer bis an den Fensterrand
   function setzeLang(an, breite, hoehe) {
     LG = an || cfg.lang; const A = LG, L = LAENDER[0]; if (!cfg.quer) cfg.quer = { weg: L.weg, aus: L.aus, label: L.label, teile: L.teile.map(T => [T.steine[0], T.pfosten]), abs: L.abs.map(a => ({ box: a.box, anleger: a.anleger, pfad: a.pfad, kaiY: a.kaiY, wege: a.wege })) };
@@ -323,9 +323,9 @@
     let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
     if (breitwand() && LG.scheiben) s += scheiben();
     else if (lang() && cfg.lang.halb) { // Arena und Schlosshof: linke und rechte Hälfte desselben Bildes, je nach Breite weit auseinander oder zusammengeschoben, in der Mitte weich überblendet; in der Arena darauf der Rasen
-      const A = cfg.lang, ab = Math.max(0, (A.LW + (A.schnitt || 60) - LW) / 2), m = LW / 2, [rx, ry, rb] = A.rasen || [], b = (x, t) => `<image href="bilder/${A.bild}.webp?v=1" x="${x}" y="0" width="${A.breit}" height="${H}" preserveAspectRatio="none"${t}/>`;
-      s += `<defs><linearGradient id="kd-naht"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="kd-halb" maskUnits="userSpaceOnUse" x="0" y="0" width="${LW}" height="${H}"><rect x="${m - 40}" y="${A.kante || 0}" width="80.5" height="${H}" fill="url(#kd-naht)"/>${A.kante ? `<rect x="${m - 4}" y="0" width="50" height="${A.kante}" fill="#fff"/>` : ''}<rect x="${m + 40}" y="0" width="${m}" height="${H}" fill="#fff"/></mask></defs>${b(-ab, '')}<g mask="url(#kd-halb)">${b(LW - A.breit + ab, '')}</g>${A.rasen ? `<image href="bilder/arena-rasen.webp?v=1" x="${rx + ex}" y="${ry}" width="${rb}"/>` : ''}`;
-    } else if (lang()) s += `<image href="bilder/${LG.bild}.webp?v=3" x="${ex - LG.rand}" y="${ey - (LG.randY || 0)}" width="${LG.breit}" height="${LG.HH + 2 * (LG.randY || 0)}" preserveAspectRatio="none"/>`; // Wasser, Ufer, Stege und Trittsteine in einem Bild (tools/hafen-neu/hoch.py)
+      const A = cfg.lang, ab = Math.max(0, (A.LW + (A.schnitt || 60) - LW) / 2), m = LW / 2, [rx, ry, rb] = A.rasen || [], b = (x, t) => `<image href="bilder/${A.bild}.webp?v=2" x="${x}" y="0" width="${A.breit}" height="${H}" preserveAspectRatio="none"${t}/>`;
+      s += `<defs><linearGradient id="kd-naht"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="kd-halb" maskUnits="userSpaceOnUse" x="0" y="0" width="${LW}" height="${H}"><rect x="${m - 40}" y="${A.kante || 0}" width="80.5" height="${H}" fill="url(#kd-naht)"/>${A.kante ? `<rect x="${m - 4}" y="0" width="50" height="${A.kante}" fill="#fff"/>` : ''}<rect x="${m + 40}" y="0" width="${m}" height="${H}" fill="#fff"/></mask></defs>${b(-ab, '')}<g mask="url(#kd-halb)">${b(LW - A.breit + ab, '')}</g>${A.rasen ? `<image href="bilder/arena-rasen.webp?v=1" x="${rx + ex}" y="${py(ry, 0)}" width="${rb}"/>` : ''}`;
+    } else if (lang()) s += `<image href="bilder/${LG.bild}.webp?v=4" x="${ex - LG.rand}" y="${ey - (LG.randY || 0)}" width="${LG.breit}" height="${LG.HH + 2 * (LG.randY || 0)}" preserveAspectRatio="none"/>`; // Wasser, Ufer, Stege und Trittsteine in einem Bild (tools/hafen-neu/hoch.py)
     else if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=4" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) baeche += torHier(i) ? mauer(i) : `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
@@ -486,9 +486,9 @@
       const H0 = hoch(), y = H0 ? (i + 1) * HH : py(LAENDER[i].aus, i), x = cfg.bucht ? schildX() : H0 ? px(LAENDER[i].aus, i) - 46 : (i + 1) * LW - 64, auf = brueckeOffen(i);
       const zeile = i === NL - 1 ? (auf ? cfg.weiter.zum : 'nach der Prüfung') : land === i + 1 ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
       const [zk, zug] = zugbruecke(i, auf);
-      h += `<button type="button" class="kd-bruecke${zk}${breitwand() && LG.gemalt ? ' gemalt' : ''}${cfg.tor ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - (H0 ? 62 : 30)}px">${zug}
+      h += `<button type="button" class="kd-bruecke${zk}${lang() && LG.gemalt ? ' gemalt' : ''}${cfg.tor ? '' : ' ohne-text'}${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="${cfg.tor || 'Brücke'}${i === NL - 1 ? ' ' + cfg.weiter.zum : ' ' + (land === i + 1 ? 'zurück ' : 'zum ') + LAENDER[land === i + 1 ? i : i + 1].name}" style="left:${x}px;top:${y - (H0 ? 62 : 30)}px">${zug}
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A2A14" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${auf ? 'M4 14h16M6 14V9M18 14V9M12 14V7M2 18h20' : 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'}"/></svg>${cfg.tor ? `<span>${cfg.tor}</span>` : ''}</button>
-        <span class="kd-bruecke-zeile" style="${H0 ? (LAENDER[i].aus > 340 ? `left:${x - (zug ? 214 : 202)}px;text-align:right` : `left:${x + (zug ? 118 : 106)}px`) : `left:${format === 'flach' && land === i ? x - 88 : breitwand() ? x - 6 : x - 30}px`};top:${H0 ? y - 14 : y + 36}px">${zeile}</span>`;
+        <span class="kd-bruecke-zeile" style="${H0 ? (LAENDER[i].aus > 340 ? `left:${x - (zug ? 214 : 202)}px;text-align:right` : `left:${x + (zug ? 118 : 106)}px`) : `left:${format === 'flach' && land === i ? x - 88 : breitwand() || lang() && LG.links ? x - 6 : x - 30}px`};top:${H0 ? y - 14 : y + 36}px">${zeile}</span>`;
     }
     return h;
   }
@@ -502,6 +502,7 @@
   function katzenStelle(l) {
     const z = ziel(l), L = LAENDER[l];
     if (z) return stelle(z);
+    if (brueckeOffen(l) && lang() && LG.links) return [LG.LW / 2 + (schildX() + 44 - LW / 2) / (1 + (LG.spreizen || 0) * ex / LG.rand), L.aus]; // Tor an der linken Mauer, egal wie breit der Hof ist
     if (brueckeOffen(l)) return hoch() ? [L.aus - 10, HH - ey - 40] : format === 'flach' ? [LW - ex - 68, L.aus - 18] : [cfg.bucht ? (lang() ? schildX() - ex - (breitwand() ? -44 : 52) - (LG.spreizen ? 90 * ex / LG.rand : 0) : cfg.schildX - 56) : LW - 120, L.aus];
     const T = L.teile[L.teile.length - 1]; return T.steine[T.steine.length - 1];
   }
@@ -718,13 +719,13 @@
     if (cfg.lang && fenster.clientWidth) {
       // Hochkant: genommen wird die Anordnung mit den größeren Booten. Am Handy füllt sie die Breite, nach unten rollt die Seite wie gewohnt; auf dem Tablet passt alles auf einmal hinein
       const A = cfg.lang, B = fenster.clientWidth, kopfH = (app.querySelector('.kd-kopf') || {}).offsetHeight || 64, miraH = (app.querySelector('.kd-mira') || {}).offsetHeight || 110, steht = window.innerHeight > window.innerWidth;
-      const frei = window.innerHeight - kopfH - miraH, sl = Math.min(1.2, B / A.LW, steht && B < 700 ? 9 : frei / A.HH), sq = Math.max(B < 700 ? 0 : 0.55, Math.min(1.15, B / 1080, (window.innerHeight - 184) / 756)), an = steht && sl * A.gr * (A.vorzug || 1) > sq * 68;
+      const frei = window.innerHeight - kopfH - miraH, sl = steht && B < 700 ? Math.max(B / A.LW * (A.mindest || 1), Math.min(B / A.LW, frei / A.HH)) : Math.min(1.2, B / A.LW, frei / A.HH) /* Handy: etwas kleiner, wenn dadurch alles ohne Scrollen passt (Mike 27.12.) */, sq = Math.max(B < 700 ? 0 : 0.55, Math.min(1.15, B / 1080, (window.innerHeight - 184) / 756)), an = steht && sl * A.gr * (A.vorzug || 1) > sq * 68;
       // Quer und Laptop: die breite Anordnung füllt das ganze Fenster und passt samt Sprechblase ohne Rollen hinein
       const MI = app.querySelector('.kd-mira'), platz = Math.max(220, MI && MI.getBoundingClientRect().top < kopfH - 4 ? window.innerHeight - kopfH : frei); // Handy quer: die Sprechblase sitzt in der Kopfzeile
       const C = !steht && cfg.breit, sb = C ? Math.min(1.7, B / C.LW, platz / C.HH) : 0, weit = !!C && sb * C.gr * (1 + Math.min(C.wachs || 0, Math.max(0, platz / sb / C.HH - 1) / 2)) >= Math.min(sq, 1.15) * 68, bw = weit ? B / sb : 0, bh = weit ? platz / sb : 0;
-      const neu = an ? 'lang' + Math.round(B / sl) : weit ? 'breit' + [bw, bh].map(Math.round) : 'quer';
-      if ((w.dataset.format || (lang() ? '' : 'quer')) !== neu) { if (weit) setzeLang(C, bw, bh); else setzeLang(an && A, B / sl); neuZeichnen(); w.dataset.format = neu; }
-      w.classList.toggle('lang', an || weit); w.classList.toggle('breit', weit); app.querySelector('.kd').classList.toggle('kd-lang', an);
+      const neu = an ? 'lang' + Math.round(B / sl) + (A.randY ? ',' + Math.round(frei / sl) : '') : weit ? 'breit' + [bw, bh].map(Math.round) : 'quer';
+      if ((w.dataset.format || (lang() ? '' : 'quer')) !== neu) { if (weit) setzeLang(C, bw, bh); else setzeLang(an && A, B / sl, frei / sl); neuZeichnen(); w.dataset.format = neu; }
+      w.classList.toggle('lang', an || weit); w.classList.toggle('breit', weit); w.classList.toggle('eng', an && !!A.eng); app.querySelector('.kd').classList.toggle('kd-lang', an);
       if (weit) { groesse = sb; rahmen.style.width = Math.min(B, LW * sb) + 'px'; rahmen.style.height = HH * sb + 'px'; w.style.transform = `scale(${sb})`; return; }
       if (an) {
         groesse = sl; rahmen.style.width = LW * sl + 'px'; rahmen.style.height = HH * sl + 'px'; w.style.transform = `scale(${sl})`;
@@ -928,10 +929,10 @@
       abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', v: 3, name: 'Seepferdchen-Duell', box: [496, 620, 230, 200], wege: [], pfad: ['hafen-trittsteine', 407, 696, 106] },
         ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, kai: true, box: [38, 592, 310, 216], anleger: [[34, R3], [34, 742], [180, 742]], wege: [], wahl: FLEISS }] : [])] };
     // Hochkant (Johannes 27.12., seit neun Booten kürzer): drei Reihen zu drei Booten, unten Flosses Schiff und die Seepferdchen-Insel. Wer hier etwas verschiebt, muss bilder/hafen-hoch.webp neu bauen (tools/hafen-neu/hoch.py)
-    const Q = [158, 330, 546], XL = [146, 312, 478], OL = [...XL.map(x => [x, Q[0]]), ...XL.slice().reverse().map(x => [x, Q[1]]), [132, Q[2]], [264, Q[2]], [406, Q[2]]];
-    const HAFEN_LANG = { bild: 'hafen-hoch', LW: 600, HH: 1106, gr: 88, podest: 1.72, breit: 1120, rand: 260, schildX: 462, aus: Q[2], label: [18, 22], weg: [[50, Q[0]], [574, Q[0]], [574, Q[1]], [26, Q[1]], [26, Q[2]], [590, Q[2]]],
+    const Q = [90, 260, 438], XL = [146, 312, 478], OL = [...XL.map(x => [x, Q[0]]), ...XL.slice().reverse().map(x => [x, Q[1]]), [132, Q[2]], [264, Q[2]], [406, Q[2]]];
+    const HAFEN_LANG = { bild: 'hafen-hoch', gemalt: true, LW: 600, HH: 830, gr: 88, podest: 1.72, breit: 1120, rand: 260, randY: 120, mindest: .86, schildX: 462, aus: Q[2], label: [0, -900], weg: [[50, Q[0]], [574, Q[0]], [574, Q[1]], [26, Q[1]], [26, Q[2]], [590, Q[2]]],
       teile: STEINE.map((t, i) => [[OL[i][0] - 26, OL[i][1] + (t.s.boss ? 26 : 36)], [OL[i][0] + 60 - (i === 6 ? 4 : 0), OL[i][1]], [134, 156, 170][i - 6]]),
-      abs: [{ box: [368, 894, 228, 204] }, { box: [38, 698, 310, 216], anleger: [[26, Q[2]], [26, 838], [180, 838]], kaiY: 725 }] };
+      abs: [{ box: [376, 640, 206, 184] }, { box: [38, 570, 310, 216], anleger: [[26, Q[2]], [26, 710], [180, 710]], kaiY: 597 }] };
     // Breit für Laptop und Tablet quer (Mike 27.12.): zwei lange Stege, oben fünf Boote, unten drei und das Prüfungsboot. Sie beginnen links am Ufer und führen dorthin zurück, rechts Flosses Schiff und die Seepferdchen-Insel.
     // Wer hier etwas verschiebt, muss bilder/hafen-breit.webp neu bauen (tools/hafen-neu/breit.py)
     const B1 = 92, B2 = 266, OB = [...[0, 1, 2, 3, 4].map(k => [280 + k * 188, B1]), [1026, B2], [820, B2], [610, B2], [372, B2]];
@@ -958,8 +959,8 @@
       teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 1.9, seite: 390 / 420, stand: 'neu1' } : { bild: 'arena-stein-' + (bn(s) + 1), breite: 1.7, seite: HOCH[bn(s)] / 440, stand: 'neu1' } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
       abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', v: 2, name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', v: 2, name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]], paar: { frage: 'Willst du halten oder stürmen?', wort: 'Spielen' }, wahl: [{ name: 'Tatze im Tor', ids: ['k3-torwart'] }, { name: 'Du stürmst', ids: ['k3-sturm'] }] }] };
     // Hochkant (Johannes 27.12.): zwei Bühnen je Reihe, unten die beiden Tore. Das Tor zum Königshof sitzt im Bild auf der Höhe von AQ[2] (tools/arena-neu/hoch.py)
-    const AQ = [314, 514, 765], ARENA_LANG = { bild: 'arena-hoch', halb: true, rasen: [130, 372, 340], LW: 600, HH: 1270, gr: 88, breit: 1080, rand: 240, schildR: 134, podest: 1.7, bank: [[62, 262], [75, 215], [97, 170], [130, 128], [180, 98], [230, 80], [280, 73], [340, 68], [480, 64], [600, 64], [700, 67], [780, 72], [850, 88], [905, 118], [945, 158], [975, 210], [992, 262]], aus: AQ[2] + 4, label: [160, 124], weg: [[160, AQ[0]], [440, AQ[0]], [440, AQ[1]], [160, AQ[1]], [160, AQ[2]], [330, AQ[2]]],
-      teile: [[[160, AQ[0]], undefined, 200], [[440, AQ[0]]], [[440, AQ[1]]], [[160, AQ[1]]], [[148, AQ[2]]], [[338, AQ[2]]]], abs: [{ box: [74, 900, 222, 214], wege: [] }, { box: [308, 900, 216, 208], wege: [] }] };
+    const AQ = [198, 368, 540], ARENA_LANG = { bild: 'arena-hoch', halb: true, rasen: [130, 196, 340], LW: 600, HH: 930, gr: 84, randY: 70, streck: 1, mindest: .77, breit: 1080, rand: 240, schildR: 134, podest: 1.7, bank: [[62, 262], [75, 215], [97, 170], [130, 128], [180, 98], [230, 80], [280, 73], [340, 68], [480, 64], [600, 64], [700, 67], [780, 72], [850, 88], [905, 118], [945, 158], [975, 210], [992, 262]], aus: AQ[2] + 4, label: [0, -900], weg: [[160, AQ[0]], [440, AQ[0]], [440, AQ[1]], [160, AQ[1]], [160, AQ[2]], [330, AQ[2]]],
+      teile: [[[160, AQ[0]], undefined, 200], [[440, AQ[0]]], [[440, AQ[1]]], [[160, AQ[1]]], [[148, AQ[2]]], [[338, AQ[2]]]], abs: [{ box: [82, 640, 206, 198], wege: [] }, { box: [310, 640, 204, 196], wege: [] }] };
     // Breit für Laptop und Tablet quer (Mike 27.12.): zwei Reihen zu drei Bühnen, rechts die beiden Tore, links das Tor zum Königshof. Bild: tools/arena-neu/breit.py
     const AB = [154, 340], ARENA_BREIT = { bild: 'arena-breit', LW: 1560, HH: 470, gr: 84, boot: 1.8, podest: 1.62, breit: 1600, rand: 20, randY: 260, scheiben: [160, 310], streck: .55, rasen: [640, 300], bank: [16, 66], wachs: .24, schildX: 4, aus: 235, label: [0, -900],
       weg: [[340, AB[0]], [1060, AB[0]], [1060, AB[1]], [160, AB[1]], [160, 235], [40, 235]],
@@ -984,10 +985,10 @@
       abs: [{ id: 'k4-geben1', form: 'sicher', bild: 'karte-hofbonus', v: 2, teil: 0, name: 'Schach geben', box: [764, 176, 186, 190], wege: [[[738, 424], [800, 366]]], paar: { frage: 'Willst du in Ruhe üben oder gegen die Uhr spielen?', wort: 'Übungen' }, wahl: [{ name: 'Sicheres Schach', ids: ['k4-geben1'] }, { name: 'Blitz: Schach geben', ids: ['k4-blitz1'] }] },
         { id: 'k4-raus2', form: 'wege', bild: 'karte-hofbonus', v: 2, teil: 1, name: 'Raus aus dem Schach', box: [594, 482, 196, 186], wege: [[[548, 604], [622, 604]]], paar: { frage: 'Willst du in Ruhe üben oder gegen die Uhr spielen?', wort: 'Übungen' }, wahl: [{ name: 'Finde alle Wege', ids: ['k4-raus2'] }, { name: 'Blitz: Raus aus dem Schach', ids: ['k4-blitz2'] }] },
         { id: 'k4-jagd', form: 'jagd', bild: 'karte-hofbonus', v: 2, teil: 2, name: 'Königsjagd', box: [800, 484, 176, 184], wege: [[[742, 458], [846, 526]]] }] };
-    // Hochkant (Johannes 27.12.): je zwei Steine nebeneinander, die Prüfung am Tor, unten die Bonusbilder und die Wachen. Bild und Maße: tools/hof-steine/hoch.py 1740 1356
-    const HQ = [234, 438, 616, 794, 972, 1150, 1332], HL = 166, HRE = 434, HOF_LANG = { bild: 'hof-hoch', halb: true, LW: 600, HH: 1740, gr: 88, breit: 1080, rand: 240, schnitt: 100, kante: 140, vorzug: 1.12, schildR: 134, spreizen: .55, podest: 1.95, aus: 1356, label: [262, 190], weg: [[HL, HQ[0]], [HL, HQ[1]], [HRE, HQ[1]], [HRE, HQ[2]], [HL, HQ[2]], [HL, HQ[3]], [HRE, HQ[3]], [HRE, HQ[4]], [HL, HQ[4]], [HL, HQ[5]], [HRE, HQ[5]], [HRE, 1290], [380, 1290], [380, 1356]],
-      teile: [[HL, 0], [HL, 1], [HRE, 1], [HRE, 2], [HL, 2], [HL, 3], [HRE, 3], [HRE, 4], [HL, 4], [HL, 5], [HRE, 5], [380, 6]].map(([x, k]) => [[x, HQ[k]], undefined, 246]),
-      abs: [{ box: [86, 1430, 204, 198], wege: [] }, { box: [70, 1222, 204, 200], wege: [[[262, 1360], [300, 1360]]] }, { box: [322, 1430, 200, 198], wege: [] }] };
+    // Hochkant (Johannes 27.12., abends kürzer, damit am Handy alles ohne Scrollen passt): je drei Steine nebeneinander, die Prüfung neben dem Tor links, unten die Bonusbilder und die Wachen. Bild und Maße: tools/hof-steine/hoch.py 1080 690
+    const HQ = [190, 354, 518, 690], HX = [128, 300, 472], HOF_LANG = { bild: 'hof-hoch', halb: true, links: true, eng: true, LW: 600, HH: 1080, gr: 84, boot: 1.45, breit: 1080, rand: 240, randY: 40, streck: 1, mindest: .8, spreizen: .6, schnitt: 100, kante: 140, vorzug: 1.12, schildX: 2, podest: 1.7, aus: 690, label: [0, -900], weg: [[HX[0], HQ[0]], [HX[2], HQ[0]], [HX[2], HQ[1]], [HX[0], HQ[1]], [HX[0], HQ[2]], [508, HQ[2]], [508, HQ[3]], [-240, HQ[3]]],
+      teile: [...HX.map(x => [x, HQ[0]]), ...HX.slice().reverse().map(x => [x, HQ[1]]), ...HX.map(x => [x, HQ[2]]), [508, HQ[3]], [368, HQ[3]], [216, HQ[3]]].map(([x, y], i) => [[x, y], undefined, i > 8 ? 146 : 168]),
+      abs: [{ box: [46, 800, 166, 164], wege: [] }, { box: [217, 800, 166, 164], wege: [] }, { box: [388, 800, 166, 164], wege: [] }] };
     // Breit für Laptop und Tablet quer (Mike 27.12.): zwei Reihen zu sechs Steinen, rechts die drei Bonusbilder, links das Tor zum Mattturm, unten die Wachen. Bild: tools/hof-steine/breit.py
     const HB = [172, 378], HOF_BREIT = { bild: 'hof-breit', LW: 1800, HH: 540, gr: 84, boot: 1.6, podest: 1.85, breit: 1840, rand: 20, randY: 260, scheiben: [200, 340], streck: .6, wachs: .24, wachen: 68, schildX: 4, aus: 270, label: [0, -900],
       weg: [[290, HB[0]], [1352, HB[0]], [1352, HB[1]], [166, HB[1]], [166, 270], [30, 270]],
