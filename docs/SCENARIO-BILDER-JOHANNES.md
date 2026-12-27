@@ -131,6 +131,15 @@ Starter-Tarif, Modell `bfl-flux-2-klein-9b`, insgesamt 12 Credits. Zuerst nur na
 |---|---|---|---|---|---|---|
 | 104 | Kapitän Flosse | `kopf-flosse.png`, `flosse-pfeife.webp`, `k2-start-3.webp`, `k2-start-4.webp`, `k2-baron-2.webp`, `k2-dank.webp` | 1 | `asset_r3cP5KLe6QRWPL11JiiimaEo` | 3103 | `docs/bilder/figuren/neu-flosse.jpg` |
 
+## Neu im Starter-Tarif: Seepferdchen-Duell auf der Karte (27.12.2026)
+
+Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 8 Credits (je vier Entwürfe). Keine Vorlage, Seed nicht festgelegt. Seepferdchen und Seeigel auf der Insel stammen aus dem Abschnitt „Mäusehafen“. Bauskript: `tools/seepferdchen-insel/`.
+
+| Nr. | Was | Dateien in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
+|---|---|---|---|---|---|---|
+| 105 | Sandinsel mit Korallen | `karte-seepferdchen.webp` | – | `asset_XYwFUsBqJtfaRv5hUP9k26mp` | – | `docs/bilder/figuren/neu-sandinsel.jpg` |
+| 106 | Trittsteine vom Kai zur Insel | `hafen-trittsteine.webp` | – | `asset_N6FpuaqcwrHxNW9ES9sndmMC` | – | `docs/bilder/figuren/neu-trittsteine.jpg` |
+
 ## Erstellt, aber nicht im Spiel
 
 - vier Vorstufen von Kapitän Flosse (23.12.)
