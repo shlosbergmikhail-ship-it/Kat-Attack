@@ -471,3 +471,17 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_c5Sc1q8AkrSfa9vb87m9YNeV`, Seed 261
 
 **66. Landkarte: Katzenarena** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_QPGp2pCziYa3PpajkLoP82ou`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `ort-katzenarena.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
+
+**138. Mattturm: Turm von vorne** (Karte von Kapitel 5)  
+Modell `bfl-flux-2-klein-9b`, Seed 3701, 27.12.2026, ein Lauf mit 4 Bildern (4 Credits): `asset_G9eJkJXH8ZQhhAdYSmtzCsG9` (gewählt), `asset_JnrR1dzj7tDai6R3tuTRF7A1` (Erdgeschoss mit Tür daraus), `asset_gF4m4ijMx2aCBnoWXW9oEfAN`, `asset_4jxL5nFphoMacLrNk8nPXLoa` (nicht verwendet).
+
+**139. Mattturm: Vergrößerungen**  
+Modell `recraft-crisp-upscale`, 27.12.2026 (4 Credits): `asset_MXEcGxZoXVHnDzTndTaMh6ir` und `asset_ZJaC4B4SXy4vd412bAgiYqeC`. Zusammengesetzt mit `tools/turm/grundbild.py`, Treppe, Luken und Nummern selbst gezeichnet mit `tools/turm/turm.py`. Ergebnis: `bilder/turm.webp`, `bilder/turm-himmel.webp`.
+
+**140 bis 143. Levelsteine im Mattturm** (`bilder/turm-steine.webp`)  
+Modell `bfl-flux-2-klein-9b`, Vorlage für den Stil: Bild 118, 27.12.2026, je ein Lauf mit 4 Bildern (zusammen 16 Credits). Verwendet: Wo kann der König hin? `asset_4bjhJYFZrsBUvWjyYQr67fne` (Seed 3801), Die Mattbilder `asset_1KBHN29zGJ8JmPDvCFxosjgT` (3802, Kreuz der Dame durch eine Kugel ersetzt), Matt oder nur Schach? `asset_8ycB1qyHvirTChJhdquBp1kn` (3803), Prüfung `asset_DLbMkGrSD8p1zZu3GQCf2sEQ` (3804, Sterne übermalt). Dateien `docs/bilder/figuren/turm-stein-1.jpg` bis `-4.jpg`, Bauskripte `tools/turm/steine-putzen.py` und `steine.py`.
+
+**144 und 145. Bonuslevel im Mattturm** (`bilder/turm-bonus.webp`)  
+Modell `bfl-flux-2-klein-9b`, Vorlage für den Stil: Bild 108, 27.12.2026, je ein Lauf mit 4 Bildern (zusammen 8 Credits). Verwendet: Mattfalle `asset_ra7zG6S5EDJVn5h1vHk4rpXs` (Seed 5101), Turmsturm `asset_kFh5Ve8PzMmq3ZeNFrWMdMsK` (Seed 5102). Freigestellt mit `tools/turm/bonus.py`; Quellen `docs/bilder/figuren/turm-mattfalle.jpg` und `turm-turmsturm.jpg`.
+
+Zusammengesetzte Turmvorlage zum Weiterbearbeiten: `docs/bilder/figuren/turm-gross.jpg` (Eingabe für `tools/turm/turm.py`).

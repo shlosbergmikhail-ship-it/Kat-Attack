@@ -70,7 +70,7 @@
     if (istObjekt(out.partiebuch) && 'start' in out.partiebuch && !(typeof out.partiebuch.start === 'string' && /^[1-8pnbrqkPNBRQK\/]{15,90} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d+ \d+$/.test(out.partiebuch.start))) delete out.partiebuch.start;
     if ('cafeVorgabe' in out && !istObjekt(out.cafeVorgabe)) delete out.cafeVorgabe;
     if ('titelWahl' in out && !(typeof out.titelWahl === 'string' && /^[a-z0-9]{1,8}$/.test(out.titelWahl))) delete out.titelWahl;
-    stufenUebernehmen(out); bauerUebernehmen(out); schlagenUebernehmen(out);
+    stufenUebernehmen(out); bauerUebernehmen(out); schlagenUebernehmen(out); mattbilderUebernehmen(out);
     return out;
   }
   // Seit 22.12.2026 ist in Kapitel 2 jede Runde ein eigener Stein (id, id-2, id-3 …). Wer die Station vorher geschafft hat,
@@ -94,6 +94,12 @@
   function schlagenUebernehmen(d) {
     const n = d.stars['k2-schlagen']; if (d.schlagenK2 || !n || d.stars['k2-was-schlagen']) return;
     d.stars['k2-was-schlagen'] = n; d.ausgegeben = (Number(d.ausgegeben) || 0) + n;
+  }
+  // Seit 27.12.2026 sind die vier Mattbilder des Mattturms eine Station. Wer alle vier geschafft hatte, behält sie (die schwächsten Sterne zählen).
+  function mattbilderUebernehmen(d) {
+    const alt = ['k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach'].map(id => d.stars[id] || 0); if (d.stars['k5-mattbilder'] || !alt.some(Boolean)) return;
+    const n = Math.min(...alt), summe = alt.reduce((x, y) => x + y, 0); ['k5-grundreihe', 'k5-todeskuss', 'k5-treppe', 'k5-einfach'].forEach(id => { delete d.stars[id]; });
+    if (n) d.stars['k5-mattbilder'] = n; d.ausgegeben = Math.max(0, (Number(d.ausgegeben) || 0) - (summe - n));
   }
   const store = {
     load() { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; } return pruefeStand(d); },
@@ -717,7 +723,7 @@
       if (karteVon(ci)) {
         // Lehrkraft 18.12.: Das Katzendorf hat eine eigene Karte mit Figuren-Ländern; die Liste bleibt aufklappbar (22.12.: auch der Mäusehafen)
         const pos = html.lastIndexOf('<div class="wege');
-        html = html.slice(0, pos) + `<button class="btn primary kd-rein"${ci === 0 ? ' id="kd-rein"' : ''} data-karte="${ci}">${ci === 0 ? '🏡 Ins Katzendorf' : /^Die /.test(ch.name) ? '🏟️ In die ' + escHtml(ch.name.replace(/^Die /, '')) : '⚓ In den ' + escHtml(ch.name.replace(/^Der /, ''))}</button><details class="kd-liste"><summary>Alle Stationen als Liste</summary>` + html.slice(pos) + '</details>';
+        html = html.slice(0, pos) + `<button class="btn primary kd-rein"${ci === 0 ? ' id="kd-rein"' : ''} data-karte="${ci}">${ci === 0 ? '🏡 Ins Katzendorf' : /^Die /.test(ch.name) ? '🏟️ In die ' + escHtml(ch.name.replace(/^Die /, '')) : (ch.id === 'k2' ? '⚓' : ORT_SYMBOL[ch.id] || '⚓') + ' In den ' + escHtml(ch.name.replace(/^Der /, ''))}</button><details class="kd-liste"><summary>Alle Stationen als Liste</summary>` + html.slice(pos) + '</details>';
       }
       html += `<div class="tools" style="margin-top:12px"><button class="linkbtn" data-story="${ci}">📖 Geschichte ansehen</button></div></section>`;
     });
@@ -837,7 +843,7 @@
     const handlers = halt.handlers, regel = halt.regel;
     if (!bleib) app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
     Object.assign(regel, { canSelect: () => false, isTarget: () => false, autoFrom: () => -1 });
-    const welt = bleib ? bleib.welt : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
+    const welt = bleib ? bleib.welt : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : ch.id === 'k5' && window.TURM ? window.TURM(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
     const board = bleib ? bleib.board : Board($('#board'), { ...welt, zug: buehne && !st.zeit ? window.BUEHNE.spur : null, geholt: buehne ? window.BUEHNE.geholt : null, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
     Object.assign(halt, { welt, board });
     if (buehne) board.neueAufgabe();
@@ -975,6 +981,8 @@
         // Befund C-18: Erst die Ergebniskarte mit den Sternen, dann die Abschlussszene. Danach geht es zur Übersicht;
         // die Ankunft im nächsten Ort kommt, wenn das Kind dort die erste Station öffnet (nicht gleich hinterher).
         const endeSzene = st.boss && stars > 0 && !seen(ch.id + '-ende') && choice !== 'Nochmal';
+        // Johannes 27.12.: Im Mattturm steigt das Kätzchen erst ganz hinauf, das Licht geht an und man sieht den ganzen Turm; dann beginnt die Geschichte
+        if (endeSzene && imDorf(ci, opts) && karteVon(ci).finale) { await karteVon(ci).finale(); if (!alive()) return; }
         if (endeSzene) { await showScene(ch.id, 'ende', alive); markSeen(ch.id + '-ende'); if (!alive()) return; }
         // Lehrkraft 20.12. (K.-o.-Turnier): Szene nach einer gewonnenen Runde, z. B. „Der Baron wirft Krümel raus“
         if (st.nachSzene && stars > 0 && !seen(ch.id + '-' + st.nachSzene) && choice !== 'Nochmal') { await showScene(ch.id, st.nachSzene, alive); markSeen(ch.id + '-' + st.nachSzene); if (!alive()) return; }
