@@ -295,7 +295,7 @@
     const markt = LAENDER.map((L, i) => (L.extra || []).map(([n, x, y, b]) => `<ellipse cx="${px(x, i) + b * .53}" cy="${py(y, i) + b * (n.includes('stand') ? .82 : .92)}" rx="${b * .5}" ry="${b * .13}" fill="url(#kd-fuss)"/><image href="bilder/${n}.webp?v=1" x="${px(x, i)}" y="${py(y, i)}" width="${b}" height="${b}" preserveAspectRatio="xMidYMin meet"/>`).join('')).join('');
     LAENDER.forEach((L, i) => { if (torHier(i)) s += landsaum(i); });
     let baeche = ''; // Kapitel 1: der Bach liegt über den Wegen, damit bei hochgeklappter Brücke kein Weg über das Wasser führt
-    if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=3" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
+    if (cfg.bucht) s += `<image href="bilder/${cfg.bucht}.webp?v=4" x="0" y="0" width="1080" height="${H}" preserveAspectRatio="none"/>`;
     else if (hoch()) { s += `<rect x="0" y="${NL * HH}" width="${LW}" height="200" fill="#DDEBF2"/>`;
       for (let i = 0; i < NL; i++) baeche += torHier(i) ? mauer(i) : `<g transform="translate(${LW} ${(i + 1) * HH}) rotate(90)">${bach(0, LW)}</g>`; }
     else { s += `<rect x="${NL * LW}" y="0" width="200" height="${H}" fill="#DDEBF2"/>`;
@@ -867,12 +867,12 @@
   // Sandplatz von oben, sechs Steine, zwei Extra-Stationen (Katzenkick, Tatze im Tor), rechts das Tor zum Königshof. Auf der Bank oben sitzen die Katzen, die schon zuschauen.
   const k3 = CA.KAPITEL.findIndex(c => c.id === 'k3');
   if (k3 >= 0) {
-    const HOCH = [400, 369, 373, 365, 365], ORT = [[215, 320], [440, 320], [665, 320], [800, 452], [560, 452], [530, 612]], P3 = CA.KAPITEL[k3].stationen.filter(s => !s.bonus);
+    const HOCH = [377, 367, 367, 367, 367], ORT = [[215, 320], [440, 320], [665, 320], [800, 452], [560, 452], [530, 612]], P3 = CA.KAPITEL[k3].stationen.filter(s => !s.bonus);
     const BUEHNE = ['k3-bauernschlacht', 'k3-damejagd', 'k3-tuerme', 'k3-springer', 'k3-koenige'], bn = s => BUEHNE.indexOf(s.id); // welches Bild (arena-stein-1 bis -5) zu welcher Station gehört, unabhängig von der Reihenfolge
     const ARENA = { name: 'Katzenarena', im: 'in der Katzenarena', nom: 'die Katzenarena', sub: 'Hier spielst du deine ersten Partien.', tint: '#F0D3A0', muster: 'keins', strasse: ['#B8743C', '#E6B36C'], label: [345, 172], figur: 'die Figuren', aus: 440, schritte: true,
       gruppen: [...new Set(CA.KAPITEL[k3].stationen.map(s => s.gruppe))], weg: [[215, 320], [800, 320], [800, 452], [345, 452], [345, 612], [530, 612]],
-      teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 339 / 420 } : { bild: 'arena-stein-' + (bn(s) + 1), breite: 1.7, seite: HOCH[bn(s)] / 440, stand: 3 } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
-      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]], paar: { frage: 'Willst du halten oder stürmen?', wort: 'Spielen' }, wahl: [{ name: 'Tatze im Tor', ids: ['k3-torwart'] }, { name: 'Du stürmst', ids: ['k3-sturm'] }] }] };
+      teile: P3.map((s, i) => ({ id: s.id, steine: [ORT[i]], nr: s.boss ? undefined : [String(i + 1)], symbol: s.boss ? 'pruef' : undefined, ortBild: s.boss ? { bild: 'karte-podest', breite: 2.25, seite: 390 / 420, stand: 'neu1' } : { bild: 'arena-stein-' + (bn(s) + 1), breite: 1.7, seite: HOCH[bn(s)] / 440, stand: 'neu1' } })), // Johannes 26.12.: gemalte Holzbühnen, die Prüfung ist ein Siegerpodest
+      abs: [{ id: 'k3-kick', form: 'kick', bild: 'karte-katzenkick', v: 2, name: 'Katzenkick', box: [98, 440, 232, 226], wege: [[[345, 548], [318, 548]]] }, { id: 'k3-torwart', form: 'kick', bild: 'karte-torwart', v: 2, name: 'Tatze im Tor', box: [694, 526, 216, 202], wege: [[[616, 610], [708, 610]]], paar: { frage: 'Willst du halten oder stürmen?', wort: 'Spielen' }, wahl: [{ name: 'Tatze im Tor', ids: ['k3-torwart'] }, { name: 'Du stürmst', ids: ['k3-sturm'] }] }] };
     CA.arenakarte = karte({ ci: k3, LAENDER: [ARENA], sprecher: 'tatze', bucht: 'arena-schachrasen', neugier: true, tor: 'Tor', schildX: 948, ANKUNFT: [''], extra: () => (window.ARENA_KARTE ? window.ARENA_KARTE() : ''),
       weiter: { name: 'Königshof', kap: 'Kapitel 4', zum: 'zum Königshof', nom: 'der Königshof' },
       startText: 'Willkommen in der Katzenarena! Noch schaut kaum jemand zu. Tippe auf den leuchtenden Stein und zeig, was du kannst!',

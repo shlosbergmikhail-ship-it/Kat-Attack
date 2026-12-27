@@ -157,7 +157,7 @@
     const cls = ['wk-bau', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.fertig ? 'fertig' : ''].join(' ');
     let s = `<g class="${cls}" data-bau="${id}">` + (O.jetzt ? `<ellipse class="wk-glanz" cx="${x}" cy="${y + 24}" rx="${id in GEMALT ? 82 : 66}" ry="${id in GEMALT ? 45 : 31}" fill="none" stroke="#FFD36B" stroke-width="6"/>` : '')
       + (id in GEMALT ? '' : insel(x, y + 24, 58, 27, INSEL_FARBE[id] || '#BFCB72'));
-    if (id in GEMALT) { const b = 152, h = b * 1.05; s += `<ellipse cx="${x}" cy="${y + 50}" rx="66" ry="20" fill="#4A2A14" opacity=".2"/><svg x="${x - b / 2}" y="${y + 66 - h}" width="${b}" height="${h}" viewBox="${GEMALT[id] * 400} 0 400 420"><image href="bilder/karte-orte.webp?v=1" width="1200" height="420"/></svg>`; } else
+    if (id in GEMALT) { const b = 152, h = b * 1.05; s += `<ellipse cx="${x}" cy="${y + 50}" rx="66" ry="20" fill="#4A2A14" opacity=".2"/><svg x="${x - b / 2}" y="${y + 66 - h}" width="${b}" height="${h}" viewBox="${GEMALT[id] * 400} 0 400 420"><image href="bilder/karte-orte.webp?v=2" width="1200" height="420"/></svg>`; } else
     s += zeichner ? zeichner(P) : '';
     if (!O.offen) s += NEBEL(x, y + 24);
     if (O.fertig && !(id in GEMALT)) s += fahne(iso(x, y + 24), 30, 14, 0, 30, O.gold ? '#F2B33D' : '#DDE2EA');

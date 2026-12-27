@@ -47,10 +47,10 @@ Das ist eine Übersicht, keine Rechtsberatung.
 | 28 | **Ersetzt am 27.12.** Seepferdchen (Seepferdchen-Duell) | `seepferd-weiss.webp`, `seepferd-schwarz.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
 | 29 | **Ersetzt am 27.12.** Seeigel (Seepferdchen-Duell) | `seeigel.webp`, `seeigel-orange.webp` (umgefärbt), `karte-seepferdchen.webp` | 25.12. |
 | 40 | **Ersetzt am 27.12.** Rettungsring (Hafenbecken) | `ring-hinten.webp`, `ring-vorn.webp` | 26.12. |
-| 56 | Katzenkick-Tor (Katzenarena) | `karte-katzenkick.webp`, `karte-torwart.webp` (gespiegelt, mit Tatze) | 25.12. |
-| 57 | Siegerpodest (Prüfung der Katzenarena) | `karte-podest.webp` | 26.12. |
-| 58 | Schachrasen (Mitte der Katzenarena) | `arena-schachrasen.webp` | 26.12. |
-| 59 | Holzbühne und Staubwolke (fünf Steine der Katzenarena) | `arena-stein-1.webp` bis `arena-stein-5.webp` | 26.12. |
+| 56 | **Ersetzt am 27.12.** Katzenkick-Tor (Katzenarena) | `karte-katzenkick.webp`, `karte-torwart.webp` (gespiegelt, mit Tatze) | 25.12. |
+| 57 | **Ersetzt am 27.12.** Siegerpodest (Prüfung der Katzenarena) | `karte-podest.webp` | 26.12. |
+| 58 | **Ersetzt am 27.12.** Schachrasen (Mitte der Katzenarena) | `arena-schachrasen.webp` | 26.12. |
+| 59 | **Ersetzt am 27.12.** Holzbühne und Staubwolke (fünf Steine der Katzenarena) | `arena-stein-1.webp` bis `arena-stein-5.webp` | 26.12. |
 
 Hinweise:
 
@@ -75,6 +75,21 @@ Diese Bilder sind mit dem **bezahlten Starter-Tarif** neu entstanden, ohne die a
 | 75 | Seeigel | `seeigel.webp`, `seeigel-orange.webp`, `karte-seepferdchen.webp` | 29 | `asset_rh3xpqJh34M7oxdjhPTCGJsc` | 2709 | `docs/bilder/figuren/hafen2-seeigel.jpg` |
 | 76 | Rettungsring | `ring-hinten.webp`, `ring-vorn.webp` | 40 | `asset_ppuMtDc4vQjkDSWxnktCJDMt` | 2710 | `docs/bilder/figuren/hafen2-rettungsring.jpg` |
 | 77 | Hafenkarte (Bucht) | `hafen-bucht.webp` | 3 | `asset_2KvnPi7dkjfVXSht6asKZEqE` | 2712 | `docs/bilder/figuren/hafen2-bucht.jpg` |
+
+## Neu im Starter-Tarif: Katzenarena und Landkarte (27.12.2026)
+
+Wie beim Mäusehafen: Starter-Tarif, Modell `bfl-flux-2-klein-9b`, 1 Credit pro Bild, keine alten Bilder als Vorlage. Bauskripte: `tools/arena-neu/`. Die Schachfiguren auf den Bühnen, Trainerin Tatze und der Grund der Arena-Karte sind noch nicht ersetzt.
+
+| Nr. | Was | Dateien in `bilder/` | ersetzt Nr. | Kennung | Seed | Vorlage |
+|---|---|---|---|---|---|---|
+| 78 | Tor der Katzenarena | `karte-katzenkick.webp`, `karte-torwart.webp` | 56 | `asset_iETr68sRSz7Jopx44VHUAH4N` | 2801 | `docs/bilder/figuren/arena2-tor.jpg` |
+| 79 | Siegerpodest | `karte-podest.webp` | 57 | `asset_ysHkLFBLNmRDQyKK8k39q8t3` | 2802 | `docs/bilder/figuren/arena2-podest.jpg` |
+| 80 | Rasen (Felder hell und dunkel nachgefärbt) | `arena-schachrasen.webp` | 58 | `asset_sBRRdJppyPpKStx7PNasF4CH` | 2803 | `docs/bilder/figuren/arena2-rasen.jpg` |
+| 81 | Holzbühne | `arena-stein-1.webp` bis `arena-stein-5.webp` | 59 | `asset_ebqnDaj2XrCqTLHeHSBzU8mz` | 2804 | `docs/bilder/figuren/arena2-buehne.jpg` |
+| 82 | Staubwolke | `arena-stein-1.webp` bis `arena-stein-5.webp` | 59 | `asset_i4xMQ3JNfexprkgEWeLrwcjx` | 2805 | `docs/bilder/figuren/arena2-staubwolke.jpg` |
+| 83 | Landkarte: Katzendorf | `karte-orte.webp` | 64 | `asset_hYKfHyu21TeLsZ7diN3NUUEP` | 2806 | `docs/bilder/figuren/ort2-katzendorf.jpg` |
+| 84 | Landkarte: Mäusehafen | `karte-orte.webp` | 65 | `asset_bYGdyguwBdTSZFrH5PAf7tKt` | 2807 | `docs/bilder/figuren/ort2-maeusehafen.jpg` |
+| 85 | Landkarte: Katzenarena | `karte-orte.webp` | 66 | `asset_5n5u2UiWuQS4mHnB9ijp8dT2` | 2808 | `docs/bilder/figuren/ort2-katzenarena.jpg` |
 
 ## Erstellt, aber nicht im Spiel
 
@@ -278,7 +293,7 @@ Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_9wgHghcaQs8DNy646gxJjqFK`
 **39. Bildbogen Pferderennen (Kapitel 1)**  
 Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_or6zZLFU1zaPLToT4CXdd3NG`. Schimmel, Rappe, Heuballen, Karotten, Brunnen, Zielflaggen, Siegerkranz, Hürde (nicht verwendet). Datei: `docs/bilder/figuren/rennen-figuren.jpg`.
 
-**40. Seerosenteich von oben (Pferderennen)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
+**40. Seerosenteich von oben (Pferderennen)**  
 Modell `bfl-flux-2-klein-9b`, 1 Credit, Kennung `asset_9YUkB52GUKNFoEL7vk7Yf9EG`. Datei: `docs/bilder/figuren/rennen-teich.jpg`.
 
 **41. Turnierteppich als Start und Ziel (Pferderennen)**  
@@ -326,21 +341,21 @@ Modell `bfl-flux-2-klein-9b`, je 1 Credit. Schwarz-weiß `asset_Hy3QgPz2rseLa6WP
 **55. Bauernrutsche (Prototyp): Rutsche mit Heu, Kulisse Burghof, Turm für die Karte**  
 Modell `bfl-flux-2-klein-9b`, je 1 Credit, zusammen 3. Kennungen `asset_JoFWszKozbXf5goNqTX8FRaA` (`rutsche-dinge.jpg`), `asset_pJ9xiW8SJKtsbEPHNosnzEKJ` (`kulisse-burghof.jpg`), `asset_3znmBhBftmRaxe3R3AWx58rr` (`karte-rutsche.jpg`), alle in `docs/bilder/figuren/`. Ausgeschnitten mit `tools/rutsche-bilder.py`.
 
-**40. Rettungsring**  
+**40. Rettungsring** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_6WdaQ9Xto48oXgQEbJyUsFor`, Seed 2612, 26.12.2026, 1 Credit, Tarif `cu-basic`
 
 > A single classic lifebuoy ring floating flat, seen from a low three-quarter angle so the ring appears as a wide flat ellipse (about twice as wide as high) with a big clearly open hole in the middle. Fat round tube, four broad red segments alternating with four cream-white segments, a thin beige rope looped loosely around the outside, held at the white segments. Hand-drawn children's storybook game icon style: thick clean dark brown outlines, soft flat cel shading, gentle highlight on top, warm colours. No text, no letters, no water, no shadow, no character. Centered, completely visible with generous margin. Plain uniform solid bright green background (#00FF00), the same green visible through the hole.
 
-**56. Katzenkick-Tor (Karte der Katzenarena)**  
+**56. Katzenkick-Tor (Karte der Katzenarena)** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_TfTEaDWb6w85cjbDa3RUzYSL`, Seed 3107, 25.12.2026, 1 Credit. Der Prompt steht bei Scenario als Textdatei (`asset_T46Mv2PNLSHrZBVVcpLm4R7W`). Holztor mit Netz, Wimpelkette, Laterne und Fußball. Vorlage: `docs/bilder/figuren/katzenkick-tor.jpg`. Freigestellt, die vordere Querlatte ist nachträglich ergänzt (26.12., ohne Scenario).
 
-**57. Siegerpodest**  
+**57. Siegerpodest** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_9r3x4NSfnN81DnFBj5dhCz6w`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Holzpodest mit drei Stufen, roten Teppichen und Pokal mit Katzenohren. Datei: `docs/bilder/figuren/arena-podest.jpg`.
 
-**58. Schachrasen**  
+**58. Schachrasen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_GiwVimMGhdf4uJ4LWbc7aNyU`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 56. Gemähter Rasen von oben; aus den gemalten Feldern als genaues 8x8-Brett zusammengesetzt und in `arena-karte.webp` eingefügt. Datei: `docs/bilder/figuren/arena-rasen.jpg`.
 
-**59. Holzbühne und Staubwolke**  
+**59. Holzbühne und Staubwolke** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_GPc4ssB5R27c86hoxGibJ6Yc`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 57. Die Figuren darauf stammen aus `stationen-figuren-gold.jpg` (Kapitel 1), schwarze Figuren umgefärbt. Datei: `docs/bilder/figuren/arena-buehne-staubwolke.jpg`.
 
 **60. Ruderboot im Mäusehafen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
@@ -355,11 +370,11 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_zcZGP5GWgyPjTuaeWdbRKuyD`, Seed 261
 **63. Kai mit Kran, Kisten, Laterne und Poller** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_awTXR6cbva1kmEJ54HcvfLet`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 62. Kran, Kisten, Laterne und Poller einzeln ausgeschnitten und auf den Kai `bilder/hafen-kai.webp` gesetzt, der vor Flosses Schiff liegt. Am selben Tag: `hafen-bucht.webp` scharf aus dem Original (Bild 3) neu gebaut. Datei: `docs/bilder/figuren/hafen-kai.jpg`.
 
-**64. Landkarte: Katzendorf**  
+**64. Landkarte: Katzendorf** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_AieHe24jGdwb3aQRq5se92ny`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-katzendorf.jpg`.
 
-**65. Landkarte: Mäusehafen**  
+**65. Landkarte: Mäusehafen** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_c5Sc1q8AkrSfa9vb87m9YNeV`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-maeusehafen.jpg`.
 
-**66. Landkarte: Katzenarena**  
+**66. Landkarte: Katzenarena** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_QPGp2pCziYa3PpajkLoP82ou`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `docs/bilder/figuren/ort-katzenarena.jpg`.
