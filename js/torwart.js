@@ -63,55 +63,58 @@
       o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(bis, t + dauer); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dauer + 0.02);
     } catch (e) { /* ohne Ton geht es auch */ }
   }
+  // Johannes 27.12.: Beide Fußballspiele laufen auf dem normalen Brett (js/board.js). Tippen, Ziehen, gelbe Markierung, Punkte und
+  // Gleiten sind dadurch genau wie überall sonst. Hier kommt nur der Rasen dazu und das Tor am Brettrand (oben = das Tor steht oben).
+  const feld = (c, r) => c + 8 * (r - 1), ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return true; } };
+  function spielfeld(oben) {
+    const brett = document.querySelector('#app .board-wrap #board'), e = document.createElement('div'), tor = document.createElement('div'); e.className = 'ti-platz' + (oben ? ' sturm' : '');
+    tor.className = 'ti-tor'; tor.setAttribute('aria-hidden', 'true'); tor.innerHTML = '<div class="ti-netz-box"><img class="ti-tatze" src="bilder/torwart-tatze.webp?v=1" alt="" draggable="false"><span class="ti-netz"></span></div>';
+    brett.replaceWith(e); e.append(...(oben ? [tor, brett] : [brett, tor])); brett.insertAdjacentHTML('beforeend', '<span class="ti-raum" aria-hidden="true"></span>');
+    return { e, brett, leer() { tor.querySelectorAll('.ti-ball').forEach(x => x.remove()); },
+      insNetz(c, ziel = c) { const k = document.createElement('span'); k.className = 'ti-ball'; k.innerHTML = ball; k.style.setProperty('--c', c); tor.appendChild(k); void k.offsetWidth; k.classList.add('drin'); k.style.setProperty('--c', ziel); }, // der Ball rollt vom Brett ins Netz
+      gehalten(c, r) { const k = document.createElement('span'); k.className = 'ti-weg'; k.innerHTML = ball; k.style.left = c * 12.5 + '%'; k.style.top = (8 - r) * 12.5 + '%'; brett.appendChild(k); setTimeout(() => k.remove(), 450); } };
+  }
+  root.Torwart.spielfeld = spielfeld;
+
   CA.TYPES.torwart = (ctx, st) => {
-    const wrap = document.querySelector('#app .board-wrap'), alt = wrap.querySelector('#board'); if (alt) alt.hidden = true;
-    const e = document.createElement('div'); e.className = 'ti-platz';
-    let f = ''; for (let r = 8; r > 0; r--) for (let c = 0; c < 8; c++) f += `<button type="button" class="ti-f ${(c + r) % 2 ? 'dunkel' : 'hell'}" data-c="${c}" data-r="${r}" aria-label="${'abcdefgh'[c]}${r}"></button>`;
-    e.innerHTML = `<div class="ti-brett">${f}</div><span class="ti-raum" aria-hidden="true"></span><div class="ti-tor" aria-hidden="true"><img class="ti-tatze" src="bilder/torwart-tatze.webp?v=1" alt="" draggable="false"><span class="ti-netz"></span></div><div class="ti-ebene" aria-hidden="true"></div>`;
-    wrap.appendChild(e);
-    const felder = [...e.querySelectorAll('.ti-f')], ebene = e.querySelector('.ti-ebene'), knopf = (c, r) => felder[(8 - r) * 8 + c], ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return true; } };
-    const bild = p => `background-image:url('${root.PIECE_IMG[p]}')`, setz = (el, c, r) => { el.style.setProperty('--c', c); el.style.setProperty('--r', 8 - r); };
-    let S, figur, els, sperre, gesagt;
-    function zeichne() {
-      setz(figur, S.c, S.r); figur.style.backgroundImage = `url('${root.PIECE_IMG[S.art]}')`;
-      const Z = sperre ? [] : ziele(S);
-      felder.forEach(x => { x.className = x.className.replace(/ (geht|schlag|gefahr|tipp)/g, ''); x.disabled = false; });
-      Z.forEach(z => knopf(z.c, z.r).classList.add(z.b ? 'schlag' : 'geht', ...(S.gehalten < UEBEN && bedroht(S, z.c, z.r) ? ['gefahr'] : [])));
-      S.bauern.forEach(b => els[b.id] && els[b.id].classList.toggle('eng', b.r <= 2));
-      ctx.counter(`${S.gehalten} gehalten`);
+    const F = spielfeld(false), { e, brett } = F, b = ctx.board;
+    let S, sperre, gesagt, serie = 0;
+    function zeichne(tipp) {
+      const marks = {}; if (!sperre) ziele(S).forEach(z => { marks[feld(z.c, z.r)] = (z.b ? 'cap' : 'dot') + (S.gehalten < UEBEN && bedroht(S, z.c, z.r) ? ' rot' : ''); });
+      if (tipp) marks[feld(tipp.c, tipp.r)] = 'hint ' + (marks[feld(tipp.c, tipp.r)] || '');
+      const da = !S.weg; b.set({ marks, pieces: [...(da ? [{ id: 'tor' + serie, p: S.art, sq: feld(S.c, S.r) }] : []), ...S.bauern.map(x => ({ id: 'b' + x.id, p: 'p', sq: feld(x.c, x.r) }))] });
+      b.select(da && !sperre ? feld(S.c, S.r) : -1);
+      brett.classList.toggle('eng', S.bauern.some(x => x.r <= 2)); ctx.counter(`${S.gehalten} gehalten`);
     }
-    function stelle(b) { const x = document.createElement('i'); x.className = 'ti-bauer kommt'; x.innerHTML = `<b style="${bild('p')}"></b>${ball}`; setz(x, b.c, b.r); ebene.appendChild(x); els[b.id] = x; }
-    function insNetz(b) { // der Ball rollt ins Netz und bleibt dort liegen, der Bauer geht vom Platz
-      const x = els[b.id], n = S.netz++; if (x) { x.classList.add('raus'); setTimeout(() => x.remove(), 500); } delete els[b.id];
-      const k = document.createElement('span'); k.className = 'ti-ball'; k.innerHTML = ball; k.style.setProperty('--c', b.c); k.style.setProperty('--r', 8 - b.r); ebene.appendChild(k); void k.offsetWidth; k.style.setProperty('--c', [0.6, 6.4, 1.7][n] ?? 5.3); k.style.setProperty('--r', 8.05); ton(300, 0.3, 0.07, 0, 130);
-    }
+    const insNetz = x => { ton(300, 0.3, 0.07, 0, 130); F.insNetz(x.c, [0.6, 6.4, 1.7][S.netz++] ?? 5.3); };
     const einmal = (id, t, k) => { if (gesagt[id]) return false; gesagt[id] = 1; ctx.say(t, k); return true; };
     async function tippe(c, r) {
-      if (sperre) return; if (c === S.c && r === S.r) return;
-      if (!ziele(S).some(z => z.c === c && z.r === r)) { figur.classList.remove('nein'); void figur.offsetWidth; figur.classList.add('nein'); ctx.say(r > RAUM ? 'So weit darf der Torwart nicht raus. Er bleibt im Strafraum.' : S.art === 'R' ? 'Der Turm zieht gerade.' : 'Die Dame zieht gerade oder schräg.', 'bad'); return; }
-      sperre = true; const b = ziehe(S, c, r); zeichne(); const z = ruhig() ? 0 : 1; ton(340, 0.05, 0.05);
-      if (!await ctx.wait(210 * z)) return;
-      if (b) { const x = els[b.id]; delete els[b.id]; if (x) { x.classList.add('gehalten'); setTimeout(() => x.remove(), 420); } ton(520, 0.09, 0.08); ton(780, 0.14, 0.08, 0.07); if (!einmal('halt', 'Gehalten!', 'good') && S.gehalten % 5 === 0 && S.gehalten !== WECHSEL) ctx.say(`Schon ${S.gehalten} gehalten!`, 'good'); }
-      if (S.gehalten >= WECHSEL && S.art === 'R') { S.art = 'Q'; figur.classList.add('wechsel'); setTimeout(() => figur.classList.remove('wechsel'), 700); [523, 659, 784].forEach((h, i) => ton(h, 0.16, 0.07, i * 0.09)); zeichne(); ctx.say('Auswechslung! Jetzt steht die Dame im Tor.', 'good'); if (!await ctx.wait(900 * z)) return; }
-      const L = lauf(S); if (L.umgerannt) { const x = els[L.umgerannt.id]; if (x) setz(x, c, r); figur.classList.add('umgerannt'); if (!await ctx.wait(330 * z)) return; }
-      S.bauern.forEach(q => els[q.id] && setz(els[q.id], q.c, q.r)); Object.keys(els).forEach(id => { if (!S.bauern.some(q => q.id === +id) && ![L.umgerannt, ...L.tore].some(q => q && q.id === +id)) { els[id].remove(); delete els[id]; } });
-      if (L.umgerannt) { L.umgerannt.c = c; L.umgerannt.r = r; insNetz(L.umgerannt); figur.classList.remove('umgerannt'); } L.tore.forEach(insNetz);
-      if (S.tore >= LEBEN) { zeichne(); return ende(); }
-      if (L.umgerannt) ctx.say('Umgerannt! Bauern schlagen schräg nach vorn.', 'bad'); else if (L.tore.length) ctx.say(S.tore === LEBEN - 1 ? 'Tor! Noch ein Ball, dann ist Schluss.' : 'Tor! Halte zuerst den Bauern, der am nächsten ist.', 'bad');
-      kommt(S, Math.random).forEach(stelle); if (!S.bauern.length) { S.vorrat = 1; kommt(S, Math.random).forEach(stelle); }
-      if (!await ctx.wait(190 * z)) return; sperre = false; zeichne();
+      if (sperre) return; if (c === S.c && r === S.r) return zeichne();
+      if (!ziele(S).some(z => z.c === c && z.r === r)) { zeichne(); ctx.shake(); ctx.say(r > RAUM ? 'So weit darf der Torwart nicht raus. Er bleibt im Strafraum.' : S.art === 'R' ? 'Der Turm zieht gerade.' : 'Die Dame zieht gerade oder schräg.', 'bad'); return; }
+      sperre = true; const x = ziehe(S, c, r), z = ruhig() ? 0 : 1; zeichne(); ton(340, 0.05, 0.05);
+      if (!await ctx.wait(270 * z)) return;
+      if (x) { F.gehalten(c, r); ton(520, 0.09, 0.08); ton(780, 0.14, 0.08, 0.07); if (!einmal('halt', 'Gehalten!', 'good') && S.gehalten % 5 === 0 && S.gehalten !== WECHSEL) ctx.say(`Schon ${S.gehalten} gehalten!`, 'good'); }
+      if (S.gehalten >= WECHSEL && S.art === 'R') { S.art = 'Q'; serie++; [523, 659, 784].forEach((h, i) => ton(h, 0.16, 0.07, i * 0.09)); zeichne(); b.flash(feld(c, r), 'good', 800); ctx.say('Auswechslung! Jetzt steht die Dame im Tor.', 'good'); if (!await ctx.wait(900 * z)) return; }
+      const L = lauf(S), U = L.umgerannt;
+      if (U) { S.bauern.push(U); [U.c, U.r] = [c, r]; S.weg = true; zeichne(); b.flash(feld(c, r), 'bad', 500); if (!await ctx.wait(620 * z)) return; S.bauern.splice(S.bauern.indexOf(U), 1); S.weg = false; serie++; insNetz(U); }
+      L.tore.forEach(insNetz); zeichne();
+      if (S.tore >= LEBEN) return ende();
+      if (U) ctx.say('Umgerannt! Bauern schlagen schräg nach vorn.', 'bad'); else if (L.tore.length) ctx.say(S.tore === LEBEN - 1 ? 'Tor! Noch ein Ball, dann ist Schluss.' : 'Tor! Halte zuerst den Bauern, der am nächsten ist.', 'bad');
+      kommt(S, Math.random); if (!S.bauern.length) { S.vorrat = 1; kommt(S, Math.random); }
+      zeichne(); if (!await ctx.wait(260 * z)) return; sperre = false; zeichne();
     }
     function ende() {
       const n = S.gehalten, alt = CA.rekord(st.id + '-gehalten', n); ctx.say('Das Netz ist voll! Abpfiff!');
       ctx.later(() => ctx.finish(sterne(n), `Du hast ${n} ${n === 1 ? 'Ball' : 'Bälle'} gehalten! ` + (alt && n > alt ? `Neuer Rekord! Vorher waren es ${alt}.` : alt ? `Dein Rekord: ${alt}.` : 'Das ist dein erster Rekord.')), 1500);
     }
     function start() {
-      ctx.bump(); ebene.innerHTML = ''; figur = document.createElement('i'); figur.className = 'ti-figur'; ebene.appendChild(figur); els = {}; gesagt = {}; sperre = false; S = neu(); S.netz = 0;
-      [[5, 4], [2, 7]].forEach(([c, r]) => { const b = { id: ++S.nr, c, r }; S.bauern.push(b); stelle(b); }); S.vorrat = 0; zeichne(); ctx.say(st.intro);
+      ctx.bump(); F.leer(); gesagt = {}; sperre = false; serie++; S = neu(); S.netz = 0;
+      [[5, 4], [2, 7]].forEach(([c, r]) => S.bauern.push({ id: ++S.nr, c, r })); S.vorrat = 0; b.neueAufgabe(); zeichne(); ctx.say(st.intro);
     }
-    e.addEventListener('click', x => { const k = x.target.closest('.ti-f'); if (k) tippe(+k.dataset.c, +k.dataset.r); });
+    ctx.select(sq => !sperre && sq === feld(S.c, S.r), null, () => (sperre ? -1 : feld(S.c, S.r))); // nur eine Figur: Tippen aufs Ziel reicht, Ziehen geht auch
+    b.on('move', (von, nach) => tippe(nach & 7, (nach >> 3) + 1)); b.on('select', () => {}); b.on('tap', () => {});
     e.pruef = () => S; e.tippe = tippe; e.frei = () => !sperre; // für Tests
-    ctx.buttons({ restart: start, tip: () => { if (sperre) return; const z = rat(S); if (z) { zeichne(); knopf(z.c, z.r).classList.add('tipp'); } } });
+    ctx.buttons({ restart: start, tip: () => { if (!sperre) zeichne(rat(S)); } });
     start();
   };
 })(typeof window !== 'undefined' ? window : globalThis);

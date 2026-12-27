@@ -24,7 +24,7 @@ const root = path.join(__dirname, '..'), sleep = ms => new Promise(r => setTimeo
   const zug = async gut => { const { K, R, q, sp } = e.pruef(), z = gut ? K.gewinner(R, q).sort((a, b) => K.zugWert(R, q, a) - K.zugWert(R, q, b))[0] : K.weiss(R, q).find(z => K.zugWert(R, q, z) < 0) || K.weiss(R, q)[0]; await (z.schlag ? e.tippe(q & 7, (q >> 3) + 1) : e.tippe(sp[z.i], z.r)); await frei(); };
   t(!!e && f.st.bonus && f.st.ohneGold && CA.findStation('k3-torwart').st.danach.id === 'k3-sturm', 'Station offen, freiwillig, Tatze fragt nach dem Spiel im Tor');
   while (e.pruef().nr < 4) await zug(true);
-  t(!e.querySelector('.ti-f.gefahr'), 'Ab dem fünften Tor ohne rote Felder');
+  t(!e.querySelector('.sq.m-rot'), 'Ab dem fünften Tor ohne rote Felder');
   for (let n = 0; n < 120 && !e.pruef().fehler; n++) await zug(false);
   t(e.pruef().fehler === 1 && P.sturm.nr === e.pruef().nr, 'Gehalten: dasselbe Rätsel noch einmal, Stand gemerkt');
   e = await auf(); t(e.pruef().nr === P.sturm.nr && e.pruef().fehler === 1, 'Wer zurückkommt, macht beim selben Tor weiter');
