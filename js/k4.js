@@ -295,7 +295,7 @@
     const gefahrMark = arten => ['gefahr', ...arten.slice(0, 3).map((a, i) => `g${i + 1}-${a}`), arten.length > 1 ? `gz${Math.min(3, arten.length)}` : ''].filter(Boolean).join(' ');
     function legende() {
       const da = new Set(T.bd.filter(p => p && p !== 'K').map(p => p.toLowerCase()));
-      const html = ['q', 'r', 'b', 'n', 'p'].filter(a => da.has(a)).map(a => `<span class="gefahr-leg"><i class="g1-${a}"></i>${FARBNAME[a]}</span>`).join('');
+      const html = ['q', 'r', 'b', 'n', 'p'].filter(a => da.has(a)).map(a => `<span class="gefahr-leg"><i class="g1-${a}"></i><img src="${window.PIECE_IMG[a]}" alt="">${FARBNAME[a]}</span>`).join('');
       ctx.tray(showDanger && html ? `<div class="gefahr-legende">${html}</div>` : null);
     }
     function dist(bd, from, to, bad) {
