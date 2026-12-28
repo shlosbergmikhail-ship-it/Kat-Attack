@@ -673,3 +673,16 @@ Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_km26YigwuP8fEcch8
 Modell `bfl-flux-2-klein-9b`, 28.12.2026, 12 Läufe mit je 3 Bildern (36 Credits), Seeds 9701–9712, Vorlage jeweils „macht Mut“ aus Nr. 211/214. Die übrigen Tanzfiguren sind Haltungen aus Nr. 211/214 und Spiegelungen (`tools/kaetzchen/ausgeben.py`). Verwendet: Wirbelwind `asset_F6wdiT8fLD4c5M1oYpJja3rV`, `asset_osCGyKUMvZq6XwDENaiCYRPM`; Schleckermaul `asset_Tu4cYpHjfLfgSbt2oJcMyhP6`, `asset_BVrJzj2A6vRBPJFgPiuCPThq`; Schlaukopf `asset_Jg15ZUN3ymrPW9GhXDGzAcbz`, `asset_1QnAd1Erd9onoaLAm4uNtQs3`; Spürnase `asset_2Z3AESmGGNiuX3TA4jm3Vn3P`, `asset_hmfV3TF2tsSC1b3FfKroTSLA`; Wolkengucker `asset_jRsP2dzs221nCJADZp6eAZd2`, `asset_C3gu7Zgum1sD5moRwzKqgcGf`; Plaudertasche `asset_nidMbupu5u5Zj75iThJhqiUt`, `asset_vAauiMa2djVtshQEQpf23Vvf`.
 
 Nr. 204 bis 215 sind seit 28.12. im Spiel: `rot` = Wirbelwind, `grau` = Schleckermaul, `sw` = Schlaukopf, `creme` = Spürnase, `weiss` = Wolkengucker, `plauder` = Plaudertasche.
+
+**216 bis 222. Schachcafé: Krümel sitzt gegenüber, Tisch im Café** (`bilder/cafe-kr-*.webp`, `cafe-holz.webp`, `cafe-tasse.webp`, `cafe-kuchen.webp`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 21 Credits (zwei Läufe mit 4 Bildern, fünf mit 2, einer mit 3). Vorlage für 216: Krümel aus der Geschichte (`docs/bilder/figuren/kruemel.png`, als `asset_GwMPvymcuayeqsrmEaReLeAe` hochgeladen), für 217 bis 221: Bild 216. Quellen `docs/bilder/figuren/cafe/`, zusammengesetzt mit `tools/cafe/bauen.py`. Der Brettrahmen (`brett-cafe.webp`) ist gezeichnet, der Raum (`cafe-raum.webp`) stammt aus der Geschichte (`cafe-innen.jpg`), beides ohne Credits.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 216 | Krümel ruhig | `asset_4FqaoTyChCpRZwnCRZ9uu4Ji` | 8101 |
+| 217 | grübelt | `asset_aU1wheofPxXpCCee1RHr8Fda` | 8131 |
+| 218 | freut sich | `asset_Gxx42tGbz44WBdXNeutoeRqn` | 8122 |
+| 219 | erschrickt (Augen aus `asset_fykjKBfsgCudJE8ogbtwCopS`, Seed 8141) | `asset_awM63EbJXDWvtwfSYm52ye2M` | 8123 |
+| 220 | staunt über das Matt | `asset_cEHqGLMHc9xfDAyYf2iceabf` | 8124 |
+| 221 | (verworfen: grimmiges Grübeln) | `asset_HQpWF7nzvt674HeGjMEsXLE8` | 8121 |
+| 222 | Tisch von oben mit Tasse und Kuchen | `asset_YrHtnnHyS2B8aKvwwdU9en7x` | 8111 |

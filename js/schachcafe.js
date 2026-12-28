@@ -21,6 +21,7 @@
     e.querySelector('button').addEventListener('click', () => { ctx.tray(null); res(ctx.alive()); });
   });
   const K = t => '🐭 Krümel: ' + t;
+  const miene = (name, ms) => { if (window.CAFE) window.CAFE.miene(name, ms); }; // Krümel sitzt gegenüber (js/cafe.js)
 
   TYPES.cafeplatz = async (ctx, st) => {
     const b = ctx.board, s = parseFEN(START);
@@ -30,6 +31,7 @@
       ctx.say(K(t)); if (!await knopf(ctx, 'Weiter')) return;
     }
     ctx.say(K('Na? Traust du dich gegen mich?'));
+    miene('freut');
     if (!await knopf(ctx, 'Los geht’s!')) return;
     ctx.finish(3, 'Krümel wartet schon am Brett.');
   };
@@ -94,10 +96,10 @@
       speichern();
       const kq = s.b.indexOf('k'), wq = s.b.indexOf('K');
       let text, sterne;
-      if (r.result === 'w') { b.flash(kq, 'bad', 1500); ctx.say(K('Moment mal … ich komme hier nicht mehr raus! Schachmatt! Du hast mich tatsächlich besiegt!'), 'good'); text = mira ? 'Schachmatt! Du hast Mira besiegt, und Mira spielt richtig gut!' : 'Schachmatt! Und das war deine allererste richtige Partie!'; sterne = 3; }
-      else if (r.result === 'b') { b.flash(wq, 'bad', 1500); ctx.say(K('Schachmatt! Diesmal habe ich gewonnen.')); text = 'Diesmal hat ' + wer + ' gewonnen. Aber du hast eine ganze Schachpartie gespielt. Darauf kannst du stolz sein!'; sterne = 2; }
-      else if (r.reason === 'stalemate') { ctx.say(K(s.turn === 'b' ? 'Mein König steht nicht im Schach. Aber ich kann überhaupt keinen Zug mehr machen! Das heißt Patt. Wir haben unentschieden gespielt.' : 'Du stehst nicht im Schach, kannst aber nicht mehr ziehen. Das heißt Patt: unentschieden!')); text = 'Patt: unentschieden. Wir beide sind wohl ein ziemlich gutes Gespann!'; sterne = 3; }
-      else if (r.reason === 'gemeinsam') { ctx.say(K('Puh, was für eine lange Partie! Machen wir für heute Schluss?')); text = 'Ihr habt die Partie gemeinsam beendet. Eine ganze Partie gespielt, super!'; sterne = 2; }
+      if (r.result === 'w') { miene('matt'); b.flash(kq, 'bad', 1500); ctx.say(K('Moment mal … ich komme hier nicht mehr raus! Schachmatt! Du hast mich tatsächlich besiegt!'), 'good'); text = mira ? 'Schachmatt! Du hast Mira besiegt, und Mira spielt richtig gut!' : 'Schachmatt! Und das war deine allererste richtige Partie!'; sterne = 3; }
+      else if (r.result === 'b') { miene('freut'); b.flash(wq, 'bad', 1500); ctx.say(K('Schachmatt! Diesmal habe ich gewonnen.')); text = 'Diesmal hat ' + wer + ' gewonnen. Aber du hast eine ganze Schachpartie gespielt. Darauf kannst du stolz sein!'; sterne = 2; }
+      else if (r.reason === 'stalemate') { miene('schreck'); ctx.say(K(s.turn === 'b' ? 'Mein König steht nicht im Schach. Aber ich kann überhaupt keinen Zug mehr machen! Das heißt Patt. Wir haben unentschieden gespielt.' : 'Du stehst nicht im Schach, kannst aber nicht mehr ziehen. Das heißt Patt: unentschieden!')); text = 'Patt: unentschieden. Wir beide sind wohl ein ziemlich gutes Gespann!'; sterne = 3; }
+      else if (r.reason === 'gemeinsam') { miene('freut'); ctx.say(K('Puh, was für eine lange Partie! Machen wir für heute Schluss?')); text = 'Ihr habt die Partie gemeinsam beendet. Eine ganze Partie gespielt, super!'; sterne = 2; }
       else { const warum = { material: 'Keiner hat mehr genug Figuren, um matt zu setzen.', repetition: 'Dieselbe Stellung kam dreimal vor.', fifty: '50 Züge lang wurde nichts geschlagen und kein Bauer gezogen.', lang: 'Die Partie war sehr lang.' }[r.reason] || ''; ctx.say(K('Unentschieden! ' + warum)); text = 'Unentschieden! ' + warum + ' Wir beide sind wohl ein ziemlich gutes Gespann.'; sterne = 3; }
       ctx.later(() => ctx.finish(sterne, text), 1800);
     }
@@ -132,6 +134,7 @@
       if (inCheck(s) && !gesprochen) gesprochen = einmal('schach', 'Oh! Jetzt muss ich meinen König retten.');
       if (pruefen()) return;
       busy = true;
+      const weg = vorher.b[m.to], erschrickt = inCheck(s) || m.promo || (weg && weg !== 'p'); miene(erschrickt ? 'schreck' : 'denkt');
       if (!gesprochen) ctx.say(K('Ich überlege …'));
       if (!await ctx.wait(gesprochen ? 1400 : 700)) return;
       // Krümel: schwach, aber nicht ganz zufällig; en passant nutzt er nicht. Mira: stärker, je mehr Sternorden
@@ -139,7 +142,8 @@
       let km = mira ? bestMove(s, M.level, Math.random, M.zufall) : bestMove(s, 1, Math.random, st.zufall ?? 0.35);
       if (km && km.ep && !mira) km = legalMoves(s).filter(x => !x.ep).sort(() => Math.random() - 0.5)[0] || km;
       if (km.promo && km.promo !== 'q') km = legalMoves(s).find(x => x.from === km.from && x.to === km.to && x.promo === 'q') || km;
-      ziehe(km); b.arrow(km.from, km.to, 'good', 900); busy = false; zeichne(); knoepfe();
+      const beute = s.b[km.to] || km.ep;
+      ziehe(km); miene(beute || inCheck(s) ? 'freut' : 'ruhig', 1900); b.arrow(km.from, km.to, 'good', 900); busy = false; zeichne(); knoepfe();
       if (pruefen()) return;
       if (inCheck(s)) { if (!einmal('imSchach', 'Schach! Erinnerst du dich an die drei Möglichkeiten? 🏃 Wegziehen, ⚔️ schlagen, 🛡️ dazwischenstellen.', 'bad')) ctx.say('Schach! Rette deinen König.', 'bad'); }
       else ctx.say(kommentar ? kommentar + ' Du bist dran.' : 'Du bist dran.');

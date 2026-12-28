@@ -954,7 +954,7 @@
     const handlers = halt.handlers, regel = halt.regel;
     if (!bleib) app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
     Object.assign(regel, { canSelect: () => false, isTarget: () => false, autoFrom: () => -1 });
-    const welt = bleib ? bleib.welt : ch.id === 'k1' && window.DORF ? window.DORF(app, st) : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : ch.id === 'k5' && window.TURM ? window.TURM(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
+    const welt = bleib ? bleib.welt : ch.id === 'k1' && window.DORF ? window.DORF(app, st) : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : ch.id === 'k5' && window.TURM ? window.TURM(app, st) : ch.id === 'k5c' && window.CAFE ? window.CAFE(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
     const board = bleib ? bleib.board : Board($('#board'), { ...welt, zug: buehne && !st.zeit ? window.BUEHNE.spur : null, geholt: buehne ? window.BUEHNE.geholt : null, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
     Object.assign(halt, { welt, board });
     if (buehne) board.neueAufgabe();
