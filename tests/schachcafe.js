@@ -59,7 +59,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const m = ms[Math.floor(Math.random() * ms.length)];
     tap(m.from); tap(m.to); await sleep(950);
     if (z === 0) erster = sag();
-    if (z === 2) { const vor = stellung().join(); knopf(/Zurück/).click(); await sleep(200); zurueckOk = stellung().join() !== vor; }
+    if (z === 2) { const vor = stellung().join(); for (let n = 0; n < 20 && !zurueckOk; n++) { if (n % 5 === 0) { const k = knopf(/Zurück/); if (k) k.click(); } await sleep(200); zurueckOk = stellung().join() !== vor; } } // überlegt Krümel gerade noch, gleich noch einmal tippen
     const u = knopf(/^Dame$/); if (u) { u.click(); await sleep(900); }
   }
   await sleep(2500);
