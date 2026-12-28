@@ -1,0 +1,384 @@
+diff --git a/index.html b/index.html
+index 1a62d14..4907e61 100644
+--- a/index.html
++++ b/index.html
+@@ -45,7 +45,8 @@
+ <script src="js/bilder.js?v=1"></script>
+ <script src="js/zimmerdinge.js?v=5-kz1"></script>
+ <script src="js/startseite.js?v=1-kz1"></script>
+-<script src="js/app.js?v=hafenfilm6-sturm1-ring2-neu1-flosse2-hof3-neun1-orden1-markt1-fe9-turm3-st1-wo2-tatze1-mb7-hof1-brezel1-thron1-wolke1-dorf1-kz1-z1"></script>
++<script src="js/zimmer-sprung.js?v=1"></script>
++<script src="js/app.js?v=hafenfilm6-sturm1-ring2-neu1-flosse2-hof3-neun1-orden1-markt1-fe9-turm3-st1-wo2-tatze1-mb7-hof1-brezel1-thron1-wolke1-dorf1-kz1-z1-sprung1"></script>
+ <script src="js/sprechbuch.js?v=igel2-neun1-fe1-st1"></script>
+ <script src="js/stimme.js?v=igel1"></script>
+ <script src="js/buehne.js?v=rutsche3-neun1-dorf1-kz1"></script>
+diff --git a/js/app.js b/js/app.js
+index 701b278..3b6ef4b 100644
+--- a/js/app.js
++++ b/js/app.js
+@@ -630,46 +630,18 @@
+       landung = setTimeout(() => { kz.classList.remove('springt', 'schreck'); if (kz.isConnected) kz.click(); }, 950);
+       return true;
+     };
+-    // Springen wie eine Katze (Lehrkraft 28.12.: „Bis jetzt teleportiert sie sich“): ducken und mit dem Po wackeln, abstoßen,
+-    // im Bogen fliegen, weich auf den Pfoten landen. Auf den Schrank geht es über die Fensterbank, zwei Sätze wie bei einer echten Katze.
+-    const pose = {}; ['duck', 'ab', 'flug', 'land', 'hinten', 'hinaus'].forEach(p => { (pose[p] = new Image()).src = `bilder/kz-${variante().id || 'rot'}-${p}.webp?v=2`; });
+-    const stelle = p => { kz.dataset.platz = p; return { x: kz.offsetLeft, y: kz.offsetTop + kz.offsetHeight, w: kz.offsetWidth }; };
++    // Die vier Fellvarianten teilen sich eine Bewegung. Möbelpositionen kommen aus dem aktiven Layout.
++    const springen = window.ZimmerSprung?.mount(kz, variante().id || 'rot', katzeLegen);
+     function huepfe(ziel, fertig) {
+-      const von = kz.dataset.platz, bild = kz.querySelector('.kz-figur > img');
+-      kz.classList.remove('huepft', 'ohren', 'springt', 'tatzt', 'links'); platz = ziel;
+-      if (!kz.animate || von === ziel || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { katzeLegen(kz, 'sitzt'); kz.dataset.platz = ziel; fertig(); return; }
+-      const lauf = imSprung = { a: null, ab() { imSprung = null; if (this.a) this.a.cancel(); kz.classList.remove('springt', 'links'); kz.dataset.platz = ziel; } };
+-      katzeLegen(kz, 'sitzt'); kz.classList.add('springt');
+-      const weg = (von === 'schrank') !== (ziel === 'schrank') && von !== 'bank' && ziel !== 'bank' ? [von, 'bank', ziel] : [von, ziel];
+-      const bewege = (bilder, opt) => { lauf.a = kz.animate(bilder, opt); return lauf.a.finished; }, G = 1.8; // Tierbilder im Sprung etwas größer, damit das Kätzchen gleich groß wirkt
+-      const satz = i => {
+-        if (imSprung !== lauf || !kz.isConnected) return;
+-        if (i >= weg.length - 1) { imSprung = null; kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); fertig(); return; }
+-        const A = stelle(weg[i]), Z = stelle(weg[i + 1]), dx = A.x - Z.x, dy = A.y - Z.y, s = A.w / Z.w, R = kz.offsetParent.offsetWidth, weit = Math.hypot(dx, dy) / R;
+-        const links = weg[i + 1] === 'maus' && Math.abs(dx) < R * .1 || dx > 0, v = links ? -1 : 1, hoch = Math.max(0, dy) + R * (.03 + weit * .06); // Scheitel über dem Start
+-        const T = (x, y, g, dreh, sx, sy) => `translate(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px) rotate(${dreh.toFixed(1)}deg) scale(${(g * G * (sx || 1)).toFixed(3)}, ${(g * G * (sy || 1)).toFixed(3)})`;
+-        kz.classList.toggle('links', links);
+-        const kiste = p => p === 'karton' || p === 'sessel' ? 3 : 6, duck = (d, sy) => T(dx, dy, s, d * v, 2 - sy, sy), raus = weg[i] === 'karton', rein = weg[i + 1] === 'karton';
+-        // In der Kiste duckt es sich hinter der Pappe, sonst wackelt es mit dem Po
+-        if (raus) { kz.classList.remove('springt'); kz.dataset.platz = 'karton'; } else bild.src = pose.duck.src;
+-        bewege(raus ? [0, 20, 17, 24, 26].map(n => ({ transform: `translate(-50%, ${n}%)` })) : [{ transform: duck(0, 1) }, { transform: duck(3, .84) }, { transform: duck(-3, .82) }, { transform: duck(3, .82) }, { transform: duck(-2, .78) }].map(k => ({ ...k, zIndex: kiste(weg[i]) })), { duration: i ? 190 : 400, easing: 'ease-in-out', fill: 'forwards' }).then(() => {
+-          if (imSprung !== lauf) return; const vor = lauf.a; kz.classList.add('springt'); kz.dataset.platz = weg[i + 1]; bild.src = pose.flug.src;
+-          // Wurfparabel: Start (dx, dy) nach (0, 0) mit Scheitel „hoch“ über dem Start
+-          const N = 16, ex = rein ? -Z.w * .55 : 0, F6 = 1.12, b = -2 * (hoch + Math.sqrt(hoch * (hoch + -dy > 0 ? hoch - dy + ex : 0))), a = ex - dy - b, F = [], wechsel = [];
+-          for (let k = 0; k <= N; k++) {
+-            const t = k / N, y = dy + b * t + a * t * t, steig = Math.atan2(b + 2 * a * t, Math.max(Math.abs(dx), R * .22)) * 57.3, art = steig < -24 ? 'ab' : steig < 20 || t < .45 ? 'flug' : 'land', dreh = Math.max(-14, Math.min(14, steig * .8 - { ab: -42, flug: -4, land: 26 }[art]));
+-            if (!wechsel.length || wechsel[wechsel.length - 1][1] !== art) wechsel.push([t, art]); // Bild zur Flugrichtung: Absprung, Flug, Landung
+-            F.push({ transform: T(dx * (1 - t), y, (s + (1 - s) * t) * F6, dreh * v, 1 + .1 * Math.sin(Math.PI * t), 1), zIndex: t < .2 ? kiste(weg[i]) : t > .86 ? kiste(weg[i + 1]) : 6 });
+-          }
+-          const p = bewege(F, { duration: 430 + 330 * Math.min(1, weit), easing: 'linear', fill: 'forwards' }); vor.cancel();
+-          const flieg = lauf.a, dauer = flieg.effect.getTiming().duration, zeig = () => { if (lauf.a !== flieg || imSprung !== lauf || flieg.playState === 'finished') return; const t = Math.max(0, flieg.currentTime || 0) / dauer, w = wechsel.filter(x => x[0] <= t).pop() || wechsel[0]; if (bild.dataset.p !== w[1]) { bild.dataset.p = w[1]; bild.src = pose[w[1]].src; } requestAnimationFrame(zeig); }; bild.dataset.p = ''; zeig();
+-           return p.then(() => {
+-            if (imSprung !== lauf) return; const flug = lauf.a; if (/^(wolle|maus|sessel)/.test(weg[i + 1])) kz.classList.toggle('links', /^(wolle2|maus)$/.test(weg[i + 1])); /* zum Spielzeug drehen */ if (rein) { kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); } else bild.src = pose.duck.src; const z = kiste(weg[i + 1]);
+-            const l = bewege(rein ? [30, -5, 0].map(n => ({ transform: `translate(-50%, ${n}%)` })) : [{ transform: T(0, 0, 1, 0, 1.12, .74), zIndex: z }, { transform: T(0, 0, 1, 0, .97, 1.05), zIndex: z }, { transform: T(0, 0, 1, 0, 1, 1), zIndex: z }], { duration: 230, easing: 'ease-out' }); flug.cancel(); return l.then(() => satz(i + 1));
+-          });
+-        }).catch(() => {});
+-      };
+-      satz(0);
++      platz = ziel;
++      if (!springen) {
++        kz.classList.remove('ohren', 'springt', 'links', 'tatzt');
++        kz.dataset.platz = ziel;
++        katzeLegen(kz, 'sitzt');
++        fertig();
++        return;
++      }
++      imSprung = springen(ziel, () => { imSprung = null; fertig(); });
+     }
+     kz.addEventListener('click', () => { // aufwachen, hüpfen, am neuen Platz wieder hinlegen
+       if (kz.classList.contains('schreck') || erschrecken()) return;
+@@ -703,7 +675,7 @@
+     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
+     $('#z-karte').addEventListener('click', () => {
+       const hin = () => showHome({ zoom: true }); if (!CatAttack.fenster) return hin();
+-      clearTimeout(landung); if (imSprung) imSprung.ab(); kz.classList.remove('ohren', 'schreck', 'tatzt', 'links'); stopSpeak(); if (window.STIMME) STIMME.still();
++      clearTimeout(landung); if (imSprung) { imSprung.ab(); imSprung = null; } kz.classList.remove('ohren', 'schreck', 'tatzt', 'links'); stopSpeak(); if (window.STIMME) STIMME.still();
+       const b = kz.querySelector('.kz-figur > img'); if (kz.animate) { kz.dataset.haltung = 'sitzt'; b.src = sprungbild.src; }
+       CatAttack.fenster.sprung(hin);
+     });
+diff --git a/js/zimmer-sprung.js b/js/zimmer-sprung.js
+new file mode 100644
+index 0000000..9aa5a0e
+--- /dev/null
++++ b/js/zimmer-sprung.js
+@@ -0,0 +1,238 @@
++/* Kat-Attack | Alle Positionen sind Pfotenkontakte im Koordinatensystem des Zimmers.
++   Die Kopfprofile stammen aus den vier vorhandenen Flugzeichnungen. */
++(function (root) {
++  'use strict';
++  const coats = {
++    rot:   ['#d96319','#a2350c','#572214','#ffefbc','#f89c31'],
++    grau:  ['#fff8dd','#e5d6c1','#502815','#fff7e2','#f79819'],
++    creme: ['#eac58b','#bb8859','#896040','#fff0c8','#fbe4ab'],
++    sw:    ['#fff2d6','#dcbf9f','#422521','#422521','#fffbec']
++  };
++  const clamp = x => Math.max(0, Math.min(1, x));
++  const mix = (a,b,t) => a+(b-a)*t;
++  function ease(t) { t=clamp(t); return t*t*(3-2*t); }
++  const route = (a,b) => (a==='schrank'||b==='schrank') && a!=='bank' && b!=='bank' && a!==b ? [a,'bank',b] : [a,b];
++  function plan(A,B,width) {
++    const s = Math.min(width/414, A.height/417);
++    const dx = (B.x-A.x)/s, dy=(B.y-A.y)/s;
++    const sign = dx < 0 ? -1 : 1;
++    const reach = Math.min(1,Math.abs(dx)/110);
++    const len = Math.hypot(dx,dy);
++    const prep = 190+Math.min(104,len*.39);
++    const rise = Math.max(0,-dy)+13+reach*16;
++    const uphill = Math.sqrt(rise), downhill=Math.sqrt(rise+dy);
++    const air = Math.max(215, (uphill+downhill)*18, Math.abs(dx)*1.48);
++    return {A,B,width,s,dx,dy,sign,reach,prep,rise,air,peak:uphill/(uphill+downhill),
++      contact:prep+air, total:prep+air+275};
++  }
++
++  // Bodenkontakt, Abstoß, Scheitel, Auffangen und Nachfedern.
++  function pose(p,ms) {
++    const {A,B,s,sign,reach,dx,dy,rise,prep,air,contact,peak}=p;
++    const u=clamp((ms-prep)/air), after=ms-contact;
++    const bend=ease((ms-55)/(prep-130)), push=ease((ms-prep+75)/110);
++    const tuck=Math.sin(Math.PI*u), flight=ease(u*5)*ease((1-u)*5);
++    const settle=ease(after/102), recover=ease((after-92)/148);
++    const lift=push*(1-settle);
++    const axis=Math.atan2(2*rise*(u-peak)/(peak*peak),Math.max(92,Math.abs(dx)));
++    const pitch=axis*.80*lift;
++    const z=rise*((u-peak)/peak)**2-rise;
++    // Nahe am Rand rückt der Körper leicht nach innen, damit auch die Ohren im Bild bleiben.
++    const margin=48*s;
++    const x=Math.max(margin,Math.min(p.width-margin,A.x+dx*s*u)), y=A.y+z*s;
++    const weight=bend*(1-push)+settle-recover;
++    const spread=(.82+.18*reach);
++    // Beim Drehen rücken die Pfoten zusammen, die Brust hebt sich.
++    const facing=1-ease((ms-48)/94)+ease((after-131)/88);
++    const half=(13+5*lift)*spread*Math.cos(pitch)*(1-.72*facing);
++    const offset=Math.sin(pitch)*18;
++    const h=-23-Math.abs(offset)*.78+6*weight-1.6*Math.sin(Math.PI*recover);
++    const hip=[-half,h-offset], chest=[half,h+offset];
++    const leap=ease(u*4.5)*(1-ease((u-.35)/.32));
++    const stretch=ease((u-.46)/.35)*(1-ease((u-.84)/.24));
++    const aim=Math.atan2(dy,Math.max(65,Math.abs(dx)));
++    const spin=aim*ease(ms/120)*(1-push)+pitch*.72 +.13*(settle-recover);
++    const back=[-14*spread-21*leap+9*tuck, -10*tuck+Math.min(0,-offset)*1.3];
++    const front=[14*spread+18*leap+10*stretch, -13*push*(1-ease((u-.5)/.5))-15*leap+Math.min(0,offset)*.92];
++    // Vorderpfoten treffen zuerst auf. Die Hinterpfoten folgen 86 ms später.
++    const lag=ease((u-.67)/.33)*(1-ease(after/86));
++    back[1]-=lag*13;
++    if(after>=0)back[1]*=1-ease(after/86);
++    if(after>=0)front[1]=0;
++    // Bei tiefen Landungen den Kopf über den Vorderpfoten halten.
++    if(offset>0)chest[1]-=offset*.24;
++    chest[1]-=facing*12;
++    back[0]+=facing*5;
++    front[0]-=facing*8;
++    const tail=Math.sin((u-.22)*Math.PI*1.35)*lift;
++    const swing=9*Math.sin(ms*.009)+17*tail+spin*18;
++    return {x,y,s,sign,hip,chest,front,back,spin,swing,flight,tuck,
++      shadow:Math.max(0,1-Math.min(Math.abs(z),Math.abs(z-dy))/43)*(1-.9*tuck),
++      ground:u<peak?A.y:B.y, alpha:ms<49||after>211?0:1, facing,
++      sit:1-.23*ease(ms/49)*(1-ease((after-211)/64))};
++  }
++  function defs(url) {
++    return '<defs><clipPath id="katProfile"><path d="M368 177 H622 V448 H515 L442 406 L385 365Z"/></clipPath>'+
++      '<g id="katFace" clip-path="url(#katProfile)"><image xlink:href="'+url+'" width="640" height="640"/></g></defs>';
++  }
++  function sprite(id,P) {
++    const [fur,shade,mark,paw,light]=coats[id];
++    const {hip:[x,y],chest:[X,Y],front,back,swing,flight,tuck,spin}=P;
++    let out='';
++    function line(path,color,size) {
++      out+='<path d="'+path+'" stroke="'+color+'" stroke-width="'+size+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
++    }
++    function shape(path,color) {out+='<path d="'+path+'" fill="'+color+'"/>';}
++    function oval(cx,cy,rx,ry,col){out+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+col+'"/>';}
++    const stripe=id==='rot'||id==='creme';
++    const tail='M'+x+' '+y+' C'+[x-20,y-5-swing,x-31,y+23-swing*1.5,x-41,y-3-swing];
++    line(tail,mark,8);
++    if(id!=='sw')out+='<path d="'+tail+'" fill="none" stroke="'+(id==='grau'?light:fur)+'" stroke-width="8.2" stroke-dasharray="'+(stripe?'8 5':'17 12')+'"/>';
++    function leg(hind,far){
++      const [a,b]=hind?[x,y]:[X,Y], foot=hind?back:front;
++      const fx=foot[0]-(far?4+5*flight:0),fy=foot[1]-(far?1+4*flight:0);
++      const bend=(hind?1:-1)*Math.max(2,14-Math.hypot(fx-a,fy-b)*.33);
++      const path='M'+[a,b]+' Q'+[(a+fx)/2+1.6*bend,(b+fy)/2,fx-1,fy-4];
++      line(path,far?shade:fur,10);
++      if(stripe)out+='<path d="'+path+'" stroke="'+mark+'" fill="none" stroke-width="10" stroke-dasharray="3 7"/>';
++      line('M'+[fx-2,fy-(id==='sw'?11:6)]+' L'+[fx-1,fy-4]+' '+[fx+2,fy-3.5],far&&id!=='sw'?shade:paw,7);
++    }
++    leg(true,true);leg(false,true);
++    const rot=Math.atan2(Y-y,X-x)*180/Math.PI,L=Math.hypot(X-x,Y-y);
++    out+='<g transform="translate('+x+' '+y+') rotate('+rot+') scale('+(L/32)+' 1)">';
++    line('M0 0 Q16 -5 32 0',fur,28);
++    shape('M-7 9 Q14 6 42 3 L33 13 L3 14Z',id==='sw'?shade:light);
++    if(stripe)for(let k=0;k<4;k++)shape('M'+[k*8,-14-(k===0?0:1)]+' l5 -.5 -2 12Z',mark);
++    if(id==='grau'){oval(12,-7,14,9,light);oval(22,-11,7,5,mark);}
++    out+='</g>';
++    leg(true,false);oval(x,y,13,13,fur);
++    if(stripe)shape('M'+[x-11,y-6]+' l11 4 -12 1Z M'+[x-12,y+2]+' l12 2 -10 2Z',mark);
++    leg(false,false);
++    line('M'+[X,Y]+' l5 -10',fur,20);
++    const tilt=spin*180/Math.PI;
++    out+='<use xlink:href="#katFace" transform="translate('+(X+9-7*P.facing)+' '+(Y-16+spin*9)+') rotate('+tilt+') scale(.205) translate(-470 -337)"/>';
++    return '<g transform="translate('+P.x+' '+P.y+') scale('+(P.s*P.sign)+' '+P.s+')">'+out+'</g>';
++  }
++  // Kurzes gefiltertes Rascheln plus gedämpfter Kontakt. Nur nach Nutzergeste.
++  let context;
++  function enableSound() {
++    if(root.UEBERGANG?.ton===false || api.ton===false) return;
++    try {
++      const Audio = root.AudioContext || root.webkitAudioContext;
++      if(Audio && (!context || context.state==='closed')) context=new Audio();
++      if(context?.state==='suspended') context.resume().catch(()=>{});
++    } catch { /* Auch ohne Ton spielbar. */ }
++  }
++  function tap(place) {
++    if(!context || context.state!=='running' || api.ton===false || root.UEBERGANG?.ton===false) return;
++    try {
++      const c=context, rate=c.sampleRate;
++      const buffer=c.createBuffer(1,Math.floor(rate*.18),rate);
++      const data=buffer.getChannelData(0);
++      let noise=0;
++      const hard=place==='schrank'||place==='karton';
++      for(let i=0;i<data.length;i++){
++        noise=.83*noise+.17*(2*Math.random()-1);
++        data[i]=sampleTap(i/rate,noise,hard);
++      }
++      const node=c.createBufferSource();
++      node.buffer=buffer; node.connect(c.destination); node.start();
++    } catch { /* Gerätewechsel */ }
++  }
++  function sampleTap(t,noise,hard) {
++    let v=0;
++    for(const start of [0,.071]) {
++      const dt=t-start;
++      if(dt<0)continue;
++      v+=(start ? .62 : 1)*Math.min(1,dt*320)*Math.exp(-dt*44)*
++        (noise*.21+Math.sin(dt*(hard?1300:920)-dt*2200)*.061);
++    }
++    return v;
++  }
++  function frame(id,P) {
++    const shadow='<ellipse cx="'+P.x+'" cy="'+P.ground+'" rx="'+30*P.s+'" ry="'+3.3*P.s+'" fill="#231124" opacity="'+.38*P.shadow+'"/>';
++    return shadow+sprite(id,P);
++  }
++  function mount(kz,id,lay) {
++    const url='bilder/kz-'+id+'-flug.webp?v=2';
++    const img=new Image(); img.src=url;
++    let active=null;
++    function play(goal,done) {
++      if(active) return active;
++      const start=kz.dataset.platz, path=route(start,goal), box=kz.offsetParent;
++      const reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
++      const still=kz.querySelector('.kz-figur');
++      const moving=document.createElementNS('http://www.w3.org/2000/svg','svg');
++      let raf,seq=0,t0,planNow,waiting=0,landed=false,stopped=false;
++      const handle={ab:()=>finish(false)};
++      active=handle;
++      function finish(notify) {
++        if(stopped)return;
++        stopped=true; active=null; cancelAnimationFrame(raf); moving.remove();
++        kz.style.removeProperty('opacity');
++        kz.style.removeProperty('transition');
++        still.style.removeProperty('scale');
++        still.style.removeProperty('transform-origin');
++        kz.dataset.platz=goal;
++        kz.classList.remove('springt','links','tatzt','ohren');
++        lay(kz,'sitzt');
++        if(notify && kz.isConnected)done();
++      }
++      function run(now) {
++        if(stopped)return;
++        if(!kz.isConnected){finish(false);return;}
++        if(!box || start===goal || reduce() || !img.naturalWidth){
++          if(box && !img.complete && waiting++<12 && !reduce())raf=requestAnimationFrame(run);
++          else finish(true);
++          return;
++        }
++        const w=box.clientWidth,h=box.clientHeight;
++        if(!w||!h){finish(true);return;}
++        if(!planNow){
++          kz.classList.remove('huepft','ohren','springt','tatzt','links');
++          kz.style.transition='none';
++          lay(kz,'sitzt');
++          const point=name=>{
++            kz.dataset.platz=name;
++            return {x:kz.offsetLeft,y:kz.offsetTop+kz.offsetHeight,height:h};
++          };
++          planNow=plan(point(path[seq]),point(path[seq+1]),w);
++
++          kz.dataset.platz=path[seq];
++          t0=now;landed=false;
++          moving.setAttribute('viewBox','0 0 '+w+' '+h);
++          moving.setAttribute('aria-hidden','true');
++          moving.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden';
++          moving.innerHTML=defs(url)+'<g></g>';
++          box.appendChild(moving);
++        }
++        if(planNow.width!==w||planNow.A.height!==h){finish(true);return;}
++        const ms=now-t0,p=planNow,P=pose(p,ms);
++        const dst=path[seq+1],src=path[seq];
++        const level=ms<p.prep+Math.min(96,p.air*.24)?src:ms>p.contact-Math.min(95,p.air*.23)?dst:'air';
++        moving.style.zIndex=level==='karton'||level==='sessel'?'3':'6';
++        still.style.transformOrigin='50% 100%';
++        still.style.scale='1 '+P.sit;
++        kz.style.opacity=String(1-P.alpha);
++        moving.style.opacity=String(P.alpha);
++        moving.lastElementChild.innerHTML=frame(id,P);
++        if(ms>=p.contact && !landed){
++          landed=true;kz.dataset.platz=dst;
++          if(ms<p.contact+140)tap(dst);
++        }
++        if(ms>=p.total){
++          if(++seq===path.length-1){finish(true);return;}
++          planNow=null;moving.remove();kz.style.removeProperty('opacity');
++        }
++        raf=requestAnimationFrame(run);
++      }
++      if(!reduce()&&start!==goal)enableSound();
++      raf=requestAnimationFrame(run);
++      return handle;
++    }
++    return play;
++  }
++  const api={mount,plan,pose,defs,frame,route,sampleTap,ton:true};
++  root.ZimmerSprung=api;
++  if(typeof module!=='undefined')module.exports=api;
++})(typeof window==='undefined'?globalThis:window);
+diff --git a/tests/zimmer-sprung.test.cjs b/tests/zimmer-sprung.test.cjs
+new file mode 100644
+index 0000000..97eee45
+--- /dev/null
++++ b/tests/zimmer-sprung.test.cjs
+@@ -0,0 +1,49 @@
++'use strict';
++const assert=require('node:assert/strict');
++const jump=require('../js/zimmer-sprung.js');
++const layouts=[
++  [404,538,{bank:[59,43],schrank:[12,71.4],baum:[82.6,31.9],karton:[59.2,22],maus:[87.5,14],wolle:[52,4.5],wolle2:[91,4.5],sessel:[26.3,14.9]}],
++  [860,570,{bank:[52,36.4],schrank:[10,74.2],baum:[72.8,33.2],karton:[51.75,15.7],maus:[77,13],wolle:[50.4,3],wolle2:[75.6,3],sessel:[17,13.4]}]
++];
++let count=0;
++for(const [width,height,layout] of layouts){
++  const pt=k=>({x:layout[k][0]*width/100,y:height*(1-layout[k][1]/100),height});
++  for(const a in layout)for(const b in layout)if(a!==b){
++    const path=jump.route(a,b);
++    assert.equal(path.length, (a==='schrank'||b==='schrank')&&a!=='bank'&&b!=='bank'?3:2);
++    for(let i=1;i<path.length;i++){
++      const p=jump.plan(pt(path[i-1]),pt(path[i]),width);
++      const land=jump.pose(p,p.contact);
++      assert(Math.abs(land.y-p.B.y)<.01 && land.front[1]===0);
++      assert(land.back[1]<0 && Math.abs(jump.pose(p,p.contact+100).back[1])<.001);
++      for(let ms=0;ms<=p.total;ms+=16){
++        const P=jump.pose(p,ms);
++        assert(Math.abs(P.back[1])<42);
++        assert(P.x>0&&P.x<width&&P.y>0&&P.y<=height);
++        for(const id of ['rot','sw','grau','creme'])assert(!/NaN|undefined|Infinity/.test(jump.frame(id,P)));
++      }
++    }
++    count++;
++  }
++}
++// DOM-Stellvertreter für Lebenszyklus und abgebrochene Sprünge.
++let callback, reduced=false, overlay=0, finished=0;
++global.Image=class {naturalWidth=640};
++global.requestAnimationFrame=f=>{callback=f;return 1};
++global.cancelAnimationFrame=()=>{callback=null};
++global.matchMedia=()=>({matches:reduced});
++global.document={createElementNS(){return {style:{},setAttribute(){},lastElementChild:{},remove(){if(this.shown){overlay--;this.shown=false}}}}};
++const box={clientWidth:404,clientHeight:538,appendChild(el){el.shown=true;overlay++}};
++const el={querySelector(){return {style:{removeProperty(){}}}},isConnected:true,offsetParent:box,style:{removeProperty(){}},dataset:{platz:'baum'},classList:{remove(){}},
++  get offsetLeft(){return layouts[0][2][this.dataset.platz][0]*4.04},
++  get offsetTop(){return 538-layouts[0][2][this.dataset.platz][1]*5.38-64},offsetHeight:64};
++let run=jump.mount(el,'rot',()=>{});
++let h=run('schrank',()=>finished++);
++assert.equal(run('sessel',()=>finished++),h);
++for(let i=0;callback&&i<4000;i+=16)callback(i);
++assert.equal(el.dataset.platz,'schrank');assert.equal(finished,1);assert.equal(overlay,0);
++h=run('wolle',()=>finished++);callback(0);h.ab();assert.equal(overlay,0);assert.equal(finished,1);
++reduced=true;run('bank',()=>finished++);callback(0);assert.equal(finished,2);assert.equal(overlay,0);
++reduced=false;run('maus',()=>finished++);callback(0);box.clientWidth=780;callback(20);assert.equal(overlay,0);assert.equal(finished,3);
++run('karton',()=>finished++);callback(0);el.isConnected=false;callback(16);assert.equal(overlay,0);assert.equal(finished,3);
++console.log(count,'Strecken, je vier Felle, plus Abbruch, Doppeltipp, Resize, Raumwechsel und reduzierte Bewegung OK');
