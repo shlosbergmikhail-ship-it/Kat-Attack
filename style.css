@@ -1069,6 +1069,10 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 @keyframes kz-auftritt { from { transform: translateY(14%) scale(.86); opacity: 0; } }
 @keyframes kz-rennt { from { transform: translateX(-70%); opacity: 0; } }
 @keyframes kz-freut { 50% { translate: 0 -7%; } }
+/* Gefühle (28.12.): Lachen schüttelt den Bauch, Mut reckt sich, Trost beugt sich sanft vor. Über scale/translate/rotate, damit das Spiegeln (transform) bleibt */
+.scene-kz img { transform-origin: 50% 100%; } .scene-kz.lacht img { animation: kz-lacht .3s .6s ease-in-out 4; } .scene-kz.mutig img { animation: kz-mutig .5s .6s ease-out; } .scene-kz.troestet img { animation: kz-trost 1.1s .6s ease-in-out; } .scene-kz.denkt img { animation: kz-denkt 1.6s .6s ease-in-out; }
+@keyframes kz-lacht { 50% { scale: 1.02 .965; translate: 0 -1%; } } @keyframes kz-mutig { 40% { scale: .97 1.06; } 70% { scale: 1.02 .98; } } @keyframes kz-trost { 50% { scale: 1.015 .985; rotate: 2.5deg; } } @keyframes kz-denkt { 30%, 70% { rotate: -2.5deg; } }
+.scene-kz.troestet.dreh img { animation-name: kz-trost-l; } @keyframes kz-trost-l { 50% { scale: 1.015 .985; rotate: -2.5deg; } }
 @media (prefers-reduced-motion: reduce) { .scene-kz, .scene-kz img, .kz-sagt { animation: none !important; } }
 .kz-btn .kz-zug { font-style: italic; }
 @media (max-height: 520px) { .kz-sagt { font-size: 11px; padding: 2px 7px 3px; } }
@@ -1372,14 +1376,23 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .home.zimmer .mein-kaetzchen.schaut .kz-figur > img { aspect-ratio: 444 / 714; object-fit: contain; object-position: 50% 100%; clip-path: none; transform: translateY(16%) scale(1.8); transform-origin: 50% 100%; transition: none; } .mein-kaetzchen.schaut .kz-trage:not(.kopf) { display: none; }
 .mein-kaetzchen.schaut [data-kz=rot] .kz-trage.kopf { left: 40.9%; bottom: 78.4%; } .mein-kaetzchen.schaut [data-kz=grau] .kz-trage.kopf { left: 41.3%; bottom: 79.1%; } .mein-kaetzchen.schaut [data-kz=sw] .kz-trage.kopf { left: 40.7%; bottom: 78.4%; } .mein-kaetzchen.schaut [data-kz=creme] .kz-trage.kopf { left: 41.0%; bottom: 78.4%; } .mein-kaetzchen.schaut [data-kz=weiss] .kz-trage.kopf { left: 35.2%; bottom: 78.9%; } .mein-kaetzchen.schaut [data-kz=plauder] .kz-trage.kopf { left: 47.9%; bottom: 79.3%; }
 /* Karton mit Namensschild und die Plätze des Kätzchens */
-.zimmer .karton { left: 47%; top: auto; bottom: 17.5%; width: 24.5%; }
+.zimmer .karton { left: 47%; top: auto; bottom: 16.5%; width: 25%; aspect-ratio: 560 / 528; }
+/* Noch zu: Der Karton vom Brett. Er wackelt ab und zu; beim Antippen springt der Deckel auf (js/app.js, #z-karton) */
+.home.zimmer .karton.zu { z-index: 5; padding: 0; margin: 0; min-height: 0; background: none; border: 0; box-shadow: none; cursor: pointer; pointer-events: auto; transform-origin: 50% 96%; animation: zi-ruckelt 7s ease-in-out 6s infinite; } .karton.zu img { display: block; width: 100%; height: 100%; } @keyframes zi-ruckelt { 0%, 9%, 100% { transform: none; } 2%, 6% { transform: rotate(-2.4deg); } 4%, 8% { transform: rotate(2.4deg); } }
+.karton.zu.stupst img { transform-origin: 50% 96%; animation: zi-stups .45s ease-in-out .3s 3; } @keyframes zi-stups { 30% { transform: rotate(3deg) translateX(2%); } 70% { transform: rotate(-1.5deg); } }
+.raum.karton-zu:not(.geht-auf) .karton:is(.hinten, .vorn) { visibility: hidden; } .geht-auf .karton:is(.hinten, .vorn) { visibility: hidden; animation: zi-offen .3s .24s cubic-bezier(.3, 1.7, .5, 1) both; transform-origin: 50% 100%; } @keyframes zi-offen { from { visibility: visible; transform: scale(1.06, .82); } to { visibility: visible; transform: none; } }
+.home.zimmer .geht-auf .karton.zu { pointer-events: none; animation: zi-geht-auf .26s ease-in both; } @keyframes zi-geht-auf { 45% { transform: scale(1.09, .86); } 99% { transform: scale(.97, 1.08); visibility: visible; } 100% { transform: scale(.97, 1.08); visibility: hidden; } }
+/* Etwas Neues im Zimmer: kommt mit einem kleinen Hüpfer an, einmal */
+.zimmer .frisch:is(.zi-baum, .zi-tisch, .zi-sessel, .zi-wolle, .zi-maus) { animation: zi-kommt .7s cubic-bezier(.3, 1.5, .5, 1) .9s both; transform-origin: 50% 100%; } .home.zimmer .karton.zu.frisch { animation: zi-kommt .7s cubic-bezier(.3, 1.5, .5, 1) .9s both, zi-ruckelt 7s ease-in-out 8s infinite; } @keyframes zi-kommt { from { opacity: 0; transform: translateY(-14cqw) scale(.9); } 55% { opacity: 1; transform: translateY(0) scale(1.05, .92); } }
+.home.zimmer .mein-kaetzchen[data-platz=schnupper] { left: 38%; bottom: 17%; width: 14%; }
+.mein-kaetzchen.schnuppert .kz-figur { transform: scale(1.75); transform-origin: 50% 100%; animation: zi-nase .5s ease-in-out 4; } @keyframes zi-nase { 50% { transform: scale(1.75) translateX(3%); } }
+.zi-name { font-family: 'Chalkboard SE', 'Bradley Hand', 'Segoe Print', 'Comic Neue', 'Comic Sans MS', cursive; font-weight: 700; paint-order: stroke; }
 /* Der Name steht direkt auf der Pappe, mit dickem Stift; ein langer Name wird kleiner */
-.kiste-name { position: absolute; left: 59.5%; bottom: 23.9%; z-index: 4; transform: translate(-50%, 50%) rotate(-1.6deg) skewX(-3deg); font-family: 'Chalkboard SE', 'Bradley Hand', 'Segoe Print', 'Comic Neue', 'Comic Sans MS', cursive; font-weight: 700; font-size: min(4.6cqw, calc(14.7cqw / (var(--n) * .6))); line-height: 1; white-space: nowrap; color: #4a2208; opacity: .86; pointer-events: none; }
-.home.zimmer .mein-kaetzchen[data-platz=karton] { left: 59.2%; bottom: 22%; width: 14.4%; }
+.home.zimmer .mein-kaetzchen[data-platz=karton] { left: 59.2%; bottom: 23.5%; width: 12.6%; }
 .home.zimmer .mein-kaetzchen[data-platz=bank] { left: 59%; bottom: 43%; width: 15.5%; } .home.zimmer .mein-kaetzchen[data-platz=bank][data-haltung=rolle] { left: 55%; bottom: 42.4%; width: 22%; }
 .home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 12%; bottom: 71.4%; width: 20%; } .home.zimmer .mein-kaetzchen[data-platz=sessel] { left: 26.3%; bottom: 14.9%; width: 14.5%; }
 /* Was dem Kätzchen gehört: Buntstiftbilder, Schachbrett, Wollknäuel */
-.zi-blatt { position: absolute; width: 14.5%; height: auto; pointer-events: none; filter: drop-shadow(0 .4cqw .4cqw rgba(74, 34, 8, .3)); } .zi-blatt.traum { left: 81.8%; top: 33%; width: 17%; transform: rotate(2.5deg); }
+.zi-blatt { position: absolute; width: 14.5%; height: auto; pointer-events: none; filter: drop-shadow(0 .4cqw .4cqw rgba(74, 34, 8, .3)); } .zi-blatt.traum { left: 81.2%; top: 30.5%; width: 18%; transform: rotate(2.5deg); }
 /* Schachtisch: erst mit Spielpferd, später der Weg ins Schachcafé */
 .zi-sessel { position: absolute; left: 4.5%; bottom: .4%; width: 42.5%; height: auto; pointer-events: none; user-select: none; z-index: 2; filter: drop-shadow(0 .8cqw .6cqw rgba(50, 22, 4, .38)); }
 .zi-tisch { position: absolute; left: 17%; bottom: .2%; width: 38.5%; aspect-ratio: 928 / 762; margin: 0; padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; cursor: pointer; z-index: 3; transition: transform .16s ease-out; filter: drop-shadow(0 .8cqw .6cqw rgba(50, 22, 4, .38)); } .zi-tisch:active { transform: scale(.97); }
@@ -1410,7 +1423,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .fe-blick { z-index: 0; } .zi-bild { z-index: 0; }
 .raum[data-zeit=abend] .fe-blick, .raum[data-zeit=nacht] .fe-blick { filter: brightness(1.35); }
 .fe-flug .fe-pfote { opacity: 0; transition: opacity .2s; }
-.fe-flug .zi-bild, .fe-flug .fe-rahmen, .fe-flug .fe-wind, .fe-flug .objekt, .fe-flug .karton, .fe-flug .zi-blatt, .fe-flug .zi-tisch, .fe-flug .zi-sessel, .fe-flug .kiste-name, .fe-flug .zi-wolle, .fe-flug .zi-baum, .fe-flug .zi-maus, .fe-flug .zi-licht, .fe-flug .zi-sonne { opacity: 0 !important; transition: opacity .28s .82s; }
+.fe-flug .zi-bild, .fe-flug .fe-rahmen, .fe-flug .fe-wind, .fe-flug .objekt, .fe-flug .karton, .fe-flug .zi-blatt, .fe-flug .zi-tisch, .fe-flug .zi-sessel, .fe-flug .zi-wolle, .fe-flug .zi-baum, .fe-flug .zi-maus, .fe-flug .zi-licht, .fe-flug .zi-sonne { opacity: 0 !important; transition: opacity .28s .82s; }
 @media (min-aspect-ratio: 1/1) {
   .app:has(> .home.zimmer) { max-width: 1040px; }
   .home.zimmer .raum { width: min(100%, calc((var(--vh) - 190px) * 1.428)); aspect-ratio: 1094 / 766; --bx: 33.1%; --by: 12.4%; --bw: 33%; --bh: 40.6%; --lx: 78.7%; --ly: 15.4%; --med: 4.4cqw; }
@@ -1419,9 +1432,9 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .home.zimmer .objekt.schrank { left: -.4%; top: 22.6%; width: 18.2%; height: 58%; } .home.zimmer .objekt.regal-moebel { left: 77%; top: 30.8%; width: 21.6%; height: 30%; }
   .zi-bretter i:nth-child(1) { left: 0; right: 0; top: 23%; } .zi-bretter i:nth-child(2) { top: 59%; } .zi-bretter i:nth-child(3) { display: block; left: 0; right: 0; top: 95%; }
   .regal-faecher { left: 3%; width: 94%; height: 95%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 24fr 36fr 36fr; } .regal-faecher i, .regal-faecher i:nth-child(1), .regal-faecher i.da, .regal-faecher i.da.gold, .regal-faecher i.pokal-da { grid-column: auto; grid-row: auto; } .regal-faecher i:nth-child(n+6) { grid-row: auto; }
-  .zi-blatt.traum { left: 18.3%; top: 28%; width: 7.4%; } .zi-tisch { left: 16.5%; bottom: .2%; width: 26.5%; } .zi-sessel { left: 4.5%; bottom: .6%; width: 23.5%; } .zi-wolle { left: 55%; bottom: 3%; width: 7.2%; z-index: 4; } .zi-wolle.gerollt { transform: translateX(110%); }
-  .zimmer .karton { left: 43%; bottom: 11%; width: 17.5%; } .kiste-name { left: 51.9%; bottom: 19.9%; font-size: min(3.25cqw, calc(10.4cqw / (var(--n) * .6))); }
-  .home.zimmer .mein-kaetzchen[data-platz=karton] { left: 51.75%; bottom: 15.7%; width: 10.2%; }
+  .zi-blatt.traum { left: 18%; top: 25%; width: 8.2%; } .zi-tisch { left: 16.5%; bottom: .2%; width: 26.5%; } .zi-sessel { left: 4.5%; bottom: .6%; width: 23.5%; } .zi-wolle { left: 55%; bottom: 3%; width: 7.2%; z-index: 4; } .zi-wolle.gerollt { transform: translateX(110%); }
+  .zimmer .karton { left: 43%; bottom: 10.5%; width: 17.5%; } .home.zimmer .mein-kaetzchen[data-platz=schnupper] { left: 37.5%; bottom: 11%; width: 9.6%; }
+  .home.zimmer .mein-kaetzchen[data-platz=karton] { left: 51.6%; bottom: 17%; width: 8.9%; }
   .home.zimmer .mein-kaetzchen[data-platz=fenster] { left: 49.8%; bottom: 37.6%; width: 10%; } .kz-miau { left: 55.5%; top: 26%; font-size: clamp(14px, 2.6cqw, 28px); padding: .7cqw 1.6cqw; border-radius: 2cqw; }
   .home.zimmer .mein-kaetzchen[data-platz=bank] { left: 52%; bottom: 36.4%; width: 10%; } .home.zimmer .mein-kaetzchen[data-platz=bank][data-haltung=rolle] { left: 51.5%; bottom: 36%; width: 14.5%; }
   .home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 10%; bottom: 74.2%; width: 13%; } .home.zimmer .mein-kaetzchen[data-platz=schrank][data-haltung=sitzt] { width: 10.4%; } .home.zimmer .mein-kaetzchen[data-platz=sessel] { left: 17%; bottom: 13.4%; width: 9%; }
@@ -1430,7 +1443,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .zi-sonne { -webkit-mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); }
   .home.zimmer .btn.weiterlernen { min-height: 58px; margin-top: 12px; max-width: 640px; margin-left: auto; margin-right: auto; } .home.zimmer .zimmer-kopf { margin-bottom: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .zi-wolle, .zi-wolle .knaeuel, .zi-tisch { transition: none; } .zi-wolle.wackelt svg { animation: none; } .zi-tisch .dampf { animation: none; opacity: .8; } .fe-huepf, .fe-welle, .zi-maus svg, .mein-kaetzchen.tatzt .kz-figur, .zi-tuer, .zi-spalt, .home.zimmer .regal-faecher i.frisch, .home.zimmer .regal-faecher i.frisch::after, .fe-boe .fe-fluegel { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .zi-wolle, .zi-wolle .knaeuel, .zi-tisch { transition: none; } .zi-wolle.wackelt svg { animation: none; } .zi-tisch .dampf { animation: none; opacity: .8; } .fe-huepf, .fe-welle, .zi-maus svg, .mein-kaetzchen.tatzt .kz-figur, .zi-tuer, .zi-spalt, .karton.zu, .zimmer .frisch, .geht-auf .karton, .home.zimmer .regal-faecher i.frisch, .home.zimmer .regal-faecher i.frisch::after, .fe-boe .fe-fluegel { animation: none !important; } }
 /* Flache Bildschirme (Laptop, Handy quer): Das Zimmer nutzt die ganze Höhe, Mira und „Weiterlernen“ stehen rechts daneben */
 @media (orientation: landscape) and (max-height: 700px) {
   .home.zimmer, .home.zimmer.mit-gruss { display: grid; grid-template-columns: minmax(0, auto) minmax(170px, 270px); grid-template-rows: auto 1fr auto; justify-content: center; column-gap: 20px; padding-top: 8px; padding-bottom: 8px; }
@@ -1443,9 +1456,9 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .home.zimmer.mit-gruss .raum { min-width: 0; width: min(100%, max(262px, calc((var(--vh) - 316px) * .753))); } .home.zimmer .zimmer-gruss p { font-size: 15.5px; line-height: 1.32; } .home.zimmer .zimmer-gruss { padding-top: 8px; padding-bottom: 8px; } .home.zimmer.mit-gruss .btn.weiterlernen { margin-top: 10px; min-height: 62px; } }
 /* Der Gag mit der Kiste: nur die Ohren schauen heraus, beim Antippen ein Schreck */
 .mein-kaetzchen .kz-figur { transition: transform .35s ease-in; }
-.home.zimmer .mein-kaetzchen.ohren .kz-figur { transform: translateY(62%); animation: zi-ohren 5s ease-in-out 1s infinite; }
-.home.zimmer .mein-kaetzchen.ohren .kz-figur > img { clip-path: inset(0 0 62% 0); transition-delay: 0s; } .mein-kaetzchen.ohren .kz-trage { display: none; }
-@keyframes zi-ohren { 0%, 62%, 100% { transform: translateY(62%); } 68%, 80% { transform: translateY(48%); } 72%, 76% { transform: translateY(48%) rotate(-3deg); } 74%, 78% { transform: translateY(48%) rotate(3deg); } 88% { transform: translateY(64%); } }
+.home.zimmer .mein-kaetzchen.ohren .kz-figur { transform: translateY(47%); animation: zi-ohren 5s ease-in-out 1s infinite; }
+.home.zimmer .mein-kaetzchen.ohren .kz-figur > img { clip-path: inset(0 0 52% 0); transition-delay: 0s; } .mein-kaetzchen.ohren .kz-trage { display: none; }
+@keyframes zi-ohren { 0%, 62%, 100% { transform: translateY(47%); } 68%, 80% { transform: translateY(36%); } 72%, 76% { transform: translateY(36%) rotate(-3deg); } 74%, 78% { transform: translateY(36%) rotate(3deg); } 88% { transform: translateY(50%); } }
 .home.zimmer .mein-kaetzchen.schreck { width: 27%; animation: zi-vorn .95s both; } @keyframes zi-vorn { 0%, 14% { z-index: 3; } 15%, 100% { z-index: 8; } } .home.zimmer .mein-kaetzchen.schreck .kz-figur { animation: zi-schreck .95s both; }
 @keyframes zi-schreck { 0% { transform: translateY(40%) scale(.9, .7); } 22% { transform: translateY(-62%) scale(1.02, 1.12); } 32% { transform: translateY(-72%) rotate(-5deg); } 42% { transform: translateY(-74%) rotate(5deg); } 52% { transform: translateY(-74%) rotate(-5deg); } 62% { transform: translateY(-74%) rotate(4deg); } 74% { transform: translateY(-70%); } 100% { transform: translateY(-30%) scale(.8, .74); } }
 .mein-kaetzchen.schreck::after { content: '!'; position: absolute; left: 92%; bottom: 128%; font-size: clamp(34px, 11cqw, 84px); font-weight: 900; line-height: 1; color: #f08a3c; -webkit-text-stroke: 2px #4a2208; animation: zi-ausruf .95s both; }

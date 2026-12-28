@@ -40,6 +40,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(['#z-schrank', '#z-karte', '#z-regal', '#z-weiter'].every(s => doc.querySelector(s)) && /Nächster Ort: (Das )?Katzendorf/.test(text()) && /0 von 11 Orden/.test(text()), 'Zimmer: Schrank, Landkarte („Nächster Ort: Katzendorf“), Regal („0 von 11 Orden“), Weiterlernen');
   t(doc.querySelector('.namensschild') && doc.querySelector('.namensschild').textContent === '<b>Flitzer</', 'Namensschild: nur der Spitzname, solange es keinen Orden gibt');
   t(/Katzendorf · Der Turm/.test(doc.querySelector('#z-weiter').textContent), 'Weiterlernen zeigt das Ziel: Katzendorf · Der Turm');
+  { // Lehrkraft 28.12.: Am Anfang ist das Zimmer aufgeräumt; Karton, Wolle, Katzenbaum und Sessel mit Tisch kommen nach und nach, je Besuch eins
+    const P = CA.progress(), da = () => ['.karton.hinten', '#z-wolle', '.zi-baum', '#z-tisch'].map(s => doc.querySelector(s) ? 1 : 0).join(''), S = []; S.push(da());
+    P.stars['k1-turm1b'] = 1; CA.showZimmer(); S.push(da()); const zu = !!doc.querySelector('#z-karton'); doc.querySelector('#z-karton').click(); t(zu && !doc.querySelector('#z-karton') && doc.querySelector('#z-katze').dataset.platz === 'karton' && P.kartonOffen, 'Karton: steht nach „Turm und Hindernisse“ zu im Zimmer, geht beim Antippen auf, das Kätzchen springt hinein');
+    const merk = { ...P.stars }; CA.KAPITEL[0].stationen.forEach(x => { P.stars[x.id] = 1; }); for (let k = 0; k < 3; k++) { CA.showZimmer(); S.push(da()); } P.stars = merk; CA.showZimmer(); S.push(da());
+    t(S.join() === '0000,1000,1100,1110,1111,1111', 'Zimmer: am Anfang aufgeräumt, dann kommt je Besuch eins dazu und bleibt (' + S.join() + ')');
+    t(doc.querySelector('.zi-name').textContent === P.kaetzchen.name && !doc.querySelector('.zi-name b'), 'Bild an der Wand: der Spitzname ist dazugeschrieben, als Text'); }
   { // Lehrkraft 23.12.: Karton, Schrank oder Fensterbank; beim Antippen und bei jedem Besuch ein anderer Platz
     const wo = () => doc.querySelector('#z-katze').dataset.platz, orte = new Set([wo()]); let immerAnders = true;
     for (let k = 0; k < 40; k++) { const vor = wo(); if (k % 2) CA.showZimmer(); else doc.querySelector('#z-katze').click(); if (wo() === vor) immerAnders = false; orte.add(wo()); }
@@ -131,7 +137,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   { const tisch = () => d2.querySelector('#z-tisch'), P2 = C2.progress(), merk = Object.assign({}, P2.stars);
 tisch().click(); t(!tisch().classList.contains('cafe') && d2.querySelector('#z-katze').dataset.platz === 'sessel' && !!d2.querySelector('.zimmer'), 'Schachtisch: Das Kätzchen setzt sich ans Brett, man bleibt im Zimmer');
     { const r = d2.querySelector('.raum'); if (r.querySelector('.fe-blick')) t(r.querySelectorAll('.fe-fluegel').length === 2 && r.classList.contains('fe-offen') && !!r.querySelector('.fe-vorn'), 'Fenster: zwei Flügel; ohne Bewegung stehen sie gleich offen'); }
-    t(d2.querySelector('.kiste-name').textContent === 'Kralle', 'Kiste: Der Spitzname steht auf der Pappe');
+    t(d2.querySelector('.zi-name').textContent === 'Kralle', 'Bild: Der Spitzname steht bei der Katze mit dem Pokal');
     C2.KAPITEL.slice(0, 5).forEach(k => k.stationen.forEach(x => { P2.stars[x.id] = 2; })); C2.showZimmer(); await sleep(50); d2.querySelectorAll('.overlay').forEach(o => o.remove());
     const da = tisch().classList.contains('cafe'); tisch().click(); await sleep(50); t(da && /Schachcafé/.test(d2.querySelector('.kd.ck .kd-titel').textContent), 'Schachtisch: Nach dem Mattturm führt er ins Schachcafé');
     P2.stars = merk; C2.showZimmer(); await sleep(50); d2.querySelectorAll('.overlay').forEach(o => o.remove()); }

@@ -107,6 +107,7 @@
   function klang(n) {
     try { if (!ac || ac.state !== 'running' || localStorage.getItem('kat-stimme') === 'aus') return; const t = ac.currentTime + .02;
       if (n === 'kratzen') { for (let i = 0; i < 6; i++) { const T = t + .12 + i * .24, N = Math.floor(ac.sampleRate * .15), b = ac.createBuffer(1, N, ac.sampleRate), d = b.getChannelData(0); for (let k = 0; k < N; k++) d[k] = (Math.random() * 2 - 1) * Math.sin(Math.PI * k / N) * (.55 + .45 * Math.sin(k / ac.sampleRate * 520)); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.value = i % 2 ? 2300 : 2900; g.gain.value = .11; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(T); } return; }
+      if (n === 'karton') { [[0, .16, 1500, .16], [.17, .22, 700, .2]].forEach(([w, d, f0, l]) => { const N = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, N, ac.sampleRate), x = b.getChannelData(0); for (let k = 0; k < N; k++) x[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / N, 1.6); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = .8; f.frequency.value = f0; g.gain.value = l; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t + w); }); return; }
       const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(560, t); o.frequency.exponentialRampToValueAtTime(880, t + .2); o.frequency.exponentialRampToValueAtTime(500, t + .7); f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2000, t + .26); f.frequency.linearRampToValueAtTime(850, t + .7);
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.13, t + .06); g.gain.setValueAtTime(.13, t + .42); g.gain.exponentialRampToValueAtTime(.0001, t + .72); o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .75); } catch (e) { /* geht auch ohne Ton */ }
   }
@@ -116,7 +117,7 @@
     stoff(quer() ? 'breit' : 'hoch');
     const frei = () => raum.isConnected && !laeuft && !document.hidden && !document.querySelector('.overlay, .startseite, .fe-decke');
     const dann = (ms, f) => setTimeout(function warte() { if (!raum.isConnected || laeuft) return; if (frei()) f(); else setTimeout(warte, 400); }, ms); // solange etwas davor liegt, wartet das Fenster
-    const still = /regal|schrank/.test(raum.dataset.neu); // immer nur ein Blickfang: Lockt gerade der Orden oder der Schrank, schaut das Kätzchen nicht auch noch hinaus
+    const still = /regal|schrank|ding/.test(raum.dataset.neu); // immer nur ein Blickfang: Lockt gerade der Orden oder der Schrank, schaut das Kätzchen nicht auch noch hinaus
     const oeffnen = () => {
       if (!raum.isConnected || laeuft || raum.classList.contains('fe-offen')) return;
       raum.classList.add('fe-offen'); setTimeout(() => { if (frei()) wind(raum, 1, 4200); }, 380);
