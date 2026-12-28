@@ -75,7 +75,10 @@
       const k = nachbarn.find(q => t.katzen.includes(q)); if (k == null) continue;
       const frei = [...Array(64).keys()].filter(q => hell(q) !== hell(t[wer]) && q !== t.L && q !== t.D && !t.katzen.includes(q) && !t.offen.includes(q));
       if (!frei.length) continue;
-      t.katzen = t.katzen.map(q => (q === k ? zufall(frei, rnd) : q)); was.push('platz');
+      // nicht dorthin, wo sie den anderen Läufer einsperrt (28.12.: in einer von 75000 Partys landete sie genau vor ihm in der Ecke)
+      const andere = wer === 'L' ? 'D' : 'L', ohne = t.katzen.filter(q => q !== k);
+      const gut = frei.filter(q => ziele(t[andere], new Set([...ohne, q, t[wer]])).length), wahl = gut.length ? gut : frei;
+      t.katzen = t.katzen.map(q => (q === k ? zufall(wahl, rnd) : q)); was.push('platz');
     }
     for (const q of t.offen.slice()) {
       const wer = werFuer(q);

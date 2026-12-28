@@ -28,6 +28,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       if (!fertig) schlecht++; if (s.katzen.length < 12) kurz++;
     }
     t(schlecht === 0 && kurz <= 3, `3000 Partys (auch mit Zufallszügen): nie eine Sackgasse, jede endet; ${3000 - kurz} mit zwölf Katzen`); }
+  { // 28.12.: Die Katze, die dem dunklen Läufer Platz macht, darf den hellen nicht in der Ecke einsperren
+    let zu = 0; for (let i = 0; i < 400; i++) { const r = D.rette({ L: 7, D: 0, katzen: [9], offen: [], song: 4 }); if (!D.ziele(r.s.L, D.blocker(r.s, 'L')).length || !D.ziele(r.s.D, D.blocker(r.s, 'D')).length) zu++; }
+    t(zu === 0, 'Rettung: Die ausweichende Katze sperrt den anderen Läufer nicht ein'); }
   t(D.SONGS.join() === '2,2,2,3,3' && D.sterne(0, false) === 3 && D.sterne(0, true) === 2 && D.sterne(5, false) === 1, 'Fünf Songs mit 2, 2, 2, 3, 3 Tanzflächen; Sterne nach Fehltritten, Tipp höchstens 2');
   // --- Station im Browser
   const dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html') + '?test=turnier2027',

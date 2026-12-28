@@ -1276,3 +1276,176 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .vorspann-titel .btn { width: auto; margin-top: 34px; white-space: nowrap; font-size: clamp(17px, 4.6vw, 22px); }
 @media (max-width: 520px) { .zimmer-kopf.filme { flex-wrap: wrap; row-gap: 2px; } .zimmer-kopf.filme h1 { flex: 1 0 100%; } .zimmer-kopf.filme #z-lehrkraft { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { .overlay.vorspann.blende, .vorspann.blende .vs-bild video, .vorspann-titel > * { animation: none; } }
+
+/* ----- Das Fenster im Zimmer (Idee der Lehrkraft 27.12.) ----- js/fenster.js */
+.fe-bild { display: block; width: 100%; height: 100%; isolation: isolate; }
+.fe-nebel { animation: fe-nebel 9s ease-in-out infinite alternate; }
+.fe-nebel:nth-child(even) { animation-duration: 12s; animation-direction: alternate-reverse; }
+@keyframes fe-nebel { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+.home.zimmer .raum.fe-flug { z-index: 60; } .fe-flug .schildchen, .fe-flug .neu-mark, .fe-flug .namensschild { opacity: 0; transition: opacity .3s; }
+.fe-still, .fe-still body { overflow: hidden; }
+.home.zimmer .mein-kaetzchen.springt { aspect-ratio: 1; z-index: 6; transition: none; transform-origin: 50% 100%; }
+.mein-kaetzchen.springt .kz-trage, .home.zimmer .mein-kaetzchen.springt::before { display: none; }
+.mein-kaetzchen.springt .kz-figur { top: 0; } .mein-kaetzchen.springt .kz-figur > img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; object-position: 50% 100%; clip-path: none; transition: none; }
+.fe-decke { position: fixed; inset: 0; z-index: 70; background: #bfe3ea; pointer-events: none; }
+/* Draußen: Die Karte ist Landschaft bis zum Bildschirmrand */
+.weltkarte { background: #c8b653; }
+.wk-land { position: absolute; top: 0; overflow: hidden; } .wk-land img { position: absolute; max-width: none; user-select: none; }
+.wk-zoom { animation: wk-ankommen .35s ease-out both; }
+.wk-zoom .wk-katze { animation: wk-landen .45s .25s cubic-bezier(.3, 0, .6, 1) both; }
+@keyframes wk-ankommen { from { opacity: .4; } }
+@keyframes wk-landen { 0% { translate: -60px -150px; scale: .5; opacity: 0; } 25% { opacity: 1; } 78% { translate: 0 0; scale: 1.1 .88; } 100% { translate: 0 0; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .fe-nebel, .wk-zoom, .wk-zoom .wk-katze { animation: none; } }
+/* Tageszeit im Fenster und draußen */
+.fe-stern { animation: fe-funkeln 3.2s ease-in-out infinite alternate; } .fe-stern.s1 { animation-duration: 4.4s; } .fe-stern.s2 { animation-duration: 5.3s; }
+@keyframes fe-funkeln { from { opacity: .35; } }
+.fe-strahl { transform-origin: 117px 382px; animation: fe-strahl 7s ease-in-out infinite alternate; }
+@keyframes fe-strahl { from { transform: rotate(-16deg); } to { transform: rotate(9deg); } }
+.wk-land::after { content: ''; position: absolute; inset: 0; mix-blend-mode: multiply; }
+.weltkarte[data-zeit=morgen] .wk-land::after { background: #ffe8de; } .weltkarte[data-zeit=abend] .wk-land::after { background: #fbd0bd; } .weltkarte[data-zeit=nacht] .wk-land::after { background: rgba(30, 48, 116, .6); mix-blend-mode: normal; }
+.weltkarte[data-zeit=nacht] { background: #626673; } .weltkarte[data-zeit=nacht] .wk-boden text { fill: #fff6dc; }
+@media (prefers-reduced-motion: reduce) { .fe-stern, .fe-strahl { animation: none; } }
+.home.zimmer { --vh: 100vh; } @supports (height: 100svh) { .home.zimmer { --vh: 100svh; } } /* iPhone: Höhe ohne die Leisten von Safari */
+/* ----- Fensterplatz: das Zimmer neu geordnet (Lehrkraft 27.12.: „klar strukturiert, nicht zu viel, aber einladend“) -----
+   Drei Plätze: Schrank links, Fensterbank in der Mitte, Regal rechts. Hochkant 1024 × 1360 (js: zimmer-hoch), quer 1094 × 766 (zimmer-breit).
+   Reihenfolge: Aussicht, Raum, Möbel, Katze, Licht (dunkelt Raum und Möbel ab), Schilder. */
+.home.zimmer .raum { width: min(100%, 760px, calc((var(--vh) - 205px) * .753)); min-width: min(100%, 300px); aspect-ratio: 1024 / 1360; background: #e9d3ab;
+  --bx: 26.4%; --by: 21.5%; --bw: 47.5%; --bh: 27.8%; --lx: 85.3%; --ly: 22.6%; --med: 6.6cqw; }
+.home.zimmer.mit-gruss .raum { width: min(100%, 760px, calc((var(--vh) - 330px) * .753)); }
+.fe-blick { position: absolute; left: var(--bx); top: var(--by); width: var(--bw); height: var(--bh); overflow: hidden; background: #bfe3ea; }
+.zi-bild { position: absolute; inset: 0; pointer-events: none; } .zi-bild img { display: block; width: 100%; height: 100%; user-select: none; }
+.zi-moebel { position: absolute; inset: 0; background-repeat: no-repeat; filter: drop-shadow(0 1cqw .9cqw rgba(50, 22, 4, .4)); }
+.zi-moebel { background-size: 100% 100%; }
+.home.zimmer .objekt { z-index: auto; }
+.home.zimmer .objekt.karte { left: 18%; top: 17%; width: 62%; height: 51%; }
+.home.zimmer .objekt.schrank { left: -.3%; top: 28.6%; width: 24.4%; height: 41.2%; }
+.home.zimmer .objekt.regal-moebel { left: 24.5%; top: 1.8%; width: 52%; height: 13%; }
+@media (hover: hover) { .home.zimmer .objekt:hover { background: none; } .home.zimmer .objekt:hover .schildchen { background: #fffaf0; } }
+/* Wandbretter für die Orden: hochkant zwei im Giebel (oben kürzer), quer drei an der Wand rechts */
+.zi-bretter i { position: absolute; height: .95cqw; min-height: 5px; box-sizing: border-box; background: linear-gradient(#c98a4e, #9a5b2c); border: max(1.5px, .28cqw) solid #4a2208; border-radius: .6cqw; box-shadow: 0 .7cqw .7cqw rgba(74, 34, 8, .28); }
+.zi-bretter i::before, .zi-bretter i::after { content: ''; position: absolute; top: 100%; left: 9%; width: 1.5cqw; height: 1.4cqw; background: #8a4d22; border: max(1.5px, .28cqw) solid #4a2208; border-top: 0; border-radius: 0 0 1.2cqw 1.2cqw; } .zi-bretter i::after { left: auto; right: 9%; }
+.zi-bretter i:nth-child(1) { left: 14%; right: 14%; top: 43%; } .zi-bretter i:nth-child(2) { left: 0; right: 0; top: 91%; } .zi-bretter i:nth-child(3) { display: none; }
+.regal-faecher { left: 2%; top: 0; width: 96%; height: 91%; grid-template-columns: repeat(14, minmax(0, 1fr)); grid-template-rows: 47.5fr 52.5fr; }
+.regal-faecher i, .regal-faecher i.da, .regal-faecher i.da.gold, .regal-faecher i.pokal-da { grid-column: span 2; width: var(--med); height: calc(var(--med) * 1.12); margin-bottom: 0; font-size: calc(var(--med) * .62); }
+.regal-faecher i:nth-child(1) { grid-column: 3 / span 2; } .regal-faecher i:nth-child(n+6) { grid-row: 2; }
+.regal-faecher i:not(.da):not(.pokal-da) { width: calc(var(--med) * .66); height: calc(var(--med) * .66); margin-bottom: .5cqw; background: rgba(122, 61, 20, .07); border: max(1px, .3cqw) dashed rgba(122, 61, 20, .38); box-sizing: border-box; }
+/* Keine Schilder: Die Dinge laden selbst ein. Der Name bleibt für Vorleseprogramme da. */
+.home.zimmer .objekt .schildchen { position: absolute; width: 1px; height: 1px; min-width: 0; padding: 0; margin: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home.zimmer .objekt.neu:not(.karte) { box-shadow: none; }
+.objekt.schrank, .objekt.regal-moebel { transform-origin: 50% 100%; } .home.zimmer .objekt.schrank, .home.zimmer .objekt.regal-moebel { transition: transform .16s ease-out; }
+@media (hover: hover) { .home.zimmer .objekt.schrank:hover, .home.zimmer .objekt.regal-moebel:hover { transform: scale(1.045); filter: none; } }
+.home.zimmer .objekt.schrank:active, .home.zimmer .objekt.regal-moebel:active { transform: scale(.95, .93); }
+/* Einladen, immer nur eins: die Pfote im Fenster hüpft, ab und zu wackelt der Schrank, dann blinkt das Regal. Gibt es etwas Neues, lockt nur das. */
+.fe-huepf { animation: fe-huepf 1.5s cubic-bezier(.35, 0, .65, 1) infinite alternate; } @keyframes fe-huepf { from { transform: translateY(4px); } to { transform: translateY(-20px); } }
+.fe-welle { animation: fe-welle 3s ease-out infinite; } @keyframes fe-welle { 0% { transform: scale(.4); opacity: 0; } 25% { opacity: .95; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
+.schrank .zi-moebel { transform-origin: 50% 100%; animation: zi-wackeln 14s ease-in-out 4s infinite; } @keyframes zi-wackeln { 0%, 7%, 100% { transform: none; } 1.5%, 4.5% { transform: rotate(-1.8deg) scale(1.02); } 3%, 6% { transform: rotate(1.8deg) scale(1.02); } }
+.regal-moebel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255, 250, 220, .75) 50%, transparent 58%) 160% 0 / 260% 100% no-repeat; animation: zi-schimmer 14s ease-in-out 9s infinite; } @keyframes zi-schimmer { 0% { background-position: 160% 0; } 10%, 100% { background-position: -60% 0; } }
+.raum[data-neu=schrank] .regal-moebel::after, .raum[data-neu=regal] .schrank .zi-moebel, .raum[data-neu=karte] .schrank .zi-moebel, .raum[data-neu=karte] .regal-moebel::after { animation: none; } .raum[data-neu=schrank] .fe-huepf, .raum[data-neu=regal] .fe-huepf, .raum[data-neu=schrank] .fe-welle, .raum[data-neu=regal] .fe-welle { animation-play-state: paused; }
+.raum[data-neu=schrank] .schrank .zi-moebel, .raum[data-neu=regal] .regal-faecher { filter: drop-shadow(0 0 .8cqw #fff0b0) drop-shadow(0 0 2.2cqw #ffcf4d); transform-origin: 50% 100%; animation: zi-locken 2.2s ease-in-out infinite; } @keyframes zi-locken { 0%, 60%, 100% { transform: none; } 15%, 45% { transform: scale(1.03, 1.045); } 30% { transform: scale(1.03, 1.045) rotate(1.2deg); } }
+.raum[data-neu=karte] .fe-huepf { animation-duration: .75s; }
+/* Karton mit Namensschild und die Plätze des Kätzchens */
+.zimmer .karton { left: 49.5%; top: auto; bottom: 2.2%; width: 27.5%; }
+/* Der Name steht direkt auf der Pappe, mit dickem Stift; ein langer Name wird kleiner */
+.kiste-name { position: absolute; left: 63.5%; bottom: 9.4%; z-index: 4; transform: translate(-50%, 50%) rotate(-1.6deg) skewX(-3deg); font-family: 'Chalkboard SE', 'Bradley Hand', 'Segoe Print', 'Comic Neue', 'Comic Sans MS', cursive; font-weight: 700; font-size: min(5.2cqw, calc(16.5cqw / (var(--n) * .6))); line-height: 1; white-space: nowrap; color: #4a2208; opacity: .86; pointer-events: none; }
+.home.zimmer .mein-kaetzchen[data-platz=karton] { left: 63.2%; bottom: 7.2%; width: 16.2%; }
+.home.zimmer .mein-kaetzchen[data-platz=bank] { left: 59%; bottom: 43%; width: 15.5%; } .home.zimmer .mein-kaetzchen[data-platz=bank][data-haltung=rolle] { left: 55%; bottom: 42.4%; width: 22%; }
+.home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 12%; bottom: 69.6%; width: 20%; }
+/* Was dem Kätzchen gehört: Buntstiftbilder, Schachbrett, Wollknäuel */
+.zi-blatt { position: absolute; width: 14.5%; height: auto; pointer-events: none; filter: drop-shadow(0 .4cqw .4cqw rgba(74, 34, 8, .3)); } .zi-blatt.traum { left: 81.8%; top: 33%; width: 17%; transform: rotate(2.5deg); }
+/* Schachtisch: erst mit Spielpferd, später der Weg ins Schachcafé */
+.zi-stuhl { position: absolute; left: .6%; bottom: 11.5%; width: 19%; height: auto; pointer-events: none; user-select: none; z-index: 2; filter: drop-shadow(0 .8cqw .6cqw rgba(50, 22, 4, .38)); }
+.zi-tisch { position: absolute; left: 7%; bottom: 1.8%; width: 43%; aspect-ratio: 464 / 353; margin: 0; padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; cursor: pointer; z-index: 2; transition: transform .16s ease-out; filter: drop-shadow(0 .8cqw .6cqw rgba(50, 22, 4, .38)); } .zi-tisch:active { transform: scale(.97); }
+.zi-tisch > img:first-child { display: block; width: 100%; height: 100%; user-select: none; } .zi-tisch .pferd { position: absolute; left: 51.6%; top: 23.1%; width: 14%; height: auto; transform: translate(-50%, -93%); pointer-events: none; filter: drop-shadow(0 .4cqw .2cqw rgba(50, 22, 4, .4)); }
+.zi-tisch .tasse { position: absolute; left: 6%; top: -1%; width: 15%; height: auto; overflow: visible; } .zi-tisch .dampf { animation: zi-dampf 2.6s ease-in-out infinite; } @keyframes zi-dampf { 0% { transform: translateY(5px); opacity: 0; } 40% { opacity: .95; } 100% { transform: translateY(-9px); opacity: 0; } }
+@media (hover: hover) { .zi-tisch:hover { transform: scale(1.03); } }
+.zi-wolle { position: absolute; left: 49%; bottom: 21%; width: 11%; margin: 0; padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; cursor: pointer; z-index: 1; transition: transform .8s cubic-bezier(.3, .6, .4, 1); } .zi-wolle svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 .5cqw .4cqw rgba(50, 22, 4, .4)); }
+.zi-wolle .knaeuel { transform-origin: 44px 46px; transition: transform .8s cubic-bezier(.3, .6, .4, 1); } .zi-wolle.gerollt { transform: translateX(150%); } .zi-wolle.gerollt .knaeuel { transform: rotate(560deg); }
+/* Katzenbaum mit Spielmaus, Laterne zum Knipsen */
+.zi-baum { position: absolute; left: 76.5%; top: 57%; width: 22.8%; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 .8cqw .8cqw rgba(50, 22, 4, .35)); }
+.home.zimmer .mein-kaetzchen[data-platz=baum] { left: 89.3%; bottom: 39.9%; width: 12%; } .home.zimmer .mein-kaetzchen[data-platz=baum][data-haltung=rolle] { bottom: 39.1%; width: 17.5%; } .home.zimmer .mein-kaetzchen.tatzt { width: 18%; bottom: 39.3%; z-index: 3; }
+.zi-maus, .zi-lampe { position: absolute; margin: 0; padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; cursor: pointer; z-index: 4; }
+.zi-maus { left: 78.4%; top: 61.6%; width: 7%; } .zi-maus svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 0; animation: zi-pendel 3.4s ease-in-out infinite alternate; } .zi-maus::after { content: ''; position: absolute; inset: -2cqw -2.5cqw; }
+@keyframes zi-pendel { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.zi-maus.schaukelt svg { animation: zi-schaukel 1.7s ease-out; } @keyframes zi-schaukel { 0%, 100% { transform: rotate(0); } 12% { transform: rotate(38deg); } 32% { transform: rotate(-30deg); } 52% { transform: rotate(21deg); } 70% { transform: rotate(-12deg); } 86% { transform: rotate(6deg); } }
+.zi-lampe { left: 79%; top: 12%; width: 13%; height: 15.5%; }
+.mein-kaetzchen.tatzt .kz-figur { animation: zi-tatzen .42s ease-in-out 4 alternate; } @media (max-aspect-ratio: 1/1) { .home.zimmer .mein-kaetzchen.tatzt .kz-figur > img { transform: scaleX(-1); } } @keyframes zi-tatzen { from { transform: rotate(-3deg); } to { transform: rotate(5deg) translateX(3%); } }
+/* Licht: Sonne auf dem Teppich, abends Dämmerung mit warmer Laterne */
+.zi-licht, .zi-sonne { position: absolute; inset: 0; pointer-events: none; z-index: 5; } .zi-sonne { z-index: 0; }
+.zi-sonne { opacity: 0; background: linear-gradient(rgba(255, 244, 200, .5), rgba(255, 238, 180, .22)); -webkit-mask: radial-gradient(ellipse 30% 13% at 47% 83%, #000 35%, transparent); mask: radial-gradient(ellipse 30% 13% at 47% 83%, #000 35%, transparent); }
+.raum[data-zeit=tag] .zi-sonne { opacity: .75; } .raum[data-zeit=morgen] .zi-sonne { opacity: .8; background: linear-gradient(rgba(255, 205, 150, .55), rgba(255, 196, 150, .25)); }
+.zi-licht { mix-blend-mode: multiply; -webkit-clip-path: inset(0 round 20px); clip-path: inset(0 round 20px); } .zi-bild { border-radius: 20px; overflow: hidden; } .raum[data-zeit=abend] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #fff6e0 0 8%, #ffdcae 26%, #dfa27c 62%, #c98a78 100%); }
+.raum[data-zeit=nacht] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #fff4d8 0 9%, #f3c795 24%, #a98290 58%, #7c6c98 100%); }
+.raum[data-lampe=aus] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #a79a8c 0, #d8cbb8 12%, #efe6d8 30%, #f3ece0 100%); }
+.raum[data-lampe=aus][data-zeit=abend] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #7d6d72 0, #b48a80 16%, #c08a80 100%); } .raum[data-lampe=aus][data-zeit=nacht] .zi-licht { background: radial-gradient(ellipse 60% 45% at 50% 50%, #8a87b8 0, #5a5888 70%, #4a4878 100%); }
+.fe-blick { z-index: 0; } .zi-bild { z-index: 0; }
+.raum[data-zeit=abend] .fe-blick, .raum[data-zeit=nacht] .fe-blick { filter: brightness(1.35); }
+.fe-flug .fe-pfote { opacity: 0; transition: opacity .2s; }
+.fe-flug .zi-bild, .fe-flug .objekt, .fe-flug .karton, .fe-flug .zi-blatt, .fe-flug .zi-tisch, .fe-flug .zi-stuhl, .fe-flug .kiste-name, .fe-flug .zi-wolle, .fe-flug .zi-baum, .fe-flug .zi-maus, .fe-flug .zi-licht, .fe-flug .zi-sonne { opacity: 0 !important; transition: opacity .28s .82s; }
+@media (min-aspect-ratio: 1/1) {
+  .app:has(> .home.zimmer) { max-width: 1040px; }
+  .home.zimmer .raum { width: min(100%, calc((var(--vh) - 190px) * 1.428)); aspect-ratio: 1094 / 766; --bx: 33.1%; --by: 12.4%; --bw: 33%; --bh: 40.6%; --lx: 78.7%; --ly: 15.4%; --med: 4.4cqw; }
+  .home.zimmer.mit-gruss .raum { width: min(100%, calc((var(--vh) - 305px) * 1.428)); }
+  .home.zimmer .objekt.karte { left: 19%; top: 6%; width: 58%; height: 70%; }
+  .home.zimmer .objekt.schrank { left: .2%; top: 21.6%; width: 18.4%; height: 56.4%; } .home.zimmer .objekt.regal-moebel { left: 77%; top: 33.5%; width: 21.6%; height: 30%; }
+  .zi-bretter i:nth-child(1) { left: 0; right: 0; top: 23%; } .zi-bretter i:nth-child(2) { top: 59%; } .zi-bretter i:nth-child(3) { display: block; left: 0; right: 0; top: 95%; }
+  .regal-faecher { left: 3%; width: 94%; height: 95%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 24fr 36fr 36fr; } .regal-faecher i, .regal-faecher i:nth-child(1), .regal-faecher i.da, .regal-faecher i.da.gold, .regal-faecher i.pokal-da { grid-column: auto; grid-row: auto; } .regal-faecher i:nth-child(n+6) { grid-row: auto; }
+  .zi-blatt.traum { left: 18.3%; top: 28%; width: 7.4%; } .zi-tisch { left: 15.5%; bottom: 2%; width: 27%; } .zi-stuhl { left: 11%; bottom: 12.5%; width: 11.5%; } .zi-wolle { left: 63%; bottom: .8%; width: 7.2%; z-index: 4; } .zi-wolle.gerollt { transform: translateX(330%); }
+  .zimmer .karton { left: 43%; bottom: 3.4%; width: 20%; } .kiste-name { left: 53.2%; bottom: 13.6%; font-size: min(3.7cqw, calc(11.8cqw / (var(--n) * .6))); }
+  .home.zimmer .mein-kaetzchen[data-platz=karton] { left: 53%; bottom: 8.8%; width: 11.6%; }
+  .home.zimmer .mein-kaetzchen[data-platz=bank] { left: 52%; bottom: 36.4%; width: 10%; } .home.zimmer .mein-kaetzchen[data-platz=bank][data-haltung=rolle] { left: 51.5%; bottom: 36%; width: 14.5%; }
+  .home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 10%; bottom: 76%; width: 13%; }
+  .zi-baum { left: 63.6%; top: auto; bottom: 7.5%; width: 14.6%; } .home.zimmer .mein-kaetzchen[data-platz=baum] { left: 71.6%; bottom: 53%; width: 8.4%; } .home.zimmer .mein-kaetzchen[data-platz=baum][data-haltung=rolle] { bottom: 52%; width: 12%; } .home.zimmer .mein-kaetzchen.tatzt { width: 12.5%; bottom: 52.5%; }
+  .zi-maus { left: 74.2%; top: 48.6%; width: 4.6%; } .zi-lampe { left: 74.5%; top: 6%; width: 9%; height: 15%; }
+  .zi-sonne { -webkit-mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); }
+  .home.zimmer .btn.weiterlernen { min-height: 58px; margin-top: 12px; max-width: 640px; margin-left: auto; margin-right: auto; } .home.zimmer .zimmer-kopf { margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .zi-wolle, .zi-wolle .knaeuel, .zi-tisch { transition: none; } .zi-tisch .dampf { animation: none; opacity: .8; } .fe-huepf, .fe-welle, .zi-maus svg, .mein-kaetzchen.tatzt .kz-figur, .home.zimmer .objekt .zi-moebel, .home.zimmer .regal-moebel::after { animation: none !important; } }
+/* Flache Bildschirme (Laptop, Handy quer): Das Zimmer nutzt die ganze Höhe, Mira und „Weiterlernen“ stehen rechts daneben */
+@media (orientation: landscape) and (max-height: 700px) {
+  .home.zimmer, .home.zimmer.mit-gruss { display: grid; grid-template-columns: minmax(0, auto) minmax(170px, 270px); grid-template-rows: auto 1fr auto; justify-content: center; column-gap: 20px; padding-top: 8px; padding-bottom: 8px; }
+  .home.zimmer .zimmer-kopf { grid-column: 1 / -1; grid-row: 1; margin: 0 0 6px; }
+  .home.zimmer .raum, .home.zimmer.mit-gruss .raum { grid-column: 1; grid-row: 2 / 4; margin: 0; width: min(100vw - 250px, calc((var(--vh) - 84px) * 1.428)); }
+  .home.zimmer .zimmer-gruss { grid-column: 2; grid-row: 2; margin: 0; align-self: start; } .home.zimmer .zimmer-gruss .avatar { display: none; } .home.zimmer .zimmer-gruss p { font-size: 16px; }
+  .home.zimmer .btn.weiterlernen, .home.zimmer.mit-gruss .weiterlernen { grid-column: 2; grid-row: 3; align-self: end; margin: 0 0 6px; min-height: 120px; width: 100%; }
+}
+@media (max-width: 520px) and (max-aspect-ratio: 1/1) { .home.zimmer .raum { width: min(100%, calc((var(--vh) - 226px) * .753)); }
+  .home.zimmer.mit-gruss .raum { min-width: 0; width: min(100%, max(262px, calc((var(--vh) - 316px) * .753))); } .home.zimmer .zimmer-gruss p { font-size: 15.5px; line-height: 1.32; } .home.zimmer .zimmer-gruss { padding-top: 8px; padding-bottom: 8px; } .home.zimmer.mit-gruss .btn.weiterlernen { margin-top: 10px; min-height: 62px; } }
+/* Der Gag mit der Kiste: nur die Ohren schauen heraus, beim Antippen ein Schreck */
+.mein-kaetzchen .kz-figur { transition: transform .35s ease-in; }
+.home.zimmer .mein-kaetzchen.ohren .kz-figur { transform: translateY(50%); animation: zi-ohren 5s ease-in-out 1s infinite; }
+.home.zimmer .mein-kaetzchen.ohren .kz-figur > img { clip-path: inset(0 0 62% 0); transition-delay: 0s; } .mein-kaetzchen.ohren .kz-trage { display: none; }
+@keyframes zi-ohren { 0%, 62%, 100% { transform: translateY(50%); } 68%, 80% { transform: translateY(38%); } 72%, 76% { transform: translateY(38%) rotate(-3deg); } 74%, 78% { transform: translateY(38%) rotate(3deg); } 88% { transform: translateY(51%); } }
+.home.zimmer .mein-kaetzchen.schreck { width: 27%; animation: zi-vorn .95s both; } @keyframes zi-vorn { 0%, 14% { z-index: 3; } 15%, 100% { z-index: 8; } } .home.zimmer .mein-kaetzchen.schreck .kz-figur { animation: zi-schreck .95s both; }
+@keyframes zi-schreck { 0% { transform: translateY(40%) scale(.9, .7); } 22% { transform: translateY(-62%) scale(1.02, 1.12); } 32% { transform: translateY(-72%) rotate(-5deg); } 42% { transform: translateY(-74%) rotate(5deg); } 52% { transform: translateY(-74%) rotate(-5deg); } 62% { transform: translateY(-74%) rotate(4deg); } 74% { transform: translateY(-70%); } 100% { transform: translateY(-30%) scale(.8, .74); } }
+.mein-kaetzchen.schreck::after { content: '!'; position: absolute; left: 92%; bottom: 128%; font-size: clamp(34px, 11cqw, 84px); font-weight: 900; line-height: 1; color: #f08a3c; -webkit-text-stroke: 2px #4a2208; animation: zi-ausruf .95s both; }
+@keyframes zi-ausruf { 0%, 22% { opacity: 0; transform: scale(.2); } 34% { opacity: 1; transform: scale(1.25) rotate(8deg); } 42%, 74% { opacity: 1; transform: rotate(8deg); } 90%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .home.zimmer .mein-kaetzchen.ohren .kz-figur { animation: none; } }
+@media (min-aspect-ratio: 1/1) { .home.zimmer .mein-kaetzchen.schreck { width: 18%; } .mein-kaetzchen.schreck::after { font-size: clamp(30px, 7cqw, 72px); } }
+.home.zimmer .fe-flug .objekt.schrank, .home.zimmer .fe-flug .objekt.regal-moebel { transition: opacity .28s .82s; }
+/* Name und Ehrentitel stehen oben neben „Mein Zimmer“; ohne Titel genügt der Name auf der Kiste */
+.home.zimmer .namensschild { position: static; transform: none; background: none; border: 0; padding: 0; margin: 0 auto 0 12px; font-size: 17px; font-weight: 700; color: #8a4d22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .home.zimmer .namensschild.nur-name, .home.zimmer .nur-vorlesen { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
+.home.zimmer .zimmer-kopf h1 { flex: 0 1 auto; } .home.zimmer .zimmer-kopf h1 + .linkbtn, .home.zimmer .zimmer-kopf .nur-name + .linkbtn { margin-left: auto; }
+@media (max-width: 520px) { .home.zimmer .zimmer-kopf.filme h1 { flex: 0 0 auto; } .home.zimmer .zimmer-kopf.filme .namensschild { flex: 1 1 calc(100% - 205px); min-width: 0; margin: 0 0 0 10px; font-size: 16px; } }
+@media (min-width: 521px) { .home.zimmer .zimmer-kopf h1, .home.zimmer .zimmer-kopf .linkbtn { white-space: nowrap; flex-shrink: 0; } }
+@media (min-width: 521px) and (max-width: 900px) { .home.zimmer .zimmer-kopf h1 { font-size: 29px; } .home.zimmer .zimmer-kopf .linkbtn { font-size: 15px; } }
+/* ----- Startseite mit Logo (28.12.) ----- js/startseite.js */
+.startseite { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #e9a368; display: flex; flex-direction: column; align-items: center; justify-content: space-between; box-sizing: border-box; padding: max(3vh, env(safe-area-inset-top)) 12px max(6vh, calc(env(safe-area-inset-bottom) + 18px)); animation: st-auf .4s ease-out; } @keyframes st-auf { from { opacity: 0; } }
+.st-bild { position: absolute; inset: 0; background: url(bilder/start-bild.webp?v=1) 50% 60% / cover no-repeat; }
+.st-logo { position: relative; margin: 0; padding: 0; border: 0; background: none; min-height: 0; cursor: pointer; width: min(94vw, 112vh, 900px); animation: st-logo .7s cubic-bezier(.3, 1.3, .5, 1) both; -webkit-tap-highlight-color: transparent; } .st-logo img { display: block; width: 100%; height: auto; user-select: none; filter: drop-shadow(0 6px 5px rgba(70, 25, 10, .3)); } .st-logo:active img { transform: rotate(-1.2deg) scale(.985); }
+@keyframes st-logo { from { opacity: 0; transform: translateY(5vh) scale(.86); } }
+.st-spruch { position: relative; margin: 0; padding: 9px 20px 10px; background: #fff8df; border: 3px solid #4a2208; border-radius: 22px; box-shadow: 0 4px 0 #4a2208; font-weight: 800; font-size: clamp(17px, 2.6vmin + 6px, 25px); color: #381c14; text-align: center; } .st-spruch::before { content: ''; position: absolute; left: 50%; top: -12px; width: 18px; height: 18px; margin-left: -9px; background: #fff8df; border: 3px solid #4a2208; border-right: 0; border-bottom: 0; transform: rotate(45deg); } .st-spruch.neu { animation: st-plopp .22s ease-out; } .st-spruch[hidden] { display: block; visibility: hidden; } @keyframes st-plopp { from { transform: scale(.7); opacity: 0; } }
+.st-unten { position: relative; animation: st-auf .5s .45s ease-out both; } .st-katze { position: absolute; right: 7%; bottom: calc(100% - 9px); height: clamp(78px, 17vh, 170px); width: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 4px 3px rgba(70, 25, 10, .35)); transform-origin: 50% 100%; animation: st-atmen 3.2s ease-in-out infinite alternate; } @keyframes st-atmen { to { transform: scale(1.02, .975); } }
+.btn.st-los { position: relative; display: flex; align-items: center; gap: .5em; min-height: 66px; padding: .55em 1.35em .6em; font-size: clamp(23px, 3.6vmin + 9px, 37px); font-weight: 900; color: #381c14; background: linear-gradient(#ffda69, #ffab30 70%, #fa952c); border: 4px solid #4a2208; border-radius: 60px; box-shadow: inset 0 3px 0 #fff3bd, 0 7px 0 #4a2208, 0 15px 18px rgba(65, 24, 10, .4); text-shadow: none; white-space: nowrap; } .btn.st-los:active:not(:disabled) { transform: translateY(5px); box-shadow: inset 0 3px 0 #fff3bd, 0 2px 0 #4a2208; } .st-los i { width: .72em; height: .86em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.startseite.geht .st-katze { animation: st-sprung .52s ease-in both; } @keyframes st-sprung { 35% { transform: translateY(-55%) rotate(-6deg); } 100% { transform: translateY(-20%) scale(1.15); opacity: 0; } } .startseite.geht .st-logo { animation: none; transition: transform .45s ease-in, opacity .45s; transform: translateY(-30%); opacity: 0; }
+/* Hochkant: Das breite Bild füllt die Höhe und fährt langsam hin und her, zuerst sieht man das Dorf */
+@media (max-aspect-ratio: 1/1) { .st-bild { inset: 0 auto 0 0; width: calc(100vh * 1672 / 941); background-size: 100% 100%; animation: st-fahrt 26s ease-in-out .8s infinite alternate; } @keyframes st-fahrt { from { transform: none; } to { transform: translateX(calc(100vw - 100%)); } } .st-logo { width: min(104vw, 620px); margin: 5vh -10px 0; } .startseite { padding-bottom: max(9vh, calc(env(safe-area-inset-bottom) + 24px)); } }
+@media (orientation: landscape) and (max-height: 500px) { .st-logo { width: 104vh; } .startseite { padding-top: 6px; padding-bottom: 16px; } .btn.st-los { min-height: 54px; font-size: 22px; } }
+/* Quer: Die Sprechblase steht rechts neben dem Baron, über „ATTACK“ */
+@media (min-aspect-ratio: 1/1) { .st-spruch { position: absolute; left: calc(50% + min(15vw, 19vh)); top: 9%; max-width: 34vw; } .st-spruch::before { left: -12px; top: 50%; margin: -9px 0 0; transform: rotate(-45deg); } }
+/* Kätzchenwahl nach der Startseite: dieselbe Terrasse, ruhig im Hintergrund */
+.app:has(> .wahl.von-start) { isolation: isolate; box-shadow: none; }
+.home.wahl.von-start { position: relative; background: #fff3d4; border: 4px solid #4a2208; border-radius: 28px; box-shadow: 0 7px 0 #4a2208; margin: 12px auto 24px; animation: st-auf .35s ease-out; } .app:has(> .wahl.von-start)::before { content: ''; position: fixed; inset: -20px; z-index: -1; background: url(bilder/start-bild.webp?v=1) 50% 60% / cover no-repeat; filter: blur(7px) brightness(.82); }
+@media (prefers-reduced-motion: reduce) { .startseite, .startseite *, .home.wahl.von-start { animation: none !important; transition: none !important; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 760px) { .app:has(> .wahl.von-start) { max-width: 900px; } .home.wahl.von-start { padding: 14px 22px 16px; margin: auto; width: calc(100% - 24px); box-sizing: border-box; } .home.wahl.von-start .kz-wahl { grid-template-columns: repeat(4, minmax(0, 1fr)); } .home.wahl.von-start h1 { margin: 0; } .home.wahl.von-start .sub { margin: 2px 0 10px; }
+  .home.wahl.von-start .kz-label { margin-top: 10px; } .home.wahl.von-start .row { margin-top: 10px; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 760px) and (max-height: 600px) { .home.wahl.von-start .kz-btn .kz-figur { width: clamp(48px, 15vh, 84px); } .home.wahl.von-start .kz-btn { padding: 4px 6px; } }

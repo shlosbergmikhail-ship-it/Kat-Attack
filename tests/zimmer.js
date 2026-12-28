@@ -37,12 +37,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(['#z-schrank', '#z-karte', '#z-regal', '#z-weiter'].every(s => doc.querySelector(s)) && /Nächster Ort: (Das )?Katzendorf/.test(text()) && /0 von 11 Orden/.test(text()), 'Zimmer: Schrank, Landkarte („Nächster Ort: Katzendorf“), Regal („0 von 11 Orden“), Weiterlernen');
   t(doc.querySelector('.namensschild') && doc.querySelector('.namensschild').textContent === '<b>Flitzer</', 'Namensschild: nur der Spitzname, solange es keinen Orden gibt');
   t(/Katzendorf · Der Turm/.test(doc.querySelector('#z-weiter').textContent), 'Weiterlernen zeigt das Ziel: Katzendorf · Der Turm');
-  { // Lehrkraft 23.12.: Karton, Schrank oder Katzenbaum; beim Antippen und bei jedem Besuch ein anderer Platz
+  { // Lehrkraft 23.12.: Karton, Schrank oder Fensterbank; beim Antippen und bei jedem Besuch ein anderer Platz
     const wo = () => doc.querySelector('#z-katze').dataset.platz, orte = new Set([wo()]); let immerAnders = true;
     for (let k = 0; k < 40; k++) { const vor = wo(); if (k % 2) CA.showZimmer(); else doc.querySelector('#z-katze').click(); if (wo() === vor) immerAnders = false; orte.add(wo()); }
     const hal = {}; for (let k = 0; k < 60; k++) { CA.showZimmer(); (hal[wo()] = hal[wo()] || new Set()).add(doc.querySelector('#z-katze').dataset.haltung); }
-    t([...hal.karton].join() === 'sitzt' && [...hal.schrank].join() === 'lang' && hal.baum.has('rolle'), 'Kätzchen: sitzt im Karton, liegt auf dem Schrank, schläft auf dem Katzenbaum');
-    t(immerAnders && [...orte].sort().join() === 'baum,karton,schrank', 'Kätzchen: Karton, Schrank und Katzenbaum, jedes Mal ein anderer Platz');
+    t([...hal.karton].join() === 'sitzt' && [...hal.schrank].join() === 'lang' && hal.bank.has('rolle'), 'Kätzchen: sitzt im Karton, liegt auf dem Schrank, schläft auf der Fensterbank');
+    t(immerAnders && [...orte].sort().join() === 'bank,baum,karton,schrank', 'Kätzchen: Karton, Schrank, Fensterbank und Katzenbaum, jedes Mal ein anderer Platz');
   }
   { // Lehrkraft 23.12.: Im Zimmer sitzt immer das gewählte Kätzchen, auch nach „Zurück“ statt „Fertig“ im Schrank
     const vorher = { ...CA.progress().kaetzchen }, bild = () => doc.querySelector('#z-katze .kz-figur > img').getAttribute('src'); let gut = true;
@@ -117,6 +117,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(/✓ geschafft · ♞ Orden/.test(kap[0].textContent) && /Hier geht’s weiter/.test(kap[1].textContent) && kap[1].classList.contains('aktuell'), 'Landkarte: Katzendorf geschafft (mit Orden), am Mäusehafen „Hier geht’s weiter“');
   d2.querySelector('#z-zimmer').click(); await sleep(50);
   t(!d2.querySelector('#z-karte').classList.contains('neu'), 'Nach dem Besuch ist die Landkarte nicht mehr hervorgehoben');
+  // Tageszeit im Fenster (27.12.): nach der Uhr des Geräts und dem Sonnenstand
+  { const F = C2.fenster, um = (m, h) => F.zeit(new Date(2026, m, 21, h, 0));
+    t(['nacht', 'tag', 'nacht'].join() === [2, 12, 23].map(h => um(11, h)).join() && um(5, 19) === 'tag' && um(11, 19) === 'nacht', 'Fenster: mittags Tag, nachts Nacht, um 19 Uhr im Juni hell und im Dezember dunkel'); }
+  // Schachtisch (28.12.): erst Spielpferd, ab dem Schachcafé der Weg dorthin
+  { const tisch = () => d2.querySelector('#z-tisch'), P2 = C2.progress(), merk = Object.assign({}, P2.stars);
+    const p = tisch().querySelector('.pferd'), vor = p && p.style.left; tisch().click(); t(!!p && p.style.left !== vor && !!d2.querySelector('.zimmer'), 'Schachtisch: Das Spielpferd hüpft, man bleibt im Zimmer');
+    t(d2.querySelector('.kiste-name').textContent === 'Kralle', 'Kiste: Der Spitzname steht auf der Pappe');
+    C2.KAPITEL.slice(0, 5).forEach(k => k.stationen.forEach(x => { P2.stars[x.id] = 2; })); C2.showZimmer(); await sleep(50); d2.querySelectorAll('.overlay').forEach(o => o.remove());
+    const da = tisch().classList.contains('cafe'); tisch().click(); await sleep(50); t(da && /Schachcafé/.test(d2.querySelector('.wk-kapitel').textContent), 'Schachtisch: Nach dem Mattturm führt er ins Schachcafé');
+    P2.stars = merk; C2.showZimmer(); await sleep(50); d2.querySelectorAll('.overlay').forEach(o => o.remove()); }
   // Schrank: Kätzchen und Spitzname ändern
   d2.querySelector('#z-schrank').click(); await sleep(50);
   t(/Schrank/.test(d2.querySelector('h1').textContent) && d2.querySelector('#kz-name').value === 'Kralle', 'Schrank: Kätzchen und Spitzname ändern');
