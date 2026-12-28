@@ -33,6 +33,11 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   P.stars['k5-boss'] = 2; doc.querySelectorAll('.overlay').forEach(x => x.remove()); await M.finale();
   t(a > 0 && a < b && doc.querySelector('.tk.finale .tk-welt').classList.contains('hell'), 'Nach der Prüfung: erst der leuchtende Turm, dann die Geschichte');
   t(['turm', 'turm-himmel'].every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Bilder sind da');
+  // Treppe rund um den Turm (28.12.): Von jedem Feld aus landet der König auf der Treppe und kommt im Uhrzeigersinn bis oben rechts ins Dunkle
+  { await auf('k5-mattfalle'); let gut = true, kurz = 99, lang = 0; const a = 800, T = a / 1036 * 82; for (let f = 0; f < 8; f++) for (let r = 0; r < 8; r++) { const { rand, P } = CA.koenigsweg(f * 100 + 50, r * 100 + 50, a), e = P[P.length - 1]; kurz = Math.min(kurz, P.length); lang = Math.max(lang, P.length);
+      gut = gut && P.every(([x, y]) => (x < 0 || x > a || y < 0 || y > a) && x > -T && x < a + T && y > -T && y < a + T) && rand.every(v => v >= 0 && v <= a) && e[1] < 0 && e[0] > a * .9 && P.every((p, i) => !i || Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) < 201); }
+    t(gut && kurz >= 9 && lang <= 36, `Königstreppe: von allen 64 Feldern lückenlos bis unten (${kurz} bis ${lang} Stufen)`);
+    t(['brett-turm', 'brett-dielen', 'turm-insel'].every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))) && doc.querySelectorAll('.tu-licht').length === 4, 'Turmbrett, Dielen, Insel und vier Laternen sind da'); }
   t(!errors.length, 'Keine Fehler im Browser: ' + errors.join('; '));
   console.log(`\nERGEBNIS: ${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();

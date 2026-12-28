@@ -1372,7 +1372,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .mein-kaetzchen.links .kz-figur > img { transform: scaleX(-1); }
 .mein-kaetzchen.tatzt .kz-figur { animation: zi-tatzen .42s ease-in-out 4 alternate; } @keyframes zi-tatzen { from { transform: rotate(-3deg); } to { transform: rotate(5deg) translateX(3%); } }
 /* Licht: Sonne auf dem Teppich, abends Dämmerung mit warmer Laterne */
-.zi-licht, .zi-sonne { position: absolute; inset: 0; pointer-events: none; z-index: 5; } .zi-sonne { z-index: 0; }
+.zi-licht, .zi-sonne { position: absolute; inset: 0; pointer-events: none; z-index: 7; } .zi-sonne { z-index: 0; }
 .zi-sonne { opacity: 0; background: linear-gradient(rgba(255, 244, 200, .5), rgba(255, 238, 180, .22)); -webkit-mask: radial-gradient(ellipse 30% 13% at 47% 83%, #000 35%, transparent); mask: radial-gradient(ellipse 30% 13% at 47% 83%, #000 35%, transparent); }
 .raum[data-zeit=tag] .zi-sonne { opacity: .75; } .raum[data-zeit=morgen] .zi-sonne { opacity: .8; background: linear-gradient(rgba(255, 205, 150, .55), rgba(255, 196, 150, .25)); }
 .zi-licht { mix-blend-mode: multiply; -webkit-clip-path: inset(0 round 20px); clip-path: inset(0 round 20px); } .zi-bild { border-radius: 20px; overflow: hidden; } .raum[data-zeit=abend] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #fff6e0 0 8%, #ffdcae 26%, #dfa27c 62%, #c98a78 100%); }
@@ -1457,3 +1457,42 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .wk-heim-licht { opacity: 0; } .weltkarte[data-zeit=morgen] .wk-heim-licht { opacity: .35; } .weltkarte[data-zeit=abend] .wk-heim-licht { opacity: .8; } .weltkarte[data-zeit=nacht] .wk-heim-licht { opacity: 1; }
 /* Weltkarte: alle Welten auf dem Schachbrett (Johannes 28.12.); Schloss mitten auf dem Brett, goldenes Schild bei allen Sternen */
 .wk-wappen { right: auto; left: 51px; top: 36px; } .wk-schild.gold b { background: #FFDF80; border-color: #8E6212; }
+
+/* Schlafen auf dem Schrank: Pfote und Schwanz hängen über die Kante (28.12.) */
+.home.zimmer .mein-kaetzchen[data-platz=schrank][data-haltung=lang] { left: 11.6%; bottom: 65.9%; width: 23%; aspect-ratio: 720 / 479; }
+.mein-kaetzchen[data-haltung=lang] .kz-figur > img { aspect-ratio: 720 / 479; }
+.home.zimmer .mein-kaetzchen[data-haltung=lang]::before { display: none; }
+.mein-kaetzchen[data-haltung=lang] .kz-figur { transform-origin: 50% 61%; }
+@media (min-aspect-ratio: 1/1) { .home.zimmer .mein-kaetzchen[data-platz=schrank][data-haltung=lang] { left: 10%; bottom: 67.4%; width: 16%; } }
+
+/* Sechs Kätzchen (28.12.): kleine Karten, darunter der Steckbrief des gewählten, dann Mädchen oder Junge */
+.kz-wahl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.kz-btn { min-height: 0; padding: 8px 2px 7px; } .kz-btn b { font-size: clamp(11.5px, 3.5vw, 16px); letter-spacing: -.01em; line-height: 1.15; }
+.kz-btn .kz-figur { width: min(84px, 74%); }
+.kz-steckbrief { margin: 0 0 12px; padding: 9px 14px 10px; min-height: 5.6em; box-sizing: border-box; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; font-size: 16px; line-height: 1.35; }
+.kz-steckbrief small { color: var(--muted); font-size: 14px; } .kz-steckbrief span { display: block; } .kz-steckbrief q { font-weight: 700; font-style: italic; quotes: '„' '“'; }
+.kz-art { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 0 0 14px; } .kz-art .btn { width: 100%; }
+.kz-art .btn[aria-checked="true"] { background: #F9CF63; box-shadow: 0 0 0 4px rgba(212, 160, 23, .45), 0 3px 0 var(--ink); }
+.kz-art.fehlt { animation: kz-art-ruf .45s 2; } @keyframes kz-art-ruf { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.kz-art-frage { margin: -6px 0 12px; font-weight: 700; color: #A3361A; }
+.im-schrank .kz-wahl { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; } .im-schrank .kz-btn b { font-size: clamp(11px, 1.9vw, 14px); }
+@media (max-width: 620px) { .im-schrank .kz-wahl { grid-template-columns: repeat(3, minmax(0, 1fr)); } .im-schrank .kz-btn b { font-size: clamp(11.5px, 3.5vw, 14px); } }
+@media (min-aspect-ratio: 1/1) and (min-width: 760px) { .home.wahl.von-start .kz-wahl { grid-template-columns: repeat(6, minmax(0, 1fr)); } .home.wahl.von-start .kz-btn b { font-size: 14px; } .home.wahl.von-start .kz-steckbrief { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .kz-art.fehlt { animation: none; } }
+@media (min-width: 621px) { .im-schrank .kz-btn b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } } /* sechs Karten nebeneinander: der Name steht im Steckbrief darunter */
+
+/* Hüte, Brillen und Halsschmuck passend zu jedem Kätzchen: --kx Kopfmitte, --ky Augen, --kt Scheitel, --kh Hals (in %), --ks Kopfgröße */
+.kz-figur[data-kz=rot] { --kx: 51.6%; --ky: 28.5%; --ks: 1; --kt: 11.2%; --kh: 44%; } .kz-figur[data-kz=grau] { --kx: 53.6%; --ky: 29%; --ks: 1.1; --kt: 9%; --kh: 47%; } .kz-figur[data-kz=sw] { --kx: 57%; --ky: 27.2%; --ks: 0.8; --kt: 13.5%; --kh: 42%; } .kz-figur[data-kz=creme] { --kx: 52%; --ky: 32%; --ks: 0.95; --kt: 14.2%; --kh: 47%; } .kz-figur[data-kz=weiss] { --kx: 43%; --ky: 27.6%; --ks: 0.9; --kt: 12.3%; --kh: 42.5%; } .kz-figur[data-kz=plauder] { --kx: 49.6%; --ky: 28.3%; --ks: 0.83; --kt: 11.6%; --kh: 45%; }
+.kz-figur .kz-trage { left: var(--kx, 50%); }
+.kz-figur .kz-trage.kopf { top: auto; bottom: calc(100% - var(--kt) - 4%); font-size: calc(50cqw * var(--ks)); }
+.kz-figur .kz-trage.augen, .kz-figur .kz-trage.st-brille { top: var(--ky); font-size: calc(58cqw * var(--ks)); transform: translate(-50%, -50%); }
+.kz-figur .kz-trage.hals { top: var(--kh); } .kz-figur .kz-trage.st-kette { top: calc(var(--kh) - 7%); font-size: calc(44cqw * var(--ks)); } .kz-figur .kz-trage:is(.st-fisch, .st-schleife, .st-halstuch) { top: calc(var(--kh) - 3%); font-size: calc(35cqw * (var(--ks) * .6 + .4)); }
+.kz-figur .kz-trage.pfote { left: auto; right: -9%; }
+.mein-kaetzchen:is([data-haltung=rolle], [data-haltung=lang]) .kz-trage.kopf { bottom: auto; transform-origin: 50% 88%; }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.kopf { left: 26%; top: 31%; font-size: 26cqw; transform: translate(-50%, -88%) rotate(-34deg); }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.augen { left: 34%; top: 46%; font-size: 40cqw; transform: translate(-50%, -50%) rotate(-40deg); }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.hals { left: 47%; top: 60%; font-size: 17cqw; }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.kopf { left: 16.5%; top: 29%; font-size: 18cqw; transform: translate(-50%, -88%) rotate(-30deg); }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.augen { left: 21%; top: 41%; font-size: 27cqw; transform: translate(-50%, -50%) rotate(-48deg); }
+.mein-kaetzchen[data-haltung=lang] .kz-trage.hals { left: 33%; top: 50%; font-size: 12cqw; }
+.mein-kaetzchen[data-haltung=rolle] .kz-trage.pfote { left: auto; right: 78%; } .mein-kaetzchen[data-haltung=lang] .kz-trage.pfote { left: 0; right: auto; }

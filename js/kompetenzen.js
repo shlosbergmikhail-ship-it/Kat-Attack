@@ -280,11 +280,15 @@ window.ERINNERUNGEN = [
 window.ERINNERUNG_PLATZ = { kopf: 'Kopf', augen: 'Augen', hals: 'Hals', pfote: 'Pfote' };
 
 // Lehrkraft 24.12.: Jedes Kätzchen hat eine Rasse; ihr Wesen (zug) bestimmt, wie es in der Geschichte reagiert (kz in js/story.js)
+// Johannes und Mike 28.12.: sechs Kätzchen im Papier-Stil der anderen Katzen, mit neutralen Namen. Mädchen oder Junge wählt das Kind
+// (progress.kaetzchen.geschlecht 'w' oder 'm'). `alt` = Geschlecht des alten Kätzchens mit dieser Kennung, gilt für Spielstände von vorher.
 window.KAETZCHEN = [
-  { id: 'rot', art: 'Kater', name: 'rotbraun', rasse: 'Toyger', zug: 'mutig und verspielt', wesen: 'Der Draufgänger', farbe: '#c66a35' },
-  { id: 'grau', art: 'Kater', name: 'grau', rasse: 'Britisch Kurzhaar', zug: 'ruhig und naschhaft', wesen: 'Der Gemütliche', farbe: '#8b8f98' },
-  { id: 'sw', art: 'Katze', name: 'schwarz-weiß', rasse: 'Orientalisch Kurzhaar', zug: 'klug und gesprächig', wesen: 'Die Schlaue', farbe: 'linear-gradient(90deg, #2e2a2a 50%, #f6f1ea 50%)' },
-  { id: 'creme', art: 'Katze', name: 'creme', rasse: 'Heilige Birma', zug: 'sanft und neugierig', wesen: 'Die Neugierige', farbe: '#e9d0a6' }
+  { id: 'rot', alt: 'm', name: 'rotbraun', rasse: 'Toyger', zug: 'mutig und verspielt', wesen: 'Wirbelwind', satz: 'Springt los und denkt danach. Verlieren ist doof, aber nur kurz.', spruch: 'Zack, und schon bin ich da!', farbe: '#B8431D' },
+  { id: 'grau', alt: 'm', name: 'dreifarbig', rasse: 'Britisch Kurzhaar', zug: 'ruhig und verfressen', wesen: 'Schleckermaul', satz: 'Lässt sich von nichts hetzen, nicht einmal vom Baron.', spruch: 'Erst ein Keks, dann der König.', farbe: '#E08A2B' },
+  { id: 'sw', alt: 'w', name: 'creme mit dunkler Maske', rasse: 'Siam', zug: 'klug und selbstsicher', wesen: 'Schlaukopf', satz: 'Hat zu allem eine Theorie und liegt manchmal herrlich daneben.', spruch: 'War mir gleich klar!', farbe: '#3E2A20' },
+  { id: 'creme', alt: 'w', name: 'sandfarben', rasse: 'Singapura', zug: 'schüchtern und neugierig', wesen: 'Spürnase', satz: 'Ganz klein, mit riesigen Augen. Muss alles ganz genau wissen.', spruch: 'Was ist denn hinter der Kiste da?', farbe: '#D9B77C' },
+  { id: 'weiss', name: 'weiß', rasse: 'Türkisch Angora', zug: 'verträumt und fantasievoll', wesen: 'Wolkengucker', satz: 'Sieht im Springer ein echtes Pferd und hat plötzlich die beste Idee.', spruch: 'Oh, war ich dran?', farbe: '#F4F1FA' },
+  { id: 'plauder', name: 'schwarz-weiß', rasse: 'Orientalisch Kurzhaar', zug: 'gesprächig und lustig', wesen: 'Plaudertasche', satz: 'Hört mit den Riesenohren alles und erzählt es sofort weiter. Meist mit einem Witz.', spruch: 'Psst! Ich hab da was gehört!', farbe: '#2E2A2A' }
 ];
 
 // Lehrkraft 22.12.: Die Stufen einer aufgeteilten Station (Kapitel 2, `basis`) üben dieselbe Fähigkeit wie Stufe 1

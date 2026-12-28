@@ -150,9 +150,9 @@
   }
   const party = () => { if (!takt) takt = setInterval(tick, 230); };
   const schluss = () => { clearInterval(takt); takt = null; klingt = false; const app = document.querySelector('#app'); if (app) app.classList.remove('takt-a', 'takt-b'); };
-  // die vier Kätzchen aus dem Zimmer, das eigene zuerst
-  const ALLE = ['rot', 'sw', 'creme', 'grau'];
-  const gast = i => { const k = root.CatAttack.progress().kaetzchen, e = Math.max(0, ALLE.indexOf(k && k.variante)); return `<i class="dk dk-${ALLE[(e + i + Math.floor(i / 4)) % 4]} tanz" style="--b:${schlag % 8}"></i>`; };
+  // die sechs Kätzchen aus dem Zimmer, das eigene zuerst
+  const ALLE = ['rot', 'sw', 'creme', 'grau', 'weiss', 'plauder'];
+  const gast = i => { const k = root.CatAttack.progress().kaetzchen, e = Math.max(0, ALLE.indexOf(k && k.variante)); return `<i class="dk dk-${ALLE[(e + i) % ALLE.length]} tanz" style="--b:${schlag % 8}"></i>`; };
   const DJ = ['Los geht’s!', 'Nächster Song!', 'Platz da, ich komme!', 'Jetzt was Schnelles! Drei Tanzflächen!', 'Der letzte Song! Gebt alles!'];
 
   // ---------- Station ----------

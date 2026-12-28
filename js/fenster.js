@@ -82,18 +82,23 @@
     kz.classList.add('springt');
     const s0 = kz.getBoundingClientRect(), brett = [f.left + f.width * .5 - (s0.left + s0.width / 2), f.bottom - s0.bottom + f.height * .03], fern = [f.left + f.width * .525 - (s0.left + s0.width / 2), f.top + f.height * .64 - s0.bottom];
     const T = (x, y, sx, sy, r) => `translateX(-50%) translate(${x}px, ${y}px) rotate(${r || 0}deg) scale(${sx}, ${sy === undefined ? Math.abs(sx) : sy})`;
-    const seite = brett[0] < 0 ? -1 : 1, bogen = Math.min(brett[1], 0) - Math.max(18, k.height * .35);
+    const seite = brett[0] < 0 ? -1 : 1, G = 1.8, bogen = Math.min(brett[1], 0) - Math.max(18, k.height * .3), bild = kz.querySelector('.kz-figur > img'), alt = bild.src;
+    const art = p => alt.replace(/kz-([a-z]+)-[a-z]+\.webp/, `kz-$1-${p}.webp`), HB = brett[1] + s0.height * G * .17; // von hinten hängt der Schwanz über die Bank
+    const D = 2150, bilder = [[0, 'duck'], [.17, 'ab'], [.27, 'flug'], [.36, 'hinten'], [.6, 'hinaus']];
     const A = [kz.animate([
-      { transform: T(0, 0, 1, 1), offset: 0 }, { transform: T(0, 0, 1.12 * seite, .8), offset: .13, easing: 'cubic-bezier(.2, .7, .4, 1)' },
-      { transform: T(brett[0] * .6, bogen, 1 * seite, 1, -8 * seite), offset: .32, easing: 'ease-in' }, { transform: T(brett[0], brett[1], .95 * seite, .85), offset: .46, easing: 'ease-out' },
-      { transform: T(brett[0] + (fern[0] - brett[0]) * .4, Math.min(brett[1], fern[1]) - f.height * .3, .62 * seite), offset: .68, easing: 'ease-in' }, { transform: T(fern[0], fern[1], .16 * seite), offset: 1 }
-    ], { duration: 1150, fill: 'forwards' })];
+      { transform: T(0, 0, G * seite, G), offset: 0 }, { transform: T(0, 0, G * 1.05 * seite, G * .84, 2 * seite), offset: .06 }, { transform: T(0, 0, G * 1.05 * seite, G * .82, -2 * seite), offset: .11 }, { transform: T(0, 0, G * 1.07 * seite, G * .78), offset: .169, easing: 'cubic-bezier(.2, .7, .4, 1)' },
+      { transform: T(brett[0] * .6, bogen, G * .95 * seite, G * .95), offset: .27, easing: 'ease-in' }, { transform: T(brett[0], brett[1], G * .9 * seite, G * .9), offset: .3595 },
+      { transform: T(brett[0], HB, G * .92, G * .8), offset: .36, easing: 'ease-out' }, { transform: T(brett[0], HB, G * .86, G * .88), offset: .43 }, { transform: T(brett[0], HB, G * .86, G * .86, 2), offset: .49 }, { transform: T(brett[0], HB, G * .92, G * .76, -1), offset: .5995 },
+      { transform: T(brett[0], brett[1] - f.height * .06, G * .8, G * .72), offset: .6, easing: 'ease-out' },
+      { transform: T(brett[0] + (fern[0] - brett[0]) * .4, Math.min(brett[1], fern[1]) - f.height * .16, G * .5), offset: .76, easing: 'ease-in' }, { transform: T(fern[0], fern[1], .16), offset: 1 }
+    ], { duration: D, fill: 'forwards' })];
+    let jetzt = ''; const zeig = () => { if (fertig || !kz.isConnected) return; const t = Math.max(0, A[0].currentTime || 0) / D, p = bilder.filter(x => x[0] <= t).pop()[1]; if (p !== jetzt) { jetzt = p; bild.src = art(p); } requestAnimationFrame(zeig); };
     // Der Blick geht durchs Fenster: Das Zimmer wächst, bis die Aussicht den ganzen Bildschirm füllt
     const r = raum.getBoundingClientRect(), s = Math.max(W / f.width, H / f.height) * 1.01, mx = f.left + f.width / 2, my = f.top + f.height / 2;
-    raum.classList.add('fe-flug'); document.documentElement.classList.add('fe-still');
+    setTimeout(() => { if (!fertig) raum.classList.add('fe-flug'); }, 810); document.documentElement.classList.add('fe-still');
     raum.style.transformOrigin = `${mx - r.left}px ${my - r.top}px`;
-    A.push(raum.animate([{ transform: 'none' }, { transform: `translate(${W / 2 - mx}px, ${H / 2 - my}px) scale(${s})` }], { duration: 720, delay: 460, easing: 'cubic-bezier(.55, 0, .45, 1)', fill: 'forwards' }));
-    let fertig = false; const uhr = setTimeout(() => ende(true), 1180);
+    A.push(raum.animate([{ transform: 'none' }, { transform: `translate(${W / 2 - mx}px, ${H / 2 - my}px) scale(${s})` }], { duration: 860, delay: 1270, easing: 'cubic-bezier(.55, 0, .45, 1)', fill: 'forwards' }));
+    let fertig = false; const uhr = setTimeout(() => ende(true), D + 20); zeig();
     const tipp = e => { e.preventDefault(); e.stopPropagation(); ende(false); };
     function ende(weich) {
       if (fertig) return; fertig = true; laeuft = false; clearTimeout(uhr);

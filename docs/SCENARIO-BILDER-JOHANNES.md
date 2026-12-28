@@ -601,6 +601,65 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 10 Credits (ein Lauf mit 4 Bildern, dr
 | 195 | zeigt hinauf | `asset_2f36gAs49xVBLbXzDKkjViiT` | 6112 |
 | 196 | strahlt mit Orden | `asset_dxvtH59BwiLTxZLUHHhuCeD6` | 6113 |
 
+**197. Brettrahmen Katzenarena: Boxring** (`bilder/brett-arena.webp`, Idee von Mike)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits), keine Vorlage. Verwendet: `asset_ELjruhps9TbmSFXRnLzY4d2w` (Seed 6201, Entwurf b). Quelle `docs/bilder/figuren/bretter/arena-boxring.jpg`, genau quadratisch zusammengesetzt mit `tools/bretter/arena.py`.
+
+**198. Ringglocke Katzenarena** (`bilder/ring-glocke.webp`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 2 Bildern (2 Credits), keine Vorlage. Verwendet: `asset_rhHgMp689TqDWkxi8jT4PypT` (Seed 6211). Quelle `docs/bilder/figuren/bretter/arena-glocke.jpg`, freigestellt mit `tools/bretter/glocke.py`. Der Klang entsteht im Programm (`js/arena.js`), die Ringmatte ist gezeichnet (`spiele.css`).
+
+**199 bis 201. Königshof: Schlosshof als Brettrahmen und Fanfare** (`bilder/brett-hof.webp`, `bilder/fanfare.webp`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 6 Credits (ein Lauf mit 4 Bildern, einer mit 2), keine Vorlage. Zusammengesetzt mit `tools/bretter/hof.py`; das Pflaster ist gezeichnet (`spiele.css`), der Klang entsteht im Programm (`js/hof.js`).
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 199 | Burgmauer | `asset_2XAx9dsGuyASKdcenAViDEoW` | 6221 |
+| 200 | Türme | `asset_nwekvqByFwNN6PBTSJ9Ni2ta` | 6221 |
+| 201 | Fanfare | `asset_AAj3xyJN9CBU53rJHzDP2KT6` | 6222 |
+
+**202. Königshof: Schlossgarten mit Wassergraben** (`bilder/hof-garten.webp`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits), keine Vorlage. Verwendet: `asset_i87UyoyyBTDeDpVFuKoy2eES` (Seed 6231, Entwurf c). Quelle `docs/bilder/figuren/bretter/hof-garten.jpg`. Ersetzt den Thronsaal hinter dem Brett (`spiel-hof.webp`); `js/hof.js` richtet das Bild an der Brettmitte aus.
+
+**203. Mattturm: Insel bei Nacht von oben** (`bilder/turm-insel.webp`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits), keine Vorlage. Verwendet: `asset_pGJe4ABmQffg6fkkHo91PNcU` (Seed 7301, Entwurf d). Quelle `docs/bilder/figuren/bretter/turm-insel.jpg`. Treppe, Laternen und alte Dielen sind gezeichnet (`tools/bretter/turm.py`), dafür keine Credits.
+
+**204. Kätzchen neu, Probe Rot** (noch nicht im Spiel)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 3 Läufe mit je 2 Bildern (6 Credits), Stilvorlage Tatze `asset_sm9sCTWRZow8KENCQfutcVX7`. A (Seed 8101): `asset_Kvfmr9xem3F6DE7HkL6P3zkf`, `asset_fxexY1SqBXZB2Z25EKNE7d7i`; B rund (8202): `asset_Hqr8h1EV9oxfBiyVM66vb1Vb`, `asset_Ch9ovAg9qdx9PJmtvkt1Q46W`; C frech (8303): `asset_tU4izLccXfLX2WQGeWQUiE2v`, `asset_gGSwQdYQXkZcypvSNkY772Gm`.
+
+**205. Kätzchen neu, Mischung aus B und A** (noch nicht im Spiel)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 3 Bildern (3 Credits), Seed 8404, Vorlagen `asset_Ch9ovAg9qdx9PJmtvkt1Q46W` und `asset_Kvfmr9xem3F6DE7HkL6P3zkf`. D1 `asset_J7oYVSkt2chFtvaXP2jmqGp4`, D2 `asset_hEKtzai1FB9rmmEEb4pY8HgK`, D3 `asset_hE5iJE1FzqQQLNHWNziE3hHU`.
+
+**206. Kätzchen neu: Grau, Schwarz-Weiß, Creme** (noch nicht im Spiel)  
+Entscheidung von Mike und Johannes: Richtung A (`asset_Kvfmr9xem3F6DE7HkL6P3zkf`). Modell `bfl-flux-2-klein-9b`, 28.12.2026, 3 Läufe mit je 2 Bildern (6 Credits), Vorlage jeweils A. Grau (Seed 8501): **`asset_eFgSwJR9KzVNmbcrbi94tQXW`**, `asset_HdxHN3GJDG2xCpZJzQg9t5Fe`; Schwarz-Weiß (8502): **`asset_B7LXeE1JFfc4hry6SnK6oT8X`**, `asset_dyPUqxENhQSougMN3wpCfQy2`; Creme (8503): **`asset_8yL7M6Ra3EZAthTGGDYmmLEx`**, `asset_GX1wosoU7MPt9XkN8hdte6cZ`.
+
+**207. Kätzchen neu: vier Rassen** (noch nicht im Spiel)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 4 Läufe mit je 2 Bildern (8 Credits), Vorlagen aus Nr. 204/206. Toyger (Seed 8601): **`asset_dG8Ui6wcf6tMQcXxfA1e41ak`**, `asset_GhA3msTvyrXDwte2KnoaSMYY`; Britisch Kurzhaar (8602): **`asset_KkXv1VAszpmSjpoj9DdvVL9G`**, `asset_AYCv7g7a8JT1dL8uiw7cdquF`; Orientalisch Kurzhaar (8603): `asset_SSDbVTEymQMJqm9vWe3arS3z`, **`asset_UHVYAPcWmXivEp93avPLzzEf`** (danach selbst umgeformt: Ohren, Gesicht, Hals); Birma (8604): `asset_vKkhRWawSvusNaM2qjwUoXHg`, **`asset_uL1L4biDxWa97w7FrEnK4mU9`**.
+
+**208. Kätzchen neu: vier weitere Rassen zum Vergleich** (noch nicht im Spiel)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 4 Läufe mit je 1 Bild (4 Credits), Stilvorlage Tatze. Scottish Fold (Seed 8701) `asset_5XDG2uWzBCGZj2qTVrWNPB7T`, Maine Coon (8702) `asset_mMKG4aNdvRJh9zt7CEZrb4Hx`, Bengale (8703) `asset_NEigd8XzcU9SgC1wsbL54QWT`, Angora (8704) `asset_iq9NKyAHw4zNW4skALzCSpPc`.
+
+**209. Kätzchen neu: vier asiatische Rassen zum Vergleich** (noch nicht im Spiel)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 4 Läufe mit je 1 Bild (4 Credits), Stilvorlage Tatze. Siam (Seed 8801) `asset_qnwDor4cQYqJ2F8NNBxzFRHa`, Japanische Bobtail (8802) `asset_qAbJGivjKMq1c267vRkRiSpj` (Arm und langer Schwanz selbst entfernt), Singapura (8803) `asset_7h7Q1uF3erfxAybdqeYBTyZ4`, Burma (8804) `asset_Pybm5fhoBY9bHUHBkf25RJY8`.
+
+**210. Kätzchen „Schleckermaul“: aufrechte Ohren** (noch nicht im Spiel)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits), Seed 8901, Vorlage `asset_5XDG2uWzBCGZj2qTVrWNPB7T`. Verwendet: **`asset_4aZLE4KYNr7YJt65Vwho4k4v`** (G1); weitere `asset_4p8YBQoSSmzNwBT22BqpnQb4`, `asset_7DMRfWYziFoQJD2TbKh8m6kz`, `asset_xLZxhcG1pUrgeEqXDRtDe6kA`.
+
+**211. Kätzchen „Wirbelwind“ (Toyger): 14 Haltungen** (noch nicht im Spiel)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 15 Läufe (46 Credits), Vorlage `asset_dG8Ui6wcf6tMQcXxfA1e41ak`, Seeds 9001–9015. Ausgewählt: jubelt `asset_bEqYn1j8cqagxiEyER2MXrmK`, winkt `asset_gs6H9m23ocL3kkn53eXSyr7P`, staunt `asset_RmvXtrGeoSCW7UxaHJeLXWTN`, rennt `asset_CBki6mEMzoj6J9XMwXcFW7e5`, Fisch `asset_bSvs6wov9CyhE5wwSSWPatam`, Baron `asset_LTgkzDAVVWTLYnr9yD62Avru`, schnuppert `asset_CqM9tS8r5irYmTbALuooKh2P`, stupst `asset_i2wVHK3wyC7oGczfT7rf6giK`, döst `asset_qEErbdkcZLMNGG9vNmiAF2aX`, schläft `asset_tmBQzYFsFrJmBabXJXbCjdiG`, tröstet `asset_cQxsTGpA1hPsu4ZYoSoRUkbX`, denkt nach `asset_m7j3GjzxM56dZr12pGKnoHca` (zweite Vorlage: lacht), macht Mut `asset_RtW2BEGDYQUHHfF4u9NDJpij`, lacht `asset_JijDCzULyzR2VGdP6x1pmUUw`.
+
+**212. Kätzchen „Wirbelwind“: 6 Sprungbilder** (noch nicht im Spiel)
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 6 Läufe mit je 3 Bildern (18 Credits), Seeds 9021–9026, Vorlagen `asset_dG8Ui6wcf6tMQcXxfA1e41ak` und zwei Haltungen aus Nr. 211. Verwendet: ducken `asset_HaTyhKnbY8q79h2zY3x1Ei5G`, Absprung `asset_FSfyqWveq1yV5UGVL2KSGTmp`, Flug `asset_jA9VW9x58hHZxVyAMJfUdKX9`, Landung `asset_E93s4UpxQvsnyKx39eQNaFwq`, von hinten sitzend `asset_2cpDsLKWYKDzk1L8dvTVjfgy`, von hinten springend `asset_3yPaLFCGsrGaJQ5UjNn2qQDg`.
+
+**213. Kätzchen „Wirbelwind“: schläft auf dem Schrank** (noch nicht im Spiel, ersetzt „lang“ aus Nr. 211)
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 2 Läufe mit je 3 Bildern (6 Credits), Seeds 9031 und 9032, Vorlage `asset_dG8Ui6wcf6tMQcXxfA1e41ak`. Verwendet: `asset_9wL33J3dXc8BCU4azfkzKNZ8`.
+
+**214. Die anderen fünf Kätzchen: je 20 Haltungen** (noch nicht im Spiel)
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 111 Läufe, 231 Credits. Vorlagen: jeweils das Kätzchen und die passende Haltung von Wirbelwind (Nr. 211 bis 213). Wirbelwind staunt neu (Seed 9041): `asset_wfmV6Z52WLawtpT2ACbVasF8`. Plaudertasche-Vorlage ist die eigene Umformung aus Nr. 207, von Scenario sauber nachgezeichnet.
+- Schleckermaul (Vorlage `asset_4aZLE4KYNr7YJt65Vwho4k4v`, Seeds 9101–9122): jubelt `asset_2XBkq6VSqLLMMJMcd3bdJkJk`, winkt `asset_eHus3JUj1WvffRcnp7oSbmEz`, staunt `asset_wyDw1SCmY4Mzs3bnf3KRBa6N`, rennt `asset_wakehyMsBTP1zEMFozd2WtT8`, fisch `asset_WuCFrnhMFYeeeXBoAnKQ4ifE`, baron `asset_w3k4vmzFWaHM8Mj6kTx2A8uJ`, schnuppert `asset_yWAPmfALmZdqLwth7yz3cB2k`, tatzt `asset_ugDgsrQGu3FEpwUJqVLWPpfB`, rolle `asset_fCq4So6JFTZ7eNJHYSnJCUcp`, troestet `asset_wTAJQGAAfu3VzHYKrL3bJaUM`, denkt `asset_aDZLKVD6kX2R98Bybxges7XY`, mutig `asset_a7iwfweNqDjJDmLcHEMk4VAi`, lacht `asset_L9ahdXqWFixM9xepo1biG6Em`, duck `asset_UTSVFgobBQFApb3sVzEijWxH`, ab `asset_8pKY3Ebx7W8ji7NRZpbpYhn9`, flug `asset_3xatpGTxBp4m7z4w2Ww6BnKG`, land `asset_E8oRQnZnxbJNssJEcNRRT5mn`, hinten `asset_nZDnBdUyJHoW2zXkYaYWTMRf`, hinaus `asset_WDPuS5qBUiucRAkFf4CAFXHS`, lang `asset_eh4ULCFAsLumxgBF62RuPypw`
+- Schlaukopf (Vorlage `asset_qnwDor4cQYqJ2F8NNBxzFRHa`, Seeds 9201–9221): jubelt `asset_ZKUdmstDMe5HSsuD3Uw2mjVh`, winkt `asset_poxQisTyTE4M8ChGQKPXEEym`, staunt `asset_L4eLQPbcsCn1BdNNibKkN8Df`, rennt `asset_bM7Goe4m19tXEjewmwSWZins`, fisch `asset_iwPLBYktbGZ2aZySVSo3kzzx`, baron `asset_Chg6TznT3f19EA1bqb46kF68`, schnuppert `asset_JHocyGCbi24wKVRLC27ugeaM`, tatzt `asset_2BjQDMA227RquyLtFc4e5rbW`, rolle `asset_V8fDRM6mRx6r1g3kjCA7Aj1w`, troestet `asset_hDvtb2GhG55LFVSAg55SkRxR`, denkt `asset_xDDXbC4txMGjUBrq8BtEfo4a`, mutig `asset_3AVuTKjAN2npwb1wKqWeswyL`, lacht `asset_sKJwjLW8HGRsD87mLWRbMZks`, duck `asset_uw9M8zew35gvKfsJ6TG2RZfr`, ab `asset_L5hkGXHn7BykfBEdmCNmJGfo`, flug `asset_N1pTYsSqbCQCKqzwXSszo9Np`, land `asset_vNQXa8g4R4hZix3FD3Ky12eP`, hinten `asset_bwBeR323KvTmAdnLptsAgAAw`, hinaus `asset_Zr7kzyEgdrX8eivQThJNw652`, lang `asset_kg9nW4NFFAcyVuSWCoMoNzsy`
+- Spürnase (Vorlage `asset_7h7Q1uF3erfxAybdqeYBTyZ4`, Seeds 9301–9320): jubelt `asset_MCJ5uwbzPvVt8AmcZyzyNc1M`, winkt `asset_skFYUQXEsTVPaY4C5jQc727t`, staunt `asset_TZsyRLBj2cCruLM8p8Q89L7z`, rennt `asset_7sLuqvn46tiLevwaLt6mNoV4`, fisch `asset_9FDbFT6zsAqC2FNGSfFhGAek`, baron `asset_J4F69Serns5t92uYowEr7xjk`, schnuppert `asset_d3UL5dpdimzKUWiGZfPpp7sS`, tatzt `asset_xjCANxMKh7zt9dj2HGatvpwg`, rolle `asset_nqcDKGrKBVV5TJfN84EDCuDH`, troestet `asset_sJXwuTRaLiPokCVeU3zJbQE5`, denkt `asset_8nKj2kShA1tch5LeGXhyYwJW`, mutig `asset_SxUXndsbjqUXK4V3kgXM16do`, lacht `asset_c98D5YhyncvyEM41hzCbyoro`, duck `asset_q2hLUP99gfsEw4iivVJF7yCU`, ab `asset_T9nefZANQSV6c4f68q92VUq2`, flug `asset_529bbFUgpUvRkDLet1NWSJht`, land `asset_5gd9fUHXhqk7FLNEE49zCEzg`, hinten `asset_8xDNAzoddzdsfJPsW3zKXCKL`, hinaus `asset_KoMrrvBAnZBPiCEvmhQw59an`, lang `asset_if8nWG8JVv5xt7YpU9qZC2PB`
+- Wolkengucker (Vorlage `asset_iq9NKyAHw4zNW4skALzCSpPc`, Seeds 9401–9421): jubelt `asset_wNNyHuGEpzu7JWG45eyigHte`, winkt `asset_4HsB3fzJJAtyAQvWSBtWukvY`, staunt `asset_wqrwwyitMnqyUkT8fa9TrcpT`, rennt `asset_ke5qTLP9BLRdihVEj1Qkqh1L`, fisch `asset_2MfqWKeHcQeyhqMii3jmQKta`, baron `asset_fu81SVptsoWeP7JiuVm31EWD`, schnuppert `asset_r2E7xsd5dC858e9LHoX1YPDd`, tatzt `asset_keyvf3JzqVxBTQwDRa3SkUz1`, rolle `asset_6uTmKVQmGbFUxQ8AgepTUccH`, troestet `asset_Yn437xjU7RFCqEK7t2NjJ8xN`, denkt `asset_cCcmqpwDTS1eWYqj41BYW8vM`, mutig `asset_B45oW1M6yGY6d4R5LZoyCgdu`, lacht `asset_xMy2dXJvxZFpMRtaN8zpeWDw`, duck `asset_qLr6XXPCVTM6pGXnhM2Y3mXc`, ab `asset_rMoi2uwGb2PEVTsK5ZnqVYN9`, flug `asset_bHWJjWPGBRsb6u9vcQpP4ZJP`, land `asset_ktUT4dNxwHQ4Nzo4oop1JfQD`, hinten `asset_5xmXnz1M4dDVZ1oK1u5qrVbc`, hinaus `asset_rJoYUexYXup617TSNV8SLHfV`, lang `asset_fXZZgTeEDTLwNpB58UkmMapa`
+- Plaudertasche (Vorlage `asset_XwXffKNbQxWTeSfe3Gttbqi7`, Seeds 9501, 9601–9625): jubelt `asset_2XZXYmeDrU2SJmyFGanrKSSS`, winkt `asset_LWmvR3mtanXrwFNVGAiWvHVL`, staunt `asset_iJzfmqaZAcDBDVkPNNvRnRQE`, rennt `asset_yM7nirkza16dCtsndQKnSyUi`, fisch `asset_8Tuf3iXYhXuGqB7oEfHjZ1Jt`, baron `asset_hWMPZEPTR2FpKyuPzaKafVTN`, schnuppert `asset_dNfEWZ5jKaoGEWUTHtstKZaC`, tatzt `asset_xZw2bTqLhYqEhvbXRtFA4AMo`, rolle `asset_KkiGByThKYyqa2zpsWPBLJQm`, troestet `asset_8iLyiRKqV1WGvBuMxvgNYWt8`, denkt `asset_rR9kjwtP7fx72YZpDBE9Gd3h`, mutig `asset_tf4D4Zz295bG1qmnMNcstgzg`, lacht `asset_PJjbYhN6JmJZmmE6ntKHCeYj`, duck `asset_RJukHjsbLYA3JVZ5KMBwKiAv`, ab `asset_vrXmv1k5rBfwHHqHENEqUfEF`, flug `asset_w7M8atbK7dfNcfJu2jN9ADgH`, land `asset_3hUZa9i2aj9cXKa9otgqHEAD`, hinten `asset_cLkZ4Hfs4YiiirStoMSpGLDV`, hinaus `asset_a5uWx4LN9i1ykffbVgSjaMRf`, lang `asset_njX2B5skQCHXzVWRFkYTA2eV`
+
 **197. Zimmer: Kletterbaum aus einem echten Stamm** (`bilder/zimmer-baum.webp`, Vorlage `docs/bilder/figuren/zimmer-kletterbaum.jpg`)  
 Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_7tS7rk9LPmeZN13fSA3VaYeR`, Seed 2820, 28.12.2026, 1 Bild. Ersetzt den Katzenbaum mit Häuschen.
 
@@ -609,3 +668,8 @@ Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_CiYsXMJyiboqeyxX9
 
 **199. Zimmer: niedriger Kratzbaum mit zwei Kissen** (`bilder/zimmer-baum.webp`, Vorlage `docs/bilder/figuren/zimmer-kratzbaum.jpg`)  
 Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_km26YigwuP8fEcch8wKqh67x`, Seed 2841, 28.12.2026, 1 Bild. Ersetzt den Kletterbaum (Nr. 197), der nicht mehr verwendet wird.
+
+**215. Die sechs Kätzchen tanzen** (`bilder/tanz-<kennung>.webp`)
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 12 Läufe mit je 3 Bildern (36 Credits), Seeds 9701–9712, Vorlage jeweils „macht Mut“ aus Nr. 211/214. Die übrigen Tanzfiguren sind Haltungen aus Nr. 211/214 und Spiegelungen (`tools/kaetzchen/ausgeben.py`). Verwendet: Wirbelwind `asset_F6wdiT8fLD4c5M1oYpJja3rV`, `asset_osCGyKUMvZq6XwDENaiCYRPM`; Schleckermaul `asset_Tu4cYpHjfLfgSbt2oJcMyhP6`, `asset_BVrJzj2A6vRBPJFgPiuCPThq`; Schlaukopf `asset_Jg15ZUN3ymrPW9GhXDGzAcbz`, `asset_1QnAd1Erd9onoaLAm4uNtQs3`; Spürnase `asset_2Z3AESmGGNiuX3TA4jm3Vn3P`, `asset_hmfV3TF2tsSC1b3FfKroTSLA`; Wolkengucker `asset_jRsP2dzs221nCJADZp6eAZd2`, `asset_C3gu7Zgum1sD5moRwzKqgcGf`; Plaudertasche `asset_nidMbupu5u5Zj75iThJhqiUt`, `asset_vAauiMa2djVtshQEQpf23Vvf`.
+
+Nr. 204 bis 215 sind seit 28.12. im Spiel: `rot` = Wirbelwind, `grau` = Schleckermaul, `sw` = Schlaukopf, `creme` = Spürnase, `weiss` = Wolkengucker, `plauder` = Plaudertasche.
