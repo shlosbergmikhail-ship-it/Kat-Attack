@@ -701,7 +701,7 @@
           landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt', 'links'); katzeLegen(kz, 'sitzt'); } }, 1500); });
       }); }
     $('#z-tisch').addEventListener('click', () => {
-      if (cafeDa) { stopSpeak(); const W = CatAttack.weltkarte; if (W) W.kapitel(cafe); else showHome(); return; }
+      if (cafeDa) { stopSpeak(); const W = CatAttack.weltkarte; if (karteVon(cafe)) karteVon(cafe).dorf(); else if (W) W.kapitel(cafe); else showHome(); return; }
       if (imSprung || kz.classList.contains('schreck')) return; clearTimeout(landung); // Das Kätzchen setzt sich in den Sessel und greift nach den Figuren
       huepfe('sessel', () => { kz.classList.add('springt', 'tatzt'); kz.querySelector('.kz-figur > img').src = haschen.src; landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt'); katzeLegen(kz, 'sitzt'); } }, 1500); });
     });
@@ -960,7 +960,7 @@
     const handlers = halt.handlers, regel = halt.regel;
     if (!bleib) app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
     Object.assign(regel, { canSelect: () => false, isTarget: () => false, autoFrom: () => -1 });
-    const welt = bleib ? bleib.welt : ch.id === 'k1' && window.DORF ? window.DORF(app, st) : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : ch.id === 'k5' && window.TURM ? window.TURM(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
+    const welt = bleib ? bleib.welt : ch.id === 'k1' && window.DORF ? window.DORF(app, st) : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : ch.id === 'k5' && window.TURM ? window.TURM(app, st) : ch.id === 'k5c' && window.CAFE ? window.CAFE(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
     const board = bleib ? bleib.board : Board($('#board'), { ...welt, zug: buehne && !st.zeit ? window.BUEHNE.spur : null, geholt: buehne ? window.BUEHNE.geholt : null, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
     Object.assign(halt, { welt, board });
     if (buehne) board.neueAufgabe();

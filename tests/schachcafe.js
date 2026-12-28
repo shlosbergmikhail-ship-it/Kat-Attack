@@ -82,6 +82,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const b2 = stellung();
   t(b2[idx('g1')] === 'K' && b2[idx('f1')] === 'R', 'Rochade gespielt: König g1, Turm f1');
 
+  // Café-Welt (Johannes 28.12.): Karte mit Tischen, Krümel und Mira gegenüber, Beute, Tortenstück
+  doc.querySelectorAll('.overlay').forEach(o => o.remove()); delete CA.progress().stars['kc-partie']; CA.cafekarte.dorf(); await sleep(100);
+  const tische = [...doc.querySelectorAll('.ck-tisch')];
+  t(CA.karten[ci] === CA.cafekarte && tische.map(x => x.dataset.kd).join() === 'kc-platz,kc-partie,kc-frei,kc-mira' && tische[1].classList.contains('jetzt') && tische[2].classList.contains('zu') && doc.querySelector('.ck-katze').dataset.id === 'kc-partie', 'Karte: vier Tische, der nächste leuchtet, das Kätzchen steht daneben');
+  tische[2].click(); t(/noch besetzt/.test(doc.querySelector('#kd-mira').textContent) && !doc.querySelector('#board'), 'Karte: ein Tisch, der noch zu ist, öffnet nichts und sagt, warum');
+  await oeffne('kc-partie', 200);
+  t(doc.querySelectorAll('.cf-gast img').length === 5 && /cafe-kr-/.test(doc.querySelector('.cf-gast img').src) && doc.querySelector('[data-a="tip"]').classList.contains('cf-pfote'), 'Krümel sitzt gegenüber, der Tipp ist seine Pfote');
+  w.CAFE.miene('denkt'); t(doc.querySelector('.cf-gast').dataset.miene === 'denkt', 'Krümel wechselt die Miene');
+  const S0 = w.parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1').b;
+  t(w.CAFE.fehlt(S0, w.parseFEN('rnb1kbnr/ppp1pppp/8/8/8/8/PPPPPPP1/RNBQKBNR w KQkq - 0 1').b, false).join('') === 'pq' && w.CAFE.fehlt(S0, w.parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPP1/RNBQKBNQ w Qkq - 0 1').b, true).join('') === 'R', 'Beute: geschlagene Figuren richtig gezählt, ein verwandelter Bauer zählt nicht mit');
+  w.CAFE.stueck(S0.map((p, q) => (q === 7 ? '' : p))); t(doc.querySelector('#board').dataset.schnitt === 'ur' && !!doc.querySelector('.cf-schnitt.ur'), 'Nach der Partie: die freie Ecke der Torte wird angeschnitten');
+  await oeffne('kc-mira', 200); t(/cafe-mi-/.test(doc.querySelector('.cf-gast img').src) && !doc.querySelector('.cf-pfote'), 'Training mit Mira: Mira sitzt gegenüber');
+
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`);
   process.exit(fehl ? 1 : 0);
