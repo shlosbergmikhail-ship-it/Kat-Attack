@@ -580,3 +580,13 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 19 Credits (ein Lauf mit 4 Bildern, si
 | 186 | traurig, Kekse | `asset_evojdd37AMCVjm9sXthwT6CB` | 6034 |
 | 187 | mit Servierhaube | `asset_rMZTb1kunH7tQruCdwSit9f9` | 6035 |
 | 188 | Thronzimmer ohne Katze, Vorlage: Bild 101 | `asset_LpYaZiYL9cbs8W9iatcJmfVL` | 6041 |
+
+**189 bis 192. „Zum Thron“, Szene 2 und 3 im gefalteten Stil** (`k1-thron-2`, `k1-thron-3`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 6 Credits. Baron und Mira nur nach Beschreibung gezeichnet (Stilvorlage Bild 166), nicht aus Mikes alten Bildern. Quellen `docs/bilder/figuren/thron-neu-*.jpg`, eingebaut mit `tools/brezel-neu/thron.py`. Ersetzt Bild 102 und 103.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 189 | Baron liegt mit Teller | `asset_XTMLYCYz4hM7PqCktgKefo87` | 6051 |
+| 190 | Mira zeigt auf den Boden | `asset_txU6Fi8Fdu1vK4tVaqsJH7HY` | 6052 |
+| 191 | Zimmer mit Schrank, Vorlage: Bild 102 | `asset_CTDJTrm7w5u992xLSMJxVEXt` | 6053 |
+| 192 | Zimmer mit König, Vorlage: Bild 103 | `asset_Kv4uWaFTDcEwizi2gVDxBna1` | 6054 |
