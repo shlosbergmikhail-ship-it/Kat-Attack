@@ -67,11 +67,12 @@ def moebel(datei, x0=0, y0=0, x1=None, y1=None):
     rosa = ((np.minimum(r, b) - g) > 60).astype(np.uint8); n, marken = cv2.connectedComponents(rosa); aussen = (marken == marken[2, 2]).astype(np.uint8) * 255
     aussen = cv2.dilate(aussen, np.ones((3, 3), np.uint8)); band = cv2.dilate(aussen, np.ones((5, 5), np.uint8)); m = m.copy(); m[(band > 0) & ((np.minimum(r, b) - g) > 12)] = (14, 34, 66)
     return np.dstack([m, 255 - cv2.GaussianBlur(aussen, (3, 3), 0)])
-# Kletterbaum aus einem echten Stamm (28.12.), ersetzt den Katzenbaum mit dem Häuschen
-m = cv2.imread(D + 'zimmer-kletterbaum.jpg'); b, g, r = [m[..., i].astype(int) for i in range(3)]; rosa = ((np.minimum(r, b) - g) > 48).astype(np.uint8) * 255
-rosa[425:452, 738:812] = np.maximum(rosa[425:452, 738:812], (g[425:452, 738:812] < 60).astype(np.uint8) * 255); cv2.fillPoly(rosa, [np.array([(744, 431), (772, 430), (800, 424), (814, 432), (806, 454), (744, 450)], np.int32)], 255)
-rosa = cv2.dilate(rosa, np.ones((3, 3), np.uint8)); band = cv2.dilate(rosa, np.ones((5, 5), np.uint8)); m[(band > 0) & ((np.minimum(r, b) - g) > 8)] = (14, 34, 66)
-bm = np.dstack([m, 255 - cv2.GaussianBlur(rosa, (3, 3), 0)])[112:1512, 155:880]; speichern('zimmer-baum', cv2.resize(bm, (435, 840), interpolation=cv2.INTER_AREA), 88)
+# Niedriger Kratzbaum (28.12.): verdeckt das Bett nicht, Farben von Bank und Teppich; gespiegelt, damit die Maus zur Raummitte hängt
+m = cv2.imread(D + 'zimmer-kratzbaum.jpg'); b, g, r = [m[..., i].astype(int) for i in range(3)]; rosa = ((np.minimum(r, b) - g) > 48).astype(np.uint8) * 255
+rosa = cv2.dilate(rosa, np.ones((3, 3), np.uint8)); band = cv2.dilate(rosa, np.ones((5, 5), np.uint8)); m[(band > 0) & ((np.minimum(r, b) - g) > 8)] = (14, 34, 62)
+hs = cv2.cvtColor(m, cv2.COLOR_BGR2HSV).astype(np.float32); gelb = (hs[..., 0] > 14) & (hs[..., 0] < 32) & (hs[..., 1] > 170) & (hs[..., 2] > 140); holz = (hs[..., 0] < 18) & (hs[..., 1] > 90) & (hs[..., 2] > 60) & (hs[..., 2] < 150) & ~gelb
+hs[gelb] *= (1, .93, .88); hs[holz] *= (1, 1.12, 1.28); m = cv2.cvtColor(np.clip(hs, 0, 255).astype(np.uint8), cv2.COLOR_HSV2BGR)
+bm = np.dstack([m, 255 - cv2.GaussianBlur(rosa, (3, 3), 0)])[88:950, 140:872][:, ::-1]; speichern('zimmer-baum', cv2.resize(bm, (440, 518), interpolation=cv2.INTER_AREA), 88)
 # Schachtisch aus Krümels Cafébild: Krümel weg, verdecktes Bein ergänzt; einmal mit allen Figuren, einmal mit leerem Brett (für das Spielpferd)
 q = cv2.imread(D + 'kruemel-denkt.png', cv2.IMREAD_UNCHANGED); F = 717 / 1150
 P = lambda pts: np.array([((x - 730) * F + 307, y * F + 542) for x, y in pts], np.float32)
@@ -102,4 +103,5 @@ for n, f in (('zimmer-tisch', False), ('zimmer-tisch-voll', True)): t = hoch(tis
 # Sessel (28.12., statt Stuhl): Magenta samt Schatten weg
 m = cv2.imread(D + 'zimmer-sessel.jpg'); b, g, r = [m[..., i].astype(int) for i in range(3)]; rosa = ((np.minimum(r, b) - g) > 48).astype(np.uint8) * 255
 rosa = cv2.dilate(rosa, np.ones((3, 3), np.uint8)); band = cv2.dilate(rosa, np.ones((5, 5), np.uint8)); m[(band > 0) & ((np.minimum(r, b) - g) > 8)] = (14, 34, 62)
+hs = cv2.cvtColor(m, cv2.COLOR_BGR2HSV).astype(np.float32); blau = (hs[..., 0] > 80) & (hs[..., 0] < 135); hs[blau, 0] = 74; hs[blau] *= (1, 1.55, .66); m = cv2.cvtColor(np.clip(hs, 0, 255).astype(np.uint8), cv2.COLOR_HSV2BGR)  # Grün der Fensterbank
 st = np.dstack([m, 255 - cv2.GaussianBlur(rosa, (3, 3), 0)])[116:924, 128:872]; speichern('zimmer-sessel', cv2.resize(st, (480, round(480 * st.shape[0] / st.shape[1])), interpolation=cv2.INTER_AREA), 88)

@@ -588,7 +588,7 @@
     // Der Schachtisch (Lehrkraft 28.12.): erst steht nur ein Spielpferd darauf und hüpft beim Antippen wie ein Springer. Ist das
     // Schachcafé erreicht, stehen alle Figuren bereit und der Tisch führt dorthin (im Testmodus zählt der Weg, nicht „alles offen“).
     const cafe = kapIndex('k5c'), cafeDa = cafe >= 0 && kapitelOffen(cafe) && (!ALLE_FREI || starsOf('kc-partie') > 0 || kapitelGeschafft(KAPITEL[kapIndex('k5')]));
-    const raumBild = b => (window.PRUEF_BILD || {})[b] || `bilder/${b}.webp?v=8`;
+    const raumBild = b => (window.PRUEF_BILD || {})[b] || `bilder/${b}.webp?v=9`;
     const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : NUR_K1 ? 'Kapitel 1 geschafft! Auf der Landkarte kannst du alles wiederholen.' : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer${hallo ? ' mit-gruss' : ''}">
       <div class="zimmer-kopf${kapitelGeschafft(KAPITEL[0]) ? ' filme' : ''}"><h1>Mein Zimmer</h1>${schild ? `<div class="namensschild${ehrentitel() ? '' : ' nur-name'}">${ehrentitel() && katze().name ? `<span class="nur-vorlesen">${escHtml(katze().name)} · </span>${escHtml(ehrentitel())}` : escHtml(schild)}</div>` : ''}<button class="linkbtn" id="z-vorspann">▶ Vorspann${kapitelGeschafft(KAPITEL[0]) ? '' : ' ansehen'}</button>${window.Vorspann && kapitelGeschafft(KAPITEL[0]) ? '<button class="linkbtn" id="z-hafenfilm">▶ Hafenfilm</button>' : ''}<button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
