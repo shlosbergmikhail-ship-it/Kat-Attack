@@ -472,6 +472,26 @@ Modell `bfl-flux-2-klein-9b`, Kennung `asset_c5Sc1q8AkrSfa9vb87m9YNeV`, Seed 261
 **66. Landkarte: Katzenarena** (ersetzt am 27.12.2026, siehe „Neu im Starter-Tarif“)  
 Modell `bfl-flux-2-klein-9b`, Kennung `asset_QPGp2pCziYa3PpajkLoP82ou`, Seed 2612, 26.12.2026, 1 Bild. Stilvorlage: Bild 3. Freigestellt in `bilder/karte-orte.webp` (drei Orte nebeneinander). Datei: `ort-katzenarena.jpg` (alte Vorlage, am 27.12.2026 gelöscht).
 
+**Fenster im Zimmer: Aussicht über das Land** (Probe, 27.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_ewhHPe2UfZ579my2KT5MbttM`, Seed 2712, 27.12.2026, 1 Bild, ohne Stilvorlage. Ohne den mitgemalten Rahmen zugeschnitten in `bilder/fenster-aussicht.webp`. Datei: `fenster-aussicht.jpg` (Vorschaugröße 1024 × 853).
+
+**Zimmer mit Fensterplatz, breit** (Probe, 27.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_iqTMMKYRcy11CnmgLYJoew52`, Seed 2713, 27.12.2026, 1 Bild, ohne Stilvorlage. Mit `tools/zimmer-neu/bauen.py` freigestellt und verbreitert zu `bilder/zimmer-breit.webp`. Datei: `zimmer-fensterplatz-breit.jpg`.
+
+**Zimmer mit Fensterplatz, hoch** (Probe, 27.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_XHEde5xWm7Pwb1aY7831nhCe`, Seed 2713, 27.12.2026, 1 Bild, ohne Stilvorlage. Freigestellt in `bilder/zimmer-hoch.webp`; der Teppich liegt auch in der breiten Fassung. Datei: `zimmer-fensterplatz-hoch.jpg`. Schrank und Regal (`bilder/zimmer-moebel.webp`) stammen aus dem alten Zimmerbild.
+
+**Zimmer: Schrank und Regal mit Katzenohren** (Probe, 27.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_5tCUaVzFZ2WsNriGkHGFyvBZ`, Seed 2714, 27.12.2026, 1 Bild, ohne Stilvorlage. Nicht mehr verwendet (Lehrkraft: zu viele Katzenohren); im Zimmer stehen wieder der alte Schrank (`bilder/zimmer-schrank.webp`, aus `zimmer.png`) und schlichte Wandbretter. Datei: `zimmer-schrank-regal.jpg`.
+
+**Zimmer: Katzenbaum** (Probe, 27.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_4ifSzhUAowCuj6nTB5cec3a1`, Seed 2715, 27.12.2026, 1 Bild, ohne Stilvorlage. Freigestellt in `bilder/zimmer-baum.webp`, Katzenohren am Häuschen entfernt. Datei: `zimmer-katzenbaum.jpg`. Das Schachbrett (`bilder/zimmer-brett.webp`) stammt aus `stationen-dinge.jpg`.
+
+Nachtrag 28.12.2026: Der Schachtisch im Zimmer (`bilder/zimmer-tisch.webp` mit leerem Brett, `bilder/zimmer-tisch-voll.webp` mit Figuren) ist aus `kruemel-denkt.png` herausgelöst (`tools/zimmer-neu/bauen.py`); `bilder/zimmer-brett.webp` gibt es nicht mehr.
+
+**Zimmer: Stuhl am Schachtisch** (Probe, 28.12.2026)  
+Modell `bfl-flux-2-klein-9b`, Kennung `asset_SkfeSV844isqn1xWnHmJkPFS`, Seed 2716, 28.12.2026, 1 Bild, ohne Stilvorlage. Freigestellt und im Holzton des Tisches in `bilder/zimmer-stuhl.webp`. Datei: `zimmer-stuhl.jpg`.
+
 **138. Mattturm: Turm von vorne** (Karte von Kapitel 5)  
 Modell `bfl-flux-2-klein-9b`, Seed 3701, 27.12.2026, ein Lauf mit 4 Bildern (4 Credits): `asset_G9eJkJXH8ZQhhAdYSmtzCsG9` (gewählt), `asset_JnrR1dzj7tDai6R3tuTRF7A1` (Erdgeschoss mit Tür daraus), `asset_gF4m4ijMx2aCBnoWXW9oEfAN`, `asset_4jxL5nFphoMacLrNk8nPXLoa` (nicht verwendet).
 

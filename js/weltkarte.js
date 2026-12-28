@@ -29,7 +29,7 @@
   const QUER = (() => {
     const S = sternPunkte(560, 575, 185);
     return { w: 1180, h: 880, rand: 34, bild: 'quer',
-      orte: { k1: [110, 210], k2: [300, 110], k3: [490, 210], k4: [680, 110], k5: [870, 210], k5c: [1060, 180], k5b: [1060, 390], k6: [890, 490], ...S.orte, kl: [900, 780], k10: [1080, 650] },
+      orte: { k1: [110, 210], k2: [300, 110], k3: [490, 210], k4: [680, 110], k5: [870, 210], k5c: [1060, 180], k5b: [1060, 390], k6: [890, 490], ...S.orte, kl: [900, 768], k10: [1080, 650] },
       zacken: S.zacken, tor: S.tor, eingang: 'k8', sternText: [270, 470],
       meerText: [600, 46] };
   })();
@@ -178,6 +178,13 @@
   const weg = (d, offen = true) => `<path d="${d}" fill="none" stroke="#7A5A36" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 6)"${offen ? '' : ' opacity=".35"'}/>`
     + `<path d="${d}" fill="none" stroke="#C9A46E" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"${offen ? '' : ' opacity=".45"'}/><path d="${d}" fill="none" stroke="#F0DDB4" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`
     + (offen ? `<path d="${d}" fill="none" stroke="#A8542A" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" opacity=".55"/>` : `<path d="${d}" fill="none" stroke="#B9A57E" stroke-width="4" stroke-dasharray="10 10"/>`);
+  // Lehrkraft 27.12. (Fenster im Zimmer): Man steht draußen in der Landschaft. Vom Bild ist nur das Land ohne Pergamentrand
+  // zu sehen; links und rechts geht es gespiegelt weiter, damit auch breite Bildschirme gefüllt sind.
+  const LAND = { quer: [1560, 1185, 92, 70, 1468, 1092], hoch: [770, 2037, 45, 47, 726, 1971] }; // Bildgröße und Lage des Landes darin
+  function land(L) {
+    const [bw, bh, x0, y0, x1, y1] = LAND[L.bild], fx = L.w / (x1 - x0), fy = L.h / (y1 - y0);
+    return [-1, 0, 1].map(k => `<div class="wk-land" style="left:${k * L.w}px;width:${L.w}px;height:${L.h}px${k ? ';transform:scaleX(-1)' : ''}"><img src="bilder/karte-${L.bild}.webp?v=1" alt="" draggable="false" style="left:${r1(-x0 * fx)}px;top:${r1(-y0 * fy)}px;width:${r1(bw * fx)}px;height:${r1(bh * fy)}px"></div>`).join('');
+  }
   function karteHtml(L) {
     const K = CA.KAPITEL, P = id => L.orte[id];
     const pflichtIds = K.filter(c => !c.stern && !['kl', 'k10'].includes(c.id)).map(c => c.id).filter(P);
@@ -189,7 +196,7 @@
     const zackenSvg = ids.map(id => { const g = fertigId(id), pt = L.zacken[id];
       return `<path d="M${pt.map(p => p[0] + ' ' + (p[1] + 9)).join(' L')} Z" fill="${g ? '#B8801A' : '#C9B58E'}" stroke="#4A2A14" stroke-width="1.6" stroke-linejoin="round"/>`
         + `<polygon points="${pt.map(p => p.join(',')).join(' ')}" fill="${g ? '#F2B33D' : '#F7EED9'}" stroke="${g ? '#8E6212' : '#B9A57E'}" stroke-width="3" stroke-linejoin="round"/>`; }).join('');
-    let s = `<img class="wk-pergament" src="bilder/karte-${L.bild}.webp?v=1" alt="" draggable="false" style="left:${-L.rand}px;top:${-(L.randY || L.rand)}px;width:${L.w + 2 * L.rand}px;height:${L.h + 2 * (L.randY || L.rand)}px"><svg class="wk-boden" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">
+    let s = `${land(L)}<svg class="wk-boden" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">
       <text x="${L.meerText[0]}" y="${L.meerText[1]}" font-weight="800" font-size="20" fill="#F6FBF4" stroke="#2B6470" stroke-width="4" paint-order="stroke" text-anchor="middle">Großes Katzenmeer</text>
       ${ziel.length ? weg(kurve([L.tor, ...ziel]), torOffen()) : ''}
       ${letzte && ein ? weg(`M${letzte[0]} ${letzte[1]} L${ein[0]} ${ein[1]}`) : ''}
@@ -225,9 +232,10 @@
     const el = $('#weltkarte'); if (!el) return;
     const B = el.clientWidth || 1180, H = Math.max(420, (window.innerHeight || 820) - (el.getBoundingClientRect ? Math.max(0, el.getBoundingClientRect().top) : 64) - 8);
     // Quer passt die ganze Karte auf den Bildschirm; hochkant (Handy) füllt sie die Breite und scrollt senkrecht (Lehrkraft 19.12.)
-    const L = B / H < 0.85 ? HOCH : QUER, rx = L.rand, ry = L.randY || L.rand, LW = L.w + 2 * rx, LH = L.h + 2 * ry, s = L === HOCH ? Math.min(B / LW, 1.25) : Math.min(B / LW, H / LH, 1.25);
+    const L = B / H < 0.85 ? HOCH : QUER, rx = 0, ry = 0, LW = L.w + 2 * rx, LH = L.h + 2 * ry, s = L === HOCH ? Math.min(B / LW, 1.25) : Math.min(B / LW, H / LH, 1.25);
     el.style.height = Math.round(LH * s) + 'px';
     el.innerHTML = `<div class="wk-flaeche${opts.zoom ? ' wk-zoom' : ''}" style="width:${L.w}px;height:${L.h}px;transform:scale(${s});left:${Math.max(0, (B - LW * s) / 2) + rx * s}px;top:${ry * s}px">${karteHtml(L)}</div><div class="wk-hinweis" id="wk-hinweis" aria-live="polite" hidden></div>`;
+    if (CA.fenster) el.dataset.zeit = CA.fenster.zeit(); // draußen ist dieselbe Tageszeit wie im Fenster
     el.dataset.lage = L === HOCH ? 'hoch' : 'quer';
     el.querySelectorAll('.wk-ort').forEach(b => b.addEventListener('click', () => ortTippen(+b.dataset.ort, b)));
     const tor = el.querySelector('#wk-tor'); if (tor) tor.addEventListener('click', () => torTippen(tor));
