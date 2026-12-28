@@ -71,7 +71,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // Weiterspielen und Rochade-Hinweis
   P.cafe = { 'kc-frei': ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6'] }; P.cafeHinweis = {};
-  doc.getElementById('freispiel').click(); await sleep(150); { const los = knopf(/^Los!$/); if (los) { los.click(); await sleep(200); } }
+  doc.getElementById('freispiel').click(); // bis zu 6 s warten: bei ausgelastetem Rechner kommt das Fenster später
+  for (let i = 0; i < 40 && !/Eure Partie wartet/.test((doc.querySelector('.overlay') || {}).textContent || ''); i++) { await sleep(150); const los = knopf(/^Los!$/); if (los) los.click(); }
   t(/Eure Partie wartet/.test((doc.querySelector('.overlay') || {}).textContent || ''), 'Gespeicherte Partie: „Weiterspielen oder neu anfangen?“');
   knopf(/Weiterspielen/).click(); await sleep(400);
   t(/besonderer Zug/.test((doc.querySelector('.overlay') || {}).textContent || ''), 'Rochade möglich: Krümel bietet an, den besonderen Zug zu zeigen');

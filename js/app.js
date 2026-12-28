@@ -2485,6 +2485,15 @@
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
   window.CatAttack = { kulisse: (ci, st) => (ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] || '' : ''), rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showStart, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  // Kein versehentliches Zoomen beim Spielen (Lehrkraft 28.12.), siehe touch-action in style.css. Safari meldet zwei Finger zusätzlich als „gesture“.
+  {
+    const H = document.documentElement, V = window.visualViewport, erlaubt = () => (V && V.scale > 1.02) || !!document.querySelector('#lehrkraft-bereich');
+    const stand = () => { H.classList.toggle('gezoomt', !!V && V.scale > 1.02); H.classList.toggle('darf-zoomen', !!document.querySelector('#lehrkraft-bereich')); };
+    if (V) V.addEventListener('resize', stand);
+    document.addEventListener('touchstart', stand, { passive: true, capture: true }); document.addEventListener('pointerup', () => setTimeout(stand, 60), { passive: true });
+    ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => { if (!erlaubt()) e.preventDefault(); }, { passive: false }));
+    document.addEventListener('dblclick', e => { if (!erlaubt()) e.preventDefault(); }, { passive: false });
+  }
   // Startseite nur beim allerersten Start (oder mit ?start zum Ansehen); automatische Tests ohne Animationen beginnen wie bisher mit der Kätzchenwahl
   if (window.STARTSEITE && Element.prototype.animate && (!katze() || /[?&]start\b/.test(location.search))) showStart(); else showZimmer();
 })();
