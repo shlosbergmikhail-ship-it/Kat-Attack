@@ -54,6 +54,8 @@
     app.dataset.kulisse = 'hof'; app.dataset.welt = 'hof';
     const vorher = stramm(), rang = document.createElement('div'); let uhr = 0;
     rang.className = 'ho-reihe ho-garde'; rang.setAttribute('aria-hidden', 'true'); rang.innerHTML = reihe(vorher); const rand = document.createElement('div'); rand.className = 'ar-rand'; rand.appendChild(rang); rand.appendChild(fanfare()); (handy() ? app : app.querySelector('.board-wrap')).appendChild(rand);
+    const brett = app.querySelector('#board') || app.querySelector('.board'), mitte = () => { if (!brett || !brett.isConnected) return window.removeEventListener('resize', mitte); const b = brett.getBoundingClientRect(); if (b.width) { app.style.setProperty('--bx', Math.round(b.left + b.width / 2) + 'px'); app.style.setProperty('--by', Math.round(b.top + b.height / 2 + window.scrollY) + 'px'); } };
+    window.addEventListener('resize', mitte); if (window.ResizeObserver && brett) { const r = new ResizeObserver(mitte); r.observe(brett); const sp = app.querySelector('.say-row'); if (sp) r.observe(sp); } setTimeout(mitte, 0);
     const warte = () => { if (!rand.isConnected) return; if (document.querySelector('.overlay')) setTimeout(warte, 250); else tusch(rand, KURZ); }; setTimeout(warte, 500); // erst wenn die Einleitung zu ist
     return {
       gut() { rang.classList.remove('gruss'); void rang.offsetWidth; rang.classList.add('gruss'); clearTimeout(uhr); uhr = setTimeout(() => rang.classList.remove('gruss'), 1100); },

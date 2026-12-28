@@ -170,19 +170,20 @@
 .regel-liste { margin: 8px 0 14px; padding-left: 22px; text-align: left; font-size: 16px; color: var(--muted); } .regel-liste li { margin: 4px 0; }
 
 /* ===== Welt des Königshofs (Kapitel 4, 24.12.): Thronsaal, Marmorbrett mit Goldrand, elf Wachen darunter ===== */
-[data-kulisse="hof"] { --kulisse: url(bilder/spiel-hof.webp); --rahmen: #5B3A8C; --rand: #33204F; }
+[data-kulisse="hof"] { --kulisse: url(bilder/hof-garten.webp?v=1); --rahmen: #5B3A8C; --rand: #33204F; }
 [data-welt="hof"] { --sq-light: #F3EDE2; --sq-dark: #B3A79C; --ab: min(94vw, 58vh, 634px); }
 /* Marmor in Beige und Grau: Lila, Blau, Orange und Grün sind hier die Farben der Angreifer (Punkte in „Der König in Sicherheit“) */
 [data-welt="hof"] .board-wrap { flex-direction: column; align-items: center; padding-left: 0; padding-right: 0; }
 .app.station-view[data-welt="hof"] .board { flex: none; width: var(--ab); margin: 0 auto 9px; }
 .app[data-welt="hof"] .co { color: #3A2359 !important; }
-/* Schlosshof von oben als Brett (28.12.): Burgmauer mit vier Türmen (tools/bretter/hof.py), Pflastersteine, in der Mitte ganz zart eine Krone. Alles neutral, weil die bunten Punkte zeigen, wer angreift. */
+/* Schlosshof von oben als Brett (28.12.): Burgmauer mit vier Türmen (tools/bretter/hof.py), Pflastersteine. Alles neutral, weil die bunten Punkte zeigen, wer angreift. */
 .app.station-view[data-welt="hof"] .board-wrap > .board { --hr: calc(var(--ab) * .05); width: calc(var(--ab) - 2 * var(--hr)); margin: calc(var(--hr) + var(--ab) * .024) auto calc(var(--hr) + 14px); border: 0; border-radius: 0; outline: 0; background: none; box-shadow: none; overflow: visible; }
-.app[data-welt="hof"] .board-wrap > .board::before { content: ''; position: absolute; z-index: 5; inset: calc(var(--ab) * -.07833); background: url(bilder/brett-hof.webp?v=1) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 3px rgba(40, 20, 50, .45)); pointer-events: none; }
+.app[data-welt="hof"] .board-wrap > .board::before { content: ''; position: absolute; z-index: 5; inset: calc(var(--ab) * -.07833); background: url(bilder/brett-hof.webp?v=1) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 4px rgba(20, 40, 30, .5)); pointer-events: none; }
 .app[data-welt="hof"] .board-wrap > .board .sq { background-size: 100% 100%; background-position: 0 0; }
 .app[data-welt="hof"] .board-wrap > .board .sq.light { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-width='1.6' opacity='.55'%3E%3Cpath d='M0 34H100M0 67H100M38 0V34M70 34V67M24 34V67M52 67V100M0 .8H100M.8 0V100' stroke='%23b9ab98'/%3E%3Cpath d='M0 36H100M0 69H100M40 0V34M72 34V67M26 34V67M54 67V100' stroke='%23ffffff'/%3E%3C/g%3E%3C/svg%3E"); }
 .app[data-welt="hof"] .board-wrap > .board .sq.dark { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-width='1.6' opacity='.6'%3E%3Cpath d='M0 34H100M0 67H100M38 0V34M70 34V67M24 34V67M52 67V100M0 .8H100M.8 0V100' stroke='%237f7268'/%3E%3Cpath d='M0 36H100M0 69H100M40 0V34M72 34V67M26 34V67M54 67V100' stroke='%23cfc5ba'/%3E%3C/g%3E%3C/svg%3E"); }
-.app[data-welt="hof"] .board-wrap > .board .sq-layer::after { content: ''; position: absolute; left: 30%; top: 31%; width: 40%; height: 36%; z-index: 1; pointer-events: none; opacity: .09; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90' fill='%2333204F'%3E%3Cpath d='M14 66 6 24l22 18L50 8l22 34 22-18-8 42z'/%3E%3Crect x='14' y='71' width='72' height='11' rx='4'/%3E%3Ccircle cx='6' cy='19' r='6'/%3E%3Ccircle cx='50' cy='6' r='6'/%3E%3Ccircle cx='94' cy='19' r='6'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* Hintergrund (28.12.): Schlossgarten von oben. js/hof.js meldet die Mitte des Bretts (--bx, --by), damit der Wassergraben genau um die Burg läuft; das Bild wiederholt sich nach außen */
+.app.station-view[data-welt="hof"]::before { --gs: calc(var(--ab) * 1.68); background: #9DB865 var(--kulisse) calc(var(--bx, 50vw) - var(--gs) * .489) calc(var(--by, 50vh) - var(--gs) * .512) / var(--gs) var(--gs) repeat; }
 .ar-rand .ho-garde { flex: 1 1 0; width: auto; min-width: 0; margin: 0; }
 .ho-fanfare { flex: none; width: 78px; height: 76px; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; } .ho-fanfare img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 2px rgba(40, 20, 50, .45)); transform-origin: 15% 60%; }
 .ho-fanfare.spielt img { animation: ho-tusch 1.1s ease-out; } @keyframes ho-tusch { 0%, 100% { rotate: 0deg; scale: 1; } 10%, 24%, 38% { rotate: -9deg; scale: 1.05; } 17%, 31% { rotate: -5deg; scale: 1; } 48%, 80% { rotate: -13deg; scale: 1.1; } }
