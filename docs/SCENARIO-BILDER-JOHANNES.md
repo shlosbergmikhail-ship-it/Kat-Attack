@@ -539,3 +539,64 @@ Modell `bfl-flux-2-klein-9b`, Stilvorlage `asset_h1kXUMkSMgmhueFAvALLcrVt` (nich
 | 163 | Mattturm: Turm mit Laterne | `asset_vjM1e7ddjaKusioS2nHUqS52` | 5705 |
 | 164 | Schachcafé: Bauer mit Tasse | `asset_DMkrjwGD4sc4uwKAFPRenjZ4` | 5706 |
 | 165 | Mattturm II: Dame mit Sternenumhang | `asset_thvRPw3AczBqZoWRFfE2mfhy` | 5707 |
+
+**166 bis 171. Trainerin Tatze neu im Stil von Mira, Krümel und Baron** (`k3-start-3`, `k3-start-4`, `k3-baron-2`, `k3-dank`, `kopf-tatze.png`, `tatze-jubelt`, `torwart-tatze`, `karte-torwart`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 21 Credits (fünf Läufe mit 4 Bildern, einer mit 1 Bild). Zuerst nur nach Beschreibung gezeichnet, kein Gratis-Bild als Vorlage; alle weiteren mit Bild 166 als Vorlage. Quellen `docs/bilder/figuren/tatze-neu-*.jpg`, eingebaut mit `tools/tatze-neu/einbau.py`. Ersetzt die alte Tatze (`tatze*.png`).
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 166 | Grundbild (Entwurf c) | `asset_sm9sCTWRZow8KENCQfutcVX7` | 5801 |
+| 167 | lacht, Zeigefinger oben | `asset_qw3AocLyDTDDoTPtfQhz7x6w` | 5811 |
+| 168 | ratlos | `asset_yHZCAXm9QU4pdZtT22CV4mYt` | 5812 |
+| 169 | mit schwarzem König | `asset_JFV8inPKWdEc1reSHBGewp3b` | 5813 |
+| 170 | springt mit Orden | `asset_s6PaFvgbBe8gtwgL7WimVcgr` | 5814 |
+| 171 | Grundbild vor Grün | `asset_5pe2Np7iBKw7dKjRVVYnnFPd` | 5815 |
+
+**172 bis 180. Königshof neu im Stil von Mira, Krümel und Baron: Königin Samtpfote, Palastwache, zwei Könige** (`k4-start-1`, `-3`, `-4`, `-kruemel`, `k4-baron-1`, `-2`, `k4-dank`, `k4-ende-kruemel`, `-versprechen`, `kopf-koenigin.png`, `koenigin-winkt`, `wache-stramm`, `wache-ratlos`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 26 Credits (drei Läufe mit 4 Bildern, sieben mit 2). Stilvorlage für die Grundbilder: Bild 166 (Tatze), kein Gratis-Bild als Vorlage. Quellen `docs/bilder/figuren/hof-neu-*.jpg`, zusammengesetzt mit `tools/hof-neu/einbau.py`. Ersetzt `koenigin.png`, `k-*.png` (Königin), `wache*.png`, `koenige.png`. Noch alt in diesen Szenen: der Thronsaal, Krümel und der Baron.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 172 | Königin, Grundbild (Entwurf c, nur Vorlage) | `asset_muqz3zM5idqedEASqx7UscFg` | 5901 |
+| 173 | Königin winkt | `asset_TicNXZQY4UoMuzDBzhXc8t2n` | 5911 |
+| 174 | Königin begrüßt | `asset_M69qk7e4nfxKYYHnd4p7w7er` | 5921 |
+| 175 | Königin „Stopp“ | `asset_jg1YV95m9oFPq4cZirAAsa2P` | 5922 |
+| 176 | Königin zeigt | `asset_ZhKWe329DnE9soNC54NuWd3e` | 5923 |
+| 177 | Königin mit Orden | `asset_Vgov67RD53azq93FA6YVXHoi` | 5924 |
+| 178 | Königin beugt sich | `asset_qCrwMaqP3BM5tLcCZHS9At75` | 5925 |
+| 179 | Wache stramm; ratlos: `asset_XmiVyDr2ssZjP5ngSzJkc8E1` (Seed 5912) | `asset_JVixgZAATmqwfTgQdBb4yDw5` | 5902 |
+| 180 | Zwei Könige | `asset_3Yjund6J2GLwxDY1otekYDNK` | 5903 |
+
+**181 bis 188. Oma Brezel neu im Stil von Mira, Krümel und Baron** (`k1-start-3`, `k1-baron-2`, `k1-dank`, `k1-kekse-1`, `k1-kekse-3`, `k1-thron-1`, `kopf-brezel.png`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 19 Credits (ein Lauf mit 4 Bildern, sieben mit 2, einer mit 1). Stilvorlage des ersten Entwurfs: Bild 166 (Tatze), kein altes Brezel-Bild als Vorlage. Quellen `docs/bilder/figuren/brezel-neu-*.jpg`, eingebaut mit `tools/brezel-neu/einbau.py`; die zarten Bäckchen sind dort nachträglich aufgemalt. Ersetzt `brezel-*.jpg/png` und Bild 101. Noch alt: der Dorfplatz (`katzendorf-leer.jpg`).
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 181 | Grundbild rund (nur Vorlage; davor `asset_fpAAzAjrTHGj6LEX6K9h86gF`, Seed 6001) | `asset_hr8AEVxoAN7YfuZ3rGYgM7FL` | 6011 |
+| 182 | mit Nudelholz (Vorlage der übrigen Posen: `asset_ui9baizcFYYp1rqjDkyAU6Wg`) | `asset_SEaqAZADTjeeuwadKh87yVp6` | 6021 |
+| 183 | erschrocken, Fischkorb | `asset_gfysjFiJT2PZeasJYiiKM5gM` | 6031 |
+| 184 | leerer Korb | `asset_xSMdALqFXncSsnzTiNcpzteB` | 6032 |
+| 185 | mit Orden | `asset_VNiCG4SoBs922zJG4vasDyQw` | 6033 |
+| 186 | traurig, Kekse | `asset_evojdd37AMCVjm9sXthwT6CB` | 6034 |
+| 187 | mit Servierhaube | `asset_rMZTb1kunH7tQruCdwSit9f9` | 6035 |
+| 188 | Thronzimmer ohne Katze, Vorlage: Bild 101 | `asset_LpYaZiYL9cbs8W9iatcJmfVL` | 6041 |
+
+**189 bis 192. „Zum Thron“, Szene 2 und 3 im gefalteten Stil** (`k1-thron-2`, `k1-thron-3`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 6 Credits. Baron und Mira nur nach Beschreibung gezeichnet (Stilvorlage Bild 166), nicht aus Mikes alten Bildern. Quellen `docs/bilder/figuren/thron-neu-*.jpg`, eingebaut mit `tools/brezel-neu/thron.py`. Ersetzt Bild 102 und 103.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 189 | Baron liegt mit Teller | `asset_XTMLYCYz4hM7PqCktgKefo87` | 6051 |
+| 190 | Mira zeigt auf den Boden | `asset_txU6Fi8Fdu1vK4tVaqsJH7HY` | 6052 |
+| 191 | Zimmer mit Schrank, Vorlage: Bild 102 | `asset_CTDJTrm7w5u992xLSMJxVEXt` | 6053 |
+| 192 | Zimmer mit König, Vorlage: Bild 103 | `asset_Kv4uWaFTDcEwizi2gVDxBna1` | 6054 |
+
+**193 bis 196. Turmwächterin Wolke neu im Stil von Mira, Krümel und Baron** (`k5-start-3`, `k5-baron-2`, `k5-dank`, `k5t-dank`, `k5b-ende-1`, `kopf-wolke.png`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 10 Credits (ein Lauf mit 4 Bildern, drei mit 2). Stilvorlage des Entwurfs: Bild 166 (Tatze), kein altes Wolke-Bild als Vorlage. Quellen `docs/bilder/figuren/wolke-neu-*.jpg`, eingebaut (gespiegelt, Stab rechts) mit `tools/wolke-neu/einbau.py`. Ersetzt 146 bis 148 und die alte Wolke.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 193 | ruhig, Laterne brennt (Entwurf b) | `asset_VKFkuQpUpMzB5gbwxpXoxues` | 6101 |
+| 194 | traurig, Laterne aus | `asset_KbtsR2phTAr38K1e2QWJdkqE` | 6111 |
+| 195 | zeigt hinauf | `asset_2f36gAs49xVBLbXzDKkjViiT` | 6112 |
+| 196 | strahlt mit Orden | `asset_dxvtH59BwiLTxZLUHHhuCeD6` | 6113 |

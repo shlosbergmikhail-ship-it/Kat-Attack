@@ -68,7 +68,7 @@
   const feld = (c, r) => c + 8 * (r - 1), ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return true; } };
   function spielfeld(oben) {
     const brett = document.querySelector('#app .board-wrap #board'), e = document.createElement('div'), tor = document.createElement('div'); e.className = 'ti-platz' + (oben ? ' sturm' : '');
-    tor.className = 'ti-tor'; tor.setAttribute('aria-hidden', 'true'); tor.innerHTML = '<div class="ti-netz-box"><img class="ti-tatze" src="bilder/torwart-tatze.webp?v=1" alt="" draggable="false"><span class="ti-netz"></span></div>';
+    tor.className = 'ti-tor'; tor.setAttribute('aria-hidden', 'true'); tor.innerHTML = '<div class="ti-netz-box"><img class="ti-tatze" src="bilder/torwart-tatze.webp?v=2" alt="" draggable="false"><span class="ti-netz"></span></div>';
     brett.replaceWith(e); e.append(...(oben ? [tor, brett] : [brett, tor])); brett.insertAdjacentHTML('beforeend', '<span class="ti-raum" aria-hidden="true"></span>');
     return { e, brett, leer() { tor.querySelectorAll('.ti-ball').forEach(x => x.remove()); },
       insNetz(c, ziel = c) { const k = document.createElement('span'); k.className = 'ti-ball'; k.innerHTML = ball; k.style.setProperty('--c', c); tor.appendChild(k); void k.offsetWidth; k.classList.add('drin'); k.style.setProperty('--c', ziel); }, // der Ball rollt vom Brett ins Netz
