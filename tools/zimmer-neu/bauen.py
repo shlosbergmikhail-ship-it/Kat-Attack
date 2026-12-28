@@ -99,7 +99,7 @@ def hoch(t, mehr=66):  # längere Beine: unter der Tischkante jede Spalte streck
     th, tw = t.shape[:2]; kante = np.interp(np.arange(tw), [0, 210, 459, tw], [118, 174, 104, 104])[None, :] + 14; Y = np.arange(th + mehr, dtype=np.float32)[:, None]
     ys = np.where(Y < kante, Y, np.where(Y < kante + 40 + mehr, kante + (Y - kante) * 40 / (40 + mehr), Y - mehr)).astype(np.float32); return cv2.remap(t, np.tile(np.arange(tw, dtype=np.float32), (th + mehr, 1)), ys, cv2.INTER_CUBIC)
 for n, f in (('zimmer-tisch', False), ('zimmer-tisch-voll', True)): t = hoch(tisch(f)[AUS[1]:AUS[3], AUS[0]:AUS[2]]); print(n, t.shape); speichern(n, t, 90)
-# Stuhl: im Holzton des Tisches
-m = cv2.imread(D + 'zimmer-stuhl.jpg'); b, g, r = [m[..., i].astype(int) for i in range(3)]; rosa = ((np.minimum(r, b) - g) > 60).astype(np.uint8) * 255
-rosa = cv2.dilate(rosa, np.ones((3, 3), np.uint8)); band = cv2.dilate(rosa, np.ones((5, 5), np.uint8)); m[(band > 0) & ((np.minimum(r, b) - g) > 12)] = (10, 30, 62); holz = (r > g + 12)
-m[holz] = np.clip(m[holz] * np.array([.80, .74, .80]), 0, 255).astype(np.uint8); st = np.dstack([m, 255 - cv2.GaussianBlur(rosa, (3, 3), 0)])[194:1168, 210:824]; speichern('zimmer-stuhl', cv2.resize(st, (380, round(380 * st.shape[0] / st.shape[1])), interpolation=cv2.INTER_AREA), 88)
+# Sessel (28.12., statt Stuhl): Magenta samt Schatten weg
+m = cv2.imread(D + 'zimmer-sessel.jpg'); b, g, r = [m[..., i].astype(int) for i in range(3)]; rosa = ((np.minimum(r, b) - g) > 48).astype(np.uint8) * 255
+rosa = cv2.dilate(rosa, np.ones((3, 3), np.uint8)); band = cv2.dilate(rosa, np.ones((5, 5), np.uint8)); m[(band > 0) & ((np.minimum(r, b) - g) > 8)] = (14, 34, 62)
+st = np.dstack([m, 255 - cv2.GaussianBlur(rosa, (3, 3), 0)])[116:924, 128:872]; speichern('zimmer-sessel', cv2.resize(st, (480, round(480 * st.shape[0] / st.shape[1])), interpolation=cv2.INTER_AREA), 88)

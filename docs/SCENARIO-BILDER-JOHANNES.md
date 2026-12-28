@@ -542,3 +542,6 @@ Modell `bfl-flux-2-klein-9b`, Stilvorlage `asset_h1kXUMkSMgmhueFAvALLcrVt` (nich
 
 **166. Zimmer: Kletterbaum aus einem echten Stamm** (`bilder/zimmer-baum.webp`, Vorlage `docs/bilder/figuren/zimmer-kletterbaum.jpg`)  
 Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_7tS7rk9LPmeZN13fSA3VaYeR`, Seed 2820, 28.12.2026, 1 Bild. Ersetzt den Katzenbaum mit Häuschen.
+
+**167. Zimmer: blauer Sessel mit Flicken** (`bilder/zimmer-sessel.webp`, Vorlage `docs/bilder/figuren/zimmer-sessel.jpg`)  
+Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_CiYsXMJyiboqeyxX9hCi5UKb`, Seed 2830, 28.12.2026, 1 Bild. Ersetzt den Stuhl am Schachtisch.
