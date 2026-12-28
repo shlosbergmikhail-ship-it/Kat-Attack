@@ -539,3 +539,15 @@ Modell `bfl-flux-2-klein-9b`, Stilvorlage `asset_h1kXUMkSMgmhueFAvALLcrVt` (nich
 | 163 | Mattturm: Turm mit Laterne | `asset_vjM1e7ddjaKusioS2nHUqS52` | 5705 |
 | 164 | Schachcafé: Bauer mit Tasse | `asset_DMkrjwGD4sc4uwKAFPRenjZ4` | 5706 |
 | 165 | Mattturm II: Dame mit Sternenumhang | `asset_thvRPw3AczBqZoWRFfE2mfhy` | 5707 |
+
+**166 bis 171. Trainerin Tatze neu im Stil von Mira, Krümel und Baron** (`k3-start-3`, `k3-start-4`, `k3-baron-2`, `k3-dank`, `kopf-tatze.png`, `tatze-jubelt`, `torwart-tatze`, `karte-torwart`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 21 Credits (fünf Läufe mit 4 Bildern, einer mit 1 Bild). Zuerst nur nach Beschreibung gezeichnet, kein Gratis-Bild als Vorlage; alle weiteren mit Bild 166 als Vorlage. Quellen `docs/bilder/figuren/tatze-neu-*.jpg`, eingebaut mit `tools/tatze-neu/einbau.py`. Ersetzt die alte Tatze (`tatze*.png`).
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 166 | Grundbild (Entwurf c) | `asset_sm9sCTWRZow8KENCQfutcVX7` | 5801 |
+| 167 | lacht, Zeigefinger oben | `asset_qw3AocLyDTDDoTPtfQhz7x6w` | 5811 |
+| 168 | ratlos | `asset_yHZCAXm9QU4pdZtT22CV4mYt` | 5812 |
+| 169 | mit schwarzem König | `asset_JFV8inPKWdEc1reSHBGewp3b` | 5813 |
+| 170 | springt mit Orden | `asset_s6PaFvgbBe8gtwgL7WimVcgr` | 5814 |
+| 171 | Grundbild vor Grün | `asset_5pe2Np7iBKw7dKjRVVYnnFPd` | 5815 |

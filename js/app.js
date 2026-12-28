@@ -409,7 +409,7 @@
     // aus anderen Orten hat. So passt sein Wandel zu jeder Reihenfolge der Sternorte.
     const spaet = STERN.filter(c => c.id !== chId && kapitelGeschafft(c)).length >= 3;
     // Lehrkraft 23.12.: Bilder ruckelten beim Laden. Jetzt WebP, und alle Bilder einer Szene werden sofort im Voraus geholt.
-    const bildVon = p => `bilder/${p.bild}.webp?v=${/^k2-(start-[34]|baron-2|dank)$/.test(p.bild) ? 3 : /^(k5-(start-3|baron-2|dank)|k5t-dank)$/.test(p.bild) ? 4 : /^k1-thron/.test(p.bild) ? 2 : 1}`;
+    const bildVon = p => `bilder/${p.bild}.webp?v=${/^k2-(start-[34]|baron-2|dank)$/.test(p.bild) ? 3 : /^(k5-(start-3|baron-2|dank)|k5t-dank)$/.test(p.bild) ? 4 : /^(k1-thron|k3-(start-[34]|baron-2|dank)$)/.test(p.bild) ? 2 : 1}`;
     // Lehrkraft 24.12.: Das gewählte Kätzchen reagiert auf die Szene, jedes nach seinem Wesen (kz in js/story.js)
     const kzId = variante().id || 'rot', kzBild = z => z.pose === 'sitzt' ? `bilder/kaetzchen-${kzId}.png?v=1` : `bilder/kz-${kzId}-${z.pose}.webp?v=1`;
     const kzHtml = z => { const h = z.h || 56, art = `${z.pose}${z.dreh ? ' dreh' : ''}`;
@@ -1070,7 +1070,7 @@
         if (choice === 'Weiter' && st.danach && stars > 0 && !training && !starsOf(st.danach.id)) {
           const wer = SPRECHER[st.danach.von] ? st.danach.von : 'mira'; // Johannes 26.12.: in der Arena fragt Tatze, ohne Beben
           for (let n = 0; n < (st.danach.von ? 0 : 2); n++) { ctx.shake(); if (!await ctx.wait(420)) return; }
-          const S = window.STIMME, sp = S && S.zu(st.danach.frage, wer), antwort = ctx.overlay(`<div class="intro-dialog"><p class="id-${wer}"><img src="bilder/${SPRECHER[wer].bild}.png?v=${wer === 'flosse' ? 3 : 1}" alt="${SPRECHER[wer].name}"><span>${st.danach.frage}</span></p></div>`, ['Ja!', 'Reicht mir']);
+          const S = window.STIMME, sp = S && S.zu(st.danach.frage, wer), antwort = ctx.overlay(`<div class="intro-dialog"><p class="id-${wer}"><img src="bilder/${SPRECHER[wer].bild}.png?v=${wer === 'flosse' ? 3 : wer === 'tatze' ? 2 : 1}" alt="${SPRECHER[wer].name}"><span>${st.danach.frage}</span></p></div>`, ['Ja!', 'Reicht mir']);
           if (sp) S.spiele(sp);
           const ja = await antwort; if (!alive()) return;
           if (ja === 0) { openStation(ci, ch.stationen.findIndex(x => x.id === st.danach.id)); return; }
@@ -1131,7 +1131,7 @@
       // Längere Erklärungen stehen in einem Fenster mit „Los!“, damit sie nicht nach zwei Sekunden verschwinden (Fable W2)
       if (alive() && st.intro && INTRO_FENSTER(st) && !st.automat && !st.demoTitel && !(buehne && st.sprechdemo) && !(bleib && bleib.intro === st.intro)) {
         // Kleines Gespräch vor der Erklärung (dialog: [[Sprecher, Satz], …], zum Beispiel beim Seepferdchen-Duell)
-        if (st.dialog) await ctx.overlay(`<h3>${st.titel}</h3><div class="intro-dialog">${st.dialog.map(([w, t]) => `<p class="id-${w}"><img src="bilder/${SPRECHER[w].bild}.png?v=${w === 'flosse' ? 3 : 1}" alt="${SPRECHER[w].name}"><span>${t}</span></p>`).join('')}</div>`, ['Weiter']);
+        if (st.dialog) await ctx.overlay(`<h3>${st.titel}</h3><div class="intro-dialog">${st.dialog.map(([w, t]) => `<p class="id-${w}"><img src="bilder/${SPRECHER[w].bild}.png?v=${w === 'flosse' ? 3 : w === 'tatze' ? 2 : 1}" alt="${SPRECHER[w].name}"><span>${t}</span></p>`).join('')}</div>`, ['Weiter']);
         if (!alive()) return;
         const teile = introTeile(st.intro);
         if (teile.length < 2) await ctx.overlay(`<h3>${st.titel}</h3><p class="einfuehrung">${st.intro}</p>`, ['Los!']);
