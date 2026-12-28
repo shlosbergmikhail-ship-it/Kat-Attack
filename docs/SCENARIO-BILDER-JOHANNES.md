@@ -600,3 +600,12 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 10 Credits (ein Lauf mit 4 Bildern, dr
 | 194 | traurig, Laterne aus | `asset_KbtsR2phTAr38K1e2QWJdkqE` | 6111 |
 | 195 | zeigt hinauf | `asset_2f36gAs49xVBLbXzDKkjViiT` | 6112 |
 | 196 | strahlt mit Orden | `asset_dxvtH59BwiLTxZLUHHhuCeD6` | 6113 |
+
+**197. Zimmer: Kletterbaum aus einem echten Stamm** (`bilder/zimmer-baum.webp`, Vorlage `docs/bilder/figuren/zimmer-kletterbaum.jpg`)  
+Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_7tS7rk9LPmeZN13fSA3VaYeR`, Seed 2820, 28.12.2026, 1 Bild. Ersetzt den Katzenbaum mit Häuschen.
+
+**198. Zimmer: Sessel mit Flicken, im Spiel auf das Grün der Fensterbank umgefärbt** (`bilder/zimmer-sessel.webp`, Vorlage `docs/bilder/figuren/zimmer-sessel.jpg`)  
+Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_CiYsXMJyiboqeyxX9hCi5UKb`, Seed 2830, 28.12.2026, 1 Bild. Ersetzt den Stuhl am Schachtisch.
+
+**199. Zimmer: niedriger Kratzbaum mit zwei Kissen** (`bilder/zimmer-baum.webp`, Vorlage `docs/bilder/figuren/zimmer-kratzbaum.jpg`)  
+Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_km26YigwuP8fEcch8wKqh67x`, Seed 2841, 28.12.2026, 1 Bild. Ersetzt den Kletterbaum (Nr. 197), der nicht mehr verwendet wird.
