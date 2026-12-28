@@ -171,6 +171,11 @@
       if (wrap) wrap.dataset.menue = gang;
       ctx.counter(`${MENUE[gang]} ${gang + 1}/${GAENGE.length} · 💥 ${treffer}`);
     }
+    // Alle Teller rutschen im selben Moment eine Reihe tiefer, in dem der König losgeht (Lehrkraft 28.12.: Der Teller blieb stehen, bis der König ankam)
+    function rutschen() {
+      if (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.querySelectorAll('#board .item[data-kind="teller"]').forEach(e => { if (e.animate) e.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }], { duration: 230, easing: 'ease-out' }); });
+    }
     function beginnen() {
       ctx.bump(); s = start(gang); busy = false; draw(); baron.firstChild.hidden = true; baronZeigen();
       ctx.say(gang === 0 ? 'Die Vorspeise! Achtung, Geschirr von oben! Meide die Schatten.'
@@ -192,8 +197,8 @@
           : `Dreimal zum Thron, ${treffer === 1 ? 'ein Teller hat' : treffer + ' Teller haben'} den König erwischt. Schau beim nächsten Mal auf die Schatten!`), 1700);
         return;
       }
-      if (r.getroffen) { treffer++; klirr(); ctx.shake(); draw(s.koenig); baronZeigen(wurf); baronSagt(AUSREDEN[(treffer - 1) % AUSREDEN.length]); ctx.say('Klirr! Ein Schritt zurück. Achte auf die Schatten!', 'bad'); return; }
-      tapp(); draw(); baronZeigen(wurf); klirren(wurf.length);
+      if (r.getroffen) { treffer++; klirr(); ctx.shake(); draw(s.koenig); rutschen(); baronZeigen(wurf); baronSagt(AUSREDEN[(treffer - 1) % AUSREDEN.length]); ctx.say('Klirr! Ein Schritt zurück. Achte auf die Schatten!', 'bad'); return; }
+      tapp(); draw(); rutschen(); baronZeigen(wurf); klirren(wurf.length);
       if (r.gefangen) { ctx.say('Hoppla! Ich fange einen Teller auf, damit der König weiterkommt.'); return; }
       ctx.say(Math.max(Math.abs((s.koenig & 7) - (s.thron & 7)), Math.abs((s.koenig >> 3) - (s.thron >> 3))) === 1 ? 'Nur noch ein Schritt bis zum Thron!' : '');
     });

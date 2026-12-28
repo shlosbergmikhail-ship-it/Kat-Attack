@@ -92,7 +92,7 @@
         if (auftritt && bewegt(e)) e.animate(...kommt(kind, Math.min(500, auftritt.ab + 30 * n++)));
       }
       da.forEach(e => {
-        if (!auftritt && opts.geholt && bewegt(e) && state.pieces.some(p => name(p.sq) === e.dataset.sq)) { e.classList.add('geht'); geholt.push(e); } // eingesammelt: verschwindet, wenn die Figur ankommt
+        if (!auftritt && opts.geholt && e.dataset.kind !== 'teller' && bewegt(e) && state.pieces.some(p => name(p.sq) === e.dataset.sq)) { e.classList.add('geht'); geholt.push(e); } // eingesammelt: verschwindet, wenn die Figur ankommt
         else if (auftritt && bewegt(e)) { e.classList.add('geht'); const a = e.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 200, fill: 'forwards' }); a.onfinish = a.oncancel = () => e.remove(); }
         else e.remove();
       });
