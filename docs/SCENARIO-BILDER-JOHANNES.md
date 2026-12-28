@@ -590,3 +590,13 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 6 Credits. Baron und Mira nur nach Bes
 | 190 | Mira zeigt auf den Boden | `asset_txU6Fi8Fdu1vK4tVaqsJH7HY` | 6052 |
 | 191 | Zimmer mit Schrank, Vorlage: Bild 102 | `asset_CTDJTrm7w5u992xLSMJxVEXt` | 6053 |
 | 192 | Zimmer mit König, Vorlage: Bild 103 | `asset_Kv4uWaFTDcEwizi2gVDxBna1` | 6054 |
+
+**193 bis 196. Turmwächterin Wolke neu im Stil von Mira, Krümel und Baron** (`k5-start-3`, `k5-baron-2`, `k5-dank`, `k5t-dank`, `k5b-ende-1`, `kopf-wolke.png`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 10 Credits (ein Lauf mit 4 Bildern, drei mit 2). Stilvorlage des Entwurfs: Bild 166 (Tatze), kein altes Wolke-Bild als Vorlage. Quellen `docs/bilder/figuren/wolke-neu-*.jpg`, eingebaut (gespiegelt, Stab rechts) mit `tools/wolke-neu/einbau.py`. Ersetzt 146 bis 148 und die alte Wolke.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 193 | ruhig, Laterne brennt (Entwurf b) | `asset_VKFkuQpUpMzB5gbwxpXoxues` | 6101 |
+| 194 | traurig, Laterne aus | `asset_KbtsR2phTAr38K1e2QWJdkqE` | 6111 |
+| 195 | zeigt hinauf | `asset_2f36gAs49xVBLbXzDKkjViiT` | 6112 |
+| 196 | strahlt mit Orden | `asset_dxvtH59BwiLTxZLUHHhuCeD6` | 6113 |
