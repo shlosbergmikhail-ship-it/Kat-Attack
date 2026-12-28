@@ -578,8 +578,8 @@
   // Haltung je Platz: im Karton sitzt es, auf dem Schrank liegt es ausgestreckt, auf der Fensterbank schläft es eingerollt (oder sitzt)
   const katzenHaltung = p => p === 'schrank' ? 'lang' : (p === 'bank' || p === 'baum') && Math.random() < (CatAttack.fenster && /abend|nacht/.test(CatAttack.fenster.zeit()) ? 1 : .45) ? 'rolle' : 'sitzt';
   function stillsitzen(k) { k.classList.remove('schaut', 'kratzt', 'miaut', 'ruft'); document.querySelectorAll('.kz-arme, .kz-miau').forEach(x => x.remove()); document.querySelectorAll('.fe-ruettelt').forEach(x => x.classList.remove('fe-ruettelt')); }
-  function katzeLegen(k, haltung) {
-    k.dataset.haltung = haltung; stillsitzen(k);
+  function katzeLegen(k, haltung, weiter) {
+    k.dataset.haltung = haltung; const kratzt = weiter && k.classList.contains('kratzt'); stillsitzen(k); if (kratzt) k.classList.add('kratzt');
     k.querySelector('.kz-figur > img').src = `bilder/kaetzchen-${variante().id || 'rot'}${haltung === 'sitzt' ? '.png' : '-' + haltung + '.webp'}?v=2`;
   }
   // Miras Begrüßung bei der Ankunft im Zimmer, genau einmal. Der Spitzname wird als Text eingesetzt (escHtml).
@@ -639,6 +639,7 @@
     const KS = window.KATZENSPRUNG, kzId2 = variante().id || 'rot'; if (KS && kz.animate) KS.laden(kzId2); // fließende Sprünge, siehe js/katzensprung.js
     function huepfe(ziel, fertig) {
       const von = kz.dataset.platz, bild = kz.querySelector('.kz-figur > img');
+      if (wende) { wende.ab(); wende = null; }
       kz.classList.remove('huepft', 'ohren', 'springt', 'tatzt', 'links'); platz = ziel;
       if (!kz.animate || von === ziel || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { katzeLegen(kz, 'sitzt'); kz.dataset.platz = ziel; fertig(); return; }
       const lauf = imSprung = { a: null, ab() { imSprung = null; if (this.a) this.a.cancel(); kz.classList.remove('springt', 'links'); kz.dataset.platz = ziel; } };
@@ -686,13 +687,22 @@
     // Zum Spielen: Die Maus am Katzenbaum schaukelt, das Kätzchen springt hin und hascht danach. Die Laterne lässt sich ausknipsen.
     // Geht das Fenster auf, dreht sich das Kätzchen um und schaut hinaus, danach wieder zum Kind (siehe js/fenster.js, auf())
     const bild = kz.querySelector('.kz-figur > img');
-    const drehen = tausch => { const a = bild.animate([{ scale: '1 1' }, { scale: '.12 1.02' }], { duration: 130, easing: 'ease-in' }); a.finished.then(() => { if (kz.isConnected && !imSprung) { tausch(); bild.animate([{ scale: '.12 1.02' }, { scale: '1 1' }], { duration: 170, easing: 'ease-out' }); } }).catch(() => {}); };
+// Umdrehen (Lehrkraft 28.12.): über halb und seitlich, siehe drehe() in js/katzensprung.js; ohne WebGL dieselben Haltungen als Einzelbilder
+    let wende = null; const hin = () => { kz.classList.add('schaut'); bild.src = pose.hinten.src; };
+    const drehen = (zurueck, danach) => {
+      if (wende) wende.ab(); katzeLegen(kz, 'sitzt', true);
+      const w = wende = KS && KS.drehe && KS.drehe(kz, kzId2, zurueck, { ebene: /karton|sessel/.test(kz.dataset.platz) ? 3 : 6, karton: kz.dataset.platz === 'karton' });
+      if (w) { w.fertig.then(gut => { if (wende === w) wende = null; if (gut && kz.isConnected && !imSprung) { if (!zurueck) hin(); danach && danach(); } }); return; }
+      let aus = false; const folge = ['troestet', 'tatzt'].map(p => `bilder/kz-${kzId2}-${p}.webp?v=2`); if (zurueck) folge.reverse(); kz.classList.add('dreht');
+      wende = { ab() { aus = true; kz.classList.remove('dreht'); } }; folge.forEach((b, k) => setTimeout(() => { if (!aus) bild.src = b; }, k * 110));
+      setTimeout(() => { if (aus) return; wende.ab(); wende = null; if (!kz.isConnected || imSprung) return; katzeLegen(kz, 'sitzt', true); if (!zurueck) hin(); danach && danach(); }, 220);
+    };
     const schaue = $('.raum').schaue = ms => {
       if (imSprung || !kz.isConnected || !kz.animate || /schrank|maus|wolle/.test(kz.dataset.platz) || ['schreck', 'tatzt', 'springt', 'schaut', 'miaut'].some(c => kz.classList.contains(c)) || !pose.hinten.naturalWidth) return;
       const h = kz.dataset.haltung, ohren = kz.classList.contains('ohren'), ort = kz.dataset.platz;
       const bleibt = () => !imSprung && kz.dataset.platz === ort && !['schreck', 'tatzt', 'springt'].some(c => kz.classList.contains(c));
-      kz.classList.remove('ohren'); drehen(() => { if (!bleibt()) return; katzeLegen(kz, 'sitzt'); kz.classList.add('schaut'); bild.src = pose.hinten.src; });
-      setTimeout(() => { if (kz.classList.contains('schaut') && bleibt()) drehen(() => { if (!bleibt()) return; katzeLegen(kz, h === 'rolle' ? 'sitzt' : h); if (ohren) setTimeout(ducken, 2500); }); }, ms + 300);
+      kz.classList.remove('ohren'); setTimeout(() => { if (bleibt()) drehen(false); }, ohren ? 400 : 0); // erst aus der Kiste hochkommen
+      setTimeout(() => { if (kz.classList.contains('schaut') && bleibt()) drehen(true, () => { if (ohren) setTimeout(ducken, 2500); }); }, ms + 700);
     };
     // Das Kätzchen will hinaus (Idee der Lehrkraft 28.12.): Es springt auf die Fensterbank, kratzt an der Scheibe, dreht sich um und miaut. Dann geht das Fenster auf.
     const winkt = new Image(); winkt.src = `bilder/kz-${kzId2}-winkt.webp?v=2`;
@@ -701,13 +711,13 @@
       if (imSprung || !kz.animate || !pose.hinten.naturalWidth || !pose.hinaus.naturalWidth || ['schreck', 'tatzt', 'springt'].some(c => kz.classList.contains(c))) return auf();
       huepfe('fenster', () => {
         if (!kz.isConnected) return; kz.classList.add('kratzt'); const da = c => kz.isConnected && !imSprung && kz.classList.contains(c);
-        drehen(() => { if (!da('kratzt')) return; kz.classList.add('schaut'); bild.src = pose.hinten.src;
+        drehen(false, () => { if (!da('kratzt')) return;
           bild.insertAdjacentHTML('beforebegin', `<span class="kz-arme" aria-hidden="true"><img src="${pose.hinaus.src}" alt=""><img src="${pose.hinaus.src}" alt=""></span>`); raum.classList.add('fe-ruettelt'); klang('kratzen'); });
         setTimeout(() => { raum.classList.remove('fe-ruettelt'); if (!da('kratzt')) return auf(); kz.querySelectorAll('.kz-arme').forEach(x => x.remove());
-          drehen(() => { if (!da('kratzt')) return; katzeLegen(kz, 'sitzt'); kz.classList.add('miaut'); if (!getragen().length && winkt.naturalWidth) { kz.classList.add('ruft'); bild.src = winkt.src; }
+          drehen(true, () => { if (!da('kratzt')) return; stillsitzen(kz); kz.classList.add('miaut'); if (!getragen().length && winkt.naturalWidth) { kz.classList.add('ruft'); bild.src = winkt.src; }
             raum.insertAdjacentHTML('beforeend', '<span class="kz-miau" aria-hidden="true">Miau!</span>'); klang('miau'); });
-          setTimeout(() => { if (da('miaut')) { const m = raum.querySelector('.kz-miau'); if (m) m.remove(); } auf(); setTimeout(() => { if (da('miaut')) katzeLegen(kz, 'sitzt'); }, 900); }, 1250);
-        }, 1900);
+          setTimeout(() => { if (da('miaut')) { const m = raum.querySelector('.kz-miau'); if (m) m.remove(); } auf(); setTimeout(() => { if (da('miaut')) katzeLegen(kz, 'sitzt'); }, 900); }, 1700);
+        }, 2350);
       });
     };
     if (CatAttack.fenster) CatAttack.fenster.auf($('.raum'), schaue, kratze);
@@ -737,7 +747,7 @@
     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
     $('#z-karte').addEventListener('click', () => {
       const hin = () => showHome({ zoom: true }); if (!CatAttack.fenster) return hin();
-      clearTimeout(landung); if (imSprung) imSprung.ab(); kz.classList.remove('ohren', 'schreck', 'tatzt', 'links'); stillsitzen(kz); stopSpeak(); if (window.STIMME) STIMME.still();
+      clearTimeout(landung); if (imSprung) imSprung.ab(); if (wende) { wende.ab(); wende = null; } kz.classList.remove('ohren', 'schreck', 'tatzt', 'links'); stillsitzen(kz); stopSpeak(); if (window.STIMME) STIMME.still();
       const b = kz.querySelector('.kz-figur > img'); if (kz.animate) { kz.dataset.haltung = 'sitzt'; b.src = sprungbild.src; }
       CatAttack.fenster.sprung(hin);
     });

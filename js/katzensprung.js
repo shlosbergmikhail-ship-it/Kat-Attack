@@ -38,6 +38,14 @@
     weiss: [[177, 70], [335, 72], [255, 95], [268, 222], [265, 262], [223, 190], [195, 255], [150, 320], [115, 385], [150, 430], [205, 455], [310, 455], [285, 470], [405, 350], [270, 330], [100, 420]],
     plauder: [[93, 20], [350, 25], [222, 75], [250, 200], [245, 245], [208, 168], [185, 245], [150, 330], [128, 385], [150, 430], [185, 455], [275, 445], [250, 462], [372, 338], [240, 320], [110, 430]]
   };
+  // Umdrehen auf der Stelle (Lehrkraft 28.12.: „Die Katze dreht sich am Fenster und ist 2d“): von vorn → halb → seitlich („tatzt“) → von hinten
+  const f1 = 480 / 293.65, f2 = 640 / 312;
+  const SEITE = {}; [['rot', [139, 58, 193, 66, 170, 92, 201, 157, 188, 177, 177, 133, 117, 150, 100, 215]], ['grau', [138, 63, 192, 70, 170, 94, 202, 152, 188, 176, 178, 133, 112, 154, 95, 204]], ['sw', [138, 60, 192, 68, 172, 93, 200, 155, 188, 171, 180, 135, 120, 138, 100, 218]],
+    ['creme', [136, 59, 192, 67, 170, 95, 200, 156, 185, 174, 175, 132, 117, 142, 100, 212]], ['weiss', [140, 60, 197, 67, 177, 86, 204, 151, 190, 168, 178, 133, 117, 136, 105, 212]], ['plauder', [139, 46, 195, 65, 175, 100, 204, 157, 192, 175, 177, 134, 115, 130, 100, 212]]]
+    .forEach(([k, a]) => { a = a.concat([88, 272, 122, 270, 135, 302, 200, 295, 185, 298, 266, 174, 165, 200, 82, 288]); SEITE[k] = NS.map((n, i) => [a[i * 2] * f1, a[i * 2 + 1] * f1]); });
+  const HINTEN = {}; [['rot', 0], ['grau', 0], ['sw', 0], ['creme', 0], ['weiss', -10], ['plauder', 11]].forEach(([k, d]) => { const a = [84, 22, 197, 22, 142, 45, 194, 88, 176, 118, 188, 72, 108, 118, 95, 165, 82, 215, 88, 240, 90, 254, 195, 254, 185, 240, 178, 165, 170, 150, 142, 238], o = k === 'plauder' ? [-17, -17, 20, -17] : [0, 0, 0, 0];
+    HINTEN[k] = NS.map((n, i) => [(a[i * 2] + d + (i < 2 ? o[i * 2] : 0)) * f2, (a[i * 2 + 1] + (i < 2 ? o[i * 2 + 1] : 0)) * f2]); });
+  const hintenWelt = p => [p[0], p[1] + 85.4];
   const SK = 640 / 1.8 / 444, sitzWelt = p => [320 + (p[0] - 222) * SK, 634 + (p[1] - 714) * SK], halbWelt = p => [320 + (p[0] - 228) * 1.12, 619 + (p[1] - 505) * 1.12];
   const klemm = x => Math.max(0, Math.min(1, x)), weich = x => { x = klemm(x); return x * x * (3 - 2 * x); }, misch = (a, b, t) => a + (b - a) * t;
 
@@ -119,7 +127,7 @@
     const teile = [...kz.querySelectorAll('.kz-trage')].map(o => { const r = o.getBoundingClientRect(), slot = Object.keys(HALT).find(k => o.classList.contains(k)); if (!slot || !r.width) return null;
       const k = document.createElement('span'); k.innerHTML = o.innerHTML; k.style.cssText = `position:absolute;left:0;top:0;line-height:1;font-size:${getComputedStyle(o).fontSize};transform-origin:0 0;will-change:transform`; box.appendChild(k);
       return { k, slot, i: (slot === 'pfote' && li ? ['vorderpfote'] : HALT[slot]).map(n => NS.indexOf(n)), x: 320 + (r.left + r.width / 2 - L0 - A.x) * e, y: 634 + (r.top + r.height / 2 - T0 - A.y) * e, w0: A.w }; }).filter(Boolean); if (li) teile.forEach(t => { t.x = 640 - t.x; });
-    return { box, leer: !teile.length, setze(z, prof, x, y, gr, winkel, links) { teile.forEach(t => {
+    return { box, teile, leer: !teile.length, setze(z, prof, x, y, gr, winkel, links) { teile.forEach(t => {
       const n = t.i.length; let ax = 0, ay = 0, bx = 0, by = 0, c = 0, d = 0, mu = 0; t.i.forEach(i => { ax += D0.sitz[i][0] / n; ay += D0.sitz[i][1] / n; bx += z[i][0] / n; by += z[i][1] / n; });
       t.i.forEach(i => { const px = D0.sitz[i][0] - ax, py = D0.sitz[i][1] - ay, qx = z[i][0] - bx, qy = z[i][1] - by; mu += px * px + py * py; c += px * qx + py * qy; d += px * qy - py * qx; }); if (mu) { c /= mu; d /= mu; } else { c = 1; d = 0; }
       let dx = t.x - ax, dy = t.y - ay, X = bx + c * dx - d * dy, Y = by + d * dx + c * dy; if (t.slot === 'hals') { const o = z[NS.indexOf('kinn')], e = D0.sitz[NS.indexOf('kinn')]; X = o[0] + (t.x - e[0]) * c - 52 * prof; Y = o[1] + (t.y - e[1]) * c * (1 - .7 * prof); } if (t.slot === 'pfote') { const o = z[t.i[0]]; X = misch(X, o[0], .7 * prof); Y = misch(Y, o[1] + 8, .5 * prof); } if (t.slot === 'augen') { const o = z[NS.indexOf('auge')]; X = misch(X, o[0] + 8, prof); Y = misch(Y, o[1] + 2, prof); }
@@ -192,7 +200,30 @@
     const schritt = jetzt => { if (zu) return; if (!kz.isConnected || l.gl.isContextLost()) return schluss(false); if (t0 == null) t0 = jetzt; if (bild(jetzt - t0)) schluss(true); else raf = root.requestAnimationFrame(schritt); };
     if (!api.probe) raf = root.requestAnimationFrame(schritt); else api.letzter = Object.assign(lauf, { schluss }); return lauf;
   }
+  // Auf der Stelle umdrehen: zurueck = false von vorn nach hinten, true andersherum. Vorher muss das Kätzchen von vorn sitzen (die Kleider werden dort abgemessen).
+  const wendebilder = id => [bild1(`bilder/kz-${id}-tatzt.webp?v=2`, () => gitter(SEITE[id], 480, 510, true)), bild1(`bilder/kz-${id}-hinten.webp?v=2`, () => gitter(HINTEN[id], 640, 640, true))];
+  function drehe(kz, id, zurueck, auf) {
+    if (!SITZ[id]) return null; const B = [drehbilder(id).s0, drehbilder(id).h0].concat(wendebilder(id)), raum = kz.offsetParent;
+    if (!raum || !B.every(b => b.img.complete && b.img.naturalWidth)) return null; const l = leinwand(); if (!l) return null;
+    const D0 = drehbilder(id), T = B.map(b => l.textur(b.url, b.img)), O = { x: kz.offsetLeft, y: kz.offsetTop + kz.offsetHeight, w: kz.offsetWidth }; D0.sitz = D0.sitzR;
+    const kl = kleider(kz, O, raum, D0, false), W4 = [D0.sitzR, D0.halb, SEITE[id].map(halbWelt), HINTEN[id].map(hintenWelt)], dauer = auf.dauer || 620;
+    let raf = 0, t0 = null, zu = false, loese; const fertig = new Promise(f => { loese = f; }), alt = kz.style.opacity;
+    const schluss = gut => { if (zu) return; zu = true; cancelAnimationFrame(raf); l.leer(); l.c.remove(); l.c.style.clipPath = ''; kl.box.remove(); kz.style.opacity = alt; loese(gut); };
+    l.c.style.zIndex = kl.box.style.zIndex = auf.ebene; l.c.style.clipPath = auf.karton ? `inset(0 0 ${Math.max(0, raum.clientHeight - O.y + O.w * (714 / 444) * .2)}px 0)` : '';
+    raum.appendChild(l.c); if (!kl.leer) raum.appendChild(kl.box); l.groesse(raum.clientWidth, raum.clientHeight); if (l.gl.isContextLost()) { schluss(false); return null; }
+    function bild(ms) {
+      const u = klemm(ms / dauer), v = zurueck ? 1 - u : u, teil = d => { const x = klemm(v * 1.14 - d); return 3 * misch(x, weich(x), .55); }; // der Kopf zuerst, Brust und Pfoten folgen
+      const W = NS.map((nm, i) => { const t = teil(i < 6 ? 0 : /pfote|schenkel|kruppe|schwanz/.test(nm) ? .14 : .07), k = Math.min(2, Math.floor(t)), r = k === 2 && /pfote|schwanz|schenkel/.test(nm) ? Math.min(1, (t - k) * 2.6) : t - k; /* Pfoten sind schon eingezogen, wenn der Rücken zu sehen ist */ return [misch(W4[k][i][0], W4[k + 1][i][0], r), misch(W4[k][i][1], W4[k + 1][i][1], r) - Math.sin(Math.PI * u) * (/pfote|schenkel|kruppe|schwanz/.test(nm) ? 4 : 10)]; });
+      const mitte = teil(.05), da = Math.min(3, Math.round(mitte)); l.leer(); kz.style.opacity = '0';
+      l.male(T[da], B[da].g, W, 1, O.x, O.y, O.w * 1.8, 0, false);
+      const h3 = klemm(teil(0) - 2), st = NS.indexOf('stirn'), WK = W.map((q, i) => { if (!h3 || !['nase', 'kinn', 'auge'].includes(NS[i])) return q; return [misch(q[0], W[st][0] + D0.sitz[i][0] - D0.sitz[st][0], h3), misch(q[1], W[st][1] + D0.sitz[i][1] - D0.sitz[st][1], h3)]; }); // von hinten sitzt der Hut gerade
+      kl.setze(WK, mitte < 2 ? mitte / 2 : 3 - mitte, O.x, O.y, O.w * 1.8, 0, false); kl.teile.forEach(t => { t.k.style.opacity = da === 3 && t.slot !== 'kopf' ? 0 : 1; });
+      return ms >= dauer;
+    }
+    const schritt = jetzt => { if (zu) return; if (!kz.isConnected || l.gl.isContextLost()) return schluss(false); if (t0 == null) t0 = jetzt; if (bild(jetzt - t0)) schluss(true); else raf = root.requestAnimationFrame(schritt); };
+    bild(0); if (!api.probe) raf = root.requestAnimationFrame(schritt); else api.letzter = { fertig, bild, schluss, dauer }; return { fertig, ab: () => schluss(false) };
+  }
   const kann = id => !!(bereit(id) && leinwand());
-  const api = { flug, kann, laden: id => { if (SITZ[id]) alle(id); }, tonAn, ton: true, probe: false };
+  const api = { flug, drehe, kann, laden: id => { if (SITZ[id]) { alle(id); wendebilder(id); } }, tonAn, ton: true, probe: false };
   root.KATZENSPRUNG = api;
 })(window);
