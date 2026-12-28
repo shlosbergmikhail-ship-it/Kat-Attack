@@ -29,14 +29,37 @@
     }
   }
 
+  // Fanfare (Johannes 28.12.): spielt, wenn die Station beginnt und wenn sie geschafft ist, und immer, wenn man darauf tippt. Ist der Ton ausgeschaltet, wippt sie nur.
+  const KURZ = [[392, 0, .11], [392, .14, .11], [392, .28, .11], [523, .42, .6]], LANG = [[392, 0, .11], [523, .14, .11], [659, .28, .11], [784, .42, .3], [659, .74, .13], [784, .9, .85]];
+  let ac = null; const stumm = () => { try { return localStorage.getItem('kat-stimme') === 'aus'; } catch (e) { return false; } };
+  function tusch(rand, noten) {
+    const f = rand.querySelector('.ho-fanfare'); if (!f) return;
+    f.classList.remove('spielt'); void f.offsetWidth; f.classList.add('spielt'); if (stumm()) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      noten.forEach(([hz, wann, dauer]) => [[1, .035], [1.004, .025], [.5, .018]].forEach(([m, laut]) => { // drei Stimmen, der Filter öffnet sich beim Anblasen wie bei einer Trompete
+        const t = ac.currentTime + .02 + wann, o = ac.createOscillator(), l = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = hz * m;
+        l.type = 'lowpass'; l.frequency.setValueAtTime(500, t); l.frequency.linearRampToValueAtTime(3200, t + .05); l.frequency.linearRampToValueAtTime(1900, t + dauer);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(laut, t + .025); g.gain.setValueAtTime(laut, t + dauer * .7); g.gain.exponentialRampToValueAtTime(.0001, t + dauer + .06);
+        o.connect(l); l.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dauer + .1);
+      }));
+    } catch (e) { /* ohne Ton geht es auch */ }
+  }
+  function fanfare() {
+    const f = document.createElement('button'); f.type = 'button'; f.className = 'ho-fanfare'; f.setAttribute('aria-label', 'Fanfare spielen'); f.innerHTML = '<img src="bilder/fanfare.webp?v=1" alt="" draggable="false">';
+    f.addEventListener('click', () => tusch(f.parentNode, KURZ)); return f;
+  }
+
   window.HOF = (app, st = {}) => {
     app.dataset.kulisse = 'hof'; app.dataset.welt = 'hof';
     const vorher = stramm(), rang = document.createElement('div'); let uhr = 0;
-    rang.className = 'ho-reihe ho-garde'; rang.setAttribute('aria-hidden', 'true'); rang.innerHTML = reihe(vorher); (handy() ? app : app.querySelector('.board-wrap')).appendChild(rang);
+    rang.className = 'ho-reihe ho-garde'; rang.setAttribute('aria-hidden', 'true'); rang.innerHTML = reihe(vorher); const rand = document.createElement('div'); rand.className = 'ar-rand'; rand.appendChild(rang); rand.appendChild(fanfare()); (handy() ? app : app.querySelector('.board-wrap')).appendChild(rand);
+    const warte = () => { if (!rand.isConnected) return; if (document.querySelector('.overlay')) setTimeout(warte, 250); else tusch(rand, KURZ); }; setTimeout(warte, 500); // erst wenn die Einleitung zu ist
     return {
       gut() { rang.classList.remove('gruss'); void rang.offsetWidth; rang.classList.add('gruss'); clearTimeout(uhr); uhr = setTimeout(() => rang.classList.remove('gruss'), 1100); },
       fertig(sterne) {
         if (!sterne) return;
+        tusch(rand, LANG);
         setTimeout(() => {
           const o = [...document.querySelectorAll('.overlay')].pop(), karte = o && o.querySelector('.card'); if (!karte) return;
           const n = stramm(), alle = pflicht().length, z = document.createElement('div'); z.className = 'ar-stand';

@@ -44,6 +44,10 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
     }
     w.innerWidth = 1024; w.innerHeight = 768; CA.schlosskarte.start(); await sleep(20);
   }
+  // Schlosshof und Fanfare (28.12.): Sie spielt erst, wenn die Einleitung zu ist, und beim Antippen
+  { doc.querySelectorAll('.overlay').forEach(x => x.remove()); const x = CA.findStation('k4-ziel'); CA.openStation(x.ci, x.i); const h = doc.createElement('div'); h.className = 'overlay'; doc.body.appendChild(h); await sleep(700);
+    const f = doc.querySelector('.ar-rand > .ho-fanfare'), an = () => f.classList.contains('spielt'), zu = an(); doc.querySelectorAll('.overlay').forEach(e => e.remove()); await sleep(400); const los = an(); f.classList.remove('spielt'); f.click();
+    t(!zu && los && an() && ['brett-hof', 'fanfare'].every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Fanfare spielt nach der Einleitung und beim Antippen'); }
   t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();
