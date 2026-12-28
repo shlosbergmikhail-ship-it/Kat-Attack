@@ -6,7 +6,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html'),
     beforeParse(w) { w.addEventListener('error', e => errors.push(e.message)); w.HTMLCanvasElement.prototype.getContext = () => null; w.scrollTo = () => {}; w.speechSynthesis = undefined; } });
   const w = dom.window; await new Promise(r => w.addEventListener('load', r)); await sleep(300);
-  const CA = w.CatAttack, doc = w.document, S = w.STORY, ids = w.KAETZCHEN.map(v => v.id), MIT = ['rot', 'grau', 'sw', 'creme']; // Wolkengucker und Plaudertasche bekommen ihre Ausrufe noch von Mike
+  const CA = w.CatAttack, doc = w.document, S = w.STORY, ids = w.KAETZCHEN.map(v => v.id), MIT = ids; // seit 28.12. haben alle sechs eigene Ausrufe
   t(w.KAETZCHEN.every(v => v.rasse && v.zug) && new Set(w.KAETZCHEN.map(v => v.rasse)).size === 6, 'Sechs Kätzchen, sechs Rassen: ' + w.KAETZCHEN.map(v => v.rasse).join(', '));
   t(w.KAETZCHEN.every(v => { doc.querySelector(`.kz-btn[data-v="${v.id}"]`).click(); const s = doc.querySelector('#kz-steckbrief').textContent; return [v.wesen, v.rasse, v.zug, v.satz, v.spruch].every(x => s.includes(x)); }), 'Kätzchenwahl zeigt den Steckbrief des gewählten Kätzchens');
   t(!/\b(er|sie|ihr|sein)\b/i.test(w.KAETZCHEN.map(v => v.satz + v.zug).join(' ')), 'Steckbriefe sind neutral (kein „er“ oder „sie“)');
@@ -19,7 +19,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(new Set(alle.map(p => p.kz.pose)).size >= 6, 'Mindestens sechs verschiedene Posen');
   t(alle.every(p => p.kz.pose === 'sitzt' || ids.every(id => fs.existsSync(path.join(root, `bilder/kz-${id}-${p.kz.pose}.webp`)))), 'Jede Pose gibt es für jedes Kätzchen');
   const rufe = alle.filter(p => p.kz.sagt);
-  t(rufe.length >= 8 && rufe.every(p => MIT.every(id => p.kz.sagt[id] && p.kz.sagt[id].length <= 30) && new Set(Object.values(p.kz.sagt)).size >= 4), `Ausrufe in ${rufe.length} Bildern, jedes Kätzchen sagt etwas anderes`);
+  t(rufe.length >= 8 && rufe.every(p => MIT.every(id => p.kz.sagt[id] && p.kz.sagt[id].length <= 30) && new Set(Object.values(p.kz.sagt)).size === 6), `Ausrufe in ${rufe.length} Bildern, jedes Kätzchen sagt etwas anderes`);
   for (const id of ids) {
     CA.progress().kaetzchen = { variante: id, name: '' }; doc.querySelectorAll('.overlay').forEach(o => o.remove());
     CA.intern.showScene('k1', 'vorPruefung'); await sleep(20);
