@@ -10,7 +10,7 @@
 [data-kulisse="thron"] { --kulisse: url(bilder/spiel-thron.webp); --rahmen: #D9A62E; --rand: #6B3F0E; }
 [data-kulisse="keller"] { --kulisse: url(bilder/spiel-keller.webp); --rahmen: #6A625C; --rand: #26211E; }
 [data-kulisse="beben"] { --kulisse: url(bilder/spiel-beben.webp); }
-[data-kulisse="hafen"] { --kulisse: url(bilder/spiel-hafen.webp); }
+[data-kulisse="hafen"] { --kulisse: url(bilder/spiel-hafen.webp?v=2); }
 [data-kulisse="lorenbahn"] { --kulisse: url(bilder/spiel-lorenbahn.webp); }
 [data-kulisse="seilbahn"] { --kulisse: url(bilder/spiel-seilbahn.webp); --rahmen: #5F7F3A; --rand: #2F431B; }
 [data-kulisse="karussell"] { --kulisse: url(bilder/spiel-karussell.webp); --rahmen: #8A2B3C; --rand: #45121C; }
@@ -311,7 +311,7 @@
 
 /* ===== Kleine Überraschungen im Katzendorf (js/dorf.js, 28.12.) ===== */
 .do-korb, .do-dieb, .do-licht { position: fixed; z-index: -1; pointer-events: none; } .do-korb { transform-origin: 50% 100%; }
-.do-dieb { overflow: hidden; z-index: 7; } .do-korb.vorn { z-index: 8; } @media (max-aspect-ratio: 999/1000) { .app.station-view[data-kulisse="hafen"]::before { background-position: center bottom calc(-1 * var(--ky, 0px)); } } .do-dieb i { position: absolute; inset: 0; transform-origin: 50% 100%; } .do-dieb img { position: absolute; inset: 0; width: 100%; height: 100%; } .do-dieb .fisch { left: 42%; top: 38%; width: 27%; height: 25.4%; transform: rotate(-10deg); }
+.do-dieb { overflow: hidden; } .bn-ding.do-fisch { z-index: 8; } .app.station-view[data-kulisse="hafen"] > .actions, .app.station-view[data-kulisse="hafen"] .actions { position: relative; z-index: 9; } @media (max-aspect-ratio: 999/1000) { .app.station-view[data-kulisse="hafen"]::before { background-position: center bottom calc(-1 * var(--ky, 0px)); background-color: #8FC4DC; } } .do-dieb i { position: absolute; inset: 0; transform-origin: 50% 100%; } .do-dieb img { position: absolute; inset: 0; width: 100%; height: 100%; } .do-dieb .fisch { left: 42%; top: 38%; width: 27%; height: 25.4%; transform: rotate(-10deg); }
 .do-tropfen { position: fixed; z-index: 1; width: 11px; height: 11px; margin: -5px; border-radius: 50%; border: 1.5px solid #2F86B8; background: #C9EEFB; pointer-events: none; }
 .do-guck { position: absolute; left: 7%; bottom: 80%; width: 86%; height: 66%; overflow: hidden; } .do-guck b { position: absolute; inset: 0; background: center top / 100% auto no-repeat; transform: translateY(105%); } .do-kiste { z-index: 3; }
 .do-licht { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 110, .5), rgba(255, 170, 60, .2) 45%, transparent); animation: do-flackern 2.3s ease-in-out infinite; } .do-licht.lodert { animation: do-lodern .22s ease-in-out infinite alternate; }

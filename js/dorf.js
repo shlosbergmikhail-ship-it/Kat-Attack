@@ -32,19 +32,19 @@
   // ---------- Orte in den Hintergrundbildern (Bildpunkte im Originalbild) ----------
   // Der Hintergrund liegt wie „center bottom / cover“ hinter allem (spiele.css); quer gibt es eigene Bilder.
   const ORT = {
-    hafen: { b: [810, 1434], korb: { rein: [408, 1062], feld: [232, 1000, 350, 290], bild: 'spiel-hafen.webp', kz: [408, 1080, 200],
+    hafen: { b: [810, 1434], korb: { rein: [408, 1156], feld: [284.5, 1113, 245, 203], bild: 'spiel-hafen.webp?v=2', kz: [408, 1169, 150],
       rand: [[0, 24], [3, 18], [12, 34], [16, 21], [22, 15], [25, 8], [34, 7], [41, 9], [45, 1], [52, 0], [60, 5], [66, 7], [71, 0], [73, 14], [77, 21], [82, 24], [84, 28], [90, 32], [91, 20], [95, 17], [100, 24], [99, 38], [96, 46], [91, 74], [83, 91], [66, 98], [50, 100], [33, 98], [20, 91], [12, 74], [5, 47], [1, 38]] } },
     'hafen-quer': { b: [1024, 771], korb: { rein: [775, 478], feld: [650, 440, 240, 200], bild: 'spiel-hafen-quer.webp', kz: [768, 500, 165],
       rand: [[2, 38], [10, 18], [13, 17], [22, 21], [28, 14], [34, 7], [44, 4], [48, 2], [58, 3], [66, 12], [74, 7], [83, 8], [84, 18], [91, 24], [88, 46], [87, 100], [8, 100], [6, 58], [2, 50]] } },
     keller: { b: [810, 1434], licht: [[88, 672, 1], [732, 672, 1]] }, 'keller-quer': { b: [1024, 771], licht: [[86, 262, 1.1], [382, 329, .7], [763, 307, .7], [954, 262, 1.2]] },
     stall: { b: [810, 1434], fass: [185, 1105] }, 'stall-quer': { b: [1024, 771], fass: [645, 488] }
   };
-  // Hochkant steckt der Korb sonst halb hinter Brett und Knöpfen: Der Hintergrund rutscht so weit nach unten, dass der Korb frei steht (--ky, spiele.css)
+  // Hochkant steckt der Korb sonst halb hinter Brett und Knöpfen: Der Hintergrund rutscht so weit nach unten, dass der Korb frei steht und über ihm noch Platz für das Kätzchen ist (Johannes 28.12.: nichts verdecken) (--ky, spiele.css)
   let tiefer = 0;
   function korbFrei(app) {
     tiefer = 0; const z = !quer() && app.dataset.kulisse === 'hafen' && ort('hafen'), u = z && (app.querySelector('.actions') || app.querySelector('.board')).getBoundingClientRect(); if (!z || !u.width) { app.style.removeProperty('--ky'); return; }
-    const oben = z.auf([0, 985])[1], fuss = z.auf([0, 1215])[1], luft = Math.max(0, z.o.b[1] * z.s - window.innerHeight) + 50; // luft: So viel Bild steht oben über
-    tiefer = Math.round(Math.max(0, Math.min(u.bottom + window.scrollY + 30 - oben, window.innerHeight - fuss, luft))); app.style.setProperty('--ky', tiefer + 'px');
+    const oben = z.auf([0, 1028])[1], fuss = z.auf([0, 1290])[1], luft = Math.max(0, z.o.b[1] * z.s - window.innerHeight) + 72; // luft: So viel Bild steht oben über, dazu die Leiste, die den Himmel verdeckt
+    tiefer = Math.round(Math.max(0, Math.min(u.bottom + window.scrollY + 8 - oben, window.innerHeight - fuss, luft))); app.style.setProperty('--ky', tiefer + 'px');
   }
   const quer = () => window.innerWidth >= window.innerHeight;
   function ort(kulisse) { const o = ORT[kulisse + (quer() ? '-quer' : '')]; if (!o) return null; const W = document.documentElement.clientWidth || window.innerWidth, H = window.innerHeight, s = Math.max(W / o.b[0], H / o.b[1]), x0 = (W - o.b[0] * s) / 2, y0 = H - o.b[1] * s + (o === ORT.hafen ? tiefer : 0); return { o, s, x0, y0, auf: ([x, y]) => [x0 + x * s, y0 + y * s] }; }
@@ -60,7 +60,7 @@
   }
   function platsch(r, bild, letzter) { // true: der Fisch fliegt in den Korb; false: Korb nicht zu sehen, dann fliegt er wie bisher zur Anzeige
     const k = korb(); if (!k || ruhig()) return false;
-    const e = NS(); e.className = 'bn-ding bn-holen'; e.innerHTML = bild; e.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.appendChild(e);
+    const e = NS(); e.className = 'bn-ding bn-holen do-fisch'; e.innerHTML = bild; e.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.querySelector('#app').appendChild(e); // im Spiel statt darüber: Er taucht hinter den Knöpfen durch
     const x = k.p[0] - r.left - r.width / 2, y = k.p[1] - r.top - r.height / 2, hoch = Math.min(y * .25, 0) - 34, g = Math.min(.62, Math.max(.4, 74 * k.z.s / r.width));
     const an = e.animate([{ transform: 'none' }, { transform: `translateY(-14%) scale(.62)`, offset: .14, easing: 'cubic-bezier(.3,.2,.6,.7)' }, { transform: `translate(${x * .72}px, ${y * .5 + hoch}px) scale(${g}) rotate(160deg)`, offset: .6, easing: 'ease-in' }, { transform: `translate(${x}px, ${y}px) scale(${g}) rotate(330deg)`, opacity: 1, offset: .97 }, { transform: `translate(${x}px, ${y + 6}px) scale(${g * .8}) rotate(340deg)`, opacity: 0 }], { duration: 620, fill: 'forwards' });
     an.oncancel = () => e.remove();
@@ -72,9 +72,10 @@
   }
   function klau() { // das eigene Kätzchen taucht aus dem Korb auf und verschwindet mit einem Fisch
     const k = korb(); if (!k || document.querySelector('.do-dieb')) return;
-    const P = window.CatAttack && window.CatAttack.progress && window.CatAttack.progress(), id = (P && P.kaetzchen && P.kaetzchen.variante) || 'rot', { z } = k, [x, y, b] = z.o.korb.kz, [px, py] = z.auf([x, y]), g = b * z.s, d = NS('span');
+    const P = window.CatAttack && window.CatAttack.progress && window.CatAttack.progress(), id = (P && P.kaetzchen && P.kaetzchen.variante) || 'rot', { z } = k, [x, y, b] = z.o.korb.kz, [px, py] = z.auf([x, y]), u = (document.querySelector('#app .actions') || document.body).getBoundingClientRect(), eng = u.bottom < py && px > u.left - 40 && px < u.right + 40, g = Math.min(b * z.s, eng ? (py - u.bottom - 6) / .94 : 1e4), d = NS('span'); // unter den Knöpfen ist wenig Platz: dann ein kleineres Kätzchen, bei ganz wenig keins
+    if (g < b * z.s * .66) return;
     d.className = 'do-dieb'; d.style.cssText = `left:${px - g / 2}px;top:${py - g * 1.06}px;width:${g}px;height:${g * 1.0625}px`; d.innerHTML = `<i><img alt="" src="bilder/kz-${id}-winkt.webp?v=1"><img class="fisch" alt="" src="bilder/ding-fisch.webp?v=1"></i>`;
-    const app = document.querySelector('#app'); app.appendChild(d); const v = vorne(k); v.classList.add('vorn'); klang(KLANG.klau); // vorn: über den Knöpfen, die sind trotzdem zu treffen
+    const app = document.querySelector('#app'); app.appendChild(d); const v = vorne(k); v.classList.add('vorn'); klang(KLANG.klau);
     const a = d.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(-3%)', offset: .17, easing: 'ease-out' }, { transform: 'translateY(3%)', offset: .24 }, { transform: 'translateY(0) rotate(-5deg)', offset: .38 }, { transform: 'translateY(0) rotate(5deg)', offset: .52 }, { transform: 'translateY(0) rotate(-4deg)', offset: .66 }, { transform: 'translateY(-5%)', offset: .76, easing: 'ease-in' }, { transform: 'translateY(100%)' }], { duration: 1700, fill: 'both' });
     a.onfinish = a.oncancel = () => { d.remove(); v.remove(); };
   }
