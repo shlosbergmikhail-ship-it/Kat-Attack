@@ -13,10 +13,22 @@ def speichern(n, im, q=84): cv2.imwrite(B + n + '.webp', im, [cv2.IMWRITE_WEBP_Q
 # hoch: 1024 × 1360
 h = cv2.imread(D + 'zimmer-fensterplatz-hoch.jpg'); hf = frei(h)
 # Das Kissen rückt nach rechts, weil links jetzt der Schrank an der Wand steht (er verdeckt die alte Stelle)
+# Die Bank wird links kürzer (28.12.: der Schrank soll neben dem Bett stehen, nicht darauf): linkes Ende um BX nach rechts, dahinter Wand und Dielen
+BX = 150; alt = hf.copy()
+for z in range(706, 946):
+    stueck_ = alt[z, 84:370].copy()
+    bl = np.clip((370 - np.arange(84, 370)) / 60., 0, 1)[:, None]; hf[z, 84 + BX:370 + BX] = stueck_ * bl + alt[z, 84 + BX:370 + BX] * (1 - bl)
+    hf[z, 84:84 + BX] = alt[z, np.abs((np.arange(BX) + 78) % 156 - 78)]
+for z in range(600, 706): hf[z, 100:192] = alt[z, 40:41]; hf[z, 186:300] = alt[z, 1019 - np.arange(186, 300)]  # Vorhang gespiegelt, wo das alte Kissen lag
+for z in range(576, 600): t = (z - 576) / 24.; hf[z, 186:285] = (alt[z, 186:285] * (1 - t) + alt[z, 1019 - np.arange(186, 285)] * t).astype(np.uint8)
+FX, FY = 511, 400  # Dielen unter der alten Bank: von weiter vorn in den Fluchtpunkt zurückgerechnet
+for z in range(898, 962): x = np.arange(70, 84 + BX + 14); hf[z, x] = alt[z + 64, np.clip(FX + (x - FX) * (z + 64 - FY) / (z - FY), 0, 1023).astype(int)] if z < 932 else hf[z, x]
+for z in range(932, 962): x = np.arange(70, 252); t = min(1, (962 - z) / 16.); hf[z, x] = (alt[z + 64, np.clip(FX + (x - FX) * (z + 64 - FY) / (z - FY), 0, 1023).astype(int)] * t + alt[z, x] * (1 - t)).astype(np.uint8)
+for z in range(706, 932): hf[z, 84 + BX:84 + BX + 20] = alt[z, 84:104]
 km = np.full(h.shape[:2], cv2.GC_BGD, np.uint8); kp = np.array([(134, 627), (170, 628), (225, 622), (262, 613), (270, 650), (296, 733), (240, 744), (172, 758), (155, 715)], np.int32); ki = np.zeros_like(km); cv2.fillPoly(ki, [kp], 1)
 km[cv2.dilate(ki, np.ones((9, 9), np.uint8)) > 0] = cv2.GC_PR_BGD; km[ki > 0] = cv2.GC_PR_FGD; km[cv2.erode(ki, np.ones((13, 13), np.uint8)) > 0] = cv2.GC_FGD
 cv2.grabCut(h.copy(), km, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK); ka = np.where((km == 1) | (km == 3), 255, 0).astype(np.uint8); ka = cv2.GaussianBlur(cv2.morphologyEx(ka, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)), (3, 3), 0)
-KX, KY = 112, 4; y0, y1, x0, x1 = 600, 770, 120, 306; al = (ka[y0:y1, x0:x1] / 255.)[..., None]; ziel = hf[y0 + KY:y1 + KY, x0 + KX:x1 + KX].astype(float)
+KX, KY = 150, 0; y0, y1, x0, x1 = 600, 770, 120, 306; al = (ka[y0:y1, x0:x1] / 255.)[..., None]; ziel = hf[y0 + KY:y1 + KY, x0 + KX:x1 + KX].astype(float)
 ziel[..., :3] = h[y0:y1, x0:x1] * al + ziel[..., :3] * (1 - al); ziel[..., 3:] = 255 * al + ziel[..., 3:] * (1 - al); hf[y0 + KY:y1 + KY, x0 + KX:x1 + KX] = ziel.astype(np.uint8)
 speichern('zimmer-hoch', hf)
 # breit: Mittelpfosten weg, Boden nach vorn verlängern (Fluchtpunkt), Fenster und Bank um 70 Punkte breiter
@@ -55,9 +67,11 @@ def moebel(datei, x0=0, y0=0, x1=None, y1=None):
     rosa = ((np.minimum(r, b) - g) > 60).astype(np.uint8); n, marken = cv2.connectedComponents(rosa); aussen = (marken == marken[2, 2]).astype(np.uint8) * 255
     aussen = cv2.dilate(aussen, np.ones((3, 3), np.uint8)); band = cv2.dilate(aussen, np.ones((5, 5), np.uint8)); m = m.copy(); m[(band > 0) & ((np.minimum(r, b) - g) > 12)] = (14, 34, 66)
     return np.dstack([m, 255 - cv2.GaussianBlur(aussen, (3, 3), 0)])
-baum = moebel('zimmer-katzenbaum.jpg'); ohr = np.zeros(baum.shape[:2], np.uint8)  # ohne Katzenohren am Häuschen
-for p in ([(300, 1180), (426, 1180), (426, 1236), (330, 1316), (300, 1330)], [(604, 1180), (722, 1180), (722, 1330), (694, 1312), (604, 1240)]): cv2.fillPoly(ohr, [np.array(p, np.int32)], 255)
-baum[..., 3] = np.minimum(baum[..., 3], 255 - cv2.GaussianBlur(ohr, (3, 3), 0)); speichern('zimmer-baum', cv2.resize(baum[138:1692, 150:790], (320, 777), interpolation=cv2.INTER_AREA), 86)
+# Kletterbaum aus einem echten Stamm (28.12.), ersetzt den Katzenbaum mit dem Häuschen
+m = cv2.imread(D + 'zimmer-kletterbaum.jpg'); b, g, r = [m[..., i].astype(int) for i in range(3)]; rosa = ((np.minimum(r, b) - g) > 48).astype(np.uint8) * 255
+rosa[425:452, 738:812] = np.maximum(rosa[425:452, 738:812], (g[425:452, 738:812] < 60).astype(np.uint8) * 255); cv2.fillPoly(rosa, [np.array([(744, 431), (772, 430), (800, 424), (814, 432), (806, 454), (744, 450)], np.int32)], 255)
+rosa = cv2.dilate(rosa, np.ones((3, 3), np.uint8)); band = cv2.dilate(rosa, np.ones((5, 5), np.uint8)); m[(band > 0) & ((np.minimum(r, b) - g) > 8)] = (14, 34, 66)
+bm = np.dstack([m, 255 - cv2.GaussianBlur(rosa, (3, 3), 0)])[112:1512, 155:880]; speichern('zimmer-baum', cv2.resize(bm, (435, 840), interpolation=cv2.INTER_AREA), 88)
 # Schachtisch aus Krümels Cafébild: Krümel weg, verdecktes Bein ergänzt; einmal mit allen Figuren, einmal mit leerem Brett (für das Spielpferd)
 q = cv2.imread(D + 'kruemel-denkt.png', cv2.IMREAD_UNCHANGED); F = 717 / 1150
 P = lambda pts: np.array([((x - 730) * F + 307, y * F + 542) for x, y in pts], np.float32)

@@ -539,3 +539,6 @@ Modell `bfl-flux-2-klein-9b`, Stilvorlage `asset_h1kXUMkSMgmhueFAvALLcrVt` (nich
 | 163 | Mattturm: Turm mit Laterne | `asset_vjM1e7ddjaKusioS2nHUqS52` | 5705 |
 | 164 | Schachcafé: Bauer mit Tasse | `asset_DMkrjwGD4sc4uwKAFPRenjZ4` | 5706 |
 | 165 | Mattturm II: Dame mit Sternenumhang | `asset_thvRPw3AczBqZoWRFfE2mfhy` | 5707 |
+
+**166. Zimmer: Kletterbaum aus einem echten Stamm** (`bilder/zimmer-baum.webp`, Vorlage `docs/bilder/figuren/zimmer-kletterbaum.jpg`)  
+Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_7tS7rk9LPmeZN13fSA3VaYeR`, Seed 2820, 28.12.2026, 1 Bild. Ersetzt den Katzenbaum mit Häuschen.
