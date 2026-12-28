@@ -32,6 +32,10 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   const weg = []; for (let n = 0; n < 12; n++) { const j = doc.querySelector('.kd-stein.jetzt'); if (!j) break; weg.push(j.dataset.kd); P.stars[j.dataset.kd] = 2; CA.arenakarte.start(); await sleep(5); }
   t(JSON.stringify(weg) === JSON.stringify(K.stationen.filter(s => !s.bonus).map(s => s.id)), 'Der leuchtende Stein führt der Reihe nach bis zur Prüfung');
   t(doc.querySelector('.kd-bruecke').classList.contains('auf') && doc.querySelectorAll('.ar-karte').length === 7, 'Nach der Prüfung ist das Tor offen, sieben Katzen sitzen auf der Bank');
+  // Boxring und Ringglocke (28.12.)
+  doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.openStation(CA.arenakarte.ci, K.stationen.findIndex(s => s.id === 'k3-damejagd')); await sleep(60);
+  { const g = doc.querySelector('.ar-rand > .ar-glocke'), z = doc.querySelector('.counter'); const an = () => g.classList.contains('laeutet'); const vorher = an(); z.textContent = 'Runde 1/2'; await sleep(20); const start = an(); g.classList.remove('laeutet'); z.textContent = 'Runde 2/2'; await sleep(20); const zwei = an(); g.classList.remove('laeutet'); g.click();
+    t(!vorher && start && zwei && an() && ['brett-arena', 'ring-glocke'].every(b => require('fs').existsSync(require('path').join(__dirname, '..', 'bilder', b + '.webp'))), 'Ringglocke läutet zu jeder Runde und beim Antippen, nicht schon in der Einleitung'); }
   t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
   { // Hochkant (Johannes 27.12.): zwei Bühnen je Reihe, ohne seitliches Wischen, beim Drehen wieder die breite Arena
     const HP = w.HTMLElement.prototype, maess = (b, h) => { Object.defineProperty(HP, 'clientWidth', { configurable: true, get: () => b }); w.innerWidth = b; w.innerHeight = h; CA.arenakarte.start(); return [doc.querySelector('.kd-welt').dataset.format || 'quer', doc.querySelectorAll('.kd-boden image[href*="arena-hoch"]').length, parseFloat(doc.querySelector('.kd-rahmen').style.width), doc.querySelectorAll('.kd-stein').length]; };

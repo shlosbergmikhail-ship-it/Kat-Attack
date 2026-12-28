@@ -603,3 +603,6 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 10 Credits (ein Lauf mit 4 Bildern, dr
 
 **197. Brettrahmen Katzenarena: Boxring** (`bilder/brett-arena.webp`, Idee von Mike)  
 Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits), keine Vorlage. Verwendet: `asset_ELjruhps9TbmSFXRnLzY4d2w` (Seed 6201, Entwurf b). Quelle `docs/bilder/figuren/bretter/arena-boxring.jpg`, genau quadratisch zusammengesetzt mit `tools/bretter/arena.py`.
+
+**198. Ringglocke Katzenarena** (`bilder/ring-glocke.webp`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 2 Bildern (2 Credits), keine Vorlage. Verwendet: `asset_rhHgMp689TqDWkxi8jT4PypT` (Seed 6211). Quelle `docs/bilder/figuren/bretter/arena-glocke.jpg`, freigestellt mit `tools/bretter/glocke.py`. Der Klang entsteht im Programm (`js/arena.js`), die Ringmatte ist gezeichnet (`spiele.css`).

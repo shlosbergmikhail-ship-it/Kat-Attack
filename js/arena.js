@@ -35,6 +35,27 @@
     }
   }
 
+  // Die Glocke klingt aus mehreren Teiltönen; ist der Ton ausgeschaltet, schwingt sie nur
+  let ac = null; const stumm = () => { try { return localStorage.getItem('kat-stimme') === 'aus'; } catch (e) { return false; } };
+  function ding(wann) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      [[1, .09, 1.5], [1.504, .05, 1.1], [2.01, .045, .8], [2.74, .03, .5], [4.1, .02, .18]].forEach(([m, laut, dauer]) => {
+        const t = ac.currentTime + wann, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 1046 * m;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dauer); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dauer + .05);
+      });
+    } catch (e) { /* ohne Ton geht es auch */ }
+  }
+  function laeuten(rand, mal) {
+    const g = rand.querySelector('.ar-glocke'); if (!g) return;
+    if (!stumm()) for (let i = 0; i < mal; i++) ding(i * .24);
+    g.classList.remove('laeutet'); void g.offsetWidth; g.classList.add('laeutet');
+  }
+  function glocke() {
+    const g = document.createElement('button'); g.type = 'button'; g.className = 'ar-glocke'; g.setAttribute('aria-label', 'Ringglocke läuten'); g.innerHTML = '<img src="bilder/ring-glocke.webp?v=1" alt="" draggable="false">';
+    g.addEventListener('click', () => laeuten(g.parentNode, 1)); return g;
+  }
+
   window.ARENA = (app, st = {}) => {
     app.dataset.kulisse = 'arena'; app.dataset.welt = 'arena';
     const vorher = besucher();
@@ -51,10 +72,14 @@
     };
     if (st.typ !== 'minigame') return { fertig };
     const rang = document.createElement('div'); rang.className = 'ar-tribuene'; rang.setAttribute('aria-hidden', 'true');
-    rang.innerHTML = `<div class="ar-reihe">${reihe(vorher)}</div>`; (handy() ? app : app.querySelector('.board-wrap')).appendChild(rang);
+    rang.innerHTML = `<div class="ar-reihe">${reihe(vorher)}</div>`; const rand = document.createElement('div'); rand.className = 'ar-rand'; rand.appendChild(rang); rand.appendChild(glocke()); (handy() ? app : app.querySelector('.board-wrap')).appendChild(rand);
+    // Ringglocke (Johannes 28.12.): läutet zu Beginn jeder Runde und am Ende, und immer, wenn man darauf tippt
+    const zahl = app.querySelector('.counter'); let runde = '';
+    const neueRunde = () => { const t = zahl ? zahl.textContent : ''; if (/^Runde/.test(t) && t !== runde) { runde = t; laeuten(rand, 2); } };
+    if (zahl && window.MutationObserver) { new MutationObserver(neueRunde).observe(zahl, { childList: true, characterData: true, subtree: true }); neueRunde(); }
     let uhr = 0;
     return {
-      fertig,
+      fertig(sterne) { if (sterne) laeuten(rand, 3); fertig(sterne); },
       geschlagen(p) {
         if (p !== p.toLowerCase()) return; // nur wenn das Kind schlägt
         rang.classList.remove('jubel'); void rang.offsetWidth; rang.classList.add('jubel'); clearTimeout(uhr); uhr = setTimeout(() => rang.classList.remove('jubel'), 1300);
