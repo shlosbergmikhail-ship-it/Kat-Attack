@@ -577,8 +577,9 @@
   function katzenPlatz() { const frei = PLAETZE.filter(p => p !== platz); return (platz = frei[Math.floor(Math.random() * frei.length)]); }
   // Haltung je Platz: im Karton sitzt es, auf dem Schrank liegt es ausgestreckt, auf der Fensterbank schläft es eingerollt (oder sitzt)
   const katzenHaltung = p => p === 'schrank' ? 'lang' : (p === 'bank' || p === 'baum') && Math.random() < (CatAttack.fenster && /abend|nacht/.test(CatAttack.fenster.zeit()) ? 1 : .45) ? 'rolle' : 'sitzt';
+  function stillsitzen(k) { k.classList.remove('schaut', 'kratzt', 'miaut', 'ruft'); document.querySelectorAll('.kz-arme, .kz-miau').forEach(x => x.remove()); document.querySelectorAll('.fe-ruettelt').forEach(x => x.classList.remove('fe-ruettelt')); }
   function katzeLegen(k, haltung) {
-    k.dataset.haltung = haltung; k.classList.remove('schaut');
+    k.dataset.haltung = haltung; stillsitzen(k);
     k.querySelector('.kz-figur > img').src = `bilder/kaetzchen-${variante().id || 'rot'}${haltung === 'sitzt' ? '.png' : '-' + haltung + '.webp'}?v=2`;
   }
   // Miras Begrüßung bei der Ankunft im Zimmer, genau einmal. Der Spitzname wird als Text eingesetzt (escHtml).
@@ -642,7 +643,7 @@
       if (!kz.animate || von === ziel || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { katzeLegen(kz, 'sitzt'); kz.dataset.platz = ziel; fertig(); return; }
       const lauf = imSprung = { a: null, ab() { imSprung = null; if (this.a) this.a.cancel(); kz.classList.remove('springt', 'links'); kz.dataset.platz = ziel; } };
       katzeLegen(kz, 'sitzt'); kz.classList.add('springt'); if (KS) KS.tonAn();
-      const weg = (von === 'schrank') !== (ziel === 'schrank') && von !== 'bank' && ziel !== 'bank' ? [von, 'bank', ziel] : [von, ziel];
+      const weg = (von === 'schrank') !== (ziel === 'schrank') && von !== 'bank' && ziel !== 'bank' && von !== 'fenster' && ziel !== 'fenster' ? [von, 'bank', ziel] : [von, ziel];
       const bewege = (bilder, opt) => { lauf.a = kz.animate(bilder, opt); return lauf.a.finished; }, G = 1.8; // Tierbilder im Sprung etwas größer, damit das Kätzchen gleich groß wirkt
       const satz = i => {
         if (imSprung !== lauf || !kz.isConnected) return;
@@ -684,15 +685,32 @@
     });
     // Zum Spielen: Die Maus am Katzenbaum schaukelt, das Kätzchen springt hin und hascht danach. Die Laterne lässt sich ausknipsen.
     // Geht das Fenster auf, dreht sich das Kätzchen um und schaut hinaus, danach wieder zum Kind (siehe js/fenster.js, auf())
+    const bild = kz.querySelector('.kz-figur > img');
+    const drehen = tausch => { const a = bild.animate([{ scale: '1 1' }, { scale: '.12 1.02' }], { duration: 130, easing: 'ease-in' }); a.finished.then(() => { if (kz.isConnected && !imSprung) { tausch(); bild.animate([{ scale: '.12 1.02' }, { scale: '1 1' }], { duration: 170, easing: 'ease-out' }); } }).catch(() => {}); };
     const schaue = $('.raum').schaue = ms => {
-      if (imSprung || !kz.isConnected || !kz.animate || /schrank|maus|wolle/.test(kz.dataset.platz) || ['schreck', 'tatzt', 'springt', 'schaut'].some(c => kz.classList.contains(c)) || !pose.hinten.naturalWidth) return;
-      const h = kz.dataset.haltung, ohren = kz.classList.contains('ohren'), bild = kz.querySelector('.kz-figur > img'), ort = kz.dataset.platz;
-      const drehen = tausch => { const a = bild.animate([{ scale: '1 1' }, { scale: '.12 1.02' }], { duration: 130, easing: 'ease-in' }); a.finished.then(() => { if (kz.isConnected && !imSprung) { tausch(); bild.animate([{ scale: '.12 1.02' }, { scale: '1 1' }], { duration: 170, easing: 'ease-out' }); } }).catch(() => {}); };
+      if (imSprung || !kz.isConnected || !kz.animate || /schrank|maus|wolle/.test(kz.dataset.platz) || ['schreck', 'tatzt', 'springt', 'schaut', 'miaut'].some(c => kz.classList.contains(c)) || !pose.hinten.naturalWidth) return;
+      const h = kz.dataset.haltung, ohren = kz.classList.contains('ohren'), ort = kz.dataset.platz;
       const bleibt = () => !imSprung && kz.dataset.platz === ort && !['schreck', 'tatzt', 'springt'].some(c => kz.classList.contains(c));
       kz.classList.remove('ohren'); drehen(() => { if (!bleibt()) return; katzeLegen(kz, 'sitzt'); kz.classList.add('schaut'); bild.src = pose.hinten.src; });
       setTimeout(() => { if (kz.classList.contains('schaut') && bleibt()) drehen(() => { if (!bleibt()) return; katzeLegen(kz, h === 'rolle' ? 'sitzt' : h); if (ohren) setTimeout(ducken, 2500); }); }, ms + 300);
     };
-    if (CatAttack.fenster) CatAttack.fenster.auf($('.raum'), schaue);
+    // Das Kätzchen will hinaus (Idee der Lehrkraft 28.12.): Es springt auf die Fensterbank, kratzt an der Scheibe, dreht sich um und miaut. Dann geht das Fenster auf.
+    const winkt = new Image(); winkt.src = `bilder/kz-${kzId2}-winkt.webp?v=2`;
+    const kratze = $('.raum').kratze = auf => {
+      const F = CatAttack.fenster, raum = $('.raum'), klang = n => { if (!$('.zimmer-gruss')) F.klang(n); }; // Mira nicht ins Wort miauen
+      if (imSprung || !kz.animate || !pose.hinten.naturalWidth || !pose.hinaus.naturalWidth || ['schreck', 'tatzt', 'springt'].some(c => kz.classList.contains(c))) return auf();
+      huepfe('fenster', () => {
+        if (!kz.isConnected) return; kz.classList.add('kratzt'); const da = c => kz.isConnected && !imSprung && kz.classList.contains(c);
+        drehen(() => { if (!da('kratzt')) return; kz.classList.add('schaut'); bild.src = pose.hinten.src;
+          bild.insertAdjacentHTML('beforebegin', `<span class="kz-arme" aria-hidden="true"><img src="${pose.hinaus.src}" alt=""><img src="${pose.hinaus.src}" alt=""></span>`); raum.classList.add('fe-ruettelt'); klang('kratzen'); });
+        setTimeout(() => { raum.classList.remove('fe-ruettelt'); if (!da('kratzt')) return auf(); kz.querySelectorAll('.kz-arme').forEach(x => x.remove());
+          drehen(() => { if (!da('kratzt')) return; katzeLegen(kz, 'sitzt'); kz.classList.add('miaut'); if (!getragen().length && winkt.naturalWidth) { kz.classList.add('ruft'); bild.src = winkt.src; }
+            raum.insertAdjacentHTML('beforeend', '<span class="kz-miau" aria-hidden="true">Miau!</span>'); klang('miau'); });
+          setTimeout(() => { if (da('miaut')) { const m = raum.querySelector('.kz-miau'); if (m) m.remove(); } auf(); setTimeout(() => { if (da('miaut')) katzeLegen(kz, 'sitzt'); }, 900); }, 1250);
+        }, 1900);
+      });
+    };
+    if (CatAttack.fenster) CatAttack.fenster.auf($('.raum'), schaue, kratze);
     const haschen = new Image(); haschen.src = `bilder/kz-${variante().id || 'rot'}-tatzt.webp?v=2`;
     $('#z-maus').addEventListener('click', () => {
       const maus = $('#z-maus'); maus.classList.remove('schaukelt'); void maus.offsetWidth; maus.classList.add('schaukelt');
@@ -719,7 +737,7 @@
     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
     $('#z-karte').addEventListener('click', () => {
       const hin = () => showHome({ zoom: true }); if (!CatAttack.fenster) return hin();
-      clearTimeout(landung); if (imSprung) imSprung.ab(); kz.classList.remove('ohren', 'schreck', 'tatzt', 'links', 'schaut'); stopSpeak(); if (window.STIMME) STIMME.still();
+      clearTimeout(landung); if (imSprung) imSprung.ab(); kz.classList.remove('ohren', 'schreck', 'tatzt', 'links'); stillsitzen(kz); stopSpeak(); if (window.STIMME) STIMME.still();
       const b = kz.querySelector('.kz-figur > img'); if (kz.animate) { kz.dataset.haltung = 'sitzt'; b.src = sprungbild.src; }
       CatAttack.fenster.sprung(hin);
     });
@@ -1469,6 +1487,22 @@
       }
       weiterNachZug(msg);
     }
+    // Durchspiel 28.12.: Fische ohne Hindernisse, aber mit Umweg gesammelt. Mira stellt alles noch einmal auf und zeigt den besten Weg.
+    async function zeigBestenWeg(stars) {
+      const lese = (text, ms) => Math.max(ms, window.STIMME ? window.STIMME.dauer(text) + 200 : 0), sag = async (text, ms, art) => { ctx.say(text, art); return ctx.wait(lese(text, ms)); };
+      if (!await sag('Gut gemacht! Probiere beim nächsten Mal, den besten Weg zu nehmen. Schau hier!', 3400, 'good')) return;
+      const p = plan(type, R.start, R.fish, R.mice, new Set(R.walls), new Map(R.guards || []));
+      if (p) {
+        Object.assign(st, { type, pos: R.start, fish: new Set(R.fish), mice: new Set(R.mice) }); showDots = false; b.neueAufgabe(); draw();
+        if (!await ctx.wait(900)) return;
+        for (const to of p.path.slice(1)) {
+          b.clearArrows(); b.arrow(st.pos, to, 'good', 0); if (!await ctx.wait(750)) return;
+          st.pos = to; st.fish.delete(to); st.mice.delete(to); b.clearArrows(); draw(); if (!await ctx.wait(850)) return;
+        }
+      }
+      if (!await sag('Denk dran: der beste Weg!', 1900, 'good')) return;
+      onDone({ stars, moves, errors });
+    }
     function weiterNachZug(msg) {
       if (opts.onMove) opts.onMove(moves);
       draw();
@@ -1480,6 +1514,7 @@
         // Im Zeitspiel zählen nur die Fische, nicht die Schritte (Lehrkraft 26.12.)
         if (opts.fast) { ctx.later(() => onDone({ moves, errors }), 250); return; }
         ctx.counter(moves <= R.opt ? `${moves} ${moves === 1 ? 'Zug' : 'Züge'} ✓` : `${moves} statt ${R.opt} ${R.opt === 1 ? 'Zug' : 'Züge'}`);
+        if (opts.besterWeg && moves > R.opt) { zeigBestenWeg(usedTip ? Math.min(stars, 2) : stars); return; }
         ctx.say(moves <= R.opt ? 'Perfekt! Kürzer geht es nicht.' : 'Geschafft! Es geht sogar noch kürzer.', 'good');
         ctx.later(() => onDone({ stars: usedTip ? Math.min(stars, 2) : stars, moves, errors }), 900 + (window.DORF ? window.DORF.zauber() : 0));
         return;
@@ -1494,6 +1529,7 @@
     }
     draw();
     return {
+      fertig: () => finished,
       tip() {
         if (finished) return;
         usedTip = true; tipLevel++;
@@ -1779,11 +1815,11 @@
           const avg = results.reduce((a, c) => a + c, 0) / results.length, sterne = Math.max(1, Math.round(avg));
           ctx.finish(fehler ? Math.min(sterne, 2) : sterne, (rounds.length === 1 ? 'Geschafft!' : `${rounds.length} Runden geschafft.`) + (fehler && sterne === 3 ? ' Drei Sterne gibt es, wenn du ohne unerlaubten Zug durchkommst.' : ''));
         }
-      }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; }, umwandlungWahl: !!st.umwandlungWahl, zielreihe: !!st.zielreihe });
+      }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; }, umwandlungWahl: !!st.umwandlungWahl, zielreihe: !!st.zielreihe, besterWeg: !!st.demo && !(R.walls && R.walls.length) });
       knoepfe(R.guards && R.guards.length);
     }
     let zeichnen = null;
-    const knoepfe = mitWachen => ctx.buttons({ tip: () => game && game.tip(), restart: () => game && game.reset(), demo: st.demo ? () => game && zeigDemo(ctx, st, () => game.resume()) : null,
+    const knoepfe = mitWachen => ctx.buttons({ tip: () => game && game.tip(), restart: () => game && game.reset(), demo: st.demo ? () => game && !game.fertig() && zeigDemo(ctx, st, () => game.resume()) : null,
       wachen: mitWachen ? () => { wachenFelder = !wachenFelder; zeichnen && zeichnen(); ctx.say(wachenFelder ? 'Die roten Felder bewachen die schwarzen Figuren.' : 'Wachen-Felder ausgeblendet. Pass selbst auf!'); } : null });
     knoepfe(false);
     round(); // die Vorführung (st.demo) ist seit 24.12. ein eigener Stein davor

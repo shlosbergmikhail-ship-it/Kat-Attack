@@ -10,7 +10,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // --- Regeln
   t(T.schritte(0).sort((a, b) => a - b).join() === '1,8,9' && T.schritte(27).length === 8, 'Der König geht einen Schritt in jede Richtung');
   { const s = { gang: 0, thron: 60, koenig: 3, teller: [19], treffer: 0 };
-    t(!T.sicher(s, 11) && !T.sicher(s, 19) && T.sicher(s, 12), 'Sicher ist ein Feld ohne Teller und ohne Schatten (dort, wo ein Teller gleich landet)');
+    t(!T.sicher(s, 11) && T.sicher(s, 19) && T.sicher(s, 12), 'Sicher ist jedes Feld ohne Schatten, auch das, auf dem gerade noch ein Teller ist');
+    { const x = T.gehe({ ...s, koenig: 10 }, 19, () => 0.99); t(!x.getroffen && x.s.koenig === 19 && x.s.teller.includes(11), 'Zieht der König auf das Feld eines Tellers, ist der schon eins tiefer: kein Treffer'); }
+    { const y = { gang: 0, thron: 60, koenig: 3, teller: [], treffer: 0, wurf: [4] }; t(T.kippelt(y).join() === '52' && !T.sicher(y, 52) && T.sicher(y, 60), 'Über dem Thron prallt der Teller ab und landet ein Feld davor, der Thron bleibt sicher'); }
     const r = T.gehe(s, 11, () => 0.99); t(r.getroffen && r.s.koenig === 3 && r.s.treffer === 1, 'Unter einen fallenden Teller gelaufen: Klirr, der König geht einen Schritt zurück');
     const r2 = T.gehe({ ...s, teller: [] }, 12, () => 0.99); t(!r2.getroffen && r2.s.koenig === 12, 'Sicherer Schritt: kein Treffer'); }
   { let ohne = 0, an = 0, treffer = 0;
@@ -22,9 +24,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(ohne === 0 && treffer === 0 && an === 3000, `3000 Gänge: immer ein sicherer Schritt, wer den Tipps folgt, wird nie getroffen und kommt an (${an}/3000)`); }
   { const s = { gang: 0, thron: 63, koenig: 0, teller: [], treffer: 0, wurf: [2, 5] }, r = T.gehe(s, 1);
     t(r.s.teller.slice().sort().join() === '58,61' && !T.sicher(s, 58) && !r.s.wurf.includes(2) && !r.s.wurf.includes(5), 'Was kippelt, fällt beim nächsten Schritt; in dieselbe Spalte fällt nie zweimal nacheinander ein Teller');
-    const max = [0, 0, 0]; let thron = 0;
-    for (const g of [0, 1, 2]) for (let i = 0; i < 400; i++) { let q = T.start(g); for (let k = 0; k < 5; k++) { max[g] = Math.max(max[g], q.wurf.length); if (q.wurf.includes(q.thron & 7)) thron++; const x = T.gehe(q, T.tipp(q)); if (x.amThron) break; q = x.s; } }
-    t(max.join() === '2,3,4' && !thron, 'Vorspeise bis zu 2, Hauptgang bis zu 3, Nachtisch bis zu 4 Teller auf einmal, nie auf den Thron (' + max + ')'); }
+    const max = [0, 0, 0]; let thron = 0, davor = 0;
+    for (const g of [0, 1, 2]) for (let i = 0; i < 400; i++) { let q = T.start(g); for (let k = 0; k < 5; k++) { max[g] = Math.max(max[g], q.wurf.length); if (T.schatten(q).includes(q.thron)) thron++; if (q.wurf.includes(q.thron & 7)) davor++; const x = T.gehe(q, T.tipp(q)); if (x.amThron) break; q = x.s; } }
+    t(davor > 50, 'Auch in die Spalte mit dem Thron fallen Teller (' + davor + ')'); t(max.join() === '2,3,4' && !thron, 'Vorspeise bis zu 2, Hauptgang bis zu 3, Nachtisch bis zu 4 Teller auf einmal, nie auf den Thron (' + max + ')'); }
   { let nah = 9; const seiten = new Set(); for (let i = 0; i < 600; i++) { const q = T.start(i % 3); nah = Math.min(nah, Math.abs((q.thron & 7) - q.koenig)); seiten.add((q.thron & 7) > 3); }
     t(nah === 5 && seiten.size === 2, 'Es geht immer quer über das Brett: König und Thron stehen mindestens fünf Spalten auseinander, mal links, mal rechts'); }
   t(T.sterne(0, false) === 3 && T.sterne(2, false) === 2 && T.sterne(5, false) === 1 && T.sterne(0, true) === 2, 'Sterne nach Treffern, mit Tipp höchstens 2');

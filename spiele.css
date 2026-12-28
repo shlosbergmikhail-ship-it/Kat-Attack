@@ -325,3 +325,5 @@
 .do-apfel { position: fixed; z-index: 30; pointer-events: none; background: url(bilder/ding-apfel.webp?v=1) center / contain no-repeat; filter: drop-shadow(0 3px 2px rgba(40, 15, 5, .4)); }
 @media (prefers-reduced-motion: reduce) { .do-licht { animation: none; opacity: .5; } }
 .do-kiste img { position: relative; } .do-guck { z-index: 0; }
+/* Zum Thron: Auch auf das Feld eines Tellers darf der König (der Teller rutscht dann eins tiefer), darum ein deutlicher Rahmen (28.12.) */
+[data-kulisse="thron"] .sq.m-ring::after { width: 100%; height: 100%; border-radius: 14%; box-shadow: inset 0 0 0 5px #FFF6E2, inset 0 0 0 7px rgba(74, 42, 20, .6); }

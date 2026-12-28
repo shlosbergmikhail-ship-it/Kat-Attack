@@ -99,18 +99,32 @@
     requestAnimationFrame(zeichne);
   }
   // Ablauf im Zimmer: kurz zu, dann öffnet der Wind das Fenster, das Kätzchen schaut hinaus. Tippt niemand, weht es nach einer Weile noch einmal, dann ist Ruhe.
-  function auf(raum, schaue) {
+  // Beim ersten Mal nach dem Start und immer, wenn ein neuer Ort dran ist, macht das Kätzchen selbst auf sich aufmerksam (kratze() in js/app.js), sonst öffnet gleich der Wind
+  let gekratzt = '';
+  // Kratzen und Miauen: leise, ohne Datei. Der Ton wird beim ersten Tippen wach, vorher bleibt es still (Vorgabe der Browser).
+  let ac = null; const wecken = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume().catch(() => {}); } catch (e) { /* geht auch ohne Ton */ } };
+  if (window.AudioContext || window.webkitAudioContext) document.addEventListener('click', wecken, true);
+  function klang(n) {
+    try { if (!ac || ac.state !== 'running' || localStorage.getItem('kat-stimme') === 'aus') return; const t = ac.currentTime + .02;
+      if (n === 'kratzen') { for (let i = 0; i < 6; i++) { const T = t + .12 + i * .24, N = Math.floor(ac.sampleRate * .15), b = ac.createBuffer(1, N, ac.sampleRate), d = b.getChannelData(0); for (let k = 0; k < N; k++) d[k] = (Math.random() * 2 - 1) * Math.sin(Math.PI * k / N) * (.55 + .45 * Math.sin(k / ac.sampleRate * 520)); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.value = i % 2 ? 2300 : 2900; g.gain.value = .11; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(T); } return; }
+      const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(560, t); o.frequency.exponentialRampToValueAtTime(880, t + .2); o.frequency.exponentialRampToValueAtTime(500, t + .7); f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2000, t + .26); f.frequency.linearRampToValueAtTime(850, t + .7);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.13, t + .06); g.gain.setValueAtTime(.13, t + .42); g.gain.exponentialRampToValueAtTime(.0001, t + .72); o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .75); } catch (e) { /* geht auch ohne Ton */ }
+  }
+  function auf(raum, schaue, kratze) {
     if (!raum || !raum.querySelector('.fe-rahmen') || raum.dataset.fenster) return; raum.dataset.fenster = 'zu';
     if (!Element.prototype.animate || ruhig()) { raum.classList.add('fe-offen', 'fe-sofort'); return; }
     stoff(quer() ? 'breit' : 'hoch');
     const frei = () => raum.isConnected && !laeuft && !document.hidden && !document.querySelector('.overlay, .startseite, .fe-decke');
     const dann = (ms, f) => setTimeout(function warte() { if (!raum.isConnected || laeuft) return; if (frei()) f(); else setTimeout(warte, 400); }, ms); // solange etwas davor liegt, wartet das Fenster
-    dann(900, () => {
+    const still = /regal|schrank/.test(raum.dataset.neu); // immer nur ein Blickfang: Lockt gerade der Orden oder der Schrank, schaut das Kätzchen nicht auch noch hinaus
+    const oeffnen = () => {
+      if (!raum.isConnected || laeuft || raum.classList.contains('fe-offen')) return;
       raum.classList.add('fe-offen'); setTimeout(() => { if (frei()) wind(raum, 1, 4200); }, 380);
-      const still = /regal|schrank/.test(raum.dataset.neu); // immer nur ein Blickfang: Lockt gerade der Orden oder der Schrank, schaut das Kätzchen nicht auch noch hinaus
       if (!still) dann(1300, () => schaue && schaue(3000));
       dann(still ? 15000 : 11000, () => { raum.classList.add('fe-boe'); wind(raum, .8, 3600); if (!still && schaue) schaue(2600); });
-    });
+    };
+    const n = CA.naechsteStation && CA.naechsteStation(), ort = 'x' + (n ? n.ci : '');
+    dann(900, () => { if (still || !kratze || gekratzt === ort) return oeffnen(); gekratzt = ort; kratze(oeffnen); setTimeout(oeffnen, 7500); }); // spielt das Kind inzwischen mit dem Kätzchen, geht es trotzdem auf
   }
   // Bleibt das Zimmer lange offen, wandert die Tageszeit mit
   function auffrischen() {
@@ -161,8 +175,8 @@
     }
     setTimeout(() => { if (!fertig) document.addEventListener('click', tipp, true); }, 0);
   }
-  CA.fenster = { html, sprung, auf, zeit, sonne, probe: z => { probe = z || null; auffrischen(); } };
+  CA.fenster = { html, sprung, auf, klang, zeit, sonne, probe: z => { probe = z || null; auffrischen(); } };
   // Beim Start zeigt die App das Zimmer schon, bevor diese Datei geladen ist: dann das Fenster nachreichen
   const raum = document.querySelector('.home.zimmer .raum');
-  if (raum && !raum.querySelector('.fe-blick')) { raum.insertAdjacentHTML('afterbegin', html()); raum.dataset.zeit = zeit(); auf(raum, raum.schaue); }
+  if (raum && !raum.querySelector('.fe-blick')) { raum.insertAdjacentHTML('afterbegin', html()); raum.dataset.zeit = zeit(); auf(raum, raum.schaue, raum.kratze); }
 })();
