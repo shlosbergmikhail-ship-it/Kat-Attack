@@ -32,5 +32,5 @@ def teppich(x,y,rx,ry,c):
     for f,cc in ((1,(20,32,66)),(.975,c),(.86,(196,226,244)),(.82,tuple(int(v*.86) for v in c))): cv2.fillPoly(R,p(ng(f)),cc,cv2.LINE_AA,4)
     q=ng(.82); 
     for j in range(16): h=.93+.1*np.cos((j+.5)*np.pi/8+2.4); cv2.fillPoly(R,p(np.array([q[j],q[(j+1)%16],(x,y)])),tuple(int(min(255,v*.86*h)) for v in c),cv2.LINE_AA,4)
-for x,y,c in ((405,965,(66,72,176)),(765,950,(120,112,52)),(265,1355,(66,72,176)),(765,1355,(120,112,52))): teppich(x,y,200,66,c)
+for x,y,c in ((405,932,(66,72,176)),(765,920,(120,112,52)),(265,1362,(66,72,176)),(765,1362,(120,112,52))): teppich(x,y,200,66,c)
 webp('cafe-raum-hoch',R,84)

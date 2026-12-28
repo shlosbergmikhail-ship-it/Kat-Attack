@@ -6,7 +6,7 @@
   const ci = CA.KAPITEL.findIndex(c => c.id === 'k5c'); if (ci < 0) return;
   const I = CA.intern, $ = s => document.querySelector(s), K = CA.KAPITEL[ci];
   // x, y = Fuß des Tisches, h = Höhe; erst hochkant, dann quer
-  const TISCH = { 'kc-platz': ['leer', [405, 985, 372], [225, 905, 420]], 'kc-partie': ['kruemel', [765, 970, 400], [570, 905, 470]], 'kc-frei': ['revanche', [265, 1382, 350], [925, 905, 440]], 'kc-mira': ['mira', [765, 1382, 385], [1275, 905, 480]] };
+  const TISCH = { 'kc-platz': ['leer', [405, 950, 360], [225, 905, 420]], 'kc-partie': ['kruemel', [765, 940, 390], [570, 905, 470]], 'kc-frei': ['revanche', [265, 1388, 345], [925, 905, 440]], 'kc-mira': ['mira', [765, 1388, 352], [1275, 905, 480]] };
   const IDS = Object.keys(TISCH), idx = id => K.stationen.findIndex(s => s.id === id), da = id => CA.starsOf(id) > 0;
   const offen = id => CA.kapitelOffen(ci) && I.unlocked(K, idx(id));
   const ziel = () => IDS.find(id => offen(id) && !da(id)) || null;
