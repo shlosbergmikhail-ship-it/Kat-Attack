@@ -609,3 +609,13 @@ Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_CiYsXMJyiboqeyxX9
 
 **199. Zimmer: niedriger Kratzbaum mit zwei Kissen** (`bilder/zimmer-baum.webp`, Vorlage `docs/bilder/figuren/zimmer-kratzbaum.jpg`)  
 Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_km26YigwuP8fEcch8wKqh67x`, Seed 2841, 28.12.2026, 1 Bild. Ersetzt den Kletterbaum (Nr. 197), der nicht mehr verwendet wird.
+
+**200 bis 203. Entwürfe: vier Kätzchen als Rassen, gefalteter Stil** (`docs/bilder/figuren/rasse-*.jpg`, noch nicht im Spiel)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 4 Credits. Bild 200 nur nach Beschreibung, 201 bis 203 mit Bild 200 als Vorlage.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 200 | Rot: Maine Coon, frech | `asset_488ttTXXd9eVHi9zeHkRw3s8` | 6201 |
+| 201 | Grau: Britisch Kurzhaar, gemütlich | `asset_NMLj6TeiN8vbFuhUHWu7B9fa` | 6202 |
+| 202 | Schwarz-weiß: Hauskatze, schlau | `asset_YJHkAFsYy9SJFkYkEJYkDF7c` | 6203 |
+| 203 | Creme: Birma, staunt | `asset_HkdYFQC4j3XouDkk45pcbL1s` | 6204 |
