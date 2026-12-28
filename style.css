@@ -1071,6 +1071,10 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 @keyframes kz-auftritt { from { transform: translateY(14%) scale(.86); opacity: 0; } }
 @keyframes kz-rennt { from { transform: translateX(-70%); opacity: 0; } }
 @keyframes kz-freut { 50% { translate: 0 -7%; } }
+/* Gefühle (28.12.): Lachen schüttelt den Bauch, Mut reckt sich, Trost beugt sich sanft vor. Über scale/translate/rotate, damit das Spiegeln (transform) bleibt */
+.scene-kz img { transform-origin: 50% 100%; } .scene-kz.lacht img { animation: kz-lacht .3s .6s ease-in-out 4; } .scene-kz.mutig img { animation: kz-mutig .5s .6s ease-out; } .scene-kz.troestet img { animation: kz-trost 1.1s .6s ease-in-out; } .scene-kz.denkt img { animation: kz-denkt 1.6s .6s ease-in-out; }
+@keyframes kz-lacht { 50% { scale: 1.02 .965; translate: 0 -1%; } } @keyframes kz-mutig { 40% { scale: .97 1.06; } 70% { scale: 1.02 .98; } } @keyframes kz-trost { 50% { scale: 1.015 .985; rotate: 2.5deg; } } @keyframes kz-denkt { 30%, 70% { rotate: -2.5deg; } }
+.scene-kz.troestet.dreh img { animation-name: kz-trost-l; } @keyframes kz-trost-l { 50% { scale: 1.015 .985; rotate: -2.5deg; } }
 @media (prefers-reduced-motion: reduce) { .scene-kz, .scene-kz img, .kz-sagt { animation: none !important; } }
 .kz-btn .kz-zug { font-style: italic; }
 @media (max-height: 520px) { .kz-sagt { font-size: 11px; padding: 2px 7px 3px; } }

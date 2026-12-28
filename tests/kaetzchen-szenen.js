@@ -18,6 +18,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (const k of ['k2', 'k3', 'k4']) t(Object.values(S[k]).flat().every(p => p.kz && !/undefined/.test(JSON.stringify(p.kz))), `${k}: Das Kätzchen ist in jedem Bild dabei`);
   t(new Set(alle.map(p => p.kz.pose)).size >= 6, 'Mindestens sechs verschiedene Posen');
   t(alle.every(p => p.kz.pose === 'sitzt' || ids.every(id => fs.existsSync(path.join(root, `bilder/kz-${id}-${p.kz.pose}.webp`)))), 'Jede Pose gibt es für jedes Kätzchen');
+  const ueberall = Object.values(S).flatMap(k => Object.values(k).flat()).filter(p => p && p.kz), posen = p => [p.kz.pose, ...Object.values(p.kz.eigen || {})];
+  t(ueberall.every(p => posen(p).every(z => z === 'sitzt' || ids.every(id => fs.existsSync(path.join(root, `bilder/kz-${id}-${z}.webp`)))) && Object.keys(p.kz.eigen || {}).every(id => ids.includes(id))), 'Auch jede eigene Haltung gibt es als Bild');
+  t(['denkt', 'lacht', 'mutig', 'troestet'].every(z => ueberall.filter(p => posen(p).includes(z)).length >= 5), 'Denken, Lachen, Mut und Trost kommen in der Geschichte vor');
+  { const p = S.k5t.ende.findIndex(x => x.bild === 'k5t-ende-kruemel'), bild = async id => { CA.progress().kaetzchen = { variante: id, name: '' }; doc.querySelectorAll('.overlay').forEach(o => o.remove()); CA.intern.showScene('k5t', 'ende'); for (let i = 0; i < p; i++) doc.querySelector('.scene [data-a=next]').click(); return doc.querySelector('.scene-kz img').getAttribute('src'); };
+    t(/kz-grau-troestet/.test(await bild('grau')) && /kz-rot-lacht/.test(await bild('rot')), 'Krümels Beule: Schleckermaul tröstet, Wirbelwind lacht'); }
   const rufe = alle.filter(p => p.kz.sagt);
   t(rufe.length >= 8 && rufe.every(p => MIT.every(id => p.kz.sagt[id] && p.kz.sagt[id].length <= 30) && new Set(Object.values(p.kz.sagt)).size === 6), `Ausrufe in ${rufe.length} Bildern, jedes Kätzchen sagt etwas anderes`);
   for (const id of ids) {

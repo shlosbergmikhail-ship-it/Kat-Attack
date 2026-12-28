@@ -412,10 +412,11 @@
     // Lehrkraft 23.12.: Bilder ruckelten beim Laden. Jetzt WebP, und alle Bilder einer Szene werden sofort im Voraus geholt.
     const bildVon = p => `bilder/${p.bild}.webp?v=${/^k2-(start-[34]|baron-2|dank)$|^k1-thron/.test(p.bild) ? 3 : /^(k5-(start-3|baron-2|dank)|k5t-dank|k5b-ende-1)$/.test(p.bild) ? 5 : /^(k1-(thron|(start-3|baron-2|dank|kekse-[13])$)|k3-(start-[34]|baron-2|dank)$|k4-(start-([134]|kruemel)|baron|dank|ende-(kruemel|versprechen)))/.test(p.bild) ? 2 : 1}`;
     // Lehrkraft 24.12.: Das gewählte Kätzchen reagiert auf die Szene, jedes nach seinem Wesen (kz in js/story.js)
-    const kzId = variante().id || 'rot', kzBild = z => z.pose === 'sitzt' ? `bilder/kaetzchen-${kzId}.png?v=2` : `bilder/kz-${kzId}-${z.pose}.webp?v=2`;
+    // Seit 28.12.: Drückt der Ausruf eines Kätzchens ein anderes Gefühl aus als bei den übrigen, hat es dort seine eigene Haltung (kz.eigen)
+    const kzId = variante().id || 'rot', mitHaltung = z => ({ ...z, pose: (z.eigen && z.eigen[kzId]) || z.pose }), kzBild = z => z.pose === 'sitzt' ? `bilder/kaetzchen-${kzId}.png?v=2` : `bilder/kz-${kzId}-${z.pose}.webp?v=2`;
     const kzHtml = z => { const h = z.h || 56, art = `${z.pose}${z.dreh ? ' dreh' : ''}`;
       return `${z.steg ? `<i class="scene-steg${z.dreh ? ' dreh' : ''}"></i>` : ''}<div class="scene-kz ${art}${z.steg ? ' steht' : ''}" style="left:${z.x}%;height:${h}%"><img alt="" src="${kzBild(z)}"></div>${z.sagt && z.sagt[kzId] ? `<span class="kz-sagt ${art}${z.oben ? ' oben' : ''}" style="max-width:${z.breit || 37}%;--h:${z.pose === 'rennt' ? Math.round(h * .77) : h}%">${z.sagt[kzId]}</span>` : ''}`; };
-    const vorrat = panels.flatMap(p => p.kz ? [bildVon(p), kzBild(p.kz)] : [bildVon(p)]).map(src => { const b = new Image(); b.src = src; return b; });
+    const vorrat = panels.flatMap(p => p.kz ? [bildVon(p), kzBild(mitHaltung(p.kz))] : [bildVon(p)]).map(src => { const b = new Image(); b.src = src; return b; });
     return new Promise(res => {
       let k = 0;
       const o = document.createElement('div'); o.className = 'overlay scene'; o.vorrat = vorrat;
@@ -428,7 +429,7 @@
         const p0 = panels[k], sp = SPRECHER[p0.sprecher] || { name: '', kurz: '?', farbe: '#777' };
         const p = { ...p0, text: mitHallo(spaet && p0.spaet ? p0.spaet : p0.text) };
         o.innerHTML = `<div class="card scene-card">
-          <div class="scene-pic" data-licht="${p.bild === 'k4-ende-2' ? 'nacht' : /^k5(-(baron-1|dank|ende-kruemel|ende-3)|c-start-1|c-ende-2|t-.*|b-ende-[12])$/.test(p.bild) ? 'arena' : { k2: 'hafen', k3: 'arena', k4: 'saal', k5: 'saal', k5c: 'saal', k5b: 'saal', k6: 'hafen' }[chId] || 'dorf'}"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kz ? kzHtml(p.kz) : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
+          <div class="scene-pic" data-licht="${p.bild === 'k4-ende-2' ? 'nacht' : /^k5(-(baron-1|dank|ende-kruemel|ende-3)|c-start-1|c-ende-2|t-.*|b-ende-[12])$/.test(p.bild) ? 'arena' : { k2: 'hafen', k3: 'arena', k4: 'saal', k5: 'saal', k5c: 'saal', k5b: 'saal', k6: 'hafen' }[chId] || 'dorf'}"><img class="scene-bild" alt="" src="${bildVon(p)}" onload="this.classList.add('da')" onerror="this.remove()">${p.kz ? kzHtml(mitHaltung(p.kz)) : ''}${TEST ? `<span class="scene-ph">Bild ${p.bild}<br><small>${p.motiv}</small></span>` : `<span class="scene-ph"><span class="avatar" style="${window.kopfStil(sp, gesichter)};width:84px;height:84px;font-size:36px;display:inline-flex;align-items:center;justify-content:center">${window.kopfText(sp, gesichter)}</span></span>`}</div>
           <div class="bubble"><span class="avatar" style="${window.kopfStil(sp, gesichter)}">${window.kopfText(sp, gesichter)}</span><div><b>${sp.name}</b><p>${p.text}</p></div>${speakBtn()}</div>
           <div class="row"><button class="btn" data-a="skip">Überspringen</button><button class="btn primary" data-a="next">${k + 1 < panels.length ? 'Weiter' : 'Los geht es!'}</button></div>
           <div class="dots">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
