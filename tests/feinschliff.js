@@ -18,7 +18,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const oeffne = async (id, ms = 300) => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); const o = CA.findStation(id); CA.openStation(o.ci, o.i); await sleep(150); const los = knopf(/^Los!?$/); if (los) los.click(); await sleep(ms); };
   const src = f => fs.readFileSync(path.join(root, 'js', f), 'utf8');
 
-  t(!/Rochade/.test(st('k5-grundreihe').intro) && /versteckt/.test(st('k5-grundreihe').intro), 'Grundreihenmatt ohne Verweis auf die Rochade');
+  t(!/Rochade/.test(st('k5-mattbilder').intro) && /versteckt/.test(st('k5-mattbilder').intro), 'Grundreihenmatt ohne Verweis auf die Rochade');
   t(/Regel der Katzenarena/.test(CA.KAPITEL[2].regeln) && !/\(Patt\)/.test(src('k3.js')), 'Arena: „Wer nicht mehr ziehen kann, verliert“ als Arena-Regel gekennzeichnet, kein „Patt“ vor Kapitel 5');
   t(['k5-damen-1', 'k5-damen-2', 'k5-damen-3', 'k5-damenmatt'].map(id => st(id).titel).join('|') === 'Damenmatt 1: Mach den Käfig kleiner!|Damenmatt 2: Stopp! Nicht zu eng!|Damenmatt 3: Hol Verstärkung!|Damenmatt allein: Setz matt!', 'Damenmatt: vier Handlungsanweisungen als Titel');
   t(!/Noch enger, und es wäre Patt/.test(src('mattlehrgang.js')) && /Lass dem König jetzt seine zwei Felder/.test(src('mattlehrgang.js')), 'Damenmatt Phase 2: methodenbezogener Satz statt „Noch enger, und es wäre Patt“');

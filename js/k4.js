@@ -135,17 +135,17 @@
       }
       pos.load(P.fen); busy = false; pos.draw(); ctx.say(cfg.task(P, k));
     }
-    function success(text) {
+    function success(text, mehr = 0) { // mehr: so viele ms länger warten (Mattturm: der König kullert vom Brett)
       busy = true; ctx.say(text, 'good');
-      if (exam) { results.push({ ok: true }); ctx.score(results, cfg.count); ctx.later(next, 1100); return; }
+      if (exam) { results.push({ ok: true }); ctx.score(results, cfg.count); ctx.later(next, 1100 + mehr); return; }
       k++;
       if (blitz) { ctx.counter('⚡ ' + k); ctx.later(() => { if (!timeUp) load(); }, 450); return; }
-      if (k < cfg.count) { ctx.later(() => load(), 1100); return; }
+      if (k < cfg.count) { ctx.later(() => load(), 1100 + mehr); return; }
       ctx.later(() => {
         if (cfg.boss) { if (failed) ctx.finish(0, 'Du hast alle Pfoten verbraucht. Übe noch ein bisschen und versuch es dann noch mal!'); else ctx.finish(hearts === 5 ? 3 : hearts >= 3 ? 2 : 1, cfg.bossText || 'Geschafft!'); return; }
         const stars = CA.pfeilDeckel(failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (tips > 3 ? 1 : 0)), pfeilIn);
         ctx.finish(stars, lost ? `${lost} ${lost === 1 ? 'Fehlversuch' : 'Fehlversuche'}.` : 'Kein einziger Fehlversuch!');
-      }, 900);
+      }, 900 + mehr);
     }
     b.on('move', (from, to) => {
       if (busy || !isW(pos.s.b[from])) return;
@@ -177,7 +177,7 @@
       if (r.blitzKing) { const kq = pos.s.b.indexOf('k'); b.flash(kq, 'bad', 600); }
       if (r.ok && r.frage) { ask(r); return; }
       if (r.ok && r.again) { busy = true; ctx.say(r.text, 'good'); ctx.later(() => { pos.load(P.fen); busy = false; pos.draw(); ctx.say(cfg.task(P, k)); }, 1100); return; }
-      if (r.ok) { if (cfg.schachRuf && inCheck(pos.s, 'b')) CA.ruf && CA.ruf('Schach!'); success(r.text); return; }
+      if (r.ok) { if (cfg.schachRuf && inCheck(pos.s, 'b')) CA.ruf && CA.ruf('Schach!'); success(r.text, r.matt && CA.koenigFaellt ? Math.max(0, CA.koenigFaellt(650) - 800) : 0); return; }
       fail(r.text, r.heart, r.arrow);
     }
     // Nach dem richtigen Zug noch eine Frage (z. B. „Welches Mattbild war das?“). Falsche Antwort kostet kein Herz, zählt aber für die Sterne.

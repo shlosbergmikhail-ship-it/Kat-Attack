@@ -222,7 +222,7 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   t([...doc.querySelectorAll('.tray [data-a]')].map(x => x.textContent).join('/') === 'Matt/Patt/Nur Schach/Nichts davon', 'Matt, Patt oder nur Schach: vier Antworten (seit 12.12. mit „Nichts davon“)');
   const sE = stellung('b');
   t(w.inCheck(sE) && !w.legalMoves(sE).length, 'Erste Frage ist ein Matt (Patt kommt nie zuerst)');
-  { const o = CA.findStation('k5-grundreihe'); doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.openStation(o.ci, o.i); }; await sleep(300);
+  { const o = CA.findStation('k5-mattbilder'); doc.querySelectorAll('.overlay').forEach(x => x.remove()); CA.openStation(o.ci, o.i); }; await sleep(300);
   { const los = [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!'); if (los) { los.click(); await sleep(200); } }
   // Lehrkraft 18.12.: das Mattbild wird nur erklärt, das Kind macht den Mattzug selbst, danach keine Übungsaufgaben
   const tk = re => [...doc.querySelectorAll('.tray button')].find(x => re.test(x.textContent));
@@ -230,9 +230,9 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   if (tk(/^Weiter$/)) { tk(/^Weiter$/).click(); await sleep(150); }
   move(idx('a1'), idx('a8')); await sleep(200);
   if (tk(/^Prüfen$/)) { tk(/^Prüfen$/).click(); await sleep(80); for (const a of ['Ja', 'Nein', 'Nein', 'Nein']) { tk(new RegExp('^' + a + '$')).click(); await sleep(60); tk(/^Weiter$/).click(); await sleep(60); } }
-  t(/Grundreihe/.test(vorher) && /Genau das ist MATT!/.test(doc.querySelector('.say').textContent) && !!tk(/^Verstanden$/), 'Grundreihenmatt: erklärt, das Kind zieht selbst, Miras Matt-Check, Matt');
-  tk(/^Verstanden$/).click(); await sleep(300);
-  t(CA.starsOf('k5-grundreihe') === 3, 'Danach ist die Station geschafft (keine Übungsaufgaben)');
+  t(/Grundreihe/.test(vorher) && /Genau das ist MATT!/.test(doc.querySelector('.say').textContent) && !!tk(/^Weiter$/), 'Grundreihenmatt: erklärt, das Kind zieht selbst, Miras Matt-Check, Matt');
+  tk(/^Weiter$/).click(); await sleep(300);
+  t(/Todeskuss/.test((doc.querySelector('.overlay h3') || {}).textContent) && CA.progress().mattbild === 1, 'Danach stellt sich das nächste Mattbild vor, der Stand ist gespeichert');
   // --- Notation: Partie nachspielen (Seekadettenmatt), Stellung aufbauen, Züge lesen, Unterverwandlung
   const N = w.Notation, brett = () => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
   const oeffne = async id => { doc.querySelectorAll('.overlay').forEach(o => o.remove()); const o = CA.findStation(id); if (!o) return null; CA.openStation(o.ci, o.i); await sleep(300); return [...CA.KAPITEL, CA.PARKPLATZ][o.ci].stationen[o.i]; }; // findet auch Stationen im Parkplatz
