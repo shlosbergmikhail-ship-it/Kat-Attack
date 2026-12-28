@@ -511,3 +511,31 @@ Modell `bfl-flux-2-klein-9b`, Vorlage `wolke.jpg` (`asset_f1mWvr2nRayEHxC2f6Djy8
 
 **149. Weltkarte: Zuhause des Kätzchens** (`bilder/karte-haus.webp`)  
 Modell `bfl-flux-2-klein-9b`, Vorlage für den Stil: Bild 83, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits). Verwendet: `asset_jrprQeeRFUFkDsDPvHEThtxT` (Seed 5301). Quelle `docs/bilder/figuren/ort-zuhause.jpg`, freigestellt mit `tools/weltkarte/haus.py`.
+
+**150 bis 158. Weltkarte: gemeinsames Schachbrett und acht Welten** (`bilder/karte-brett.webp`, `bilder/karte-welten.webp`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, je ein Lauf mit 4 Bildern (36 Credits). Das leere Brett ist die Vorlage aller Welten, darum liegt es überall gleich. Quellen `docs/bilder/figuren/welten/`, eingebaut mit `tools/weltkarte/welten.py`. Ersetzt 149 und die drei Inseln in `karte-orte.webp`.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 150 | Leeres Schachbrett mit Katzenköpfen | `asset_Ako5q1rTse97ozMs17TuCGUy` | 5501 |
+| 151 | Katzendorf | `asset_1BjshHco7fXDoG34Csd3R2xo` | 5601 |
+| 152 | Mäusehafen | `asset_iUPegnBHRPr8abJTWKGFkukf` | 5602 |
+| 153 | Katzenarena | `asset_XBU73bXtACCkyyenL6fka4eJ` | 5603 |
+| 154 | Königshof | `asset_RyP8ysufRcdDk9aDG3CG2HEP` | 5604 |
+| 155 | Mattturm | `asset_4kEKaxdugsSWZ3DL1VyRMRHF` | 5605 |
+| 156 | Schachcafé | `asset_GTdksXJNz4ZHRCNnSnK9vbmJ` | 5606 |
+| 157 | Mattturm II | `asset_sZAWKiggT6U1T4Ms93WgKNLW` | 5607 |
+| 158 | Zuhause | `asset_PrEx2VA8FYAV65s1aYhesa9t` | 5608 |
+
+**159 bis 165. Weltkarte: sieben Schachkatzen, schlafend und jubelnd** (`bilder/karte-waechter.webp`)  
+Modell `bfl-flux-2-klein-9b`, Stilvorlage `asset_h1kXUMkSMgmhueFAvALLcrVt` (nicht verwendeter Podest-Entwurf, Seed 5401, 4 Credits), 28.12.2026, je ein Lauf mit 2 Bildern (14 Credits).
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 159 | Katzendorf: Bauer mit Bäckermütze | `asset_cX1mdxRARK2CHnmdmJNhyxNQ` | 5701 |
+| 160 | Mäusehafen: Springer mit Matrosenmütze | `asset_rbkSotXkbnkyVfTBm6uzf62a` | 5702 |
+| 161 | Katzenarena: Läufer mit Stirnband | `asset_C5AvF36MwZemWJkB9ANCXSbT` | 5703 |
+| 162 | Königshof: König | `asset_LhPnS7Ti7GsTcxbC1TtnzYQL` | 5704 |
+| 163 | Mattturm: Turm mit Laterne | `asset_vjM1e7ddjaKusioS2nHUqS52` | 5705 |
+| 164 | Schachcafé: Bauer mit Tasse | `asset_DMkrjwGD4sc4uwKAFPRenjZ4` | 5706 |
+| 165 | Mattturm II: Dame mit Sternenumhang | `asset_thvRPw3AczBqZoWRFfE2mfhy` | 5707 |

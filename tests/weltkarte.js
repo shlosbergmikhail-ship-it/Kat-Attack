@@ -95,6 +95,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   CA.showHome(); await sleep(30);
   t(/🏆 Pokal/.test(doc.querySelectorAll('.wk-schild')[14].textContent) && ort(14).classList.contains('gold'), 'Alles geschafft: Turnier mit Pokal, Orte mit allen Sternen golden umrandet');
 
+  // 28.12.: gemeinsames Schachbrett, Schachkatzen
+  t(['karte-welten', 'karte-brett', 'karte-waechter'].every(b => require('fs').existsSync(require('path').join(__dirname, '..', 'bilder', b + '.webp'))) && doc.querySelectorAll('.wk-bauten [data-bau] image[href*="karte-welten"]').length === 7 && doc.querySelectorAll('.wk-bauten [data-bau] image[href*="karte-brett"]').length === 8 && doc.querySelectorAll('.wk-heim-bau image[href*="karte-welten"]').length === 1, 'Alle 15 Orte und das Zuhause stehen auf demselben Schachbrett');
+  t(doc.querySelectorAll('.wk-waechter.wach').length === 7, 'Alles geschafft: alle sieben Schachkatzen jubeln');
+  CA.KAPITEL[1].stationen.forEach(s => { P.stars[s.id] = 0; }); CA.showHome(); await sleep(30);
+  t(doc.querySelectorAll('.wk-waechter').length === 7 && !doc.querySelector('[data-bau="k2"] .wk-waechter.wach') && !!doc.querySelector('[data-bau="k1"] .wk-waechter.wach'), 'Ohne Orden schläft die Schachkatze des Ortes');
+
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fail} FEHL`);
   process.exit(fail ? 1 : 0);

@@ -29,17 +29,18 @@
   const QUER = (() => {
     const S = sternPunkte(560, 575, 185);
     return { w: 1180, h: 880, rand: 34, bild: 'quer',
-      orte: { k1: [110, 210], k2: [300, 110], k3: [490, 210], k4: [680, 110], k5: [870, 210], k5c: [1060, 180], k5b: [1060, 390], k6: [890, 490], ...S.orte, kl: [900, 768], k10: [1080, 650] },
-      zacken: S.zacken, tor: S.tor, eingang: 'k8', sternText: [290, 470], heim: [90, 404],
+      orte: { k1: [110, 210], k2: [300, 110], k3: [490, 210], k4: [680, 110], k5: [870, 210], k5c: [1060, 180], k5b: [1072, 378], k6: [916, 486], ...S.orte, kl: [890, 742], k10: [1080, 650] },
+      zacken: S.zacken, tor: S.tor, eingang: 'k8', sternText: [290, 470], heim: [94, 420],
       meerText: [600, 46] };
   })();
   // Hochkant (Handy): Pflichtweg in Schlangenlinien (drei Orte je Reihe), darunter der Stern, dann Lager und Turnier; 600 × 1520
   const HOCH = (() => {
     // 2,5D (21.12.): alles etwas tiefer, damit die Bauwerke oben nicht anstoßen, und mehr Abstand zum Stern
     // Johannes 28.12.: unter dem Katzendorf steht das Zuhause des Kätzchens, darum liegt ab der zweiten Reihe alles 120 tiefer
-    const S = sternPunkte(300, 1065, 180), orte = { ...S.orte, kl: [300, 1395], k10: [300, 1595] };
-    ['k1', 'k2', 'k3', 'k4', 'k5', 'k5c', 'k5b', 'k6'].forEach((id, i) => { const r = Math.floor(i / 3), c = i % 3, cc = r % 2 ? 2 - c : c; orte[id] = [110 + cc * 190, 215 + r * 200 + (r ? 120 : 0) + (c === 1 ? -30 : 0)]; });
-    return { w: 600, h: 1710, rand: 8, randY: 20, bild: 'hoch', orte, zacken: S.zacken, tor: S.tor, eingang: 'k5d', sternText: [470, 820], heim: [116, 400],
+    // Alle Welten stehen auf dem großen Schachbrett (28.12.), darum haben die Reihen mehr Abstand
+    const S = sternPunkte(300, 1188, 195), orte = { ...S.orte, kl: [300, 1538], k10: [300, 1748] };
+    ['k1', 'k2', 'k3', 'k4', 'k5', 'k5c', 'k5b', 'k6'].forEach((id, i) => { const r = Math.floor(i / 3), c = i % 3, cc = r % 2 ? 2 - c : c; orte[id] = [110 + cc * 190, 215 + r * 215 + (r ? 178 : 0) + (c === 1 ? -30 : 0)]; });
+    return { w: 600, h: 1880, rand: 8, randY: 20, bild: 'hoch', orte, zacken: S.zacken, tor: S.tor, eingang: 'k5d', sternText: [470, 918], heim: [116, 415],
       meerText: [300, 48] };
   })();
   function kurve(pts) { // weiche Kurve durch alle Orte
@@ -148,19 +149,28 @@
     k10: P => { const [ax, ay] = P(0, 18, 0); return zylinder(P, 0, 0, 30, 18, '#E8D6B0') + `<ellipse cx="${ax}" cy="${ay}" rx="30" ry="17" fill="#8DBB66" ${LINIE}/>`
       + kegel(P, 0, 0, 5, 12, '#F2B33D', 18) + zylinder(P, 0, 0, 5, 4, '#F2B33D', 28) + [[-24, 16], [24, -16], [-24, -16], [24, 16]].map(([x, z], i) => fahne(P, x, z, 18, 16, ['#C2553A', '#3F6F8F', '#4F8A4F', '#8A5AA8'][i])).join(''); }
   };
-  // Johannes 26.12.: gemalte Inseln für die ersten drei Orte (Scenario), nebeneinander in bilder/karte-orte.webp (je 400 × 420); alle anderen bleiben gezeichnet
-  const GEMALT = { k1: 0, k2: 1, k3: 2 };
-  const INSEL_FARBE = { k2: '#E8D39E', k6: '#E8D39E', k9: '#8FB070', k5d: '#C9DDA0', kl: '#D7C690', k10: '#C9DDA0' };
+  // ---------- Ein gemeinsames Podest für alle Welten (Idee von Johannes, 28.12.) ----------
+  // Jede Welt steht auf demselben Schachbrett mit geschnitzten Katzenköpfen. Kapitel 1 bis 7 und das Zuhause sind mitsamt Brett gemalt
+  // (bilder/karte-welten.webp, 4 × 2 Felder zu 440 × 430), die übrigen Orte stehen vorerst gezeichnet auf dem leeren Brett (bilder/karte-brett.webp).
+  // Vorn wacht je eine Schachkatze (bilder/karte-waechter.webp, 7 × 2 Felder zu 170 × 200): Sie schläft, bis der Ort geschafft ist, dann jubelt sie. Bilder: tools/weltkarte/welten.py
+  const GEMALT = { k1: 0, k2: 1, k3: 2, k4: 3, k5: 4, k5c: 5, k5b: 6, heim: 7 }, WAECHTER = { k1: 0, k2: 1, k3: 2, k4: 3, k5: 4, k5c: 5, k5b: 6 };
+  const BRETT = 172, BF = BRETT / 431.5, brettOben = y => r1(y + 22 - BRETT * .765 * .44);
+  const ausschnitt = (bild, bw, bh, w, h, sp, z, x, y, f, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} x="${r1(x)}" y="${r1(y)}" width="${r1(w * f)}" height="${r1(h * f)}" viewBox="${sp * w} ${z * h} ${w} ${h}"><image href="bilder/${bild}.webp?v=1" width="${bw}" height="${bh}"/></svg>`;
+  function welt(id, x, y) {
+    const o = brettOben(y), n = GEMALT[id], schatten = `<ellipse cx="${x}" cy="${y + 64}" rx="78" ry="32" fill="#4A2A14" opacity=".2"/>`;
+    return schatten + (n === undefined ? `<image href="bilder/karte-brett.webp?v=1" x="${x - BRETT / 2}" y="${o}" width="${BRETT}" height="${r1(BRETT * .77)}"/>`
+      : ausschnitt('karte-welten', 1760, 860, 440, 430, n % 4, Math.floor(n / 4), x - BRETT / 2 - 2.5 * BF, o - 78.5 * BF, BF));
+  }
+  const waechter = (id, x, y, wach) => id in WAECHTER ? ausschnitt('karte-waechter', 1190, 400, 170, 200, WAECHTER[id], wach ? 1 : 0, x - 92, y + 26, .36, 'wk-waechter' + (wach ? ' wach' : '')) : '';
   // Ferne Orte liegen im Nebel (Lehrkraft 23.12.), statt grau zu sein
   const NEBEL = (x, y) => `<g class="wk-dunst">${[[-34, 4, 58, 26], [32, 10, 60, 27], [0, -22, 60, 26], [0, 14, 78, 26]].map(([dx, dy, rx, ry], i) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="${rx}" ry="${ry}" fill="url(#wk-dunst)" opacity="${[1, 1, .8, 1][i]}"/>`).join('')}</g>`;
   function bauwerkSvg(id, x, y, O) {
-    const P = iso(x, y + 24), zeichner = BAUWERK[id];
+    const P = iso(x, y + 20), zeichner = BAUWERK[id];
     const cls = ['wk-bau', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.fertig ? 'fertig' : ''].join(' ');
-    let s = `<g class="${cls}" data-bau="${id}">` + (O.jetzt ? `<ellipse class="wk-glanz" cx="${x}" cy="${y + 24}" rx="${id in GEMALT ? 82 : 66}" ry="${id in GEMALT ? 45 : 31}" fill="none" stroke="#FFD36B" stroke-width="6"/>` : '')
-      + (id in GEMALT ? '' : insel(x, y + 24, 58, 27, INSEL_FARBE[id] || '#BFCB72'));
-    if (id in GEMALT) { const b = 152, h = b * 1.05; s += `<ellipse cx="${x}" cy="${y + 50}" rx="66" ry="20" fill="#4A2A14" opacity=".2"/><svg x="${x - b / 2}" y="${y + 66 - h}" width="${b}" height="${h}" viewBox="${GEMALT[id] * 400} 0 400 420"><image href="bilder/karte-orte.webp?v=2" width="1200" height="420"/></svg>`; } else
-    s += zeichner ? zeichner(P) : '';
-    if (!O.offen) s += NEBEL(x, y + 24);
+    let s = `<g class="${cls}" data-bau="${id}">` + (O.jetzt ? `<path class="wk-glanz" d="M${x} ${y - 32} L${x + 90} ${y + 26} V${y + 42} L${x} ${y + 102} L${x - 90} ${y + 42} V${y + 26} Z" fill="none" stroke="#FFD36B" stroke-width="9" stroke-linejoin="round"/>` : '') + welt(id, x, y);
+    if (!(id in GEMALT)) s += zeichner ? zeichner(P) : '';
+    s += waechter(id, x, y, O.fertig);
+    if (!O.offen) s += id in GEMALT ? `<g opacity=".6">${NEBEL(x, y + 24)}</g>` : NEBEL(x, y + 24); // gemalte Welten schimmern durch den Nebel
     if (O.fertig && !(id in GEMALT)) s += fahne(iso(x, y + 24), 30, 14, 0, 30, O.gold ? '#F2B33D' : '#DDE2EA');
     return s + '</g>';
   }
@@ -174,13 +184,12 @@
 
   // ---------- Das Zuhause des Kätzchens (Idee von Johannes, 28.12.) ----------
   // Aus dem Fenster im Zimmer sieht man über die Dächer des Katzendorfs auf Hafen und Arena: Das Haus steht also gleich hinter dem Dorf.
-  // Antippen: Das Kätzchen hüpft hin, dann geht es ins Zimmer. Bild: tools/weltkarte/haus.py; abends und nachts leuchten Fenster und Laterne (style.css).
-  const HEIM_B = 134;
+  // Antippen: Das Kätzchen hüpft hin, dann geht es ins Zimmer. Abends und nachts leuchten Fenster und Laterne (style.css).
   const heimName = () => { const k = CA.progress().kaetzchen, n = (k && k.name || '').trim(); return n ? (/[sßxz]$/i.test(n) ? n + '’' : n + 's') + ' Zuhause' : 'Mein Zimmer'; };
   function heimSvg([x, y]) {
-    const b = HEIM_B, h = b * 1.05, px = (u, v) => [r1(x - b / 2 + u / 400 * b), r1(y + 58 - h + v / 400 * b)], [fx, fy] = px(122, 210), [lx, ly] = px(215, 227);
-    return `<g class="wk-heim-bau"><ellipse cx="${x}" cy="${y + 44}" rx="58" ry="17" fill="#4A2A14" opacity=".2"/><image href="bilder/karte-haus.webp?v=1" x="${x - b / 2}" y="${r1(y + 58 - h)}" width="${b}" height="${r1(h)}"/>`
-      + `<g class="wk-heim-licht"><circle cx="${fx}" cy="${fy}" r="30" fill="url(#wk-licht)"/><circle cx="${lx}" cy="${ly}" r="20" fill="url(#wk-licht)"/></g></g>`;
+    const o = brettOben(y), px = (u, v) => [r1(x - BRETT / 2 + (u - 2.5) * BF), r1(o + (v - 78.5) * BF)], [fx, fy] = px(150, 255), [lx, ly] = px(227, 256); // Fenster und Laterne im Bild
+    return `<g class="wk-heim-bau">${welt('heim', x, y)}`
+      + `<g class="wk-heim-licht"><circle cx="${fx}" cy="${fy}" r="28" fill="url(#wk-licht)"/><circle cx="${lx}" cy="${ly}" r="17" fill="url(#wk-licht)"/></g></g>`;
   }
   // Schmaler Trampelpfad vom Haus zum Dorf
   const heimWeg = ([x, y], [dx, dy]) => { const d = `M${x + 44} ${y + 18} C${x + 104} ${y + 6} ${dx + 118} ${dy + 92} ${dx + 58} ${dy + 34}`;
@@ -240,15 +249,15 @@
       const p = P(ch.id); if (!p) return;
       const [x, y] = p, O = ortStand(ci);
       if (n && n.ci === ci) katze = [x, y];
-      const cls = ['wk-ort', ch.id in GEMALT ? 'gemalt' : '', ch.stern ? 'stern' : '', O.fertig ? 'fertig' : '', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.gold ? 'gold' : ''].join(' ');
-      s += `<button type="button" class="${cls}" data-ort="${ci}" aria-label="${esc(ch.titel + ': ' + ch.name + ', ' + O.zeile.replace(/^[^A-Za-zÄÖÜäöüß]+/, ''))}" style="left:${x - 50}px;top:${y - 50}px"><span class="wk-wappen" aria-hidden="true">${O.offen ? (SYMBOL[ch.id] || '🐾') : '🔒'}</span></button>
-        <span class="wk-schild${O.offen ? '' : ' zu'}" style="left:${x - 90}px;top:${y + 58}px"><b>${esc(kurzName(ch.name))}</b><small class="${O.fertig ? 'ok' : O.jetzt ? 'weiter' : ''}">${O.zeile}</small></span>`;
+      const cls = ['wk-ort', ch.stern ? 'stern' : '', O.fertig ? 'fertig' : '', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.gold ? 'gold' : ''].join(' ');
+      s += `<button type="button" class="${cls}" data-ort="${ci}" aria-label="${esc(ch.titel + ': ' + ch.name + ', ' + O.zeile.replace(/^[^A-Za-zÄÖÜäöüß]+/, ''))}" style="left:${x - 70}px;top:${y - 48}px">${O.offen ? '' : '<span class="wk-wappen" aria-hidden="true">🔒</span>'}</button>
+        <span class="wk-schild${O.offen ? '' : ' zu'}${O.gold ? ' gold' : ''}" style="left:${x - 90}px;top:${y + 90}px"><b>${esc(kurzName(ch.name))}</b><small class="${O.fertig ? 'ok' : O.jetzt ? 'weiter' : ''}">${O.zeile}</small></span>`;
     });
-    if (L.heim) { const [x, y] = L.heim, n1 = heimName(); s += `<button type="button" class="wk-heim" aria-label="${esc(n1)}: zurück ins Zimmer" style="left:${x - 62}px;top:${y - 78}px"></button><span class="wk-heim-schild" style="left:${x - 90}px;top:${y + 50}px"><b>${esc(n1)}</b></span>`; }
+    if (L.heim) { const [x, y] = L.heim, n1 = heimName(); s += `<button type="button" class="wk-heim" aria-label="${esc(n1)}: zurück ins Zimmer" style="left:${x - 62}px;top:${y - 50}px"></button><span class="wk-heim-schild" style="left:${x - 90}px;top:${y + 90}px"><b>${esc(n1)}</b></span>`; }
     s += `<button type="button" class="wk-tor${offen ? ' offen' : ''}" id="wk-tor" aria-label="Turniertor: ${offen ? 'offen' : 'zu'}, ${hat} von ${alle} Orden" style="left:${mx - 46}px;top:${my - 46}px"><small>${hat}/${alle}</small></button>`;
     const pokal = K.find(c => c.id === 'k10');
     if (!katze && pokal && CA.kapitelGeschafft(pokal)) katze = P('k10');
-    if (katze) s += `<span class="wk-katze" aria-hidden="true" style="left:${katze[0] + 26}px;top:${katze[1] - 28}px">${KATZE()}</span>`;
+    if (katze) s += `<span class="wk-katze" aria-hidden="true" style="left:${katze[0] + 36}px;top:${katze[1] + 2}px">${KATZE()}</span>`;
     return s;
   }
   // in den Platzhalter #weltkarte der Landkarte zeichnen (von showHome aufgerufen)
