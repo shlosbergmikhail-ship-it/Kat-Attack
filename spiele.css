@@ -126,10 +126,13 @@
 
 /* ===== Welt der Katzenarena (Kapitel 3, 23.12.): Sandplatz, Holzrahmen und eine Tribüne, die sich füllt ===== */
 [data-kulisse="arena"] { --kulisse: url(bilder/spiel-arena.webp); --rahmen: #B4552F; --rand: #4A2A14; }
-[data-welt="arena"] { --sq-light: #FBEBC8; --sq-dark: #D79A5B; --ab: min(96vw, 57vh, 600px); }
+[data-welt="arena"] { --sq-light: #FBEBC8; --sq-dark: #D79A5B; --ab: min(95vw, 60vh, 632px); }
 [data-welt="arena"] .board-wrap { flex-direction: column; align-items: center; padding-left: 0; padding-right: 0; }
 .app.station-view[data-welt="arena"] .board { flex: none; width: var(--ab); margin: 0 auto 9px; }
 .app[data-welt="arena"] .co { color: #5A3010 !important; }
+/* Boxring als Brettrahmen (Idee von Mike, 28.12.): Seile und Eckpolster, tools/bretter/arena.py. Fußballspiele (Tor, Katzenkick) behalten ihren Holzrahmen. */
+.app.station-view[data-welt="arena"] .board-wrap > .board:not(.kk-platz) { --hr: calc(var(--ab) * .045); width: calc(var(--ab) - 2 * var(--hr)); margin: calc(var(--hr) + var(--ab) * .02) auto calc(var(--hr) + 14px); border: 0; border-radius: 0; outline: 0; background: none; box-shadow: none; overflow: visible; }
+.app[data-welt="arena"] .board-wrap > .board:not(.kk-platz)::before { content: ''; position: absolute; z-index: 5; inset: calc(var(--ab) * -.06833); background: url(bilder/brett-arena.webp?v=1) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 3px rgba(60, 28, 8, .45)); pointer-events: none; }
 .ar-tribuene { flex: none; box-sizing: border-box; width: var(--ab); height: 62px; margin: 6px auto 0; padding: 0 8px; border: 3px solid #4A2A14; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 0 #4A2A14;
   background: linear-gradient(transparent 0 44px, #C98347 44px 50px, #8A4E22 50px 52px, #A99378 52px), linear-gradient(#F3B56B, #F9D9A0); }
 .ar-reihe { display: flex; align-items: flex-end; height: 48px; }
@@ -141,8 +144,8 @@
 .ar-katze.neu { animation: ar-rein .7s .5s cubic-bezier(.3, 1.5, .6, 1) both; }
 @keyframes ar-rein { from { transform: translate(60px, -70px) rotate(25deg); opacity: 0; } }
 .ar-konfetti { position: fixed; top: 0; z-index: 2; border-radius: 2px; pointer-events: none; }
-@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="arena"] { --ab: min(calc(100vh - 172px), 58vw, 700px); } }
-@media (orientation: landscape) and (max-height: 500px) { [data-welt="arena"] { --ab: min(calc(100vh - 84px), 58vw); } .ar-tribuene { display: none; } }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="arena"] { --ab: min(calc(100vh - 176px), 58vw, 730px); } .app.station-view[data-welt="arena"] > .board-wrap { padding-left: calc(var(--ab) * .024); } .app.station-view[data-welt="arena"] .board-wrap > .board:not(.kk-platz) { margin: calc(var(--hr) + var(--ab) * .008) auto calc(var(--hr) + 7px); } }
+@media (orientation: landscape) and (max-height: 500px) { [data-welt="arena"] { --ab: min(calc(100vh - 92px), 58vw); } .app.station-view[data-welt="arena"] > .board-wrap:not(:has(.ti-platz, .kk-platz)) { padding-left: calc(var(--ab) * .069); padding-right: calc(var(--ab) * .069); } .ar-tribuene { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ar-tribuene.jubel .ar-katze, .ar-katze.neu { animation: none; } }
 .ar-karte { position: absolute; top: 22px; width: 52px; height: 54px; pointer-events: none; display: flex; justify-content: center; } .ar-karte img { height: 100%; width: auto; filter: drop-shadow(0 3px 2px rgba(60, 30, 10, .4)); }
 /* Johannes 26.12.: Die Zuschauer feuern immer wieder an: alle paar Sekunden läuft eine Welle durch die Reihe. */

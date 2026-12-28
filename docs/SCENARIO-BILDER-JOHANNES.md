@@ -600,3 +600,6 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 10 Credits (ein Lauf mit 4 Bildern, dr
 | 194 | traurig, Laterne aus | `asset_KbtsR2phTAr38K1e2QWJdkqE` | 6111 |
 | 195 | zeigt hinauf | `asset_2f36gAs49xVBLbXzDKkjViiT` | 6112 |
 | 196 | strahlt mit Orden | `asset_dxvtH59BwiLTxZLUHHhuCeD6` | 6113 |
+
+**197. Brettrahmen Katzenarena: Boxring** (`bilder/brett-arena.webp`, Idee von Mike)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits), keine Vorlage. Verwendet: `asset_ELjruhps9TbmSFXRnLzY4d2w` (Seed 6201, Entwurf b). Quelle `docs/bilder/figuren/bretter/arena-boxring.jpg`, genau quadratisch zusammengesetzt mit `tools/bretter/arena.py`.
