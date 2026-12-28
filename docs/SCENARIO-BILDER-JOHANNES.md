@@ -566,3 +566,17 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 26 Credits (drei Läufe mit 4 Bildern,
 | 178 | Königin beugt sich | `asset_qCrwMaqP3BM5tLcCZHS9At75` | 5925 |
 | 179 | Wache stramm; ratlos: `asset_XmiVyDr2ssZjP5ngSzJkc8E1` (Seed 5912) | `asset_JVixgZAATmqwfTgQdBb4yDw5` | 5902 |
 | 180 | Zwei Könige | `asset_3Yjund6J2GLwxDY1otekYDNK` | 5903 |
+
+**181 bis 188. Oma Brezel neu im Stil von Mira, Krümel und Baron** (`k1-start-3`, `k1-baron-2`, `k1-dank`, `k1-kekse-1`, `k1-kekse-3`, `k1-thron-1`, `kopf-brezel.png`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 19 Credits (ein Lauf mit 4 Bildern, sieben mit 2, einer mit 1). Stilvorlage des ersten Entwurfs: Bild 166 (Tatze), kein altes Brezel-Bild als Vorlage. Quellen `docs/bilder/figuren/brezel-neu-*.jpg`, eingebaut mit `tools/brezel-neu/einbau.py`; die zarten Bäckchen sind dort nachträglich aufgemalt. Ersetzt `brezel-*.jpg/png` und Bild 101. Noch alt: der Dorfplatz (`katzendorf-leer.jpg`).
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 181 | Grundbild rund (nur Vorlage; davor `asset_fpAAzAjrTHGj6LEX6K9h86gF`, Seed 6001) | `asset_hr8AEVxoAN7YfuZ3rGYgM7FL` | 6011 |
+| 182 | mit Nudelholz (Vorlage der übrigen Posen: `asset_ui9baizcFYYp1rqjDkyAU6Wg`) | `asset_SEaqAZADTjeeuwadKh87yVp6` | 6021 |
+| 183 | erschrocken, Fischkorb | `asset_gfysjFiJT2PZeasJYiiKM5gM` | 6031 |
+| 184 | leerer Korb | `asset_xSMdALqFXncSsnzTiNcpzteB` | 6032 |
+| 185 | mit Orden | `asset_VNiCG4SoBs922zJG4vasDyQw` | 6033 |
+| 186 | traurig, Kekse | `asset_evojdd37AMCVjm9sXthwT6CB` | 6034 |
+| 187 | mit Servierhaube | `asset_rMZTb1kunH7tQruCdwSit9f9` | 6035 |
+| 188 | Thronzimmer ohne Katze, Vorlage: Bild 101 | `asset_LpYaZiYL9cbs8W9iatcJmfVL` | 6041 |
