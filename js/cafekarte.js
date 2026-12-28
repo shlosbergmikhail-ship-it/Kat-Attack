@@ -6,13 +6,13 @@
   const ci = CA.KAPITEL.findIndex(c => c.id === 'k5c'); if (ci < 0) return;
   const I = CA.intern, $ = s => document.querySelector(s), K = CA.KAPITEL[ci];
   // x, y = Fuß des Tisches, h = Höhe; erst hochkant, dann quer
-  const TISCH = { 'kc-platz': ['leer', [405, 950, 360], [225, 905, 420]], 'kc-partie': ['kruemel', [765, 940, 390], [570, 905, 470]], 'kc-frei': ['revanche', [265, 1388, 345], [925, 905, 440]], 'kc-mira': ['mira', [765, 1388, 352], [1275, 905, 480]] };
+  const TISCH = { 'kc-platz': ['leer', [405, 945, 305], [225, 905, 420]], 'kc-partie': ['kruemel', [765, 935, 330], [570, 905, 470]], 'kc-frei': ['revanche', [275, 1372, 300], [925, 905, 440]], 'kc-mira': ['mira', [765, 1372, 318], [1275, 905, 480]] };
   const IDS = Object.keys(TISCH), idx = id => K.stationen.findIndex(s => s.id === id), da = id => CA.starsOf(id) > 0;
   const offen = id => CA.kapitelOffen(ci) && I.unlocked(K, idx(id));
   const ziel = () => IDS.find(id => offen(id) && !da(id)) || null;
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const ruhig = () => { try { return !document.body.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
-  const kz = () => ((CA.progress().kaetzchen || {}).variante) || 'rot', quer = () => window.innerWidth > window.innerHeight;
+  const kz = () => ((CA.progress().kaetzchen || {}).variante) || 'rot', quer = () => window.innerWidth > window.innerHeight * .85;
   const platz = id => TISCH[id][quer() ? 2 : 1];
   let hinweis = '';
 
@@ -29,20 +29,25 @@
     const z = ziel();
     return `<div class="ck-lichter" aria-hidden="true"></div>` + IDS.map(id => {
       const st = K.stationen[idx(id)], [bild] = TISCH[id], [x, y, h] = platz(id), art = !offen(id) ? 'zu' : z === id ? 'jetzt' : da(id) ? 'fertig' : 'offen', n = CA.starsOf(id);
-      return `<button type="button" class="ck-tisch ${art}" data-kd="${id}" aria-label="${esc(st.titel)}, ${n} von 3 Sternen${art === 'zu' ? ' (noch zu)' : ''}" style="left:${x}px;top:${y}px;height:${h}px"><img src="bilder/cafe-tisch-${bild}.webp?v=1" alt="" draggable="false">${bild === 'revanche' ? '' : '<i class="cf-dampf ' + bild + '" aria-hidden="true"><i></i><i></i></i>'}</button>`
+      return `<button type="button" class="ck-tisch ${art}" data-kd="${id}" aria-label="${esc(st.titel)}, ${n} von 3 Sternen${art === 'zu' ? ' (noch zu)' : ''}" style="left:${x}px;top:${y}px;height:${h}px"><img src="bilder/cafe-tisch-${bild}.webp?v=2" alt="" draggable="false">${bild === 'revanche' ? '' : '<i class="cf-dampf ' + bild + '" aria-hidden="true"><i></i><i></i></i>'}</button>`
         + `<span class="ck-schild ${art}" data-kd="${id}" aria-hidden="true" style="left:${x}px;top:${y + 6}px">${st.bonus ? '<small>★ Bonus</small>' : ''}<b>${esc(st.titel)}</b><span class="ck-sterne">${art === 'zu' ? '<em>noch zu</em>' : [1, 2, 3].map(j => `<i class="${j <= n ? 'da' : ''}">★</i>`).join('')}</span></span>`;
     }).join('') + `<span class="ck-katze" aria-hidden="true"><img src="bilder/kaetzchen-${kz()}.png?v=2" alt="" draggable="false"></span>`;
   }
-  const ort = id => { const [x, y] = platz(id || 'kc-partie'); return quer() ? [x - 128, y - 14] : [x + (x > 512 ? -168 : 172), y - 4]; };
+  const ort = id => { const [x, y] = platz(id || 'kc-partie'); return quer() ? [x - 128, y - 14] : [x + (x > 512 ? -146 : 150), y - 4]; };
   function katze(id) { const e = $('#app .ck-katze'); if (!e) return; const [x, y] = ort(id); e.style.left = x + 'px'; e.style.top = y + 'px'; e.dataset.id = id || ''; }
   function kamera() {
     const kd = $('#app .ck'), f = $('#app .ck-fenster'), w = $('#app .ck-welt'); if (!f) return;
     const q = quer(), B = kd.clientWidth || 1000, kopf = (kd.querySelector('.kd-kopf') || {}).offsetHeight || 60, m = kd.querySelector('.kd-mira'), oben = q && window.innerHeight < 480;
     const H = Math.max(220, window.innerHeight - kopf - (oben ? 0 : (m || {}).offsetHeight || 90)); f.style.height = H + 'px'; w.classList.toggle('quer', q);
-    const [WB, WH, U] = q ? [1500, 1125, oben ? 1012 : 1040] : [1024, 1536, 1530]; // U: bis hierher muss der Boden zu sehen sein
-    let s = Math.max(B / WB, H / WH); if (!q) s = Math.max(s, Math.min(B / 940, H / 1080)); if (q && WB * s > B * 1.12) s = Math.max(H / WH, B / WB);
-    const y = Math.min(0, Math.max(H - WH * s, H - U * s)); w.style.setProperty('--schrift', Math.max(q ? 19 : 25, 13 / s).toFixed(1) + 'px');
-    w.style.transform = `translate(${((B - WB * s) / 2).toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+    f.classList.toggle('quer', q); let s, y;
+    if (q) { // Der Raum füllt das Fenster (cafe.css), die Tische passen immer ganz hinein, auch auf breiten Bildschirmen (Johannes 28.12.)
+      s = Math.min(B / 1640, H / (H < 420 ? 660 : 790), 1.1); y = H - 1012 * s - Math.max(0, (H - 640 * s) * .32);
+      w.style.transform = `translate(${((B - 1500 * s) / 2).toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+    } else {
+      s = Math.max(B / 1024, H / 1536); y = Math.min(0, Math.max(H - 1536 * s, H - 1530 * s));
+      w.style.transform = `translate(${((B - 1024 * s) / 2).toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+    }
+    w.style.setProperty('--schrift', Math.max(q ? 19 : 22, 12.5 / s).toFixed(1) + 'px');
   }
   function sprich(t) { const S = window.STIMME; if (!S) return; const id = S.zu(t, 'kruemel'); if (id) S.spiele(id); }
   function male(beiId) { const w = $('#app .ck-welt'); if (!w) return; const m = $('#kd-mira'); if (m) m.textContent = text(); kamera(); w.innerHTML = welt(); katze(beiId === undefined ? ziel() : beiId); }

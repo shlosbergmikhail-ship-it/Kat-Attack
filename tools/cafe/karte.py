@@ -17,7 +17,7 @@ def klein(K,k):
     p=K.astype(np.float32).copy(); p[...,:3]*=p[...,3:]/255; p=cv2.resize(p,None,fx=k,fy=k,interpolation=cv2.INTER_AREA); p[...,:3]/=np.maximum(p[...,3:]/255,1e-3); return p
 def knapp(K): y,x=np.where(K[...,3]>60); return K[y.min():y.max()+1,x.min():x.max()+1]
 for n in ('ruhig','denkt','freut','schreck','matt'): webp('cafe-mi-'+n,klein(frei('mira-'+n,828,loch=2500)[24:872,150:1000],.64))
-for n in ('leer','kruemel','revanche','mira'): m=knapp(frei('tisch-'+n,loch=40 if n=='leer' else 350)); m=klein(m,620/m.shape[0]); print(n,m.shape); webp('cafe-tisch-'+n,m)
+for n in ('leer','kruemel','revanche','mira'): m=knapp(frei('tisch-'+n,loch=40 if n!='mira' else 350)); m=klein(m,620/m.shape[0]); print(n,m.shape); webp('cafe-tisch-'+n,m)
 m=knapp(frei('pfote')); webp('cafe-pfote',klein(m,160/m.shape[0]))
 S=frei('tortenstueck'); n,l,st,_=cv2.connectedComponentsWithStats((S[...,3]>60).astype(np.uint8)); L=sorted([i for i in range(1,n) if st[i,4]>4000],key=lambda i:st[i,0])[:2]
 for i,name in zip(L,('ganz','angebissen')):
@@ -32,5 +32,5 @@ def teppich(x,y,rx,ry,c):
     for f,cc in ((1,(20,32,66)),(.975,c),(.86,(196,226,244)),(.82,tuple(int(v*.86) for v in c))): cv2.fillPoly(R,p(ng(f)),cc,cv2.LINE_AA,4)
     q=ng(.82); 
     for j in range(16): h=.93+.1*np.cos((j+.5)*np.pi/8+2.4); cv2.fillPoly(R,p(np.array([q[j],q[(j+1)%16],(x,y)])),tuple(int(min(255,v*.86*h)) for v in c),cv2.LINE_AA,4)
-for x,y,c in ((405,932,(66,72,176)),(765,920,(120,112,52)),(265,1362,(66,72,176)),(765,1362,(120,112,52))): teppich(x,y,200,66,c)
+for x,y,c in ((405,928,(66,72,176)),(765,918,(120,112,52)),(275,1355,(66,72,176)),(765,1355,(120,112,52))): teppich(x,y,178,58,c)
 webp('cafe-raum-hoch',R,84)
