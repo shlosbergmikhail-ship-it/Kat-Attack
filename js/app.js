@@ -634,12 +634,13 @@
     // im Bogen fliegen, weich auf den Pfoten landen. Auf den Schrank geht es über die Fensterbank, zwei Sätze wie bei einer echten Katze.
     const pose = {}; ['duck', 'ab', 'flug', 'land', 'hinten', 'hinaus'].forEach(p => { (pose[p] = new Image()).src = `bilder/kz-${variante().id || 'rot'}-${p}.webp?v=2`; });
     const stelle = p => { kz.dataset.platz = p; return { x: kz.offsetLeft, y: kz.offsetTop + kz.offsetHeight, w: kz.offsetWidth }; };
+    const KS = window.KATZENSPRUNG, kzId2 = variante().id || 'rot'; if (KS && kz.animate) KS.laden(kzId2); // fließende Sprünge, siehe js/katzensprung.js
     function huepfe(ziel, fertig) {
       const von = kz.dataset.platz, bild = kz.querySelector('.kz-figur > img');
       kz.classList.remove('huepft', 'ohren', 'springt', 'tatzt', 'links'); platz = ziel;
       if (!kz.animate || von === ziel || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { katzeLegen(kz, 'sitzt'); kz.dataset.platz = ziel; fertig(); return; }
       const lauf = imSprung = { a: null, ab() { imSprung = null; if (this.a) this.a.cancel(); kz.classList.remove('springt', 'links'); kz.dataset.platz = ziel; } };
-      katzeLegen(kz, 'sitzt'); kz.classList.add('springt');
+      katzeLegen(kz, 'sitzt'); kz.classList.add('springt'); if (KS) KS.tonAn();
       const weg = (von === 'schrank') !== (ziel === 'schrank') && von !== 'bank' && ziel !== 'bank' ? [von, 'bank', ziel] : [von, ziel];
       const bewege = (bilder, opt) => { lauf.a = kz.animate(bilder, opt); return lauf.a.finished; }, G = 1.8; // Tierbilder im Sprung etwas größer, damit das Kätzchen gleich groß wirkt
       const satz = i => {
@@ -650,7 +651,12 @@
         const T = (x, y, g, dreh, sx, sy) => `translate(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px) rotate(${dreh.toFixed(1)}deg) scale(${(g * G * (sx || 1)).toFixed(3)}, ${(g * G * (sy || 1)).toFixed(3)})`;
         kz.classList.toggle('links', links);
         const kiste = p => p === 'karton' || p === 'sessel' ? 3 : 6, duck = (d, sy) => T(dx, dy, s, d * v, 2 - sy, sy), raus = weg[i] === 'karton', rein = weg[i + 1] === 'karton';
-        // In der Kiste duckt es sich hinter der Pappe, sonst wackelt es mit dem Po
+        // Aus der Kiste: erst hinter der Pappe ducken; in die Kiste: hineinplumpsen und wieder herausschauen
+        const fliegen = () => { kz.dataset.platz = weg[i]; if (raus) kz.classList.remove('springt'); const f = KS && KS.flug(kz, kzId2, A, Z, { links, raus, rein, hoch, ebeneA: kiste(weg[i]), ebeneB: kiste(weg[i + 1]), hart: /schrank|karton/.test(weg[i + 1]), kurz: i > 0, beiLandung() { kz.dataset.platz = weg[i + 1]; } }); return f; };
+        const danach = f => { lauf.a = { cancel: f.ab }; return f.fertig.then(gut => { if (imSprung !== lauf) return; kz.dataset.platz = weg[i + 1]; kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); if (rein) return bewege([30, -5, 0].map(n => ({ transform: `translate(-50%, ${n}%)` })), { duration: 230, easing: 'ease-out' }).then(() => satz(i + 1)); satz(i + 1); }); };
+        if (KS && raus && KS.kann && KS.kann(kzId2)) { kz.classList.remove('springt', 'links'); kz.dataset.platz = 'karton'; bewege([0, 20, 17, 24, 26].map(n => ({ transform: `translate(-50%, ${n}%)`, zIndex: 3 })), { duration: 330, easing: 'ease-in-out', fill: 'forwards' }).then(() => { if (imSprung !== lauf) return; const alt = lauf.a, f = fliegen(); alt.cancel(); if (f) return danach(f); imSprung = null; kz.dataset.platz = ziel; fertig(); }).catch(() => {}); return; }
+        if (!raus) { kz.classList.remove('springt', 'links'); const f = fliegen(); if (f) { danach(f).catch(() => {}); return; } kz.classList.add('springt'); kz.classList.toggle('links', links); kz.dataset.platz = weg[i + 1]; }
+        // Ohne WebGL: Einzelbilder. In der Kiste duckt es sich hinter der Pappe, sonst wackelt es mit dem Po
         if (raus) { kz.classList.remove('springt'); kz.dataset.platz = 'karton'; } else bild.src = pose.duck.src;
         bewege(raus ? [0, 20, 17, 24, 26].map(n => ({ transform: `translate(-50%, ${n}%)` })) : [{ transform: duck(0, 1) }, { transform: duck(3, .84) }, { transform: duck(-3, .82) }, { transform: duck(3, .82) }, { transform: duck(-2, .78) }].map(k => ({ ...k, zIndex: kiste(weg[i]) })), { duration: i ? 190 : 400, easing: 'ease-in-out', fill: 'forwards' }).then(() => {
           if (imSprung !== lauf) return; const vor = lauf.a; kz.classList.add('springt'); kz.dataset.platz = weg[i + 1]; bild.src = pose.flug.src;
