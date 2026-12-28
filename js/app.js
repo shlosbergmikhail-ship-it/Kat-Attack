@@ -1458,6 +1458,22 @@
       }
       weiterNachZug(msg);
     }
+    // Durchspiel 28.12.: Fische ohne Hindernisse, aber mit Umweg gesammelt. Mira stellt alles noch einmal auf und zeigt den besten Weg.
+    async function zeigBestenWeg(stars) {
+      const lese = (text, ms) => Math.max(ms, window.STIMME ? window.STIMME.dauer(text) + 200 : 0), sag = async (text, ms, art) => { ctx.say(text, art); return ctx.wait(lese(text, ms)); };
+      if (!await sag('Gut gemacht! Probiere beim nächsten Mal, den besten Weg zu nehmen. Schau hier!', 3400, 'good')) return;
+      const p = plan(type, R.start, R.fish, R.mice, new Set(R.walls), new Map(R.guards || []));
+      if (p) {
+        Object.assign(st, { type, pos: R.start, fish: new Set(R.fish), mice: new Set(R.mice) }); showDots = false; b.neueAufgabe(); draw();
+        if (!await ctx.wait(900)) return;
+        for (const to of p.path.slice(1)) {
+          b.clearArrows(); b.arrow(st.pos, to, 'good', 0); if (!await ctx.wait(750)) return;
+          st.pos = to; st.fish.delete(to); st.mice.delete(to); b.clearArrows(); draw(); if (!await ctx.wait(850)) return;
+        }
+      }
+      if (!await sag('Denk dran: der beste Weg!', 1900, 'good')) return;
+      onDone({ stars, moves, errors });
+    }
     function weiterNachZug(msg) {
       if (opts.onMove) opts.onMove(moves);
       draw();
@@ -1469,6 +1485,7 @@
         // Im Zeitspiel zählen nur die Fische, nicht die Schritte (Lehrkraft 26.12.)
         if (opts.fast) { ctx.later(() => onDone({ moves, errors }), 250); return; }
         ctx.counter(moves <= R.opt ? `${moves} ${moves === 1 ? 'Zug' : 'Züge'} ✓` : `${moves} statt ${R.opt} ${R.opt === 1 ? 'Zug' : 'Züge'}`);
+        if (opts.besterWeg && moves > R.opt) { zeigBestenWeg(usedTip ? Math.min(stars, 2) : stars); return; }
         ctx.say(moves <= R.opt ? 'Perfekt! Kürzer geht es nicht.' : 'Geschafft! Es geht sogar noch kürzer.', 'good');
         ctx.later(() => onDone({ stars: usedTip ? Math.min(stars, 2) : stars, moves, errors }), 900 + (window.DORF ? window.DORF.zauber() : 0));
         return;
@@ -1483,6 +1500,7 @@
     }
     draw();
     return {
+      fertig: () => finished,
       tip() {
         if (finished) return;
         usedTip = true; tipLevel++;
@@ -1768,11 +1786,11 @@
           const avg = results.reduce((a, c) => a + c, 0) / results.length, sterne = Math.max(1, Math.round(avg));
           ctx.finish(fehler ? Math.min(sterne, 2) : sterne, (rounds.length === 1 ? 'Geschafft!' : `${rounds.length} Runden geschafft.`) + (fehler && sterne === 3 ? ' Drei Sterne gibt es, wenn du ohne unerlaubten Zug durchkommst.' : ''));
         }
-      }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; }, umwandlungWahl: !!st.umwandlungWahl, zielreihe: !!st.zielreihe });
+      }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; }, umwandlungWahl: !!st.umwandlungWahl, zielreihe: !!st.zielreihe, besterWeg: !!st.demo && !(R.walls && R.walls.length) });
       knoepfe(R.guards && R.guards.length);
     }
     let zeichnen = null;
-    const knoepfe = mitWachen => ctx.buttons({ tip: () => game && game.tip(), restart: () => game && game.reset(), demo: st.demo ? () => game && zeigDemo(ctx, st, () => game.resume()) : null,
+    const knoepfe = mitWachen => ctx.buttons({ tip: () => game && game.tip(), restart: () => game && game.reset(), demo: st.demo ? () => game && !game.fertig() && zeigDemo(ctx, st, () => game.resume()) : null,
       wachen: mitWachen ? () => { wachenFelder = !wachenFelder; zeichnen && zeichnen(); ctx.say(wachenFelder ? 'Die roten Felder bewachen die schwarzen Figuren.' : 'Wachen-Felder ausgeblendet. Pass selbst auf!'); } : null });
     knoepfe(false);
     round(); // die Vorführung (st.demo) ist seit 24.12. ein eigener Stein davor
