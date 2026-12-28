@@ -5,7 +5,7 @@
 // Die nächsten Teller kippeln schon über der Kante (s.wurf). Nach jedem Königsschritt rutscht jeder Teller eine Reihe nach unten,
 // der Baron rennt über den Schrank und stößt genau die kippelnden Teller herunter, und die nächsten fangen an zu kippeln.
 // Ein Schatten zeigt, wo jeder Teller gleich landet. Der König geht immer nur einen Schritt, in jede Richtung.
-// Trifft ihn ein Teller (er landet auf dem König oder der König läuft in einen Teller), klirrt es und der König
+// Trifft ihn ein Teller (er landet auf dem König), klirrt es und der König
 // geht einen Schritt zurück. Keine Uhr, keine weitere Strafe; Treffer zählen nur für die Sterne.
 // Drei Gänge mit bis zu zwei, bis zu drei und bis zu vier Tellern je Schritt. Es gibt immer einen sicheren Weg zum Thron.
 // Regeln laufen im Browser und in Node (Tests).
@@ -14,16 +14,18 @@
   const KOE = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   const GAENGE = [{ von: 1, bis: 2 }, { von: 1, bis: 3 }, { von: 2, bis: 4 }]; // Teller je Schritt, jedes Mal ausgelost
   const schritte = q => KOE.map(([df, dr]) => [(q & 7) + df, (q >> 3) + dr]).filter(([f, r]) => f >= 0 && f < 8 && r >= 0 && r < 8).map(([f, r]) => r * 8 + f);
-  // die Felder in der obersten Reihe, auf denen gleich ein kippelnder Teller landet
-  const kippelt = s => (s.wurf || []).map(f => 56 + f);
+  // die Felder, auf denen gleich ein kippelnder Teller landet: in der obersten Reihe. Über dem Thron prallt er an der Lehne ab und landet
+  // ein Feld davor (Durchspiel 28.12.: Die Spalte mit dem Thron war immer frei). Der Thron selbst bleibt sicher.
+  const landet = (s, f) => (f === (s.thron & 7) ? 48 : 56) + f;
+  const kippelt = s => (s.wurf || []).map(f => landet(s, f));
   const schatten = s => s.teller.map(q => q - 8).filter(q => q >= 0).concat(kippelt(s)); // wo nach dem nächsten Schritt Teller landen
-  // sicher: dort steht jetzt kein Teller, und dort landet auch keiner
-  const sicher = (s, q) => !s.teller.includes(q) && !schatten(s).includes(q);
+  // sicher: dort landet kein Teller. Wo jetzt gerade einer ist, darf der König hin: Der Teller rutscht mit seinem Schritt eins tiefer (Durchspiel 28.12.)
+  const sicher = (s, q) => !schatten(s).includes(q);
   const sichereSchritte = s => schritte(s.koenig).filter(q => sicher(s, q));
-  // die nächsten kippelnden Teller: zufällig, nie über dem Thron, nie zweimal nacheinander dieselbe Spalte (sonst entstünde eine Wand),
+  // die nächsten kippelnden Teller: zufällig, nie zweimal nacheinander dieselbe Spalte (sonst entstünde eine Wand),
   // und es bleibt immer ein sicherer Weg bis zum Thron offen, höchstens drei Schritte länger als der direkte
   function kippeln(s, rnd = Math.random) {
-    const frei = [0, 1, 2, 3, 4, 5, 6, 7].filter(f => f !== (s.thron & 7) && !s.teller.includes(56 + f));
+    const frei = [0, 1, 2, 3, 4, 5, 6, 7].filter(f => !s.teller.includes(landet(s, f)));
     const { von, bis } = GAENGE[s.gang], zahl = von + Math.floor(rnd() * (bis - von + 1));
     const umweg = Math.max(0, 3 - Math.floor((s.zug || 0) / 4)); // je länger ein Gang dauert, desto direkter bleibt der Weg
     let t = { ...s, wurf: [] };
@@ -47,14 +49,13 @@
   function auffangen(s) {
     if (sichereSchritte(s).length) return { s, gefangen: false };
     const unter = kippelt(s), ziel = schritte(s.koenig).filter(q => !unter.includes(q)).sort((a, b) => abstand(a, s.thron) - abstand(b, s.thron))[0];
-    return { s: { ...s, teller: s.teller.filter(q => q !== ziel && q !== ziel + 8) }, gefangen: true };
+    return { s: { ...s, teller: s.teller.filter(q => q !== ziel + 8) }, gefangen: true };
   }
   // ein Königsschritt: erst geht der König, dann fallen die Teller (auch die kippelnden), dann kippeln die nächsten
   function gehe(s, nach, rnd = Math.random) {
     const von = s.koenig;
     let t = { ...s, koenig: nach, zug: (s.zug || 0) + 1 }, getroffen = false;
-    if (t.teller.includes(nach)) { getroffen = true; t = { ...t, teller: t.teller.filter(q => q !== nach) }; } // in einen Teller gelaufen
-    if (nach === t.thron && !getroffen) return { s: t, getroffen, amThron: true };
+    if (nach === t.thron) return { s: t, getroffen, amThron: true };
     t = fallen(t);
     if (t.teller.includes(t.koenig)) { getroffen = true; t = { ...t, teller: t.teller.filter(q => q !== t.koenig) }; }
     if (getroffen) { // ein Schritt zurück nach unten (wenn dort frei, sonst bleibt er stehen)
@@ -163,7 +164,7 @@
       const items = { [s.thron]: 'thron' }, marks = {};
       s.teller.forEach(q => { items[q] = 'teller'; });
       schatten(s).forEach(q => { if (q !== s.koenig) marks[q] = 'schatten'; });
-      if (!busy) schritte(s.koenig).forEach(q => { if (!marks[q] && !s.teller.includes(q)) marks[q] = 'dot'; });
+      if (!busy) schritte(s.koenig).forEach(q => { if (!marks[q]) marks[q] = s.teller.includes(q) ? 'dot ring' : 'dot'; /* Ring, weil der Teller den Punkt verdeckt */ });
       if (klirrFeld >= 0) marks[klirrFeld] = ((marks[klirrFeld] || '') + ' klirr').trim();
       b.set({ pieces: [{ id: 1, p: 'K', sq: s.koenig }], items, marks });
       b.select(-1);

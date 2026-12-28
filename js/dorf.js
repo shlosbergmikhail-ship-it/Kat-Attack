@@ -112,7 +112,7 @@
     function falltuer(f, ms) {
       const d = schicht(f.sq); d.className = 'do-falle geht'; d.innerHTML = '<i></i><b></b><b></b>'; brett.querySelector('.item-layer').appendChild(d); const F = falle = { q: f.sq, d, el: null, t: 0 };
       F.t = setTimeout(() => { const p = el(f.id); if (falle !== F || !p) return; d.classList.add('auf'); klang(KLANG.klapp); licht.forEach(e => e.classList.add('lodert')); setTimeout(() => licht.forEach(e => e.classList.remove('lodert')), 1300); F.el = p;
-        p.animate([{ transform: 'none' }, { transform: 'translateY(-9%) scale(1.06)', offset: .22, easing: 'ease-in' }, { transform: 'scale(.12) rotate(200deg)', opacity: 1, offset: .92 }, { transform: 'scale(.05) rotate(220deg)', opacity: 0 }], { duration: FALL - 60, delay: 60, fill: 'forwards' }).onfinish = () => { if (falle === F) p.style.visibility = 'hidden'; }; }, ms);
+        const a = F.a = p.animate([{ transform: 'none' }, { transform: 'translateY(-9%) scale(1.06)', offset: .22, easing: 'ease-in' }, { transform: 'scale(.12) rotate(200deg)', opacity: 1, offset: .92 }, { transform: 'scale(.05) rotate(220deg)', opacity: 0 }], { duration: FALL - 60, delay: 60, fill: 'forwards' }); if (a) a.onfinish = () => { if (falle === F) p.style.visibility = 'hidden'; }; }, ms);
     }
     function wolke(f, alt, ms) { // P -> Dame (oder was das Kind gewählt hat)
       const W = wandel = { id: f.id, alt }; wandelt = true; setTimeout(() => { wandelt = false; }, ms + 950); el(f.id).style.backgroundImage = `url("${window.PIECE_IMG[alt]}")`;
@@ -140,7 +140,9 @@
       gezeichnet(figuren) {
         const alt = davor; davor = new Map(figuren.map(f => [String(f.id), { p: f.p, sq: f.sq }])); if (ruhig()) return;
         if (wandel) { const f = figuren.find(x => x.id === wandel.id), p = f && el(f.id); if (f && f.p !== wandel.alt && p) p.style.backgroundImage = `url("${window.PIECE_IMG[wandel.alt]}")`; else wandel = null; }
-        if (falle && !figuren.some(f => f.sq === falle.q)) { clearTimeout(falle.t); const { d, el: p } = falle; falle = null; d.classList.remove('auf'); setTimeout(() => d.remove(), 260); if (p) { p.style.visibility = ''; } }
+        // Die Falltür bleibt nur offen, solange die Figur auf dem Ziel steht. Beginnt das nächste Labyrinth genau auf dem alten Zielfeld, geht sie auch zu, und die Figur ist wieder da (Durchspiel 28.12.).
+        const amZiel = q => [...brett.querySelectorAll('.item[data-kind="target"]:not(.geht)')].some(e => e.dataset.sq === feld(q));
+        if (falle && !(figuren.some(f => f.sq === falle.q) && amZiel(falle.q))) { clearTimeout(falle.t); const { d, el: p, a } = falle; falle = null; d.classList.remove('auf'); setTimeout(() => d.remove(), 260); if (a) { a.onfinish = null; a.cancel(); } if (p) p.style.visibility = ''; }
         if (!alt) return;
         for (const f of figuren) {
           const v = alt.get(String(f.id)); if (!v || f.p !== f.p.toUpperCase()) continue;

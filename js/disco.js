@@ -159,7 +159,7 @@
   const CA = root.CatAttack; if (!CA) return;
   CA.TYPES.disco = (ctx, st) => {
     const b = ctx.board, wrap = document.querySelector('#app .board-wrap');
-    let s, sel = -1, busy = true, fehler = 0, tipp = false, huepf = -1;
+    let s, sel = -1, bleibt = false, busy = true, fehler = 0, tipp = false, huepf = -1;
     wrap.classList.add('disco-wrap');
     const deko = document.createElement('div'); deko.className = 'disco-deko'; deko.setAttribute('aria-hidden', 'true');
     deko.innerHTML = '<div class="disco-kugel"></div>';
@@ -192,18 +192,20 @@
         : `Geschafft, mit ${fehler} ${fehler === 1 ? 'Fehltritt' : 'Fehltritten'}. Merke: Jeder Läufer bleibt immer auf seiner Farbe.`), 2600);
     }
     ctx.select(q => !busy && (q === s.L || q === s.D), (von, nach) => { const w = werAuf(von); return !!w && erlaubt(s, w, nach); });
-    b.on('select', q => { sel = q; draw(); });
+    b.on('select', q => { sel = q; bleibt = false; draw(); });
     b.on('move', (von, nach) => {
       if (busy) return;
       const wer = werAuf(von); if (!wer) return;
       if (!erlaubt(s, wer, nach)) {
-        fehler++; hmm(); ctx.shake();
+        // Der Läufer war nur noch vom letzten Zug ausgewählt, und das Feld gehört dem anderen: kein Fehltritt
+        if (!(bleibt && hell(nach) !== hell(von))) fehler++;
+        hmm(); ctx.shake();
         const katze = s.katzen.includes(nach);
         ctx.say(hell(nach) !== hell(von) ? `Dieser Läufer tanzt nur auf ${hell(von) ? 'hellen' : 'dunklen'} Feldern!`
           : katze ? 'Da tanzt schon eine Katze. Such dir einen Weg drumherum!' : 'Schau, der Läufer zieht nur schräg!', 'bad');
         sel = von; draw(); return;
       }
-      const r = ziehe(s, wer, nach); sel = -1; b.clearArrows();
+      const r = ziehe(s, wer, nach); sel = nach; bleibt = true; b.clearArrows(); // Durchspiel 28.12.: Der Läufer bleibt ausgewählt
       s = r.s; huepf = r.flaecheErreicht ? nach : -1;
       if (r.fertig) { draw(); return fertig(); }
       if (r.flaecheErreicht) { plopp(); b.flash(nach, 'good', 500); }
