@@ -54,6 +54,7 @@
   // Eingesammelt: Fische fliegen klein und schnell zur Anzeige oben, Mäuse flitzen davon (Lehrkraft 26.12.: der Fisch darf das Brett nicht verdecken)
   function geholt(kind, r, bild) {
     if (ruhig() || (kind !== 'fish' && kind !== 'mouse')) return;
+    if (kind === 'fish' && window.DORF && window.DORF.platsch(r, bild, !document.querySelector('#app .item[data-kind="fish"]:not(.geht)'))) return; // Fischteich: in den Korb (js/dorf.js)
     const e = document.createElement('i'); e.className = 'bn-ding bn-holen'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = bild; e.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.appendChild(e);
     const z = document.querySelector('#app .counter:not([hidden])'), q = (z || document.querySelector('#app .topbar') || document.body).getBoundingClientRect(), [zx, zy] = mitte(q), [x, y] = [zx - r.left - r.width / 2, zy - r.top - r.height / 2];
     const an = kind === 'fish' ? e.animate([{ transform: 'none' }, { transform: 'translateY(-12%) scale(.62)', offset: 0.2 }, { transform: `translate(${x * 0.6}px, ${y * 0.7 - 12}px) scale(.38) rotate(-20deg)`, opacity: 1, offset: 0.75 }, { transform: `translate(${x}px, ${y}px) scale(.25)`, opacity: 0 }], { duration: 480, easing: 'ease-in-out' })

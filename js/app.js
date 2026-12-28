@@ -895,7 +895,7 @@
     const handlers = halt.handlers, regel = halt.regel;
     if (!bleib) app.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => handlers[b.dataset.a] && handlers[b.dataset.a]()));
     Object.assign(regel, { canSelect: () => false, isTarget: () => false, autoFrom: () => -1 });
-    const welt = bleib ? bleib.welt : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : ch.id === 'k5' && window.TURM ? window.TURM(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
+    const welt = bleib ? bleib.welt : ch.id === 'k1' && window.DORF ? window.DORF(app, st) : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : ch.id === 'k5' && window.TURM ? window.TURM(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
     const board = bleib ? bleib.board : Board($('#board'), { ...welt, zug: buehne && !st.zeit ? window.BUEHNE.spur : null, geholt: buehne ? window.BUEHNE.geholt : null, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
     Object.assign(halt, { welt, board });
     if (buehne) board.neueAufgabe();
@@ -1406,7 +1406,7 @@
         if (opts.fast) { ctx.later(() => onDone({ moves, errors }), 250); return; }
         ctx.counter(moves <= R.opt ? `${moves} ${moves === 1 ? 'Zug' : 'Züge'} ✓` : `${moves} statt ${R.opt} ${R.opt === 1 ? 'Zug' : 'Züge'}`);
         ctx.say(moves <= R.opt ? 'Perfekt! Kürzer geht es nicht.' : 'Geschafft! Es geht sogar noch kürzer.', 'good');
-        ctx.later(() => onDone({ stars: usedTip ? Math.min(stars, 2) : stars, moves, errors }), 900);
+        ctx.later(() => onDone({ stars: usedTip ? Math.min(stars, 2) : stars, moves, errors }), 900 + (window.DORF ? window.DORF.zauber() : 0));
         return;
       }
       if (!targets(st.type, st.pos, w()).length || !plan(st.type, st.pos, [...st.fish], [...st.mice], st.walls, st.guards)) {
@@ -1922,7 +1922,7 @@
   // Fable 20.12. (D10): Mit st.hell = n laufen die ersten n Labyrinthe im Hellen. Danach ist die Station geschafft (2 Sterne);
   // den dritten Stern gibt es für den Weg im Dunkeln. So hängt kein Kind am Gedächtnis fest, das die Figur richtig zieht.
   TYPES.maze = (ctx, st) => {
-    const type = st.figur, b = ctx.board;
+    const type = st.figur, b = ctx.board, FALL = window.DORF ? window.DORF.fall() : 0; // Falltür am Ziel (js/dorf.js)
     let k = 0, hearts = VERSUCHE, lost = 0, failed = false, peeks = 0, M, pos, dark = false, busy = true, stoesse = 0;
     const hellPhase = () => st.hell && k < st.hell;
     // Lehrkraft 21.12.: st.hell >= st.anzahl = nur im Hellen (eigener Stein auf der Dorfkarte); Sterne nach Stößen an Kisten
@@ -1978,22 +1978,22 @@
         const warHell = hellPhase();
         k++; busy = true; ctx.say('Ziel erreicht!', 'good');
         if (warHell && k === st.hell && !nurHell && st.dunkelPflicht) { // Lehrkraft 22.12.: der dunkle Durchgang gehört zum Stein
-          if (!await ctx.wait(900)) return;
+          if (!await ctx.wait(900 + FALL)) return;
           const w = await ctx.overlay('<h3>Jetzt wird es dunkel!</h3><p>Ein Labyrinth noch, diesmal im Dunkeln. Merk dir die Kisten, dann tippe auf „Bereit“.</p>', ['Ins Dunkle!']);
           if (!ctx.alive() || w < 0) return;
           load(); return;
         }
         if (warHell && k === st.hell && !nurHell) {
-          if (!await ctx.wait(900)) return;
+          if (!await ctx.wait(900 + FALL)) return;
           const w = await ctx.overlay('<h3>Weg gefunden!</h3><p>Das Labyrinth ist geschafft. Für den dritten Stern findest du den Weg jetzt im Dunkeln: Merk dir die Kisten, dann wird es dunkel.</p>', ['Ins Dunkle!', 'Fertig']);
           if (!ctx.alive()) return;
           if (w !== 0) { ctx.finish(2, 'Im Hellen geschafft. Den dritten Stern holst du im Dunkeln.'); return; }
           load(); return;
         }
-        if (k < st.anzahl) ctx.later(load, 900);
-        else if (nurHell) { const stars = stoesse === 0 ? 3 : stoesse <= 2 ? 2 : 1; ctx.later(() => ctx.finish(stars, stoesse ? `${stoesse}-mal gegen eine Kiste.` : 'Kein einziges Mal gegen eine Kiste!'), 500); }
-        else if (st.hell) { const stars = !failed && lost === 0 && peeks <= 1 ? 3 : 2; ctx.later(() => ctx.finish(stars, stars === 3 ? 'Auch im Dunkeln ohne Fehlversuch!' : 'Im Hellen geschafft. Im Dunkeln klappt es beim nächsten Mal ohne Fehlversuch.'), 500); }
-        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? window.CatAttack.fehlerText(lost) : 'Kein einziger Fehlversuch!'), 500); }
+        if (k < st.anzahl) ctx.later(load, 900 + FALL);
+        else if (nurHell) { const stars = stoesse === 0 ? 3 : stoesse <= 2 ? 2 : 1; ctx.later(() => ctx.finish(stars, stoesse ? `${stoesse}-mal gegen eine Kiste.` : 'Kein einziges Mal gegen eine Kiste!'), 500 + FALL); }
+        else if (st.hell) { const stars = !failed && lost === 0 && peeks <= 1 ? 3 : 2; ctx.later(() => ctx.finish(stars, stars === 3 ? 'Auch im Dunkeln ohne Fehlversuch!' : 'Im Hellen geschafft. Im Dunkeln klappt es beim nächsten Mal ohne Fehlversuch.'), 500 + FALL); }
+        else { const stars = failed ? 1 : Math.max(1, (lost === 0 ? 3 : lost <= 2 ? 2 : 1) - (peeks > 1 ? 1 : 0)); ctx.later(() => ctx.finish(stars, lost ? window.CatAttack.fehlerText(lost) : 'Kein einziger Fehlversuch!'), 500 + FALL); }
       }
     });
     ctx.buttons({ tip: () => { if (busy || !dark) return; peeks++; show(2000, 'Noch einmal kurz hinschauen …'); } });

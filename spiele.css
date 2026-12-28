@@ -308,3 +308,18 @@
 .kd-welt.lang .kd-bruecke.gemalt, .kd-welt.lang .kd-bruecke.gemalt.auf { background: none; box-shadow: none; filter: none; }
 /* Königshof hochkant (Mike 27.12.): drei Steine je Reihe, darum etwas kleinere Schrift */
 .kd-welt.lang.eng .kd-name { font-size: 18px; } .kd-welt.lang.eng .kd-haus-schild { padding: 2px 7px 4px; } .kd-welt.lang.eng .kd-haus-schild b { font-size: 16px; } .kd-welt.lang.eng .kd-haus-schild small { font-size: 14px; } .kd-welt.lang.eng .kd-bruecke { width: 104px; }
+
+/* ===== Kleine Überraschungen im Katzendorf (js/dorf.js, 28.12.) ===== */
+.do-korb, .do-dieb, .do-licht { position: fixed; z-index: -1; pointer-events: none; } .do-korb { transform-origin: 50% 100%; }
+.do-dieb { overflow: hidden; z-index: 7; } .do-korb.vorn { z-index: 8; } @media (max-aspect-ratio: 999/1000) { .app.station-view[data-kulisse="hafen"]::before { background-position: center bottom calc(-1 * var(--ky, 0px)); } } .do-dieb i { position: absolute; inset: 0; transform-origin: 50% 100%; } .do-dieb img { position: absolute; inset: 0; width: 100%; height: 100%; } .do-dieb .fisch { left: 42%; top: 38%; width: 27%; height: 25.4%; transform: rotate(-10deg); }
+.do-tropfen { position: fixed; z-index: 1; width: 11px; height: 11px; margin: -5px; border-radius: 50%; border: 1.5px solid #2F86B8; background: #C9EEFB; pointer-events: none; }
+.do-guck { position: absolute; left: 7%; bottom: 80%; width: 86%; height: 66%; overflow: hidden; } .do-guck b { position: absolute; inset: 0; background: center top / 100% auto no-repeat; transform: translateY(105%); } .do-kiste { z-index: 3; }
+.do-licht { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 110, .5), rgba(255, 170, 60, .2) 45%, transparent); animation: do-flackern 2.3s ease-in-out infinite; } .do-licht.lodert { animation: do-lodern .22s ease-in-out infinite alternate; }
+@keyframes do-flackern { 0%, 100% { opacity: .35; scale: .94; } 22% { opacity: .75; scale: 1.02; } 41% { opacity: .45; } 66% { opacity: .9; scale: 1.05; } 82% { opacity: .5; } } @keyframes do-lodern { from { opacity: .8; scale: 1.2; } to { opacity: 1; scale: 1.6; } }
+.do-falle { position: absolute; width: 12.5%; height: 12.5%; z-index: 2; overflow: hidden; opacity: 0; transition: opacity .12s; } .do-falle.auf { opacity: 1; } .do-falle i { position: absolute; inset: 3%; border-radius: 6%; background: radial-gradient(circle at 50% 55%, #060309 38%, #2B1A12 78%, #4A2A14); box-shadow: inset 0 0 0 2px #3A2010; }
+.do-falle b { position: absolute; top: 3%; bottom: 3%; width: 47%; background: url(bilder/ding-ziel.webp?v=1) 0 50% / 200% auto no-repeat #A9713C; box-shadow: inset 0 0 0 2px #4A2A14; transition: transform .16s ease-in; } .do-falle b:nth-of-type(1) { left: 3%; transform-origin: 0 50%; } .do-falle b:nth-of-type(2) { right: 3%; background-position: 100% 50%; transform-origin: 100% 50%; } .do-falle.auf b { transform: scaleX(.2); }
+.do-wolke { position: fixed; z-index: 46; width: 0; height: 0; pointer-events: none; } .do-wolke i, .do-wolke b { position: absolute; left: 0; top: 0; opacity: 0; } .do-wolke i { border-radius: 50%; background: radial-gradient(circle at 42% 30%, #FFFFFF 30%, #FFF6E4 62%, #F1DDC0); box-shadow: 0 2px 3px rgba(90, 50, 20, .18); }
+.do-wolke b { background: linear-gradient(135deg, #FFF6C4, #FFC53A); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.do-apfel { position: fixed; z-index: 30; pointer-events: none; background: url(bilder/ding-apfel.webp?v=1) center / contain no-repeat; filter: drop-shadow(0 3px 2px rgba(40, 15, 5, .4)); }
+@media (prefers-reduced-motion: reduce) { .do-licht { animation: none; opacity: .5; } }
+.do-kiste img { position: relative; } .do-guck { z-index: 0; }
