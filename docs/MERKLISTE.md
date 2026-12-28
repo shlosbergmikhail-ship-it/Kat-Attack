@@ -145,3 +145,7 @@ Zweig `kaetzchen-k2-k4`, voller Testlauf mit 60 Dateien ohne Fehler.
 - [ ] Ausrufe des Kätzchens werden noch nicht vorgelesen
 - [ ] Disco-Musik auf einem echten Gerät anhören
 - [ ] Begrüßung, Bild 3 (`pro-3`): Kätzchen fehlt dort aus Platzgründen
+
+## Startseite (28.12., Entwurf Mike, Zweig `startseite`)
+- [ ] Probe auf der Prüfseite: Logo mit Baron, Knopf „Abenteuer starten“, Kätzchen auf dem Knopf, Sprüche `start-baron-1` bis `-3` (noch ohne Aufnahme, Gerätestimme). Nur beim ersten Start; ansehen mit `?start`. Vorlage: Zweig `vorschau/baron-start-9d2d37a`. Vor dem Übernehmen schaut Johannes drauf.
+- [x] Katzen-Disco: Die ausweichende Katze sperrt den anderen Läufer nicht mehr ein (`rette()` in `js/disco.js`).

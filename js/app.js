@@ -494,6 +494,13 @@
     stopSpeak(); const film = Vorspann.spiele('hafen'); markSeen('hafenfilm'); await film;
     await Vorspann.abspann(['Kapitel 2', 'Mäusehafen', ...(!kapitelOffen(1) || window.KAT_FORTSETZUNG ? ['Fortsetzung folgt …'] : [])], 'Zurück ins Katzenzimmer');
   }
+  // Startseite mit Logo (js/startseite.js); danach die Kätzchenwahl, mit vorhandenem Kätzchen gleich das Zimmer
+  function showStart() {
+    const da = !!katze();
+    STARTSEITE.zeige(seiteLeeren(), { knopf: da ? 'Weiterspielen' : 'Abenteuer starten', weiter: () => { stopSpeak(); if (window.STIMME) STIMME.still(); if (da) showZimmer(); else { showWahl(true); const w = $('.home.wahl'); if (w) w.classList.add('von-start'); } },
+      sprich: (id, text) => { if (!window.STIMME || !STIMME.spiele(id)) speak(text); } });
+    window.scrollTo(0, 0);
+  }
   function showWahl(erst = !katze()) {
     const app = seiteLeeren();
     const k = katze() || { variante: (KAETZCHEN[0] || {}).id, name: '' };
@@ -2373,6 +2380,7 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { kulisse: (ci, st) => (ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] || '' : ''), rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
-  showZimmer();
+  window.CatAttack = { kulisse: (ci, st) => (ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] || '' : ''), rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showStart, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  // Startseite nur beim allerersten Start (oder mit ?start zum Ansehen); automatische Tests ohne Animationen beginnen wie bisher mit der Kätzchenwahl
+  if (window.STARTSEITE && Element.prototype.animate && (!katze() || /[?&]start\b/.test(location.search))) showStart(); else showZimmer();
 })();
