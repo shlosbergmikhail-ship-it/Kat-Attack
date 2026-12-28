@@ -44,6 +44,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t([...hal.karton].join() === 'sitzt' && [...hal.schrank].join() === 'lang' && hal.bank.has('rolle'), 'Kätzchen: sitzt im Karton, liegt auf dem Schrank, schläft auf der Fensterbank');
     t(immerAnders && [...orte].sort().join() === 'bank,baum,karton,schrank,sessel', 'Kätzchen: Karton, Schrank, Fensterbank, Katzenbaum und Sessel, jedes Mal ein anderer Platz');
   }
+  { // Lehrkraft 28.12.: Wollknäuel antippen, das Kätzchen springt hin und stupst es weg, beim zweiten Mal zurück
+    CA.showZimmer(); const w = () => doc.querySelector('#z-wolle'), k = () => doc.querySelector('#z-katze').dataset.platz; w().click(); const eins = k() === 'wolle' && w().classList.contains('gerollt');
+    w().click(); t(eins && k() === 'wolle2' && !w().classList.contains('gerollt'), 'Wollknäuel: das Kätzchen springt hin und stupst es, hin und zurück');
+  }
   { // Lehrkraft 23.12.: Im Zimmer sitzt immer das gewählte Kätzchen, auch nach „Zurück“ statt „Fertig“ im Schrank
     const vorher = { ...CA.progress().kaetzchen }, bild = () => doc.querySelector('#z-katze .kz-figur > img').getAttribute('src'); let gut = true;
     for (const v of ['creme', 'sw', 'grau', 'rot']) {

@@ -649,7 +649,7 @@
             F.push({ transform: T(dx * (1 - t), y, (s + (1 - s) * t) * F6, dreh * v, 1 + .1 * Math.sin(Math.PI * t), 1), zIndex: t < .2 ? kiste(weg[i]) : t > .86 ? kiste(weg[i + 1]) : 6 });
           }
           const p = bewege(F, { duration: 430 + 330 * Math.min(1, weit), easing: 'linear', fill: 'forwards' }); vor.cancel(); return p.then(() => {
-            if (imSprung !== lauf) return; const flug = lauf.a; if (rein) { kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); } else bild.src = pose.schnuppert.src; const z = kiste(weg[i + 1]);
+            if (imSprung !== lauf) return; const flug = lauf.a; if (/^(wolle|maus)/.test(weg[i + 1])) kz.classList.toggle('links', weg[i + 1] !== 'wolle'); /* zum Spielzeug drehen */ if (rein) { kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); } else bild.src = pose.schnuppert.src; const z = kiste(weg[i + 1]);
             const l = bewege(rein ? [30, -5, 0].map(n => ({ transform: `translate(-50%, ${n}%)` })) : [{ transform: T(0, 0, 1, 0, 1.12, .74), zIndex: z }, { transform: T(0, 0, 1, 0, .97, 1.05), zIndex: z }, { transform: T(0, 0, 1, 0, 1, 1), zIndex: z }], { duration: 230, easing: 'ease-out' }); flug.cancel(); return l.then(() => satz(i + 1));
           });
         }).catch(() => {});
@@ -670,7 +670,15 @@
       huepfe('maus', () => { kz.classList.add('springt', 'tatzt', 'links'); kz.querySelector('.kz-figur > img').src = haschen.src; maus.classList.remove('schaukelt'); void maus.offsetWidth; maus.classList.add('schaukelt');
         landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt', 'links'); katzeLegen(kz, 'sitzt'); } }, 1700); });
     });
-    { const w = $('#z-wolle'); if (w) w.addEventListener('click', () => { const weg = w.classList.toggle('gerollt'); w.classList.remove('rollt', 'zurueck'); void w.offsetWidth; w.classList.add(weg ? 'rollt' : 'zurueck'); }); }
+    { // Wollknäuel (Lehrkraft 28.12.): Es wackelt, das Kätzchen springt hin und stupst es an, dann rollt es davon. Beim nächsten Mal kommt es von der anderen Seite.
+      const w = $('#z-wolle'); if (w) w.addEventListener('click', () => {
+        w.classList.remove('wackelt'); void w.offsetWidth; w.classList.add('wackelt');
+        if (imSprung || kz.classList.contains('schreck')) return; clearTimeout(landung);
+        const zurueck = w.classList.contains('gerollt');
+        huepfe(zurueck ? 'wolle2' : 'wolle', () => { kz.classList.add('springt', 'tatzt'); kz.classList.toggle('links', zurueck); kz.querySelector('.kz-figur > img').src = haschen.src;
+          w.classList.remove('wackelt'); w.classList.toggle('gerollt', !zurueck);
+          landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt', 'links'); katzeLegen(kz, 'sitzt'); } }, 1500); });
+      }); }
     let feld = 0;
     $('#z-tisch').addEventListener('click', () => {
       if (cafeDa) { stopSpeak(); const W = CatAttack.weltkarte; if (W) W.kapitel(cafe); else showHome(); return; }
