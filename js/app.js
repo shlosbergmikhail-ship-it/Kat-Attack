@@ -585,10 +585,10 @@
     const schild = namensschild(), hallo = gruss(), ankunft = !!(opts && opts.ankunft);
     // Nur eine Sache leuchtet: erst der neue Orden, dann der neue Ort, dann der Schrank (beim Gruß immer das Fenster)
     const blickfang = hallo ? 'karte' : neuOrden ? 'regal' : neuOrt ? 'karte' : schrankNeu() ? 'schrank' : '';
-    // Der Schachtisch (Lehrkraft 28.12.): erst steht nur ein Spielpferd darauf und hüpft beim Antippen wie ein Springer. Ist das
-    // Schachcafé erreicht, stehen alle Figuren bereit und der Tisch führt dorthin (im Testmodus zählt der Weg, nicht „alles offen“).
+    // Der Schachtisch (Lehrkraft 28.12.): Es steht immer eine Partie darauf. Beim Antippen setzt sich das Kätzchen ans Brett. Ist das Schachcafé
+    // erreicht, kommt eine Tasse dazu und der Tisch führt dorthin (im Testmodus zählt der Weg, nicht „alles offen“).
     const cafe = kapIndex('k5c'), cafeDa = cafe >= 0 && kapitelOffen(cafe) && (!ALLE_FREI || starsOf('kc-partie') > 0 || kapitelGeschafft(KAPITEL[kapIndex('k5')]));
-    const raumBild = b => (window.PRUEF_BILD || {})[b] || `bilder/${b}.webp?v=9`;
+    const raumBild = b => (window.PRUEF_BILD || {})[b] || `bilder/${b}.webp?v=10`;
     const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : NUR_K1 ? 'Kapitel 1 geschafft! Auf der Landkarte kannst du alles wiederholen.' : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer${hallo ? ' mit-gruss' : ''}">
       <div class="zimmer-kopf${kapitelGeschafft(KAPITEL[0]) ? ' filme' : ''}"><h1>Mein Zimmer</h1>${schild ? `<div class="namensschild${ehrentitel() ? '' : ' nur-name'}">${ehrentitel() && katze().name ? `<span class="nur-vorlesen">${escHtml(katze().name)} · </span>${escHtml(ehrentitel())}` : escHtml(schild)}</div>` : ''}<button class="linkbtn" id="z-vorspann">▶ Vorspann${kapitelGeschafft(KAPITEL[0]) ? '' : ' ansehen'}</button>${window.Vorspann && kapitelGeschafft(KAPITEL[0]) ? '<button class="linkbtn" id="z-hafenfilm">▶ Hafenfilm</button>' : ''}<button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
@@ -600,7 +600,7 @@
         <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><i class="zi-moebel" style="background-image:url(${raumBild('zimmer-schrank')})"></i><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
         <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="zi-bretter" aria-hidden="true"><i></i><i></i><i></i></span><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${ordenBild(o, ordenGold(o))}</i>` : '<i></i>').join('')}${pokalGewonnen() ? `<i class="pokal-da">${POKAL_BILD}</i>` : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
         <img class="karton hinten" src="bilder/karton-hinten.webp?v=1" alt="" draggable="false"><button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${ankunft ? (platz = 'karton') : katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button><img class="karton vorn" src="bilder/karton-vorn.webp?v=1" alt="" draggable="false">${katze().name ? `<span class="kiste-name" aria-hidden="true" style="--n:${Math.max(4, katze().name.length)}">${escHtml(katze().name)}</span>` : ''}
-        <img class="zi-sessel" src="${raumBild('zimmer-sessel')}" alt="" draggable="false"><button type="button" class="zi-tisch${cafeDa ? ' cafe' : ''}" id="z-tisch" aria-label="${cafeDa ? 'Schachtisch: ins Schachcafé' : 'Schachtisch mit Spielpferd'}"><img src="${raumBild(cafeDa ? 'zimmer-tisch-voll' : 'zimmer-tisch')}" alt="" draggable="false">${cafeDa ? (window.ZIMMERDINGE ? ZIMMERDINGE.tasse() : '') : '<img class="pferd" src="bilder/rennen-springer-hell.webp?v=1" alt="" draggable="false">'}</button>
+        <img class="zi-sessel" src="${raumBild('zimmer-sessel')}" alt="" draggable="false"><button type="button" class="zi-tisch${cafeDa ? ' cafe' : ''}" id="z-tisch" aria-label="${cafeDa ? 'Schachtisch: ins Schachcafé' : 'Schachtisch: Dein Kätzchen setzt sich ans Brett'}"><img src="${raumBild('zimmer-tisch')}" alt="" draggable="false">${cafeDa && window.ZIMMERDINGE ? ZIMMERDINGE.tasse() : ''}</button>
         ${window.ZIMMERDINGE ? ZIMMERDINGE.wolle() : ''}<button type="button" class="zi-maus" id="z-maus" aria-label="Spielmaus am Katzenbaum"><svg viewBox="0 0 60 120" aria-hidden="true"><path d="M30 0V72" stroke="#4a2208" stroke-width="5"/><path d="M30 0V72" stroke="#f3dfb4" stroke-width="2.4"/><path d="M44 106q12 8 12-6" fill="none" stroke="#4a2208" stroke-width="3" stroke-linecap="round"/><g stroke="#4a2208" stroke-width="3"><circle cx="15" cy="76" r="10" fill="#f2a3a0"/><circle cx="45" cy="76" r="10" fill="#f2a3a0"/><path d="M30 68c14 0 20 12 18 24-2 11-9 18-18 18s-16-7-18-18c-2-12 4-24 18-24Z" fill="#b9b4b0"/></g><circle cx="23" cy="88" r="3" fill="#2b1608"/><circle cx="37" cy="88" r="3" fill="#2b1608"/><ellipse cx="30" cy="98" rx="4" ry="3" fill="#e06b6b"/></svg></button><button type="button" class="zi-lampe" id="z-lampe" aria-label="Laterne an- und ausmachen"></button>
         <span class="zi-sonne" aria-hidden="true"></span><span class="zi-licht" aria-hidden="true"></span>      </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
@@ -649,7 +649,7 @@
             F.push({ transform: T(dx * (1 - t), y, (s + (1 - s) * t) * F6, dreh * v, 1 + .1 * Math.sin(Math.PI * t), 1), zIndex: t < .2 ? kiste(weg[i]) : t > .86 ? kiste(weg[i + 1]) : 6 });
           }
           const p = bewege(F, { duration: 430 + 330 * Math.min(1, weit), easing: 'linear', fill: 'forwards' }); vor.cancel(); return p.then(() => {
-            if (imSprung !== lauf) return; const flug = lauf.a; if (/^(wolle|maus)/.test(weg[i + 1])) kz.classList.toggle('links', weg[i + 1] !== 'wolle'); /* zum Spielzeug drehen */ if (rein) { kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); } else bild.src = pose.schnuppert.src; const z = kiste(weg[i + 1]);
+            if (imSprung !== lauf) return; const flug = lauf.a; if (/^(wolle|maus|sessel)/.test(weg[i + 1])) kz.classList.toggle('links', /^(wolle2|maus)$/.test(weg[i + 1])); /* zum Spielzeug drehen */ if (rein) { kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); } else bild.src = pose.schnuppert.src; const z = kiste(weg[i + 1]);
             const l = bewege(rein ? [30, -5, 0].map(n => ({ transform: `translate(-50%, ${n}%)` })) : [{ transform: T(0, 0, 1, 0, 1.12, .74), zIndex: z }, { transform: T(0, 0, 1, 0, .97, 1.05), zIndex: z }, { transform: T(0, 0, 1, 0, 1, 1), zIndex: z }], { duration: 230, easing: 'ease-out' }); flug.cancel(); return l.then(() => satz(i + 1));
           });
         }).catch(() => {});
@@ -679,10 +679,10 @@
           w.classList.remove('wackelt'); w.classList.toggle('gerollt', !zurueck);
           landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt', 'links'); katzeLegen(kz, 'sitzt'); } }, 1500); });
       }); }
-    let feld = 0;
     $('#z-tisch').addEventListener('click', () => {
       if (cafeDa) { stopSpeak(); const W = CatAttack.weltkarte; if (W) W.kapitel(cafe); else showHome(); return; }
-      if (window.ZIMMERDINGE) feld = ZIMMERDINGE.springe($('#z-tisch .pferd'), feld);
+      if (imSprung || kz.classList.contains('schreck')) return; clearTimeout(landung); // Das Kätzchen setzt sich in den Sessel und greift nach den Figuren
+      huepfe('sessel', () => { kz.classList.add('springt', 'tatzt'); kz.querySelector('.kz-figur > img').src = haschen.src; landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt'); katzeLegen(kz, 'sitzt'); } }, 1500); });
     });
     $('#z-lampe').addEventListener('click', () => { const r = $('.raum'); r.dataset.lampe = r.dataset.lampe === 'aus' ? '' : 'aus'; });
     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });

@@ -124,9 +124,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Tageszeit im Fenster (27.12.): nach der Uhr des Geräts und dem Sonnenstand
   { const F = C2.fenster, um = (m, h) => F.zeit(new Date(2026, m, 21, h, 0));
     t(['nacht', 'tag', 'nacht'].join() === [2, 12, 23].map(h => um(11, h)).join() && um(5, 19) === 'tag' && um(11, 19) === 'nacht', 'Fenster: mittags Tag, nachts Nacht, um 19 Uhr im Juni hell und im Dezember dunkel'); }
-  // Schachtisch (28.12.): erst Spielpferd, ab dem Schachcafé der Weg dorthin
+  // Schachtisch (28.12.): das Kätzchen setzt sich ans Brett, ab dem Schachcafé der Weg dorthin
   { const tisch = () => d2.querySelector('#z-tisch'), P2 = C2.progress(), merk = Object.assign({}, P2.stars);
-    const p = tisch().querySelector('.pferd'), vor = p && p.style.left; tisch().click(); t(!!p && p.style.left !== vor && !!d2.querySelector('.zimmer'), 'Schachtisch: Das Spielpferd hüpft, man bleibt im Zimmer');
+tisch().click(); t(!tisch().classList.contains('cafe') && d2.querySelector('#z-katze').dataset.platz === 'sessel' && !!d2.querySelector('.zimmer'), 'Schachtisch: Das Kätzchen setzt sich ans Brett, man bleibt im Zimmer');
     t(d2.querySelector('.kiste-name').textContent === 'Kralle', 'Kiste: Der Spitzname steht auf der Pappe');
     C2.KAPITEL.slice(0, 5).forEach(k => k.stationen.forEach(x => { P2.stars[x.id] = 2; })); C2.showZimmer(); await sleep(50); d2.querySelectorAll('.overlay').forEach(o => o.remove());
     const da = tisch().classList.contains('cafe'); tisch().click(); await sleep(50); t(da && /Schachcafé/.test(d2.querySelector('.wk-kapitel').textContent), 'Schachtisch: Nach dem Mattturm führt er ins Schachcafé');
