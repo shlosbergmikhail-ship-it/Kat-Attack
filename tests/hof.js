@@ -48,6 +48,13 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   { doc.querySelectorAll('.overlay').forEach(x => x.remove()); const x = CA.findStation('k4-ziel'); CA.openStation(x.ci, x.i); const h = doc.createElement('div'); h.className = 'overlay'; doc.body.appendChild(h); await sleep(700);
     const f = doc.querySelector('.ar-rand > .ho-fanfare'), an = () => f.classList.contains('spielt'), zu = an(); doc.querySelectorAll('.overlay').forEach(e => e.remove()); await sleep(400); const los = an(); f.classList.remove('spielt'); f.click();
     t(!zu && los && an() && ['brett-hof', 'fanfare'].every(b => fs.existsSync(path.join(root, 'bilder', b + '.webp'))), 'Fanfare spielt nach der Einleitung und beim Antippen'); }
+  // Trompetenstoß bei Schach (28.12.)
+  { const probe = async (st, a, b) => { const x = doc.createElement('div'); x.innerHTML = '<div class="board-wrap"></div>'; doc.body.appendChild(x); const H = w.HOF(x, st), fig = o => Object.entries(o).map(([id, [p, sq]]) => ({ id, p, sq })); H.gezeichnet(fig(a)); H.gezeichnet(fig(b)); H.gezeichnet(fig(b)); await sleep(470); const r = x.querySelector('.ho-fanfare').classList.contains('spielt'); x.remove(); return r; };
+    const A = { 1: ['K', 0], 2: ['R', 8], 3: ['k', 60] }, S1 = { ...A, 2: ['R', 12] };
+    t(await probe({}, A, S1), 'Weiß gibt Schach: Trompetenstoß');
+    t(!await probe({}, A, { ...A, 2: ['R', 10] }), 'Zug ohne Schach: still');
+    t(!await probe({ typ: 'checkquiz' }, A, S1), '„Schach oder nicht?“: Die Trompete verrät nichts');
+    t(!await probe({}, A, { 4: ['K', 0], 5: ['R', 12], 6: ['k', 60] }) && !await probe({}, S1, { ...S1, 3: ['k', 52] }), 'Neue Aufgabe oder Zug des schwarzen Königs: still'); }
   t(errors.length === 0, 'Keine Fehler ' + errors.slice(0, 3).join(' | '));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
 })();
