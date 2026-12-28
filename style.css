@@ -1372,7 +1372,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .mein-kaetzchen.links .kz-figur > img { transform: scaleX(-1); }
 .mein-kaetzchen.tatzt .kz-figur { animation: zi-tatzen .42s ease-in-out 4 alternate; } @keyframes zi-tatzen { from { transform: rotate(-3deg); } to { transform: rotate(5deg) translateX(3%); } }
 /* Licht: Sonne auf dem Teppich, abends Dämmerung mit warmer Laterne */
-.zi-licht, .zi-sonne { position: absolute; inset: 0; pointer-events: none; z-index: 5; } .zi-sonne { z-index: 0; }
+.zi-licht, .zi-sonne { position: absolute; inset: 0; pointer-events: none; z-index: 7; } .zi-sonne { z-index: 0; }
 .zi-sonne { opacity: 0; background: linear-gradient(rgba(255, 244, 200, .5), rgba(255, 238, 180, .22)); -webkit-mask: radial-gradient(ellipse 30% 13% at 47% 83%, #000 35%, transparent); mask: radial-gradient(ellipse 30% 13% at 47% 83%, #000 35%, transparent); }
 .raum[data-zeit=tag] .zi-sonne { opacity: .75; } .raum[data-zeit=morgen] .zi-sonne { opacity: .8; background: linear-gradient(rgba(255, 205, 150, .55), rgba(255, 196, 150, .25)); }
 .zi-licht { mix-blend-mode: multiply; -webkit-clip-path: inset(0 round 20px); clip-path: inset(0 round 20px); } .zi-bild { border-radius: 20px; overflow: hidden; } .raum[data-zeit=abend] .zi-licht { background: radial-gradient(circle at var(--lx) var(--ly), #fff6e0 0 8%, #ffdcae 26%, #dfa27c 62%, #c98a78 100%); }
