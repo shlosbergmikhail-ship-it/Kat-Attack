@@ -505,3 +505,6 @@ Modell `bfl-flux-2-klein-9b`, Vorlage für den Stil: Bild 118, 27.12.2026, je ei
 Modell `bfl-flux-2-klein-9b`, Vorlage für den Stil: Bild 108, 27.12.2026, je ein Lauf mit 4 Bildern (zusammen 8 Credits). Verwendet: Mattfalle `asset_ra7zG6S5EDJVn5h1vHk4rpXs` (Seed 5101), Turmsturm `asset_kFh5Ve8PzMmq3ZeNFrWMdMsK` (Seed 5102). Freigestellt mit `tools/turm/bonus.py`; Quellen `docs/bilder/figuren/turm-mattfalle.jpg` und `turm-turmsturm.jpg`.
 
 Zusammengesetzte Turmvorlage zum Weiterbearbeiten: `docs/bilder/figuren/turm-gross.jpg` (Eingabe für `tools/turm/turm.py`).
+
+**146 bis 148. Turmwächterin Wolke, drei Posen** (`k5-start-3`, `k5-baron-2`, `k5-dank`, `k5t-dank`)  
+Modell `bfl-flux-2-klein-9b`, Vorlage `wolke.jpg` (`asset_f1mWvr2nRayEHxC2f6Djy86D`), 28.12.2026, je ein Lauf mit 4 Bildern (zusammen 12 Credits). Verwendet: traurig `asset_2bpngrTM647QyKfpJRUyWv6W` (Seed 5201), zeigt hinauf `asset_qtp9EWBJACFk7c4s49G1kTmo` (Seed 5202), strahlt `asset_PNPB3yA9DS2hdyuWfGdRkXQx` (Seed 5203). Quellen `docs/bilder/figuren/wolke-traurig.jpg`, `wolke-zeigt.jpg`, `wolke-strahlt.jpg`; eingebaut mit `tools/wolke/einbau.py`. Ersetzt die Figuren aus `wolke-posen.jpg`, die ein anderes Gesicht hatten.
