@@ -938,7 +938,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .home.zimmer .mein-kaetzchen[data-haltung=lang] { aspect-ratio: 480 / 230; }
 .home.zimmer .mein-kaetzchen .kz-figur { position: absolute; left: 0; right: 0; bottom: 0; width: auto; }
 .mein-kaetzchen .kz-figur > img { clip-path: inset(0 0 0 0); transition: clip-path .15s .1s; }
-.mein-kaetzchen[data-platz=karton] .kz-figur > img { clip-path: inset(0 0 34% 0); transition-delay: .4s; }
+.mein-kaetzchen[data-platz=karton] .kz-figur > img { clip-path: inset(0 0 20% 0); transition-delay: .4s; }
 .mein-kaetzchen[data-platz=karton] .kz-trage.pfote { bottom: 40%; right: -4%; }
 .mein-kaetzchen.huepft .kz-figur { animation: kz-huepf .6s ease-in-out; }
 @keyframes kz-huepf { 0% { transform: scale(1.06, .9); } 45% { transform: translateY(-34%) scale(.96, 1.06); } 88% { transform: translateY(0) scale(1.06, .92); } 100% { transform: none; } }
@@ -1398,7 +1398,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .zimmer .karton { left: 43%; bottom: 11%; width: 17.5%; } .kiste-name { left: 51.9%; bottom: 19.9%; font-size: min(3.25cqw, calc(10.4cqw / (var(--n) * .6))); }
   .home.zimmer .mein-kaetzchen[data-platz=karton] { left: 51.75%; bottom: 15.7%; width: 10.2%; }
   .home.zimmer .mein-kaetzchen[data-platz=bank] { left: 52%; bottom: 36.4%; width: 10%; } .home.zimmer .mein-kaetzchen[data-platz=bank][data-haltung=rolle] { left: 51.5%; bottom: 36%; width: 14.5%; }
-  .home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 10%; bottom: 74.2%; width: 13%; } .home.zimmer .mein-kaetzchen[data-platz=sessel] { left: 17%; bottom: 13.4%; width: 9%; }
+  .home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 10%; bottom: 74.2%; width: 13%; } .home.zimmer .mein-kaetzchen[data-platz=schrank][data-haltung=sitzt] { width: 10.4%; } .home.zimmer .mein-kaetzchen[data-platz=sessel] { left: 17%; bottom: 13.4%; width: 9%; }
   .zi-baum { left: 68%; top: auto; bottom: 11%; width: 15%; } .home.zimmer .mein-kaetzchen[data-platz=baum] { left: 72.8%; bottom: 33.2%; width: 8%; } .home.zimmer .mein-kaetzchen[data-platz=baum][data-haltung=rolle] { bottom: 32.6%; width: 10.6%; } .home.zimmer .mein-kaetzchen[data-platz=maus] { left: 77%; bottom: 13%; width: 9%; } .home.zimmer .mein-kaetzchen[data-platz=wolle] { left: 50.4%; bottom: 3%; width: 9.4%; } .home.zimmer .mein-kaetzchen[data-platz=wolle2] { left: 75.6%; bottom: 3%; width: 9.4%; } .home.zimmer .mein-kaetzchen.tatzt { width: 12%; }
   .zi-maus { left: 67.1%; top: 70.2%; width: 3.6%; } .zi-lampe { left: 74.5%; top: 6%; width: 9%; height: 15%; }
   .zi-sonne { -webkit-mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); }
@@ -1417,9 +1417,9 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .home.zimmer.mit-gruss .raum { min-width: 0; width: min(100%, max(262px, calc((var(--vh) - 316px) * .753))); } .home.zimmer .zimmer-gruss p { font-size: 15.5px; line-height: 1.32; } .home.zimmer .zimmer-gruss { padding-top: 8px; padding-bottom: 8px; } .home.zimmer.mit-gruss .btn.weiterlernen { margin-top: 10px; min-height: 62px; } }
 /* Der Gag mit der Kiste: nur die Ohren schauen heraus, beim Antippen ein Schreck */
 .mein-kaetzchen .kz-figur { transition: transform .35s ease-in; }
-.home.zimmer .mein-kaetzchen.ohren .kz-figur { transform: translateY(50%); animation: zi-ohren 5s ease-in-out 1s infinite; }
+.home.zimmer .mein-kaetzchen.ohren .kz-figur { transform: translateY(62%); animation: zi-ohren 5s ease-in-out 1s infinite; }
 .home.zimmer .mein-kaetzchen.ohren .kz-figur > img { clip-path: inset(0 0 62% 0); transition-delay: 0s; } .mein-kaetzchen.ohren .kz-trage { display: none; }
-@keyframes zi-ohren { 0%, 62%, 100% { transform: translateY(50%); } 68%, 80% { transform: translateY(38%); } 72%, 76% { transform: translateY(38%) rotate(-3deg); } 74%, 78% { transform: translateY(38%) rotate(3deg); } 88% { transform: translateY(51%); } }
+@keyframes zi-ohren { 0%, 62%, 100% { transform: translateY(62%); } 68%, 80% { transform: translateY(48%); } 72%, 76% { transform: translateY(48%) rotate(-3deg); } 74%, 78% { transform: translateY(48%) rotate(3deg); } 88% { transform: translateY(64%); } }
 .home.zimmer .mein-kaetzchen.schreck { width: 27%; animation: zi-vorn .95s both; } @keyframes zi-vorn { 0%, 14% { z-index: 3; } 15%, 100% { z-index: 8; } } .home.zimmer .mein-kaetzchen.schreck .kz-figur { animation: zi-schreck .95s both; }
 @keyframes zi-schreck { 0% { transform: translateY(40%) scale(.9, .7); } 22% { transform: translateY(-62%) scale(1.02, 1.12); } 32% { transform: translateY(-72%) rotate(-5deg); } 42% { transform: translateY(-74%) rotate(5deg); } 52% { transform: translateY(-74%) rotate(-5deg); } 62% { transform: translateY(-74%) rotate(4deg); } 74% { transform: translateY(-70%); } 100% { transform: translateY(-30%) scale(.8, .74); } }
 .mein-kaetzchen.schreck::after { content: '!'; position: absolute; left: 92%; bottom: 128%; font-size: clamp(34px, 11cqw, 84px); font-weight: 900; line-height: 1; color: #f08a3c; -webkit-text-stroke: 2px #4a2208; animation: zi-ausruf .95s both; }

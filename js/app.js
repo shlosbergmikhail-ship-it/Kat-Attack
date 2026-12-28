@@ -653,9 +653,8 @@
         const kiste = p => p === 'karton' || p === 'sessel' ? 3 : 6, duck = (d, sy) => T(dx, dy, s, d * v, 2 - sy, sy), raus = weg[i] === 'karton', rein = weg[i + 1] === 'karton';
         // Aus der Kiste: erst hinter der Pappe ducken; in die Kiste: hineinplumpsen und wieder herausschauen
         const fliegen = () => { kz.dataset.platz = weg[i]; if (raus) kz.classList.remove('springt'); const f = KS && KS.flug(kz, kzId2, A, Z, { links, raus, rein, hoch, ebeneA: kiste(weg[i]), ebeneB: kiste(weg[i + 1]), hart: /schrank|karton/.test(weg[i + 1]), kurz: i > 0, beiLandung() { kz.dataset.platz = weg[i + 1]; } }); return f; };
-        const danach = f => { lauf.a = { cancel: f.ab }; return f.fertig.then(gut => { if (imSprung !== lauf) return; kz.dataset.platz = weg[i + 1]; kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); if (rein) return bewege([30, -5, 0].map(n => ({ transform: `translate(-50%, ${n}%)` })), { duration: 230, easing: 'ease-out' }).then(() => satz(i + 1)); satz(i + 1); }); };
-        if (KS && raus && KS.kann && KS.kann(kzId2)) { kz.classList.remove('springt', 'links'); kz.dataset.platz = 'karton'; bewege([0, 20, 17, 24, 26].map(n => ({ transform: `translate(-50%, ${n}%)`, zIndex: 3 })), { duration: 330, easing: 'ease-in-out', fill: 'forwards' }).then(() => { if (imSprung !== lauf) return; const alt = lauf.a, f = fliegen(); alt.cancel(); if (f) return danach(f); imSprung = null; kz.dataset.platz = ziel; fertig(); }).catch(() => {}); return; }
-        if (!raus) { kz.classList.remove('springt', 'links'); const f = fliegen(); if (f) { danach(f).catch(() => {}); return; } kz.classList.add('springt'); kz.classList.toggle('links', links); kz.dataset.platz = weg[i + 1]; }
+        const danach = f => { lauf.a = { cancel: f.ab }; return f.fertig.then(gut => { if (imSprung !== lauf) return; kz.dataset.platz = weg[i + 1]; kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); if (rein && !f.kartonFertig) return bewege([30, -5, 0].map(n => ({ transform: `translate(-50%, ${n}%)` })), { duration: 230, easing: 'ease-out' }).then(() => satz(i + 1)); satz(i + 1); }); };
+        if (!raus || (KS && KS.kann && KS.kann(kzId2))) { kz.classList.remove('springt', 'links'); const f = fliegen(); if (f) { danach(f).catch(() => {}); return; } kz.classList.add('springt'); kz.classList.toggle('links', links); kz.dataset.platz = weg[i + 1]; }
         // Ohne WebGL: Einzelbilder. In der Kiste duckt es sich hinter der Pappe, sonst wackelt es mit dem Po
         if (raus) { kz.classList.remove('springt'); kz.dataset.platz = 'karton'; } else bild.src = pose.duck.src;
         bewege(raus ? [0, 20, 17, 24, 26].map(n => ({ transform: `translate(-50%, ${n}%)` })) : [{ transform: duck(0, 1) }, { transform: duck(3, .84) }, { transform: duck(-3, .82) }, { transform: duck(3, .82) }, { transform: duck(-2, .78) }].map(k => ({ ...k, zIndex: kiste(weg[i]) })), { duration: i ? 190 : 400, easing: 'ease-in-out', fill: 'forwards' }).then(() => {
@@ -680,7 +679,7 @@
     kz.addEventListener('click', () => { // aufwachen, hüpfen, am neuen Platz wieder hinlegen
       if (kz.classList.contains('schreck') || erschrecken()) return;
       if (imSprung) return; clearTimeout(landung);
-      const nach = katzenPlatz(); huepfe(nach, () => { const h = katzenHaltung(nach); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); if (nach === 'karton' && Math.random() < .7) landung = setTimeout(ducken, 1100); }, 650); });
+      const nach = katzenPlatz(); huepfe(nach, () => { const h = katzenHaltung(nach); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); if (nach === 'karton' && Math.random() < .7) landung = setTimeout(ducken, 5200); }, 650); });
     });
     // Zum Spielen: Die Maus am Katzenbaum schaukelt, das Kätzchen springt hin und hascht danach. Die Laterne lässt sich ausknipsen.
     const haschen = new Image(); haschen.src = `bilder/kz-${variante().id || 'rot'}-tatzt.webp?v=2`;
