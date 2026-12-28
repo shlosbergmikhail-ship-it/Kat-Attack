@@ -675,7 +675,7 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 12 Läufe mit je 3 Bildern (36 Credits
 Nr. 204 bis 215 sind seit 28.12. im Spiel: `rot` = Wirbelwind, `grau` = Schleckermaul, `sw` = Schlaukopf, `creme` = Spürnase, `weiss` = Wolkengucker, `plauder` = Plaudertasche.
 
 **216 bis 222. Schachcafé: Krümel sitzt gegenüber, Tisch im Café** (`bilder/cafe-kr-*.webp`, `cafe-holz.webp`, `cafe-tasse.webp`, `cafe-kuchen.webp`)  
-Modell `bfl-flux-2-klein-9b`, 28.12.2026, 21 Credits (zwei Läufe mit 4 Bildern, fünf mit 2, einer mit 3). Vorlage für 216: Krümel aus der Geschichte (`docs/bilder/figuren/kruemel.png`, als `asset_GwMPvymcuayeqsrmEaReLeAe` hochgeladen), für 217 bis 221: Bild 216. Quellen `docs/bilder/figuren/cafe/`, zusammengesetzt mit `tools/cafe/bauen.py`. Der Brettrahmen (`brett-cafe.webp`) ist gezeichnet, der Raum (`cafe-raum.webp`) stammt aus der Geschichte (`cafe-innen.jpg`), beides ohne Credits.
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 21 Credits (zwei Läufe mit 4 Bildern, fünf mit 2, einer mit 3). Vorlage für 216: Krümel aus der Geschichte (`docs/bilder/figuren/kruemel.png`, als `asset_GwMPvymcuayeqsrmEaReLeAe` hochgeladen), für 217 bis 221: Bild 216. Quellen `docs/bilder/figuren/cafe/`, zusammengesetzt mit `tools/cafe/bauen.py`. Der Raum (`cafe-raum.webp`) stammt aus der Geschichte (`cafe-innen.jpg`), ohne Credits.
 
 | Nr. | Was | Kennung | Seed |
 |---|---|---|---|
@@ -686,3 +686,6 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 21 Credits (zwei Läufe mit 4 Bildern,
 | 220 | staunt über das Matt | `asset_cEHqGLMHc9xfDAyYf2iceabf` | 8124 |
 | 221 | (verworfen: grimmiges Grübeln) | `asset_HQpWF7nzvt674HeGjMEsXLE8` | 8121 |
 | 222 | Tisch von oben mit Tasse und Kuchen | `asset_YrHtnnHyS2B8aKvwwdU9en7x` | 8111 |
+
+**223. Schachcafé: Das Brett ist eine Torte** (`bilder/brett-cafe.webp`, Idee von Johannes)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits), keine Vorlage. Verwendet: `asset_E3Zrvs12hXGctcb6exUamR4m` (Seed 8211, Entwurf d). Quelle `docs/bilder/figuren/cafe/torte.jpg`; Sahnetupfen, Erdbeeren, Beeren und Schokoröllchen sind einzeln herausgelöst und mit `tools/cafe/torte.py` verteilt, Glasur und Biskuitfelder sind gezeichnet. Nicht verwendete Rahmenentwürfe (Schokolade, Holz, Karodecke, Tablett, rosa Torte): 10 Credits, Seeds 8201 bis 8204 und 8212.
