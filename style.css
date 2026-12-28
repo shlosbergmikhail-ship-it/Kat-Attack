@@ -906,8 +906,6 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .wandkarte .wk-bau.zu { filter: none; opacity: .5; } .wandkarte .wk-glanz { animation: none; }
 .home.zimmer .objekt.regal-moebel { left: 68%; top: 27%; width: 30%; height: 53%; }
 .home.zimmer .objekt:active { transform: none; box-shadow: none; }
-.home.zimmer .objekt.neu:not(.karte) { box-shadow: inset 0 0 0 .7cqw rgba(255, 224, 130, .95), inset 0 0 4cqw .5cqw rgba(255, 214, 102, .6); }
-@media (hover: hover) { .home.zimmer .objekt:hover { filter: none; background: radial-gradient(closest-side, rgba(255, 231, 150, .42), rgba(255, 231, 150, 0)); } }
 .schildchen { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); box-sizing: border-box; width: 98%; padding: .7cqw .4cqw .9cqw; display: flex; flex-direction: column; align-items: center; background: #fff4e0; border: max(2px, .45cqw) solid var(--ink); border-radius: 2cqw; box-shadow: 0 .5cqw 0 var(--ink); line-height: 1.15; }
 .objekt.karte .schildchen { top: 0; bottom: auto; z-index: 1; width: max-content; min-width: 46%; max-width: 84%; padding-left: 1.6cqw; padding-right: 1.6cqw; }
 .home.zimmer .schildchen b { font-size: clamp(14px, 3.3cqw, 20px); }
@@ -1334,18 +1332,31 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .regal-faecher i:not(.da):not(.pokal-da) { width: calc(var(--med) * .66); height: calc(var(--med) * .66); margin-bottom: .5cqw; background: rgba(122, 61, 20, .07); border: max(1px, .3cqw) dashed rgba(122, 61, 20, .38); box-sizing: border-box; }
 /* Keine Schilder: Die Dinge laden selbst ein. Der Name bleibt für Vorleseprogramme da. */
 .home.zimmer .objekt .schildchen { position: absolute; width: 1px; height: 1px; min-width: 0; padding: 0; margin: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.home.zimmer .objekt.neu:not(.karte) { box-shadow: none; }
 .objekt.schrank, .objekt.regal-moebel { transform-origin: 50% 100%; } .home.zimmer .objekt.schrank, .home.zimmer .objekt.regal-moebel { transition: transform .16s ease-out; }
 @media (hover: hover) { .home.zimmer .objekt.schrank:hover, .home.zimmer .objekt.regal-moebel:hover { transform: scale(1.045); filter: none; } }
 .home.zimmer .objekt.schrank:active, .home.zimmer .objekt.regal-moebel:active { transform: scale(.95, .93); }
-/* Einladen, immer nur eins: die Pfote im Fenster hüpft, ab und zu wackelt der Schrank, dann blinkt das Regal. Gibt es etwas Neues, lockt nur das. */
+/* Einladen ohne Leuchten (Rückmeldung 28.12.: „Der Schrank, die Regale und das Fenster leuchten so aufdringlich“), immer nur eins: Der Wind öffnet das Fenster
+   (js/fenster.js). Gibt es im Schrank etwas Neues, schwingt seine Tür und drinnen schimmert es kurz; auf dem Regal hüpft nur der neueste Orden. */
 .fe-huepf { animation: fe-huepf 1.5s cubic-bezier(.35, 0, .65, 1) infinite alternate; } @keyframes fe-huepf { from { transform: translateY(4px); } to { transform: translateY(-20px); } }
 .fe-welle { animation: fe-welle 3s ease-out infinite; } @keyframes fe-welle { 0% { transform: scale(.4); opacity: 0; } 25% { opacity: .95; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
-.schrank .zi-moebel { transform-origin: 50% 100%; animation: zi-wackeln 14s ease-in-out 4s infinite; } @keyframes zi-wackeln { 0%, 7%, 100% { transform: none; } 1.5%, 4.5% { transform: rotate(-1.8deg) scale(1.02); } 3%, 6% { transform: rotate(1.8deg) scale(1.02); } }
-.regal-moebel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255, 250, 220, .75) 50%, transparent 58%) 160% 0 / 260% 100% no-repeat; animation: zi-schimmer 14s ease-in-out 9s infinite; } @keyframes zi-schimmer { 0% { background-position: 160% 0; } 10%, 100% { background-position: -60% 0; } }
-.raum[data-neu=schrank] .regal-moebel::after, .raum[data-neu=regal] .schrank .zi-moebel, .raum[data-neu=karte] .schrank .zi-moebel, .raum[data-neu=karte] .regal-moebel::after { animation: none; } .raum[data-neu=schrank] .fe-huepf, .raum[data-neu=regal] .fe-huepf, .raum[data-neu=schrank] .fe-welle, .raum[data-neu=regal] .fe-welle { animation-play-state: paused; }
-.raum[data-neu=schrank] .schrank .zi-moebel, .raum[data-neu=regal] .regal-faecher { filter: drop-shadow(0 0 .8cqw #fff0b0) drop-shadow(0 0 2.2cqw #ffcf4d); transform-origin: 50% 100%; animation: zi-locken 2.2s ease-in-out infinite; } @keyframes zi-locken { 0%, 60%, 100% { transform: none; } 15%, 45% { transform: scale(1.03, 1.045); } 30% { transform: scale(1.03, 1.045) rotate(1.2deg); } }
-.raum[data-neu=karte] .fe-huepf { animation-duration: .75s; }
+.raum[data-neu=schrank] :is(.fe-huepf, .fe-welle), .raum[data-neu=regal] :is(.fe-huepf, .fe-welle) { animation-play-state: paused; }
+.fe-pfote { transition: opacity .6s .9s; } .raum:not(.fe-offen) .fe-pfote { opacity: 0; }
+.fe-rahmen { position: absolute; left: var(--bx); top: var(--by); width: var(--bw); height: var(--bh); z-index: 0; overflow: hidden; perspective: 62cqw; pointer-events: none; }
+.fe-fluegel { position: absolute; top: 0; left: 0; width: 50.2%; height: 100%; transform-origin: 0 50%; transition: transform 1.25s cubic-bezier(.45, .05, .3, 1.1); } .fe-fluegel.rechts { left: auto; right: 0; transform-origin: 100% 50%; transition-delay: .09s; }
+.fe-offen .fe-fluegel.links { transform: rotateY(83deg); } .fe-offen .fe-fluegel.rechts { transform: rotateY(-83deg); }
+.fe-sofort .fe-fluegel { transition: none; } .fe-schnell .fe-fluegel { transition-duration: .5s; transition-delay: 0s; }
+.fe-boe .fe-fluegel { animation: fe-boe 2.6s ease-in-out; } @keyframes fe-boe { 25% { rotate: y -16deg; } 60% { rotate: y 3deg; } } .fe-boe .fe-fluegel.rechts { animation-name: fe-boe-r; } @keyframes fe-boe-r { 25% { rotate: y 16deg; } 60% { rotate: y -3deg; } }
+.fe-vorn { position: absolute; inset: 0; }
+.fe-wind { position: absolute; left: 0; width: 100%; z-index: 0; pointer-events: none; }
+.zi-spalt { position: absolute; inset: 0; clip-path: polygon(60.5% 14%, 76.5% 15.5%, 76.5% 86%, 60.5% 87%); background: radial-gradient(40% 34% at 68% 46%, rgba(255, 226, 140, .95), rgba(255, 196, 80, .45) 55%, transparent); mix-blend-mode: screen; opacity: 0; }
+.zi-tuer { position: absolute; inset: 0; background-size: 100% 100%; clip-path: polygon(74.4% 14.2%, 85.5% 14.4%, 85.5% 83.5%, 74.4% 86.9%); transform-origin: 85.5% 50%; }
+.raum[data-neu=schrank] .zi-tuer { animation: zi-tuer 9s ease-in-out 3.2s infinite; } @keyframes zi-tuer { 0%, 22%, 100% { transform: none; } 6% { transform: scaleX(1.75); } 12% { transform: scaleX(.97); } 17% { transform: scaleX(1.12); } }
+.raum[data-neu=schrank] .zi-spalt { animation: zi-spalt 9s ease-in-out 3.2s infinite; } @keyframes zi-spalt { 0%, 7%, 34%, 100% { opacity: 0; } 14%, 22% { opacity: .85; } }
+.regal-faecher i.frisch { position: relative; transform-origin: 50% 100%; } .raum[data-neu=regal] .regal-faecher i.frisch { animation: zi-orden 8s ease-in-out 3s infinite; } @keyframes zi-orden { 0%, 13%, 100% { transform: none; } 3% { transform: translateY(-16%) rotate(-7deg); } 6% { transform: none; } 9% { transform: translateY(-7%) rotate(5deg); } }
+.raum[data-neu=regal] .regal-faecher i.frisch::after { content: ''; position: absolute; right: -14%; top: 2%; width: 62%; aspect-ratio: 1; background: #fffdf0; clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); transform: scale(0); animation: zi-stern 8s ease-in-out 3s infinite; } @keyframes zi-stern { 0%, 4%, 17%, 100% { transform: scale(0) rotate(0); } 10% { transform: scale(1) rotate(45deg); } }
+/* Das Kätzchen von hinten: Es schaut zum Fenster hinaus */
+.home.zimmer .mein-kaetzchen.schaut .kz-figur > img { aspect-ratio: 444 / 714; object-fit: contain; object-position: 50% 100%; clip-path: none; transform: translateY(16%) scale(1.8); transform-origin: 50% 100%; transition: none; } .mein-kaetzchen.schaut .kz-trage:not(.kopf) { display: none; }
+.mein-kaetzchen.schaut [data-kz=rot] .kz-trage.kopf { left: 40.9%; bottom: 78.4%; } .mein-kaetzchen.schaut [data-kz=grau] .kz-trage.kopf { left: 41.3%; bottom: 79.1%; } .mein-kaetzchen.schaut [data-kz=sw] .kz-trage.kopf { left: 40.7%; bottom: 78.4%; } .mein-kaetzchen.schaut [data-kz=creme] .kz-trage.kopf { left: 41.0%; bottom: 78.4%; } .mein-kaetzchen.schaut [data-kz=weiss] .kz-trage.kopf { left: 35.2%; bottom: 78.9%; } .mein-kaetzchen.schaut [data-kz=plauder] .kz-trage.kopf { left: 47.9%; bottom: 79.3%; }
 /* Karton mit Namensschild und die Plätze des Kätzchens */
 .zimmer .karton { left: 47%; top: auto; bottom: 17.5%; width: 24.5%; }
 /* Der Name steht direkt auf der Pappe, mit dickem Stift; ein langer Name wird kleiner */
@@ -1385,7 +1396,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .fe-blick { z-index: 0; } .zi-bild { z-index: 0; }
 .raum[data-zeit=abend] .fe-blick, .raum[data-zeit=nacht] .fe-blick { filter: brightness(1.35); }
 .fe-flug .fe-pfote { opacity: 0; transition: opacity .2s; }
-.fe-flug .zi-bild, .fe-flug .objekt, .fe-flug .karton, .fe-flug .zi-blatt, .fe-flug .zi-tisch, .fe-flug .zi-sessel, .fe-flug .kiste-name, .fe-flug .zi-wolle, .fe-flug .zi-baum, .fe-flug .zi-maus, .fe-flug .zi-licht, .fe-flug .zi-sonne { opacity: 0 !important; transition: opacity .28s .82s; }
+.fe-flug .zi-bild, .fe-flug .fe-rahmen, .fe-flug .fe-wind, .fe-flug .objekt, .fe-flug .karton, .fe-flug .zi-blatt, .fe-flug .zi-tisch, .fe-flug .zi-sessel, .fe-flug .kiste-name, .fe-flug .zi-wolle, .fe-flug .zi-baum, .fe-flug .zi-maus, .fe-flug .zi-licht, .fe-flug .zi-sonne { opacity: 0 !important; transition: opacity .28s .82s; }
 @media (min-aspect-ratio: 1/1) {
   .app:has(> .home.zimmer) { max-width: 1040px; }
   .home.zimmer .raum { width: min(100%, calc((var(--vh) - 190px) * 1.428)); aspect-ratio: 1094 / 766; --bx: 33.1%; --by: 12.4%; --bw: 33%; --bh: 40.6%; --lx: 78.7%; --ly: 15.4%; --med: 4.4cqw; }
@@ -1404,7 +1415,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .zi-sonne { -webkit-mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); }
   .home.zimmer .btn.weiterlernen { min-height: 58px; margin-top: 12px; max-width: 640px; margin-left: auto; margin-right: auto; } .home.zimmer .zimmer-kopf { margin-bottom: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .zi-wolle, .zi-wolle .knaeuel, .zi-tisch { transition: none; } .zi-wolle.wackelt svg { animation: none; } .zi-tisch .dampf { animation: none; opacity: .8; } .fe-huepf, .fe-welle, .zi-maus svg, .mein-kaetzchen.tatzt .kz-figur, .home.zimmer .objekt .zi-moebel, .home.zimmer .regal-moebel::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .zi-wolle, .zi-wolle .knaeuel, .zi-tisch { transition: none; } .zi-wolle.wackelt svg { animation: none; } .zi-tisch .dampf { animation: none; opacity: .8; } .fe-huepf, .fe-welle, .zi-maus svg, .mein-kaetzchen.tatzt .kz-figur, .zi-tuer, .zi-spalt, .home.zimmer .regal-faecher i.frisch, .home.zimmer .regal-faecher i.frisch::after, .fe-boe .fe-fluegel { animation: none !important; } }
 /* Flache Bildschirme (Laptop, Handy quer): Das Zimmer nutzt die ganze Höhe, Mira und „Weiterlernen“ stehen rechts daneben */
 @media (orientation: landscape) and (max-height: 700px) {
   .home.zimmer, .home.zimmer.mit-gruss { display: grid; grid-template-columns: minmax(0, auto) minmax(170px, 270px); grid-template-rows: auto 1fr auto; justify-content: center; column-gap: 20px; padding-top: 8px; padding-bottom: 8px; }

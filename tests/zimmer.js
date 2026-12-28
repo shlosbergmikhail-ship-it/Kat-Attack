@@ -130,6 +130,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Schachtisch (28.12.): das Kätzchen setzt sich ans Brett, ab dem Schachcafé der Weg dorthin
   { const tisch = () => d2.querySelector('#z-tisch'), P2 = C2.progress(), merk = Object.assign({}, P2.stars);
 tisch().click(); t(!tisch().classList.contains('cafe') && d2.querySelector('#z-katze').dataset.platz === 'sessel' && !!d2.querySelector('.zimmer'), 'Schachtisch: Das Kätzchen setzt sich ans Brett, man bleibt im Zimmer');
+    { const r = d2.querySelector('.raum'); if (r.querySelector('.fe-blick')) t(r.querySelectorAll('.fe-fluegel').length === 2 && r.classList.contains('fe-offen') && !!r.querySelector('.fe-vorn'), 'Fenster: zwei Flügel; ohne Bewegung stehen sie gleich offen'); }
     t(d2.querySelector('.kiste-name').textContent === 'Kralle', 'Kiste: Der Spitzname steht auf der Pappe');
     C2.KAPITEL.slice(0, 5).forEach(k => k.stationen.forEach(x => { P2.stars[x.id] = 2; })); C2.showZimmer(); await sleep(50); d2.querySelectorAll('.overlay').forEach(o => o.remove());
     const da = tisch().classList.contains('cafe'); tisch().click(); await sleep(50); t(da && /Schachcafé/.test(d2.querySelector('.kd.ck .kd-titel').textContent), 'Schachtisch: Nach dem Mattturm führt er ins Schachcafé');

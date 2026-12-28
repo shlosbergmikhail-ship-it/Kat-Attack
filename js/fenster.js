@@ -56,17 +56,66 @@
     return `<g class="fe-pfote" transform="translate(${x} ${y})"><ellipse class="fe-welle" rx="30" ry="10" fill="none" stroke="#ffe082" stroke-width="6"/><g class="fe-huepf"><path d="M0 0C-9-22-46-36-46-72a46 46 0 0 1 92 0C46-36 9-22 0 0Z" fill="#ffc83d" stroke="#4a2208" stroke-width="6" stroke-linejoin="round"/><circle cy="-72" r="33" fill="#fff6dc"/><g fill="#7a3d14"><path d="M0-76c12 0 21 11 19 20-2 8-11 5-19 5s-17 3-19-5c-2-9 7-20 19-20Z"/><ellipse cx="-20" cy="-79" rx="6" ry="8"/><ellipse cx="-8" cy="-90" rx="6" ry="9"/><ellipse cx="8" cy="-90" rx="6" ry="9"/><ellipse cx="20" cy="-79" rx="6" ry="8"/></g></g></g>`;
   }
   // Die ganze Aussicht als ein Bild, damit Lichter und Himmel in jeder Größe richtig sitzen (Fenster und ganzer Bildschirm)
-  function aussicht() {
+  function aussicht(ohnePfote) {
     const z = zeit(), zu = id => { const i = CA.KAPITEL.findIndex(k => k.id === id); return i < 0 || !CA.kapitelOffen(i); };
     const nebel = Object.keys(NEBEL).filter(zu).map(id => { const [x, y, a, b] = NEBEL[id]; return `<ellipse class="fe-nebel" data-ort="${id}" cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#fe-dunst)"${z === 'nacht' ? ' opacity=".5"' : ''}/>`; }).join('');
-    return `<svg class="fe-bild" data-zeit="${z}" viewBox="0 0 872 764" preserveAspectRatio="xMidYMid slice">${DEFS}<image href="${AUSSICHT()}" width="872" height="764"/>${z === 'tag' ? '' : `<rect width="872" height="764" fill="url(#fe-${z})" style="mix-blend-mode:multiply"/>`}${LICHT[z]}${nebel}${pfote()}</svg>`;
+    return `<svg class="fe-bild" data-zeit="${z}" viewBox="0 0 872 764" preserveAspectRatio="xMidYMid slice">${DEFS}<image href="${AUSSICHT()}" width="872" height="764"/>${z === 'tag' ? '' : `<rect width="872" height="764" fill="url(#fe-${z})" style="mix-blend-mode:multiply"/>`}${LICHT[z]}${nebel}${ohnePfote ? '' : pfote()}</svg>`;
   }
 
-  const html = () => `<span class="fe-blick">${aussicht()}</span>`;
+  // Zwei Fensterflügel (Lehrkraft 28.12.: „Es ist nicht klar, dass die Katze aus dem Fenster springen soll“): erst zu, dann schwingen sie nach draußen auf
+  const fluegel = r => `<svg class="fe-fluegel ${r ? 'rechts' : 'links'}" viewBox="0 0 228 361" preserveAspectRatio="none"><g${r ? ' transform="matrix(-1 0 0 1 228 0)"' : ''}><path d="M22 22H206V339H22Z" fill="#eaf8fb" opacity=".16"/><path d="M40 150 112 34H150L40 212ZM128 330 206 204V236L150 330Z" fill="#fff" opacity=".3"/>`
+    + '<path fill-rule="evenodd" d="M2 2H226V359H2ZM22 22V166H105V22ZM119 22V166H206V22ZM22 180V339H105V180ZM119 180V339H206V180Z" fill="#a4662f" stroke="#4a2208" stroke-width="4" stroke-linejoin="round"/><path d="M7 354V7H221" fill="none" stroke="#c98a4e" stroke-width="4"/>'
+    + '<rect x="209" y="160" width="12" height="28" rx="5" fill="#e0b04a" stroke="#4a2208" stroke-width="3"/><path d="M214 176V212" stroke="#4a2208" stroke-width="11" stroke-linecap="round"/><path d="M214 176V212" stroke="#f0c866" stroke-width="5" stroke-linecap="round"/></g></svg>';
+  const html = () => `<span class="fe-blick">${aussicht(true)}</span><span class="fe-rahmen" aria-hidden="true">${fluegel(false)}${fluegel(true)}<svg class="fe-bild fe-vorn" viewBox="0 0 872 764" preserveAspectRatio="xMidYMid slice">${pfote()}</svg></span>`;
+
+  // Der Wind in den Vorhängen: Der ausgeschnittene Stoff liegt genau auf dem gemalten und wird Zeile für Zeile ins Fenster hinein gedehnt.
+  // Weil er nur breiter wird, bleibt der gemalte Vorhang darunter immer verdeckt. Maße im Zimmerbild, aus tools/zimmer-neu/vorhang.py.
+  const quer = () => !!(window.matchMedia && window.matchMedia('(min-aspect-ratio: 1/1)').matches);
+  const STOFF = { // je Vorhang: x, y, Breite, Höhe, x im Ausschnitt, Raffhalter, Außenkante (y, x), Stärke oben und unten
+    hoch: { B: 1024, H: 1360, y: 252, t: [[186, 144, 447, 0, 500, [[252, 207], [480, 205], [526, 206], [699, 187]], .34, 0], [692, 150, 447, 144, 500, [[252, 813], [480, 815], [526, 814], [699, 838]], .36, .3]] },
+    breit: { B: 1094, H: 766, y: 66, t: [[282, 110, 306, 0, 268, [[66, 286], [372, 284]], .3, 0], [704, 114, 362, 110, 270, [[66, 801], [280, 803], [428, 812]], .32, .3]] }
+  };
+  const stoffBild = {};
+  const stoff = art => { let b = stoffBild[art]; if (!b) { b = stoffBild[art] = new Image(); b.src = (window.PRUEF_BILD || {})['zimmer-vorhang-' + art] || `bilder/zimmer-vorhang-${art}.webp?v=1`; } return b; };
+  const kante = (P, y) => { for (let i = 1; i < P.length; i++) if (y <= P[i][0]) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (y - P[i - 1][0]) / (P[i][0] - P[i - 1][0]); return P[P.length - 1][1]; };
+  function wind(raum, staerke, dauer) {
+    const art = quer() ? 'breit' : 'hoch', S = STOFF[art], b = stoff(art), bild = raum.querySelector('.zi-bild');
+    if (!bild || !bild.after || raum.querySelector('.fe-wind')) return;
+    const c = document.createElement('canvas'), y0 = S.y, h = Math.max(...S.t.map(t => t[2])); c.width = S.B; c.height = h; const x = c.getContext && c.getContext('2d'); if (!x) return;
+    c.className = 'fe-wind'; c.setAttribute('aria-hidden', 'true'); c.style.top = y0 / S.H * 100 + '%'; c.style.height = h / S.H * 100 + '%'; bild.after(c);
+    let t0 = 0; const zeichne = t => {
+      if (!raum.isConnected || laeuft || (quer() ? 'breit' : 'hoch') !== art) { c.remove(); return; }
+      if (b.complete && b.naturalWidth) {
+        t0 = t0 || t; const s = (t - t0) / 1000, u = (t - t0) / dauer; if (u >= 1) { c.remove(); return; }
+        const kraft = staerke * Math.min(1, u * 5) * Math.pow(Math.cos(u * Math.PI / 2), 1.2); x.clearRect(0, 0, S.B, h);
+        S.t.forEach(([bx, bw, bh, sx, raff, rand, oben, unten], n) => { for (let y = 0; y < bh; y += 2) {
+          const Y = y + y0, v = Y < raff ? (Y - y0) / (raff - y0) : (Y - raff) / (y0 + bh - raff);
+          const d = kraft * (Y < raff ? oben * Math.sin(Math.PI * Math.pow(v, .8)) * (.62 + .38 * Math.sin(s * 5.2 - v * 3.4 - n * .9)) : unten * v * (.5 + .5 * Math.sin(s * 5.8 - 2.2 - v * 1.6 - n))), a = kante(rand, Y);
+          x.drawImage(b, sx, y, bw, 2, a - (a - bx) * (1 + d), y, bw * (1 + d), 2);
+        } });
+      } else if (t0 === 0 && !b.src) return;
+      requestAnimationFrame(zeichne);
+    };
+    requestAnimationFrame(zeichne);
+  }
+  // Ablauf im Zimmer: kurz zu, dann öffnet der Wind das Fenster, das Kätzchen schaut hinaus. Tippt niemand, weht es nach einer Weile noch einmal, dann ist Ruhe.
+  function auf(raum, schaue) {
+    if (!raum || !raum.querySelector('.fe-rahmen') || raum.dataset.fenster) return; raum.dataset.fenster = 'zu';
+    if (!Element.prototype.animate || ruhig()) { raum.classList.add('fe-offen', 'fe-sofort'); return; }
+    stoff(quer() ? 'breit' : 'hoch');
+    const frei = () => raum.isConnected && !laeuft && !document.hidden && !document.querySelector('.overlay, .startseite, .fe-decke');
+    const dann = (ms, f) => setTimeout(function warte() { if (!raum.isConnected || laeuft) return; if (frei()) f(); else setTimeout(warte, 400); }, ms); // solange etwas davor liegt, wartet das Fenster
+    dann(900, () => {
+      raum.classList.add('fe-offen'); setTimeout(() => { if (frei()) wind(raum, 1, 4200); }, 380);
+      const still = /regal|schrank/.test(raum.dataset.neu); // immer nur ein Blickfang: Lockt gerade der Orden oder der Schrank, schaut das Kätzchen nicht auch noch hinaus
+      if (!still) dann(1300, () => schaue && schaue(3000));
+      dann(still ? 15000 : 11000, () => { raum.classList.add('fe-boe'); wind(raum, .8, 3600); if (!still && schaue) schaue(2600); });
+    });
+  }
   // Bleibt das Zimmer lange offen, wandert die Tageszeit mit
   function auffrischen() {
     const b = document.querySelector('.fe-blick'), w = document.querySelector('#weltkarte'), z = zeit();
-    if (b && !laeuft && b.firstElementChild.dataset.zeit !== z) { b.innerHTML = aussicht(); b.parentNode.dataset.zeit = z; }
+    if (b && !laeuft && b.firstElementChild.dataset.zeit !== z) { b.innerHTML = aussicht(true); b.parentNode.dataset.zeit = z; }
     if (w) w.dataset.zeit = z;
   }
   if (Element.prototype.animate) setInterval(auffrischen, 60000);
@@ -76,7 +125,7 @@
     if (laeuft) return;
     const raum = document.querySelector('.home.zimmer .raum'), blick = raum && raum.querySelector('.fe-blick'), kz = raum && raum.querySelector('#z-katze');
     if (!blick || !kz || !kz.animate || ruhig()) return weiter();
-    laeuft = true;
+    laeuft = true; if (!raum.classList.contains('fe-offen')) raum.classList.add('fe-offen', 'fe-schnell');
     const f = blick.getBoundingClientRect(), k = kz.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
     // Kätzchen: ducken, im Bogen aufs Fensterbrett, dann hinaus auf den Weg hinter dem Dorf
     kz.classList.add('springt');
@@ -112,8 +161,8 @@
     }
     setTimeout(() => { if (!fertig) document.addEventListener('click', tipp, true); }, 0);
   }
-  CA.fenster = { html, sprung, zeit, sonne, probe: z => { probe = z || null; auffrischen(); } };
+  CA.fenster = { html, sprung, auf, zeit, sonne, probe: z => { probe = z || null; auffrischen(); } };
   // Beim Start zeigt die App das Zimmer schon, bevor diese Datei geladen ist: dann das Fenster nachreichen
   const raum = document.querySelector('.home.zimmer .raum');
-  if (raum && !raum.querySelector('.fe-blick')) { raum.insertAdjacentHTML('afterbegin', html()); raum.dataset.zeit = zeit(); }
+  if (raum && !raum.querySelector('.fe-blick')) { raum.insertAdjacentHTML('afterbegin', html()); raum.dataset.zeit = zeit(); auf(raum, raum.schaue); }
 })();
