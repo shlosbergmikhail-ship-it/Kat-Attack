@@ -29,14 +29,50 @@
     }
   }
 
+  // Fanfare (Johannes 28.12.): spielt, wenn die Station beginnt und wenn sie geschafft ist, und immer, wenn man darauf tippt. Ist der Ton ausgeschaltet, wippt sie nur.
+  const KURZ = [[392, 0, .11], [392, .14, .11], [392, .28, .11], [523, .42, .6]], LANG = [[392, 0, .11], [523, .14, .11], [659, .28, .11], [784, .42, .3], [659, .74, .13], [784, .9, .85]];
+  const SCHACH = [[523, 0, .09], [784, .12, .42]]; // Trompetenstoß, sobald Weiß Schach gibt (Johannes 28.12.)
+  let ac = null; const stumm = () => { try { return localStorage.getItem('kat-stimme') === 'aus'; } catch (e) { return false; } };
+  function tusch(rand, noten) {
+    const f = rand.querySelector('.ho-fanfare'); if (!f) return;
+    f.classList.remove('spielt'); void f.offsetWidth; f.classList.add('spielt'); if (stumm()) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      noten.forEach(([hz, wann, dauer]) => [[1, .035], [1.004, .025], [.5, .018]].forEach(([m, laut]) => { // drei Stimmen, der Filter öffnet sich beim Anblasen wie bei einer Trompete
+        const t = ac.currentTime + .02 + wann, o = ac.createOscillator(), l = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = hz * m;
+        l.type = 'lowpass'; l.frequency.setValueAtTime(500, t); l.frequency.linearRampToValueAtTime(3200, t + .05); l.frequency.linearRampToValueAtTime(1900, t + dauer);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(laut, t + .025); g.gain.setValueAtTime(laut, t + dauer * .7); g.gain.exponentialRampToValueAtTime(.0001, t + dauer + .06);
+        o.connect(l); l.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dauer + .1);
+      }));
+    } catch (e) { /* ohne Ton geht es auch */ }
+  }
+  function fanfare() {
+    const f = document.createElement('button'); f.type = 'button'; f.className = 'ho-fanfare'; f.setAttribute('aria-label', 'Fanfare spielen'); f.innerHTML = '<img src="bilder/fanfare.webp?v=1" alt="" draggable="false">';
+    f.addEventListener('click', () => tusch(f.parentNode, KURZ)); return f;
+  }
+
   window.HOF = (app, st = {}) => {
     app.dataset.kulisse = 'hof'; app.dataset.welt = 'hof';
     const vorher = stramm(), rang = document.createElement('div'); let uhr = 0;
-    rang.className = 'ho-reihe ho-garde'; rang.setAttribute('aria-hidden', 'true'); rang.innerHTML = reihe(vorher); (handy() ? app : app.querySelector('.board-wrap')).appendChild(rang);
+    rang.className = 'ho-reihe ho-garde'; rang.setAttribute('aria-hidden', 'true'); rang.innerHTML = reihe(vorher); const rand = document.createElement('div'); rand.className = 'ar-rand'; rand.appendChild(rang); rand.appendChild(fanfare()); (handy() ? app : app.querySelector('.board-wrap')).appendChild(rand);
+    const brett = app.querySelector('#board') || app.querySelector('.board'), mitte = () => { if (!brett || !brett.isConnected) return window.removeEventListener('resize', mitte); const b = brett.getBoundingClientRect(); if (b.width) { app.style.setProperty('--bx', Math.round(b.left + b.width / 2) + 'px'); app.style.setProperty('--by', Math.round(b.top + b.height / 2 + window.scrollY) + 'px'); } };
+    window.addEventListener('resize', mitte); if (window.ResizeObserver && brett) { const r = new ResizeObserver(mitte); r.observe(brett); const sp = app.querySelector('.say-row'); if (sp) r.observe(sp); } setTimeout(mitte, 0);
+    const warte = () => { if (!rand.isConnected) return; if (document.querySelector('.overlay')) setTimeout(warte, 250); else tusch(rand, KURZ); }; setTimeout(warte, 500); // erst wenn die Einleitung zu ist
+    let davor = null, stoss = 0;
     return {
+      // Nur ein echter Zug zählt: dieselben Figuren, der schwarze König steht noch da, genau eine weiße Figur (bei der Rochade zwei) ist woanders. Neue Aufgaben
+      // und zurückgestellte Figuren bleiben still, ebenso „Schach oder nicht?“, sonst verrät die Trompete die Antwort.
+      gezeichnet(figuren) {
+        const alt = davor, brett = Array(64).fill(''); davor = new Map(figuren.map(f => [String(f.id), f.p + f.sq])); figuren.forEach(f => { brett[f.sq] = f.p; });
+        const k = figuren.find(f => f.p === 'k'); if (!alt || !k || st.typ === 'checkquiz' || alt.get(String(k.id)) !== 'k' + k.sq) return;
+        const weiss = f => f.p === f.p.toUpperCase(), neu = figuren.filter(f => alt.get(String(f.id)) !== f.p + f.sq);
+        if (!neu.length || neu.length > 2 || !neu.every(f => alt.has(String(f.id)) && weiss(f)) || (neu.length === 2 && !neu.some(f => f.p === 'K')) || !attacked(brett, k.sq, 'w')) return;
+        clearTimeout(stoss); stoss = setTimeout(() => { if (rand.isConnected) tusch(rand, SCHACH); }, 420); // wenn die Figur angekommen ist
+      },
       gut() { rang.classList.remove('gruss'); void rang.offsetWidth; rang.classList.add('gruss'); clearTimeout(uhr); uhr = setTimeout(() => rang.classList.remove('gruss'), 1100); },
       fertig(sterne) {
         if (!sterne) return;
+        tusch(rand, LANG);
         setTimeout(() => {
           const o = [...document.querySelectorAll('.overlay')].pop(), karte = o && o.querySelector('.card'); if (!karte) return;
           const n = stramm(), alle = pflicht().length, z = document.createElement('div'); z.className = 'ar-stand';

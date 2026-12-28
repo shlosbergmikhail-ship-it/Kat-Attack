@@ -54,6 +54,7 @@
   // Eingesammelt: Fische fliegen klein und schnell zur Anzeige oben, Mäuse flitzen davon (Lehrkraft 26.12.: der Fisch darf das Brett nicht verdecken)
   function geholt(kind, r, bild) {
     if (ruhig() || (kind !== 'fish' && kind !== 'mouse')) return;
+    if (kind === 'fish' && window.DORF && window.DORF.platsch(r, bild, !document.querySelector('#app .item[data-kind="fish"]:not(.geht)'))) return; // Fischteich: in den Korb (js/dorf.js)
     const e = document.createElement('i'); e.className = 'bn-ding bn-holen'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = bild; e.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.appendChild(e);
     const z = document.querySelector('#app .counter:not([hidden])'), q = (z || document.querySelector('#app .topbar') || document.body).getBoundingClientRect(), [zx, zy] = mitte(q), [x, y] = [zx - r.left - r.width / 2, zy - r.top - r.height / 2];
     const an = kind === 'fish' ? e.animate([{ transform: 'none' }, { transform: 'translateY(-12%) scale(.62)', offset: 0.2 }, { transform: `translate(${x * 0.6}px, ${y * 0.7 - 12}px) scale(.38) rotate(-20deg)`, opacity: 1, offset: 0.75 }, { transform: `translate(${x}px, ${y}px) scale(.25)`, opacity: 0 }], { duration: 480, easing: 'ease-in-out' })
@@ -178,7 +179,7 @@
       const erst = !B.vorherWert && wert() > 0, n = erst ? wert() : stars, je = alle.map(CA().starsOf), schwach = je.map((s, j) => (s < 3 ? nr(alle[j]) : 0)).filter(Boolean);
       const v = (CA().progress().kaetzchen || {}).variante || 'rot';
       const stufen = alle.length === 2 ? 'Beide Stufen' : `Alle ${alle.length} Stufen`, satz = alle.length < 2 ? text || '' : erst ? (n === 3 ? `${stufen} ${CA().KAPITEL[ci].id === 'k2' ? 'geschafft' : 'ohne Fehler'}!` : `${stufen} geschafft! Für drei Sterne spiel Stufe ${schwach.length > 1 ? schwach.slice(0, -1).join(', ') + ' und ' + schwach[schwach.length - 1] : schwach[0]} noch einmal.`) : `Stufe ${nr(st.id)}: ${text || ''}`;
-      return `<span class="bn-kz" aria-hidden="true"><img src="bilder/kaetzchen-${v}.png?v=1" alt=""></span><h3>${n === 3 ? 'Super!' : n === 2 ? 'Gut gemacht!' : 'Geschafft!'}</h3><div class="big-stars" aria-label="${n} von 3 Sternen">${[1, 2, 3].map(j => `<span class="${j > n ? 'off' : 'an'}">★</span>`).join('')}</div><p>${satz}</p>${kann}${mehr}`;
+      return `<span class="bn-kz" aria-hidden="true"><img src="bilder/kaetzchen-${v}.png?v=2" alt=""></span><h3>${n === 3 ? 'Super!' : n === 2 ? 'Gut gemacht!' : 'Geschafft!'}</h3><div class="big-stars" aria-label="${n} von 3 Sternen">${[1, 2, 3].map(j => `<span class="${j > n ? 'off' : 'an'}">★</span>`).join('')}</div><p>${satz}</p>${kann}${mehr}`;
     };
     B.fest = o => {
       const karteEl = o.querySelector('.card'), wrap = app.querySelector('.board-wrap'), brett = app.querySelector('.board'), z = brett.getBoundingClientRect();

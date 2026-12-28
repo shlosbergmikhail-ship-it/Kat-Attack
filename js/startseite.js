@@ -6,7 +6,7 @@
   const SPRUECHE = ['Bewunderst du mich schon wieder?', 'Ja, das ist echtes Gold.', 'Der zweite Platz ist noch frei!']; // Sprechbuch: start-baron-1 … 3
   const klopf = () => { try { if (localStorage.getItem('kat-stimme') === 'aus') return; const a = new Audio('ton/stock.mp3?v=1'); a.volume = .6; const p = a.play(); if (p) p.catch(() => {}); } catch (e) { /* ohne Ton */ } };
   function zeige(app, { weiter, sprich, knopf = 'Abenteuer starten' }) {
-    const V = (window.KAETZCHEN || []).map(v => v.id), v = V[Math.floor(Math.random() * V.length)] || 'rot', bild = z => `bilder/kz-${v}-${z}.webp?v=1`;
+    const V = (window.KAETZCHEN || []).map(v => v.id), v = V[Math.floor(Math.random() * V.length)] || 'rot', bild = z => `bilder/kz-${v}-${z}.webp?v=2`;
     ['baron', 'jubelt'].forEach(z => { new Image().src = bild(z); });
     app.innerHTML = `<div class="startseite"><div class="st-bild" aria-hidden="true"></div>
       <button type="button" class="st-logo" id="st-logo" aria-label="Kat-Attack. Katzen. Abenteuer. Taktik. Tippe auf den Baron."><img src="bilder/start-logo.webp?v=1" alt="" width="1100" height="592" draggable="false"></button>
