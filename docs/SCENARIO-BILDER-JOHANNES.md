@@ -689,3 +689,21 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 21 Credits (zwei Läufe mit 4 Bildern,
 
 **223. Schachcafé: Das Brett ist eine Torte** (`bilder/brett-cafe.webp`, Idee von Johannes)  
 Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits), keine Vorlage. Verwendet: `asset_E3Zrvs12hXGctcb6exUamR4m` (Seed 8211, Entwurf d). Quelle `docs/bilder/figuren/cafe/torte.jpg`; Sahnetupfen, Erdbeeren, Beeren und Schokoröllchen sind einzeln herausgelöst und mit `tools/cafe/torte.py` verteilt, Glasur und Biskuitfelder sind gezeichnet. Nicht verwendete Rahmenentwürfe (Schokolade, Holz, Karodecke, Tablett, rosa Torte): 10 Credits, Seeds 8201 bis 8204 und 8212.
+
+**224 bis 235. Schachcafé: Karte mit Tischen, Mira gegenüber, Pfote, Tortenstück** (`bilder/cafe-mi-*.webp`, `cafe-tisch-*.webp`, `cafe-stueck-*.webp`, `cafe-pfote.webp`, `cafe-raum-hoch.webp`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 26 Credits (ein Lauf mit 4 Bildern, elf mit 2). Vorlagen: Krümel Bild 216; Mira `asset_jDtWoci9n3ywdR8omLn58NZi` (Bild aus „Zum Thron!“), ihre Mienen Bild 224. Quellen `docs/bilder/figuren/cafe/`, zusammengesetzt mit `tools/cafe/karte.py` (dort sind auch die Teppiche gezeichnet).
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 224 | Mira gegenüber, ruhig | `asset_9KaF4R8eLPvmkzGvxC6LcktL` | 8321 |
+| 225 | Mira denkt | `asset_S8D6qyitizpivTAVD3XuT1b4` | 8341 |
+| 226 | Mira freut sich | `asset_BCBRz5NptS3JGiLoV7ryoCmT` | 8342 |
+| 227 | Mira staunt | `asset_1SdM3qpCXL2jxrGPsH4nGaxc` | 8343 |
+| 228 | Mira applaudiert | `asset_Gww9hdHkCbF2ncUEzkGUvg92` | 8344 |
+| 229 | Tisch „Nimm Platz!“ | `asset_nXratfNZx6EZA6VJPU3zEvom` | 8313 |
+| 230 | Tisch mit Krümel | `asset_kBk5RkqYfNzN3wgM2HVxUuvH` | 8311 |
+| 231 | Tisch „Revanche!“ | `asset_GfWAQMKPBUkF9e92ive71ocq` | 8312 |
+| 232 | Tisch mit Mira | `asset_uuif6fJ1kwy9kn1z7D8uPW9K` | 8314 |
+| 233 | Tortenstück, ganz und angebissen | `asset_gghRM3JaMgJj2BXQqefP74pe` | 8331 |
+| 234 | Krümels Pfote | `asset_nCJx6KYdSh3yje4YdmWhfRG6` | 8345 |
+| 235 | Caféraum hochkant | `asset_jokwc9hUMv7qaK9PhZCSasW7` | 8301 |

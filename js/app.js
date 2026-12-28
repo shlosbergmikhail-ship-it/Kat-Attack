@@ -695,7 +695,7 @@
           landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt', 'links'); katzeLegen(kz, 'sitzt'); } }, 1500); });
       }); }
     $('#z-tisch').addEventListener('click', () => {
-      if (cafeDa) { stopSpeak(); const W = CatAttack.weltkarte; if (W) W.kapitel(cafe); else showHome(); return; }
+      if (cafeDa) { stopSpeak(); const W = CatAttack.weltkarte; if (karteVon(cafe)) karteVon(cafe).dorf(); else if (W) W.kapitel(cafe); else showHome(); return; }
       if (imSprung || kz.classList.contains('schreck')) return; clearTimeout(landung); // Das Kätzchen setzt sich in den Sessel und greift nach den Figuren
       huepfe('sessel', () => { kz.classList.add('springt', 'tatzt'); kz.querySelector('.kz-figur > img').src = haschen.src; landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt'); katzeLegen(kz, 'sitzt'); } }, 1500); });
     });

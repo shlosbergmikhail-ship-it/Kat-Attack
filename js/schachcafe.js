@@ -72,7 +72,7 @@
       const marks = {};
       if (sel >= 0 && punkte) for (const m of legalMoves(s)) if (m.from === sel) marks[m.to] = m.cap ? 'cap' : 'dot';
       if (s.turn === 'w' && inCheck(s)) marks[s.b.indexOf('K')] = 'threat';
-      b.set({ pieces, marks, items: {} }); b.select(sel);
+      b.set({ pieces, marks, items: {} }); b.select(sel); if (window.CAFE) window.CAFE.beute(parseFEN(VORGABEN[vorgabe].fen).b, s.b);
       ctx.counter(`Zug ${Math.floor(zuege.length / 2) + 1}`);
     }
     function knoepfe() {
@@ -101,7 +101,8 @@
       else if (r.reason === 'stalemate') { miene('schreck'); ctx.say(K(s.turn === 'b' ? 'Mein König steht nicht im Schach. Aber ich kann überhaupt keinen Zug mehr machen! Das heißt Patt. Wir haben unentschieden gespielt.' : 'Du stehst nicht im Schach, kannst aber nicht mehr ziehen. Das heißt Patt: unentschieden!')); text = 'Patt: unentschieden. Wir beide sind wohl ein ziemlich gutes Gespann!'; sterne = 3; }
       else if (r.reason === 'gemeinsam') { miene('freut'); ctx.say(K('Puh, was für eine lange Partie! Machen wir für heute Schluss?')); text = 'Ihr habt die Partie gemeinsam beendet. Eine ganze Partie gespielt, super!'; sterne = 2; }
       else { const warum = { material: 'Keiner hat mehr genug Figuren, um matt zu setzen.', repetition: 'Dieselbe Stellung kam dreimal vor.', fifty: '50 Züge lang wurde nichts geschlagen und kein Bauer gezogen.', lang: 'Die Partie war sehr lang.' }[r.reason] || ''; ctx.say(K('Unentschieden! ' + warum)); text = 'Unentschieden! ' + warum + ' Wir beide sind wohl ein ziemlich gutes Gespann.'; sterne = 3; }
-      ctx.later(() => ctx.finish(sterne, text), 1800);
+      if (window.CAFE) setTimeout(() => window.CAFE.stueck(s.b), 700);
+      ctx.later(() => ctx.finish(sterne, text), 2300);
     }
     function pruefen() {
       const r = gameStatus(s);
