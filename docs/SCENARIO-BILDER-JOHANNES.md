@@ -707,3 +707,12 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 26 Credits (ein Lauf mit 4 Bildern, el
 | 233 | Tortenstück, ganz und angebissen | `asset_gghRM3JaMgJj2BXQqefP74pe` | 8331 |
 | 234 | Krümels Pfote | `asset_nCJx6KYdSh3yje4YdmWhfRG6` | 8345 |
 | 235 | Caféraum hochkant | `asset_jokwc9hUMv7qaK9PhZCSasW7` | 8301 |
+
+**236 bis 238. Türkiser Karton: Hindernis auf dem Brett und Kiste im Zimmer** (`bilder/ding-karton.webp`, `karton-zu.webp`, `karton-hinten.webp`, `karton-vorn.webp`, Lehrkraft)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 3 Läufe mit je 1 Bild (3 Credits). Quellen `docs/bilder/figuren/karton-zu.jpg` und `karton-offen.jpg`, ausgegeben mit `tools/karton/bauen.py`; die Stationssteine „… und Hindernisse“ mit `tools/karton/stationen.py`.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 236 | (verworfen: zu fotografisch) | `asset_zrDmARBtKA1v5wLsBEptfpYR` | zufällig |
+| 237 | Karton zu, Vorlage: Bild 199 | `asset_mBQMco5shsyKUvvZqWXbCoKv` | 9901 |
+| 238 | Karton offen, Vorlage: Bild 237 | `asset_6VJSA7PgQEGLhzL5Y1c6cWie` | 9902 |
