@@ -7,13 +7,13 @@
   const handy = () => window.innerWidth < 600 && window.innerHeight > window.innerWidth; // Reihe unter die Knöpfe, damit „Tipp“ und „Neu“ ohne Scrollen erreichbar sind
   const pflicht = () => window.CatAttack.KAPITEL.find(c => c.id === 'k4').stationen.filter(s => !s.bonus);
   const stramm = () => pflicht().filter(s => window.CatAttack.starsOf(s.id) > 0).length;
-  const wache = (i, gut) => `<span class="ho-wache${gut ? ' stramm' : ''}" style="--i:${i}"><img alt="" src="bilder/wache-${gut ? 'stramm' : 'ratlos'}.webp?v=1"></span>`;
+  const wache = (i, gut) => `<span class="ho-wache${gut ? ' stramm' : ''}" style="--i:${i}"><img alt="" src="bilder/wache-${gut ? 'stramm' : 'ratlos'}.webp?v=2"></span>`;
   const reihe = n => pflicht().map((_, i) => wache(i, i < n)).join('');
   // Auf der Schlosskarte (js/katzendorf.js) stehen dieselben Wachen vor der unteren Mauer
   window.HOF_KARTE = lang => `<span class="ho-karte" aria-hidden="true"${lang ? ` style="left:${Math.max(70, lang[0] * .17)}px;top:${lang[1] - (lang[2] || 106)}px;width:${lang[0] - 2 * Math.max(70, lang[0] * .17)}px"` : ''}>${reihe(stramm())}</span>`;
 
   function empfang(o) { // drei Sterne: Die Königin winkt hinter der Karte hervor, goldene Kronen und Pfoten regnen (nimmt keine Tipps an)
-    const q = document.createElement('div'); q.className = 'hb-flosse'; q.setAttribute('aria-hidden', 'true'); q.innerHTML = '<img alt="" src="bilder/koenigin-winkt.webp?v=1">';
+    const q = document.createElement('div'); q.className = 'hb-flosse'; q.setAttribute('aria-hidden', 'true'); q.innerHTML = '<img alt="" src="bilder/koenigin-winkt.webp?v=2">';
     const frei = window.innerHeight - o.querySelector('.card').getBoundingClientRect().bottom;
     if (window.innerWidth < 600 && frei > 70) q.style.width = Math.min(frei * 1.02, 220) + 'px'; // Handy: nur so groß, dass man ihr Gesicht sieht
     o.prepend(q);
