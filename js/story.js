@@ -27,7 +27,7 @@ window.SPRECHER = {
 };
 // Lehrkraft 22.12.2026: gezeichnete Gesichter statt der Buchstaben, sobald es ein Kopfbild gibt (bilder/kopf-….png). Seit 24.12. haben alle zwölf Figuren eins
 ['mira', 'kruemel', 'baron', 'brezel', 'flosse', 'tatze', 'koenigin', 'wolke', 'makrele', 'pirouette', 'komet', 'moos'].forEach(k => { if (window.SPRECHER[k]) window.SPRECHER[k].gesicht = true; });
-window.kopfStil = (sp, k1) => (k1 && sp && sp.gesicht ? `background:#fbf0df url(bilder/${sp.bild}.png?v=${sp.bild === 'kopf-flosse' ? 5 : sp.bild === 'kopf-tatze' ? 4 : 3}) center/cover no-repeat` : `background:${(sp || {}).farbe || '#777'}`);
+window.kopfStil = (sp, k1) => (k1 && sp && sp.gesicht ? `background:#fbf0df url(bilder/${sp.bild}.png?v=${sp.bild === 'kopf-flosse' ? 5 : /tatze|koenigin/.test(sp.bild) ? 4 : 3}) center/cover no-repeat` : `background:${(sp || {}).farbe || '#777'}`);
 window.kopfText = (sp, k1) => (k1 && sp && sp.gesicht ? '' : (sp || {}).kurz || '');
 // Lehrkraft 24.12.: Das gewählte Kätzchen spielt in jeder Szene mit. `kz`: Pose (bilder/kz-<kätzchen>-<pose>.webp; „sitzt“ = Auswahlbild), x = linker Rand
 // in Prozent, dreh = schaut nach links, breit = Platz für den Ausruf in Prozent, h = Höhe in Prozent, steg = Holzsteg unter dem Kätzchen (Wasser), oben = Ausruf ganz oben,

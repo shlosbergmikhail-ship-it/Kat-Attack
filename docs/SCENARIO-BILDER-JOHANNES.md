@@ -551,3 +551,18 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 21 Credits (fünf Läufe mit 4 Bildern
 | 169 | mit schwarzem König | `asset_JFV8inPKWdEc1reSHBGewp3b` | 5813 |
 | 170 | springt mit Orden | `asset_s6PaFvgbBe8gtwgL7WimVcgr` | 5814 |
 | 171 | Grundbild vor Grün | `asset_5pe2Np7iBKw7dKjRVVYnnFPd` | 5815 |
+
+**172 bis 180. Königshof neu im Stil von Mira, Krümel und Baron: Königin Samtpfote, Palastwache, zwei Könige** (`k4-start-1`, `-3`, `-4`, `-kruemel`, `k4-baron-1`, `-2`, `k4-dank`, `k4-ende-kruemel`, `-versprechen`, `kopf-koenigin.png`, `koenigin-winkt`, `wache-stramm`, `wache-ratlos`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 26 Credits (drei Läufe mit 4 Bildern, sieben mit 2). Stilvorlage für die Grundbilder: Bild 166 (Tatze), kein Gratis-Bild als Vorlage. Quellen `docs/bilder/figuren/hof-neu-*.jpg`, zusammengesetzt mit `tools/hof-neu/einbau.py`. Ersetzt `koenigin.png`, `k-*.png` (Königin), `wache*.png`, `koenige.png`. Noch alt in diesen Szenen: der Thronsaal, Krümel und der Baron.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 172 | Königin, Grundbild (Entwurf c, nur Vorlage) | `asset_muqz3zM5idqedEASqx7UscFg` | 5901 |
+| 173 | Königin winkt | `asset_TicNXZQY4UoMuzDBzhXc8t2n` | 5911 |
+| 174 | Königin begrüßt | `asset_M69qk7e4nfxKYYHnd4p7w7er` | 5921 |
+| 175 | Königin „Stopp“ | `asset_jg1YV95m9oFPq4cZirAAsa2P` | 5922 |
+| 176 | Königin zeigt | `asset_ZhKWe329DnE9soNC54NuWd3e` | 5923 |
+| 177 | Königin mit Orden | `asset_Vgov67RD53azq93FA6YVXHoi` | 5924 |
+| 178 | Königin beugt sich | `asset_qCrwMaqP3BM5tLcCZHS9At75` | 5925 |
+| 179 | Wache stramm; ratlos: `asset_XmiVyDr2ssZjP5ngSzJkc8E1` (Seed 5912) | `asset_JVixgZAATmqwfTgQdBb4yDw5` | 5902 |
+| 180 | Zwei Könige | `asset_3Yjund6J2GLwxDY1otekYDNK` | 5903 |
