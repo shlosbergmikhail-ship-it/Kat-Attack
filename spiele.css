@@ -44,11 +44,11 @@
 .disco-kugel::before { top: -24px; height: 24px; background: #1E1233; }
 @keyframes disco-glanz { to { background-position: 0 0, 0 0, 0 0, 8px 0, -200% 0; } }
 .dk { position: relative; display: block; background: var(--dk) center top / 116% auto no-repeat; }
-.dk-rot { --dk: url(bilder/kaetzchen-rot.png); } .dk-grau { --dk: url(bilder/kaetzchen-grau.png); } .dk-sw { --dk: url(bilder/kaetzchen-sw.png); } .dk-creme { --dk: url(bilder/kaetzchen-creme.png); }
+.dk-rot { --dk: url(bilder/kaetzchen-rot.png?v=2); } .dk-grau { --dk: url(bilder/kaetzchen-grau.png?v=2); } .dk-sw { --dk: url(bilder/kaetzchen-sw.png?v=2); } .dk-creme { --dk: url(bilder/kaetzchen-creme.png?v=2); } .dk-weiss { --dk: url(bilder/kaetzchen-weiss.png?v=2); } .dk-plauder { --dk: url(bilder/kaetzchen-plauder.png?v=2); }
 /* Lehrkraft 24.12.: Die Kätzchen tanzen wirklich. Acht Figuren je Kätzchen in einem Streifen, --b ist die Figur, js/disco.js schaltet sie im Takt */
 .tanz { background-size: 800% 100%; background-position: calc(var(--b, 0) * 100% / 7) 0; background-repeat: no-repeat; }
 .dk.tanz { background-color: transparent; border: 0; border-radius: 0; box-shadow: none; }
-.dk-rot.tanz { background-image: url(bilder/tanz-rot.webp?v=1); } .dk-grau.tanz { background-image: url(bilder/tanz-grau.webp?v=1); } .dk-sw.tanz { background-image: url(bilder/tanz-sw.webp?v=1); } .dk-creme.tanz { background-image: url(bilder/tanz-creme.webp?v=1); }
+.dk-rot.tanz { background-image: url(bilder/tanz-rot.webp?v=2); } .dk-grau.tanz { background-image: url(bilder/tanz-grau.webp?v=2); } .dk-sw.tanz { background-image: url(bilder/tanz-sw.webp?v=2); } .dk-creme.tanz { background-image: url(bilder/tanz-creme.webp?v=2); } .dk-weiss.tanz { background-image: url(bilder/tanz-weiss.webp?v=2); } .dk-plauder.tanz { background-image: url(bilder/tanz-plauder.webp?v=2); }
 .takt-a .tanz { animation: takt-a .23s ease-out both; } .takt-b .tanz { animation: takt-b .23s ease-out both; }
 @keyframes takt-a { from { transform: var(--steht, none) scale(1.1, .88); } 55% { transform: var(--steht, none) scale(.96, 1.06); } to { transform: var(--steht, none); } }
 @keyframes takt-b { from { transform: var(--steht, none) scale(1.1, .88); } 55% { transform: var(--steht, none) scale(.96, 1.06); } to { transform: var(--steht, none); } }
@@ -57,6 +57,8 @@
 .disco-gast:has(.dk-creme) { background: radial-gradient(circle at 50% 70%, #EBDDFF, #A66BF0); box-shadow: 0 0 9px 2px rgba(166, 107, 240, .75); }
 .disco-gast:has(.dk-grau) { background: radial-gradient(circle at 50% 70%, #FFE0F0, #FF74B8); box-shadow: 0 0 9px 2px rgba(255, 116, 184, .75); }
 .disco-gast .dk { position: absolute; left: 50%; bottom: 3%; width: 116%; height: auto; aspect-ratio: 210 / 220; --steht: translateX(-50%); transform: var(--steht); transform-origin: 50% 100%; filter: drop-shadow(0 2px 1px rgba(30, 18, 51, .45)); }
+.disco-gast:has(.dk-weiss) { background: radial-gradient(circle at 50% 70%, #B9B0FF, #5B48C9); box-shadow: 0 0 9px 2px rgba(91, 72, 201, .75); }
+.disco-gast:has(.dk-plauder) { background: radial-gradient(circle at 50% 70%, #E4FFD0, #6FD24A); box-shadow: 0 0 9px 2px rgba(111, 210, 74, .75); }
 .disco-gast.neu { animation: disco-rein .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 .disco-pult { background: rgba(30, 18, 51, .82); border: 3px solid #1E1233; border-radius: 18px; padding: 5px 14px 5px 6px; flex-basis: auto; }
 .disco-dj { width: 84px; height: 81px; margin: 0; background-image: url(bilder/tanz-dj.webp?v=1); background-size: 400% 100%; background-position: calc(var(--b, 0) * 100% / 3) 0; animation: none; transform-origin: 50% 100%; }

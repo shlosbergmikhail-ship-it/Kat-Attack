@@ -668,3 +668,8 @@ Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_CiYsXMJyiboqeyxX9
 
 **199. Zimmer: niedriger Kratzbaum mit zwei Kissen** (`bilder/zimmer-baum.webp`, Vorlage `docs/bilder/figuren/zimmer-kratzbaum.jpg`)  
 Modell `bfl-flux-2-klein-9b`, ohne Stilvorlage, Kennung `asset_km26YigwuP8fEcch8wKqh67x`, Seed 2841, 28.12.2026, 1 Bild. Ersetzt den Kletterbaum (Nr. 197), der nicht mehr verwendet wird.
+
+**215. Die sechs Kätzchen tanzen** (`bilder/tanz-<kennung>.webp`)
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 12 Läufe mit je 3 Bildern (36 Credits), Seeds 9701–9712, Vorlage jeweils „macht Mut“ aus Nr. 211/214. Die übrigen Tanzfiguren sind Haltungen aus Nr. 211/214 und Spiegelungen (`tools/kaetzchen/ausgeben.py`). Verwendet: Wirbelwind `asset_F6wdiT8fLD4c5M1oYpJja3rV`, `asset_osCGyKUMvZq6XwDENaiCYRPM`; Schleckermaul `asset_Tu4cYpHjfLfgSbt2oJcMyhP6`, `asset_BVrJzj2A6vRBPJFgPiuCPThq`; Schlaukopf `asset_Jg15ZUN3ymrPW9GhXDGzAcbz`, `asset_1QnAd1Erd9onoaLAm4uNtQs3`; Spürnase `asset_2Z3AESmGGNiuX3TA4jm3Vn3P`, `asset_hmfV3TF2tsSC1b3FfKroTSLA`; Wolkengucker `asset_jRsP2dzs221nCJADZp6eAZd2`, `asset_C3gu7Zgum1sD5moRwzKqgcGf`; Plaudertasche `asset_nidMbupu5u5Zj75iThJhqiUt`, `asset_vAauiMa2djVtshQEQpf23Vvf`.
+
+Nr. 204 bis 215 sind seit 28.12. im Spiel: `rot` = Wirbelwind, `grau` = Schleckermaul, `sw` = Schlaukopf, `creme` = Spürnase, `weiss` = Wolkengucker, `plauder` = Plaudertasche.

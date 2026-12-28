@@ -56,7 +56,7 @@
     return `<div class="tk-himmel"></div><div class="tk-turm"></div><div class="tk-lichter">${F.map(f => f.licht).join('')}</div>
       <span class="tk-tuer"><i></i></span><div class="tk-laterne" aria-hidden="true"><i class="tk-strahl l"></i><i class="tk-strahl r"></i><i class="tk-glas"></i><i class="tk-schein"></i></div>
       <div class="tk-boote" aria-hidden="true">${BOOT(1, 965, 1480, 235, true, 620, .2)}${BOOT(2, 1140, 1595, 270, true, 760, .5)}${BOOT(0, -45, 1592, 440, false, -820, 0)}</div>
-      ${bonus()}${tritte}${F.map(f => f.stab).join('')}${steine}${figuren}<span class="tk-katze" aria-hidden="true" style="left:${O.x}px;top:${O.y}px;--h:${O.h}px"><img src="bilder/kaetzchen-${kz()}.png?v=1" alt="" draggable="false"></span>`;
+      ${bonus()}${tritte}${F.map(f => f.stab).join('')}${steine}${figuren}<span class="tk-katze" aria-hidden="true" style="left:${O.x}px;top:${O.y}px;--h:${O.h}px"><img src="bilder/kaetzchen-${kz()}.png?v=2" alt="" draggable="false"></span>`;
   }
   function tafel() { // nur die Stockwerke (Johannes 27.12.); die Level öffnet man über die Steine im Turm
     const z = ziel(), fertigE = fertig(), F = STOCK.map(([n], l) => ({ n, l, T: TEILE.find(t => t.l === l) }));
@@ -90,7 +90,7 @@
 
   // ---------- Bewegung ----------
   const katze = () => $('#app .tk-katze');
-  const pose = p => { const i = katze() && katze().querySelector('img'); if (i) i.src = p ? `bilder/kz-${kz()}-${p}.webp?v=1` : `bilder/kaetzchen-${kz()}.png?v=1`; };
+  const pose = p => { const i = katze() && katze().querySelector('img'); if (i) i.src = p ? `bilder/kz-${kz()}-${p}.webp?v=2` : `bilder/kaetzchen-${kz()}.png?v=2`; };
   const stelle = k => { const e = katze(), O = ORT(k); if (e) { e.style.left = O.x + 'px'; e.style.top = O.y + 'px'; e.style.setProperty('--h', O.h + 'px'); } };
   async function huepfe(von, bis, gilt) {
     for (let k = von + 1; k <= bis && gilt(); k++) {

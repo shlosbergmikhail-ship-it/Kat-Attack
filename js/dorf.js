@@ -74,17 +74,17 @@
     const k = korb(); if (!k || document.querySelector('.do-dieb')) return;
     const P = window.CatAttack && window.CatAttack.progress && window.CatAttack.progress(), id = (P && P.kaetzchen && P.kaetzchen.variante) || 'rot', { z } = k, [x, y, b] = z.o.korb.kz, [px, py] = z.auf([x, y]), u = (document.querySelector('#app .actions') || document.body).getBoundingClientRect(), eng = u.bottom < py && px > u.left - 40 && px < u.right + 40, g = Math.min(b * z.s, eng ? (py - u.bottom - 6) / .94 : 1e4), d = NS('span'); // unter den Knöpfen ist wenig Platz: dann ein kleineres Kätzchen, bei ganz wenig keins
     if (g < b * z.s * .66) return;
-    d.className = 'do-dieb'; d.style.cssText = `left:${px - g / 2}px;top:${py - g * 1.06}px;width:${g}px;height:${g * 1.0625}px`; d.innerHTML = `<i><img alt="" src="bilder/kz-${id}-winkt.webp?v=1"><img class="fisch" alt="" src="bilder/ding-fisch.webp?v=1"></i>`;
+    d.className = 'do-dieb'; d.style.cssText = `left:${px - g / 2}px;top:${py - g * 1.06}px;width:${g}px;height:${g * 1.0625}px`; d.innerHTML = `<i><img alt="" src="bilder/kz-${id}-fisch.webp?v=2"></i>`;
     const app = document.querySelector('#app'); app.appendChild(d); const v = vorne(k); v.classList.add('vorn'); klang(KLANG.klau);
     const a = d.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(-3%)', offset: .17, easing: 'ease-out' }, { transform: 'translateY(3%)', offset: .24 }, { transform: 'translateY(0) rotate(-5deg)', offset: .38 }, { transform: 'translateY(0) rotate(5deg)', offset: .52 }, { transform: 'translateY(0) rotate(-4deg)', offset: .66 }, { transform: 'translateY(-5%)', offset: .76, easing: 'ease-in' }, { transform: 'translateY(100%)' }], { duration: 1700, fill: 'both' });
     a.onfinish = a.oncancel = () => { d.remove(); v.remove(); };
   }
 
   // ---------- 2 Kisten ----------
-  const KATZEN = ['rot', 'grau', 'sw', 'creme']; let nr = Math.floor(Math.random() * 4), tipps = 0;
+  const KATZEN = ['rot', 'grau', 'sw', 'creme', 'weiss', 'plauder']; let nr = Math.floor(Math.random() * KATZEN.length), tipps = 0;
   function kiste(e) {
     if (!e || ruhig() || e.querySelector('.do-guck')) return;
-    const g = NS(); g.className = 'do-guck'; g.innerHTML = `<b style="background-image:url(bilder/kaetzchen-${KATZEN[nr++ % 4]}.png?v=1)"></b>`; e.insertBefore(g, e.firstChild); e.classList.add('do-kiste'); const bild = e.querySelector('img');
+    const g = NS(); g.className = 'do-guck'; g.innerHTML = `<b style="background-image:url(bilder/kaetzchen-${KATZEN[nr++ % KATZEN.length]}.png?v=2)"></b>`; e.insertBefore(g, e.firstChild); e.classList.add('do-kiste'); const bild = e.querySelector('img');
     if (bild) bild.animate([{ transform: 'none' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(5deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'none' }], { duration: 380 });
     if (tipps++ % 3 === 0) klang(t => KLANG.miau(t + .25));
     const a = g.firstChild.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(105%)', offset: .14 }, { transform: 'translateY(0)', offset: .3, easing: 'ease-out' }, { transform: 'translateY(5%) rotate(-4deg)', offset: .5 }, { transform: 'translateY(0) rotate(4deg)', offset: .7 }, { transform: 'translateY(2%)', offset: .82, easing: 'ease-in' }, { transform: 'translateY(105%)' }], { duration: 1500, fill: 'both' });

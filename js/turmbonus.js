@@ -98,7 +98,7 @@
     const b = ctx.board, pos = position(ctx), isW = p => p && p === p.toUpperCase(), alt = (CA.progress().rekorde || {})[st.id + '-hoehe'] || 0;
     let hoch = 0, matts = 0, max = 0, busy = true, aus = false, P;
     const [s1, s2, s3] = st.sterne;
-    const zeig = neu => ctx.tray(`<div class="fd-tafel ts-tafel" role="status" aria-label="Stockwerk ${hoch}"><img src="bilder/kaetzchen-${((CA.progress().kaetzchen || {}).variante) || 'rot'}.png?v=1" alt=""><div class="ts-fenster">${Array.from({ length: FENSTER }, (_, i) => `<i class="${i < hoch ? 'an' : ''}${neu && i === hoch - 1 ? ' neu' : ''}${[s1, s2, s3].includes(i + 1) ? ' ziel' : ''}"></i>`).join('')}</div><div class="kj-serie"><span>Stock <b>${hoch}</b></span><span>Rekord <b>${Math.max(alt, max)}</b></span></div></div>`);
+    const zeig = neu => ctx.tray(`<div class="fd-tafel ts-tafel" role="status" aria-label="Stockwerk ${hoch}"><img src="bilder/kaetzchen-${((CA.progress().kaetzchen || {}).variante) || 'rot'}.png?v=2" alt=""><div class="ts-fenster">${Array.from({ length: FENSTER }, (_, i) => `<i class="${i < hoch ? 'an' : ''}${neu && i === hoch - 1 ? ' neu' : ''}${[s1, s2, s3].includes(i + 1) ? ' ziel' : ''}"></i>`).join('')}</div><div class="kj-serie"><span>Stock <b>${hoch}</b></span><span>Rekord <b>${Math.max(alt, max)}</b></span></div></div>`);
     function lade() { P = sturmAufgabe(matts); pos.load(P.fen); busy = false; b.clearArrows(); pos.draw(); }
     function ende() {
       if (aus) return; aus = busy = true; clearInterval(uhr); ctx.timer(null); const a = CA.rekord(st.id + '-hoehe', max), s = max >= s3 ? 3 : max >= s2 ? 2 : max >= s1 ? 1 : 0;

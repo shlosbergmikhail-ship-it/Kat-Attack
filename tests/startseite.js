@@ -13,7 +13,7 @@ const root = path.join(__dirname, '..'); const sleep = ms => new Promise(r => se
   d.querySelector('#st-logo').click(); const s1 = d.querySelector('#st-spruch').textContent; t(!d.querySelector('#st-spruch').hidden && s1 === w.STARTSEITE.SPRUECHE[0] && /-baron\.webp/.test(d.querySelector('#st-katze').src), 'Baron antippen: Spruch, das Kätzchen äfft ihn nach');
   d.querySelector('#st-logo').click(); t(d.querySelector('#st-spruch').textContent === w.STARTSEITE.SPRUECHE[1], 'Noch einmal: der nächste Spruch');
   t(w.STARTSEITE.SPRUECHE.every((x, i) => w.STIMME.text('start-baron-' + (i + 1)) === x), 'Sprechbuch: Alle Sprüche stehen wörtlich mit fester ID darin');
-  d.querySelector('#st-los').click(); await sleep(50); t(!d.querySelector('.startseite') && d.querySelectorAll('.kz-btn').length === 4, 'Abenteuer starten: Kätzchenwahl'); w.close();
+  d.querySelector('#st-los').click(); await sleep(50); t(!d.querySelector('.startseite') && d.querySelectorAll('.kz-btn').length === 6, 'Abenteuer starten: Kätzchenwahl'); w.close();
   const stand = { stars: {}, kaetzchen: { variante: 'sw', name: 'Mieze' } };
   w = await lade(stand); t(!w.document.querySelector('.startseite') && !!w.document.querySelector('.zimmer'), 'Mit Spielstand: gleich ins Zimmer'); w.close();
   w = await lade(stand, '?start'); d = w.document; t(/Weiterspielen/.test((d.querySelector('#st-los') || {}).textContent), '?start: Startseite ansehen, Knopf „Weiterspielen“');

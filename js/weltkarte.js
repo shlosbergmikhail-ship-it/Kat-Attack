@@ -58,7 +58,7 @@
     return { fertig, offen, jetzt, gold: I.kapitelGold(ch), zeile: fertig ? (pokal ? '🏆 Pokal' : orden ? '✓ Orden' : '✓ geschafft') : jetzt ? 'Hier geht’s weiter' : offen ? 'offen' : '🔒' };
   }
   // Lehrkraft 23.12.: das gewählte Kätzchen steht gezeichnet auf der Karte
-  const KATZE = () => { const k = CA.progress().kaetzchen, v = (window.KAETZCHEN || []).find(x => k && x.id === k.variante) || { id: 'rot' }; return `<img src="bilder/kaetzchen-${v.id}.png?v=1" alt="" draggable="false">`; };
+  const KATZE = () => { const k = CA.progress().kaetzchen, v = (window.KAETZCHEN || []).find(x => k && x.id === k.variante) || { id: 'rot' }; return `<img src="bilder/kaetzchen-${v.id}.png?v=2" alt="" draggable="false">`; };
 
   // ---------- 2,5D (Lehrkraft 21.12.: „Mach mal Karte 2,5D“) ----------
   // Jeder Ort steht als kleines Bauwerk auf einer erhöhten Insel, isometrisch gezeichnet (SVG), bis echte Bilder kommen.

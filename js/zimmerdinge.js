@@ -1,7 +1,7 @@
 // Dinge, die dem Kätzchen gehören (Lehrkraft 27.12.: „mehr Charakter durch die Dinge, die dem kleinen Kätzchen gehören“):
 // ein selbst gemaltes Bild an der Wand (28.12.: „nur eins“) und ein Wollknäuel. Als Kinderzeichnung mit Buntstift, darum mit Absicht krumm.
 (function () {
-  const FELL = { rot: ['#e8832e', '#a94a12'], grau: ['#8b97a5', '#4f5b69'], sw: ['#3a3a40', '#1d1d22'], creme: ['#f0d3a4', '#c08a4a'] };
+  const FELL = { rot: ['#d9561f', '#7a2c0c'], grau: ['#f39a2d', '#4a2a18'], sw: ['#f6e6cd', '#4a2f22'], creme: ['#f0d3a4', '#c08a4a'], weiss: ['#ffffff', '#b9b0d8'], plauder: ['#3a3a40', '#1d1d22'] };
   const stift = (d, f, b = 4) => `<path d="${d}" fill="none" stroke="${f}" stroke-width="${b}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const blatt = (cls, inhalt, tesa) => `<svg class="zi-blatt ${cls}" viewBox="0 0 120 150" aria-hidden="true"><path d="M4 8 115 4 118 143 7 147Z" fill="#fffaf0" stroke="#4a2208" stroke-width="2.5" stroke-linejoin="round"/>${inhalt}<path d="${tesa}" fill="#f4d98a" opacity=".85" stroke="#b98f3a" stroke-width="1"/></svg>`;
   // „Ich gewinne den Pokal“: das eigene Kätzchen in seiner Fellfarbe, mit Sonne und viel zu großem Pokal

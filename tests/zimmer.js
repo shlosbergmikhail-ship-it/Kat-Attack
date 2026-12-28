@@ -18,10 +18,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const text = () => doc.body.textContent.replace(/\s+/g, ' ');
 
   // 1. Erster Start: Kätzchenwahl
-  t(doc.querySelectorAll('.kz-btn').length === 4 && /Wähle dein Kätzchen/.test(text()), 'Erster Start: „Wähle dein Kätzchen“ mit vier Kätzchen');
+  t(doc.querySelectorAll('.kz-btn').length === 6 && /Wähle dein Kätzchen/.test(text()), 'Erster Start: „Wähle dein Kätzchen“ mit sechs Kätzchen');
   t(doc.querySelector('.kz-btn[aria-checked="true"]') && doc.querySelector('#kz-name').getAttribute('placeholder') === 'z. B. Flitzer' && doc.querySelector('#kz-name').maxLength === 12, 'Ein Kätzchen ist vorausgewählt, Spitzname freiwillig (höchstens 12 Zeichen)');
   doc.querySelector('.kz-btn[data-v="sw"]').click();
-  t(doc.querySelector('.kz-btn[data-v="sw"]').getAttribute('aria-checked') === 'true', 'Kätzchen wählen: Katze schwarz-weiß');
+  t(doc.querySelector('.kz-btn[data-v="sw"]').getAttribute('aria-checked') === 'true', 'Kätzchen wählen: Schlaukopf');
+  doc.querySelector('#kz-los').click();
+  t(!!doc.querySelector('.kz-wahl') && !doc.querySelector('#kz-art-frage').hidden && !CA.progress().kaetzchen, 'Ohne Mädchen oder Junge geht es nicht weiter, das Spiel fragt nach');
+  doc.querySelector('[data-art="w"]').click();
   doc.querySelector('#kz-name').value = '<b>Flitzer</b>';
   doc.querySelector('#kz-los').click(); await sleep(100);
   // 2. Prolog mit persönlicher Begrüßung
@@ -134,8 +137,8 @@ tisch().click(); t(!tisch().classList.contains('cafe') && d2.querySelector('#z-k
   // Schrank: Kätzchen und Spitzname ändern
   d2.querySelector('#z-schrank').click(); await sleep(50);
   t(/Schrank/.test(d2.querySelector('h1').textContent) && d2.querySelector('#kz-name').value === 'Kralle', 'Schrank: Kätzchen und Spitzname ändern');
-  d2.querySelector('.kz-btn[data-v="creme"]').click(); d2.querySelector('#kz-name').value = 'Mieze'; d2.querySelector('#kz-los').click(); await sleep(50);
-  t(!d2.querySelector('.overlay.scene') && d2.querySelector('.namensschild').textContent === 'Mieze · Figurenkennerin', 'Nach dem Schrank kein Prolog; Titel passt zur Katze: „Mieze · Figurenkennerin“');
+  d2.querySelector('.kz-btn[data-v="creme"]').click(); d2.querySelector('[data-art="w"]').click(); d2.querySelector('#kz-name').value = 'Mieze'; d2.querySelector('#kz-los').click(); await sleep(50);
+  t(!d2.querySelector('.overlay.scene') && d2.querySelector('.namensschild').textContent === 'Mieze · Figurenkennerin', 'Nach dem Schrank kein Prolog; Titel passt zum Mädchen: „Mieze · Figurenkennerin“');
   // Ordensvergabe nur einmal: Prüfung noch einmal bestehen
   const i0 = C2.KAPITEL[0].stationen.findIndex(s => s.boss);
   C2.openStation(0, i0); await sleep(300); d2.querySelectorAll('.overlay').forEach(o => o.remove());
@@ -145,7 +148,7 @@ tisch().click(); t(!tisch().classList.contains('cafe') && d2.querySelector('#z-k
   d2.querySelectorAll('.overlay').forEach(o => o.remove());
   // Fortschritt löschen führt zur Kätzchenwahl
   C2.showHome(); await sleep(50); const r = d2.querySelector('#reset'); r.click(); r.click(); await sleep(50);
-  t(d2.querySelectorAll('.kz-btn').length === 4, 'Fortschritt löschen: wieder die Kätzchenwahl');
+  t(d2.querySelectorAll('.kz-btn').length === 6, 'Fortschritt löschen: wieder die Kätzchenwahl');
   t(!errors.length, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fail} FEHL`);
   process.exit(fail ? 1 : 0);

@@ -59,7 +59,7 @@
     // Kätzchen (seit 12.12.): Variante aus der festen Liste, Spitzname höchstens 12 Zeichen
     if ('kaetzchen' in out) {
       const k = out.kaetzchen, ids = (window.KAETZCHEN || []).map(v => v.id);
-      if (istObjekt(k) && ids.includes(k.variante)) out.kaetzchen = { variante: k.variante, name: typeof k.name === 'string' ? k.name.trim().slice(0, 12) : '' };
+      if (istObjekt(k) && ids.includes(k.variante)) out.kaetzchen = { variante: k.variante, name: typeof k.name === 'string' ? k.name.trim().slice(0, 12) : '', geschlecht: /^[mw]$/.test(k.geschlecht) ? k.geschlecht : window.KAETZCHEN.find(v => v.id === k.variante).alt || 'w' }; // Spielstände von vor den sechs Kätzchen behalten ihr Geschlecht
       else delete out.kaetzchen;
     }
     if ('ordenGesehen' in out && !Array.isArray(out.ordenGesehen)) delete out.ordenGesehen;
@@ -337,13 +337,14 @@
   const ERINNERUNGEN = window.ERINNERUNGEN || [], PLATZ = window.ERINNERUNG_PLATZ || {};
   const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const katze = () => progress.kaetzchen || null;
-  const variante = () => KAETZCHEN.find(v => katze() && v.id === katze().variante) || KAETZCHEN[0] || { art: 'Kater', name: '', farbe: '#999' };
+  const variante = () => KAETZCHEN.find(v => katze() && v.id === katze().variante) || KAETZCHEN[0] || { name: '', farbe: '#999' };
+  const istMaedchen = () => ((katze() || {}).geschlecht || variante().alt) !== 'm'; // Mädchen oder Junge wählt das Kind (28.12.), davon hängen die Titel ab
   // Lehrkraft 24.12.: gemalte Orden (bilder/orden-<kapitel>.webp in Silber, -gold in Gold) und gemalter Pokal
   // Seit 27.12. liegen alle 22 Orden in einem Bild (tools/orden/sammeln.py): oben silbern, unten golden
   const ORDEN_REIHE = ['k1', 'k2', 'k3', 'k4', 'k5', 'k5d', 'k5t', 'k6', 'k7', 'k8', 'k9'];
   const ordenBild = (o, gold) => `<svg class="orden-bild" viewBox="${ORDEN_REIHE.indexOf(o.kap) * 174} ${gold ? 193 : 0} 168 187" aria-hidden="true"><image href="bilder/orden-alle.webp?v=1" width="1914" height="386"/></svg>`;
   const POKAL_BILD = '<img class="orden-bild" src="bilder/orden-pokal.webp?v=1" alt="" draggable="false">';
-  const ordenTitel = o => o.titel[variante().art === 'Katze' ? 1 : 0];
+  const ordenTitel = o => o.titel[istMaedchen() ? 1 : 0];
   const kapIndex = id => KAPITEL.findIndex(ch => ch.id === id);
   const ordenVon = ch => ORDEN.find(o => ch && o.kap === ch.id) || null;
   // „Orden vom Fischmarkt“, „Orden von der Zirkuswiese“
@@ -358,9 +359,9 @@
   const titelGewaehlt = () => { const w = progress.titelWahl; if (w === 'pokal') return pokalGewonnen() ? w : null; const o = ORDEN.find(x => x.kap === w); return o && ordenHat(o) ? w : null; };
   function ehrentitel() {
     const w = titelGewaehlt();
-    if (w === 'pokal') return POKAL_TITEL[variante().art === 'Katze' ? 1 : 0];
+    if (w === 'pokal') return POKAL_TITEL[istMaedchen() ? 1 : 0];
     if (w) return ordenTitel(ORDEN.find(x => x.kap === w));
-    if (pokalGewonnen()) return POKAL_TITEL[variante().art === 'Katze' ? 1 : 0];
+    if (pokalGewonnen()) return POKAL_TITEL[istMaedchen() ? 1 : 0];
     const hat = ORDEN.filter(ordenHat); return hat.length ? ordenTitel(hat[hat.length - 1]) : '';
   }
   function namensschild() { const n = (katze() || {}).name || '', t = ehrentitel(); return n && t ? n + ' · ' + t : n || t; }
@@ -411,7 +412,7 @@
     // Lehrkraft 23.12.: Bilder ruckelten beim Laden. Jetzt WebP, und alle Bilder einer Szene werden sofort im Voraus geholt.
     const bildVon = p => `bilder/${p.bild}.webp?v=${/^k2-(start-[34]|baron-2|dank)$|^k1-thron/.test(p.bild) ? 3 : /^(k5-(start-3|baron-2|dank)|k5t-dank|k5b-ende-1)$/.test(p.bild) ? 5 : /^(k1-(thron|(start-3|baron-2|dank|kekse-[13])$)|k3-(start-[34]|baron-2|dank)$|k4-(start-([134]|kruemel)|baron|dank|ende-(kruemel|versprechen)))/.test(p.bild) ? 2 : 1}`;
     // Lehrkraft 24.12.: Das gewählte Kätzchen reagiert auf die Szene, jedes nach seinem Wesen (kz in js/story.js)
-    const kzId = variante().id || 'rot', kzBild = z => z.pose === 'sitzt' ? `bilder/kaetzchen-${kzId}.png?v=1` : `bilder/kz-${kzId}-${z.pose}.webp?v=1`;
+    const kzId = variante().id || 'rot', kzBild = z => z.pose === 'sitzt' ? `bilder/kaetzchen-${kzId}.png?v=2` : `bilder/kz-${kzId}-${z.pose}.webp?v=2`;
     const kzHtml = z => { const h = z.h || 56, art = `${z.pose}${z.dreh ? ' dreh' : ''}`;
       return `${z.steg ? `<i class="scene-steg${z.dreh ? ' dreh' : ''}"></i>` : ''}<div class="scene-kz ${art}${z.steg ? ' steht' : ''}" style="left:${z.x}%;height:${h}%"><img alt="" src="${kzBild(z)}"></div>${z.sagt && z.sagt[kzId] ? `<span class="kz-sagt ${art}${z.oben ? ' oben' : ''}" style="max-width:${z.breit || 37}%;--h:${z.pose === 'rennt' ? Math.round(h * .77) : h}%">${z.sagt[kzId]}</span>` : ''}`; };
     const vorrat = panels.flatMap(p => p.kz ? [bildVon(p), kzBild(p.kz)] : [bildVon(p)]).map(src => { const b = new Image(); b.src = src; return b; });
@@ -476,7 +477,7 @@
   const stueckBild = e => e.id === 'monokel' ? e.symbol : `<img class="stueck" src="bilder/stueck-${e.id}.webp?v=1" alt="" draggable="false">`;
   const trageHtml = liste => liste.map(e => `<span class="kz-trage ${e.slot} st-${e.id}">${stueckBild(e)}</span>`).join('');
   // Lehrkraft 23.12.: gezeichnete Kätzchen statt Kopf aus Formen (bilder/kaetzchen-<id>.png, alle im selben Rahmen, damit Hut, Brille und Schal passen)
-  const fellHtml = (v, cls = '', tragen = '') => `<span class="kz-figur${cls ? ' ' + cls : ''}" data-kz="${v.id || 'rot'}" aria-hidden="true"><img src="bilder/kaetzchen-${v.id || 'rot'}.png?v=1" alt="" draggable="false">${tragen}</span>`;
+  const fellHtml = (v, cls = '', tragen = '') => `<span class="kz-figur${cls ? ' ' + cls : ''}" data-kz="${v.id || 'rot'}" aria-hidden="true"><img src="bilder/kaetzchen-${v.id || 'rot'}.png?v=2" alt="" draggable="false">${tragen}</span>`;
   const schrankNeu = () => ERINNERUNGEN.some(e => erinnerungHat(e) && !(progress.schrankGesehen || []).includes(e.id));
   function anziehen(e, an = true) {
     const k = { ...(progress.kleidung || {}) };
@@ -504,19 +505,27 @@
   function showWahl(erst = !katze()) {
     const app = seiteLeeren();
     const k = katze() || { variante: (KAETZCHEN[0] || {}).id, name: '' };
-    let wahl = k.variante;
+    let wahl = k.variante, art = k.geschlecht || (erst ? '' : istMaedchen() ? 'w' : 'm');
+    const steckbrief = v => `<b>${v.wesen}</b> <small>${v.rasse}, ${v.zug}</small><span>${v.satz}</span><q>${v.spruch}</q>`;
     // Lehrkraft 24.12.: Schrank geordnet: oben die Kätzchen, darunter der Spitzname, dann die Erinnerungsstücke (ohne Geschenke nur eine kurze Zeile)
     const habe = ERINNERUNGEN.filter(erinnerungHat).length;
     app.innerHTML = `<div class="home wahl${erst ? '' : ' im-schrank'}">${erst ? '' : '<button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>'}
       <h1>${erst ? 'Wähle dein Kätzchen' : 'Schrank'}</h1>
       <p class="sub">${erst ? 'Mit diesem Kätzchen reist du durchs Katzenland.' : habe ? 'Such dir dein Kätzchen aus und zieh ihm an, was du geschenkt bekommen hast.' : 'Such dir dein Kätzchen und deinen Spitznamen aus.'}</p>
-      <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.wesen}</b><small>${v.rasse}</small><small class="kz-zug">${v.zug}</small></button>`).join('')}</div>
+      <div class="kz-wahl" role="radiogroup" aria-label="Kätzchen">${KAETZCHEN.map(v => `<button class="kz-btn" role="radio" data-v="${v.id}" aria-checked="${v.id === wahl}">${fellHtml(v)}<b>${v.wesen}</b></button>`).join('')}</div>
+      <p class="kz-steckbrief" id="kz-steckbrief" aria-live="polite">${steckbrief(KAETZCHEN.find(v => v.id === wahl) || variante())}</p>
+      <div class="kz-art" id="kz-art" role="radiogroup" aria-label="Mädchen oder Junge">${[['w', 'Mädchen'], ['m', 'Junge']].map(([w, n]) => `<button type="button" class="btn" role="radio" data-art="${w}" aria-checked="${w === art}">${n}</button>`).join('')}</div>
+      <p class="kz-art-frage" id="kz-art-frage" role="alert" hidden>Ist dein Kätzchen ein Mädchen oder ein Junge?</p>
       <label class="kz-label" for="kz-name">Spitzname <small>(freiwillig, höchstens 12 Zeichen)</small></label>
       <input id="kz-name" class="kz-name" maxlength="12" autocomplete="off" placeholder="z. B. Flitzer" value="${escHtml(k.name || '')}">
       ${erst ? '' : `<h2 class="schrank-titel">Erinnerungsstücke <small>(${habe} von ${ERINNERUNGEN.length})</small></h2><div class="schrank-anprobe${habe ? '' : ' nix'}">${habe ? '<div class="schrank-vorschau" id="schrank-vorschau"></div>' : ''}<div class="schrank-faecher" id="schrank-faecher"></div></div>`}
       <div class="row"><button class="btn primary big" id="kz-los">${erst ? 'Los geht’s!' : 'Fertig'}</button></div></div>`;
     app.querySelectorAll('.kz-btn').forEach(b => b.addEventListener('click', () => {
       wahl = b.dataset.v; app.querySelectorAll('.kz-btn').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+      $('#kz-steckbrief').innerHTML = steckbrief(KAETZCHEN.find(v => v.id === wahl));
+    }));
+    app.querySelectorAll('[data-art]').forEach(b => b.addEventListener('click', () => {
+      art = b.dataset.art; app.querySelectorAll('[data-art]').forEach(x => x.setAttribute('aria-checked', String(x === b))); $('#kz-art-frage').hidden = true;
     }));
     const zb = $('#z-zimmer'); if (zb) zb.addEventListener('click', showZimmer);
     if (!erst) {
@@ -537,15 +546,18 @@
       };
       malen();
       // Lehrkraft 23.12.: Kätzchen und Spitzname gelten im Schrank sofort, wie die Kleidung (sonst saß nach „Zurück“ wieder das alte im Zimmer)
-      const merken = () => { progress.kaetzchen = { variante: wahl, name: $('#kz-name').value.trim().slice(0, 12) }; store.save(progress); };
+      const merken = () => { progress.kaetzchen = { variante: wahl, name: $('#kz-name').value.trim().slice(0, 12), geschlecht: art }; store.save(progress); };
       app.querySelectorAll('.kz-btn').forEach(b => b.addEventListener('click', () => { merken(); malen(); }));
+      app.querySelectorAll('[data-art]').forEach(b => b.addEventListener('click', merken));
       $('#kz-name').addEventListener('input', merken);
     }
     let bestaetigt = false; // Doppeltippen oder Enter und Tippen: nur einmal
     if (erst && !seen('prolog-start') && window.Vorspann) Vorspann.vorladen();
     $('#kz-los').addEventListener('click', async () => {
-      if (bestaetigt) return; bestaetigt = true;
-      progress.kaetzchen = { variante: wahl, name: $('#kz-name').value.trim().slice(0, 12) };
+      if (bestaetigt) return;
+      if (!art) { const f = $('#kz-art-frage'), a = $('#kz-art'); f.hidden = false; a.classList.remove('fehlt'); void a.offsetWidth; a.classList.add('fehlt'); if (a.scrollIntoView) a.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      bestaetigt = true;
+      progress.kaetzchen = { variante: wahl, name: $('#kz-name').value.trim().slice(0, 12), geschlecht: art };
       store.save(progress);
       if (erst && !seen('prolog-start')) {
         // 26.12.: Vorspann als Film. Er startet noch im Antippen; gemerkt wird sofort, damit er nach einem Neuladen nicht ungefragt noch einmal kommt.
@@ -567,7 +579,7 @@
   const katzenHaltung = p => p === 'schrank' ? 'lang' : (p === 'bank' || p === 'baum') && Math.random() < (CatAttack.fenster && /abend|nacht/.test(CatAttack.fenster.zeit()) ? 1 : .45) ? 'rolle' : 'sitzt';
   function katzeLegen(k, haltung) {
     k.dataset.haltung = haltung;
-    k.querySelector('.kz-figur > img').src = `bilder/kaetzchen-${variante().id || 'rot'}${haltung === 'sitzt' ? '.png' : '-' + haltung + '.webp'}?v=1`;
+    k.querySelector('.kz-figur > img').src = `bilder/kaetzchen-${variante().id || 'rot'}${haltung === 'sitzt' ? '.png' : '-' + haltung + '.webp'}?v=2`;
   }
   // Miras Begrüßung bei der Ankunft im Zimmer, genau einmal. Der Spitzname wird als Text eingesetzt (escHtml).
   function gruss() {
@@ -605,13 +617,13 @@
         <span class="zi-sonne" aria-hidden="true"></span><span class="zi-licht" aria-hidden="true"></span>      </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;
-    const sprungbild = new Image(); sprungbild.src = `bilder/kz-${variante().id || 'rot'}-jubelt.webp?v=1`; // liegt bereit, wenn das Kätzchen aus dem Fenster springt
+    const sprungbild = new Image(); sprungbild.src = `bilder/kz-${variante().id || 'rot'}-jubelt.webp?v=2`; // liegt bereit, wenn das Kätzchen aus dem Fenster springt
     const kz = $('#z-katze'); let landung = null, imSprung = null;
     katzeLegen(kz, katzenHaltung(platz));
     // Kiste (Lehrkraft 27.12., ein Gag): Manchmal schauen nur die Ohren heraus. Beim Antippen schießt das Kätzchen heraus und erschrickt vor sich selbst.
     const ducken = () => { if (kz.isConnected && kz.dataset.platz === 'karton') kz.classList.add('ohren'); };
     if (platz === 'karton' && !ankunft && !hallo && Math.random() < .6) ducken();
-    const schreck = new Image(); schreck.src = `bilder/kz-${variante().id || 'rot'}-staunt.webp?v=1`;
+    const schreck = new Image(); schreck.src = `bilder/kz-${variante().id || 'rot'}-staunt.webp?v=2`;
     const erschrecken = () => { // true: der Schreck läuft, danach hüpft es weiter
       if (!kz.classList.contains('ohren') || !kz.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return false;
       kz.classList.remove('ohren'); kz.classList.add('springt', 'schreck'); kz.querySelector('.kz-figur > img').src = schreck.src;
@@ -620,7 +632,7 @@
     };
     // Springen wie eine Katze (Lehrkraft 28.12.: „Bis jetzt teleportiert sie sich“): ducken und mit dem Po wackeln, abstoßen,
     // im Bogen fliegen, weich auf den Pfoten landen. Auf den Schrank geht es über die Fensterbank, zwei Sätze wie bei einer echten Katze.
-    const pose = {}; ['schnuppert', 'rennt'].forEach(p => { (pose[p] = new Image()).src = `bilder/kz-${variante().id || 'rot'}-${p}.webp?v=1`; });
+    const pose = {}; ['duck', 'ab', 'flug', 'land', 'hinten', 'hinaus'].forEach(p => { (pose[p] = new Image()).src = `bilder/kz-${variante().id || 'rot'}-${p}.webp?v=2`; });
     const stelle = p => { kz.dataset.platz = p; return { x: kz.offsetLeft, y: kz.offsetTop + kz.offsetHeight, w: kz.offsetWidth }; };
     function huepfe(ziel, fertig) {
       const von = kz.dataset.platz, bild = kz.querySelector('.kz-figur > img');
@@ -629,27 +641,30 @@
       const lauf = imSprung = { a: null, ab() { imSprung = null; if (this.a) this.a.cancel(); kz.classList.remove('springt', 'links'); kz.dataset.platz = ziel; } };
       katzeLegen(kz, 'sitzt'); kz.classList.add('springt');
       const weg = (von === 'schrank') !== (ziel === 'schrank') && von !== 'bank' && ziel !== 'bank' ? [von, 'bank', ziel] : [von, ziel];
-      const bewege = (bilder, opt) => { lauf.a = kz.animate(bilder, opt); return lauf.a.finished; }, G = 1.25; // Tierbilder im Sprung etwas größer, damit das Kätzchen gleich groß wirkt
+      const bewege = (bilder, opt) => { lauf.a = kz.animate(bilder, opt); return lauf.a.finished; }, G = 1.8; // Tierbilder im Sprung etwas größer, damit das Kätzchen gleich groß wirkt
       const satz = i => {
         if (imSprung !== lauf || !kz.isConnected) return;
         if (i >= weg.length - 1) { imSprung = null; kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); fertig(); return; }
         const A = stelle(weg[i]), Z = stelle(weg[i + 1]), dx = A.x - Z.x, dy = A.y - Z.y, s = A.w / Z.w, R = kz.offsetParent.offsetWidth, weit = Math.hypot(dx, dy) / R;
-        const links = weg[i + 1] === 'maus' && Math.abs(dx) < R * .1 || dx > 0, v = links ? -1 : 1, hoch = Math.max(0, dy) + R * (.07 + weit * .1); // Scheitel über dem Start
+        const links = weg[i + 1] === 'maus' && Math.abs(dx) < R * .1 || dx > 0, v = links ? -1 : 1, hoch = Math.max(0, dy) + R * (.03 + weit * .06); // Scheitel über dem Start
         const T = (x, y, g, dreh, sx, sy) => `translate(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px) rotate(${dreh.toFixed(1)}deg) scale(${(g * G * (sx || 1)).toFixed(3)}, ${(g * G * (sy || 1)).toFixed(3)})`;
         kz.classList.toggle('links', links);
         const kiste = p => p === 'karton' || p === 'sessel' ? 3 : 6, duck = (d, sy) => T(dx, dy, s, d * v, 2 - sy, sy), raus = weg[i] === 'karton', rein = weg[i + 1] === 'karton';
         // In der Kiste duckt es sich hinter der Pappe, sonst wackelt es mit dem Po
-        if (raus) { kz.classList.remove('springt'); kz.dataset.platz = 'karton'; } else bild.src = pose.schnuppert.src;
+        if (raus) { kz.classList.remove('springt'); kz.dataset.platz = 'karton'; } else bild.src = pose.duck.src;
         bewege(raus ? [0, 20, 17, 24, 26].map(n => ({ transform: `translate(-50%, ${n}%)` })) : [{ transform: duck(0, 1) }, { transform: duck(3, .84) }, { transform: duck(-3, .82) }, { transform: duck(3, .82) }, { transform: duck(-2, .78) }].map(k => ({ ...k, zIndex: kiste(weg[i]) })), { duration: i ? 190 : 400, easing: 'ease-in-out', fill: 'forwards' }).then(() => {
-          if (imSprung !== lauf) return; const vor = lauf.a; kz.classList.add('springt'); kz.dataset.platz = weg[i + 1]; bild.src = pose.rennt.src;
+          if (imSprung !== lauf) return; const vor = lauf.a; kz.classList.add('springt'); kz.dataset.platz = weg[i + 1]; bild.src = pose.flug.src;
           // Wurfparabel: Start (dx, dy) nach (0, 0) mit Scheitel „hoch“ über dem Start
-          const N = 16, ex = rein ? -Z.w * .55 : 0, F6 = 1.3, b = -2 * (hoch + Math.sqrt(hoch * (hoch + -dy > 0 ? hoch - dy + ex : 0))), a = ex - dy - b, F = [];
+          const N = 16, ex = rein ? -Z.w * .55 : 0, F6 = 1.12, b = -2 * (hoch + Math.sqrt(hoch * (hoch + -dy > 0 ? hoch - dy + ex : 0))), a = ex - dy - b, F = [], wechsel = [];
           for (let k = 0; k <= N; k++) {
-            const t = k / N, y = dy + b * t + a * t * t, steig = Math.atan2(b + 2 * a * t, Math.max(Math.abs(dx), R * .22)) * 57.3, dreh = Math.max(-50, Math.min(42, steig * .72)) * Math.min(1, (1 - t) * 4);
+            const t = k / N, y = dy + b * t + a * t * t, steig = Math.atan2(b + 2 * a * t, Math.max(Math.abs(dx), R * .22)) * 57.3, art = steig < -24 ? 'ab' : steig < 20 || t < .45 ? 'flug' : 'land', dreh = Math.max(-14, Math.min(14, steig * .8 - { ab: -42, flug: -4, land: 26 }[art]));
+            if (!wechsel.length || wechsel[wechsel.length - 1][1] !== art) wechsel.push([t, art]); // Bild zur Flugrichtung: Absprung, Flug, Landung
             F.push({ transform: T(dx * (1 - t), y, (s + (1 - s) * t) * F6, dreh * v, 1 + .1 * Math.sin(Math.PI * t), 1), zIndex: t < .2 ? kiste(weg[i]) : t > .86 ? kiste(weg[i + 1]) : 6 });
           }
-          const p = bewege(F, { duration: 430 + 330 * Math.min(1, weit), easing: 'linear', fill: 'forwards' }); vor.cancel(); return p.then(() => {
-            if (imSprung !== lauf) return; const flug = lauf.a; if (/^(wolle|maus|sessel)/.test(weg[i + 1])) kz.classList.toggle('links', /^(wolle2|maus)$/.test(weg[i + 1])); /* zum Spielzeug drehen */ if (rein) { kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); } else bild.src = pose.schnuppert.src; const z = kiste(weg[i + 1]);
+          const p = bewege(F, { duration: 430 + 330 * Math.min(1, weit), easing: 'linear', fill: 'forwards' }); vor.cancel();
+          const flieg = lauf.a, dauer = flieg.effect.getTiming().duration, zeig = () => { if (lauf.a !== flieg || imSprung !== lauf || flieg.playState === 'finished') return; const t = Math.max(0, flieg.currentTime || 0) / dauer, w = wechsel.filter(x => x[0] <= t).pop() || wechsel[0]; if (bild.dataset.p !== w[1]) { bild.dataset.p = w[1]; bild.src = pose[w[1]].src; } requestAnimationFrame(zeig); }; bild.dataset.p = ''; zeig();
+           return p.then(() => {
+            if (imSprung !== lauf) return; const flug = lauf.a; if (/^(wolle|maus|sessel)/.test(weg[i + 1])) kz.classList.toggle('links', /^(wolle2|maus)$/.test(weg[i + 1])); /* zum Spielzeug drehen */ if (rein) { kz.classList.remove('springt', 'links'); katzeLegen(kz, 'sitzt'); } else bild.src = pose.duck.src; const z = kiste(weg[i + 1]);
             const l = bewege(rein ? [30, -5, 0].map(n => ({ transform: `translate(-50%, ${n}%)` })) : [{ transform: T(0, 0, 1, 0, 1.12, .74), zIndex: z }, { transform: T(0, 0, 1, 0, .97, 1.05), zIndex: z }, { transform: T(0, 0, 1, 0, 1, 1), zIndex: z }], { duration: 230, easing: 'ease-out' }); flug.cancel(); return l.then(() => satz(i + 1));
           });
         }).catch(() => {});
@@ -662,7 +677,7 @@
       const nach = katzenPlatz(); huepfe(nach, () => { const h = katzenHaltung(nach); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); if (nach === 'karton' && Math.random() < .7) landung = setTimeout(ducken, 1100); }, 650); });
     });
     // Zum Spielen: Die Maus am Katzenbaum schaukelt, das Kätzchen springt hin und hascht danach. Die Laterne lässt sich ausknipsen.
-    const haschen = new Image(); haschen.src = `bilder/kz-${variante().id || 'rot'}-tatzt.webp?v=1`;
+    const haschen = new Image(); haschen.src = `bilder/kz-${variante().id || 'rot'}-tatzt.webp?v=2`;
     $('#z-maus').addEventListener('click', () => {
       const maus = $('#z-maus'); maus.classList.remove('schaukelt'); void maus.offsetWidth; maus.classList.add('schaukelt');
       if (kz.classList.contains('schreck')) return;
@@ -725,7 +740,7 @@
     app.innerHTML = `<div class="home regal"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button>
       <h1>Regal</h1><p class="sub">${hat.length} von ${ORDEN.length} Orden${hat.length > 1 ? ' · Tippe einen Orden an: Sein Titel kann auf dein Namensschild.' : ''}</p>
       <div class="orden-kasten">${ORDEN.map((o, j) => { const on = ordenHat(o), gold = ordenGold(o); return `<button class="orden${on ? ' on' : ''}${gold ? ' gold' : ''}" data-orden="${j}"><span class="orden-symbol" aria-hidden="true">${on ? ordenBild(o, gold) : ''}</span><b>${o.ort}</b><small>${on ? ordenTitel(o) : 'noch leer'}</small></button>`; }).join('')}</div>
-      <button class="orden pokal${pokal ? ' on gold' : ''}" id="pokal"><span class="orden-symbol" aria-hidden="true">${pokal ? POKAL_BILD : ''}</span><b>Pokal</b><small>${pokal ? POKAL_TITEL[variante().art === 'Katze' ? 1 : 0] : 'Finale gegen den Baron'}</small></button>
+      <button class="orden pokal${pokal ? ' on gold' : ''}" id="pokal"><span class="orden-symbol" aria-hidden="true">${pokal ? POKAL_BILD : ''}</span><b>Pokal</b><small>${pokal ? POKAL_TITEL[istMaedchen() ? 1 : 0] : 'Finale gegen den Baron'}</small></button>
       <div class="tools"><button class="linkbtn" id="druck">📄 Das kann ich schon (zum Drucken)</button></div></div>`;
     $('#z-zimmer').addEventListener('click', showZimmer);
     $('#druck').addEventListener('click', showDruck);
@@ -734,7 +749,7 @@
     const schildHinweis = btns => btns.length === 1 ? '<p class="ch-sub">🏷️ Dieser Titel steht auf deinem Namensschild.</p>' : '';
     const aufsSchild = id => { progress.titelWahl = id; store.save(progress); showRegal(); };
     $('#pokal').addEventListener('click', async () => {
-      const titel = POKAL_TITEL[variante().art === 'Katze' ? 1 : 0], btns = pokal ? schildKnopf('pokal', titel) : ['OK'];
+      const titel = POKAL_TITEL[istMaedchen() ? 1 : 0], btns = pokal ? schildKnopf('pokal', titel) : ['OK'];
       const k = await popup(pokal ? '<div class="orden-gross" aria-hidden="true">' + POKAL_BILD + '</div><h3>Der große Pokal</h3><p>Du hast das Finale gegen den Baron gewonnen. Der Pokal des Großen Katzenturniers gehört dir!</p>' + schildHinweis(btns)
         : '<h3>Pokal</h3><p>Den Pokal gibt es nur für einen Sieg im Finale gegen den Baron, ganz am Ende beim Großen Katzenturnier.</p>', btns);
       if (btns[k] && btns[k].includes('Namensschild')) aufsSchild('pokal');
@@ -977,7 +992,7 @@
       // Versuche (seit dem Testbericht): drei Pfoten pro Aufgabe, bei jeder neuen Aufgabe wieder voll
       hearts(n, max = VERSUCHE) { const e = app.querySelector('.hearts'); if (n == null) { e.hidden = true; return; } e.hidden = false; const z = buehne ? '♥' : '🐾'; /* Pfoten zeigen dort die Stufen */ e.classList.toggle('bn-herzen', !!buehne); e.innerHTML = z.repeat(Math.max(0, n)) + '<span class="off">' + z.repeat(Math.max(0, max - n)) + '</span>'; e.setAttribute('aria-label', n + ' Versuche'); e.title = 'Versuche für diese Aufgabe'; },
       // Blitz-Runden: 9 Leben wie eine Katze
-      leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.innerHTML = `<img class="zaehler-katze" src="bilder/rang-rot.webp?v=1" alt="">${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
+      leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.innerHTML = `<img class="zaehler-katze" src="bilder/rang-rot.webp?v=2" alt="">${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
       counter(t) {
         const e = app.querySelector('.counter'), r = buehne && buehne.alle.length < 2 && /^(?:Runde )?(\d+)\/([2-5])$/.exec(t || ''), pf = !!buehne && (!!r || (buehne.alle.length > 1 && t != null && t !== 'Beispiel')); e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
         if (r) { if (buehne.runde(+r[1], +r[2], e)) board.neueAufgabe(); } // neue Runde auf demselben Brett: Pfote für die alte, die nächste baut sich auf
