@@ -132,7 +132,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 tisch().click(); t(!tisch().classList.contains('cafe') && d2.querySelector('#z-katze').dataset.platz === 'sessel' && !!d2.querySelector('.zimmer'), 'Schachtisch: Das Kätzchen setzt sich ans Brett, man bleibt im Zimmer');
     t(d2.querySelector('.kiste-name').textContent === 'Kralle', 'Kiste: Der Spitzname steht auf der Pappe');
     C2.KAPITEL.slice(0, 5).forEach(k => k.stationen.forEach(x => { P2.stars[x.id] = 2; })); C2.showZimmer(); await sleep(50); d2.querySelectorAll('.overlay').forEach(o => o.remove());
-    const da = tisch().classList.contains('cafe'); tisch().click(); await sleep(50); t(da && /Schachcafé/.test(d2.querySelector('.wk-kapitel').textContent), 'Schachtisch: Nach dem Mattturm führt er ins Schachcafé');
+    const da = tisch().classList.contains('cafe'); tisch().click(); await sleep(50); t(da && /Schachcafé/.test(d2.querySelector('.kd.ck .kd-titel').textContent), 'Schachtisch: Nach dem Mattturm führt er ins Schachcafé');
     P2.stars = merk; C2.showZimmer(); await sleep(50); d2.querySelectorAll('.overlay').forEach(o => o.remove()); }
   // Schrank: Kätzchen und Spitzname ändern
   d2.querySelector('#z-schrank').click(); await sleep(50);
