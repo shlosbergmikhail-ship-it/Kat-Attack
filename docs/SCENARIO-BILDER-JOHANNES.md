@@ -618,3 +618,6 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 6 Credits (ein Lauf mit 4 Bildern, ein
 
 **202. Königshof: Schlossgarten mit Wassergraben** (`bilder/hof-garten.webp`)  
 Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits), keine Vorlage. Verwendet: `asset_i87UyoyyBTDeDpVFuKoy2eES` (Seed 6231, Entwurf c). Quelle `docs/bilder/figuren/bretter/hof-garten.jpg`. Ersetzt den Thronsaal hinter dem Brett (`spiel-hof.webp`); `js/hof.js` richtet das Bild an der Brettmitte aus.
+
+**203. Mattturm: Insel bei Nacht von oben** (`bilder/turm-insel.webp`)  
+Modell `bfl-flux-2-klein-9b`, 28.12.2026, 1 Lauf mit 4 Bildern (4 Credits), keine Vorlage. Verwendet: `asset_pGJe4ABmQffg6fkkHo91PNcU` (Seed 7301, Entwurf d). Quelle `docs/bilder/figuren/bretter/turm-insel.jpg`. Treppe, Laternen und alte Dielen sind gezeichnet (`tools/bretter/turm.py`), dafür keine Credits.

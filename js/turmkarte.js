@@ -177,25 +177,66 @@
   // Das Treppenstück neben dem Brett (Kätzchen springt, König kullert, Fackel geht an) kam auf Wunsch von Johannes am 27.12. wieder weg.
   window.TURM = (app, st) => {
     const t = teil(st.id) || BONUS[st.id]; if (!t) return {};
-    app.dataset.kulisse = 'turm'; app.dataset.welt = 'turm'; app.style.setProperty('--ty', ['74%', '55%', '40%', '22%'][t.l]);
-    return {};
+    app.dataset.kulisse = 'turm'; app.dataset.welt = 'turm';
+    const brett = app.querySelector('#board') || app.querySelector('.board'); if (!brett) return {};
+    // Mitte des Bretts für die Insel im Hintergrund (turm.css, --bx/--by)
+    const mitte = () => { if (!brett.isConnected) return window.removeEventListener('resize', mitte); const b = brett.getBoundingClientRect(); if (b.width) { app.style.setProperty('--bx', Math.round(b.left + b.width / 2) + 'px'); app.style.setProperty('--by', Math.round(b.top + b.height / 2 + window.scrollY) + 'px'); } };
+    window.addEventListener('resize', mitte); if (window.ResizeObserver) { const r = new ResizeObserver(mitte); r.observe(brett); const sp = app.querySelector('.say-row'); if (sp) r.observe(sp); }
+    setTimeout(() => { mitte(); if (!brett.querySelector('.tu-licht')) for (let i = 0; i < 4; i++) { const l = document.createElement('i'); l.className = 'tu-licht l' + i; l.setAttribute('aria-hidden', 'true'); brett.appendChild(l); } }, 0);
+    return { fertig(sterne) { if (sterne) brett.querySelectorAll('.tu-licht').forEach((l, i) => setTimeout(() => l.classList.add('an', 'bleibt'), i * 160)); } }; // geschafft: alle vier Laternen brennen
   };
-  // Matt: Der schwarze König kippt um, kullert Reihe für Reihe über das Brett und fällt unten herunter (Johannes 27.12.).
-  // Er rollt als Kopie über allem, die echte Figur ist so lange unsichtbar (die Klasse verschwindet beim nächsten Zeichnen). Rückgabe: Dauer in ms, 0 = keine Bewegung.
+  const KRONE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M6 31 3 12l9 7 8-13 8 13 9-7-3 19z" fill="#F2B33D"/><path d="M20 6 28 19 37 12 34 31H20z" fill="#D9922A"/><path d="M6 31h28v4H6z" fill="#B56F1B"/><circle cx="20" cy="25" r="3" fill="#8E5BC0"/></svg>');
+  // Klang: jede Stufe ein leises „tock“, unten klingelt die Krone. Nur wenn der Ton eingeschaltet ist.
+  let ac = null; const stumm = () => { try { return localStorage.getItem('kat-stimme') === 'aus'; } catch (e) { return false; } };
+  function klang(tocks, ende) { // Zeiten in Sekunden ab jetzt
+    if (stumm()) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      const ton = (art, hz, bis, t, laut, dauer) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = art; o.frequency.setValueAtTime(hz, t); o.frequency.exponentialRampToValueAtTime(bis, t + dauer); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.0001, t + dauer); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dauer + .02); }, j = ac.currentTime + .01;
+      tocks.forEach((t, i) => { const f = 1 - .35 * i / tocks.length; ton('triangle', (i % 2 ? 330 : 390) * f, 130 * f, j + t, .11, .07); });
+      [[2093, 0], [2637, .09], [2093, .2], [2637, .28]].forEach(([hz, w], i) => ton('sine', hz, hz * .98, j + ende + w, .035 - i * .006, .22));
+    } catch (e) { /* ohne Ton geht es auch */ }
+  }
+  // Matt (Johannes 27./28.12.): Der schwarze König kippt um, kullert zum Brettrand, plumpst auf die Treppe außen am Turm, poltert sie Stufe für Stufe hinunter und
+  // verschwindet unten im Dunkeln. Seine Krone kullert hinterher, die Laternen leuchten auf, wenn er vorbeikommt. Die Treppe beginnt oben rechts und führt im Uhrzeigersinn
+  // hinab (Maße wie in tools/bretter/turm.py: Turm 1200, Treppe 82, 8 Stufen je Seite). Rückgabe: Dauer in ms, 0 = keine Bewegung.
+  // weg(): x, y = Mitte des Königs von links oben im Brett, a = Brettbreite. Liefert den Punkt am Rand und alle Stufen bis unten, k = Ecke mit Laterne.
+  function weg(x, y, a) {
+    const T = a / (1200 - 164) * 82, L = a / 8, seite = (s, u, d = T / 2) => [[a + d, u], [a - u, a + d], [-d, a - u], [u, -d]][s];
+    const [, s, u] = [[a - x, 0, y], [a - y + a * .06, 1, a - x], [x + a * .3, 2, a - y]].sort((p, q) => p[0] - q[0])[0]; // der nächste Rand; links ist die Treppe schon fast zu Ende, darum lieber rechts oder unten
+    const rand = seite(s, u, -L * .3), P = [];
+    P.push([...seite(s, u), -1]);
+    for (let S = s; S < 4; S++) { for (let i = S === s ? Math.floor(u / L) + 1 : 0; i < 8; i++) P.push([...seite(S, (i + .5) * L), -1]); if (S < 3) P.push([...seite(S, a + T / 2), S + 1]); }
+    return { rand, P, tief: (s * 9 + u / L) / 35 };
+  }
+  CA.koenigsweg = weg;
   CA.koenigFaellt = (ab = 0, tempo = 1) => { // tempo 2 = doppelt so schnell
     const brett = document.querySelector('.app[data-welt="turm"] .board'), k = brett && brett.querySelector('.piece[data-p="k"]'); if (!k || ruhig()) return 0;
-    const B = brett.getBoundingClientRect(), K = k.getBoundingClientRect(), g = K.width, r = K.left + g / 2 < B.left + B.width / 2 ? 1 : -1; // r: zur Brettmitte hin
-    const n = Math.max(1, Math.round((B.bottom - K.bottom) / g)), tief = innerHeight - K.top + g, F = [], KIPP = 480, REIHE = 150, FALL = 520, ms = KIPP + n * REIHE + FALL;
-    const f = (t, x, y, w, easing) => F.push({ transform: `translate(${x}px, ${y}px) rotate(${w * r}deg)`, offset: Math.min(1, t / ms), ...(easing ? { easing } : {}) });
-    f(0, 0, 0, 0); f(110, 0, 0, -9); f(210, 0, 0, 7); f(290, 0, 0, -4, 'ease-in'); f(KIPP, r * g * .22, g * .14, 90);
-    let x = r * g * .22, y = g * .14, w = 90;
-    for (let i = 1; i <= n; i++) { const t = KIPP + i * REIHE; f(t - REIHE / 2, x + r * g * .16, y + g * .3, w + 60); x += r * g * .32; y += g; w += 120; f(t, x, y, w); }
-    f(KIPP + n * REIHE + FALL * .22, x + r * g * .2, y - g * .12, w + 60, 'cubic-bezier(.5, 0, .9, .6)'); f(ms, x + r * g * .8, tief, w + 330);
-    const e = document.createElement('div'); e.className = 'koenig-kullert'; e.setAttribute('aria-hidden', 'true');
-    e.style.cssText = `left:${K.left}px;top:${K.top}px;width:${g}px;height:${g}px;background-image:url("${window.PIECE_IMG.k}")`;
+    const lage = () => { const B = brett.getBoundingClientRect(), K = k.getBoundingClientRect(); return { B, K, g: K.width, x: K.left + K.width / 2 - B.left, y: K.top + K.height / 2 - B.top }; };
+    const plan = ({ B, g, x, y }) => {
+      const { rand, P, tief } = weg(x, y, B.width), KIPP = 480, STUFE = 72, roll = Math.max(160, Math.hypot(rand[0] - x, rand[1] - y) / g * 135), F = [], tocks = [], licht = [];
+      const r = rand[0] < x - 1 ? -1 : 1, start = KIPP + roll + 130, ms = start + (P.length - 1) * STUFE + 120;
+      const f = (t, px, py, w, sc, o = 1, easing) => F.push({ transform: `translate(${px - x}px, ${py - y}px) rotate(${w}deg) scale(${sc})`, opacity: o, offset: Math.min(1, t / ms), ...(easing ? { easing } : {}) });
+      f(0, x, y, 0, 1); f(110, x, y, -9 * r, 1); f(210, x, y, 7 * r, 1); f(290, x, y, -4 * r, 1, 1, 'ease-in'); f(KIPP, x + (rand[0] - x) * .08, y + (rand[1] - y) * .08, 90 * r, 1);
+      let w = (90 + Math.max(180, roll / 135 * 120)) * r; f(KIPP + roll, rand[0], rand[1], w, 1);
+      const mass = i => .9 - .26 * (tief + (1 - tief) * i / P.length); // je tiefer, desto kleiner
+      P.forEach(([px, py, ecke], i) => {
+        const t = start + i * STUFE, v = i ? P[i - 1] : rand, rest = P.length - 1 - i; w += 38 * r; f(t - STUFE * .5, (v[0] + px) / 2, (v[1] + py) / 2, w, mass(i) * (i ? 1.13 : 1.3), rest < 2 ? .75 - .35 * (1 - rest) : 1);
+        w += 38 * r; f(t, px, py, w, mass(i), rest > 1 ? 1 : rest ? .55 : 0); if (rest) tocks.push(t); if (ecke > 0) licht.push([ecke, t]);
+      });
+      if (F[F.length - 1].offset < 1) F.push({ ...F[F.length - 1], offset: 1 }); licht.push([0, start + (P.length - 1) * STUFE]);
+      return { F, ms, tocks, licht };
+    };
+    const L0 = lage(), { ms } = plan(L0), KR = 230; // KR: so viel später kommt die Krone (sie darf noch kullern, wenn schon die nächste Aufgabe kommt)
     setTimeout(() => {
-      if (!k.isConnected) return; k.classList.add('gestuerzt'); document.body.appendChild(e);
+      if (!k.isConnected) return; const l = lage(), { F, tocks, licht } = plan(l), el = (cls, bild, b) => { const e = document.createElement('div'); e.className = cls; e.setAttribute('aria-hidden', 'true'); e.style.cssText = `left:${l.B.left + l.x - b / 2}px;top:${l.B.top + l.y - b / 2}px;width:${b}px;height:${b}px;background-image:url("${bild}")`; document.body.appendChild(e); return e; };
+      k.classList.add('gestuerzt'); const kr = el('koenig-kullert krone', KRONE, l.g * .5), e = el('koenig-kullert', window.PIECE_IMG.k, l.g);
       e.animate(F, { duration: ms / tempo, fill: 'forwards' }); setTimeout(() => e.remove(), ms / tempo);
+      kr.animate([{ opacity: 0, transform: `translateY(${-l.g * .3}px) scale(.6)` }, { opacity: 1, transform: `translateY(${-l.g * .75}px) scale(1.1)`, offset: .55 }, { opacity: 1, transform: 'none' }], { duration: (480 + KR) / tempo * .6, delay: 200 / tempo, fill: 'backwards' });
+      const ab2 = 480 / ms, G = F.filter(f => f.offset >= ab2 - .001).map(f => ({ ...f, offset: Math.max(0, Math.min(1, (f.offset - ab2) / (1 - ab2))) })); G[0] = { transform: 'none', opacity: 1, offset: 0 };
+      const an = kr.animate(G, { duration: (ms - 480) / tempo, delay: (480 + KR) / tempo, fill: 'forwards' }); an.onfinish = an.oncancel = () => kr.remove();
+      klang(tocks.map(t => t / 1000 / tempo), (ms - 60) / 1000 / tempo);
+      licht.forEach(([i, t]) => setTimeout(() => { const L = brett.querySelector('.tu-licht.l' + i); if (!L) return; L.classList.add('an'); clearTimeout(L._aus); L._aus = setTimeout(() => L.classList.contains('bleibt') || L.classList.remove('an'), 2600); }, t / tempo));
     }, ab);
     return ab + ms / tempo;
   };

@@ -57,9 +57,23 @@
 @media (max-height: 480px) and (orientation: landscape) { .tk.quer .tk-tafel { top: 64px; right: 8px; width: 170px; padding: 7px; gap: 5px; } .tk.quer .tk-etage { min-height: 36px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .tk-welt.sanft, .tk-licht, .tk-turm { transition: none; } .tk-tritt.jetzt, .tk-stein.jetzt, .tk-fackel.an .tk-flamme, .tk-strahl, .hell .tk-boot, .tk-boot i, .hell .tk-boot u { animation: none; } }
 /* ---------- Beim Spielen im Mattturm: Turmwand hinten ---------- */
-[data-kulisse="turm"] { --kulisse: none; --rahmen: #7A4E2A; --rand: #2B1A0E; }
+[data-kulisse="turm"] { --kulisse: url(bilder/turm-insel.webp?v=1); --rahmen: #4A5068; --rand: #1B2036; }
+/* Turm von oben (28.12.): Rund um die alten Dielen führt die Treppe außen hinab (tools/bretter/turm.py). Auf ihr kullert der König bei Matt hinunter. */
+[data-welt="turm"] { --sq-light: #D8C7A6; --sq-dark: #8E7459; --ab: min(94vw, 58vh, 634px); }
 [data-welt="turm"] > .board-wrap { align-items: flex-start; } /* sonst drückt Safari (iPad hochkant) das Brett auf seinen Rahmen zusammen */
-.app.station-view[data-kulisse="turm"]::before { inset: -12px; background: url(bilder/turm.webp?v=2) 50% var(--ty, 60%) / max(190vw, 1500px) auto no-repeat #57698F; background-blend-mode: multiply; filter: blur(4px) brightness(.8); }
+.app.station-view[data-welt="turm"] .board-wrap > .board { --hr: calc(var(--ab) * .06833); flex: none; width: calc(var(--ab) - 2 * var(--hr)); margin: calc(var(--hr) + var(--ab) * .024) auto calc(var(--hr) + 14px); border: 0; border-radius: 0; outline: 0; background: none; box-shadow: none; overflow: visible; }
+.app[data-welt="turm"] .board-wrap > .board::before { content: ''; position: absolute; z-index: 5; inset: calc(var(--ab) * -.09667); background: url(bilder/brett-turm.webp?v=1) center / 100% 100% no-repeat; filter: drop-shadow(0 8px 8px rgba(5, 8, 25, .6)); pointer-events: none; }
+.app[data-welt="turm"] .board-wrap > .board .sq { background-image: none; }
+.app[data-welt="turm"] .board-wrap > .board .sq-layer::after { content: ''; position: absolute; inset: 0; background: url(bilder/brett-dielen.webp?v=1) center / 100% 100% no-repeat; pointer-events: none; }
+.app[data-welt="turm"] .co { color: #33241A !important; }
+.app.station-view[data-welt="turm"]::before { --gs: calc(var(--ab) * 2.3); background: #171F3C var(--kulisse) calc(var(--bx, 50vw) - var(--gs) * .5) calc(var(--by, 50vh) - var(--gs) * .5) / var(--gs) var(--gs) no-repeat; }
+.tu-licht { --l: calc(var(--ab) * .058); position: absolute; z-index: 6; width: var(--l); height: var(--l); margin: calc(var(--l) * -.5); border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .45s; background: radial-gradient(closest-side, #FFFDEB 30%, #FFDC74); box-shadow: 0 0 calc(var(--l) * .3) calc(var(--l) * .1) #FFC850, 0 0 calc(var(--l) * 1.6) calc(var(--l) * .55) rgba(255, 180, 65, .6); } /* Schatten statt großer Fläche: verbreitert die Seite nicht */
+.tu-licht.an { opacity: 1; animation: tu-flackern 1.3s ease-in-out infinite; } @keyframes tu-flackern { 0%, 100% { scale: 1; } 35% { scale: 1.05; } 70% { scale: .97; } }
+.tu-licht.l0, .tu-licht.l1 { left: calc(100% + var(--ab) * .0575); } .tu-licht.l2, .tu-licht.l3 { left: calc(var(--ab) * -.0575); } .tu-licht.l0, .tu-licht.l3 { top: calc(var(--ab) * -.0575); } .tu-licht.l1, .tu-licht.l2 { top: calc(100% + var(--ab) * .0575); }
+@media (max-width: 600px) and (orientation: portrait) { .app.station-view[data-welt="turm"] .board-wrap > .board { margin: calc(var(--hr) + var(--ab) * .012) auto calc(var(--hr) + 9px); } }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="turm"] { --ab: min(calc(100vh - 112px), 58vw, 730px); } .app.station-view[data-welt="turm"] > .board-wrap { padding-left: calc(var(--ab) * .029); } .app.station-view[data-welt="turm"] .board-wrap > .board { margin: calc(var(--hr) + var(--ab) * .012) calc(var(--hr) + var(--ab) * .03) calc(var(--hr) + 9px) var(--hr); } }
+@media (orientation: landscape) and (max-height: 500px) { [data-welt="turm"] { --ab: min(calc(100vh - 94px), 58vw); } .app.station-view[data-welt="turm"] > .board-wrap { padding-left: calc(var(--ab) * .08); } }
+@media (prefers-reduced-motion: reduce) { .tu-licht.an { animation: none; } }
 .tk-figur { width: 34px; height: 34px; z-index: 2; pointer-events: none; }
 @media (max-width: 460px) and (orientation: portrait) { .tk-etagen { gap: 5px; } .tk-etage { font-size: 12px; padding-left: 0; padding-right: 0; letter-spacing: -.2px; } }
 .tk.finale { pointer-events: none; }
@@ -70,8 +84,8 @@
 .tk-bild.turm { width: 13px; height: 32px; background: url(bilder/turm.webp?v=2) -3px 0 / 18px auto no-repeat; filter: brightness(1.35); }
 .tk-sterne em { font-style: normal; font-size: .72em; font-weight: 700; }
 .tk.quer .tk-etage .tk-bild { --g: 38px; margin: 0; } .tk.quer .tk-etage .tk-bild.turm { margin: 0 12px; }
-/* Bei Matt kullert der schwarze König vom Brett (js/turmkarte.js, koenigFaellt) */
-.koenig-kullert { position: fixed; z-index: 19; pointer-events: none; background: center/92% no-repeat; filter: drop-shadow(0 4px 4px rgba(30, 14, 4, .5)); } .piece.gestuerzt { visibility: hidden; }
+/* Bei Matt kullert der schwarze König vom Brett und die Treppe hinunter (js/turmkarte.js, koenigFaellt) */
+.koenig-kullert { position: fixed; z-index: 19; pointer-events: none; background: center/92% no-repeat; filter: drop-shadow(0 4px 4px rgba(30, 14, 4, .5)); } .koenig-kullert.krone { background-size: 100%; } .piece.gestuerzt { visibility: hidden; }
 /* Bonuslevel auf der Karte (js/turmkarte.js, bonus) und ihre Tafeln (js/turmbonus.js) */
 .tk-welt .tk-bonus { position: absolute; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; } .tk-bonus i { position: absolute; inset: 0; background: url(bilder/turm-bonus.webp?v=1) 0 0 / 200% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(20, 10, 5, .55)); }
 .tk-bonus.lockt i { filter: drop-shadow(0 0 3px #FFE27A) drop-shadow(0 0 8px #FFC83D); } .tk-bonus.zu i { filter: grayscale(.8) brightness(.5); }
