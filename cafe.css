@@ -1,7 +1,7 @@
 /* Schachcafé (js/cafe.js, 28.12.2026): Raum hinten, Tisch vorn, Krümel gegenüber. --ab: Brett samt Rahmen, --kh: Höhe von Krümel über dem Brett, --tk: Oberkante der Figurenfelder */
 [data-kulisse="cafe"] { --kulisse: url(bilder/cafe-raum.webp?v=1); }
 /* Mike, 28.12.: Das Brett war zu klein. Zuerst bekommt es dieselbe Feldgröße wie in Arena, Königshof und Mattturm, Krümel nimmt den Platz, der übrig bleibt. */
-[data-welt="cafe"] { --sq-light: #FBEBC6; --sq-dark: #A9683C; --vh: 100vh; --ab: min(100vw, 62vh, 680px, calc(var(--vh) - 240px)); --kh: clamp(0px, calc(var(--vh) - var(--ab) - 246px), calc(var(--ab) * .36)); }
+[data-welt="cafe"] { --sq-light: #FBEBC6; --sq-dark: #A9683C; --vh: 100vh; --ab: min(100vw, 62vh, 680px, calc(var(--vh) - 240px)); --kh: clamp(0px, calc(var(--vh) - var(--ab) - 262px), calc(var(--ab) * .36)); }
 @supports (height: 100dvh) { [data-welt="cafe"] { --vh: 100dvh; } }
 .app.station-view[data-welt="cafe"]::before { background: linear-gradient(#A5512B, #A5512B) 0 0 / 100% 60px no-repeat, #6B3F25 var(--kulisse) center 56px / auto max(56vh, 420px) no-repeat; }
 .cf-tisch { position: absolute; z-index: -1; left: 50%; width: 100vw; margin-left: -50vw; top: calc(var(--tk, 40vh) - var(--ab) * .084 - 7px); bottom: 0; overflow: hidden; pointer-events: none; border-top: 5px solid #B9774A; background: linear-gradient(rgba(255, 205, 130, .16), rgba(40, 15, 5, .12) 70%), #7A4A2E url(bilder/cafe-holz.webp?v=1) center top / 760px auto; box-shadow: 0 -3px 0 #3A1D0E, 0 -14px 26px rgba(40, 16, 4, .45); }
@@ -72,3 +72,4 @@
 @media (prefers-reduced-motion: reduce) { .ck-tisch, .ck-tisch img, .ck-katze, .ck-katze img, .cf-dampf i, .cf-beute { animation: none !important; transition: none !important; } .ck-tisch.jetzt img { filter: drop-shadow(0 0 7px #FFE27A) drop-shadow(0 0 14px #FFC83D); } }
 [data-welt="cafe"] .board[data-schnitt="ur"] .sq-layer { clip-path: polygon(0 0, 100% 0, 100% 87.5%, 87.5% 87.5%, 87.5% 100%, 0 100%); } [data-welt="cafe"] .board[data-schnitt="ul"] .sq-layer { clip-path: polygon(0 0, 100% 0, 100% 100%, 12.5% 100%, 12.5% 87.5%, 0 87.5%); } [data-welt="cafe"] .board[data-schnitt="or"] .sq-layer { clip-path: polygon(0 0, 87.5% 0, 87.5% 12.5%, 100% 12.5%, 100% 100%, 0 100%); } [data-welt="cafe"] .board[data-schnitt="ol"] .sq-layer { clip-path: polygon(12.5% 0, 100% 0, 100% 100%, 0 100%, 0 12.5%, 12.5% 12.5%); }
 [data-welt="cafe"] .board.angeschnitten::after { display: none; }
+.avatar.cafe-kopf { width: 76px; height: 76px; margin: 2px auto 6px; }
