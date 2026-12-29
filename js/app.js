@@ -1016,7 +1016,7 @@
     }
     const halt = bleib || { regel: {}, handlers: {} }; // was beim Brett bleibt, wenn die nächste Stufe darauf aufbaut
     halt.zurueck = training ? showHome : buehne ? () => { current = null; if (window.STIMME) window.STIMME.still(); buehne.heim('abbruch'); } : () => zurKarte(ci, i, opts);
-    if (!bleib) app.querySelector('.back').addEventListener('click', () => halt.zurueck());
+    if (!bleib) app.querySelector('.back').addEventListener('click', async () => { if (!halt.frage || await halt.frage()) halt.zurueck(); }); halt.frage = null;
     if (buehne && !nurDemo) app.querySelector('.topbar .title').textContent = buehne.titel;
     const tok = app.querySelector('[data-a="testok"]'); halt.testok = () => ctx.finish(3, 'Im Testmodus als geschafft markiert.'); if (tok && !bleib) tok.addEventListener('click', () => halt.testok());
     const sb = app.querySelector('.say-row .speak'); if (sb && !bleib) sb.addEventListener('click', () => { if (!window.STIMME || !window.STIMME.nochmal(app.querySelector('.say').dataset.spruch)) speak(app.querySelector('.say').textContent); });
@@ -1032,10 +1032,14 @@
     // Maßgeblich ist das Kapitel, in dem die Station steht (auch im Training); st.coords erzwingt sie.
     board.set({ coords: st.coords !== false }); // Lehrkraft 12.12.: Koordinaten von Anfang an sichtbar (Reihen 1/2 Weiß, 7/8 Schwarz, Buchstaben) // Parkplatz: ohne Randbeschriftung wie in K1–K5
     const alive = () => current === token;
+    if (!bleib) window.K1Klang?.stop();
+    if (ci === 0) window.K1Klang?.bereit(app.querySelector('.actions'));
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
+      klang(n) { if (ci === 0 && !nurDemo && !ctx._demo && alive()) window.K1Klang?.spiel(n); },
       st, board, alive, nurDemo, buehne, restartStation: () => openStation(ci, i),
       bump() { epoch++; board.clearArrows(); if (window.STIMME) window.STIMME.still(); },
+      vorHeim(f) { halt.frage = f; }, // darf vor dem Zurück-Pfeil nachfragen; f() liefert true, wenn es losgehen soll
       heim() { halt.zurueck(); }, // zurück auf die Karte, von der das Kind kam
       // Sprechblase mit fester ID (js/stimme.js). bei = { marke: fn }: Bewegungen im Takt der Sprache. Ergebnis wie ctx.wait: false, wenn die Station inzwischen weg ist
       sprich(id, { bei = {}, danach = 220 } = {}) {
@@ -1149,12 +1153,13 @@
           if (j >= 0 && !goldHtml && !extra.html) {
             // Nach mehreren Fehlern (ein Stern) eine kurze Pause: ein Merksatz, dann tippt das Kind selbst weiter
             if (stars === 1 && window.STIMME && window.STIMME.text('k2-pause-' + (st.figur || 'k'))) { ctx.sprich('k2-pause-' + (st.figur || 'k')); if (!await ctx.pfeil()) return; }
-            openStation(ci, j, { bleib: halt }); return;
+            ctx.klang(4); openStation(ci, j, { bleib: halt }); return;
           }
           fest = ctx.overlay(buehne.festHtml(stars, text, kannHtml(ch.stationen.find(x => x.id === st.basis) || st, stars), (extra.html || '') + sprung + goldHtml), btns, 'bn-fest');
           buehne.fest([...document.querySelectorAll('.bn-fest')].pop());
           if (welt.fertig && !buehne.vorherWert) welt.fertig(buehne.wert());
         }
+        if (stars > 0 && !st.boss) ctx.klang(5);
         const k = fest ? await fest : await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
         const choice = btns[k];
         if (fest && !alive()) return;
@@ -1168,6 +1173,7 @@
         // Lehrkraft 20.12. (K.-o.-Turnier): Szene nach einer gewonnenen Runde, z. B. „Der Baron wirft Krümel raus“
         if (st.nachSzene && stars > 0 && !seen(ch.id + '-' + st.nachSzene) && choice !== 'Nochmal') { await showScene(ch.id, st.nachSzene, alive); markSeen(ch.id + '-' + st.nachSzene); if (!alive()) return; }
         if (ordenNeu) {
+          ctx.klang(7);
           const o = ordenNeu; if (ch === KAPITEL[0] && !seen('hafenfilm') && window.Vorspann) Vorspann.vorladen('hafen'); // während der Feier schon laden
           await ctx.overlay(`<div class="orden-gross" aria-hidden="true">${ordenBild(o, kapitelGold(ch))}</div><p class="ch-sub">Orden ${ordenVom(o)}</p><h3>Du bist jetzt ${ordenTitel(o)}!</h3><p>${o.kann}</p><p class="ch-sub">Dein Orden steht jetzt im Regal in deinem Zimmer.${kapitelGold(ch) ? ' Er ist sogar golden!' : ' Er ist silbern. Golden wird er, wenn du alle Extra-Stationen schaffst und die Prüfung ohne Fehler.'}</p>`, ['Weiter']);
           if (!alive()) return;
@@ -1496,6 +1502,7 @@
     function onMove(from, to) {
       if (finished || from !== st.pos || to === st.pos) return;
       if (!targets(st.type, st.pos, w()).includes(to)) {
+        ctx.klang?.(3);
         // Auf eine Wache ziehen: Schlagen ist hier noch nicht dran (Lehrkraft 6.12.: „So zieht der König nicht“ stimmt nicht)
         if (st.guards.has(to)) {
           const geradeaus = st.type === 'p' && to === st.pos + 8;
@@ -1516,6 +1523,10 @@
       let msg = '';
       if (st.fish.delete(to)) { msg = 'Fisch!'; if (opts.onFisch) opts.onFisch(R.fish.length - st.fish.size); }
       if (st.mice.delete(to)) msg = opts.capMsg || 'Maus gefangen!';
+      if (!msg) ctx.klang?.(1);
+      else if (!left() && opts.zwischenrunde) ctx.klang?.(4);
+      else if (left() && msg !== 'Fisch!') ctx.klang?.(2);
+      else if (left() && (!ctx.buehne || !window.DORF?.korbAktiv?.())) ctx.klang?.(8);
       if (st.type === 'p' && (to >> 3) === 7) {
         // Lehrkraft 9.12.: Die Auswahl erscheint trotzdem, dazu der Tipp „Nimm die Dame, sie ist die stärkste Figur“
         if (opts.umwandlungWahl) {
@@ -1862,7 +1873,7 @@
           const avg = results.reduce((a, c) => a + c, 0) / results.length, sterne = Math.max(1, Math.round(avg));
           ctx.finish(fehler ? Math.min(sterne, 2) : sterne, (rounds.length === 1 ? 'Geschafft!' : `${rounds.length} Runden geschafft.`) + (fehler && sterne === 3 ? ' Drei Sterne gibt es, wenn du ohne unerlaubten Zug durchkommst.' : ''));
         }
-      }, { text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; }, umwandlungWahl: !!st.umwandlungWahl, zielreihe: !!st.zielreihe, besterWeg: !!st.demo && !(R.walls && R.walls.length) });
+      }, { zwischenrunde: k + 1 < rounds.length, text: st.auftrag || 'Sammle alle Fische.', capMsg: st.schwarzeFiguren ? 'Geschlagen!' : null, neuZeichnen: f => { zeichnen = f; }, umwandlungWahl: !!st.umwandlungWahl, zielreihe: !!st.zielreihe, besterWeg: !!st.demo && !(R.walls && R.walls.length) });
       knoepfe(R.guards && R.guards.length);
     }
     let zeichnen = null;
@@ -1890,10 +1901,10 @@
     b.on('select', q => { if (fertig || q === sel) return; if (q < 0 && sel >= 0) { b.select(sel); return; } sel = q; zeichne(); if (q >= 0 && !ziele(q).length) versperrt(q); });
     b.on('move', (von, nach) => {
       if (fertig || von === nach || !wer(von)) return;
-      if (!ziele(von).includes(nach)) { sel = von; if (!ziele(von).length) versperrt(von); else { fehler++; ctx.shake(); punkte = true; ctx.say('Schau, so zieht der Bauer!', 'bad'); } zeichne(); return; }
+      if (!ziele(von).includes(nach)) { sel = von; ctx.klang?.(3); if (!ziele(von).length) versperrt(von); else { fehler++; ctx.shake(); punkte = true; ctx.say('Schau, so zieht der Bauer!', 'bad'); } zeichne(); return; }
       bauern.set(wer(von)[0], nach); zuege++; b.clearArrows(); ctx.pulse('tip', false); punkte = false; stufe = 0; const fisch = fische.delete(nach); sel = fische.size ? nach : -1; zeichne();
-      if (fische.size) { ctx.say(fisch ? `Fisch! Noch ${fische.size}.` : text(), fisch ? 'good' : ''); return; }
-      fertig = true; ctx.say('Geschafft!', 'good'); k++;
+      if (fische.size) { if (!fisch) ctx.klang?.(1); else if (!ctx.buehne || !window.DORF?.korbAktiv?.()) ctx.klang?.(8); ctx.say(fisch ? `Fisch! Noch ${fische.size}.` : text(), fisch ? 'good' : ''); return; }
+      fertig = true; ctx.say('Geschafft!', 'good'); k++; if (k < N) ctx.klang?.(4);
       ctx.later(() => { if (k < N) start(); else ctx.finish(fehler > 2 || hilfe > 1 ? 2 : 3, `${N} Runden geschafft.`); }, 1000);
     });
     ctx.buttons({ restart: () => { if (!fertig) start(); }, demo: st.demo ? () => !fertig && zeigDemo(ctx, st, () => { ctx.select(q => !fertig && !!wer(q), null); start(); }) : null,
@@ -2035,9 +2046,10 @@
       if (busy || from !== pos) return;
       if (!soloMoves(type, pos, new Set(), new Set()).includes(to)) {
         if (st.help >= 3) b.arrow(from, to, 'bad', 2000); else { showDots = true; ctx.shake(); }
-        ctx.say(`So springt ${DER[type]} nicht.`, 'bad'); draw(); return;
+        ctx.klang?.(3); ctx.say(`So springt ${DER[type]} nicht.`, 'bad'); draw(); return;
       }
       pos = to; moves++; b.clearArrows();
+      if (pos !== goal) ctx.klang?.(1); else if (k + 1 < st.ziele) ctx.klang?.(2);
       if (pos === goal) {
         extra += moves - opt; k++; busy = true;
         // Umwege freundlich, aber deutlich zurückmelden (Rückmeldung 3.12.)
@@ -2080,7 +2092,7 @@
         if (oben(nach)) b.flash(nach, 'good', 500);
         zeichne();
         const offen = pferde.filter(p => !oben(p.sq)).length;
-        if (offen) { ctx.say(oben(nach) ? 'Geparkt!' : '', oben(nach) ? 'good' : ''); return; }
+        if (offen) { ctx.klang?.(oben(nach) ? 2 : 1); ctx.say(oben(nach) ? 'Geparkt!' : '', oben(nach) ? 'good' : ''); return; }
         fertig = true; parkTipp = null;
         // Lehrkraft 23.12.: Wer alle Pferde parkt, bekommt immer drei Sterne, egal mit wie vielen Sprüngen oder Tipps (sonst demotiviert es).
         ctx.say('Alle acht Pferde sind geparkt!', 'good');
@@ -2153,8 +2165,9 @@
     ctx.select(sq => sq === pos && !busy, null, () => busy ? -1 : pos);
     b.on('move', async (from, to) => {
       if (busy || from !== pos) return;
-      if (!soloMoves(type, pos, new Set(), new Set()).includes(to)) { b.arrow(from, to, 'bad', 2000); ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); b.select(pos); return; }
+      if (!soloMoves(type, pos, new Set(), new Set()).includes(to)) { ctx.klang?.(3); b.arrow(from, to, 'bad', 2000); ctx.say(`So zieht ${DER[type]} nicht.`, 'bad'); b.select(pos); return; }
       const hit = blocker(from, to);
+      if (hit >= 0) ctx.klang?.(3); else if (to !== M.goal) ctx.klang?.(1); else if (!FALL) ctx.klang?.(11);
       if (hit >= 0 && !dark) { stoesse++; b.arrow(from, to, 'bad', 1500); ctx.say('Halt, eine Kiste! Such einen Weg drumherum.', 'bad'); b.flash(hit, 'bad'); b.select(pos); return; }
       if (hit >= 0) {
         hearts--; lost++; ctx.hearts(hearts);
@@ -2470,14 +2483,14 @@
       if (busy || !alleDa()) return;
       const F = placed.filter(p => !richtig(p));
       if (F.length) {
-        errors += F.length; fehlversuche++; falsch = new Set(F.map(p => p.sq)); sel = -1; draw(); tray();
+        errors += F.length; fehlversuche++; ctx.klang?.(3); falsch = new Set(F.map(p => p.sq)); sel = -1; draw(); tray();
         const typen = [...new Set(F.map(p => p.p))];
         ctx.say(fehlversuche === 1 ? 'Fast! Schau auf die roten Felder.' : HINT[typen[0]], 'bad'); // erst selbst suchen, dann der Tipp
         return;
       }
       busy = true; falsch = new Set(); sel = -1; ctx.tray(null);
       if (runde === 1) {
-        ctx.say('Alles richtig! Schwarz steht genau gegenüber.', 'good');
+        ctx.klang?.(4); ctx.say('Alles richtig! Schwarz steht genau gegenüber.', 'good');
         ctx.later(() => b.set({ pieces: placed.concat(schwarz()), marks: {} }), 700);
         ctx.later(erdbeben, 3200);
         return;
@@ -2510,13 +2523,13 @@
       const i = placed.findIndex(p => p.sq === von); if (i < 0) return;
       const j = placed.findIndex(p => p.sq === nach);
       if (j >= 0) placed[j].sq = von;
-      placed[i].sq = nach; falsch.delete(von); falsch.delete(nach);
+      ctx.klang?.(1); placed[i].sq = nach; falsch.delete(von); falsch.delete(nach);
       sel = -1; draw(); tray(); fertigHinweis();
     });
     b.on('tap', sq => {
       if (busy) return;
       if (!chosen) { ctx.say(runde === 1 ? 'Tippe zuerst unten auf eine Figur.' : 'Tippe zuerst eine Figur an, dann ihr Feld.'); return; }
-      placed = placed.concat({ id: nid++, p: chosen, sq });
+      ctx.klang?.(1); placed = placed.concat({ id: nid++, p: chosen, sq });
       if (!left(chosen)) chosen = null;
       draw(); tray();
       if (alleDa()) fertigHinweis(); else if (!chosen) ctx.say('Welche Figur kommt als Nächstes?');
@@ -2590,6 +2603,7 @@
     function load() { T = gen(order[k]); ctx.counter(`${k + 1}/6`); busy = false; draw(); ctx.say(T.text); }
     function next() { k++; if (k < order.length) load(); else examEnd(ctx, st, { results, nachtraining: NACH, bossText: 'Kapitel 1 geschafft!' }); }
     async function miss(text) {
+      ctx.klang?.(3);
       busy = true; ctx.say(text, 'bad');
       results.push({ ok: false, art: T.type }); ctx.score(results, order.length);
       if (!await ctx.wait(1500)) return;
@@ -2605,7 +2619,7 @@
       b.set({ pieces: [{ id: k + 1, p: T.type.toUpperCase(), sq: to }] });
       if (to !== T.goal) { miss(T.goalKind === 'fish' ? 'Der Zug geht, aber da ist kein Fisch.' : 'Das ist keine Maus.'); return; }
       busy = true; ctx.say('Richtig!', 'good');
-      results.push({ ok: true }); ctx.score(results, order.length);
+      ctx.klang?.(2); results.push({ ok: true }); ctx.score(results, order.length);
       ctx.later(next, 800);
     });
     ctx.buttons({});

@@ -10,7 +10,7 @@
 
   // ---------- Klänge ----------
   let ac = null; const stumm = () => { try { return localStorage.getItem('kat-stimme') === 'aus'; } catch (e) { return false; } };
-  function klang(fn) { if (stumm()) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); fn(ac.currentTime + .01); } catch (e) { /* ohne Ton geht es auch */ } }
+  function klang(fn) { if (stumm() || window.K1Klang?.an() === false) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); fn(ac.currentTime + .01); } catch (e) { /* ohne Ton geht es auch */ } }
   function ton(t, art, hz, dauer, laut, filter, zittern) { // hz: [Zeitanteil, Frequenz] …; filter: Bandpass-Mitten
     const o = ac.createOscillator(), g = ac.createGain(); o.type = art; hz.forEach(([a, f], i) => i ? o.frequency.exponentialRampToValueAtTime(f, t + a * dauer) : o.frequency.setValueAtTime(f, t));
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + Math.min(.05, dauer * .2)); g.gain.setValueAtTime(laut, t + dauer * .6); g.gain.exponentialRampToValueAtTime(.0001, t + dauer);
@@ -42,7 +42,7 @@
   // Hochkant steckt der Korb sonst halb hinter Brett und Knöpfen: Der Hintergrund rutscht so weit nach unten, dass der Korb frei steht und über ihm noch Platz für das Kätzchen ist (Johannes 28.12.: nichts verdecken) (--ky, spiele.css)
   let tiefer = 0;
   function korbFrei(app) {
-    tiefer = 0; const z = !quer() && app.dataset.kulisse === 'hafen' && ort('hafen'), u = z && (app.querySelector('.actions') || app.querySelector('.board')).getBoundingClientRect(); if (!z || !u.width) { app.style.removeProperty('--ky'); return; }
+    tiefer = 0; const z = !quer() && app.dataset.kulisse === 'hafen' && ort('hafen'), box = z && (app.querySelector('.actions') || app.querySelector('.board')), u = box && box.getBoundingClientRect(); if (!z || !u || !u.width) { app.style.removeProperty('--ky'); return; }
     const oben = z.auf([0, 1028])[1], fuss = z.auf([0, 1290])[1], luft = Math.max(0, z.o.b[1] * z.s - window.innerHeight) + 72; // luft: So viel Bild steht oben über, dazu die Leiste, die den Himmel verdeckt
     tiefer = Math.round(Math.max(0, Math.min(u.bottom + window.scrollY + 8 - oben, window.innerHeight - fuss, luft))); app.style.setProperty('--ky', tiefer + 'px');
   }
@@ -64,10 +64,10 @@
     const x = k.p[0] - r.left - r.width / 2, y = k.p[1] - r.top - r.height / 2, hoch = Math.min(y * .25, 0) - 34, g = Math.min(.62, Math.max(.4, 74 * k.z.s / r.width));
     const an = e.animate([{ transform: 'none' }, { transform: `translateY(-14%) scale(.62)`, offset: .14, easing: 'cubic-bezier(.3,.2,.6,.7)' }, { transform: `translate(${x * .72}px, ${y * .5 + hoch}px) scale(${g}) rotate(160deg)`, offset: .6, easing: 'ease-in' }, { transform: `translate(${x}px, ${y}px) scale(${g}) rotate(330deg)`, opacity: 1, offset: .97 }, { transform: `translate(${x}px, ${y + 6}px) scale(${g * .8}) rotate(340deg)`, opacity: 0 }], { duration: 620, fill: 'forwards' });
     an.oncancel = () => e.remove();
-    an.onfinish = () => { e.remove(); if (!document.querySelector('#app[data-kulisse="hafen"]')) return; klang(KLANG.plopp); const v = vorne(k), hin = k.z.o.korb.feld[2] * k.z.s;
+    an.onfinish = () => { if (!e.isConnected) return; e.remove(); if (!document.querySelector('#app[data-kulisse="hafen"]')) return; if (!letzter) window.K1Klang?.spiel(8); const v = vorne(k), hin = k.z.o.korb.feld[2] * k.z.s;
       v.animate([{ transform: 'none' }, { transform: 'scale(1.045, .955)', offset: .3 }, { transform: 'scale(.99, 1.035)', offset: .6 }, { transform: 'none' }], { duration: 300 }).onfinish = () => v.remove();
       for (let i = 0; i < 7; i++) { const t = NS(), w = -Math.PI * (.14 + .12 * i); t.className = 'do-tropfen'; t.style.left = k.p[0] + 'px'; t.style.top = k.p[1] + 'px'; document.querySelector('#app').appendChild(t); const a = hin * (.2 + .06 * (i % 3)); t.animate([{ transform: 'scale(.4)', opacity: 1 }, { transform: `translate(${Math.cos(w) * a}px, ${Math.sin(w) * a * 1.2}px)`, opacity: 1, offset: .5 }, { transform: `translate(${Math.cos(w) * a * 1.5}px, ${8}px) scale(.6)`, opacity: 0 }], { duration: 460, easing: 'ease-out' }).onfinish = () => t.remove(); }
-      if (letzter) setTimeout(klau, 160); };
+      if (letzter) setTimeout(() => { if (v.isConnected) klau(); }, 160); };
     return true;
   }
   function klau() { // das eigene Kätzchen taucht aus dem Korb auf und verschwindet mit einem Fisch
@@ -75,7 +75,7 @@
     const P = window.CatAttack && window.CatAttack.progress && window.CatAttack.progress(), id = (P && P.kaetzchen && P.kaetzchen.variante) || 'rot', { z } = k, [x, y, b] = z.o.korb.kz, [px, py] = z.auf([x, y]), u = (document.querySelector('#app .actions') || document.body).getBoundingClientRect(), eng = u.bottom < py && px > u.left - 40 && px < u.right + 40, g = Math.min(b * z.s, eng ? (py - u.bottom - 6) / .94 : 1e4), d = NS('span'); // unter den Knöpfen ist wenig Platz: dann ein kleineres Kätzchen, bei ganz wenig keins
     if (g < b * z.s * .66) return;
     d.className = 'do-dieb'; d.style.cssText = `left:${px - g / 2}px;top:${py - g * 1.06}px;width:${g}px;height:${g * 1.0625}px`; d.innerHTML = `<i><img alt="" src="bilder/kz-${id}-fisch.webp?v=2"></i>`;
-    const app = document.querySelector('#app'); app.appendChild(d); const v = vorne(k); v.classList.add('vorn'); klang(KLANG.klau);
+    const app = document.querySelector('#app'); app.appendChild(d); const v = vorne(k); v.classList.add('vorn'); window.K1Klang?.dieb(d);
     const a = d.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(-3%)', offset: .17, easing: 'ease-out' }, { transform: 'translateY(3%)', offset: .24 }, { transform: 'translateY(0) rotate(-5deg)', offset: .38 }, { transform: 'translateY(0) rotate(5deg)', offset: .52 }, { transform: 'translateY(0) rotate(-4deg)', offset: .66 }, { transform: 'translateY(-5%)', offset: .76, easing: 'ease-in' }, { transform: 'translateY(100%)' }], { duration: 1700, fill: 'both' });
     a.onfinish = a.oncancel = () => { d.remove(); v.remove(); };
   }
@@ -86,7 +86,7 @@
     if (!e || ruhig() || e.querySelector('.do-guck')) return;
     const g = NS(); g.className = 'do-guck'; g.innerHTML = `<b style="background-image:url(bilder/kaetzchen-${KATZEN[nr++ % KATZEN.length]}.png?v=2)"></b>`; e.insertBefore(g, e.firstChild); e.classList.add('do-kiste'); const bild = e.querySelector('img');
     if (bild) bild.animate([{ transform: 'none' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(5deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'none' }], { duration: 380 });
-    if (tipps++ % 3 === 0) klang(t => KLANG.miau(t + .25));
+    if (tipps++ % 3 === 0) window.K1Klang?.spiel(10);
     const a = g.firstChild.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(105%)', offset: .14 }, { transform: 'translateY(0)', offset: .3, easing: 'ease-out' }, { transform: 'translateY(5%) rotate(-4deg)', offset: .5 }, { transform: 'translateY(0) rotate(4deg)', offset: .7 }, { transform: 'translateY(2%)', offset: .82, easing: 'ease-in' }, { transform: 'translateY(105%)' }], { duration: 1500, fill: 'both' });
     a.onfinish = a.oncancel = () => { g.remove(); e.classList.remove('do-kiste'); };
   }
@@ -111,7 +111,7 @@
     const weit = (a, z) => Math.min(680, 260 + 60 * Math.max(Math.abs((a & 7) - (z & 7)), Math.abs((a >> 3) - (z >> 3)))); // wie zugdauer in js/board.js
     function falltuer(f, ms) {
       const d = schicht(f.sq); d.className = 'do-falle geht'; d.innerHTML = '<i></i><b></b><b></b>'; brett.querySelector('.item-layer').appendChild(d); const F = falle = { q: f.sq, d, el: null, t: 0 };
-      F.t = setTimeout(() => { const p = el(f.id); if (falle !== F || !p) return; d.classList.add('auf'); klang(KLANG.klapp); licht.forEach(e => e.classList.add('lodert')); setTimeout(() => licht.forEach(e => e.classList.remove('lodert')), 1300); F.el = p;
+      F.t = setTimeout(() => { const p = el(f.id); if (falle !== F || !p?.isConnected) return; d.classList.add('auf'); window.K1Klang?.spiel(11); licht.forEach(e => e.classList.add('lodert')); setTimeout(() => licht.forEach(e => e.classList.remove('lodert')), 1300); F.el = p;
         const a = F.a = p.animate([{ transform: 'none' }, { transform: 'translateY(-9%) scale(1.06)', offset: .22, easing: 'ease-in' }, { transform: 'scale(.12) rotate(200deg)', opacity: 1, offset: .92 }, { transform: 'scale(.05) rotate(220deg)', opacity: 0 }], { duration: FALL - 60, delay: 60, fill: 'forwards' }); if (a) a.onfinish = () => { if (falle === F) p.style.visibility = 'hidden'; }; }, ms);
     }
     function wolke(f, alt, ms) { // P -> Dame (oder was das Kind gewählt hat)
@@ -153,6 +153,7 @@
       }
     };
   };
+  window.DORF.korbAktiv = () => !ruhig() && !!korb();
   window.DORF.platsch = platsch; window.DORF.kiste = kiste; window.DORF.ort = ort; window.DORF.klau = klau;
   window.DORF.zauber = () => (wandelt && !ruhig() ? 800 : 0); // js/app.js, Aufgabe zu Ende: Verwandelt sich gerade ein Bauer, wartet die nächste Runde, bis man die Dame sieht
   window.DORF.fall = () => (ruhig() ? 0 : 650); // js/app.js, Labyrinth: so viel länger bis zum nächsten Labyrinth, damit man den Sturz sieht

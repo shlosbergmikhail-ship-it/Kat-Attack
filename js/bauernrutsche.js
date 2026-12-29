@@ -27,7 +27,7 @@
   const CA = root.CatAttack; if (!CA) return;
 
   let ac = null;
-  const audio = () => { try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+  const audio = () => { if (root.K1Klang?.an() === false) return null; try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
   function ton(freq, dauer, laut = 0.06, wann = 0, bis = freq) {
     const a = audio(); if (!a) return; const t = a.currentTime + wann, o = a.createOscillator(), g = a.createGain();
     o.type = 'triangle'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(bis, t + dauer); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
@@ -141,7 +141,7 @@
     function ende() {
       L.forEach(b => { if (!b.weg && b.el) { b.el.style.transition = 'opacity .4s'; b.el.style.opacity = 0; } }); zeichne();
       const alt = CA.rekord(st.id + '-bauern', gefangen), neuer = gefangen > alt;
-      ctx.later(() => { e.classList.add('zu'); jubel(); ctx.say('Das Heu ist voll! Jetzt machen wir die Rutschen zu.', 'good'); }, 1500); // erst landet der Letzte
+      ctx.later(() => { e.classList.add('zu'); ctx.say('Das Heu ist voll! Jetzt machen wir die Rutschen zu.', 'good'); }, 1500); // erst landet der Letzte
       ctx.later(() => ctx.finish(sterne(gefangen), `Du hast ${gefangen} Bauern aufgefangen! ` + (alt && neuer ? `Neuer Rekord! Vorher waren es ${alt}.` : alt ? `Dein Rekord: ${alt}.` : 'Das ist dein erster Rekord.')), 3900);
     }
     function neu() { ctx.bump(); nr++; laeuft = false; ebene.innerHTML = ''; sitzt = []; e.classList.remove('zu'); koenig = MITTE; welle = stufe = gefangen = verfehlt = 0; tempo = 1; L = []; zeichne(); zaehle(); ctx.say(st.intro); ctx.later(beginnen, 2600); }

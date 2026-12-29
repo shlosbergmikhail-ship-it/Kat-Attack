@@ -86,7 +86,7 @@
 
   // ---------- Klänge (WebAudio, ohne Dateien) ----------
   let ac = null;
-  const audio = () => { try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+  const audio = () => { if (root.K1Klang?.an() === false) return null; try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
   function ton(freq, dauer, art = 'sine', laut = 0.06, wann = 0) {
     const a = audio(); if (!a) return;
     const t = a.currentTime + wann, o = a.createOscillator(), g = a.createGain();
@@ -188,7 +188,7 @@
       if (!schritte(von).includes(nach)) { ctx.shake(); ctx.say('Der König geht immer nur einen Schritt.', 'bad'); draw(); return; }
       const wurf = s.wurf, r = gehe(s, nach); s = r.s;
       if (r.amThron) {
-        busy = true; draw(); fanfare();
+        busy = true; draw(); if (gang + 1 < GAENGE.length) ctx.klang?.(4);
         gang++;
         if (gang < GAENGE.length) { ctx.say(['Die Vorspeise ist serviert! Gleich kommt der Hauptgang.', 'Der Hauptgang ist serviert! Jetzt fehlt nur noch der Nachtisch.'][gang - 1], 'good'); ctx.later(beginnen, 1800); return; }
         ctx.say('Alle drei Gänge serviert! Und der Baron muss abspülen.', 'good');

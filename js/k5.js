@@ -430,7 +430,7 @@
       if (W.vor && !await W.vor(n)) return false;
       const B = beispiele[n], von = S(B.zug.slice(0, 2)), nach = S(B.zug.slice(2, 4));
       const mk = extra => { const m = {}; (B.zone || []).forEach(q => { m[S(q)] = 'zone'; }); (B.gut || []).forEach(q => { m[S(q)] = 'good'; }); return { ...m, ...extra }; };
-      ctx.counter(beispiele.length > 1 ? `Beispiel ${n + 1}/${beispiele.length}` : 'Erklärung');
+      ctx.counter(W.zaehler ? W.zaehler(n) : beispiele.length > 1 ? `Beispiel ${n + 1}/${beispiele.length}` : 'Erklärung');
       ctx.select(() => false); pos.load(B.fen); pos.draw(mk()); ctx.say(B.schau);
       if (!await knopf(ctx, 'Weiter')) return false;
       pos.draw(mk({ [von]: 'good', [nach]: 'gruen' })); ctx.say(B.zieh);
@@ -472,6 +472,7 @@
   async function mattbilder(ctx, st) {
     const liste = st.erklaeren.flatMap(m => GEFUEHRT[m].map((B, i) => ({ ...B, bild: m, erstes: i === 0 }))), P = CA.progress(), ab = Math.min(liste.length - 1, Math.max(0, Math.round(Number(P.mattbild)) || 0));
     const ok = await gefuehrt(ctx, liste, 'Verstanden', ab, {
+      zaehler: n => `Mattbild ${st.erklaeren.indexOf(liste[n].bild) + 1}/${st.erklaeren.length}`, // vier Bilder, eins davon mit zwei Beispielen
       async vor(n) { if (!liste[n].erstes || !n) return true; const [name, text] = st.einleitung[liste[n].bild]; const k = await ctx.overlay(`<h3>${name}</h3><p>${text}</p>`, ['Los!']); return ctx.alive() && k >= 0; },
       nach(n) { P.mattbild = n + 1 < liste.length ? n + 1 : 0; CA.store.save(P); }
     });

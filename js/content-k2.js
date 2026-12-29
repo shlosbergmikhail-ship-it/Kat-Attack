@@ -22,18 +22,18 @@ window.KAPITEL2 = {
       intro: 'Schlag eine schwarze Figur! Zieh auf ihr Feld.' },
     { id: 'k1-turm3', titel: 'Der fleißige Turm', gruppe: 'Turm', typ: 'mower', figur: 'r', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
       intro: 'Schlag mit jedem Zug einen Bauern. Kein Zug umsonst!' },
-    { id: 'k2-schlagen-laeufer', titel: 'Der Läufer schlägt', gruppe: 'Läufer', typ: 'schlagfolge', figur: 'b', schwarz: [2, 3, 3], vorfuehrung: false,
+    { id: 'k2-schlagen-laeufer', titel: 'Der Läufer schlägt', gruppe: 'Läufer', typ: 'schlagfolge', figur: 'b', schwarz: [2, 3], vorfuehrung: false,
       intro: 'Der Läufer schlägt, wie er zieht: schräg. Schlag eine schwarze Figur!' },
     { id: 'k1-laeufer3', titel: 'Der fleißige Läufer', gruppe: 'Läufer', typ: 'mower', figur: 'b', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
       intro: 'Jetzt räumt der Läufer auf. Mit jedem Zug ein Bauer!' },
-    { id: 'k2-schlagen-dame', titel: 'Die Dame schlägt', gruppe: 'Dame', typ: 'schlagfolge', figur: 'q', schwarz: [3, 3, 4], vorfuehrung: false,
+    { id: 'k2-schlagen-dame', titel: 'Die Dame schlägt', gruppe: 'Dame', typ: 'schlagfolge', figur: 'q', schwarz: [3, 3], vorfuehrung: false,
       intro: 'Die Dame schlägt gerade und schräg. Schlag eine schwarze Figur!' },
     { id: 'k1-dame3', titel: 'Die fleißige Dame', gruppe: 'Dame', typ: 'mower', figur: 'q', bauern: true, maeuse: [4, 5, 5, 6, 6], help: 3,
       intro: 'Vier Bauern, vier Züge! Womit fängt die Dame an?' },
     { id: 'k2-koenig', titel: 'Auch der König schlägt', gruppe: 'König', typ: 'koenigschlag',
       aufgaben: ['6k1/5ppp/8/8/8/8/5PPP/4bK2 w - - 0 1', '8/5ppp/3k4/8/2pK4/8/5PPP/8 w - - 0 1', '8/2k5/8/2Pn4/2K5/8/8/8 w - - 0 1'],
       intro: 'Auch der König darf schlagen. Aber nur Figuren, die niemand beschützt!' },
-    { id: 'k2-schlagen-springer', titel: 'Der Springer schlägt', gruppe: 'Springer', typ: 'schlagfolge', figur: 'n', schwarz: [2, 3, 3], vorfuehrung: false,
+    { id: 'k2-schlagen-springer', titel: 'Der Springer schlägt', gruppe: 'Springer', typ: 'schlagfolge', figur: 'n', schwarz: [2, 3], vorfuehrung: false,
       intro: 'Der Springer landet auf der schwarzen Figur. Was dazwischen steht, ist egal. Schlag eine schwarze Figur!' },
     { id: 'k2-springer-fleiss', titel: 'Der fleißige Springer', gruppe: 'Springer', typ: 'mower', figur: 'n', bauern: true, maeuse: [3, 4, 4, 5, 5], help: 2,
       intro: 'Hopp, hopp, hopp! Jeder Sprung schlägt einen Bauern.' },
@@ -42,7 +42,7 @@ window.KAPITEL2 = {
       dialog: [['kruemel', 'Pferdeäpfel unter Wasser?'], ['flosse', 'Die heißen hier Seeäpfel, mein Junge. Und die pieksen!']],
       intro: 'Zwei Seepferdchen gegen zwei. Sie springen wie der Springer. Wo eins losspringt, bleibt ein Seeigel. Darauf darf keiner landen! Schlagen ist erlaubt. Wer nicht mehr springen kann oder kein Seepferdchen mehr hat, verliert.',
       auftrag: 'Du bist Weiß. Tippe ein Seepferdchen an und spring los!' },
-    { id: 'k2-schlagen-bauer', titel: 'Der Bauer schlägt', gruppe: 'Bauer', typ: 'schlagfolge', figur: 'p', schwarz: [1, 2, 2], sprechdemo: 'bauer',
+    { id: 'k2-schlagen-bauer', titel: 'Der Bauer schlägt', gruppe: 'Bauer', typ: 'schlagfolge', figur: 'p', schwarz: [1, 2], sprechdemo: 'bauer',
       intro: 'Achtung! Geradeaus zieht der Bauer nur. Er schlägt schräg nach vorn, ein Feld weit.' },
     { id: 'k1-bauer2', titel: 'Der fleißige Bauer', gruppe: 'Bauer', typ: 'mower', figur: 'p', bauern: true, maeuse: [1, 2, 3, 3, 4], help: 1,
       intro: 'Schräg nach vorn, ein Feld! Schlag den schwarzen Bauern.' },
@@ -50,6 +50,12 @@ window.KAPITEL2 = {
     // Mike 25.12.: Ein Pflichtstein „Worauf passt die Figur auf?“ reicht (hieß „Felder zählen“); die lange Fassung liegt im Parkplatz
     { id: 'k2-zaehlen-kurz', titel: 'Worauf passt die Figur auf?', gruppe: 'Felder zählen', typ: 'zaehlen', runden: 3, antippen: true, nachbessern: true,
       intro: 'Deine Figur passt auf alle Felder auf, auf die sie ziehen kann. Tippe sie alle an!' },
+    // 29.12. (Prüfung von Johannes, Lehrkraft: ja): „angegriffen“ und „beschützt“ kommen vor der Arena dran, im selben Boot wie „Worauf passt die Figur auf?“.
+    // Kurz und mit wenigen Figuren; dafür haben Läufer, Dame, Springer und Bauer eine Schlagstufe weniger. Die langen Fassungen liegen im Parkplatz.
+    { id: 'k2-angegriffen-kurz', stein: 'k2-zaehlen-kurz', titel: 'Wer wird angegriffen?', gruppe: 'Felder zählen', typ: 'attacked', runden: 3, frage: 'Welche deiner Figuren wird angegriffen?',
+      intro: 'Eine Figur wird angegriffen, wenn eine schwarze Figur sie schlagen könnte.' },
+    { id: 'k2-beschuetzt-kurz', stein: 'k2-zaehlen-kurz', titel: 'Wer wird beschützt?', gruppe: 'Felder zählen', typ: 'defended', runden: 3, frage: 'Welche deiner Figuren wird beschützt?',
+      intro: 'Eine Figur ist beschützt, wenn eine eigene Figur zurückschlagen könnte.' },
     // Neue Prüfung (Lehrkraft 9.12.: „Neue einfache Prüfung“): drei „Lohnt sich?“, drei „Finde den Schlag“. 5 von 6.
     // Lehrkraft 12.12. (abends): Werte und Tausch sind zum Fischmarkt gewandert; die Prüfung fragt nur noch das Schlagen ab.
     // Je Figur eine Stellung mit Königen: Genau ein Schlag ist möglich, die geschlagene Figur ist ungeschützt (tools: siehe Notiz).

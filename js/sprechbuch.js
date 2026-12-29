@@ -485,6 +485,8 @@ window.SPRECHBUCH = {
   "k1-bauer2-4-intro": ["mira", "Stufe 4! Drei schwarze Bauern. Kein Zug umsonst!"],
   "k1-bauer2-5-intro": ["mira", "Stufe 5! Vier schwarze Bauern. Kein Zug umsonst!"],
   "k2-zaehlen-kurz-intro": ["mira", "Deine Figur passt auf alle Felder auf, auf die sie ziehen kann. Tippe sie alle an!"],
+  "k2-angegriffen-kurz-intro": ["mira", "Eine Figur wird angegriffen, wenn eine schwarze Figur sie schlagen könnte."],
+  "k2-beschuetzt-kurz-intro": ["mira", "Eine Figur ist beschützt, wenn eine eigene Figur zurückschlagen könnte."],
   "k1-zaehlen-intro": ["mira", "Deine Figur passt auf Felder auf. Im Schach heißt das: Sie kontrolliert sie. Tippe alle Felder an, auf die sie ziehen kann!"],
   "k2-nachtwache-intro": ["flosse", "Diebe klauen nachts unseren Fisch! Deine Figur ist das Licht. Sie leuchtet dorthin, wo sie hinziehen kann."],
   "k2-nachtwache-runde-1": ["flosse", "Pst, Diebe! Stell den Turm auf ein freies Feld. Sein Licht soll beide treffen."],
@@ -618,6 +620,8 @@ window.SPRECHBUCH = {
   "k2-schlagen-bauer-kann": ["mira", "Du schlägst mit dem Bauern schräg nach vorn."],
   "k1-bauer2-kann": ["mira", "Du schlägst mit dem Bauern schräg nach vorn, auch mehrmals hintereinander."],
   "k2-zaehlen-kurz-kann": ["mira", "Du zählst, auf wie viele Felder eine Figur aufpasst."],
+  "k2-angegriffen-kurz-kann": ["mira", "Du siehst, welche deiner Figuren angegriffen wird."],
+  "k2-beschuetzt-kurz-kann": ["mira", "Du siehst, welche Figur beschützt ist."],
   "k1-zaehlen-kann": ["mira", "Du zählst genau, auf wie viele Felder eine Figur ziehen kann."],
   "k2-nachtwache-kann": ["flosse", "Du stellst deine Figur so, dass sie auf mehrere Felder zugleich aufpasst."],
   "k2-boss-kann": ["flosse", "Du schlägst mit jeder Figur, auch mit dem Bauern und dem König."]

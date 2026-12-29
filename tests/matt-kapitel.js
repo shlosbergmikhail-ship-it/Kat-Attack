@@ -47,7 +47,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Lehrkraft 18.12.: Mattbilder nur erklären; Mira sagt den Zug, das Kind zieht selbst auf das leuchtende Feld
   const feld = n => doc.querySelector(`#board .sq[data-sq="${idx(n)}"]`) || [...doc.querySelectorAll('#board .sq')][(7 - (idx(n) >> 3)) * 8 + (idx(n) & 7)];
   await oeffne('k5-mattbilder', 300);
-  t(/Beispiel 1\/5/.test(zaehler()) && /Grundreihe/.test(sag()) && !!knopf(/^Weiter$/), 'Grundreihenmatt: Erklärung der Stellung, dann „Weiter“');
+  t(/Mattbild 1\/4/.test(zaehler()) && /Grundreihe/.test(sag()) && !!knopf(/^Weiter$/), 'Grundreihenmatt: Erklärung der Stellung, dann „Weiter“');
   knopf(/^Weiter$/).click(); await sleep(150);
   t(/Zieh deinen Turm/.test(sag()) && feld('a8').classList.contains('m-gruen') && feld('a1').classList.contains('m-good'), 'Mira sagt den Zug, Turm und Zielfeld leuchten');
   tap(idx('a1')); tap(idx('a5')); await sleep(100);
@@ -70,7 +70,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   knopf(/^Weiter$/).click(); await sleep(300);
   t(/Todeskuss/.test((doc.querySelector('.overlay h3') || {}).textContent) && CA.progress().mattbild === 1, 'Danach stellt sich das nächste Mattbild vor, der Stand ist gespeichert');
   CA.progress().mattbild = 3; await oeffne('k5-mattbilder', 300); { const los = [...doc.querySelectorAll('.overlay button')].find(x => x.textContent === 'Los!'); if (los) { los.click(); await sleep(150); } }
-  t(/Beispiel 4\/5/.test(zaehler()) && /Opposition/.test(sag()), 'Matt am Rand: zwei geführte Beispiele, das Wort „Opposition“ wird erklärt');
+  t(/Mattbild 4\/4/.test(zaehler()) && /Opposition/.test(sag()), 'Matt am Rand: zwei geführte Beispiele, das Wort „Opposition“ wird erklärt');
   knopf(/^Weiter$/).click(); await sleep(100); tap(idx('d1')); tap(idx('d8')); await sleep(150);
   knopf(/^Prüfen$/).click(); await sleep(80);
   for (const a of ['Ja', 'Nein', 'Nein', 'Nein']) await antworte(a);
@@ -78,7 +78,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   knopf(/^Weiter$/).click(); await sleep(150); knopf(/^Weiter$/).click(); await sleep(100); tap(idx('a1')); tap(idx('a8')); await sleep(150);
   t(/^Matt!/.test(sag()) && !!knopf(/^Verstanden$/), 'Beispiel 2 (Turm): kurz, ohne zweiten Matt-Check');
   knopf(/^Verstanden$/).click(); await sleep(300);
-  t(CA.starsOf('k5-mattbilder') === 3 && !CA.progress().mattbild && !doc.querySelector('.counter').textContent.includes('/4'), 'Matt am Rand: danach geschafft, keine vier Aufgaben mehr (geübt wird mit „Matt oder nur Schach?“)');
+  t(CA.starsOf('k5-mattbilder') === 3 && !CA.progress().mattbild && /Mattbild 4\/4/.test(zaehler()), 'Matt am Rand: danach geschafft, keine vier Aufgaben mehr (geübt wird mit „Matt oder nur Schach?“)');
 
   // 2b. Mattturm II (18.12.): Turm Pflicht, Bauer freiwillig; den Lösungen folgen → 3 Sterne
   for (const id of ['k5-matt-turm', 'k5-matt-bauer']) {

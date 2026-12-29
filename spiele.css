@@ -327,3 +327,13 @@
 .do-kiste img { position: relative; } .do-guck { z-index: 0; }
 /* Zum Thron: Auch auf das Feld eines Tellers darf der König (der Teller rutscht dann eins tiefer), darum ein deutlicher Rahmen (28.12.) */
 [data-kulisse="thron"] .sq.m-ring::after { width: 100%; height: 100%; border-radius: 14%; box-shadow: inset 0 0 0 5px #FFF6E2, inset 0 0 0 7px rgba(74, 42, 20, .6); }
+
+/* Kleine Handys hochkant (29.12.), Rest in style.css: Tipp bleibt über dem Bildrand */
+@media (max-width: 600px) and (max-height: 720px) and (orientation: portrait) { [data-welt="hafen"] { --hb: min(98vw, calc(100vh - 320px)); } }
+/* Disco am Handy: kleiner DJ, flache Tanzfläche, damit das Brett und die Knöpfe zusammen auf den Schirm passen */
+@media (max-width: 600px) and (max-height: 860px) and (orientation: portrait) {
+  .app[data-kulisse="disco"] .board-wrap { margin-top: 6px; } .app[data-kulisse="disco"] .tray { padding-top: 6px; } .app .disco-dj { width: 44px; height: 42px; }
+  .app .disco-tanz { min-height: 58px; padding: 4px 10px 2px; } .app .disco-tanz .disco-katze { height: 50px; flex-basis: 48px; } .app .disco-tanz .dk { width: 48px; height: 50px; }
+  .app.station-view[data-kulisse="disco"] .board { width: min(96vw, calc(100vh - 372px)); }
+}
+@media (max-width: 600px) and (max-height: 720px) and (orientation: portrait) { .app.station-view[data-kulisse="putz"] .board { width: min(96vw, calc(100vh - 326px)); } [data-welt="arena"] { --ab: min(94vw, calc(100vh - 322px)); } }
