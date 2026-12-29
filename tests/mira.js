@@ -39,7 +39,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   doc.querySelector('#freispiel-mira').click(); await sleep(300);
   const los = [...doc.querySelectorAll('.overlay button')].find(b => /^Los!$/.test(b.textContent.trim())); if (los) { los.click(); await sleep(200); }
   weg(); await sleep(100);
-  t(/Mira:/.test(sag()) && /stärker als Krümel/.test(sag()), 'Mira begrüßt: „Ich spiele stärker als Krümel, aber ich bin fair …“');
+  t(!/🐈/.test(sag()) && /stärker als Krümel/.test(sag()), 'Mira begrüßt: „Ich spiele stärker als Krümel, aber ich bin fair …“');
   t(!/Vorgabe/.test(doc.body.textContent), 'Mira bietet keine Vorgabe an');
   const vorher = lies().join('');
   tap(idx('e2')); tap(idx('e4')); await sleep(2600);
