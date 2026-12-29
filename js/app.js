@@ -228,6 +228,7 @@
   const KURZ = {
     quiz: st => (st.zeit ? null : { runden: 4 }),
     collect: st => { const g = st.runden.filter(x => x.gen); return { demo: false, runden: (g.length >= 2 ? g : st.runden).slice(-2).map(x => ({ ...x, help: Math.max(2, x.help) })) }; },
+    bauernwahl: () => ({ demo: false }),
     mower: st => ({ maeuse: st.maeuse.length > 1 ? st.maeuse.slice(1, 3) : st.maeuse }),
     target: () => ({ ziele: 2 }),
     whofish: () => ({ runden: 3 }),
@@ -625,7 +626,7 @@
         ${zi.has('baum') ? `<img class="zi-baum${ziNeu === 'baum' ? ' frisch' : ''}" src="${raumBild('zimmer-baum')}" alt="" draggable="false">` : ''}
         <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><i class="zi-moebel" style="background-image:url(${raumBild('zimmer-schrank')})"></i><i class="zi-spalt"></i><i class="zi-tuer" style="background-image:url(${raumBild('zimmer-schrank')})"></i><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
         <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="zi-bretter" aria-hidden="true"><i></i><i></i><i></i></span><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}${o === frisch ? ' frisch' : ''}">${ordenBild(o, ordenGold(o))}</i>` : '<i></i>').join('')}${pokalGewonnen() ? `<i class="pokal-da">${POKAL_BILD}</i>` : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
-        ${zi.has('karton') ? `<img class="karton hinten" src="bilder/karton-hinten.webp?v=2" alt="" draggable="false">` : ''}<button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${ankunft ? (platz = 'bank') : katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button>${zi.has('karton') ? `<img class="karton vorn" src="bilder/karton-vorn.webp?v=2" alt="" draggable="false">` : ''}${kartonZu ? `<button type="button" class="karton zu${ziNeu === 'karton' ? ' frisch' : ''}" id="z-karton" aria-label="Karton: aufmachen"><img src="bilder/karton-zu.webp?v=1" alt="" draggable="false"></button>` : ''}
+        ${zi.has('karton') ? `<img class="karton hinten" src="bilder/karton-hinten.webp?v=3" alt="" draggable="false">` : ''}<button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${ankunft ? (platz = 'bank') : katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button>${zi.has('karton') ? `<img class="karton vorn" src="bilder/karton-vorn.webp?v=3" alt="" draggable="false">` : ''}${kartonZu ? `<button type="button" class="karton zu${ziNeu === 'karton' ? ' frisch' : ''}" id="z-karton" aria-label="Karton: aufmachen"><img src="bilder/karton-zu.webp?v=2" alt="" draggable="false"></button>` : ''}
         ${zi.has('tisch') ? `<img class="zi-sessel${ziNeu === 'tisch' ? ' frisch' : ''}" src="${raumBild('zimmer-sessel')}" alt="" draggable="false"><button type="button" class="zi-tisch${cafeDa ? ' cafe' : ''}${ziNeu === 'tisch' ? ' frisch' : ''}" id="z-tisch" aria-label="${cafeDa ? 'Schachtisch: ins Schachcafé' : 'Schachtisch: Dein Kätzchen setzt sich ans Brett'}"><img src="${raumBild('zimmer-tisch')}" alt="" draggable="false">${cafeDa && window.ZIMMERDINGE ? ZIMMERDINGE.tasse() : ''}</button>` : ''}
         ${window.ZIMMERDINGE && zi.has('wolle') ? ZIMMERDINGE.wolle(ziNeu === 'wolle') : ''}${zi.has('baum') ? `<button type="button" class="zi-maus${ziNeu === 'baum' ? ' frisch' : ''}" id="z-maus" aria-label="Spielmaus am Katzenbaum"><svg viewBox="0 0 60 120" aria-hidden="true"><path d="M30 0V72" stroke="#4a2208" stroke-width="5"/><path d="M30 0V72" stroke="#f3dfb4" stroke-width="2.4"/><path d="M44 106q12 8 12-6" fill="none" stroke="#4a2208" stroke-width="3" stroke-linecap="round"/><g stroke="#4a2208" stroke-width="3"><circle cx="15" cy="76" r="10" fill="#f2a3a0"/><circle cx="45" cy="76" r="10" fill="#f2a3a0"/><path d="M30 68c14 0 20 12 18 24-2 11-9 18-18 18s-16-7-18-18c-2-12 4-24 18-24Z" fill="#b9b4b0"/></g><circle cx="23" cy="88" r="3" fill="#2b1608"/><circle cx="37" cy="88" r="3" fill="#2b1608"/><ellipse cx="30" cy="98" rx="4" ry="3" fill="#e06b6b"/></svg></button>` : ''}<button type="button" class="zi-lampe" id="z-lampe" aria-label="Laterne an- und ausmachen"></button>
         <span class="zi-sonne" aria-hidden="true"></span><span class="zi-licht" aria-hidden="true"></span>      </div>
@@ -989,7 +990,7 @@
   // ---------- Stationsrahmen ----------
   let current = null; // { token }
   const KULISSE_K1 = { 'k1-turm2': 'lorenbahn', 'k1-laeufer2': 'seilbahn', 'k1-dame-rennen': 'karussell', 'k1-koenig2': 'burghof', 'k1-aufstellung': 'dorfplatz', 'k1-boss': 'pruefung' }; // eigene Kulisse je Station (25.12.)
-  const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', target: 'stall', wischmopp: 'putz', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', race: 'hafen' };
+  const KULISSE = { disco: 'disco', pferderennen: 'wiese', kekse: 'baeckerei', target: 'stall', wischmopp: 'putz', thron: 'thron', maze: 'keller', erdbeben: 'beben', collect: 'hafen', bauernwahl: 'hafen', race: 'hafen' };
   function openStation(ci, i, opts = {}) {
     const ch = KAPITEL_ALLE[ci], st = opts.st || ch.stationen[i], training = !!opts.training;
     const nurDemo = !training && !opts.st && !!st.demoTitel && (!!opts.vorfuehrung || demoOffen(st)); // ▶-Stein: nur zusehen, keine Sterne
@@ -1858,6 +1859,40 @@
       wachen: mitWachen ? () => { wachenFelder = !wachenFelder; zeichnen && zeichnen(); ctx.say(wachenFelder ? 'Die roten Felder bewachen die schwarzen Figuren.' : 'Wachen-Felder ausgeblendet. Pass selbst auf!'); } : null });
     knoepfe(false);
     round(); // die Vorführung (st.demo) ist seit 24.12. ein eigener Stein davor
+  };
+
+  // Mehrere Bauern (Rückmeldung 29.12.: Man holte beide Fische, ohne dass der Springer je störte): Ein Bauer steckt fest, ein anderer kommt los.
+  // runden: { bauern: [Felder], fish: [Felder], stopper: [[Feld, Figur]] }; das Kind findet selbst heraus, welcher Bauer ziehen kann.
+  TYPES.bauernwahl = (ctx, st) => {
+    const b = ctx.board, N = st.runden.length; let k = 0, bauern, fische, stopper, sel = -1, zuege = 0, fehler = 0, hilfe = 0, stufe = 0, fertig = false, punkte = false;
+    const ziele = q => soloMoves('p', q, new Set([...stopper.keys(), ...bauern.values()].filter(x => x !== q)), new Set());
+    const wer = q => [...bauern].find(([, x]) => x === q);
+    const zeichne = () => {
+      const marks = {}; if (punkte && sel >= 0) ziele(sel).forEach(t => { marks[t] = fische.has(t) ? 'dot ring' : 'dot'; });
+      b.set({ pieces: [...[...bauern].map(([id, sq]) => ({ id, p: 'P', sq })), ...[...stopper].map(([sq, p]) => ({ id: 300 + sq, p, sq }))], items: Object.fromEntries([...fische].map(q => [q, 'fish'])), marks, water: [] }); b.select(sel);
+    };
+    const text = () => (k === 0 ? st.intro : 'Sammle alle Fische.');
+    const start = () => { const R = st.runden[k]; bauern = new Map(R.bauern.map((q, i) => [i + 1, S(q)])); fische = new Set(R.fish.map(S)); stopper = new Map(R.stopper.map(([q, p]) => [S(q), p])); sel = -1; stufe = 0; fertig = false; punkte = false; b.clearArrows(); ctx.counter(`Runde ${k + 1}/${N}`); zeichne(); ctx.say(text()); };
+    const versperrt = q => { fehler++; ctx.shake(); b.flash(q + 8, 'bad'); ctx.say('Halt! Da steht jemand vor dem Bauern.', 'bad'); if (fehler >= 2) ctx.pulse('tip'); };
+    ctx.hearts(null);
+    ctx.select(q => !fertig && !!wer(q), null);
+    b.on('select', q => { if (fertig || q === sel) return; if (q < 0 && sel >= 0) { b.select(sel); return; } sel = q; zeichne(); if (q >= 0 && !ziele(q).length) versperrt(q); });
+    b.on('move', (von, nach) => {
+      if (fertig || von === nach || !wer(von)) return;
+      if (!ziele(von).includes(nach)) { sel = von; if (!ziele(von).length) versperrt(von); else { fehler++; ctx.shake(); punkte = true; ctx.say('Schau, so zieht der Bauer!', 'bad'); } zeichne(); return; }
+      bauern.set(wer(von)[0], nach); zuege++; b.clearArrows(); ctx.pulse('tip', false); punkte = false; stufe = 0; const fisch = fische.delete(nach); sel = fische.size ? nach : -1; zeichne();
+      if (fische.size) { ctx.say(fisch ? `Fisch! Noch ${fische.size}.` : text(), fisch ? 'good' : ''); return; }
+      fertig = true; ctx.say('Geschafft!', 'good'); k++;
+      ctx.later(() => { if (k < N) start(); else ctx.finish(fehler > 2 || hilfe > 1 ? 2 : 3, `${N} Runden geschafft.`); }, 1000);
+    });
+    ctx.buttons({ restart: () => { if (!fertig) start(); }, demo: st.demo ? () => !fertig && zeigDemo(ctx, st, () => { ctx.select(q => !fertig && !!wer(q), null); start(); }) : null,
+      tip: () => {
+        if (fertig) return; hilfe++; stufe++;
+        const ziel = [...fische].sort((a, c) => a - c)[0], q = [...bauern.values()].find(x => (x & 7) === (ziel & 7) && x < ziel && ziele(x).length); if (q === undefined) return;
+        sel = q; punkte = true; zeichne(); if (stufe === 1) { ctx.say('Schau, hierhin kann der Bauer.'); return; }
+        const z = ziele(q); b.clearArrows(); b.arrow(q, z.includes(ziel) ? ziel : z.filter(x => x <= ziel).pop(), 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.');
+      } });
+    start();
   };
 
   // Zeitrennen: so viele Fische wie möglich in der Zeit. Lehrkraft 26.12.: Gezählt werden Fische, nicht leere Bretter. Jedes Brett hat gleich

@@ -36,7 +36,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const r4 = K1.stationen.find(s => s.id === 'k1-bauer-stopp').runden[0];
     await oeffne('k1-bauer1', 200);
     // Runde 4 direkt laden geht nicht von außen; die Spielfunktion zeigt den Stopper: über playBoard mit festen Runden prüfen
-    t(r4.stopper && r4.stopper[0][0] === 'g7', 'Bauer und Hindernis: der schwarze Springer steht nur im Weg (keine Wache)');
+    t(r4.stopper && r4.stopper[0][0] === 'g3', 'Bauer und Hindernis: der schwarze Springer steht nur im Weg (keine Wache)');
   }
   // 2. Reihenfolge und Bonus
   {

@@ -77,8 +77,8 @@
     }
     function knoepfe() {
       const darfBeenden = zuege.length >= 80;
-      const e = ctx.tray(`<button class="btn" data-k="zurueck" style="width:auto;height:auto">↶ Zurück</button>`
-        + `<button class="btn" data-k="punkte" style="width:auto;height:auto">${punkte ? 'Punkte aus' : 'Punkte an'}</button>`
+      const e = ctx.tray(`<button class="btn" data-k="zurueck" style="width:auto;height:auto"${verlauf.length < 2 ? ' disabled' : ''}>↶ Zurück</button>`
+        + `<button class="btn" data-k="punkte" style="width:auto;height:auto">${punkte ? 'Zugfelder aus' : 'Zugfelder an'}</button>`
         + (darfBeenden ? `<button class="btn" data-k="ende" style="width:auto;height:auto">Gemeinsam beenden</button>` : ''));
       e.querySelector('[data-k="zurueck"]').addEventListener('click', () => {
         if (busy || verlauf.length < 2) return;
@@ -114,15 +114,15 @@
     async function sonderzug() {
       const ms = legalMoves(s);
       const roch = ms.find(m => m.castle), ep = ms.find(m => m.ep);
-      if (roch && !prog.cafeHinweis.rochade) {
-        prog.cafeHinweis.rochade = 1; speichern();
+      if (roch && !prog.cafeHinweis.rochade && !gesagt.rochadeSpaeter) { // „Später“ gilt nur für diese Partie, danach fragt Krümel wieder (29.12.)
+        gesagt.rochadeSpaeter = 1;
         const k = await ctx.overlay('<h3>Ein besonderer Zug</h3><p>Dein König und dein Turm können jetzt einen besonderen Zug machen. Möchtest du ihn kennenlernen?</p>', ['Ja, zeig mal!', 'Später']);
-        if (k === 0) { b.arrow(roch.from, roch.to, 'good', 4000); ctx.say(K('Das ist die Rochade: Der König zieht zwei Felder zum Turm, und der Turm springt über ihn auf die andere Seite. Das geht nur, wenn beide noch nicht gezogen haben, nichts dazwischen steht, der König nicht im Schach steht und der König über kein angegriffenes Feld zieht. Zieh dazu einfach den König zwei Felder.')); return true; }
+        if (k === 0) { prog.cafeHinweis.rochade = 1; speichern(); b.arrow(roch.from, roch.to, 'good', 4000); ctx.say(K('Das ist die Rochade: Der König zieht zwei Felder zum Turm, und der Turm springt über ihn auf die andere Seite. Das geht nur, wenn beide noch nicht gezogen haben, nichts dazwischen steht, der König nicht im Schach steht und der König über kein angegriffenes Feld zieht. Zieh dazu einfach den König zwei Felder.')); return true; }
       }
-      if (ep && !prog.cafeHinweis.ep) {
-        prog.cafeHinweis.ep = 1; speichern();
+      if (ep && !prog.cafeHinweis.ep && !gesagt.epSpaeter) {
+        gesagt.epSpaeter = 1;
         const k = await ctx.overlay('<h3>Noch ein besonderer Zug</h3><p>Mein Bauer ist gerade zwei Felder nach vorn gezogen, direkt neben deinen. Du darfst ihn jetzt im Vorbeigehen schlagen. Möchtest du sehen, wie?</p>', ['Ja, zeig mal!', 'Später']);
-        if (k === 0) { b.arrow(ep.from, ep.to, 'good', 4000); ctx.say(K('Das heißt en passant: Dein Bauer schlägt schräg auf das Feld, über das mein Bauer gezogen ist. Das geht nur sofort, im nächsten Zug.')); return true; }
+        if (k === 0) { prog.cafeHinweis.ep = 1; speichern(); b.arrow(ep.from, ep.to, 'good', 4000); ctx.say(K('Das heißt en passant: Dein Bauer schlägt schräg auf das Feld, über das mein Bauer gezogen ist. Das geht nur sofort, im nächsten Zug.')); return true; }
       }
       return false;
     }
@@ -174,7 +174,7 @@
     ctx.buttons({
       tip: () => {
         if (busy || fertig) return;
-        const m = bestMove(s, 2, Math.random, 0); if (!m) return;
+        const m = (zuege.length < 20 && anfangsZug(s)) || bestMove(s, 2, Math.random, 0); if (!m) return;
         b.arrow(m.from, m.to, 'good', 2600); ctx.say(K(mira ? 'Der grüne Pfeil zeigt dir einen guten Zug. Du musst ihn aber nicht spielen.' : 'Meine Pfote zeigt dir einen guten Zug. Du musst ihn aber nicht spielen.'));
       }
     });
