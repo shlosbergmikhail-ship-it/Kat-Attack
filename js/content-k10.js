@@ -6,7 +6,7 @@ window.KAPITEL10 = {
     // je 20 Partien): Makrele (Stufe 1, Zufall 0,35, so stark wie Krümel in der ersten Partie), Tatze (Stufe 1,5, Zufall 0,45:
     // schlägt Krümels Revanche 13:7, verliert gegen den Baron 6:14), Baron (Stufe 1,5, Zufall 0,3). Wer verliert, darf neu antreten.
     { id: 'k10-viertel', titel: 'Erste Runde', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'makrele', sprecher: 'makrele', level: 1, zufall: 0.35, aufgabe: 10, nachSzene: 'viertel',
-      // Fable 20.12. (K6): Die Gegnerinnen begrüßen das Kind selbst.
+      // Fable 20.12. (K6): Die Gegner begrüßen das Kind selbst.
       intro: 'Auf dem Markt hast du gut gerechnet. Mal sehen, wie gut du ziehst! Liegst du 10 Fische vorn, gebe ich auf. Wer gewinnt, kommt in die zweite Runde.',
       auftrag: 'Du bist Weiß. Denk an die goldenen Regeln!' },
     { id: 'k10-halb', titel: 'Zweite Runde', gruppe: 'K.-o.-Runden', typ: 'partie', gegner: 'tatze', sprecher: 'tatze', level: 1.5, zufall: 0.45, aufgabe: 10, nachSzene: 'halb',

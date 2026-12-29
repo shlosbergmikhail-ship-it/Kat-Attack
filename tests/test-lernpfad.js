@@ -76,7 +76,7 @@ t(st('kl-wiederholung').aufgaben.join() === 'felder,koenig,auswege,umwandlung,ma
 t(st('k2-zaehlen-kurz').kap === 'k2' && !st('k2-zaehlen-kurz').bonus && st('k4-wege-kurz').kap === 'k4' && !st('k4-wege-kurz').bonus && st('k5-umwandlung-kurz').kap === 'k5d' && !st('k5-umwandlung-kurz').bonus, 'Audit 2: kurze Pflichtübungen zu Felder zählen (Mäusehafen), Alle Wege (Königshof), Unterverwandlung (Damenschloss)');
 t(st('k5-umwandlung-kurz').runden.map(r => r.ziel.slice(-1)).join() === 'r,n', 'Audit 2: Unterverwandlung kurz = einmal Turm statt Dame (Patt), einmal Springer-Matt');
 t(window.KAPITEL9.stationen.find(s => s.boss).arten.filter(a => a === 'dauer').length === 2, 'Audit 7: Nebelwald-Prüfung mit zwei Dauerschach-Aufgaben');
-t(!/Baron/.test(st('k3-baron').intro + st('k3-baron').titel) || /Tribüne/.test(st('k3-baron').intro), 'Audit 5: In der Arena spielt Trainerin Tatze, der Baron schaut nur zu');
+t(!/Baron/.test(st('k3-baron').intro + st('k3-baron').titel) || /Tribüne/.test(st('k3-baron').intro), 'Audit 5: In der Arena spielt Trainer Tatze, der Baron schaut nur zu');
 t(/linie nicht verlassen/i.test(st('k8-fesselfeld').runden ? JSON.stringify(st('k8-fesselfeld')) : st('k8-fesselfeld').intro) && /darf sie zwar weg/.test(st('k8-fesselfeld').intro), 'Audit 4: Fesselung richtig erklärt (vor dem König Linie nicht verlassen, vor Dame/Turm darf sie weg)');
 console.log(`\n${ok} OK, ${fehl} FEHL`);
 process.exit(fehl ? 1 : 0);

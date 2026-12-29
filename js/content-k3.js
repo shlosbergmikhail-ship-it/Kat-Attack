@@ -57,7 +57,7 @@ window.KAPITEL3 = {
     // ersetzt (Entscheidung der Lehrkraft). Prüfung seit 8.12. (Lehrkraft, Vorschlag 1): Könige und alle Bauern gegen den
     // Baron – der Höhepunkt der Arena und die Brücke zum Königshof in Kapitel 4. Simulation (14 Partien, Baron 20 % Zufall):
     // gutes Kind 7 Siege, mittleres 4; mit Kindern zu prüfen.
-    // Audit 19.12. (Lehrkraft: Baron nur Gegner im Finale): Trainerin Tatze spielt, der Baron schaut von der Tribüne zu.
+    // Audit 19.12. (Lehrkraft: Baron nur Gegner im Finale): Trainer Tatze spielt, der Baron schaut von der Tribüne zu.
     { id: 'k3-baron', koenigTipp: true, titel: 'Tatzes Herausforderung', sprecher: 'tatze', gruppe: 'Prüfung', typ: 'minigame', boss: true, weiter: true, stufe: 1.5, zufall: 0.45, maxZuege: 240, // Lehrkraft 11.12.: „bissle stärker“ – schlägt öfter, Kind gewinnt in der Simulation rund 30 statt 43 %
       fen: '4k3/1pppppp1/8/8/8/8/1PPPPPP1/4K3 w - - 0 1', remisGilt: true, // 29.12. (Lehrkraft): sechs statt acht Bauern, ein Unentschieden reicht für einen Stern
       regeln: 'Könige und sechs Bauern, wie bei „Könige und Bauern“. Der König darf nie auf ein angegriffenes Feld ziehen und nie eine beschützte Figur schlagen. Ein Bauer auf der letzten Reihe verwandelt sich. Gewonnen hat, wer alle gegnerischen Bauern und Figuren schlägt. Ein Unentschieden reicht auch: Dafür bekommst du einen Stern.',

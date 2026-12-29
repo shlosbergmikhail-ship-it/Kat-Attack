@@ -86,7 +86,7 @@ window.KOMPETENZ = {
   'k3-torwart': { f: 'Felder bewachen', kann: 'Du schlägst Bauern rechtzeitig und stellst dich nie auf ein Feld, das sie angreifen.' },
   'k3-sturm': { f: 'Bauern führen', kann: 'Du lässt Bauern zusammen laufen und bringst einen durch, auch gegen Turm und Dame.' },
   'k3-kick': { f: 'Passwege', kann: 'Du erkennst, welche Figur den Ball am Hindernis vorbei zum Ziel spielen kann.' },
-  'k3-baron': { f: 'Könige und Bauern', kann: 'Du gewinnst mit König und Bauern gegen Tatze und denkst dabei an ihre Züge.' },
+  'k3-baron': { f: 'Könige und Bauern', kann: 'Du gewinnst mit König und Bauern gegen Tatze und denkst dabei an seine Züge.' },
   // Kapitel 4
   'k4-ziel': { f: 'Ziel angreifen', kann: 'Du greifst ein Ziel an, ohne draufzuziehen.' },
   'k4-koenig': { f: 'Sicherer König', kann: 'Du bringst den König über sichere Felder ans Ziel.' },
@@ -176,7 +176,7 @@ window.KOMPETENZ = {
   'k10-turmmatt': { f: 'Turmmatt', kann: 'Du setzt mit König und Turm matt, auch ohne Hilfe.' },
   'k10-quadrat': { f: 'Quadratregel', kann: 'Du weißt mit der Quadratregel, ob ein Bauer durchläuft.' },
   'k10-viertel': { f: 'Turnier: erste Runde', kann: 'Du gewinnst eine ganze Partie gegen Makrele.' },
-  'k10-halb': { f: 'Turnier: zweite Runde', kann: 'Du gewinnst eine ganze Partie gegen Trainerin Tatze.' },
+  'k10-halb': { f: 'Turnier: zweite Runde', kann: 'Du gewinnst eine ganze Partie gegen Trainer Tatze.' },
   'k10-partie': { f: 'Turniersieg', kann: 'Du gewinnst das Finale gegen den Baron und damit das Große Katzenturnier.' },
   'k10-boss': { f: 'Turnier', kann: 'Du hast das Große Katzenturnier gewonnen.' },
   'k10-diplom': { f: 'Bauerndiplom', kann: 'Du hast die Probe zum Bauerndiplom gemacht.' },
