@@ -74,7 +74,7 @@
 
   // ---------- Klänge (WebAudio, ohne Dateien) ----------
   let ac = null;
-  const audio = () => { try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+  const audio = () => { if (root.K1Klang?.an() === false) return null; try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
   function ton(freq, dauer, art = 'sine', laut = 0.06, wann = 0) {
     const a = audio(); if (!a) return;
     const t = a.currentTime + wann, o = a.createOscillator(), g = a.createGain();
@@ -140,7 +140,7 @@
       if (n) { busy = false; if (nr < 2) frisch = new Set(); draw(); // Hilfspunkte und Seifenblasen teilen sich das Feld
         ctx.say(n <= 2 ? 'Fast blitzblank!' : ''); return; }
       // Raum fertig
-      blank = true; frisch = new Set(); draw(); jubel();
+      blank = true; frisch = new Set(); draw(); if (nr + 1 < RAEUME.length) ctx.klang?.(4);
       zuViel += Math.max(0, zuege - L.best); gesamt += zuege;
       const lang = nr === 2 && zuege > L.best ? 'Blitzblank! Tipp: Lange Bahnen sparen Züge.' : '';
       ctx.say(zuege <= L.best ? 'Blitzblank! Das ist der Rekord!' : lang || 'Blitzblank! Schaffst du es noch kürzer?', 'good');

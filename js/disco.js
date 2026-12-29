@@ -112,7 +112,7 @@
   // ---------- Klänge (WebAudio, ohne Dateien) ----------
   let ac = null, musikAn = true, takt = null, schritt = 0;
   try { musikAn = localStorage.getItem('kat-disco-musik') !== 'aus'; } catch (e) { /* ohne Speicher */ }
-  const audio = () => { try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+  const audio = () => { if (root.K1Klang?.an() === false) return null; try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
   function ton(freq, dauer, art = 'sine', laut = 0.08, wann = 0) {
     const a = audio(); if (!a) return;
     const t = a.currentTime + wann, o = a.createOscillator(), g = a.createGain();
@@ -211,7 +211,7 @@
       if (r.flaecheErreicht) { plopp(); b.flash(nach, 'good', 500); }
       draw(); leiste(r.songFertig);
       if (r.songFertig) {
-        jubel(); bass = BASSE[s.song % BASSE.length];
+        ctx.klang?.(4); bass = BASSE[s.song % BASSE.length];
         wrap.classList.remove('feier'); void wrap.offsetWidth; wrap.classList.add('feier');
         ctx.say(DJ[s.song] || DJ[1], 'good');
       } else if (r.rettung.includes('platz')) ctx.say('Eingekesselt! Eine Katze tanzt zur Seite und macht dir Platz.');

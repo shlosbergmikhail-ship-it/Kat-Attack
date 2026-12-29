@@ -1538,3 +1538,6 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .mein-kaetzchen[data-haltung=lang] .kz-trage.augen { left: 21%; top: 41%; font-size: 27cqw; transform: translate(-50%, -50%) rotate(-48deg); }
 .mein-kaetzchen[data-haltung=lang] .kz-trage.hals { left: 33%; top: 50%; font-size: 12cqw; }
 .mein-kaetzchen[data-haltung=rolle] .kz-trage.pfote { left: auto; right: 78%; } .mein-kaetzchen[data-haltung=lang] .kz-trage.pfote { left: 0; right: auto; }
+
+/* Klänge an/aus in Kapitel 1 (js/k1-klang.js) */
+.actions .btn.k1-ton { width: 48px; min-width: 48px; padding: 0; display: inline-grid; place-items: center; flex: none; } .k1-ton svg { width: 26px; height: 26px; }

@@ -271,6 +271,10 @@
   // Leise Klänge ohne Dateien; aus, solange window.UEBERGANG.ton nicht gesetzt ist
   let ac = null;
   function klang(was) {
+    if (ci === 0 && window.K1Klang) {
+      if (was === 'auf') window.K1Klang.spiel(6);
+      return;
+    }
     if (!(window.UEBERGANG || {}).ton) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();

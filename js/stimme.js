@@ -48,5 +48,5 @@
     const p = a.play(); if (p && p.catch) p.catch(sonst);
     setTimeout(sonst, 1200);
   }
-  window.STIMME = { BUCH, AUFNAHME, ART, text, zu, dauer, marken, an, still, spiele, nochmal: id => !!id && spiele(id), starte };
+  window.STIMME = { spricht: () => !!jetzt && !jetzt.paused && !jetzt.ended, BUCH, AUFNAHME, ART, text, zu, dauer, marken, an, still, spiele, nochmal: id => !!id && spiele(id), starte };
 })();
