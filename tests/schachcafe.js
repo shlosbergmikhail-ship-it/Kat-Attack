@@ -31,7 +31,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // Nimm Platz!
   await oeffne('kc-platz', 200);
-  t(doc.querySelectorAll('#board [data-p]').length === 32 && /Krümel: Du spielst mit Weiß/.test(sag()), 'Nimm Platz!: ganzes Brett, Krümel erklärt');
+  t(doc.querySelectorAll('#board [data-p]').length === 32 && /^Du spielst mit Weiß/.test(sag()), 'Nimm Platz!: ganzes Brett, Krümel erklärt');
   for (let i = 0; i < 4; i++) { const k = knopf(/^Weiter$|^Los geht/); if (k) { k.click(); await sleep(150); } }
   await sleep(300);
   t(CA.starsOf('kc-platz') === 3, 'Nimm Platz!: erledigt');

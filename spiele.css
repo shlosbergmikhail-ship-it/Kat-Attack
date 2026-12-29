@@ -282,7 +282,7 @@
 @media (prefers-reduced-motion: reduce) { .fd-seite span img.neu { animation: none; } }
 /* Gemalte Zeichen der drei Rettungswege vor dem Text: Weglaufen, Schlagen, Dazwischenstellen */
 .app[data-weg] .say { display: block; min-height: 0; align-self: center; }
-.app[data-weg] .say::before { content: ''; display: inline-block; vertical-align: middle; width: 34px; height: 34px; margin: -4px 7px -4px 0; background: url(bilder/rettungswege.webp?v=1) 0 0 / 102px 34px no-repeat; }
+.app[data-weg] .say::before { content: ''; display: block; width: 34px; height: 34px; margin: -5px 0 0; background: url(bilder/rettungswege.webp?v=1) 0 0 / 102px 34px no-repeat; }
 .app[data-weg="schlagen"] .say::before { background-position: -34px 0; } .app[data-weg="dazwischen"] .say::before { background-position: -68px 0; } .app[data-weg="alle"] .say::before { width: 102px; }
 .zaehler-katze { height: 1.5em; width: auto; vertical-align: -.4em; margin-right: 4px; } .zaehler-blitz { height: 1.25em; width: auto; vertical-align: -.28em; margin-right: 4px; } .hearts:has(.zaehler-katze) { flex: none; padding: 2px 10px 2px 6px; font-weight: 700; font-size: 17px; }
 /* Der König in Sicherheit: Farberklärung als helle Tafel mit Punkt und Figur (Johannes 27.12.: war dunkel auf dunkel) */

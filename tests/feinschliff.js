@@ -39,7 +39,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Matt oder nur Schach? mit Miras Matt-Check
   await oeffne('k5-matt-schach', 300);
   for (const re of [/^Weiter$/, /^Jetzt du!$/]) { const k = knopf(re); if (k) { k.click(); await sleep(200); } }
-  t(/Miras Matt-Check/.test(sag()) && /🏃/.test(sag()), 'Matt oder nur Schach?: Miras Matt-Check steht in den ersten Runden dabei');
+  t(/Miras Matt-Check/.test(sag()) && doc.querySelectorAll('.say .weg-zeichen').length === 3, 'Matt oder nur Schach?: Miras Matt-Check steht in den ersten Runden dabei');
   // Matt, Patt oder nur Schach: vier Antworten
   await oeffne('k5-erkennen', 300);
   { const k = knopf(/^Jetzt du!$/); if (k) { k.click(); await sleep(250); } }

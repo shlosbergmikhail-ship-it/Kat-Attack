@@ -33,7 +33,7 @@ window.KAPITEL5 = {
       ],
       intro: 'Erinnerst du dich an die drei Rettungswege? Wegziehen, schlagen, dazwischenstellen. Hilft keiner davon, ist es Matt. Hilft einer, ist es nur Schach. Und vergiss nicht: Die Könige stehen nie nebeneinander, der König darf also nicht neben den anderen König fliehen. Schwarz ist am Zug: Was ist es?' },
     { id: 'k5-turmsturm', bonus: true, ohneGold: true, titel: 'Turmsturm', gruppe: '2. Stock: Matt oder nicht?', typ: 'turmsturm', sterne: [3, 6, 10],
-      intro: '60 Sekunden! Setz den König matt, so oft du kannst. Jedes Matt bringt dich ein Stockwerk höher, jeder Fehler eins hinunter.' },
+      intro: '60 Sekunden! Setz den König matt, so oft du kannst. Jedes Matt bringt dich eine Stufe höher, jeder Fehler eine hinunter.' },
     { id: 'k5-boss', sprecher: 'wolke', titel: 'Prüfung des Mattturms', gruppe: 'Prüfung', typ: 'mate', boss: true,
       intro: 'Fünf Matt-in-1-Aufgaben mit Dame und Turm, ohne Tipps, der erste Zug zählt. Mit 4 richtigen hast du bestanden.' }
   ]

@@ -210,6 +210,13 @@
     return { rand, P, tief: (s * 9 + u / L) / 35 };
   }
   CA.koenigsweg = weg;
+  // Turmsturm (Johannes 29.12.): Dort läuft die Zeit, das Kullern über die ganze Treppe war zu schnell. Der König kippt nur um und bleibt kurz liegen.
+  CA.koenigKippt = () => {
+    const k = document.querySelector('.app[data-welt="turm"] .board .piece[data-p="k"]'); if (!k || !k.animate || ruhig()) return 0;
+    const r = parseInt(k.dataset.sq ? k.dataset.sq.charCodeAt(0) - 97 : 0, 10) > 3 ? -1 : 1, liegt = { rotate: 84 * r + 'deg', translate: `${8 * r}% 7%` }; // zur Brettmitte hin
+    k.animate([{ rotate: '0deg', translate: '0 0', easing: 'ease-out' }, { rotate: -10 * r + 'deg', translate: '0 0', offset: .12, easing: 'ease-in' }, { ...liegt, offset: .4 }, { rotate: 74 * r + 'deg', translate: `${8 * r}% 3%`, offset: .5 }, { ...liegt, offset: .6 }, liegt], { duration: 860 });
+    return 860;
+  };
   CA.koenigFaellt = (ab = 0, tempo = 1) => { // tempo 2 = doppelt so schnell
     const brett = document.querySelector('.app[data-welt="turm"] .board'), k = brett && brett.querySelector('.piece[data-p="k"]'); if (!k || ruhig()) return 0;
     const lage = () => { const B = brett.getBoundingClientRect(), K = k.getBoundingClientRect(); return { B, K, g: K.width, x: K.left + K.width / 2 - B.left, y: K.top + K.height / 2 - B.top }; };
