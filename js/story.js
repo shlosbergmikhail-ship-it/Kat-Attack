@@ -16,7 +16,7 @@ window.SPRECHER = {
   baron: { name: 'Baron von Schnurr', kurz: 'B', farbe: '#a0673a', bild: 'kopf-baron', figur: 'eingebildeter Adelskater mit Monokel und Weste; Turniersieger, seit Mira nicht mehr spielt' },
   brezel: { name: 'Bäckerin Brezel', kurz: 'Br', farbe: '#c58b4a', bild: 'kopf-brezel', figur: 'rundliche, gemütliche Katze mit weißer Schürze und Mehl auf der Nase (Katzendorf)' },
   flosse: { name: 'Kapitän Flosse', kurz: 'F', farbe: '#3f6f8f', bild: 'kopf-flosse', figur: 'alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen)' },
-  tatze: { name: 'Trainer Tatze', kurz: 'T', farbe: '#4f8a4f', bild: 'kopf-tatze', figur: 'sportlicher, flinker Kater mit Stirnband und Trillerpfeife (Katzenarena)' },
+  tatze: { name: 'Trainer Tatze', kurz: 'T', farbe: '#4f8a4f', bild: 'kopf-tatze', figur: 'muskulöser, sportlicher Kater mit neongelbem Stirnband, kariertem Handtuch um die Schultern und Trillerpfeife (Katzenarena)' },
   koenigin: { name: 'Königin Samtpfote', kurz: 'K', farbe: '#b08a2e', bild: 'kopf-koenigin', figur: 'elegante Abessinierkatze mit Krone, goldenem Halskragen und violettem Mantel (Königshof)' },
   moos: { name: 'Förster Moos', kurz: 'Mo', farbe: '#4f7a3a', bild: 'kopf-moos', figur: 'riesige, stille alte Waldkatze, fast wie ein Bär, mit tief gezogenem grünem Filzhut, Moos und Pilzen im geflochtenen Bart, Rotkehlchen auf dem Hut und Laterne (Nebelwald)' },
   komet: { name: 'Professorin Komet', kurz: 'Ko', farbe: '#3b4f9c', bild: 'kopf-komet', figur: 'kleine, zerstreute Sternenforscherin mit explodierter weißer Mähne, riesiger runder Brille, zu langem Sternenmantel, roter Fliege und Fernrohr auf dem Rücken (Sternwarte)' },
@@ -27,7 +27,7 @@ window.SPRECHER = {
 };
 // Lehrkraft 22.12.2026: gezeichnete Gesichter statt der Buchstaben, sobald es ein Kopfbild gibt (bilder/kopf-….png). Seit 24.12. haben alle zwölf Figuren eins
 ['mira', 'kruemel', 'baron', 'brezel', 'flosse', 'tatze', 'koenigin', 'wolke', 'makrele', 'pirouette', 'komet', 'moos'].forEach(k => { if (window.SPRECHER[k]) window.SPRECHER[k].gesicht = true; });
-window.kopfStil = (sp, k1) => (k1 && sp && sp.gesicht ? `background:#fbf0df url(bilder/${sp.bild}.png?v=${sp.bild === 'kopf-flosse' ? 5 : /tatze/.test(sp.bild) ? 6 : /koenigin|brezel|wolke/.test(sp.bild) ? 4 : 3}) center/cover no-repeat` : `background:${(sp || {}).farbe || '#777'}`);
+window.kopfStil = (sp, k1) => (k1 && sp && sp.gesicht ? `background:#fbf0df url(bilder/${sp.bild}.png?v=${sp.bild === 'kopf-flosse' ? 5 : /tatze/.test(sp.bild) ? 7 : /koenigin|brezel|wolke/.test(sp.bild) ? 4 : 3}) center/cover no-repeat` : `background:${(sp || {}).farbe || '#777'}`);
 window.kopfText = (sp, k1) => (k1 && sp && sp.gesicht ? '' : (sp || {}).kurz || '');
 // Lehrkraft 24.12.: Das gewählte Kätzchen spielt in jeder Szene mit. `kz`: Pose (bilder/kz-<kätzchen>-<pose>.webp; „sitzt“ = Auswahlbild), x = linker Rand
 // in Prozent, dreh = schaut nach links, breit = Platz für den Ausruf in Prozent, h = Höhe in Prozent, steg = Holzsteg unter dem Kätzchen (Wasser), oben = Ausruf ganz oben,

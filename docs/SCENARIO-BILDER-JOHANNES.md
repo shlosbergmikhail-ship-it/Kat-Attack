@@ -716,3 +716,25 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 3 Läufe mit je 1 Bild (3 Credits). Qu
 | 236 | (verworfen: zu fotografisch) | `asset_zrDmARBtKA1v5wLsBEptfpYR` | zufällig |
 | 237 | Karton zu, Vorlage: Bild 199 | `asset_mBQMco5shsyKUvvZqWXbCoKv` | 9901 |
 | 238 | Karton offen, Vorlage: Bild 237 | `asset_6VJSA7PgQEGLhzL5Y1c6cWie` | 9902 |
+
+**239 bis 242. Trainer Tatze sportlicher: vier Entwürfe** (ausgewählt: C, Nr. 241)  
+Modell `bfl-flux-2-klein-9b`, 29.12.2026, 2 Läufe mit je 2 Bildern (4 Credits), Vorlage: Bild 166.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 239 | A: Pulli | `asset_F8Fv3nKWtBE1xcPVKKch3us3` | 9911 |
+| 240 | B: Pulli, ernster | `asset_nqgTzFx6yhSRP53FmjUy4VbE` | 9911 |
+| 241 | C: Trikot, ernster | `asset_FHKwwFr6Ki9ucCNsNZEr48JS` | 9912 |
+| 242 | D: Trikot | `asset_v6xigXm8Md6CBw8TtNWxR5Vu` | 9912 |
+
+**243 bis 248. Trainer Tatze sportlich: Haltungen nach Entwurf C** (`k3-start-3`, `k3-start-4`, `k3-baron-2`, `k3-dank`, `kopf-tatze.png`, `tatze-jubelt`, `torwart-tatze`, `karte-torwart`)  
+Modell `bfl-flux-2-klein-9b`, 29.12.2026, 16 Bilder (16 Credits). Quellen `docs/bilder/figuren/tatze-sport-*.jpg`, eingebaut mit `tools/tatze-sport/einbau.py`. Ersetzt 166 bis 171.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 243 | Grundbild vor Grün, V-Form, Vorlage: Bild 241 | `asset_5k4QSxBZUgMpYxRJh6frg1em` | 9921 |
+| 244 | steht, Vorlage: Bild 243 | `asset_7EvAMmek2NDKFL5gfvU61SkZ` | 9931 |
+| 245 | lacht, Vorlage: Bild 243 | `asset_LfsuMgkNSCPNDrSw5Y2mh2dK` | 9932 |
+| 246 | ratlos, Vorlage: Bild 243 | `asset_7WpnUtWjj9sDqvcqyrsU5S39` | 9933 |
+| 247 | mit schwarzem König, Vorlagen: Bild 244 und `asset_CwMzewv296FYTyChCuN2Svk6` (aus 243 und 169) | `asset_LY6uAtJK2rwgo7E5ffCKYYBw` | 9941 |
+| 248 | springt mit Orden, Vorlage: Bild 244 | `asset_5cH2chNG8Zn5e1nHc5qQLYyF` | 9942 |
