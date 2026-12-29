@@ -1283,6 +1283,10 @@
   function mitZeichen(e) {
     if (!/🏃|⚔️|🛡️/.test(e.textContent)) return;
     e.replaceChildren(...e.textContent.split(/(🏃|⚔️|🛡️)/).map(t => { if (!(t in WEG_ZEICHEN)) return document.createTextNode(t.replace(/^ /, '\u00a0')); const i = document.createElement('i'); i.className = 'weg-zeichen'; i.setAttribute('aria-hidden', 'true'); i.style.backgroundPosition = `${WEG_ZEICHEN[t] * 50}% 0`; return i; }));
+    // Zeichen am Anfang stehen in einer eigenen Zeile über dem Text, damit am Handy alle Textzeilen gleich weit links beginnen
+    const kopf = document.createElement('span'); kopf.className = 'weg-kopf'; kopf.setAttribute('aria-hidden', 'true');
+    while (e.firstChild && (e.firstChild.nodeType === 1 || !e.firstChild.data.trim())) { if (e.firstChild.nodeType === 1) kopf.append(e.firstChild); else e.firstChild.remove(); }
+    if (kopf.firstChild) { if (e.firstChild) e.firstChild.data = e.firstChild.data.replace(/^[\s\u00a0]+/, ''); e.prepend(kopf); }
     e.classList.add('mit-zeichen');
   }
   function introTeile(text) {

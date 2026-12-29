@@ -102,5 +102,5 @@
 .ts-zahl { position: absolute; left: 7px; top: 7px; z-index: 3; display: grid; justify-items: start; gap: 4px; font-size: 13.5px; font-weight: 800; color: #4A2A14; } .ts-zahl span { padding: 2px 9px; border: 2px solid #1D1830; border-radius: 999px; background: #FFFDF6; white-space: nowrap; }
 @media (max-width: 480px) and (max-height: 700px) { .ts-tafel { height: 124px; } }
 /* Zeichen der Rettungswege mitten im Text */
-.say.mit-zeichen { display: block; } .weg-zeichen { display: inline-block; width: 1.75em; height: 1.75em; margin: -.4em .15em -.4em .1em; vertical-align: middle; background: url(bilder/rettungswege.webp?v=1) 0 0 / 300% 100% no-repeat; }
+.say.mit-zeichen { display: block; } .weg-kopf { display: block; line-height: 1; margin: -4px 0 1px; } .weg-kopf .weg-zeichen { margin: 0 .2em 0 0; } .weg-zeichen { display: inline-block; width: 1.75em; height: 1.75em; margin: -.4em .15em -.4em .1em; vertical-align: middle; background: url(bilder/rettungswege.webp?v=1) 0 0 / 300% 100% no-repeat; }
 @media (prefers-reduced-motion: reduce) { .ts-katze { transition: none; } .ts-laterne.neu { animation: none; } }
