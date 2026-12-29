@@ -19,7 +19,7 @@
   window.ARENA_KARTE = (platz = i => [290 + i * 60, 22]) => Array.from({ length: besucher() }, (_, i) => `<span class="ar-karte" aria-hidden="true" style="left:${platz(i)[0]}px;top:${platz(i)[1]}px;--i:${i}"><b class="ar-ruf">${RUF[i % RUF.length]}</b><img alt="" src="bilder/rang-${FELL[i % FELL.length]}.webp?v=2"></span>`).join('');
 
   function jubel(o) { // drei Sterne: Tatze schaut hinter der Karte hervor, Konfetti fällt (nimmt keine Tipps an)
-    const t = document.createElement('div'); t.className = 'hb-flosse'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<img alt="" src="bilder/tatze-jubelt.webp?v=3">'; o.prepend(t);
+    const t = document.createElement('div'); t.className = 'hb-flosse'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<img alt="" src="bilder/tatze-jubelt.webp?v=4">'; o.prepend(t);
     // Handy: nur so groß, wie unter der Karte Platz ist, damit man ihr Gesicht sieht
     const frei = window.innerHeight - o.querySelector('.card').getBoundingClientRect().bottom;
     if (window.innerWidth < 600 && frei > 70) t.style.width = Math.min(frei * 0.86, 220) + 'px';
