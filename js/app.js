@@ -1016,7 +1016,7 @@
     }
     const halt = bleib || { regel: {}, handlers: {} }; // was beim Brett bleibt, wenn die nächste Stufe darauf aufbaut
     halt.zurueck = training ? showHome : buehne ? () => { current = null; if (window.STIMME) window.STIMME.still(); buehne.heim('abbruch'); } : () => zurKarte(ci, i, opts);
-    if (!bleib) app.querySelector('.back').addEventListener('click', () => halt.zurueck());
+    if (!bleib) app.querySelector('.back').addEventListener('click', async () => { if (!halt.frage || await halt.frage()) halt.zurueck(); }); halt.frage = null;
     if (buehne && !nurDemo) app.querySelector('.topbar .title').textContent = buehne.titel;
     const tok = app.querySelector('[data-a="testok"]'); halt.testok = () => ctx.finish(3, 'Im Testmodus als geschafft markiert.'); if (tok && !bleib) tok.addEventListener('click', () => halt.testok());
     const sb = app.querySelector('.say-row .speak'); if (sb && !bleib) sb.addEventListener('click', () => { if (!window.STIMME || !window.STIMME.nochmal(app.querySelector('.say').dataset.spruch)) speak(app.querySelector('.say').textContent); });
@@ -1039,6 +1039,7 @@
       klang(n) { if (ci === 0 && !nurDemo && !ctx._demo && alive()) window.K1Klang?.spiel(n); },
       st, board, alive, nurDemo, buehne, restartStation: () => openStation(ci, i),
       bump() { epoch++; board.clearArrows(); if (window.STIMME) window.STIMME.still(); },
+      vorHeim(f) { halt.frage = f; }, // darf vor dem Zurück-Pfeil nachfragen; f() liefert true, wenn es losgehen soll
       heim() { halt.zurueck(); }, // zurück auf die Karte, von der das Kind kam
       // Sprechblase mit fester ID (js/stimme.js). bei = { marke: fn }: Bewegungen im Takt der Sprache. Ergebnis wie ctx.wait: false, wenn die Station inzwischen weg ist
       sprich(id, { bei = {}, danach = 220 } = {}) {

@@ -58,7 +58,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const f = id => { const s = K3.stationen.find(x => x.id === id); return s.runden.map(r => r.fen.split(' ')[0]).join(' '); };
     t(f('k3-bauernschlacht') === '8/1p1p1p2/8/8/8/8/1PPPPPP1/8 8/1p1pp1p1/8/8/8/3P3P/PP1PPP2/8 8/1pppppp1/8/8/8/8/PPPPPPPP/8', 'Bauernschlacht: drei neue Stellungen');
     t(f('k3-springer') === '8/1pp2pp1/8/p6p/8/B4N2/PPPPPPPP/8 8/1pp2pp1/8/B6p/8/5N2/PPPPPPPP/8' && f('k3-koenige') === '4k3/1pp2pp1/8/p6p/4K3/8/PPPPPPPP/8', 'Springer, Läufer, Bauern und Könige: neue Stellungen');
-    t(f('k3-damejagd') === '8/pp1pp1pp/8/8/8/8/8/4Q3 8/pppppppp/8/8/8/8/8/4Q3' && f('k3-tuerme') === '8/pppppppp/8/8/8/8/8/R6R', 'Dame und Türme: unverändert');
+    t(f('k3-damejagd') === '8/1p1pp1p1/8/8/8/8/8/4Q3 8/pppppppp/8/8/8/8/8/4Q3' && f('k3-tuerme') === '8/pppppppp/8/8/8/8/8/R6R', 'Dame und Türme: unverändert');
   }
 
   // Alter Spielstand: Das freie Spiel ist weder Voraussetzung für die Prüfung noch für Gold.
@@ -128,10 +128,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Prüfung (8.12., Vorschlag 1): Könige und alle Bauern gegen den Baron
   {
     await oeffne('k3-baron');
-    t(/Unentschieden zählt nicht als Sieg/.test(doc.querySelector('.overlay').textContent), 'Tatzes Herausforderung (früher Baron): eigene Regeln (Könige und Bauern)');
+    t(/Ein Unentschieden reicht auch/.test(doc.querySelector('.overlay').textContent), 'Tatzes Herausforderung (früher Baron): eigene Regeln (Könige und Bauern)');
     knopf(/Los geht es/).click(); await sleep(200);
     const b = brett();
-    t(b[idx('e1')] === 'K' && b[idx('e8')] === 'k' && b.filter(p => p === 'P').length === 8 && b.filter(p => p === 'p').length === 8, 'Prüfung: König und acht Bauern auf jeder Seite');
+    t(b[idx('e1')] === 'K' && b[idx('e8')] === 'k' && b.filter(p => p === 'P').length === 6 && b.filter(p => p === 'p').length === 6, 'Prüfung: König und sechs Bauern auf jeder Seite');
   }
   // Springer fangen (seit 26.12. im Parkplatz, nur im Testmodus)
   {

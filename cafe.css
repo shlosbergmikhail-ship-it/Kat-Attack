@@ -73,3 +73,6 @@
 [data-welt="cafe"] .board[data-schnitt="ur"] .sq-layer { clip-path: polygon(0 0, 100% 0, 100% 87.5%, 87.5% 87.5%, 87.5% 100%, 0 100%); } [data-welt="cafe"] .board[data-schnitt="ul"] .sq-layer { clip-path: polygon(0 0, 100% 0, 100% 100%, 12.5% 100%, 12.5% 87.5%, 0 87.5%); } [data-welt="cafe"] .board[data-schnitt="or"] .sq-layer { clip-path: polygon(0 0, 87.5% 0, 87.5% 12.5%, 100% 12.5%, 100% 100%, 0 100%); } [data-welt="cafe"] .board[data-schnitt="ol"] .sq-layer { clip-path: polygon(12.5% 0, 100% 0, 100% 100%, 0 100%, 0 12.5%, 12.5% 12.5%); }
 [data-welt="cafe"] .board.angeschnitten::after { display: none; }
 .avatar.cafe-kopf { width: 76px; height: 76px; margin: 2px auto 6px; }
+
+/* 29.12.: Tortenrand war am Handy breiter als der Schirm, die Seite ließ sich seitlich schieben */
+@media (max-width: 600px) { .app.station-view[data-welt="cafe"] { overflow-x: clip; } }

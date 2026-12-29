@@ -57,6 +57,8 @@ window.KOMPETENZ = {
   'k2-schlagen-bauer': { f: 'Schlagen', kann: 'Du schlägst mit dem Bauern schräg nach vorn.' },
   'k2-springer-fleiss': { f: 'Springer', kann: 'Du schlägst mit dem Springer mehrere Bauern nacheinander und planst voraus.' },
   'k2-koenig': { f: 'König schlägt', kann: 'Du schlägst mit dem König nur ungeschützte Figuren und ziehst nie auf ein angegriffenes Feld.' },
+  'k2-angegriffen-kurz': { f: 'Angriffe sehen', kann: 'Du siehst, welche deiner Figuren angegriffen wird.' },
+  'k2-beschuetzt-kurz': { f: 'Beschützt?', kann: 'Du siehst, welche Figur beschützt ist.' },
   'k2-angegriffen': { f: 'Angriffe sehen', kann: 'Du siehst, welche deiner Figuren angegriffen wird.' },
   'k2-beschuetzt': { f: 'Beschützt?', kann: 'Du siehst, welche Figur beschützt ist.' },
   'k2-angreifen': { f: 'Sicher angreifen', kann: 'Du greifst eine Figur an, ohne selbst geschlagen zu werden.' },

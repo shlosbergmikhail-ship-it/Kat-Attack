@@ -27,7 +27,11 @@
   TYPES.minigame = async (ctx, st) => {
     const ch = CA.KAPITEL.find(c => c.stationen.includes(st));
     const runden = st.runden || [{ fen: st.fen }];
-    let games = 0, tips = 0, g = null, tipStage = 0, ri = 0;
+    let games = 0, tips = 0, g = null, tipStage = 0, ri = 0, zug = 0; // zug: Halbzüge der laufenden Partie
+    // Mitten in einer Partie wird vor „Neu“ und vor dem Verlassen nachgefragt (29.12.), sonst ist sie mit einem Tipp weg
+    let fragt = false;
+    const sicher = async (text, ja) => { if (zug < 4) return true; if (fragt) return false; fragt = true; const k = await ctx.overlay(`<h3>${text}</h3><p>Deine Partie ist dann weg.</p>`, ['Weiterspielen', ja]); fragt = false; return k === 1 && ctx.alive(); };
+    ctx.vorHeim(() => sicher('Willst du aufhören?', 'Aufhören'));
     const regeln = st.regeln || (ch && ch.regeln);
     if (regeln) {
       // Ganze Regeln nur beim ersten Mal (je Kapitel, bei eigenen Regeln je Station), danach kurz mit „Alle Regeln“
@@ -50,15 +54,17 @@
         // Lehrkraft 12.12.: Das Kind wählt die Umwandlung selbst; Schwarz wird nur zum Springer; Lob und Tipps während der Partie
         umwandlungWahl: true, schwarzSpringer: true,
         onMove: (s, ply, m) => {
-          if (ply <= 1) { lob7 = false; tippKoenig = false; }
+          zug = ply; if (ply <= 1) { lob7 = false; tippKoenig = false; }
           if (m && s.b[m.to] === 'R' && (m.to >> 3) === 6 && st.lob7 && !lob7) { lob7 = true; return 'Dein Turm steht auf der siebten Reihe. Ist er dort sicher?'; }
           if (st.koenigTipp && !tippKoenig && ply >= 8 && ply % 2 === 0 && (s.b.indexOf('K') >> 3) === 0) { tippKoenig = true; return 'Tipp von Mira: Bring doch deinen König in die Mitte. Er kann deine Bauern unterstützen.'; }
           return null;
         }, randomShare: Math.min(0.8, (runden[0].zufall ?? st.zufall ?? 0) + 0.15 * hilfe), maxPly: st.maxZuege || 150,
         onEnd: async r => {
-          games++;
+          games++; zug = 0;
           if (r.result !== 'w') {
             losses++;
+            // 29.12.: Auch in der Prüfung wird der Gegner nach jeder Niederlage etwas leichter, damit niemand hier stecken bleibt (Simulation: 40 % → 60 % → 75 % Siege)
+            if (st.boss && r.result === 'b') opts.randomShare = Math.min(0.8, (st.zufall ?? 0) + 0.15 * (hilfe + losses));
             // nach drei Niederlagen wird der Computer Schritt für Schritt leichter
             if (!st.boss && losses >= 3) opts.randomShare = Math.min(0.95, (runden[ri].zufall ?? st.zufall ?? 0) + 0.15 * (losses - 2));
           }
@@ -79,6 +85,9 @@
             ctx.later(() => ctx.finish(stars, text), 900);
             return;
           }
+          if (st.remisGilt && r.result === 'draw') { // Prüfung: Unentschieden ist geschafft, für mehr Sterne muss ein Sieg her
+            ctx.say(text, 'good'); ctx.later(() => ctx.finish(1, text + ' Das reicht: Geschafft! Mit einem Sieg bekommst du mehr Sterne.'), 900); return;
+          }
           ctx.say(text, 'bad');
           if (!await ctx.wait(1200)) return;
           if (st.boss && losses >= 2) {
@@ -87,12 +96,12 @@
             else if (k === 1) { ctx.say('Neues Spiel. Du bist Weiß.'); g.restart(); tipStage = 0; } else if (k === 2) CA.showHome();
             return;
           }
-          const k = await ctx.overlay(`<h3>Noch mal?</h3><p>${text}</p><p>Tipp: ${st.tipp}</p>${!st.boss && losses >= 3 ? '<p>Dein Gegner spielt jetzt etwas leichter.</p>' : ''}`, ['Noch mal', 'Übersicht']);
+          const k = await ctx.overlay(`<h3>Noch mal?</h3><p>${text}</p><p>Tipp: ${st.tipp}</p>${(st.boss || losses >= 3) ? '<p>Dein Gegner spielt jetzt etwas leichter.</p>' : ''}`, ['Noch mal', 'Übersicht']);
           if (k === 0) { ctx.say('Neues Spiel. Du bist Weiß.'); g.restart(); tipStage = 0; } else if (k === 1) CA.showHome();
         }
     };
     function start() {
-      tipStage = 0;
+      tipStage = 0; zug = 0;
       g = CA.playGame(ctx, runden[ri].fen, opts);
       if (runden.length > 1) ctx.counter(`Runde ${ri + 1}/${runden.length}`);
       ctx.say(st.boss ? 'Du hast Weiß. Was ist dein erster Zug?' : (ri === 0 ? st.intro : runden[ri].intro || '') + ' Du bist Weiß.');
@@ -117,7 +126,7 @@
         const m = bestMove(g.s, 2);
         if (m) { ctx.board.arrow(m.from, m.to, 'good', 2500); ctx.say('Der grüne Pfeil zeigt einen guten Zug.'); }
       },
-      restart: () => { if (g && !g.busy) { ctx.say('Neues Spiel. Du bist Weiß.'); g.restart(); tipStage = 0; } }
+      restart: async () => { if (!g || g.busy || !await sicher('Von vorn anfangen?', 'Von vorn') || g.busy) return; zug = 0; ctx.say('Neues Spiel. Du bist Weiß.'); g.restart(); tipStage = 0; }
     });
     start();
   };

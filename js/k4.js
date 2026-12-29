@@ -35,7 +35,7 @@
     const p = s.b[from];
     const pseudo = pseudoMoves(s).some(m => m.from === from && m.to === to);
     if (pseudo) return inCheck(s) ? 'Dein König steht dann immer noch im Schach!' : 'Dann steht dein König im Schach!';
-    if (p && p.toLowerCase() === 'k' && Math.abs(to - from) === 2) return 'Rochade geht hier nicht.';
+    if (p && p.toLowerCase() === 'k' && Math.abs(to - from) === 2) return 'Der König geht hier nur einen Schritt weit.';
     return `So zieht ${DER[p.toLowerCase()]} nicht.`;
   }
 

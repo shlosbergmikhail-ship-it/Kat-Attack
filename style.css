@@ -1541,3 +1541,10 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 
 /* Klänge an/aus in Kapitel 1 (js/k1-klang.js) */
 .actions .btn.k1-ton { width: 48px; min-width: 48px; padding: 0; display: inline-grid; place-items: center; flex: none; } .k1-ton svg { width: 26px; height: 26px; }
+
+/* Kleine Handys hochkant (29.12.): Tipp, Neu und Co. bleiben über dem Bildrand; dafür etwas kleinere Schrift und ein etwas kleineres Brett */
+@media (max-width: 600px) and (max-height: 720px) and (orientation: portrait) {
+  .app.station-view .say { font-size: 16px; line-height: 1.28; min-height: 0; } .app.station-view > .say-row { margin: 6px 8px; padding: 6px 10px; }
+  .app.station-view > .actions { padding: 8px 8px 8px; }
+  .app.station-view:not([data-welt]) .board { width: min(96vw, calc(100vh - 306px)); }
+}

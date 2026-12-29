@@ -8,14 +8,14 @@
 window.KAPITEL3 = {
   id: 'k3', titel: 'Kapitel 3', name: 'Die Katzenarena', untertitel: 'Mini-Partien',
   // Lehrkraft 23.12.: Der lange Regeltext kam vor jeder Station. Jetzt ganz nur beim ersten Mal, danach ein Satz (Knopf „Alle Regeln“)
-  regeln: '<ul class="regel-liste"><li>Wir spielen erst einmal ohne König.</li><li>Gewonnen hat, wer alle gegnerischen Figuren schlägt.</li><li>Ein Bauer auf der letzten Reihe verwandelt sich. Du darfst wählen, meistens nimmt man die Dame. Dann geht das Spiel weiter.</li><li>Wer nicht mehr ziehen kann, verliert. Das ist eine Regel der Katzenarena. Im richtigen Schach ist es anders, das lernst du später.</li><li>Berührt, geführt: Wer eine Figur berührt, muss sie auch ziehen.</li></ul>',
-  regelnKurz: 'Schlag alle schwarzen Figuren. Und denk dran: berührt, geführt!',
+  regeln: '<ul class="regel-liste"><li>Wir spielen erst einmal ohne König.</li><li>Gewonnen hat, wer alle gegnerischen Figuren schlägt.</li><li>Ein Bauer auf der letzten Reihe verwandelt sich. Du darfst wählen, meistens nimmt man die Dame. Dann geht das Spiel weiter.</li><li>Wer nicht mehr ziehen kann, verliert. Das ist eine Regel der Katzenarena. Im richtigen Schach ist es anders, das lernst du später.</li></ul>',
+  regelnKurz: 'Schlag alle schwarzen Figuren.',
   stationen: [
     // Lehrkraft 25.12.: neue Stellungen für Bauernschlacht, Springer/Läufer und Könige (docs/MERKLISTE.md); Dame und Türme unverändert
     // Mike 27.12.: erst Dame und Türme gegen Bauern, dann Bauern gegen Bauern
     { id: 'k3-damejagd', titel: 'Die Dame räumt auf', gruppe: 'Figuren gegen Bauern', typ: 'minigame', weiter: true, maxZuege: 140,
       runden: [
-        { fen: '8/pp1pp1pp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.65 },
+        { fen: '8/1p1pp1p1/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.65 }, // 29.12.: vier statt sechs Bauern, der Einstieg war schwerer als die Bauernschlacht danach (Johannes' Prüfung)
         { fen: '8/pppppppp/8/8/8/8/8/4Q3 w - - 0 1', zufall: 0.7, intro: 'Jetzt gegen alle acht Bauern!' }
       ],
       intro: 'Deine Dame gegen die Bauern. Schlag alle, bevor einer unten ankommt und sich verwandelt!',
@@ -59,9 +59,9 @@ window.KAPITEL3 = {
     // gutes Kind 7 Siege, mittleres 4; mit Kindern zu prüfen.
     // Audit 19.12. (Lehrkraft: Baron nur Gegner im Finale): Trainerin Tatze spielt, der Baron schaut von der Tribüne zu.
     { id: 'k3-baron', koenigTipp: true, titel: 'Tatzes Herausforderung', sprecher: 'tatze', gruppe: 'Prüfung', typ: 'minigame', boss: true, weiter: true, stufe: 1.5, zufall: 0.45, maxZuege: 240, // Lehrkraft 11.12.: „bissle stärker“ – schlägt öfter, Kind gewinnt in der Simulation rund 30 statt 43 %
-      fen: '4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1',
-      regeln: 'Könige und alle Bauern, wie bei „Könige und Bauern“. Der König darf nie auf ein angegriffenes Feld ziehen und nie eine beschützte Figur schlagen. Ein Bauer auf der letzten Reihe verwandelt sich. Gewonnen hat, wer alle gegnerischen Bauern und Figuren schlägt. Unentschieden zählt nicht als Sieg.',
-      intro: 'Mein König, acht Bauern und ich. Du hast die gleichen Figuren. Wenn du mich besiegst, gehört der Orden dir!',
+      fen: '4k3/1pppppp1/8/8/8/8/1PPPPPP1/4K3 w - - 0 1', remisGilt: true, // 29.12. (Lehrkraft): sechs statt acht Bauern, ein Unentschieden reicht für einen Stern
+      regeln: 'Könige und sechs Bauern, wie bei „Könige und Bauern“. Der König darf nie auf ein angegriffenes Feld ziehen und nie eine beschützte Figur schlagen. Ein Bauer auf der letzten Reihe verwandelt sich. Gewonnen hat, wer alle gegnerischen Bauern und Figuren schlägt. Ein Unentschieden reicht auch: Dafür bekommst du einen Stern.',
+      intro: 'Mein König, sechs Bauern und ich. Du hast die gleichen Figuren. Wenn du mich besiegst, gehört der Orden dir!',
       tipp: 'Bring deinen König nach vorn, aber nie auf ein angegriffenes Feld. Lass deine Bauern zusammen laufen und hol dir eine Dame.' }
   ]
 };
