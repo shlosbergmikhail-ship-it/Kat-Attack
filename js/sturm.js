@@ -41,7 +41,7 @@
     const antwort1 = (R, a) => { const N = a.i >= 0 ? nach(R, a.i, 0) : R; if (!N.some(Boolean)) return -1; const v = wert(N, a.q); return v > 0 ? v + 1 : v - 1; };
     const gewinner = (R, q) => weiss(R, q).filter(z => zugWert(R, q, z) > 0);
     // Bester Zug für Tatze: halten, wenn es geht; sonst die Falle mit den wenigsten richtigen Antworten
-    // patzer (0 bis 1): so oft übersieht Tatze etwas und lässt ein Tor zu, das sie noch halten könnte (Johannes 26.12.: anfangs zu schwierig)
+    // patzer (0 bis 1): so oft übersieht Tatze etwas und lässt ein Tor zu, das er noch halten könnte (Johannes 26.12.: anfangs zu schwierig)
     function halte(R, q, rnd = Math.random, patzer = 0) {
       if (patzer && rnd() < patzer) { const L = schwarz(R, q).filter(a => a.i < 0 && antwort1(R, a) > 0); if (L.length) return L[Math.floor(rnd() * L.length)]; }
       let best = [], w0 = -1e9;

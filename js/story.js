@@ -16,18 +16,18 @@ window.SPRECHER = {
   baron: { name: 'Baron von Schnurr', kurz: 'B', farbe: '#a0673a', bild: 'kopf-baron', figur: 'eingebildeter Adelskater mit Monokel und Weste; Turniersieger, seit Mira nicht mehr spielt' },
   brezel: { name: 'Bäckerin Brezel', kurz: 'Br', farbe: '#c58b4a', bild: 'kopf-brezel', figur: 'rundliche, gemütliche Katze mit weißer Schürze und Mehl auf der Nase (Katzendorf)' },
   flosse: { name: 'Kapitän Flosse', kurz: 'F', farbe: '#3f6f8f', bild: 'kopf-flosse', figur: 'alter, wettergegerbter Seekater mit Kapitänsmütze und gestreiftem Pulli (Mäusehafen)' },
-  tatze: { name: 'Trainerin Tatze', kurz: 'T', farbe: '#4f8a4f', bild: 'kopf-tatze', figur: 'sportliche, flinke Katze mit Stirnband und Trillerpfeife (Katzenarena)' },
+  tatze: { name: 'Trainer Tatze', kurz: 'T', farbe: '#4f8a4f', bild: 'kopf-tatze', figur: 'sportlicher, flinker Kater mit Stirnband und Trillerpfeife (Katzenarena)' },
   koenigin: { name: 'Königin Samtpfote', kurz: 'K', farbe: '#b08a2e', bild: 'kopf-koenigin', figur: 'elegante Abessinierkatze mit Krone, goldenem Halskragen und violettem Mantel (Königshof)' },
-  moos: { name: 'Försterin Moos', kurz: 'Mo', farbe: '#4f7a3a', bild: 'kopf-moos', figur: 'riesige, stille alte Waldkatze, fast wie ein Bär, mit tief gezogenem grünem Filzhut, Moos und Pilzen im geflochtenen Bart, Rotkehlchen auf dem Hut und Laterne (Nebelwald)' },
+  moos: { name: 'Förster Moos', kurz: 'Mo', farbe: '#4f7a3a', bild: 'kopf-moos', figur: 'riesige, stille alte Waldkatze, fast wie ein Bär, mit tief gezogenem grünem Filzhut, Moos und Pilzen im geflochtenen Bart, Rotkehlchen auf dem Hut und Laterne (Nebelwald)' },
   komet: { name: 'Professorin Komet', kurz: 'Ko', farbe: '#3b4f9c', bild: 'kopf-komet', figur: 'kleine, zerstreute Sternenforscherin mit explodierter weißer Mähne, riesiger runder Brille, zu langem Sternenmantel, roter Fliege und Fernrohr auf dem Rücken (Sternwarte)' },
   pirouette: { name: 'Akrobatin Pirouette', kurz: 'Pi', farbe: '#c2477a', bild: 'kopf-pirouette', figur: 'sehr große, sehr dünne, stolze Siamkatze im pinken Trikot mit Rüschenkragen und Feder, balanciert auf einem Bein auf dem Zirkusball, jongliert mit zwei Bällen (Zirkuswiese)' },
-  makrele: { name: 'Marktfrau Makrele', kurz: 'Ma', farbe: '#2f8a86', bild: 'kopf-makrele', figur: 'kräftige, laute Schildpattkatze mit Kopftuch, nasser Schürze, gelben Gummistiefeln, Megafon und Fischkorb auf der Schulter (Fischmarkt)' },
+  makrele: { name: 'Fischhändler Makrele', kurz: 'Ma', farbe: '#2f8a86', bild: 'kopf-makrele', figur: 'kräftige, laute Schildpattkatze mit Kopftuch, nasser Schürze, gelben Gummistiefeln, Megafon und Fischkorb auf der Schulter (Fischmarkt)' },
   kruemel: { name: 'Krümel', kurz: 'Kr', farbe: '#d08a3c', bild: 'kopf-kruemel', figur: 'kleine, freche Hafenmaus mit rotem Halstuch aus dem Mäusehafen; lernt von Anfang an mit der neuen Katze Schach und wird dabei immer besser' },
   wolke: { name: 'Turmwächterin Wolke', kurz: 'W', farbe: '#6f7f99', bild: 'kopf-wolke', figur: 'kugelrunde, uralte, verschlafene weiße Perserkatze mit Mütze, Sternentuch und Laterne an einem riesigen krummen Stab (Mattturm)' }
 };
 // Lehrkraft 22.12.2026: gezeichnete Gesichter statt der Buchstaben, sobald es ein Kopfbild gibt (bilder/kopf-….png). Seit 24.12. haben alle zwölf Figuren eins
 ['mira', 'kruemel', 'baron', 'brezel', 'flosse', 'tatze', 'koenigin', 'wolke', 'makrele', 'pirouette', 'komet', 'moos'].forEach(k => { if (window.SPRECHER[k]) window.SPRECHER[k].gesicht = true; });
-window.kopfStil = (sp, k1) => (k1 && sp && sp.gesicht ? `background:#fbf0df url(bilder/${sp.bild}.png?v=${sp.bild === 'kopf-flosse' ? 5 : /tatze|koenigin|brezel|wolke/.test(sp.bild) ? 4 : 3}) center/cover no-repeat` : `background:${(sp || {}).farbe || '#777'}`);
+window.kopfStil = (sp, k1) => (k1 && sp && sp.gesicht ? `background:#fbf0df url(bilder/${sp.bild}.png?v=${sp.bild === 'kopf-flosse' ? 5 : /tatze/.test(sp.bild) ? 6 : /koenigin|brezel|wolke/.test(sp.bild) ? 4 : 3}) center/cover no-repeat` : `background:${(sp || {}).farbe || '#777'}`);
 window.kopfText = (sp, k1) => (k1 && sp && sp.gesicht ? '' : (sp || {}).kurz || '');
 // Lehrkraft 24.12.: Das gewählte Kätzchen spielt in jeder Szene mit. `kz`: Pose (bilder/kz-<kätzchen>-<pose>.webp; „sitzt“ = Auswahlbild), x = linker Rand
 // in Prozent, dreh = schaut nach links, breit = Platz für den Ausruf in Prozent, h = Höhe in Prozent, steg = Holzsteg unter dem Kätzchen (Wasser), oben = Ausruf ganz oben,
@@ -115,16 +115,16 @@ window.STORY = {
     start: [
       { bild: 'k3-start-1', kz: { pose: 'staunt', eigen: { sw: 'denkt' }, x: 67, dreh: 1, h: 48, breit: 27, sagt: { rot: 'Wo sind denn alle?', grau: 'Gibt’s hier einen Imbiss?', sw: 'Hier stimmt was nicht.', creme: 'Hallo? Ist da wer?', weiss: 'So leer wie der Himmel.', plauder: 'Hallo, Echo! … Echo!' } }, sprecher: 'mira', motiv: 'Große runde Arena mit Fahnen, die Zuschauerränge sind fast leer', text: 'Die Katzenarena. Hier trainiert das ganze Viertel. Sonst jedenfalls.' },
       { bild: 'k3-start-2', kz: { pose: 'denkt', x: -4 }, sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett ohne Könige', text: 'Wir starten ohne Könige. Wer alle Figuren der anderen Seite schlägt, gewinnt die Runde.' },
-      { bild: 'k3-start-3', kz: { pose: 'mutig', eigen: { grau: 'winkt', weiss: 'staunt' }, x: -4, oben: 1, sagt: { rot: 'Ich! Ich! Ich!', grau: 'Ich. Aber ganz in Ruhe.', sw: 'Ich habe einen Plan.', creme: 'Ich probier’s mal!', weiss: 'Oh, war ich gemeint? Ja!', plauder: 'Endlich fragt mal jemand!' } }, sprecher: 'tatze', motiv: 'Trainerin Tatze mit Trillerpfeife vor fast leeren Zuschauerrängen, ein paar ängstliche Katzen lugen hinter einer Bank hervor', text: 'Der Baron sagt, gegen ihn gewinnt eh keiner. Jetzt hab ich eine leere Arena. Wer spielt?' },
+      { bild: 'k3-start-3', kz: { pose: 'mutig', eigen: { grau: 'winkt', weiss: 'staunt' }, x: -4, oben: 1, sagt: { rot: 'Ich! Ich! Ich!', grau: 'Ich. Aber ganz in Ruhe.', sw: 'Ich habe einen Plan.', creme: 'Ich probier’s mal!', weiss: 'Oh, war ich gemeint? Ja!', plauder: 'Endlich fragt mal jemand!' } }, sprecher: 'tatze', motiv: 'Trainer Tatze mit Trillerpfeife vor fast leeren Zuschauerrängen, ein paar ängstliche Katzen lugen hinter einer Bank hervor', text: 'Der Baron sagt, gegen ihn gewinnt eh keiner. Jetzt hab ich eine leere Arena. Wer spielt?' },
       { bild: 'k3-start-kruemel', kz: { pose: 'rennt', x: -6, h: 46 }, sprecher: 'kruemel', motiv: 'Krümel springt in die Arena und schiebt einen Bauern nach vorn', text: 'Klar! Ich ziehe einfach immer nach vorn, dann gewinne ich!' },
-      { bild: 'k3-start-4', kz: { pose: 'lacht', x: 70, dreh: 1, h: 46 }, sprecher: 'tatze', motiv: 'Trainerin Tatze lacht und hebt die Pfote', text: 'Und während du immer nach vorn ziehst, macht dein Gegner was? Pause?' }
+      { bild: 'k3-start-4', kz: { pose: 'lacht', x: 70, dreh: 1, h: 46 }, sprecher: 'tatze', motiv: 'Trainer Tatze lacht und hebt die Pfote', text: 'Und während du immer nach vorn ziehst, macht dein Gegner was? Pause?' }
     ],
     vorPruefung: [
       { bild: 'k3-baron-1', kz: { pose: 'baron', eigen: { rot: 'mutig', plauder: 'lacht' }, x: -4, h: 46, breit: 29, sagt: { rot: 'Traust du dich nicht?', grau: 'Hat er Kekse da oben?', sw: 'Das ist eine Ausrede.', creme: 'Hat er etwa Angst?', weiss: 'Von da sieht man Wolken.', plauder: 'Seine Knie zittern!' } }, sprecher: 'baron', motiv: 'Der Baron sitzt breitbeinig ganz oben auf der Tribüne und ruft herunter', text: 'Gegen Tatze? Ich bleibe lieber auf der Tribüne. Wegen der Aussicht.' },
-      { bild: 'k3-baron-2', kz: { pose: 'mutig', eigen: { grau: 'denkt' }, x: -2, breit: 33, sagt: { rot: 'Und wie!', grau: 'Gibt es danach Fisch?', sw: 'Bereit seit gestern.', creme: 'Ein bisschen kribbelt’s.', weiss: 'Acht? Eine Parade!', plauder: 'Bereit! Ich bin auch leise.' } }, sprecher: 'tatze', motiv: 'Trainerin Tatze stellt König und acht Bauern auf, die Trillerpfeife um den Hals', text: 'Gegen mich! Ein König und acht Bauern für jeden. Du hast Weiß. Bereit?' }
+      { bild: 'k3-baron-2', kz: { pose: 'mutig', eigen: { grau: 'denkt' }, x: -2, breit: 33, sagt: { rot: 'Und wie!', grau: 'Gibt es danach Fisch?', sw: 'Bereit seit gestern.', creme: 'Ein bisschen kribbelt’s.', weiss: 'Acht? Eine Parade!', plauder: 'Bereit! Ich bin auch leise.' } }, sprecher: 'tatze', motiv: 'Trainer Tatze stellt König und sechs Bauern auf, die Trillerpfeife um den Hals', text: 'Gegen mich! Ein König und sechs Bauern für jeden. Du hast Weiß. Bereit?' }
     ],
     ende: [
-      { bild: 'k3-dank', kz: { pose: 'jubelt', x: -5, breit: 28, sagt: { rot: 'Drei! Drei! Drei!', grau: 'Jetzt gibt’s Popcorn!', sw: 'Gern, jederzeit!', creme: 'Alle sind wieder da!', weiss: 'Klingt wie das Meer!', plauder: 'Ich hör jeden klatschen!' } }, sprecher: 'tatze', motiv: 'Trainerin Tatze pfeift begeistert, die Ränge sind wieder voll, jubelnde Katzen; sie überreicht den dritten Orden', text: 'Die Tribüne ist voll! Hier, dein dritter Orden. Und beim Turnier krieg ich meine Revanche!' },
+      { bild: 'k3-dank', kz: { pose: 'jubelt', x: -5, breit: 28, sagt: { rot: 'Drei! Drei! Drei!', grau: 'Jetzt gibt’s Popcorn!', sw: 'Gern, jederzeit!', creme: 'Alle sind wieder da!', weiss: 'Klingt wie das Meer!', plauder: 'Ich hör jeden klatschen!' } }, sprecher: 'tatze', motiv: 'Trainer Tatze pfeift begeistert, die Ränge sind wieder voll, jubelnde Katzen; er überreicht den dritten Orden', text: 'Die Tribüne ist voll! Hier, dein dritter Orden. Und beim Turnier krieg ich meine Revanche!' },
       { bild: 'k3-ende-1', kz: { pose: 'baron', eigen: { rot: 'mutig' }, x: 64, dreh: 1, h: 52, breit: 29, sagt: { rot: 'Das werden wir sehen!', grau: 'Nur keine Eile, Baron.', sw: 'Nicht mehr lange.', creme: 'Wirklich alle?', weiss: 'Haben Wachen auch Federn?', plauder: 'Auf mich hört auch keiner!' } }, sprecher: 'baron', motiv: 'Der Baron verlässt die Tribüne und schaut zum Schloss hinauf', text: 'Am Königshof hören alle auf mich. Besonders die Wachen!' },
       { bild: 'k3-ende-kruemel', kz: { pose: 'winkt', x: 65, dreh: 1, h: 52, breit: 29, sagt: { rot: 'Stark, Krümel!', grau: 'Darauf einen Keks!', sw: 'Genau so geht’s.', creme: 'Zeigst du’s mir?', weiss: 'Du kannst Gedanken lesen!', plauder: 'Das erzähl ich weiter!' } }, sprecher: 'kruemel', motiv: 'Krümel sitzt mit Tatze am Brett und zeigt auf eine Figur des Gegners', text: 'Ich hab mich gefragt, was der andere vorhat. Auf einmal wusste ich, was ich ziehen muss!' },
       { bild: 'k3-ende-2', kz: { pose: 'rennt', x: 55, h: 50 }, sprecher: 'mira', motiv: 'Mira zeigt auf ein Schloss mit Krone auf dem Tor', text: 'Erst schauen, dann ziehen. Genau, Krümel. Auf zum Königshof!' }
@@ -220,7 +220,7 @@ window.STORY = {
   k6: {
     start: [
       { bild: 'k6-start-1', kz: { pose: 'winkt', x: 9, h: 46 }, sprecher: 'mira', motiv: 'Bunter Fischmarkt mit vielen Ständen, Katzen feilschen, Fischkisten aus Flosses Hafen, Waagen, Wimpel', text: 'Auf dem Fischmarkt bezahlen wir mit Fischen. Makrele kennt jeden Preis.' },
-      { bild: 'k6-start-2', kz: { pose: 'staunt', x: 28, h: 42 }, sprecher: 'makrele', motiv: 'Marktfrau Makrele (Kopftuch, Gummistiefel) steht ratlos vor ihrem leeren Stand, daneben ein Schild mit durchgestrichenen Preisen (ohne Schrift, nur Fischsymbole)', text: 'Der Baron hat alle Figuren aufgekauft. Jetzt verlangt er zehn Fische für einen einzigen Bauern!' },
+      { bild: 'k6-start-2', kz: { pose: 'staunt', x: 28, h: 42 }, sprecher: 'makrele', motiv: 'Fischhändler Makrele (Kopftuch, Gummistiefel) steht ratlos vor ihrem leeren Stand, daneben ein Schild mit durchgestrichenen Preisen (ohne Schrift, nur Fischsymbole)', text: 'Der Baron hat alle Figuren aufgekauft. Jetzt verlangt er zehn Fische für einen einzigen Bauern!' },
       { bild: 'k6-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel zählt begeistert Fische an seinen Pfoten ab', text: 'Zehn Fische? Ist da die ganze Mannschaft in der Tüte?' },
       { bild: 'k6-start-3', kz: { pose: 'denkt', x: 80, dreh: 1, h: 33 }, sprecher: 'mira', motiv: 'Mira hält eine Tafel mit Figuren und Fischsymbolen hoch: ein Fisch beim Bauern, drei bei Springer und Läufer, fünf beim Turm, neun bei der Dame', text: 'Ein Bauer, Krümel. Der kostet sonst einen einzigen Fisch.' }
     ],
@@ -229,7 +229,7 @@ window.STORY = {
       { bild: 'k6-baron-2', sprecher: 'makrele', motiv: 'Makrele legt sechs Preisschilder (ohne Schrift) vor die neue Katze', text: 'Halt! Zähl mal die Fische statt der Figuren. Wer macht da das Geschäft?' }
     ],
     ende: [
-      { bild: 'k6-dank', sprecher: 'makrele', motiv: 'Marktfrau Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, überreicht den sechsten Orden', text: 'Die Preise stimmen wieder! Einmal Orden Nummer sechs. Für dich geht der aufs Haus.' },
+      { bild: 'k6-dank', sprecher: 'makrele', motiv: 'Fischhändler Makrele hinter ihrem Stand, wieder voller Fische und Schachfiguren, überreicht den sechsten Orden', text: 'Die Preise stimmen wieder! Einmal Orden Nummer sechs. Für dich geht der aufs Haus.' },
       { bild: 'k6-ende-1', sprecher: 'baron', motiv: 'Der Baron räumt beleidigt seinen Stand, Figuren purzeln aus einer Kiste', text: 'Wenn jeder die Preise kennt, verdient man ja nichts mehr. Ich gehe!' },
       { bild: 'k6-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel hält eine Dame fest an sich gedrückt', text: 'Zwei für einen! Fast hätte ich ihm meinen Turm gegeben.' },
       { bild: 'k6-ende-2', sprecher: 'mira', motiv: 'Mira und die neue Katze stehen am Ende des Markts vor einem Wegweiser mit fünf Schildern (ohne Schrift, nur Bildzeichen); dahinter liegen fünf Orte wie die Zacken eines Sterns um ein großes geschlossenes Tor', text: 'Da ist er, der Stern der fünf Orden! Du wählst, wo du anfängst.' },
@@ -273,16 +273,16 @@ window.STORY = {
   k9: {
     start: [
       { bild: 'k9-start-1', sprecher: 'mira', motiv: 'Dichter Nebelwald mit hohen Bäumen, nur ein schmaler Pfad ist zu sehen; Mira und die neue Katze gehen vorsichtig hinein', text: 'Im Nebelwald kann man sich leicht verirren. Bleib kurz stehen. Schau noch mal hin.' },
-      { bild: 'k9-start-2', sprecher: 'moos', motiv: 'Försterin Moos mit Laterne an einem Baumstumpf, auf dem ein Schachbrett steht; im Nebel lauert der Schatten des Barons', text: 'Der Baron sagt, eine schlechte Partie ist verloren. Ich kenne da ein paar Auswege.' },
+      { bild: 'k9-start-2', sprecher: 'moos', motiv: 'Förster Moos mit Laterne an einem Baumstumpf, auf dem ein Schachbrett steht; im Nebel lauert der Schatten des Barons', text: 'Der Baron sagt, eine schlechte Partie ist verloren. Ich kenne da ein paar Auswege.' },
       { bild: 'k9-start-kruemel', sprecher: 'kruemel', motiv: 'Krümel schaut nachdenklich in den Nebel', text: 'Früher hätte ich schon aufgegeben. Aber was, wenn ich gar nicht gewinnen muss?' },
       { bild: 'k9-start-3', sprecher: 'mira', motiv: 'Mira zeigt auf ein Brett: zwei Könige allein, dazwischen ein Händedruck-Symbol', text: 'Genau. Manchmal kannst du ein Unentschieden retten. Das heißt Remis.' }
     ],
     vorPruefung: [
       { bild: 'k9-baron-1', sprecher: 'baron', motiv: 'Der Baron tritt aus dem Nebel, er hat sich offensichtlich verlaufen und ist voller Blätter', spaet: 'Früher wollte ich nie ein Remis. Inzwischen … na ja.', text: 'Remis? Das gibt es bei mir nicht! Ich gewinne immer … meistens.' },
-      { bild: 'k9-baron-2', sprecher: 'moos', motiv: 'Försterin Moos stellt sechs kleine Bretter auf einen Baumstamm', text: 'Sechs Stellungen. Viermal fragst du dich: remis oder nicht? Zweimal rettest du dich selbst.' }
+      { bild: 'k9-baron-2', sprecher: 'moos', motiv: 'Förster Moos stellt sechs kleine Bretter auf einen Baumstamm', text: 'Sechs Stellungen. Viermal fragst du dich: remis oder nicht? Zweimal rettest du dich selbst.' }
     ],
     ende: [
-      { bild: 'k9-dank', sprecher: 'moos', motiv: 'Försterin Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht einen Orden', text: 'Hier ist dein Orden. Hörst du das Rascheln? Da sucht noch jemand den Weg.' },
+      { bild: 'k9-dank', sprecher: 'moos', motiv: 'Förster Moos leuchtet mit ihrer Laterne den Weg aus dem Wald und reicht einen Orden', text: 'Hier ist dein Orden. Hörst du das Rascheln? Da sucht noch jemand den Weg.' },
       { bild: 'k9-ende-1', sprecher: 'baron', motiv: 'Der Baron sitzt im Nebel auf einem Baumstumpf und schaut ein wenig traurig auf ein Brett', text: 'Remis … So eine Rettung hätte ich früher auch mal gebraucht. Wo geht es hier raus?' },
       { bild: 'k9-ende-kruemel', sprecher: 'kruemel', motiv: 'Krümel springt fröhlich aus dem Nebel', text: 'Komm, Baron. Hier geht’s raus. Ich kenn den Weg.' }
     ]
@@ -346,7 +346,7 @@ window.STORY = {
       { bild: 'k10-viertel-3', sprecher: 'mira', motiv: 'Mira legt Krümel tröstend eine Pfote auf die Schulter und schaut die neue Katze entschlossen an', text: 'Krümel, du hast ihn überrascht. Und du spielst jetzt gegen Tatze. Auf in die zweite Runde!' }
     ],
     halb: [
-      { bild: 'k10-halb-1', sprecher: 'tatze', motiv: 'Trainerin Tatze reicht der neuen Katze nach der Partie die Pfote', text: 'Du hast mich ehrlich geschlagen. Schon wieder! Wer hat dich eigentlich trainiert? Ach ja. Ich!' },
+      { bild: 'k10-halb-1', sprecher: 'tatze', motiv: 'Trainer Tatze reicht der neuen Katze nach der Partie die Pfote', text: 'Du hast mich ehrlich geschlagen. Schon wieder! Wer hat dich eigentlich trainiert? Ach ja. Ich!' },
       { bild: 'k10-halb-2', sprecher: 'kruemel', motiv: 'Krümel zeigt aufgeregt auf den Turnierbaum: Im Finale stehen die neue Katze und der Baron', text: 'Der Baron hat auch gewonnen. Im Finale also du gegen ihn! Ich sitze in der ersten Reihe.' }
     ],
     vorPruefung: [

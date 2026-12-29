@@ -50,7 +50,7 @@ window.KAPITEL6 = {
     { id: 'k6-tausch', bonus: true, titel: 'Guter Tausch?', gruppe: 'Rechnen', typ: 'material', art: 'tausch', runden: 8,
       intro: 'Du gibst Figuren her und bekommst andere dafür. Lohnt sich das? Zähl die Fische auf beiden Seiten.' },
     { id: 'k6-einkauf', titel: 'Genau passend', gruppe: 'Einkaufen', typ: 'einkauf',
-      intro: 'Marktfrau Makrele hat kein Wechselgeld. Kauf genau passend ein! Tippe auf eine Figur im Laden, dann kommt sie in deinen Korb.',
+      intro: 'Fischhändler Makrele hat kein Wechselgeld. Kauf genau passend ein! Tippe auf eine Figur im Laden, dann kommt sie in deinen Korb.',
       runden: [
         { summe: 8, text: 'Kauf für genau 8 Fische ein.' },
         { summe: 9, ohne: ['q'], text: 'Kauf für genau 9 Fische ein, aber ohne Dame.', lob: 'So viel wie eine Dame, nur in kleinen Stücken!' },
@@ -66,7 +66,7 @@ window.KAPITEL6 = {
       intro: 'Heute haben wir je 20 Fische. Stell deine Figuren gut auf! Wer nach 20 Zügen mehr Fische auf dem Brett hat, gewinnt. Matt gewinnt sofort.',
       tipp: 'Bevor du ziehst: Was greift Makrele gerade an? Und lohnt sich der Tausch für dich?' },
     { id: 'k6-automaten', titel: 'Spielautomaten', gruppe: 'Extra: Spielautomaten', typ: 'automat', bonus: true,
-      intro: 'Die Spielautomaten von Marktfrau Makrele! Jedes Spiel kostet ein paar Fische von deinem Fischkonto. Neue Fische bekommst du für jeden neuen Stern, egal in welchem Kapitel.' },
+      intro: 'Die Spielautomaten von Fischhändler Makrele! Jedes Spiel kostet ein paar Fische von deinem Fischkonto. Neue Fische bekommst du für jeden neuen Stern, egal in welchem Kapitel.' },
     { id: 'k6-boss', sprecher: 'makrele', titel: 'Kann ich das?', gruppe: 'Prüfung', typ: 'material', boss: true, runden: 6, mix: ['wer', 'schlag'], // nur Pflichtstoff; „schlag“ = Brett-Tausch wie in „Lohnt sich der Tausch?“ (Codex-Prüfung 15.12.)
       intro: 'Wer hat mehr? Lohnt sich der Tausch? Sechs Aufgaben, und die erste Antwort zählt. Mit 5 richtigen hast du bestanden.' }
   ]
