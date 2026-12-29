@@ -144,8 +144,8 @@
       pos.load(P.fen); ctx.board.set({ lens: null }); pos.draw();
       ctx.counter(`${k + 1}/${st.runden}`);
       // Miras Matt-Check (Lehrkraft 12.12.): die ersten Runden steht die Denkstrategie dabei, dann verschwindet sie
-      const check = st.mattCheck && k < st.mattCheck ? ' Miras Matt-Check: Steht der König im Schach? 🏃 Kann er fliehen? ⚔️ Kann jemand den Angreifer schlagen? 🛡️ Kann eine Figur dazwischen? Hilft nichts davon, ist es Matt.' + (st.koenigeErinnern ? ' Und denk dran: Die Könige stehen nie nebeneinander.' : '') : '';
-      ctx.say((k === 0 && !st.demo ? st.intro : `Schwarz ist am Zug. ${ARTEN.map(a => LABEL[a]).join(', ').replace(/, ([^,]*)$/, ' oder $1')}?`) + check);
+      const check = st.mattCheck && k < st.mattCheck ? ' Miras Matt-Check: 🏃 fliehen? ⚔️ schlagen? 🛡️ dazwischenstellen? Hilft nichts davon, ist es Matt.' + (st.koenigeErinnern && k === 2 ? ' Und denk dran: Die Könige stehen nie nebeneinander.' : '') : '';
+      ctx.say((k === 0 && !st.demo ? st.intro : `Schwarz ist am Zug. ${ARTEN.map((a, i) => (i ? LABEL[a][0].toLowerCase() + LABEL[a].slice(1) : LABEL[a])).join(', ').replace(/, ([^,]*)$/, ' oder $1')}?`) + check);
       const e = ctx.tray(ARTEN.map(a => `<button class="btn" data-a="${a}" style="width:auto;height:auto;min-width:96px">${LABEL[a]}</button>`).join(''));
       e.querySelectorAll('[data-a]').forEach(x => x.addEventListener('click', () => answer(x.dataset.a)));
     }

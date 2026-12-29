@@ -1,6 +1,6 @@
 // ===== Zwei Bonuslevel im Mattturm (Johannes 27.12.2026): Mattfalle (1. Stock) und Turmsturm (ganz oben) =====
 // Mattfalle: Der schwarze König steht da, eine weiße Figur fehlt noch. Das Kind stellt sie so aufs Brett, dass es Matt ist.
-// Turmsturm: 60 Sekunden Matt in 1. Jedes Matt ein Stockwerk hoch, jeder Fehler ein Stockwerk hinunter.
+// Turmsturm: 60 Sekunden Matt in 1. Jedes Matt eine Stufe hoch, jeder Fehler eine Stufe hinunter.
 // Beide sind freiwillig und geben bis zu drei Sterne; für den Goldorden braucht man sie nicht (ohneGold).
 (function () {
   'use strict';
@@ -93,16 +93,28 @@
     }
     return { fen: '4k3/8/4K3/8/8/8/R7/8 w - - 0 1', loesung: { from: 8, to: 56 } };
   }
-  const ZEIT = 60, FENSTER = 10;
+  const ZEIT = 60, STUFEN = 10;
   TYPES.turmsturm = async (ctx, st) => {
     const b = ctx.board, pos = position(ctx), isW = p => p && p === p.toUpperCase(), alt = (CA.progress().rekorde || {})[st.id + '-hoehe'] || 0;
     let hoch = 0, matts = 0, max = 0, busy = true, aus = false, P;
     const [s1, s2, s3] = st.sterne;
-    const zeig = neu => ctx.tray(`<div class="fd-tafel ts-tafel" role="status" aria-label="Stockwerk ${hoch}"><img src="bilder/kaetzchen-${((CA.progress().kaetzchen || {}).variante) || 'rot'}.png?v=2" alt=""><div class="ts-fenster">${Array.from({ length: FENSTER }, (_, i) => `<i class="${i < hoch ? 'an' : ''}${neu && i === hoch - 1 ? ' neu' : ''}${[s1, s2, s3].includes(i + 1) ? ' ziel' : ''}"></i>`).join('')}</div><div class="kj-serie"><span>Stock <b>${hoch}</b></span><span>Rekord <b>${Math.max(alt, max)}</b></span></div></div>`);
+    // Johannes 29.12.: statt der Fensterreihe eine kleine Treppe bei Nacht. Das Kätzchen hüpft bei jedem Matt eine Stufe hinauf und bei einem Fehler eine hinunter;
+    // die Laternen über den Stufen für die drei Sterne gehen an, wenn es dort ankommt. Stufe: tools/turm/sturmtreppe.py
+    const katze = ((CA.progress().kaetzchen || {}).variante) || 'rot', steht = `bilder/kaetzchen-${katze}.png?v=2`, jubelt = `bilder/kz-${katze}-jubelt.webp?v=2`; new Image().src = jubelt;
+    let tafel = null, setzt = 0;
+    function zeig(neu) {
+      if (!tafel || !tafel.isConnected) tafel = ctx.tray(`<div class="ts-tafel" role="status"><div class="ts-zahl"><span>Stufe <b></b></span><span>Rekord <b></b></span></div>${Array.from({ length: STUFEN }, (_, i) => `<i class="ts-stufe" style="--i:${i + 1}">${i + 1}</i>`).join('')}${st.sterne.map(n => `<u class="ts-laterne" style="--i:${n}"></u>`).join('')}<span class="ts-katze"><img src="${steht}" alt=""></span></div>`).firstElementChild;
+      const Z = tafel.querySelectorAll('.ts-zahl b'), k = tafel.querySelector('.ts-katze'), bild = k.firstElementChild; Z[0].textContent = hoch; Z[1].textContent = Math.max(alt, max); tafel.setAttribute('aria-label', `Stufe ${hoch}`);
+      tafel.querySelectorAll('.ts-stufe').forEach((e, i) => e.classList.toggle('an', i < hoch)); tafel.querySelectorAll('.ts-laterne').forEach((e, i) => { const an = st.sterne[i] <= max; e.classList.toggle('neu', !!neu && an && !e.classList.contains('an')); e.classList.toggle('an', an); });
+      k.style.setProperty('--i', Math.min(STUFEN, hoch)); k.classList.toggle('boden', !hoch);
+      const ruhig = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (neu != null && bild.animate && !ruhig) bild.animate(neu ? [{ transform: 'none' }, { transform: 'translateY(-46%)', offset: .45 }, { transform: 'none' }] : [{ transform: 'none' }, { transform: 'translateY(-14%) rotate(-8deg)', offset: .4 }, { transform: 'none' }], { duration: 380, easing: 'ease-in-out' });
+      clearTimeout(setzt); if (neu) { bild.src = jubelt; setzt = setTimeout(() => { bild.src = steht; }, 850); } else bild.src = steht;
+    }
     function lade() { P = sturmAufgabe(matts); pos.load(P.fen); busy = false; b.clearArrows(); pos.draw(); }
     function ende() {
       if (aus) return; aus = busy = true; clearInterval(uhr); ctx.timer(null); const a = CA.rekord(st.id + '-hoehe', max), s = max >= s3 ? 3 : max >= s2 ? 2 : max >= s1 ? 1 : 0;
-      ctx.finish(s, `Du warst im ${max}. Stockwerk, mit ${matts} ${matts === 1 ? 'Matt' : 'Matts'} in ${ZEIT} Sekunden.` + (s < 3 ? ` Für ${['einen Stern', 'zwei Sterne', 'drei Sterne'][s]} brauchst du das ${[s1, s2, s3][s]}. Stockwerk.` : ''), max > a && max > 1 ? { html: '<p class="kann">Neuer Rekord!</p>' } : {});
+      ctx.finish(s, `Du warst auf Stufe ${max}, mit ${matts} ${matts === 1 ? 'Matt' : 'Matts'} in ${ZEIT} Sekunden.` + (s < 3 ? ` Für ${['einen Stern', 'zwei Sterne', 'drei Sterne'][s]} musst du auf Stufe ${[s1, s2, s3][s]}.` : ''), max > a && max > 1 ? { html: '<p class="kann">Neuer Rekord!</p>' } : {});
     }
     ctx.select(q => !busy && isW(pos.s.b[q]), (f, t) => legalMoves(pos.s).some(m => m.from === f && m.to === t));
     b.on('select', q => pos.draw({}, q)); b.on('tap', () => {});
@@ -112,12 +124,12 @@
       if (!m) { if (isW(pos.s.b[to])) { pos.draw({}, to); return; } ctx.shake(); pos.draw({}, from); return; }
       busy = true; pos.apply(m); pos.draw();
       if (isMate(pos.s)) {
-        hoch++; matts++; max = Math.max(max, hoch); zeig(true); b.flash(pos.s.b.indexOf('k'), 'bad', 500); ctx.say(hoch === s1 || hoch === s2 || hoch === s3 ? `Matt! Stockwerk ${hoch}: ein Stern!` : `Matt! Hoch ins ${hoch}. Stockwerk!`, 'good');
+        hoch++; matts++; max = Math.max(max, hoch); zeig(true); b.flash(pos.s.b.indexOf('k'), 'bad', 500); ctx.say(hoch === s1 || hoch === s2 || hoch === s3 ? `Matt! Stufe ${hoch}: ein Stern!` : `Matt! Hoch auf Stufe ${hoch}!`, 'good');
         if (CA.koenigKippt) CA.koenigKippt(); // hier kein Kullern: Die nächste Aufgabe kommt sofort
         if (await ctx.wait(900) && !aus) { lade(); ctx.say('Setz den schwarzen König matt!'); } return;
       }
-      hoch = Math.max(0, hoch - 1); zeig(); const L = legalMoves(pos.s), r = inCheck(pos.s) && L[0]; if (r) b.arrow(r.from, r.to, 'bad', 900);
-      ctx.say(inCheck(pos.s) ? 'Nur Schach! Ein Stockwerk hinunter.' : 'Kein Schach! Ein Stockwerk hinunter.', 'bad');
+      hoch = Math.max(0, hoch - 1); zeig(false); const L = legalMoves(pos.s), r = inCheck(pos.s) && L[0]; if (r) b.arrow(r.from, r.to, 'bad', 900);
+      ctx.say(inCheck(pos.s) ? 'Nur Schach! Eine Stufe hinunter.' : 'Kein Schach! Eine Stufe hinunter.', 'bad');
       if (await ctx.wait(1000) && !aus) { pos.load(P.fen); busy = false; pos.draw(); ctx.say('Noch einmal: Setz den König matt!'); }
     });
     ctx.buttons({ tip: null, restart: null }); lade(); busy = true; zeig(); ctx.say('Setz den schwarzen König matt!');

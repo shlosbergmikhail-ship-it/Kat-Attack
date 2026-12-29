@@ -1052,7 +1052,7 @@
       // wartet, bis in der Welt des Kapitels die letzte geschlagene Figur versorgt ist; false, wenn die Station inzwischen weg ist
       async ausklang() { for (let n = 0; n < 60 && welt.nochUnterwegs && welt.nochUnterwegs(); n++) if (!await ctx.wait(60)) return false; return alive(); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
-      say(t, kind = '', eigen = '') { const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); if (kind === 'good' && welt.gut) welt.gut(); },
+      say(t, kind = '', eigen = '') { const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); mitZeichen(e); if (kind === 'good' && welt.gut) welt.gut(); },
       // Prüfung: ✓ / ✗ je Aufgabe statt Herzen
       score(results, n) {
         const e = app.querySelector('.hearts'); e.hidden = false;
@@ -1278,6 +1278,13 @@
 
   // Lehrkraft 21.12. (Fable D11, Variante 1): Lange Erklärungen (über 45 Wörter) stehen nicht mehr in einem Block, sondern
   // Wort für Wort gleich auf zwei bis vier kurzen Seiten mit „Weiter“, getrennt nur an Satzenden. „Los!“ auf der letzten Seite.
+  // Johannes 29.12.: Die drei Rettungswege haben gemalte Zeichen (wie im Königshof), auch mitten im Text statt der Emojis
+  const WEG_ZEICHEN = { '🏃': 0, '⚔️': 1, '🛡️': 2 };
+  function mitZeichen(e) {
+    if (!/🏃|⚔️|🛡️/.test(e.textContent)) return;
+    e.replaceChildren(...e.textContent.split(/(🏃|⚔️|🛡️)/).map(t => { if (!(t in WEG_ZEICHEN)) return document.createTextNode(t.replace(/^ /, '\u00a0')); const i = document.createElement('i'); i.className = 'weg-zeichen'; i.setAttribute('aria-hidden', 'true'); i.style.backgroundPosition = `${WEG_ZEICHEN[t] * 50}% 0`; return i; }));
+    e.classList.add('mit-zeichen');
+  }
   function introTeile(text) {
     const w = t => t.trim().split(/\s+/).length;
     if (!text || w(text) <= 45) return [text];
