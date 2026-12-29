@@ -58,6 +58,7 @@
   const ball = '<svg viewBox="0 0 64 64" aria-hidden="true" stroke="#26323b" stroke-width="3" stroke-linejoin="round"><circle cx="32" cy="32" r="29" fill="#fffdf6"/><path d="M32 20 44 29 39 42H25L20 29Z M5 23 14 23 16 12 11 13Z M26 4 32 10 39 4Z M50 12 50 23 59 24Z M9 49 20 49 22 59Z M43 59 44 49 55 49Z" fill="#26323b"/></svg>';
   let ac = null;
   function ton(freq, dauer, laut = 0.06, wann = 0, bis = freq) {
+    if (root.K1Klang?.an() === false) return;
     try {
       ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime + wann, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle';
       o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(bis, t + dauer); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dauer + 0.02);
@@ -91,10 +92,10 @@
     async function tippe(c, r) {
       if (sperre) return; if (c === S.c && r === S.r) return zeichne();
       if (!ziele(S).some(z => z.c === c && z.r === r)) { zeichne(); ctx.shake(); ctx.say(r > RAUM ? 'So weit darf der Torwart nicht raus. Er bleibt im Strafraum.' : S.art === 'R' ? 'Der Turm zieht gerade.' : 'Die Dame zieht gerade oder schräg.', 'bad'); return; }
-      sperre = true; const x = ziehe(S, c, r), z = ruhig() ? 0 : 1; zeichne(); ton(340, 0.05, 0.05);
+      sperre = true; const x = ziehe(S, c, r), z = ruhig() ? 0 : 1; zeichne(); if (!ctx.arena?.(x ? 'schlagen' : 'setzen')) ton(340, 0.05, 0.05);
       if (!await ctx.wait(270 * z)) return;
       if (x) { F.gehalten(c, r); ton(520, 0.09, 0.08); ton(780, 0.14, 0.08, 0.07); if (!einmal('halt', 'Gehalten!', 'good') && S.gehalten % 5 === 0 && S.gehalten !== WECHSEL) ctx.say(`Schon ${S.gehalten} gehalten!`, 'good'); }
-      if (S.gehalten >= WECHSEL && S.art === 'R') { S.art = 'Q'; serie++; [523, 659, 784].forEach((h, i) => ton(h, 0.16, 0.07, i * 0.09)); zeichne(); b.flash(feld(c, r), 'good', 800); ctx.say('Auswechslung! Jetzt steht die Dame im Tor.', 'good'); if (!await ctx.wait(900 * z)) return; }
+      if (S.gehalten >= WECHSEL && S.art === 'R') { S.art = 'Q'; serie++; if (!ctx.arena?.('jubel')) [523, 659, 784].forEach((h, i) => ton(h, 0.16, 0.07, i * 0.09)); zeichne(); b.flash(feld(c, r), 'good', 800); ctx.say('Auswechslung! Jetzt steht die Dame im Tor.', 'good'); if (!await ctx.wait(900 * z)) return; }
       const L = lauf(S), U = L.umgerannt;
       if (U) { S.bauern.push(U); [U.c, U.r] = [c, r]; S.weg = true; zeichne(); b.flash(feld(c, r), 'bad', 500); if (!await ctx.wait(620 * z)) return; S.bauern.splice(S.bauern.indexOf(U), 1); S.weg = false; serie++; insNetz(U); }
       L.tore.forEach(insNetz); zeichne();

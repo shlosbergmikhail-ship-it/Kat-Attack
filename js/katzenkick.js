@@ -205,7 +205,7 @@
       }
       if (!await ctx.wait(dauer) || !aktiv()) return;
       weg.push(s); figur = hinweis = null;
-      zeichne();
+      zeichne(); ctx.arena?.(s === p.tor ? 'jubel' : 'setzen');
       if (s === p.tor) {
         brett.classList.add('kk-jubel');
         ctx.say('Tooor! Genau ins Netz!', 'good');
