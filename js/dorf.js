@@ -96,7 +96,7 @@
   const FALL = 520; // so lange dauert der Sturz nach der Landung
   window.DORF = (app, st = {}) => {
     const brett = app.querySelector('#board') || app.querySelector('.board'), typ = st.typ; if (!brett) return {};
-    if (typ === 'collect' || typ === 'maze' || typ === 'race') brett.addEventListener('pointerup', ev => {
+    if (typ === 'collect' || typ === 'bauernwahl' || typ === 'maze' || typ === 'race') brett.addEventListener('pointerup', ev => {
       const l = brett.querySelector('.sq-layer'), r = l && l.getBoundingClientRect(); if (!r || !r.width) return; const c = Math.floor((ev.clientX - r.left) / r.width * 8), z = Math.floor((ev.clientY - r.top) / r.height * 8); if (c < 0 || c > 7 || z < 0 || z > 7) return;
       const q = feld((7 - z) * 8 + c); setTimeout(() => kiste([...brett.querySelectorAll('.item[data-kind="wall"]:not(.geht)')].find(e => e.dataset.sq === q)), 0); // nach dem Zeichnen
     });

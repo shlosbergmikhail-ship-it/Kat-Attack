@@ -134,10 +134,11 @@ window.KAPITEL1 = {
         { help: 2, start: 'b3', fish: ['b5', 'b7'] }
       ] },
     // Lehrkraft 24.12. (Durchgang Kapitel 1): Die Vorführung „Bauern blockieren sich“ ist ein eigener Stein, danach die frühere Runde 4 des Bauern
-    { id: 'k1-bauer-stopp', titel: 'Bauer und Hindernis', demoTitel: 'Bauern blockieren sich', gruppe: 'Bauer', typ: 'collect', figur: 'p', demo: 'zweiBauern',
+    { id: 'k1-bauer-stopp', titel: 'Bauer und Hindernis', demoTitel: 'Bauern blockieren sich', gruppe: 'Bauer', typ: 'bauernwahl', figur: 'p', demo: 'zweiBauern', // Rückmeldung 29.12.: Das Kind erlebt jetzt, dass ein Bauer feststeckt
       intro: 'Achtung, der Springer steht im Weg! Hol dir beide Fische.',
       runden: [
-        { help: 2, start: 'g2', fish: ['g4', 'g6'], stopper: [['g7', 'n']] } // Lehrkraft 6.12.: Figur statt Kiste; sie steht nur im Weg (keine Wache)
+        { bauern: ['c2', 'g2'], fish: ['c4', 'c5'], stopper: [['g3', 'n']] }, // Lehrkraft 6.12.: Figur statt Kiste; sie steht nur im Weg (keine Wache)
+        { bauern: ['e2', 'e3', 'b2'], fish: ['b4', 'b6'], stopper: [['e4', 'n']] } // wie in der Vorführung: hinter dem eigenen Bauern geht es auch nicht weiter
       ] },
     // Seit dem Testbericht keine Mischung mehr: Fische sammelt man in beliebiger Reihenfolge, Mäuse fängt man
     // wie beim Rasenmäher mit jedem Zug, eine nach der anderen.,

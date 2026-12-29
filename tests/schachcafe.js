@@ -48,7 +48,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // Die Partie: das Kind zieht irgendwelche erlaubten Züge, bis die Partie endet oder „Gemeinsam beenden“ erscheint
   await oeffne('kc-partie', 300);
-  t(/Du spielst Weiß/.test(sag()) && !!knopf(/Zurück/) && !!knopf(/Punkte aus/), 'Partie: Start mit Zurück und Punkte-Knopf');
+  t(/Du spielst Weiß/.test(sag()) && !!knopf(/Zurück/) && !!knopf(/Zugfelder aus/), 'Partie: Start mit Zurück und Punkte-Knopf');
   const stellung = () => { const b = Array(64).fill(''); doc.querySelectorAll('#board [data-p]').forEach(d => { b[idx(d.dataset.sq)] = d.dataset.p; }); return b; };
   let erster = '', zurueckOk = false;
   for (let z = 0; z < 120 && CA.starsOf('kc-partie') === 0; z++) {

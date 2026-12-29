@@ -1,4 +1,4 @@
-# Türkiser Karton (Lehrkraft 28.12.): Hindernis auf dem Brett (ding-karton) und Kiste im Zimmer (zu, offen hinten, offen vorn). Aufruf im Spielordner.
+# Taubenblauer Karton (Lehrkraft 28./29.12.): Hindernis auf dem Brett (ding-karton) und Kiste im Zimmer (zu, offen hinten, offen vorn). Aufruf im Spielordner.
 import cv2, numpy as np
 Q, B = 'docs/bilder/figuren/', 'bilder/'
 def frei(datei):
@@ -7,6 +7,7 @@ def frei(datei):
     k = cv2.floodFill(m.copy(), np.zeros((1026, 1026), np.uint8), (0, 0), 2)[1]; m[(k == 0)] = 1  # Löcher füllen
     m = cv2.erode(m, np.ones((3, 3), np.uint8)); a = cv2.GaussianBlur(m * 255, (3, 3), 0)
     h = cv2.cvtColor(im, cv2.COLOR_BGR2HSV).astype(np.float32); t = (h[..., 0] > 65) & (h[..., 0] < 105) & (h[..., 1] > 40); h[t, 0] += 5; h[t, 1] = np.minimum(255, h[t, 1] * 1.28 + 12)  # blauer und kräftiger, damit er weder Brett noch Sessel gleicht
+    h[t, 0] = 106; h[t, 1] *= .5; h[t, 2] *= .86  # Lehrkraft 29.12.: „Die türkisen Dinger machen es etwas kaputt“ → ruhiges Taubenblau
     saum = (np.minimum(f[..., 0], f[..., 2]) - f[..., 1]) > 8; im2 = cv2.cvtColor(np.clip(h, 0, 255).astype(np.uint8), cv2.COLOR_HSV2BGR); im2[saum] = (12, 26, 46)
     return np.dstack([im2, a])
 def speichern(n, im, b, q=88): h = round(im.shape[0] * b / im.shape[1]); cv2.imwrite(B + n + '.webp', cv2.resize(im, (b, h), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, q]); print(n, b, h)

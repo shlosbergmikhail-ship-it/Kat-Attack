@@ -376,6 +376,25 @@ function bestMove(s, level = 2, rnd = Math.random, randomShare = 0) {
   return pool[Math.floor(rnd() * pool.length)].m;
 }
 
+// Tipp für die ersten Züge (29.12.): Unter den Zügen, die fast so gut sind wie der beste, einen, den ein Kind als Anfang lernen darf:
+// Mitte, Springer, Läufer, Rochade. Gibt es etwas Wichtigeres (schlagen, retten, matt), kommt null und bestMove entscheidet.
+function anfangsZug(s, rnd = Math.random) {
+  const sc = legalMoves(s).map(m => ({ m, sc: -search(makeMove(s, m), 1, -MATE - 1, MATE + 1, 1) })); if (!sc.length) return null;
+  const best = Math.max(...sc.map(x => x.sc)); if (best > MATE - 100) return null;
+  const w = s.turn === 'w', reihe = q => (w ? q >> 3 : 7 - (q >> 3)), f = q => q & 7, eigen = c => (w ? c : c.toLowerCase());
+  const mitte = [3, 4].filter(x => [3, 4].some(r => s.b[(w ? r : 7 - r) * 8 + x] === eigen('P'))).length;
+  const wert = m => {
+    const p = s.b[m.from].toUpperCase(), auf = reihe(m.from), zu = reihe(m.to);
+    if (m.castle) return 9;
+    if (p === 'P' && (f(m.from) === 3 || f(m.from) === 4) && auf === 1) return zu === 3 ? (mitte ? 5 : 10) : (mitte ? 4 : 0);
+    if (p === 'N' && auf === 0 && zu === 2 && (f(m.to) === 2 || f(m.to) === 5)) return f(m.to) === 5 ? 8 : 7;
+    if (p === 'B' && auf === 0) return zu === 2 && (f(m.to) === 0 || f(m.to) === 7) ? 0 : 6;
+    return 0;
+  };
+  const pool = sc.filter(x => x.sc >= best - 40).map(x => ({ m: x.m, w: wert(x.m) })), top = Math.max(...pool.map(x => x.w)); if (!top) return null;
+  const gut = pool.filter(x => x.w === top); return gut[Math.floor(rnd() * gut.length)].m;
+}
+
 // ===== Sammelspiele (eine Figur, Fische, Mäuse, Hunde) =====
 // mice: Mäuse blockieren Wege und werden durch Schlagen gefangen; fish: blockieren nicht
 function soloMoves(type, from, dogs, mice) {

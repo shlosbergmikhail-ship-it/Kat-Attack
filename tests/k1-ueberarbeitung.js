@@ -153,8 +153,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     t(/Stein 2/.test((doc.querySelector('.overlay') || {}).textContent || '') && !CA.starsOf('k1-bauer-stopp'), 'Nach der Vorführung: „Auf Stein 2 wartet …“, keine Sterne');
     await oeffne('k1-bauer-stopp', 400);
     const F = figuren();
-    t(F.some(f => f.p === 'n' && f.sq === idx('g7')) && F.some(f => f.p === 'P' && f.sq === idx('g2')), 'Bauer und Hindernis: Bauer auf g2, schwarzer Springer auf g7');
-    await ziehe('g2', 'g4'); await ziehe('g4', 'g5'); await ziehe('g5', 'g6'); await sleep(1300);
+    t(F.some(f => f.p === 'n' && f.sq === idx('g3')) && F.filter(f => f.p === 'P').length === 2, 'Bauer und Hindernis: zwei Bauern, vor einem steht der schwarze Springer');
+    tap(idx('g2')); await sleep(60); t(/steht jemand vor dem Bauern/.test(sag()), 'Der versperrte Bauer kommt nicht weiter: ' + sag());
+    await ziehe('c2', 'c4'); await ziehe('c4', 'c5'); await sleep(1200);
+    await ziehe('b2', 'b4'); await ziehe('b4', 'b5'); await ziehe('b5', 'b6'); await sleep(2400);
     t(doc.querySelector('.overlay') && CA.starsOf('k1-bauer-stopp') >= 2, 'Bauer und Hindernis geschafft (' + CA.starsOf('k1-bauer-stopp') + ' Sterne)');
     doc.querySelectorAll('.overlay').forEach(o => o.remove());
   }
