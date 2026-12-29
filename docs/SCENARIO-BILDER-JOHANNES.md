@@ -716,3 +716,13 @@ Modell `bfl-flux-2-klein-9b`, 28.12.2026, 3 Läufe mit je 1 Bild (3 Credits). Qu
 | 236 | (verworfen: zu fotografisch) | `asset_zrDmARBtKA1v5wLsBEptfpYR` | zufällig |
 | 237 | Karton zu, Vorlage: Bild 199 | `asset_mBQMco5shsyKUvvZqWXbCoKv` | 9901 |
 | 238 | Karton offen, Vorlage: Bild 237 | `asset_6VJSA7PgQEGLhzL5Y1c6cWie` | 9902 |
+
+**239 bis 242. Trainer Tatze sportlicher: vier Entwürfe** (noch nicht im Spiel, Auswahl offen)  
+Modell `bfl-flux-2-klein-9b`, 29.12.2026, 2 Läufe mit je 2 Bildern (4 Credits), Vorlage: Bild 166.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 239 | A: Pulli | `asset_F8Fv3nKWtBE1xcPVKKch3us3` | 9911 |
+| 240 | B: Pulli, ernster | `asset_nqgTzFx6yhSRP53FmjUy4VbE` | 9911 |
+| 241 | C: Trikot, ernster | `asset_FHKwwFr6Ki9ucCNsNZEr48JS` | 9912 |
+| 242 | D: Trikot | `asset_v6xigXm8Md6CBw8TtNWxR5Vu` | 9912 |
