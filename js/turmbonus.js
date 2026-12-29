@@ -113,7 +113,7 @@
       busy = true; pos.apply(m); pos.draw();
       if (isMate(pos.s)) {
         hoch++; matts++; max = Math.max(max, hoch); zeig(true); b.flash(pos.s.b.indexOf('k'), 'bad', 500); ctx.say(hoch === s1 || hoch === s2 || hoch === s3 ? `Matt! Stockwerk ${hoch}: ein Stern!` : `Matt! Hoch ins ${hoch}. Stockwerk!`, 'good');
-        if (CA.koenigFaellt) CA.koenigFaellt(150, 2.4); // kullert schnell, die Zeit läuft
+        if (CA.koenigKippt) CA.koenigKippt(); // hier kein Kullern: Die nächste Aufgabe kommt sofort
         if (await ctx.wait(900) && !aus) { lade(); ctx.say('Setz den schwarzen König matt!'); } return;
       }
       hoch = Math.max(0, hoch - 1); zeig(); const L = legalMoves(pos.s), r = inCheck(pos.s) && L[0]; if (r) b.arrow(r.from, r.to, 'bad', 900);
