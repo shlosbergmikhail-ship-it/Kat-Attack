@@ -391,6 +391,7 @@ rutsche-heu;mira;Spiel;Optional;;;Plumps, ins Heu! Das war weich.;Plumps, ins He
 rutsche-ende;mira;Spiel;Optional;;;Das Heu ist voll! Jetzt machen wir die Rutschen zu.;Das Heu ist voll! Jetzt machen wir die Rutschen zu.;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-ende.wav
 rutsche-schneller;mira;Spiel;Optional;;;Jetzt wird es schneller!;Jetzt wird es schneller!;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-schneller.wav
 rutsche-letzter;mira;Spiel;Optional;;;Aufgepasst! Im Heu ist nur noch ein Platz frei.;Aufgepasst! Im Heu ist nur noch ein Platz frei.;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-letzter.wav
+rutsche-geschafft;mira;Spiel;Optional;;;Geschafft! Der Baron hat keine Bauern mehr.;Geschafft! Der Baron hat keine Bauern mehr.;Klar anleiten. Den Auftrag betonen.;bauernrutsche.js;rutsche-geschafft.wav
 zimmer-gruss;mira;Geschichte;Kern;;zimmer;Für das große Katzenturnier brauchst du elf Orden. Deinen ersten kannst du im Katzendorf gewinnen.;Willkommen! Für das große Katzenturnier brauchst du elf Orden. Deinen ersten kannst du im Katzendorf gewinnen.;Herzlich begrüßen, Lust auf die Reise machen.;app.js;zimmer-gruss.wav
 start-baron-1;baron;Geschichte;Kern;;start;Bewunderst du mich schon wieder?;Bewunderst du mich schon wieder?;Geschmeichelt, ein wenig gelangweilt.;startseite.js;start-baron-1.wav
 start-baron-2;baron;Geschichte;Kern;;start;Ja, das ist echtes Gold.;Ja, das ist echtes Gold.;Beiläufig angeben, „echtes“ betonen.;startseite.js;start-baron-2.wav

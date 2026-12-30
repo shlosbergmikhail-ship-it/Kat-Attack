@@ -392,6 +392,7 @@ window.SPRECHBUCH = {
   "rutsche-ende": ["mira", "Das Heu ist voll! Jetzt machen wir die Rutschen zu."],
   "rutsche-schneller": ["mira", "Jetzt wird es schneller!"],
   "rutsche-letzter": ["mira", "Aufgepasst! Im Heu ist nur noch ein Platz frei."],
+  "rutsche-geschafft": ["mira", "Geschafft! Der Baron hat keine Bauern mehr."],
   "zimmer-gruss": ["mira", "Für das große Katzenturnier brauchst du elf Orden. Deinen ersten kannst du im Katzendorf gewinnen."],
   "start-baron-1": ["baron", "Bewunderst du mich schon wieder?"],
   "start-baron-2": ["baron", "Ja, das ist echtes Gold."],
