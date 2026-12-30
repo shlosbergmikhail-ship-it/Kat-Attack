@@ -590,7 +590,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .kd-liste > summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 2px 0 8px; }
 
 /* ===== Landkarte über den ganzen Bildschirm (Lehrkraft 18.12.2026, Prototyp „Weltkarte“) ===== */
-.app.wk-view { max-width: 1400px; }
+.app.wk-view { max-width: 1500px; }
 .landkarte.mit-weltkarte { padding: 0 0 16px; }
 .landkarte.mit-weltkarte > :not(.wk-kopf):not(.weltkarte) { margin-left: 16px; margin-right: 16px; }
 .wk-kopf { margin-bottom: 0; }
@@ -1529,13 +1529,14 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 @media (prefers-reduced-motion: reduce) { .wk-bau { transition: none; } .wk-ort.eben-auf::after { animation: none; } .welt-neu .fe-rahmen::after { animation: none; opacity: .7; } }
 
 /* Die Insel (Mike und Johannes 30.12.2026, js/weltkarte.js). Fläche 1672 × 941, --k gleicht kleine Bildschirme aus, damit Schilder lesbar bleiben */
-.weltkarte.insel { background: #0f86a6; overflow: hidden; } .insel[data-lage=quer] .wk-weite { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.weltkarte.insel { background: #0f86a6; overflow: hidden; } .insel[data-lage=quer] .wk-rolle { overflow: hidden; } .insel[data-lage=quer] .wk-weite { overflow: visible; }
 .wk-rolle { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; } .wk-rolle::-webkit-scrollbar { display: none; }
 .wk-weite { position: relative; margin: 0 auto; overflow: hidden; }
 .wk-flaeche { position: absolute; left: 0; top: 0; transform-origin: 0 0; color: #4A2A14; cursor: pointer; }
 .wk-land, .wk-land img, .wk-boden, .wk-meer, .wk-bauten, .wk-nebel, .wk-nebel img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
 .wk-bauten, .wk-boden, .wk-meer, .wk-nebel, .wk-farben { pointer-events: none; } .wk-farben { position: absolute; }
-.wk-land::after { content: ''; position: absolute; inset: 0; mix-blend-mode: multiply; }
+.wk-land .meer-l, .wk-land .meer-r { width: 640px; } .wk-land .meer-l { left: -637.500px; } .wk-land .meer-r { left: 1669.500px; }
+.wk-land::after { content: ''; position: absolute; inset: 0 -640px; mix-blend-mode: multiply; }
 .weltkarte[data-zeit=morgen] .wk-land::after { background: #ffe8de; } .weltkarte[data-zeit=abend] .wk-land::after { background: #fbd0bd; } .weltkarte[data-zeit=nacht] .wk-land::after { background: rgba(24, 40, 104, .56); mix-blend-mode: normal; }
 .weltkarte.insel[data-zeit=nacht] { background: #0f3f5e; } .weltkarte[data-zeit=nacht] .wk-bild, .weltkarte[data-zeit=nacht] .wk-bau.tor > svg { filter: brightness(.8) saturate(.92); } .weltkarte[data-zeit=nacht] .wk-boden { filter: brightness(.82); } .weltkarte[data-zeit=nacht] .wk-nebel { filter: brightness(.78) saturate(1.2); }
 .wk-bau { position: absolute; } .wk-bild { position: absolute; inset: 0; background: url(bilder/insel-orte.webp?v=1) no-repeat; background-size: 600% 300%; transition: filter 1s ease; }
@@ -1559,7 +1560,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .wk-katze { position: absolute; width: 68px; height: 109px; pointer-events: none; z-index: 5; filter: drop-shadow(0 5px 2px rgba(71, 35, 16, .35)); } .wk-katze img { width: 100%; height: 100%; }
 .wk-tor { display: flex; align-items: flex-end; justify-content: center; } .wk-tor small { font-size: calc(15px * var(--k)); font-weight: 800; color: #4A2A14; background: #FFFDF8; border: 2px solid #8a4b20; border-radius: 10px; padding: 0 8px; margin-bottom: -20px; } .wk-tor.offen small { background: #F2B33D; }
 /* Nebel über dem Osten */
-.wk-nebel { z-index: 6; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 39%, #000 46%); mask-image: linear-gradient(to right, transparent 39%, #000 46%); } .wk-nebel img { transition: transform 2.4s cubic-bezier(.5, 0, .33, 1), opacity 2s ease-in; }
+.wk-nebel { z-index: 6; width: 1972px; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 33%, #000 39%); mask-image: linear-gradient(to right, transparent 33%, #000 39%); } .wk-nebel img { transition: transform 2.4s cubic-bezier(.5, 0, .33, 1), opacity 2s ease-in; }
 .insel:not(.neblig) .bank1 { transform: translate(24%, -35%); opacity: 0; } .insel:not(.neblig) .bank2 { transform: translateX(58%); opacity: 0; transition-delay: .18s; } .insel:not(.neblig) .bank3 { transform: translate(28%, 38%); opacity: 0; transition-delay: .36s; }
 .neblig .osten { visibility: hidden; }
 .wk-ziel { z-index: 7; width: 180px; height: 180px; transition: opacity 1.2s ease; } .wk-ziel::before { content: ''; position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(circle at 50% 46%, #ffe27ae6 0, #ffcf4a99 26%, #ffdf8a40 50%, transparent 68%); animation: wk-pokal 3.4s ease-in-out infinite; } .wk-ziel .wk-bild { left: 8%; right: 0; top: 16%; bottom: auto; height: auto; aspect-ratio: 1; filter: drop-shadow(0 0 8px #fff3b0); } @keyframes wk-pokal { 0%, 100% { opacity: .7; scale: .94; } 50% { opacity: 1; scale: 1.06; } }

@@ -124,7 +124,7 @@
       const spur = da.length ? `<svg class="wk-spur" viewBox="-300 -300 600 600" style="left:${r1(px - 300 - x + g / 2)}px;top:${r1(py - 300 - y + g / 2)}px">${da.map(i => SPUR[i]()).join('')}</svg>` : '';
       return `<div class="${cls}" data-bau="${id}" style="${lage}">${O.jetzt && !zuNoch.length ? '<i class="wk-glanz"></i>' : ''}${inhalt}${spur}</div>`;
     }).join('');
-    let s = `<div class="wk-land"><img src="bilder/insel.webp?v=1" alt="" draggable="false"></div>
+    let s = `<div class="wk-land"><img src="bilder/insel.webp?v=1" alt="" draggable="false"><img class="meer-l" src="bilder/insel-meer-links.webp?v=1" alt="" draggable="false"><img class="meer-r" src="bilder/insel-meer-rechts.webp?v=1" alt="" draggable="false"></div>
       <svg class="wk-boden" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">${bodenSvg(zuNoch.length ? '' : jetzt)}</svg>
       ${geschafft('k2') ? `<svg class="wk-meer${geschafft('k5') ? ' heim' : ''}${markt ? ' da' : ''}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">${segel(0)}${segel(1)}<g class="wk-kutter">${segel(1).replace('wk-segelt boot1', '')}</g></svg>` : ''}
       <img class="wk-bruecke" src="bilder/insel-bruecke.webp?v=3" alt="" draggable="false">
@@ -141,9 +141,10 @@
     { const [x, y, g] = KASTEN.heim, n1 = heimName(); s += `<button type="button" class="wk-heim" aria-label="${esc(n1)}: zurück ins Zimmer" style="left:${r1(x - g / 2)}px;top:${r1(y - g / 2)}px;width:${r1(g)}px;height:${r1(g)}px"></button><span class="wk-heim-schild" style="left:${r1(x)}px;top:${r1(y + g * .36)}px"><b>${esc(n1)}</b></span>`; }
     { const [x, y, g] = KASTEN.tor; s += `<button type="button" class="wk-tor osten${offen ? ' offen' : ''}" id="wk-tor" aria-label="Turniertor: ${offen ? 'offen' : 'zu'}, ${hat} von ${alle} Orden" style="left:${r1(x - g / 2)}px;top:${r1(y - g / 2)}px;width:${r1(g)}px;height:${r1(g)}px"${dunst ? ' tabindex="-1"' : ''}><small>${hat}/${alle}</small></button>`; }
     if (jetzt && ORTE[jetzt] && !(dunst && OSTEN.includes(jetzt))) { const [x, y] = pfoten(jetzt); s += `<span class="wk-katze" aria-hidden="true" style="left:${r1(x - 34)}px;top:${r1(y - 96)}px">${KATZE()}</span>`; }
-    if (jetzt && KASTEN[jetzt] && n && !zuNoch.length) { const [x, y, g] = KASTEN[jetzt], turmDa = jetzt === 'k5' || jetzt === 'k5b'; s += `<span class="wk-pin${OSTEN.includes(jetzt) ? ' osten' : ''}" aria-hidden="true" style="left:${r1(turmDa ? x + 74 : x)}px;top:${r1(turmDa ? y - 74 : y - g * .56)}px">${PFOTE}</span>`; }
+    if (jetzt && KASTEN[jetzt] && n && !zuNoch.length) { const [x, y, g] = KASTEN[jetzt], turmDa = jetzt === 'k5' || jetzt === 'k5b', [dx, dy] = { k1: [-66, 18], k2: [-58, 34], k3: [-78, 30], k5c: [-74, 34] }[jetzt] || [0, 0]; // nicht auf den Schildern dahinter
+      s += `<span class="wk-pin${OSTEN.includes(jetzt) ? ' osten' : ''}" aria-hidden="true" style="left:${r1(x + (turmDa ? 74 : dx))}px;top:${r1(turmDa ? y - 74 : y - g * .56 + dy)}px">${PFOTE}</span>`; }
     // Nebel über dem Osten, der Pokal schimmert durch
-    { const [x, y] = ORTE.k10; s += `<div class="wk-nebel" aria-hidden="true">${[1, 2, 3].map(i => `<img class="bank${i}" src="bilder/insel-nebel${i}.webp?v=1" alt="" draggable="false">`).join('')}</div><button type="button" class="wk-ziel" aria-label="Etwas Goldenes im Nebel" style="left:${r1(x - 90)}px;top:${r1(y - 110)}px"${dunst ? '' : ' tabindex="-1"'}><i class="wk-bild" style="${bild(16)}"></i></button>`; }
+    { const [x, y] = ORTE.k10; s += `<div class="wk-nebel" aria-hidden="true">${[1, 2, 3].map(i => `<img class="bank${i}" src="bilder/insel-nebel${i}.webp?v=2" alt="" draggable="false">`).join('')}</div><button type="button" class="wk-ziel" aria-label="Etwas Goldenes im Nebel" style="left:${r1(x - 90)}px;top:${r1(y - 110)}px"${dunst ? '' : ' tabindex="-1"'}><i class="wk-bild" style="${bild(16)}"></i></button>`; }
     return s;
   }
 
@@ -166,12 +167,13 @@
     const alt = opts.bleib && rolle() ? rolle().scrollLeft / masse.s : null;
     const probe = !geschafft('k6') && (nebel() || nebelProbe) && CA.kapitelOffen(kapNr('k7')); // nur im Testmodus
     const B = el.clientWidth || 1180, H = Math.max(420, (probe ? -66 : 0) + (window.innerHeight || 820) - (el.getBoundingClientRect ? Math.max(0, el.getBoundingClientRect().top + (window.scrollY || 0)) : 64) - 8);
-    const klein = Math.min(B / L.w, H / L.h), hoch = B / H < 0.85, nah = hoch ? Math.min(B / 700, H * .84 / L.h) : klein;
-    const wahl = hoch && nah > klein * 1.25, zeigGanz = !wahl || (ganz === null ? !geschafft('k1') && !zuNoch.length : ganz), s = zeigGanz ? klein : nah, dunst = nebel();
+    // Quer darf oben und unten etwas Meer wegfallen, dafür wird die Insel größer; links und rechts geht das Meer weiter (Johannes 30.12.)
+    const klein = Math.min(B / L.w, H / 872), hoch = B / H < 0.85, nah = hoch ? Math.min(B / 700, H * .84 / L.h) : klein;
+    const wahl = hoch && nah > klein * 1.25, zeigGanz = !wahl || (ganz === null ? !geschafft('k1') && !zuNoch.length : ganz), s = zeigGanz ? klein : nah, dunst = nebel(), hoehe = Math.min(L.h * s, wahl ? L.h * s : H), oben = -Math.min(8 * s, (L.h * s - hoehe) / 2);
     masse = { s, nah: !zeigGanz };
     el.className = 'weltkarte insel' + (dunst ? ' neblig' : '') + (wahl && zeigGanz ? ' ueberblick' : '') + (masse.nah ? ' nah' : '') + (!zeigGanz && s < .52 || !wahl && s < .52 ? ' eng' : '');
     el.style.height = ''; el.style.setProperty('--k', r1(Math.min(1.9, Math.max(1, 1 / s)) * 100) / 100);
-    el.innerHTML = `<div class="wk-rolle"><div class="wk-weite" style="width:${Math.round(L.w * s)}px;height:${Math.round(L.h * s)}px"><div class="wk-flaeche${opts.zoom ? ' wk-zoom' : ''}" style="width:${L.w}px;height:${L.h}px;transform:scale(${s})">${karteHtml()}</div></div></div>`
+    el.innerHTML = `<div class="wk-rolle"><div class="wk-weite" style="width:${Math.round(L.w * s)}px;height:${Math.round(hoehe)}px"><div class="wk-flaeche${opts.zoom ? ' wk-zoom' : ''}" style="width:${L.w}px;height:${L.h}px;top:${r1(oben)}px;transform:scale(${s})">${karteHtml()}</div></div></div>`
       + (wahl || probe ? `<div class="wk-leiste">${wahl ? `<button type="button" class="btn" id="wk-ganz">${zeigGanz ? 'Näher heran' : 'Ganze Insel'}</button>` : ''}${probe ? `<button type="button" class="btn" id="wk-lichten">${nebelProbe ? 'Test: Nebel zurück' : 'Test: Nebel lichten'}</button>` : ''}</div>` : '')
       + '<div class="wk-hinweis" id="wk-hinweis" aria-live="polite" hidden></div>';
     if (CA.fenster) el.dataset.zeit = CA.fenster.zeit(); // draußen ist dieselbe Tageszeit wie im Fenster

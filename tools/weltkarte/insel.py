@@ -59,3 +59,14 @@ for i in range(3): klein(Image.open(T+f'nebel{i}.png').crop((0,0,2048,1152)),(10
 #     for i in range(3):
 #         g.evaluate(f"document.querySelectorAll('.bank').forEach((x,j)=>x.style.display=j==={i}?'':'none')"); g.wait_for_timeout(200)
 #         g.locator('#land').screenshot(path=o+f'nebel{i}.png',omit_background=True)
+
+# --- Nebel (breiter, 30.12.) ---
+# # Nebelbänke mit Platz nach rechts (1972 statt 1672 breit) neu rendern
+# from playwright.sync_api import sync_playwright
+# from PIL import Image
+# with sync_playwright() as p:
+#     b=p.chromium.launch(); g=b.new_page(viewport={'width':1972,'height':941}); g.goto('file:///home/claude/inselwiesen-IXrk/Inselwiesen/Katzmandu-Inselwiesen.html'); g.wait_for_timeout(1200)
+#     g.evaluate("""()=>{const m=document.getElementById('mist').cloneNode(true);document.body.innerHTML='';document.head.querySelectorAll('style').forEach(s=>s.remove());document.documentElement.style.background='transparent';document.body.style.cssText='margin:0;background:transparent';m.setAttribute('viewBox','0 0 1972 941');m.style.cssText='display:block;width:1972px;height:941px';document.body.appendChild(m)}""")
+#     for i in range(3):
+#         g.evaluate(f"document.querySelectorAll('.bank').forEach((x,j)=>x.style.display=j==={i}?'':'none')"); g.screenshot(path=f'/tmp/nb{i}.png',omit_background=True)
+#         im=Image.open(f'/tmp/nb{i}.png').convert('RGBA'); im.resize((1208,576),Image.LANCZOS).save(f'/home/claude/kat-arena/bilder/insel-nebel{i+1}.webp',quality=70,method=6)

@@ -777,3 +777,5 @@ Modell `bfl-flux-2-klein-9b`, 2 Läufe mit je 4 Bildern (8 Credits), Seeds 10401
 **266 und 267. Mattturm mit Bootstor, geschlossen und offen** (`bilder/insel-turm.webp`, 30.12.2026)
 
 Modell `bfl-flux-2-klein-9b`, 2 Läufe mit je 3 Bildern (6 Credits), Vorlage: Bild 264. Verwendet: geschlossen `asset_caUAAvsNDMqC1VwC1nqpv5Qs` (Seed 10501), offen `asset_VsMxd2QkaDnVBA76M6M38ehi` (Seed 10511). Quellen `docs/bilder/figuren/insel-turm-zu.jpg` und `insel-turm-auf.jpg`, freigestellt mit `tools/weltkarte/turm.py`.
+
+Meer an den Seiten der Insel: 1 Lauf mit 4 Bildern (4 Credits, Seed 10601) nicht verwendet, das Meer ist mit `tools/weltkarte/meer.py` aus dem Inselbild weitergebaut.
