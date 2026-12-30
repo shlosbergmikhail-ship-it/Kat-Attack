@@ -692,6 +692,7 @@
     app.innerHTML = `<div class="kd">${kopf('Landkarte', ch().titel + ' · ' + LAENDER[land].name)}<div class="kd-fenster"><div class="kd-rahmen"><div class="kd-welt"></div></div></div>
       <div class="kd-mira"><span class="avatar" style="${window.kopfStil((window.SPRECHER || {})[cfg.sprecher], true)}">${esc(window.kopfText((window.SPRECHER || {})[cfg.sprecher], true))}</span><div class="kd-blase"><b>${esc(((window.SPRECHER || {})[cfg.sprecher] || {}).name || 'Meisterin Mira')}</b><p id="kd-mira">${esc(miraText())}</p></div></div></div>`;
     $('#kd-zurueck').addEventListener('click', () => CA.showHome());
+    if (ch().id === 'k2') window.HafenKlang?.karte(app.querySelector('.kd'));
     app.querySelector('.kd-welt').addEventListener('click', klick);
     if (!sparsam()) app.querySelector('.kd-welt').innerHTML = welt(); // sonst zeichnet passe() gleich im richtigen Format
     passe(vorher);
@@ -803,6 +804,7 @@
   function klick(e) {
     const b = e.target.closest('[data-kd],[data-kdb]'); if (!b) return;
     if (b.dataset.kdb != null) return bruecke(+b.dataset.kdb);
+    if (ch().id === 'k2' && b.matches('.boot, .kd-schiff')) window.HafenKlang?.spiel('boot'); // das angetippte Boot knarzt und schaukelt
     const kd = b.dataset.kd, id = ohneDemo(kd), l = landVon(id);
     if (!landOffen(l)) return wackle(kd, 'Dieses Land liegt noch im Nebel. Erst ' + (torLand(l - 1) ? 'durch das Tor' : 'über die Brücke') + '!');
     if (!offen(id)) return wackle(kd, LAENDER[l].abs.some(a => a.id === id) ? 'Dieser Abstecher öffnet sich, wenn du den Weg davor geschafft hast.' : 'Dieser Stein ist noch zu. Erst der leuchtende Stein!');

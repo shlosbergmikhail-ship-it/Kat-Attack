@@ -51,10 +51,10 @@
   function dieb(d) {
     if (spiel(9)) folge = setTimeout(() => { if (d.isConnected) spiel(10); }, 1033);
   }
-  function bereit(box, laden = start) { // die Arena lädt ihre eigenen Klänge (js/arena-klang.js)
+  function bereit(box, laden = start) { // Arena und Hafen laden ihre eigenen Klänge (js/arena-klang.js)
     if (!box || box.querySelector('[data-k1ton]')) return;
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn k1-ton'; b.dataset.k1ton = laden === start ? '' : 'arena';
+    b.type = 'button'; b.className = 'btn k1-ton'; b.dataset.k1ton = laden.welt || '';
     function zeige() {
       // rundes Zeichen statt Text, damit am Handy alle Knöpfe in eine Reihe passen
       b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6.4" cy="17.8" rx="3.1" ry="2.5" fill="currentColor"/><ellipse cx="16.4" cy="15.8" rx="3.1" ry="2.5" fill="currentColor"/>' + (ein ? '' : '<path d="M3 3l18 18" stroke="#b5482f" stroke-width="3" stroke-linecap="round"/>') + '</svg>';
