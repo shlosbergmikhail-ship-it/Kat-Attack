@@ -89,19 +89,8 @@
   const ball = svg(`<circle cx="32" cy="32" r="29" fill="#fffdf6"/>
     <path d="M32 20 44 29 39 42H25L20 29Z M5 23 14 23 16 12 11 13Z M26 4 32 10 39 4Z M50 12 50 23 59 24Z M9 49 20 49 22 59Z M43 59 44 49 55 49Z" fill="#26323b"/>
     <path d="M32 20V9M20 29 13 22M44 29 51 22M39 42 45 50M25 42 19 50" fill="none" stroke-width="2"/>`);
-  const katze = (rot, trainer = false) => svg(`
-    <path fill="${rot ? '#a993dd' : '#ffae55'}" d="M8 28 7 6Q8 2 12 5L24 14Q32 12 40 14L52 5Q56 2 57 6L56 28C69 68 -5 68 8 28Z"/>
-    <path fill="#fa897e" stroke="none" d="M12 12 20 18 13 22ZM52 12 44 18 51 22Z"/>
-    <path fill="#fff4e0" stroke="none" d="M16 44Q31 32 48 44C45 57 19 57 16 44"/>
-    <path d="M20 31v4M44 31v4" stroke-width="4"/>
-    <path d="M29 38H35L32 41Z" fill="#26323b"/>
-    <path d="M26 43Q29 47 32 43Q35 47 38 43M4 37l10 3M5 45l9-1M60 37l-10 3M59 45l-9-1" fill="none" stroke-width="2"/>
-    <path fill="${rot ? '#fc6655' : '#2fb8a4'}" d="M7 21Q32 13 57 21L57 28Q32 22 7 28Z"/>
-    ${trainer ? '<path d="M35 45h11a6 6 0 1 1-5 5h-6Z" fill="#ffda59"/><path d="M56 48l5-3M55 54l5 2" />' : ''}`);
-  const hut = svg('<path fill="#ff8045" d="M8 47H56L61 56H3Z"/><path fill="#ff8045" d="M16 47 28 9Q32 5 36 9L48 47Z"/><path fill="#fff6d8" d="M20 34 24 22H40L44 34Z"/>');
-  const netz = svg(`<path fill="#234e4b" d="M4 52V10H60V52Z"/>
-    <path stroke="#bcead3" stroke-width="1.5" d="M14 11v38m9-38v38m9-38v38m9-38v38m9-38v38M4 20h56M4 30h56M4 40h56"/>
-    <path fill="none" stroke-width="8" d="M4 52V10H60V52"/><path fill="none" stroke="#fff" stroke-width="4" d="M4 52V10H60V52"/>`);
+  // Gemalt statt gezeichnet (Johannes 30.12.): Mitspieler, Abwehrkatze, Hütchen und Tor
+  const gemalt = n => `<img class="kk-gemalt" draggable="false" alt="" src="bilder/kick-${n}.webp?v=1">`;
   const linien = svg(`<g stroke="#fffdeb" stroke-width="0.5" fill="none" opacity=".58">
     <rect x="2" y="2" width="96" height="96" rx="1"/><path d="M2 50H98M24 2v17h52V2M24 98V81h52v17M39 19a13 13 0 0 0 22 0M39 81a13 13 0 0 1 22 0"/>
     <circle cx="50" cy="50" r="14"/><circle cx="50" cy="50" r="1" fill="#fffdeb"/></g>`, '0 0 100 100');
@@ -112,7 +101,6 @@
   CA.TYPES.katzenkick = ctx => {
     const app = document.getElementById('app');
     const feldbox = app.querySelector('.board-wrap'), avatar = app.querySelector('.avatar');
-    avatar.innerHTML = katze(false, true);
     avatar.classList.add('kk-tatze');
     const panel = ctx.tray('<div class="kk-panel"></div>').firstElementChild;
     feldbox.innerHTML = '<div id="board" class="board kk-platz" role="group" aria-label="Fußballfeld"></div>';
@@ -145,15 +133,15 @@
       const punkte = weg.map(s => (x(s) + .5) * 12.5 + ',' + (y(s) + .5) * 12.5).join(' ');
       brett.innerHTML = linien + svg(`<polyline points="${punkte}" fill="none" stroke="#174c45" stroke-width="1.6"/>
         <polyline points="${punkte}" fill="none" stroke="#ffdf72" stroke-dasharray="1 1.5" stroke-width=".58"/>`, '0 0 100 100') +
-        p.block.map(s => `<span class="kk-block" style="${pos(s)}" role="img" aria-label="${p.stufe === 1 ? 'Hütchen' : 'Abwehrkatze'} auf ${s}">${p.stufe === 1 ? hut : katze(true)}</span>`).join('');
+        p.block.map(s => `<span class="kk-block${p.stufe === 1 ? '' : ' lila'}" style="${pos(s)}" role="img" aria-label="${p.stufe === 1 ? 'Hütchen' : 'Abwehrkatze'} auf ${s}">${gemalt(p.stufe === 1 ? 'huetchen' : 'lila')}</span>`).join('');
       for (const [i, gruppe] of p.gruppen.entries()) {
         for (const s of gruppe) {
           const index = weg.indexOf(s), vorbei = index >= 0 && s !== q;
           const tor = s === p.tor;
           const nummer = p.frei ? index + 1 : i + 1;
           const label = tor ? 'Tor' : p.frei ? 'Katze' : 'Nummer ' + nummer;
-          const inhalt = tor ? netz : vorbei ? bild(linie(p, s, weg[index + 1]).figur) : p.frei && index < 0 ? katze(false) : nummer;
-          const cls = [tor && 'tor', z.includes(s) && 'ziel', vorbei && 'gespielt', s === q && 'aktiv', s === hinweis && 'tipp'].filter(Boolean).join(' ');
+          const inhalt = tor ? gemalt('tor') : vorbei ? bild(linie(p, s, weg[index + 1]).figur) : p.frei && index < 0 ? gemalt('katze') : nummer;
+          const cls = [tor && 'tor', z.includes(s) && 'ziel', vorbei && 'gespielt', !tor && !vorbei && p.frei && index < 0 && 'katze', s === q && 'aktiv', s === hinweis && 'tipp'].filter(Boolean).join(' ');
           brett.insertAdjacentHTML('beforeend', `<button class="kk-feld ${cls}" data-feld="${s}" style="${pos(s)}" aria-label="${label} auf ${s}${s === q ? ', am Ball' : z.includes(s) ? ', Ziel' : ''}" ${vorbei || fertig ? 'disabled' : ''}>${inhalt}</button>`);
         }
       }
