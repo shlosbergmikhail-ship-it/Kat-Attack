@@ -19,7 +19,7 @@
   // Extra-Station neben dem Weg und hebt sich als Rennbahn mit Bonus-Band ab. Nach jedem Stein geht es zurück auf die Karte.
   function steinFolge(ids, p, lab, symbole = [null, lab, 'lab_dunkel']) {
     return [{ id: ids[0], demo: true, steine: [p[0]], nr: ['▶'] }, { id: ids[0], steine: [p[1]], nr: ['1'] }, { id: ids[1], steine: [p[2]], nr: ['2'], symbol: symbole[0] || undefined },
-      { id: ids[2], steine: [p[3]], nr: ['3'], symbol: symbole[1] }, { id: ids[3], steine: [p[4]], nr: ['4'], symbol: symbole[2] }].slice(0, ids.length + 1);
+      { id: ids[2], steine: [p[3]], nr: ['3'], symbol: symbole[1] }, { id: ids[3], steine: [p[4]], nr: ['4'], symbol: symbole[2] }];
   }
   const LAENDER_K1 = [
     { name: 'Turm-Land', im: 'im Turm-Land', nom: 'das Turm-Land', sub: 'Hier gehen alle Wege gerade.', tint: '#EFE2CC', muster: 'gitter', strasse: ['#C9A46E', '#EAD3A8'], label: [330, 84], bild: 'land-turm',
@@ -37,7 +37,7 @@
     { name: 'Damen-Land', im: 'im Damen-Land', nom: 'das Damen-Land', sub: 'Gerade und schräg, so weit sie will.', tint: '#F0E2C6', muster: 'stern', strasse: ['#7E2236', '#E9DCC3'], label: [70, 88], bild: 'land-dame', belag: 'marmor', rand: '#7E2236',
       figur: 'die Dame', gruppen: ['Dame'], aus: 640,
       weg: [[60, 360], [150, 360], [270, 240], [450, 240], [570, 120], [750, 120], [870, 240], [870, 640], [940, 640]],
-      teile: steinFolge(['k1-dame1', 'k1-dame1b', 'k1-dame2'], [[150, 360], [270, 240], [450, 240], [660, 120]], 'lab'),
+      teile: steinFolge(['k1-dame1', 'k1-dame1b', 'k1-dame2', 'k1-dame2d'], [[150, 360], [270, 240], [450, 240], [570, 120], [750, 120]], 'lab'),
       abs: [{ id: 'k1-dame-rennen', form: 'bild', bild: 'karte-karussell', v: 2, name: 'Karussellrennen', box: [595, 372, 215, 356], wege: [[[870, 560], [806, 560]]] }] },
     { name: 'Königs-Land', im: 'im Königs-Land', nom: 'das Königs-Land', sub: 'Immer nur ein Schritt.', tint: '#E6E4F2', muster: 'punkte', strasse: ['#A7A2C6', '#DCD9EE'], label: [90, 88], bild: 'land-koenig', belag: 'platten',
       figur: 'den König', gruppen: ['König'], aus: 180, schritte: true,
@@ -478,11 +478,11 @@
     const b = n => `<img class="${n}" src="bilder/bruecke-${n}.webp?v=1" alt="" draggable="false">`;
     return [auf ? ' senkt' : ' hoch', `<i class="kd-zug" aria-hidden="true">${hoch() ? b('hoch') : b('links') + b('rechts')}</i>`];
   }
-  // Johannes 30.12.: Ein Pfeil zeigt auf das offene Tor, sobald das Kind hier fertig ist. Er wippt in die Richtung, in die es weitergeht.
+  // Johannes 30.12.: Ein Pfeil zeigt auf das offene Tor, sobald das Kind hier fertig ist. Er schwebt klein im Torbogen und wippt in die Richtung, in die es weitergeht.
   const pfeil = (x, y, dreh) => `<i class="kd-pfeil" aria-hidden="true" style="left:${x}px;top:${y}px;--dreh:${dreh}deg"><svg viewBox="0 0 84 70"><path d="M7 25h36V8l34 27-34 27V45H7q-4 0-4-4V29q0-4 4-4Z" fill="#8A4A14" transform="translate(0 5)"/><path d="M7 25h36V8l34 27-34 27V45H7q-4 0-4-4V29q0-4 4-4Z" fill="#FFC83D" stroke="#4A2A14" stroke-width="5" stroke-linejoin="round"/><path d="M10 31h38V19l18 14" fill="none" stroke="#FFF3C4" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
   function torKnopf(i) {
     const [mx, my] = torMitte(i), [ex0, ey0] = torEcke(i), G = hoch() ? TOR : TORS, auf = torOffen(i), zur = land === i + 1, [n, von] = torStand(i), text = zur ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
-    return `<button type="button" class="kd-bruecke ohne-text kd-tor${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Tor ${zur ? 'zurück zum ' + LAENDER[i].name : 'zum ' + LAENDER[i + 1].name + (auf ? ', offen' : `, noch zu: ${n} von ${von} geschafft`)}" style="left:${ex0}px;top:${ey0}px;width:${G.b}px;height:${G.h}px">${torBild(i)}</button>${auf && land === i && !ziel(i) ? (hoch() ? pfeil(mx, my - TOR.schwelle - 62, 90) : pfeil(ex0 - 34, my - 14, 0)) : ''}
+    return `<button type="button" class="kd-bruecke ohne-text kd-tor${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Tor ${zur ? 'zurück zum ' + LAENDER[i].name : 'zum ' + LAENDER[i + 1].name + (auf ? ', offen' : `, noch zu: ${n} von ${von} geschafft`)}" style="left:${ex0}px;top:${ey0}px;width:${G.b}px;height:${G.h}px">${torBild(i)}</button>${auf && land === i && !ziel(i) ? (hoch() ? pfeil(ex0 + 101, ey0 + 136, 90) : pfeil(ex0 + 110, ey0 + 160, 19)) : ''}
         <span class="kd-bruecke-zeile" style="${hoch() ? (zur ? `left:${mx - 60}px;width:120px;text-align:center;top:${my + 40}px` : mx > LW * .6 ? `right:auto;left:${mx - 262}px;width:160px;text-align:right;top:${my - 66}px` : `left:${mx + 98}px;top:${my - 66}px`) : `left:${zur ? (i + 1) * LW - 82 : mx - 62}px;top:${my + 48}px`}">${text}</span>`;
   }
   function bruecken() {

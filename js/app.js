@@ -587,7 +587,7 @@
   // Seit dem Fensterplatz (27.12.) liegt es am liebsten auf der Bank am Fenster; abends und nachts schläft es dort eingerollt
   // Das Zimmer wächst mit (Lehrkraft 28.12.: „Zu Beginn ist das Zimmer aufgeräumter, nix lenkt vom Fenster ab!!!“): Karton nach „Turm und Hindernisse“,
   // Wollknäuel nach dem Läufer, Katzenbaum nach der Dame, Sessel und Schachtisch nach Kapitel 1. Je Besuch kommt höchstens eins dazu.
-  const ZIMMER_NACH = [['karton', () => starsOf('k1-turm1b') > 0], ['wolle', () => starsOf('k1-laeufer-disco') > 0], ['baum', () => starsOf('k1-dame2') > 0], ['tisch', () => kapitelGeschafft(KAPITEL[0])]];
+  const ZIMMER_NACH = [['karton', () => starsOf('k1-turm1b') > 0], ['wolle', () => starsOf('k1-laeufer-disco') > 0], ['baum', () => starsOf('k1-dame2d') > 0], ['tisch', () => kapitelGeschafft(KAPITEL[0])]];
   function zimmerDinge() { // [was schon da ist, was gerade dazukommt]
     const da = new Set(progress.zimmerDa || []), neu = (ZIMMER_NACH.find(([d, ab]) => !da.has(d) && ab()) || [])[0] || '';
     if (neu) { progress.zimmerDa = [...da, neu]; store.save(progress); da.add(neu); } return [da, neu];

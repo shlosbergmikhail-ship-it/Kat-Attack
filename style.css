@@ -1558,9 +1558,9 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 }
 .kd { position: relative; } .kd > .btn.k1-ton { position: absolute; top: 72px; right: 10px; z-index: 3; width: 46px; min-width: 46px; height: 46px; min-height: 46px; margin: 0; padding: 0; display: inline-grid; place-items: center; } /* Notenknopf auf der Hafenkarte */
 /* Pfeil zum offenen Tor (Johannes 30.12., js/katzendorf.js) */
-.kd-pfeil { position: absolute; width: 84px; height: 70px; margin: -35px 0 0 -42px; transform: rotate(var(--dreh, 0deg)); pointer-events: none; z-index: 6; filter: drop-shadow(0 4px 4px rgba(50, 22, 6, .35)); }
+.kd-pfeil { position: absolute; width: 56px; height: 47px; margin: -23px 0 0 -28px; opacity: .82; transform: rotate(var(--dreh, 0deg)); pointer-events: none; z-index: 6; filter: drop-shadow(0 4px 4px rgba(50, 22, 6, .35)); }
 .kd-pfeil svg { display: block; width: 100%; height: 100%; animation: kd-pfeil 1.15s ease-in-out infinite; }
-@keyframes kd-pfeil { 0%, 100% { transform: translateX(-7px) scale(.94); } 50% { transform: translateX(9px) scale(1.08); } }
+@keyframes kd-pfeil { 0%, 100% { transform: translateX(-7px) scale(.94); } 50% { transform: translateX(7px) scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .kd-pfeil svg { animation: none; } }
 /* Übergang zwischen den Kapiteln (Johannes 30.12.): Fenster lockt, Schloss springt auf, Welt wird farbig (js/weltkarte.js, aufschliessen) */
 .wk-ort .wk-wappen.schloss, .wk-ort.zu .wk-wappen.schloss { width: 48px; height: 56px; left: 46px; top: 30px; background: none; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 4px 3px rgba(50, 22, 6, .4)); }
