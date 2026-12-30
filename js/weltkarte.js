@@ -51,6 +51,8 @@
   const nebel = () => !nebelProbe && (zuNoch.some(id => OSTEN.includes(id)) || (!geschafft('k6') && !CA.KAPITEL.some(c => OSTEN.includes(c.id) && c.stationen.some(s => CA.starsOf(s.id) > 0))));
   // Ein Turm, zwei Besuche: ab dem Schachcafé geht es unten weiter
   const turmId = () => (geschafft('k5c') || geschafft('k5b') || katzeBei === 'k5b' ? 'k5b' : 'k5');
+  // Wo das Kätzchen steht: beim nächsten Ort. Geht es nicht weiter (alles geschafft oder „Fortsetzung folgt“), beim letzten geschafften
+  const hier = () => { const n = CA.naechsteStation(), fertig = CA.KAPITEL.filter(c => ORTE[c.id] && CA.kapitelGeschafft(c)); return katzeBei || (n ? CA.KAPITEL[n.ci].id : fertig.length ? fertig[fertig.length - 1].id : 'k1'); };
   const heimName = () => { const k = CA.progress().kaetzchen, n = (k && k.name || '').trim(); return n ? (/[sßxz]$/i.test(n) ? n + '’' : n + 's') + ' Zuhause' : 'Mein Zimmer'; };
   const ordenZahl = () => { const O = window.ORDEN || []; return [O.filter(o => geschafft(o.kap)).length, O.length]; };
   const torOffen = () => (CA.turniertorOffen ? CA.turniertorOffen() : false);
@@ -112,7 +114,7 @@
   }
   function karteHtml() {
     const K = CA.KAPITEL, n = CA.naechsteStation(), [hat, alle] = ordenZahl(), offen = torOffen(), dunst = nebel(), turm = turmId(), markt = geschafft('k5b');
-    const fertigK10 = geschafft('k10'), jetzt = katzeBei || (n ? K[n.ci].id : fertigK10 ? 'k10' : '');
+    const jetzt = hier();
     const bauten = K.map((ch, ci) => ({ id: ch.id, ch, ci, y: ORTE[ch.id] && ORTE[ch.id][1] })).filter(b => b.y && b.id !== (turm === 'k5' ? 'k5b' : 'k5')).concat({ id: 'heim', y: ORTE.heim[1] }, { id: 'tor', y: ORTE.tor[1] }).sort((a, b) => a.y - b.y);
     // Bauwerke von hinten nach vorn
     const bau = bauten.map(({ id, ci }) => {
@@ -198,7 +200,6 @@
     const test = el.querySelector('#wk-lichten'); if (test) test.addEventListener('click', () => { nebelProbe = !nebelProbe; zeichne({ bleib: true }); });
     if (alt !== null && masse.nah) rolle().scrollLeft = alt * masse.s; else hinrollen(hier());
   }
-  const hier = () => katzeBei || (CA.naechsteStation() ? CA.KAPITEL[CA.naechsteStation().ci].id : 'k10');
   // Das Kätzchen hüpft eine Punktfolge entlang
   function huepfen(k, P, dauer) {
     const A = P[0], F = [], l = [0]; for (let i = 1; i < P.length; i++) l.push(l[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const G = l[l.length - 1] || 1;

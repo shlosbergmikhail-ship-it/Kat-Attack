@@ -100,6 +100,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(['insel', 'insel-orte', 'insel-turm', 'insel-bruecke', 'rang-creme', 'insel-nebel1', 'insel-nebel2', 'insel-nebel3'].every(b => require('fs').existsSync(path.join(root, 'bilder', b + '.webp'))), 'Alle Bilder der Insel sind da');
   bis(0); t(F().classList.contains('neblig') && ort(nr('k7')).classList.contains('osten') && !ort(nr('k6')).classList.contains('osten'), 'Am Anfang liegt der Osten im Nebel');
   doc.querySelector('.wk-ziel').click(); t(/glänzt etwas Goldenes/.test(doc.querySelector('#wk-hinweis').textContent) && !CA.kapitelOffen(nr('k10')), 'Pokal im Nebel: nur ein Hinweis, nichts geht auf');
+  { const alt = CA.naechsteStation; bis(1); CA.naechsteStation = () => null; CA.showHome(); const k = doc.querySelector('.wk-katze'); t(!!k && parseFloat(k.style.left) < 500 && !doc.querySelector('.wk-pin'), 'Nur Kapitel 1 offen und geschafft: Das Kätzchen bleibt beim Katzendorf'); CA.naechsteStation = alt; }
   bis(7); t(F().classList.contains('neblig') && !!doc.querySelector('.wk-turm.auf'), 'Nach dem zweiten Turmbesuch ist das Bootstor offen, der Nebel noch da');
   bis(8); t(!F().classList.contains('neblig'), 'Nach dem Fischmarkt ist der Nebel weg');
   leer(); P.stars['k8-spiessfeld'] = 2; CA.showHome(); t(!F().classList.contains('neblig'), 'Alter Spielstand mit Sternen im Osten: kein Nebel'); 
