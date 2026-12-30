@@ -2,26 +2,32 @@
 // Der König steht auf einem 3x3-Brett und fängt sie auf. Er geht immer nur einen Schritt und bleibt stehen, wo er ist: also vorausschauen, nicht nur schnell sein.
 // Lehrkraft 26.12.: Unter dem Brett liegt ein Heubett mit genau acht Plätzen, denn ein König hat acht Bauern. Wer nicht gefangen wird, plumpst hinein und bleibt sitzen. Ist das Heu voll,
 // fällt niemand mehr weich: Mira macht die Rutschen zu, das Spiel ist aus. Die erste langsame Runde ist zum Üben, danach wird das Heu wieder leer.
-// Danach wird es Welle für Welle schneller; so gibt es immer ein Ende und einen Rekord zum Überbieten.
+// Lehrkraft 30.12.: Die Rutschen enden auf halber Höhe ihres Feldes, und der König fängt mit einem Korb. Es wird Welle für Welle knapper, bleibt aber immer zu schaffen:
+// Früher lief die Uhr ohne Grenze schneller, ab der 6. Welle reichte die Zeit nicht mehr. Jetzt hat jeder Schritt eine feste Mindestzeit, und nach acht Wellen (64 Bauern) hat der Baron keine mehr.
 (function (root) {
   'use strict';
   // Felder 0 bis 8 (Zeile * 3 + Spalte, oben links beginnend); Rutschen 0 bis 2 links, 3 bis 5 rechts, jeweils von oben nach unten
   const MITTE = 4, feld = r => (r % 3) * 3 + (r < 3 ? 0 : 2), schritte = (a, b) => Math.max(Math.abs(a % 3 - b % 3), Math.abs((a / 3 | 0) - (b / 3 | 0)));
-  const SCHRITT = 650, GNADE = 420; // so viel Zeit bekommt ein Kind je Schritt; so lange wackelt der Bauer noch an der Kante
-  const STUFEN = [{ n: 5, dauer: 3800, abstand: 2700, zeigen: true }, { n: 8, dauer: 3100, abstand: 1750 }, { n: 8, dauer: 3300, abstand: 2300, paare: true }];
-  const LEBEN = 8, tempoVon = welle => 1 + 0.15 * Math.max(0, welle - 1), stufeVon = welle => (welle < 3 ? welle : welle % 2 ? 1 : 2); // Welle 0 = Üben, dann einzeln und zu zweit im Wechsel
+  const GNADE = 500; // so lange (ms) wackelt der Bauer noch an der Kante
+  const LEBEN = 8, WELLEN = 8, JE = 8, stufeVon = welle => (welle < 3 ? welle : welle % 2 ? 1 : 2); // Welle 0 = Üben, dann einzeln und zu zweit im Wechsel
+  // Zeiten einer Welle in echten Millisekunden: dauer = Rutschzeit, abstand = Pause zwischen zwei Ankünften, schritt = Zeit je Schritt des Königs, puffer = Zeit zum Schauen
+  function zeiten(welle) {
+    if (!welle) return { n: 5, dauer: 3800, abstand: 2700, schritt: 720, puffer: 300, zeigen: true };
+    const k = (Math.min(welle, WELLEN) - 1) / (WELLEN - 1), mix = (a, b) => Math.round(a + (b - a) * k), paare = stufeVon(welle) === 2;
+    return { n: JE, paare, dauer: mix(3100, 2100) + (paare ? 200 : 0), abstand: paare ? mix(2500, 1600) : mix(1950, 1250), schritt: mix(720, 560), puffer: mix(300, 100) };
+  }
   // Wann welcher Bauer unten ankommt. Zwischen zwei Ankünften ist immer genug Zeit für die nötigen Schritte.
-  function plan(stufe, rnd = Math.random, von = MITTE) {
-    const S = STUFEN[stufe], L = []; let t = S.dauer, ort = von, alt = -1;
-    for (let i = 0; i < S.n; i++) {
-      let r; do r = Math.floor(rnd() * 6); while (r === alt || (S.paare && i % 2 && schritte(feld(r), ort) < 1));
-      const weg = schritte(ort, feld(r)); if (i) t += Math.max(S.paare && i % 2 ? 0 : S.abstand, weg * SCHRITT);
-      L.push({ r, an: t, ab: t - S.dauer }); ort = feld(r); alt = r;
+  function plan(welle, rnd = Math.random, von = MITTE) {
+    const Z = zeiten(welle), L = []; let t = Z.dauer, ort = von, alt = -1;
+    for (let i = 0; i < Z.n; i++) {
+      let r; do r = Math.floor(rnd() * 6); while (r === alt || (Z.paare && i % 2 && schritte(feld(r), ort) < 1));
+      if (i) t += Math.max(Z.paare && i % 2 ? 0 : Z.abstand, schritte(ort, feld(r)) * Z.schritt + Z.puffer);
+      L.push({ r, an: t, ab: t - Z.dauer }); ort = feld(r); alt = r;
     }
     return L;
   }
   const sterne = gefangen => (gefangen >= 40 ? 3 : gefangen >= 20 ? 2 : 1);
-  const API = { feld, schritte, plan, sterne, STUFEN, SCHRITT, GNADE, LEBEN, tempoVon, stufeVon, MITTE };
+  const API = { feld, schritte, plan, zeiten, sterne, GNADE, LEBEN, WELLEN, JE, stufeVon, MITTE };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Bauernrutsche = API;
   const CA = root.CatAttack; if (!CA) return;
@@ -41,32 +47,46 @@
 
   // Das Heubett: acht Plätze unter dem Brett (Feldbreiten von links), Höhe des Heus
   const NEST = [0.75, 1.35, 1.95, 2.55, 3.15, 3.75, 4.35, 4.95], HEU = 4.5, SCHWERE = 13;
+  const HOCH = [0.54, 0.43, 0.43], REIN = 0.08; // so viel höher und weiter innen sitzen die Rutschen (wie in spiele.css)
+  // Lehrkraft 30.12.: oben hebt der König den Korb hoch, in der Mitte hält er ihn vor den Bauch, unten senkt er ihn (Oberkante in Anteilen des Feldes; mittlere Spalte etwas tiefer, damit die Krone frei bleibt)
+  const KORB_Y = [0.18, 0.36, 0.6], KORB_Y_MITTE = [0.3, 0.44, 0.6], KORB_X = [-0.04, 0.22, 0.48], korbY = q => (q % 3 === 1 ? KORB_Y_MITTE : KORB_Y)[q / 3 | 0];
+  function arme(q) { // von der Schulter zum Korbrand, im Hunderter-Raster des Feldes
+    const s = q % 3, y = Math.round(korbY(q) * 100) + 27, bogen = (x0, x1) => `M${x0} 62 Q${(x0 + x1) / 2 + (x1 > x0 ? 4 : -4)} ${(62 + y) / 2 + 9} ${x1} ${y}`;
+    return s === 1 ? bogen(27, 25) + bogen(73, 75) : s === 0 ? bogen(56, 47) : bogen(44, 53);
+  }
+  // Der Korb: hinten der Rand, dann die Bauern, davor das Geflecht
+  const KORB_HINTEN = '<svg viewBox="0 0 100 74" aria-hidden="true"><ellipse cx="50" cy="17" rx="45" ry="13" fill="#7A4A1E" stroke="#4A2A14" stroke-width="5"/></svg>';
+  const KORB_VORN = '<svg viewBox="0 0 100 74" aria-hidden="true"><path d="M5 18 Q50 42 95 18 L84 62 Q50 76 16 62 Z" fill="#D99A4A" stroke="#4A2A14" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke="#9A6227" stroke-width="3.5" stroke-linecap="round"><path d="M13 38 Q50 58 87 38"/><path d="M17 51 Q50 69 83 51"/><path d="M27 32 L32 64M42 36 L44 68M58 36 L56 68M73 32 L68 64"/></g><path d="M5 18 Q50 42 95 18" fill="none" stroke="#4A2A14" stroke-width="12" stroke-linecap="round"/><path d="M5 18 Q50 42 95 18" fill="none" stroke="#F0BD72" stroke-width="5.5" stroke-linecap="round"/></svg>';
 
   CA.TYPES.rutsche = (ctx, st) => {
     const wrap = document.querySelector('#app .board-wrap'), alt = wrap.querySelector('#board'); if (alt) alt.hidden = true;
     const fig = p => `background-image:url('${root.PIECE_IMG[p]}')`, e = document.createElement('div'); e.className = 'br-buehne';
     e.innerHTML = `<img class="br-baron" src="bilder/baron-lugt.webp?v=1" alt="" draggable="false">`
       + [0, 1, 2, 3, 4, 5].map(r => `<img class="br-rutsche ${r < 3 ? 'links' : 'rechts'}" data-r="${r}" style="--r:${r % 3}" src="bilder/rutsche.webp?v=1" alt="" draggable="false">`).join('')
-      + `<div class="br-brett" aria-label="Brett mit dem König">${Array.from({ length: 9 }, (_, q) => `<button type="button" class="br-f ${q % 2 ? 'dunkel' : 'hell'}" data-q="${q}" aria-label="Feld ${q + 1}"></button>`).join('')}<span class="br-koenig" style="${fig('K')}" aria-hidden="true"></span></div>`
+      + `<div class="br-brett" aria-label="Brett mit dem König">${Array.from({ length: 9 }, (_, q) => `<button type="button" class="br-f ${q % 2 ? 'dunkel' : 'hell'}" data-q="${q}" aria-label="Feld ${q + 1}"></button>`).join('')}<span class="br-koenig mitte" aria-hidden="true"><i class="br-kfig" style="${fig('K')}"></i><svg class="br-arme" viewBox="0 0 100 100"><path/><path/></svg><span class="br-korb">${KORB_HINTEN}<span class="br-drin">${[0, 1, 2].map(() => `<b style="${fig('P')}"></b>`).join('')}</span>${KORB_VORN}</span></span></div>`
       + '<div class="br-heu" aria-hidden="true"><img src="bilder/rutsche-heu.webp?v=2" alt=""><img src="bilder/rutsche-heu.webp?v=2" alt=""><img src="bilder/rutsche-heu.webp?v=2" alt=""></div>'
       + NEST.map(x => `<span class="br-nest" style="--x:${x}" aria-hidden="true"></span>`).join('') + '<div class="br-bauern" aria-hidden="true"></div>';
     wrap.appendChild(e);
-    const koenigEl = e.querySelector('.br-koenig'), felder = [...e.querySelectorAll('.br-f')], ebene = e.querySelector('.br-bauern'), baron = e.querySelector('.br-baron'), ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return true; } };
-    let koenig = MITTE, welle = 0, stufe = 0, gefangen = 0, verfehlt = 0, L = [], uhr = 0, tempo = 1, laeuft = false, nr = 0, letzte = 0, hinweisAb = 0;
+    const koenigEl = e.querySelector('.br-koenig'), drin = [...koenigEl.querySelectorAll('.br-drin b')], felder = [...e.querySelectorAll('.br-f')], ebene = e.querySelector('.br-bauern'), baron = e.querySelector('.br-baron'), ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return true; } };
+    let koenig = MITTE, welle = 0, stufe = 0, gefangen = 0, verfehlt = 0, L = [], uhr = 0, laeuft = false, nr = 0, letzte = 0, hinweisAb = 0;
     const zaehle = () => { ctx.counter(`${gefangen} gerettet`); };
     let sitzt = []; // welcher Bauer sitzt auf welchem Platz
     function zeichne() {
       koenigEl.style.setProperty('--x', koenig % 3); koenigEl.style.setProperty('--y', koenig / 3 | 0);
-      const hilfe = STUFEN[stufe].zeigen && laeuft ? L.find(b => !b.weg && uhr >= b.ab) : null;
+      ['links', 'mitte', 'rechts'].forEach((k, i) => koenigEl.classList.toggle(k, koenig % 3 === i)); // der Korb zeigt immer zur Rutsche
+      koenigEl.style.setProperty('--k', korbY(koenig)); koenigEl.dataset.hoehe = koenig / 3 | 0; koenigEl.querySelectorAll('.br-arme path').forEach(a => { const d = arme(koenig); if (a.getAttribute('d') !== d) a.setAttribute('d', d); });
+      const hilfe = zeiten(welle).zeigen && laeuft ? L.find(b => !b.weg && uhr >= b.ab) : null;
       felder.forEach((f, q) => { f.classList.toggle('geht', schritte(koenig, q) === 1); f.classList.toggle('ziel', !!hilfe && feld(hilfe.r) === q && q !== koenig); });
     }
+    const nochmal = (el, k) => { el.classList.remove(k); void el.offsetWidth; el.classList.add(k); };
+    let imKorb = 0; const korb = n => { imKorb = n; drin.forEach((d, i) => d.classList.toggle('da', i < n)); };
     function gehe(q) {
       const n = schritte(koenig, q); if (!n) return;
       if (n > 1) { // zu weit: zeigen, wie weit er kommt
         koenigEl.classList.remove('nein'); void koenigEl.offsetWidth; koenigEl.classList.add('nein'); e.classList.add('zeigt'); clearTimeout(gehe.t); gehe.t = setTimeout(() => e.classList.remove('zeigt'), 900);
         if (performance.now() > hinweisAb) { hinweisAb = performance.now() + 5000; ctx.say('Der König geht immer nur einen Schritt.', 'bad'); } return;
       }
-      koenig = q; ton(340, 0.05, 0.05); zeichne();
+      koenig = q; ton(340, 0.05, 0.05); zeichne(); nochmal(koenigEl, 'laeuft');
       if (laeuft) L.forEach(b => { if (b.wartet && !b.weg && feld(b.r) === koenig) fange(b); });
     }
     e.addEventListener('pointerdown', x => {
@@ -83,11 +103,12 @@
     // Ort eines Bauern in Feldbreiten, gemessen von der linken oberen Ecke der Bühne
     const R = () => 1.35; // wie --rb in spiele.css
     function setz(b, x, y, dreh, gr = 1) { if (b.el) b.el.style.transform = `translate(calc(var(--z) * ${x.toFixed(3)} - 50%), calc(var(--z) * ${y.toFixed(3)} - 100%)) rotate(${dreh.toFixed(1)}deg) scale(${gr})`; }
-    function ort(b, p) { const [x, y] = bahn(p), rb = R(), links = b.r < 3; return [links ? rb * (1 - x) : rb + 3 + rb * x, 0.72 + b.r % 3 + 0.12 + y * 0.9]; }
+    function ort(b, p) { const [x, y] = bahn(p), rb = R(), links = b.r < 3; return [links ? rb * (1 - x) + REIN : rb + 3 + rb * x - REIN, 0.72 + b.r % 3 + 0.12 - HOCH[b.r % 3] + y * 0.9]; }
     function fange(b) {
       b.weg = true; gefangen++; plopp(); zaehle(); if (gefangen === 1) ctx.say('Gefangen!', 'good');
-      koenigEl.classList.remove('freut'); void koenigEl.offsetWidth; koenigEl.classList.add('freut');
-      const el = b.el; if (!el) return; const q = feld(b.r), rb = R(); el.style.transition = ruhig() ? 'none' : 'transform .3s ease-out, opacity .3s ease-in .12s'; setz(b, rb + q % 3 + 0.5, 0.72 + (q / 3 | 0) + 0.45, 0, 0.55); el.style.opacity = 0; setTimeout(() => el.remove(), 480);
+      nochmal(koenigEl, 'freut'); const n = imKorb + 1, el = b.el; ctx.later(() => korb(n), ruhig() ? 0 : 220); imKorb = n; if (!el) return;
+      const q = feld(b.r), links = b.r < 3; el.style.transition = ruhig() ? 'none' : 'transform .24s ease-in, opacity .1s linear .2s'; // in den Korb hinein
+      setz(b, R() + q % 3 + (links ? 0.24 : 0.76), 0.72 + (q / 3 | 0) + korbY(q) + 0.25, 0, 0.5); el.style.opacity = 0; setTimeout(() => el.remove(), 380);
     }
     // Nicht gefangen: Der Bauer kippt über die Kante, fällt mit echter Schwerkraft, federt im Heu und rappelt sich auf einen freien Platz.
     function faellt(b) {
@@ -120,8 +141,8 @@
     function heuLeer() { sitzt.forEach(b => { if (!b || !b.el) return; b.raus = true; b.el.style.transition = 'transform .4s ease-in, opacity .4s'; setz(b, NEST[sitzt.indexOf(b)], HEU + 0.5, 0, 0.8); b.el.style.opacity = 0; setTimeout(() => b.el.remove(), 450); }); sitzt = []; }
     function bild(jetzt) {
       if (!ctx.alive() || !e.isConnected) return; const meins = nr; if (!laeuft) return;
-      const dt = document.hidden ? 0 : Math.min(60, jetzt - letzte); letzte = jetzt; uhr += dt * tempo;
-      const D = STUFEN[stufe].dauer;
+      const dt = document.hidden ? 0 : Math.min(60, jetzt - letzte); letzte = jetzt; uhr += dt;
+      const D = zeiten(welle).dauer;
       for (const b of L) {
         if (b.weg || uhr < b.ab) continue;
         if (!b.el) { b.el = document.createElement('i'); b.el.className = 'br-bauer'; b.el.style.cssText = fig('P'); ebene.appendChild(b.el); baron.classList.toggle('rechts', b.r > 2); baron.classList.remove('schubst'); void baron.offsetWidth; baron.classList.add('schubst'); b.tick = 0; }
@@ -136,16 +157,17 @@
       root.requestAnimationFrame(t => { if (meins === nr) bild(t); });
     }
     const SAETZE = ['Schau, wohin der Bauer rutscht! Stell den König davor.', 'Jetzt zählt es! Im Heu ist nur Platz für acht.', 'Zwei auf einmal! Wer ist zuerst unten?'];
-    function beginnen() { L = plan(stufe, Math.random, koenig); uhr = 0; laeuft = true; letzte = performance.now(); ctx.say(welle < 3 ? SAETZE[welle] : 'Jetzt wird es schneller!'); root.requestAnimationFrame(t => { letzte = t; bild(t); }); }
-    function naechste() { welle++; stufe = stufeVon(welle); tempo = tempoVon(welle); if (welle === 1) heuLeer(); zaehle(); ctx.say(welle < 3 ? SAETZE[welle] : 'Jetzt wird es schneller!'); ctx.later(beginnen, welle < 3 ? 900 : 300); }
-    function ende() {
+    function beginnen() { korb(0); L = plan(welle, Math.random, koenig); uhr = 0; laeuft = true; letzte = performance.now(); ctx.say(welle < 3 ? SAETZE[welle] : 'Jetzt wird es schneller!'); root.requestAnimationFrame(t => { letzte = t; bild(t); }); }
+    function naechste() { if (welle >= WELLEN) return ende(true); welle++; stufe = stufeVon(welle); if (welle === 1) heuLeer(); zaehle(); ctx.say(welle < 3 ? SAETZE[welle] : 'Jetzt wird es schneller!'); ctx.later(beginnen, welle < 3 ? 900 : 300); }
+    function ende(alle) {
       L.forEach(b => { if (!b.weg && b.el) { b.el.style.transition = 'opacity .4s'; b.el.style.opacity = 0; } }); zeichne();
       const alt = CA.rekord(st.id + '-bauern', gefangen), neuer = gefangen > alt;
-      ctx.later(() => { e.classList.add('zu'); ctx.say('Das Heu ist voll! Jetzt machen wir die Rutschen zu.', 'good'); }, 1500); // erst landet der Letzte
+      if (alle) { jubel(); nochmal(koenigEl, 'freut'); }
+      ctx.later(() => { e.classList.add('zu'); ctx.say(alle ? 'Geschafft! Der Baron hat keine Bauern mehr.' : 'Das Heu ist voll! Jetzt machen wir die Rutschen zu.', 'good'); }, alle ? 300 : 1500); // erst landet der Letzte
       ctx.later(() => ctx.finish(sterne(gefangen), `Du hast ${gefangen} Bauern aufgefangen! ` + (alt && neuer ? `Neuer Rekord! Vorher waren es ${alt}.` : alt ? `Dein Rekord: ${alt}.` : 'Das ist dein erster Rekord.')), 3900);
     }
-    function neu() { ctx.bump(); nr++; laeuft = false; ebene.innerHTML = ''; sitzt = []; e.classList.remove('zu'); koenig = MITTE; welle = stufe = gefangen = verfehlt = 0; tempo = 1; L = []; zeichne(); zaehle(); ctx.say(st.intro); ctx.later(beginnen, 2600); }
-    e.pruef = () => ({ koenig, welle, stufe, tempo, gefangen, verfehlt, uhr, laeuft, L }); e.gehe = gehe; // für Tests
+    function neu() { ctx.bump(); nr++; laeuft = false; ebene.innerHTML = ''; sitzt = []; e.classList.remove('zu'); koenig = MITTE; welle = stufe = gefangen = verfehlt = 0; korb(0); L = []; zeichne(); zaehle(); ctx.say(st.intro); ctx.later(beginnen, 2600); }
+    e.pruef = () => ({ koenig, welle, stufe, gefangen, imKorb, verfehlt, uhr, laeuft, L }); e.gehe = gehe; // für Tests
     ctx.buttons({ restart: neu }); neu();
   };
 })(typeof window !== 'undefined' ? window : globalThis);

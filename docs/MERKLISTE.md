@@ -13,6 +13,7 @@
 
 ## Prototyp „Die Bauernrutsche“ (Idee der Lehrkraft, 26.12., übernommen)
 - [x] Ersetzt das Schneckenrennen (`k1-koenig2`, Bonus): sechs Rutschen, 3x3-Brett, König geht immer einen Schritt und bleibt stehen; Schluss, wenn die acht Plätze im Heu voll sind (ein König hat acht Bauern), Übungsrunde zählt nicht, danach immer schneller; Rekord auf der Karte, Sterne ab 1/20/40 geretteten (`js/bauernrutsche.js`)
+- 30.12., Zweig `rutsche-korb` (auf der Prüfseite, noch nicht im Spiel; Lehrkraft): Rutschen enden auf halber Höhe des Feldes, der König fängt mit einem Korb (oben hoch gehoben, in der Mitte vor dem Bauch, unten tief; Bauern gucken heraus), das Tempo hat eine Grenze (je Schritt immer über eine halbe Sekunde), nach acht Wellen mit 64 Bauern ist der Baron leer und das Spiel gewonnen
 - Offen: gefällt es im Test? Tempo auf dem iPad; gerade hoch und runter als eigene Rutschen?
 
 ## Nur noch Kapitel 1 zum Testen (Lehrkraft 26.12.): andere Kapitel vorerst nicht anfassen
