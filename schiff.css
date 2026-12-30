@@ -49,3 +49,4 @@
 .kd-schiff.zu .sf-schiff { filter: grayscale(.7); } .kd-schiff.fertig .kd-haus-schild { background: #FBE3A0; } .kd-schiff.zu .kd-haus-schild { background: #E6DBC8; } .kd-schiff.lockt { animation: kd-lockt 2.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sf-arbeit, .sf-arbeit *, .fahrt .sf-segel, .fahrt .sf-schiff, .fahrt .sf-kiel, .fahrt .sf-crew img, .sf-boot, .sf-wellen, .sf-neu, .sf-glanz path, .sf-szene.fahrt .sf-boot, .kd-schiff.lockt { animation: none; } }
 @media (max-width: 480px) { .sf-punkte { gap: 2px; } .sf-punkte i { width: 11px; height: 11px; border-width: 2px; } }
+.sf-szene.antippbar { cursor: pointer; } .sf-szene.antippbar::after { content: '▶ Noch mal bauen'; position: absolute; right: 8px; bottom: 7px; padding: 4px 11px; border: 2.500px solid #4A2A14; border-radius: 14px; background: #FFFDF6; color: #4A2A14; font-size: 14px; font-weight: 800; } .sf-szene:focus-visible { outline: 4px solid #F2B33D; outline-offset: -4px; }

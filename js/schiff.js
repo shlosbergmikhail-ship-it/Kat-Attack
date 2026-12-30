@@ -50,6 +50,19 @@
     e.addEventListener('click', ev => { const b = ev.target.closest('[data-figur],[data-zu]'); if (!b && ev.target !== e) return; if (b && b.disabled) return; e.remove(); if (b && b.dataset.figur != null) o.waehle(+b.dataset.figur); else if (o.zu) o.zu(); });
     schritte.slice(1).forEach((z, i) => setTimeout(() => { if (!e.isConnected) return; const zu = i + 2 === schritte.length;
       e.querySelector('.sf-boot').innerHTML = bild(z, plus, true) + '<i class="sf-kiel"></i>'; e.querySelector('.sf-satz').textContent = zu ? satz : wort(z); if (fahrt && zu) e.querySelector('.sf-szene').classList.add('fahrt'); }, 2100 * (i + 1)));
+    // Johannes 30.12.: Schiff antippen → alles, was schon geschafft ist, wird im Zeitraffer noch einmal gebaut; ist es fertig, fährt es danach los
+    const szene = e.querySelector('.sf-szene'), warte = ms => new Promise(r => setTimeout(r, ms)); let film = schritte.length > 1 || fahrt;
+    if (film) setTimeout(() => { film = false; szene.classList.remove('fahrt'); }, 2100 * (schritte.length - 1) + (fahrt ? 10500 : 2100));
+    if (summe(n)) { szene.classList.add('antippbar'); szene.setAttribute('role', 'button'); szene.setAttribute('tabindex', '0'); szene.setAttribute('aria-label', 'Schiff: noch einmal beim Bauen zusehen'); }
+    const zeitraffer = async () => {
+      if (film || !summe(n)) return; film = true; szene.classList.remove('fahrt', 'antippbar'); const boot = e.querySelector('.sf-boot'), S = e.querySelector('.sf-satz'), z = { turm: 0, laeufer: 0, dame: 0, springer: 0, bauer: 0 };
+      const male = f => { boot.innerHTML = bild({ ...z }, f, true) + '<i class="sf-kiel"></i>'; };
+      male(''); S.textContent = 'Alle Mäuse an Deck! Wir bauen das Schiff noch einmal.'; await warte(900);
+      for (const [f] of ART) for (let i = 1; i <= Math.min(3, n[f]); i++) { if (!e.isConnected) return; z[f] = i; male(f); await warte(i === Math.min(3, n[f]) ? 1500 : 900); }
+      if (!e.isConnected) return; Object.assign(z, n); male(''); S.textContent = fertig ? 'Leinen los!' : satz; if (fertig) { await warte(500); szene.classList.add('fahrt'); await warte(10500); szene.classList.remove('fahrt'); S.textContent = satz; }
+      film = false; szene.classList.add('antippbar');
+    };
+    szene.addEventListener('click', zeitraffer); szene.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); zeitraffer(); } });
     document.body.appendChild(e); const b = e.querySelector('.sf-matrose:not([disabled]):not(.fertig)') || e.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true });
   }
   window.SCHIFF = { bild, zeige, zaehle };
