@@ -27,8 +27,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(doc.querySelectorAll('.wk-ort.stern').length === 5 && doc.querySelectorAll('.wk-boden polygon').length === 5 && /Stern der fünf Orden/.test(doc.querySelector('.wk-boden').textContent) && /0\/11/.test(doc.querySelector('#wk-tor').textContent) && !doc.querySelector('#wk-tor').classList.contains('offen'), 'Stern: 5 Sternorte, 5 Zacken, in der Mitte das Turniertor (zu, 0/11)');
   // Lehrkraft 21.12. (Karte 2,5D): jeder Ort ein Bauwerk auf einer Insel, gesperrte Orte grau, das Turniertor als Tor
   { const bau = id => doc.querySelector(`.wk-bauten [data-bau="${id}"]`);
-    t(doc.querySelectorAll('.wk-bauten .wk-bau[data-bau]').length === 15 && !!doc.querySelector('.wk-bauten .wk-bau.tor') && bau('k1').classList.contains('jetzt') && !bau('k1').classList.contains('zu') && bau('k2').classList.contains('zu') && !!bau('k1').querySelector('.wk-glanz') && !!ort(1).querySelector('.schloss svg'),
-      'Karte 2,5D: 15 Bauwerke und das Turniertor; Katzendorf leuchtet, gesperrte Orte grau mit Schloss im Wappen'); }
+    t(doc.querySelectorAll('.wk-bauten .wk-bau[data-bau]').length === 16 && !!doc.querySelector('.wk-bauten .wk-bau.tor') && bau('k1').classList.contains('jetzt') && !bau('k1').classList.contains('zu') && bau('k2').classList.contains('zu') && !!bau('k1').querySelector('.wk-glanz') && !!ort(1).querySelector('.schloss svg'),
+      'Insel: 14 Orte (ein Mattturm), Zuhause und Turniertor; Katzendorf leuchtet, gesperrte Orte grau mit Schloss im Wappen'); }
   t(ort(0).classList.contains('jetzt') && /Hier geht’s weiter/.test(doc.querySelectorAll('.wk-schild')[0].textContent) && ort(1).classList.contains('zu') && !!doc.querySelector('.wk-katze'), 'Anfang: Katzendorf leuchtet („Hier geht’s weiter“, Kätzchen dort), die anderen Orte sind zu');
   // Johannes 28.12.: das Zuhause des Kätzchens steht beim Katzendorf und führt ins Zimmer zurück
   { const name = () => doc.querySelector('.wk-heim-schild').textContent; t(name() === 'Mein Zimmer' && !!doc.querySelector('.wk-bauten .wk-heim-bau'), 'Haus beim Katzendorf: ohne Namen steht „Mein Zimmer“ darauf');
@@ -95,11 +95,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   CA.showHome(); await sleep(30);
   t(/🏆 Pokal/.test(doc.querySelectorAll('.wk-schild')[14].textContent) && ort(14).classList.contains('gold'), 'Alles geschafft: Turnier mit Pokal, Orte mit allen Sternen golden umrandet');
 
-  // 28.12.: gemeinsames Schachbrett, Schachkatzen
-  t(['karte-welten', 'karte-brett', 'karte-waechter'].every(b => require('fs').existsSync(require('path').join(__dirname, '..', 'bilder', b + '.webp'))) && doc.querySelectorAll('.wk-bauten [data-bau] image[href*="karte-welten"]').length === 7 && doc.querySelectorAll('.wk-bauten [data-bau] image[href*="karte-brett"]').length === 8 && doc.querySelectorAll('.wk-heim-bau image[href*="karte-welten"]').length === 1, 'Alle 15 Orte und das Zuhause stehen auf demselben Schachbrett');
-  t(doc.querySelectorAll('.wk-waechter.wach').length === 7, 'Alles geschafft: alle sieben Schachkatzen jubeln');
-  CA.KAPITEL[1].stationen.forEach(s => { P.stars[s.id] = 0; }); CA.showHome(); await sleep(30);
-  t(doc.querySelectorAll('.wk-waechter').length === 7 && !doc.querySelector('[data-bau="k2"] .wk-waechter.wach') && !!doc.querySelector('[data-bau="k1"] .wk-waechter.wach'), 'Ohne Orden schläft die Schachkatze des Ortes');
+  // 30.12.: Insel als Schachbrett, Nebel, ein Mattturm für zwei Besuche
+  const F = () => doc.querySelector('#weltkarte'), leer = () => { for (const k of Object.keys(P.stars)) delete P.stars[k]; }, bis = n => { leer(); CA.KAPITEL.slice(0, n).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 2; })); CA.showHome(); }, nr = id => CA.KAPITEL.findIndex(c => c.id === id);
+  t(['insel', 'insel-orte', 'insel-turm', 'insel-bruecke', 'rang-creme', 'insel-nebel1', 'insel-nebel2', 'insel-nebel3'].every(b => require('fs').existsSync(path.join(root, 'bilder', b + '.webp'))), 'Alle Bilder der Insel sind da');
+  bis(0); t(F().classList.contains('neblig') && ort(nr('k7')).classList.contains('osten') && !ort(nr('k6')).classList.contains('osten'), 'Am Anfang liegt der Osten im Nebel');
+  doc.querySelector('.wk-ziel').click(); t(/glänzt etwas Goldenes/.test(doc.querySelector('#wk-hinweis').textContent) && !CA.kapitelOffen(nr('k10')), 'Pokal im Nebel: nur ein Hinweis, nichts geht auf');
+  { const alt = CA.naechsteStation; bis(1); CA.naechsteStation = () => null; CA.showHome(); const k = doc.querySelector('.wk-katze'); t(!!k && parseFloat(k.style.left) < 500 && !doc.querySelector('.wk-pin'), 'Nur Kapitel 1 offen und geschafft: Das Kätzchen bleibt beim Katzendorf'); CA.naechsteStation = alt; }
+  bis(7); t(F().classList.contains('neblig') && !!doc.querySelector('.wk-turm.auf'), 'Nach dem zweiten Turmbesuch ist das Bootstor offen, der Nebel noch da');
+  bis(8); t(!F().classList.contains('neblig'), 'Nach dem Fischmarkt ist der Nebel weg');
+  leer(); P.stars['k8-spiessfeld'] = 2; CA.showHome(); t(!F().classList.contains('neblig'), 'Alter Spielstand mit Sternen im Osten: kein Nebel'); 
+  bis(4); t(ort(nr('k5b')).classList.contains('zweit') && !ort(nr('k5')).classList.contains('zweit') && doc.querySelectorAll('[data-bau="k5"], [data-bau="k5b"]').length === 1, 'Nur ein Mattturm auf der Insel, zuerst Kapitel 5');
+  bis(6); t(ort(nr('k5')).classList.contains('zweit') && ort(nr('k5b')).classList.contains('jetzt'), 'Nach dem Café steht dort der zweite Besuch'); ort(nr('k5b')).click();
+  t(doc.querySelectorAll('.wk-wahl [data-wohin^="k5"]').length === 2 && doc.querySelector('.wk-wahl .primary').dataset.wohin === 'k5b', 'Turm antippen: hinauf oder hinunter, hinunter ist hervorgehoben');
+  doc.querySelector('.wk-wahl [data-wohin="k5"]').click(); await sleep(40); t(!!doc.querySelector('.tk-welt'), 'Hinauf: Turmkarte von Kapitel 5');
+  CA.showHome(); ort(nr('k5b')).click(); doc.querySelector('.wk-wahl [data-wohin="k5b"]').click(); await sleep(40); t(/Mattturm II/.test(doc.querySelector('.kd-titel').textContent), 'Hinunter: Mattturm II');
 
   t(errors.length === 0, 'keine Skriptfehler' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(`\n${ok} OK, ${fail} FEHL`);

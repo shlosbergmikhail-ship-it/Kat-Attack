@@ -765,3 +765,17 @@ Modell `bfl-flux-2-klein-9b`, 30.12.2026, 42 Credits (mit allen Entwürfen). Que
 | 261 | Bauern-Maus schrubbt, Vorlage: Bild 253 | `asset_FTbtq3qVxHMp5cTvkuwjU9st` | 10261 |
 | 262 | Baron hat einen Teller vom Tisch geschubst, Vorlage: Bild 189 | `asset_YPpdNdTESgcPoPz72XJK6KJg` | 10161 |
 | 263 | Baron liegend, freigestellt, Vorlage: Bild 262 | `asset_KKLtNNu6e5hNPTnVyvM7ovyv` | 10271 |
+
+**264. Mattturm auf der Insel** (`bilder/insel-orte.webp`, 30.12.2026)
+
+Modell `bfl-flux-2-klein-9b`, 1 Lauf mit 4 Bildern (4 Credits), Seed 10301, Vorlage: Bild 155. Verwendet: `asset_rU7TjmE1CJfMcKsFSWKSvFC1`. Quelle `docs/bilder/figuren/insel-turm.jpg`. Alle anderen Bilder der Insel (Gelände, Orte, Pokal, Nebel) stammen aus Mikes Paket „Katzmandu-Inselwiesen v2“, zusammengesetzt mit `tools/weltkarte/insel.py`.
+
+**265. Bogenbrücke auf der Insel** (`bilder/insel-bruecke.webp`, 30.12.2026)
+
+Modell `bfl-flux-2-klein-9b`, 2 Läufe mit je 4 Bildern (8 Credits), Seeds 10401 (ohne Vorlage) und 10411 (Vorlage: Bild 264). Verwendet: `asset_poiYb9Aj1TW2saQdxZRM7sTy` (Seed 10411). Quelle `docs/bilder/figuren/insel-bruecke.jpg`, freigestellt mit `tools/weltkarte/bruecke.py`.
+
+**266 und 267. Mattturm mit Bootstor, geschlossen und offen** (`bilder/insel-turm.webp`, 30.12.2026)
+
+Modell `bfl-flux-2-klein-9b`, 2 Läufe mit je 3 Bildern (6 Credits), Vorlage: Bild 264. Verwendet: geschlossen `asset_caUAAvsNDMqC1VwC1nqpv5Qs` (Seed 10501), offen `asset_VsMxd2QkaDnVBA76M6M38ehi` (Seed 10511). Quellen `docs/bilder/figuren/insel-turm-zu.jpg` und `insel-turm-auf.jpg`, freigestellt mit `tools/weltkarte/turm.py`.
+
+Meer an den Seiten der Insel: 1 Lauf mit 4 Bildern (4 Credits, Seed 10601) nicht verwendet, das Meer ist mit `tools/weltkarte/meer.py` aus dem Inselbild weitergebaut.
