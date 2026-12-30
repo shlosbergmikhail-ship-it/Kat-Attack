@@ -161,11 +161,11 @@
     if (!opts.bleib) { ganz = null; nebelProbe = false; }
     if (zuNoch.some(id => STERN.includes(id))) ganz = true;
     const alt = opts.bleib && rolle() ? rolle().scrollLeft / masse.s : null;
-    const B = el.clientWidth || 1180, H = Math.max(420, (window.innerHeight || 820) - (el.getBoundingClientRect ? Math.max(0, el.getBoundingClientRect().top + (window.scrollY || 0)) : 64) - 8);
+    const probe = !geschafft('k6') && (nebel() || nebelProbe) && CA.kapitelOffen(kapNr('k7')); // nur im Testmodus
+    const B = el.clientWidth || 1180, H = Math.max(420, (probe ? -66 : 0) + (window.innerHeight || 820) - (el.getBoundingClientRect ? Math.max(0, el.getBoundingClientRect().top + (window.scrollY || 0)) : 64) - 8);
     const klein = Math.min(B / L.w, H / L.h), hoch = B / H < 0.85, nah = hoch ? Math.min(B / 700, H * .84 / L.h) : klein;
     const wahl = hoch && nah > klein * 1.25, zeigGanz = !wahl || (ganz === null ? !geschafft('k1') && !zuNoch.length : ganz), s = zeigGanz ? klein : nah, dunst = nebel();
     masse = { s, nah: !zeigGanz };
-    const probe = !geschafft('k6') && (dunst || nebelProbe) && CA.kapitelOffen(kapNr('k7')); // nur im Testmodus
     el.className = 'weltkarte insel' + (dunst ? ' neblig' : '') + (wahl && zeigGanz ? ' ueberblick' : '') + (masse.nah ? ' nah' : '') + (!zeigGanz && s < .52 || !wahl && s < .52 ? ' eng' : '');
     el.style.height = ''; el.style.setProperty('--k', r1(Math.min(1.9, Math.max(1, 1 / s)) * 100) / 100);
     el.innerHTML = `<div class="wk-rolle"><div class="wk-weite" style="width:${Math.round(L.w * s)}px;height:${Math.round(L.h * s)}px"><div class="wk-flaeche${opts.zoom ? ' wk-zoom' : ''}" style="width:${L.w}px;height:${L.h}px;transform:scale(${s})">${karteHtml()}</div></div></div>`
