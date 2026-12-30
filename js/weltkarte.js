@@ -56,10 +56,10 @@
   const torOffen = () => (CA.turniertorOffen ? CA.turniertorOffen() : false);
 
   // ---------- Wege ----------
-  const ZIEHT = { k3: 'Q303 538 401 538 Q498 538 575 466', k5: 'Q435 260 262 300', k5c: 'C157 365 123 403 123 439 L123 543 Q125 594 188 651' };
+  const ZIEHT = { k3: 'Q303 538 401 538 Q498 538 575 466', k5: 'Q435 260 262 300', k5c: 'C150 340 108 368 84 398 Q116 394 134 446 Q150 512 172 558' };
   const strecke = (a, b, mitte = '') => `M${ORTE[a].join(' ')} ${mitte} L${ORTE[b].join(' ')}`;
   const WEGE = { k1: strecke('heim', 'k1'), k2: strecke('k1', 'k2'), k3: strecke('k2', 'k3', ZIEHT.k3), k4: strecke('k3', 'k4'), k5: strecke('k4', 'k5', ZIEHT.k5), k5c: strecke('k5', 'k5c', ZIEHT.k5c) };
-  const KUESTENWEG = `M${ORTE.k5.join(' ')} ${'C157 365 128 395 125 424'} M124 566 Q132 604 188 651 L${ORTE.k5c.join(' ')}`; // sichtbar nur an Land, dazwischen liegt die Brücke
+  const KUESTENWEG = `M${ORTE.k5.join(' ')} C150 340 112 362 88 392`; // bis zur Bogenbrücke (tools/weltkarte/bruecke.py), sie endet am Schachcafé
   const MARKTWEG = strecke('k5', 'k6', 'Q325 394 401 466'), OSTWEG = strecke('k6', 'tor', 'L401 538 C480 627 737 552 910 493'), LAGERWEG = strecke('tor', 'kl', 'Q1218 375 1235 224'), ZIELWEG = strecke('kl', 'k10');
   const weg = (d, hell) => `<path d="${d}" stroke="#925323" stroke-opacity=".44" stroke-width="19" fill="none"/><path d="${d}" stroke="${hell ? '#FFE074' : '#FFF1C7'}" stroke-opacity="${hell ? 1 : .86}" stroke-width="13" stroke-linecap="round" stroke-dasharray="4 16" fill="none"/>`;
   // Weg des Kätzchens von einem Ort zum nächsten als Punktfolge
@@ -98,10 +98,8 @@
   function bodenSvg(jetzt) {
     const da = geschafft, frei = da('k6') && !zuNoch.some(id => OSTEN.includes(id)), [cx, cy] = ORTE.tor;
     let s = '<title>Stern der fünf Orden</title>' + Object.keys(WEGE).map(id => weg(id === 'k5c' ? KUESTENWEG : WEGE[id], da(id) || id === jetzt)).join('') + (da('k5c') ? weg(strecke('k5c', 'k1'), true) : '');
-    // Klappbrücke aus Holz über die Bucht (tools/weltkarte/bruecke.py): steht offen, damit die Boote aus dem Hafen kommen, und klappt zu, wenn das Kätzchen hinüberläuft
-    s += ['-offen', ''].map(a => `<image class="wk-bruecke${a ? ' offen' : ' zu'}" href="bilder/insel-bruecke${a}.webp?v=2" x="64" y="398" width="120" height="190"/>`).join('');
     // Wegweiser aus Holz auf den Klippen neben der Brücke: hinunter zum Café, danach zurück zum Turm
-    if (jetzt === 'k5c' || jetzt === 'k5b') s += `<g transform="translate(82 416)"><path d="M0 -6V30" stroke="#4A2A14" stroke-width="10" stroke-linecap="round"/><path d="M0 -6V29" stroke="#9A6330" stroke-width="6" stroke-linecap="round"/><g transform="${jetzt === 'k5b' ? 'scale(1 -1) translate(0 20)' : 'translate(0 -20)'}"><path d="M-10 -21H10V-1H20L0 21L-20 -1H-10Z" fill="#E2A65A" stroke="#4A2A14" stroke-width="3.500" stroke-linejoin="round"/><path d="M-6 -17H6V2H11L0 14L-11 2H-6Z" fill="#FFE3A6"/></g></g>`;
+    if (jetzt === 'k5c' || jetzt === 'k5b') s += `<g transform="translate(143 388) scale(.8)"><path d="M0 -6V30" stroke="#4A2A14" stroke-width="10" stroke-linecap="round"/><path d="M0 -6V29" stroke="#9A6330" stroke-width="6" stroke-linecap="round"/><g transform="${jetzt === 'k5b' ? 'scale(1 -1) translate(0 20)' : 'translate(0 -20)'}"><path d="M-10 -21H10V-1H20L0 21L-20 -1H-10Z" fill="#E2A65A" stroke="#4A2A14" stroke-width="3.500" stroke-linejoin="round"/><path d="M-6 -17H6V2H11L0 14L-11 2H-6Z" fill="#FFE3A6"/></g></g>`;
     if (da('k5b')) s += `<path d="M275 461H355" stroke="#764416" stroke-width="23"/><path d="M275 461H355" stroke="#E9B56C" stroke-width="18" stroke-dasharray="9 3"/><path d="M275 448H355M275 474H355" stroke="#7F491D" stroke-width="4"/>` + weg(MARKTWEG, true);
     if (torOffen()) s += weg(ZIELWEG, da('kl'));
     const spitze = STERN.map(id => ORTE[id]), innen = spitze.map((p, i) => p.map((v, j) => r1([cx, cy][j] + .29 * (v + spitze[(i + 1) % 5][j] - 2 * [cx, cy][j]))));
@@ -127,7 +125,8 @@
     }).join('');
     let s = `<div class="wk-land"><img src="bilder/insel.webp?v=1" alt="" draggable="false"></div>
       <svg class="wk-boden" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">${bodenSvg(zuNoch.length ? '' : jetzt)}</svg>
-      ${geschafft('k2') ? `<svg class="wk-meer${geschafft('k5') ? ' heim' : ''}${markt ? ' da' : ''}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">${segel(0)}${segel(1)}${zuNoch.some(id => id === 'k5c' || id === 'k5b') ? '' : `<g class="wk-kutter">${segel(1).replace('wk-segelt boot1', '')}</g>`}</svg>` : ''}
+      ${geschafft('k2') ? `<svg class="wk-meer${geschafft('k5') ? ' heim' : ''}${markt ? ' da' : ''}" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">${segel(0)}${segel(1)}<g class="wk-kutter">${segel(1).replace('wk-segelt boot1', '')}</g></svg>` : ''}
+      <img class="wk-bruecke" src="bilder/insel-bruecke.webp?v=3" alt="" draggable="false">
       <svg width="0" height="0" class="wk-farben" aria-hidden="true"><defs><radialGradient id="wk-sonne"><stop stop-color="#FFFDD5"/><stop offset=".23" stop-color="#FFEB72" stop-opacity=".96"/><stop offset=".63" stop-color="#FFC018" stop-opacity=".58"/><stop offset="1" stop-color="#FFB309" stop-opacity="0"/></radialGradient><linearGradient id="wk-strahl"><stop stop-color="#FFF5A8" stop-opacity="0"/><stop offset="1" stop-color="#FFF8B4" stop-opacity=".85"/></linearGradient></defs></svg>
       <div class="wk-bauten" aria-hidden="true">${bau}</div>`;
     K.forEach((ch, ci) => {
@@ -236,7 +235,6 @@
       schloss.forEach(s => s.classList.add('auf')); klang('auf'); await warte(620); if (!da()) return;
       ids.forEach((id, i) => { const g = q(`[data-bau="${id}"]`); if (g) { g.classList.add('erwacht'); g.classList.remove('zu'); } knopf[i].classList.remove('zu'); const sch = knopf[i].nextElementSibling; sch.querySelector('small').textContent = ''; sch.classList.remove('zu'); funken(id, F); });
       klang('farbe'); await warte(1050); if (!da()) return;
-      if (ziel === 'k5c' || ziel === 'k5b') { F.classList.add('bruecke-zu'); klang('klappe'); await warte(750); if (!da()) return; }
       const k = q('.wk-katze'); if (k && ORTE[katzeBei]) {
         const P = lauflinie(katzeBei, ziel), D = Math.min(3400, 130 * P.length + 500), A = huepfen(k, P, D);
         for (let i = 0; i < P.length - 1; i++) uhren.push(setTimeout(() => { if (!da()) return; const [a, b] = [P[i], P[i + 1]], t = document.createElement('i'); t.className = 'wk-tapse'; t.style.cssText = `left:${a[0]}px;top:${a[1]}px;rotate:${Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90)}deg`; t.innerHTML = TAPSE; F.appendChild(t); if (i % 2 === 0) klang('tapp'); }, D * (i + .5) / P.length));
@@ -253,7 +251,6 @@
     try {
       const ac = window.TON.kontext(), t0 = ac.currentTime + .02, ton = (f, w, d, laut, art = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(), t = t0 + w; o.type = art; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(laut, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .03); };
       if (was === 'ruetteln') [0, .14, .28, .42].forEach((w, i) => { ton(i % 2 ? 1150 : 980, w, .06, .05, 'square'); ton(210, w, .05, .08); });
-      else if (was === 'klappe') { [0, .12, .24, .36].forEach(w => ton(150, w, .07, .1, 'square')); ton(95, .5, .22, .3); }
       else if (was === 'auf') { ton(170, 0, .12, .2); ton(1400, 0, .09, .07, 'square'); ton(2100, .06, .25, .05, 'sine'); }
       else if (was === 'farbe') [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, i * .09, .5, .075, 'sine'));
       else ton(300, 0, .05, .045);

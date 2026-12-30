@@ -769,3 +769,7 @@ Modell `bfl-flux-2-klein-9b`, 30.12.2026, 42 Credits (mit allen Entwürfen). Que
 **264. Mattturm auf der Insel** (`bilder/insel-orte.webp`, 30.12.2026)
 
 Modell `bfl-flux-2-klein-9b`, 1 Lauf mit 4 Bildern (4 Credits), Seed 10301, Vorlage: Bild 155. Verwendet: `asset_rU7TjmE1CJfMcKsFSWKSvFC1`. Quelle `docs/bilder/figuren/insel-turm.jpg`. Alle anderen Bilder der Insel (Gelände, Orte, Pokal, Nebel) stammen aus Mikes Paket „Katzmandu-Inselwiesen v2“, zusammengesetzt mit `tools/weltkarte/insel.py`.
+
+**265. Bogenbrücke auf der Insel** (`bilder/insel-bruecke.webp`, 30.12.2026)
+
+Modell `bfl-flux-2-klein-9b`, 2 Läufe mit je 4 Bildern (8 Credits), Seeds 10401 (ohne Vorlage) und 10411 (Vorlage: Bild 264). Verwendet: `asset_poiYb9Aj1TW2saQdxZRM7sTy` (Seed 10411). Quelle `docs/bilder/figuren/insel-bruecke.jpg`, freigestellt mit `tools/weltkarte/bruecke.py`.
