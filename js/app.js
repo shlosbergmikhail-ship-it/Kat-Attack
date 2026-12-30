@@ -159,9 +159,11 @@
   }
   // Johannes 30.12.: Übergang zwischen den Kapiteln. Prüfung → Orden und Geschenk → Zimmer → Sprung aus dem Fenster (nach Kapitel 1 mit Hafenfilm) →
   // Landkarte: Das Schloss springt auf, die Welt wird farbig, das Kätzchen läuft hin. progress.weltNeu = { von, nach } merkt sich, was noch aufgeht.
-  const neueWelten = ci => KAPITEL.filter((c, j) => (c.voraus || []).includes(KAPITEL[ci].id) && vorausKapitel(j).every(kapitelGeschafft) && !c.stationen.some(x => starsOf(x.id) > 0)).map(c => c.id);
+  const IMMER_AUF = KEY === 'catattack-pruefseite'; // Prüfseite: bei jeder bestandenen Prüfung wieder zeigen, auch wenn dort schon alles gespielt ist
+  const unbespielt = c => IMMER_AUF || !c.stationen.some(x => starsOf(x.id) > 0), filmDran = () => (IMMER_AUF || !seen('hafenfilm')) && !!window.Vorspann;
+  const neueWelten = ci => KAPITEL.filter((c, j) => (c.voraus || []).includes(KAPITEL[ci].id) && vorausKapitel(j).every(kapitelGeschafft) && unbespielt(c)).map(c => c.id);
   function weltNeu() { // noch nicht aufgeschlossen; hat das Kind dort schon gespielt, ist nichts mehr zu zeigen
-    const w = progress.weltNeu, nach = w && !NUR_K1 ? (w.nach || []).filter(id => kapIdx(id) >= 0 && !KAPITEL[kapIdx(id)].stationen.some(x => starsOf(x.id) > 0)) : [];
+    const w = progress.weltNeu, nach = w && !NUR_K1 ? (w.nach || []).filter(id => kapIdx(id) >= 0 && unbespielt(KAPITEL[kapIdx(id)])) : [];
     return nach.length && kapIdx(w.von) >= 0 ? { von: w.von, nach } : null;
   }
   function weltGezeigt() { delete progress.weltNeu; store.save(progress); }
@@ -615,7 +617,7 @@
     const neuOrden = hat.some(o => !(progress.ordenGesehen || []).includes(o.kap));
     const frisch = hat.filter(o => !(progress.ordenGesehen || []).includes(o.kap)).pop(); // nur der neueste Orden blinkt
     const welt = weltNeu(), neuOrt = !!welt || !!n && n.ci > (progress.karteGesehen || 0);
-    if (welt && welt.von === KAPITEL[0].id && !seen('hafenfilm') && window.Vorspann) Vorspann.vorladen('hafen');
+    if (welt && welt.von === KAPITEL[0].id && filmDran()) Vorspann.vorladen('hafen');
     const schild = namensschild(), hallo = gruss(), ankunft = !!(opts && opts.ankunft);
     // Nur eine Sache leuchtet: erst der neue Orden, dann der neue Ort, dann der Schrank (beim Gruß immer das Fenster)
     const [zi, ziNeu] = zimmerDinge(); stehtDa = zi; const kartonZu = zi.has('karton') && !progress.kartonOffen;
@@ -782,7 +784,7 @@
     $('#z-weiter').addEventListener('click', () => { if (welt) return $('#z-karte').click(); if (n) openStation(n.ci, n.i); else showHome(); });
     $('#z-karte').addEventListener('click', () => {
       // Der Hafenfilm startet erst nach dem Sprung. Handys erlauben den Ton nur, wenn der Film schon im Antippen angefasst wurde (Vorspann.wecken)
-      const mitFilm = welt && welt.von === KAPITEL[0].id && !seen('hafenfilm') && window.Vorspann; if (mitFilm) Vorspann.wecken('hafen');
+      const mitFilm = welt && welt.von === KAPITEL[0].id && filmDran(); if (mitFilm) Vorspann.wecken('hafen');
       const hin = () => { const film = mitFilm ? hafenfilm('Zur Landkarte') : null; showHome({ zoom: true, film }); }; if (!CatAttack.fenster) return hin();
       clearTimeout(landung); if (imSprung) imSprung.ab(); if (wende) { wende.ab(); wende = null; } kz.classList.remove('ohren', 'schreck', 'tatzt', 'links'); stillsitzen(kz); stopSpeak(); if (window.STIMME) STIMME.still();
       const b = kz.querySelector('.kz-figur > img'); if (kz.animate) { kz.dataset.haltung = 'sitzt'; b.src = sprungbild.src; }
@@ -1133,7 +1135,7 @@
         if (ctx.mitHilfe && stars > 2) stars = 2;
         if (ctx.mitHilfe && stars > 0) text = (text || '') + ' Mit Hilfe geschafft! Ohne Hilfe kannst du den Orden später noch vergolden.';
         if (st.boss) { progress.fehlversuche = progress.fehlversuche || {}; if (stars === 0) progress.fehlversuche[st.id] = (progress.fehlversuche[st.id] || 0) + 1; store.save(progress); }
-        const bossNeu = st.boss && stars > 0 && !starsOf(st.id);
+        const bossNeu = st.boss && stars > 0 && (IMMER_AUF || !starsOf(st.id));
         const ordenNeu = st.boss && stars > 0 && !starsOf(st.id) && ordenVon(ch); // erste bestandene Prüfung eines Ortes mit Orden
         if (stars > 0) setStars(st.id, stars);
         logResult(st.id, stars, false);
