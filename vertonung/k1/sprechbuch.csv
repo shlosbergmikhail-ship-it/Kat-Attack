@@ -33,7 +33,7 @@ k1-thron-1-rot;katze;Katze;Optional;;rot;Ich halte ihn warm!;Ich halte ihn warm!
 k1-thron-1-grau;katze;Katze;Optional;;grau;Ich setz mich so lange hin.;Ich setz mich so lange hin.;Kurzer Einwurf. Erst nach der Hauptstimme sprechen.;story.js;k1-thron-1-grau.wav
 k1-thron-1-sw;katze;Katze;Optional;;sw;Dann holen wir ihn her!;Dann holen wir ihn her!;Kurzer Einwurf. Erst nach der Hauptstimme sprechen.;story.js;k1-thron-1-sw.wav
 k1-thron-1-creme;katze;Katze;Optional;;creme;Was ist unter der Haube?;Was ist unter der Haube?;Kurzer Einwurf. Erst nach der Hauptstimme sprechen.;story.js;k1-thron-1-creme.wav
-k1-thron-2;baron;Geschichte;Kern;;k1.thron;Was für hübsche Teller hier oben. Ob die wohl runterfallen, wenn ich … Hoppla.;Was für hübsche Teller hier oben. Ob die wohl runterfallen, wenn ich … Hoppla.;Unschuld heucheln. Vor „Hoppla“ kurz warten.;story.js;k1-thron-2.wav
+k1-thron-2;baron;Geschichte;Kern;;k1.thron;Was für ein hübsch gedeckter Tisch. Ob die Teller wohl runterfallen, wenn ich … Hoppla.;Was für ein hübsch gedeckter Tisch. Ob die Teller wohl runterfallen, wenn ich … Hoppla.;Unschuld heucheln. Vor „Hoppla“ kurz warten.;story.js;k1-thron-2.wav
 k1-thron-2-rot;katze;Katze;Optional;;rot;Pfoten weg!;Pfoten weg!;Kurzer Einwurf. Erst nach der Hauptstimme sprechen.;story.js;k1-thron-2-rot.wav
 k1-thron-2-grau;katze;Katze;Optional;;grau;Nicht den Kuchenteller!;Nicht den Kuchenteller!;Kurzer Einwurf. Erst nach der Hauptstimme sprechen.;story.js;k1-thron-2-grau.wav
 k1-thron-2-sw;katze;Katze;Optional;;sw;Das war kein Versehen.;Das war kein Versehen.;Kurzer Einwurf. Erst nach der Hauptstimme sprechen.;story.js;k1-thron-2-sw.wav
