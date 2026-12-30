@@ -597,33 +597,9 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .wk-unter { flex: 1; font-weight: 700; font-size: 15px; opacity: .95; }
 @media (max-width: 640px) { .wk-unter { display: none; } }
 .weltkarte { position: relative; overflow: hidden; background: #EAF0D8; margin-bottom: 14px; }
-.wk-flaeche { position: absolute; top: 0; transform-origin: 0 0; color: #4A2A14; }
 .wk-zoom { animation: wk-zoom .7s cubic-bezier(.3, .9, .3, 1) both; }
 @keyframes wk-zoom { 0% { opacity: .3; clip-path: inset(18% 30% 45% 30% round 24px); } 100% { opacity: 1; clip-path: inset(-60px -60px -60px -60px round 0); } }
-.wk-boden { position: absolute; left: 0; top: 0; }
-.wk-ort { position: absolute; width: 140px; height: 136px; border-radius: 40%; border: 0; background: transparent; box-shadow: none; padding: 0; z-index: 1; cursor: pointer; }
-/* 2,5D (Lehrkraft 21.12.): Bauwerke auf Inseln in .wk-bauten; der Knopf liegt unsichtbar darüber, das Wappen zeigt das Symbol */
-.wk-bauten { position: absolute; left: 0; top: 0; pointer-events: none; }
-.wk-bau.zu { filter: grayscale(.9) brightness(1.12) contrast(.7); }
-.wk-glanz { animation: wk-glanz 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes wk-glanz { 0%, 100% { opacity: .95; } 50% { opacity: .25; } }
-.wk-wimpel { animation: wk-wimpel 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 0 50%; }
-@keyframes wk-wimpel { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.8) skewY(4deg); } }
-.wk-nebel { animation: wk-nebel 6s ease-in-out infinite; }
-@keyframes wk-nebel { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
-.wk-wappen { position: absolute; right: -6px; top: -8px; width: 38px; height: 38px; border-radius: 50%; background: #FFFDF8; border: 3px solid #4A2A14; box-shadow: 0 3px 0 #4A2A14; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; }
-.wk-ort.fertig .wk-wappen { background: #DDE2EA; }
-.wk-ort.gold .wk-wappen { background: #F2B33D; box-shadow: 0 3px 0 #4A2A14, 0 0 0 4px #FFE08A; }
-.wk-ort.zu { cursor: default; } .wk-ort.zu .wk-wappen { background: #E2D8C6; font-size: 16px; }
-.wk-ort.jetzt .wk-wappen { animation: wk-hupf 1.4s ease-in-out infinite; }
-@keyframes wk-hupf { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes wk-puls { 0%, 100% { box-shadow: 0 6px 0 #4A2A14, 0 0 0 6px #F2B33D; } 50% { box-shadow: 0 6px 0 #4A2A14, 0 0 0 16px rgba(242, 179, 61, .35); } }
-.wk-schild { position: absolute; width: 180px; text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 1; }
-.wk-schild b { background: #FFFDF8; border: 2px solid #4A2A14; border-radius: 10px; padding: 2px 8px; font-size: 15px; line-height: 1.2; }
-.wk-schild small { font-size: 13px; font-weight: 800; color: #9A8A74; }
-.wk-schild small.ok { color: #3E7A2E; } .wk-schild small.weiter { color: #A8542A; }
-.wk-schild.zu b { opacity: .6; }
-.wk-katze { position: absolute; width: 52px; height: 52px; pointer-events: none; z-index: 2; filter: drop-shadow(0 5px 0 rgba(74, 42, 20, .25)); }
 .wk-hinweis { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(560px, 90%); background: #FFFDF8; border: 3px solid #4A2A14; border-radius: 16px; box-shadow: 0 5px 0 #4A2A14; padding: 10px 16px; font-size: 17px; font-weight: 700; text-align: center; color: #4A2A14; z-index: 3; }
 .wackeln { animation: kd-wackeln .4s; }
 @media (prefers-reduced-motion: reduce) { .wk-zoom, .wk-ort.jetzt .wk-wappen, .wk-stein.jetzt, .wk-glanz, .wk-wimpel, .wk-nebel { animation: none; } }
@@ -650,12 +626,8 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .wk-werkzeuge { padding: 8px 16px 20px; }
 .kapitel-liste > summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 8px 0; }
 /* Stern der fünf Orden (Lehrkraft 19.12.): Sternorte und Turniertor */
-.wk-ort.stern.fertig .wk-wappen { border-color: #8E6212; }
 /* Turniertor in der Mitte des Sterns (Lehrkraft 19.12.) */
-.wk-tor { position: absolute; width: 92px; height: 92px; border: 0; background: transparent; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; z-index: 1; padding: 0; }
 
-.wk-tor small { font-size: 15px; font-weight: 800; color: #4A2A14; background: #FFFDF8; border: 2px solid #4A2A14; border-radius: 10px; padding: 0 8px; margin-bottom: -26px; }
-.wk-tor.offen small { background: #F2B33D; }
 .trainingsweg-titel { margin: 22px 0 4px; font-size: 20px; }
 
 /* Turnierbaum des K.-o.-Turniers (Lehrkraft 20.12.) */
@@ -909,9 +881,6 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .home.zimmer .objekt { position: absolute; min-height: 0; margin: 0; padding: 0; display: block; background: none; border: 0; box-shadow: none; border-radius: 3cqw; }
 .home.zimmer .objekt.schrank { left: .4%; top: 24%; width: 20.6%; height: 56%; }
 .home.zimmer .objekt.karte { left: 23%; top: .8%; width: 45%; height: 42%; }
-.wandkarte { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1248 / 948; filter: drop-shadow(0 .6cqw .5cqw rgba(60, 30, 10, .45)); }
-.wandkarte img, .wandkarte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wandkarte .wk-bau.zu { filter: none; opacity: .5; } .wandkarte .wk-glanz { animation: none; }
 .home.zimmer .objekt.regal-moebel { left: 68%; top: 27%; width: 30%; height: 53%; }
 .home.zimmer .objekt:active { transform: none; box-shadow: none; }
 .schildchen { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); box-sizing: border-box; width: 98%; padding: .7cqw .4cqw .9cqw; display: flex; flex-direction: column; align-items: center; background: #fff4e0; border: max(2px, .45cqw) solid var(--ink); border-radius: 2cqw; box-shadow: 0 .5cqw 0 var(--ink); line-height: 1.15; }
@@ -963,13 +932,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .schrank-vorschau .kz-figur.gross { margin-top: 26px; }
 
 /* ----- Gemalte Landkarte auf Pergament (Lehrkraft 23.12.) ----- */
-.weltkarte { background: #7a4d2b linear-gradient(90deg, rgba(0, 0, 0, .16) 0 2px, transparent 2px 100%) 0 0 / 120px 100%; }
-.wk-pergament { position: absolute; max-width: none; user-select: none; }
-.wk-bau.zu { filter: saturate(.55) brightness(1.08); }
-.wk-schild.zu b { opacity: .85; color: #6b5a40; }
-.wk-schild small { background: rgba(255, 248, 230, .82); border-radius: 8px; padding: 0 6px; }
-.wk-schild.zu small { display: none; }
-.wk-katze { width: 54px; height: 87px; } .kd-katze { width: 54px; height: 87px; margin-top: -29px; }
+.kd-katze { width: 54px; height: 87px; margin-top: -29px; }
 .wk-katze img, .kd-katze img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 2px rgba(60, 30, 10, .4)); }
 
 /* ----- Gemalte Dorfkarte (Lehrkraft 23.12.): Tafel mit dem Namen, Holzbrücke über den Bach ----- */
@@ -1302,8 +1265,6 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .mein-kaetzchen.springt .kz-figur { top: 0; } .mein-kaetzchen.springt .kz-figur > img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; object-position: 50% 100%; clip-path: none; transition: none; }
 .fe-decke { position: fixed; inset: 0; z-index: 70; background: #bfe3ea; pointer-events: none; }
 /* Draußen: Die Karte ist Landschaft bis zum Bildschirmrand */
-.weltkarte { background: #c8b653; }
-.wk-land { position: absolute; top: 0; overflow: hidden; } .wk-land img { position: absolute; max-width: none; user-select: none; }
 .wk-zoom { animation: wk-ankommen .35s ease-out both; }
 .wk-zoom .wk-katze { animation: wk-landen .45s .25s cubic-bezier(.3, 0, .6, 1) both; }
 @keyframes wk-ankommen { from { opacity: .4; } }
@@ -1314,9 +1275,6 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 @keyframes fe-funkeln { from { opacity: .35; } }
 .fe-strahl { transform-origin: 117px 382px; animation: fe-strahl 7s ease-in-out infinite alternate; }
 @keyframes fe-strahl { from { transform: rotate(-16deg); } to { transform: rotate(9deg); } }
-.wk-land::after { content: ''; position: absolute; inset: 0; mix-blend-mode: multiply; }
-.weltkarte[data-zeit=morgen] .wk-land::after { background: #ffe8de; } .weltkarte[data-zeit=abend] .wk-land::after { background: #fbd0bd; } .weltkarte[data-zeit=nacht] .wk-land::after { background: rgba(30, 48, 116, .6); mix-blend-mode: normal; }
-.weltkarte[data-zeit=nacht] { background: #626673; } .weltkarte[data-zeit=nacht] .wk-boden text { fill: #fff6dc; }
 @media (prefers-reduced-motion: reduce) { .fe-stern, .fe-strahl { animation: none; } }
 .home.zimmer { --vh: 100vh; } @supports (height: 100svh) { .home.zimmer { --vh: 100svh; } } /* iPhone: Höhe ohne die Leisten von Safari */
 /* ----- Fensterplatz: das Zimmer neu geordnet (Lehrkraft 27.12.: „klar strukturiert, nicht zu viel, aber einladend“) -----
@@ -1501,12 +1459,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 @media (min-aspect-ratio: 1/1) and (min-width: 760px) { .app:has(> .wahl.von-start) { max-width: 900px; } .home.wahl.von-start { padding: 14px 22px 16px; margin: auto; width: calc(100% - 24px); box-sizing: border-box; } .home.wahl.von-start .kz-wahl { grid-template-columns: repeat(4, minmax(0, 1fr)); } .home.wahl.von-start h1 { margin: 0; } .home.wahl.von-start .sub { margin: 2px 0 10px; }
   .home.wahl.von-start .kz-label { margin-top: 10px; } .home.wahl.von-start .row { margin-top: 10px; } }
 @media (min-aspect-ratio: 1/1) and (min-width: 760px) and (max-height: 600px) { .home.wahl.von-start .kz-btn .kz-figur { width: clamp(48px, 15vh, 84px); } .home.wahl.von-start .kz-btn { padding: 4px 6px; } }
-/* Zuhause des Kätzchens auf der Weltkarte (Johannes 28.12., js/weltkarte.js) */
-.wk-heim { position: absolute; width: 124px; height: 132px; padding: 0; border: 0; border-radius: 40px; background: transparent; box-shadow: none; cursor: pointer; z-index: 1; }
-.wk-heim-schild { position: absolute; width: 180px; text-align: center; pointer-events: none; z-index: 1; } .wk-heim-schild b { display: inline-block; background: #FFE9B8; border: 2px solid #4A2A14; border-radius: 10px; padding: 2px 8px; font-size: 15px; line-height: 1.2; }
-.wk-heim-licht { opacity: 0; } .weltkarte[data-zeit=morgen] .wk-heim-licht { opacity: .35; } .weltkarte[data-zeit=abend] .wk-heim-licht { opacity: .8; } .weltkarte[data-zeit=nacht] .wk-heim-licht { opacity: 1; }
 /* Weltkarte: alle Welten auf dem Schachbrett (Johannes 28.12.); Schloss mitten auf dem Brett, goldenes Schild bei allen Sternen */
-.wk-wappen { right: auto; left: 51px; top: 36px; } .wk-schild.gold b { background: #FFDF80; border-color: #8E6212; }
 
 /* Schlafen auf dem Schrank: Pfote und Schwanz hängen über die Kante (28.12.) */
 .home.zimmer .mein-kaetzchen[data-platz=schrank][data-haltung=lang] { left: 11.6%; bottom: 65.9%; width: 23%; aspect-ratio: 720 / 479; }
@@ -1563,7 +1516,6 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 @keyframes kd-pfeil { 0%, 100% { transform: translateX(-7px) scale(.94); } 50% { transform: translateX(7px) scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .kd-pfeil svg { animation: none; } }
 /* Übergang zwischen den Kapiteln (Johannes 30.12.): Fenster lockt, Schloss springt auf, Welt wird farbig (js/weltkarte.js, aufschliessen) */
-.wk-ort .wk-wappen.schloss, .wk-ort.zu .wk-wappen.schloss { width: 48px; height: 56px; left: 46px; top: 30px; background: none; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 4px 3px rgba(50, 22, 6, .4)); }
 .wk-wappen.schloss svg { display: block; width: 100%; height: 100%; overflow: visible; } .schloss .buegel { transform-box: fill-box; transform-origin: 85% 100%; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1); }
 .schloss.ruettelt { animation: wk-ruettelt .35s ease-in-out 2; } .schloss.auf { animation: wk-schloss-ab .62s ease-in forwards; } .schloss.auf .buegel { transform: translateY(-9px) rotate(38deg); }
 @keyframes wk-ruettelt { 0%, 100% { transform: none; } 25% { transform: rotate(-13deg) scale(1.12); } 75% { transform: rotate(13deg) scale(1.12); } }
@@ -1575,4 +1527,53 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .wk-ruhig .wk-katze { animation: none; } .wk-ort.eben-auf::after { content: ''; position: absolute; inset: 0; border-radius: 45%; box-shadow: 0 0 0 5px #FFE082, 0 0 24px 8px rgba(255, 210, 63, .7); animation: wk-lockt 1.4s ease-in-out 4 both; } @keyframes wk-lockt { 0%, 100% { opacity: 0; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.04); } }
 .welt-neu .fe-rahmen::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 3cqw 1.4cqw rgba(255, 214, 92, .95), inset 0 0 9cqw 3cqw rgba(255, 224, 130, .55); animation: fe-lockt 1.8s ease-in-out infinite; } @keyframes fe-lockt { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .wk-bau { transition: none; } .wk-ort.eben-auf::after { animation: none; } .welt-neu .fe-rahmen::after { animation: none; opacity: .7; } }
-.wk-schild small:empty { display: none; }
+
+/* Die Insel (Mike und Johannes 30.12.2026, js/weltkarte.js). Fläche 1672 × 941, --k gleicht kleine Bildschirme aus, damit Schilder lesbar bleiben */
+.weltkarte.insel { background: #0f86a6; overflow: hidden; } .insel[data-lage=quer] .wk-weite { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.wk-rolle { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; } .wk-rolle::-webkit-scrollbar { display: none; }
+.wk-weite { position: relative; margin: 0 auto; overflow: hidden; }
+.wk-flaeche { position: absolute; left: 0; top: 0; transform-origin: 0 0; color: #4A2A14; cursor: pointer; }
+.wk-land, .wk-land img, .wk-boden, .wk-meer, .wk-bauten, .wk-nebel, .wk-nebel img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.wk-bauten, .wk-boden, .wk-meer, .wk-nebel, .wk-farben { pointer-events: none; } .wk-farben { position: absolute; }
+.wk-land::after { content: ''; position: absolute; inset: 0; mix-blend-mode: multiply; }
+.weltkarte[data-zeit=morgen] .wk-land::after { background: #ffe8de; } .weltkarte[data-zeit=abend] .wk-land::after { background: #fbd0bd; } .weltkarte[data-zeit=nacht] .wk-land::after { background: rgba(24, 40, 104, .56); mix-blend-mode: normal; }
+.weltkarte.insel[data-zeit=nacht] { background: #0f3f5e; } .weltkarte[data-zeit=nacht] .wk-bild, .weltkarte[data-zeit=nacht] .wk-bau.tor > svg { filter: brightness(.8) saturate(.92); } .weltkarte[data-zeit=nacht] .wk-boden { filter: brightness(.82); } .weltkarte[data-zeit=nacht] .wk-nebel { filter: brightness(.78) saturate(1.2); }
+.wk-bau { position: absolute; } .wk-bild { position: absolute; inset: 0; background: url(bilder/insel-orte.webp?v=1) no-repeat; background-size: 600% 300%; transition: filter 1s ease; }
+.wk-bau.zu .wk-bild { filter: saturate(.5) brightness(.96); } .weltkarte[data-zeit=nacht] .wk-bau.zu .wk-bild { filter: saturate(.45) brightness(.7); }
+.wk-bau.tor > svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 3px rgba(97, 64, 18, .5)); }
+.wk-glanz { position: absolute; left: -6%; right: -6%; top: 56%; bottom: -4%; border-radius: 50%; background: rgba(255, 224, 105, .55); box-shadow: 0 0 0 4px #fffbd4, 0 0 14px 7px #ffa91c, 0 0 32px 12px #fff47a; animation: wk-glanz 1.6s ease-in-out infinite; } @keyframes wk-glanz { 50% { opacity: .45; } }
+.wk-pin { position: absolute; z-index: 5; pointer-events: none; width: calc(34px * min(var(--k), 1.7)); translate: -50% -50%; animation: wk-pin 2s ease-in-out infinite; filter: drop-shadow(0 3px 2px #74300b); } .wk-pin svg { display: block; } @keyframes wk-pin { 50% { transform: translateY(-9px); } }
+.wk-spur { position: absolute; width: 600px; height: 600px; overflow: visible; }
+.wk-luke { position: absolute; left: 25.200%; top: 73.500%; width: 11.500%; height: 15%; border-radius: 48% 48% 0 0; overflow: hidden; } .wk-luke::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #763c20 0 9%, #ad6a32 10% 27%); border: 1px solid #4a2a14; box-shadow: inset 0 3px #41250c66; } .wk-luke.auf::before { transform: translateY(-100%); } .wk-luke.auf.eben::before { animation: wk-luke 1.4s .5s ease both; } @keyframes wk-luke { from { transform: none; } }
+.wk-luke.auf { background: radial-gradient(circle at 50% 70%, #ffd76a 0, #ff9d2e99 38%, transparent 72%); }
+.wk-ort[data-id=k5] .wk-marke, .wk-ort[data-id=k5b] .wk-marke { right: 8%; }
+.wk-ort, .wk-heim, .wk-tor, .wk-ziel { position: absolute; border: 0; border-radius: 40%; background: transparent; box-shadow: none; padding: 0; z-index: 3; cursor: pointer; } .wk-ort:focus-visible, .wk-heim:focus-visible, .wk-tor:focus-visible, .wk-ziel:focus-visible { outline: 5px solid #fff; outline-offset: 2px; }
+.wk-ort.zweit, .wk-schild.zweit { display: none; }
+.wk-wappen.schloss { position: absolute; left: 50%; top: 56%; width: calc(36px * min(var(--k), 1.5)); height: calc(42px * min(var(--k), 1.5)); translate: -50% -50%; filter: drop-shadow(0 4px 3px rgba(50, 22, 6, .4)); }
+.wk-ort[data-id=k5b] .schloss { left: 30%; top: 82%; }
+.wk-marke { position: absolute; right: 0; top: 8%; width: calc(28px * min(var(--k), 1.45)); height: calc(28px * min(var(--k), 1.45)); border-radius: 50%; border: 3px solid #fff2c1; background: #166358; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 3px rgba(73, 33, 9, .35); } .wk-marke.mit-orden { background: #f0a21c; } .wk-marke svg { width: 76%; height: 76%; } .wk-ort.gold .wk-marke { box-shadow: 0 0 0 4px #FFE08A, 0 0 14px 5px #ffc93f; }
+.wk-schild, .wk-heim-schild { position: absolute; translate: -50% 0; pointer-events: none; z-index: 4; text-align: center; } .wk-schild b, .wk-heim-schild b { display: block; background: linear-gradient(#fffbe8, #ffe9ba); border: 2px solid #8a4b20; border-radius: 10px; padding: 1px 8px; font-size: calc(13.500px * var(--k)); line-height: 1.2; white-space: nowrap; box-shadow: 0 3px 2px rgba(71, 34, 8, .35); }
+.wk-schild small { display: none; } .wk-schild.zu b { background: #efe6d2; color: #6b5a40; } .wk-schild.jetzt { z-index: 5; } .wk-schild.jetzt b { background: #fff3a8; outline: 3px solid #ffb31e; } .wk-schild.gold b { background: #ffdf80; border-color: #8E6212; }
+.ueberblick .wk-schild:not(.jetzt), .ueberblick .wk-heim-schild { display: none; } .ueberblick .wk-schild.jetzt b { font-size: 32px; border-radius: 18px; } .eng .wk-schild.zu, .eng .wk-heim-schild { display: none; } .ueberblick .wk-ort.zu .schloss { display: none; } .ueberblick .wk-tor small { font-size: 26px; }
+.wk-katze { position: absolute; width: 68px; height: 109px; pointer-events: none; z-index: 5; filter: drop-shadow(0 5px 2px rgba(71, 35, 16, .35)); } .wk-katze img { width: 100%; height: 100%; }
+.wk-tor { display: flex; align-items: flex-end; justify-content: center; } .wk-tor small { font-size: calc(15px * var(--k)); font-weight: 800; color: #4A2A14; background: #FFFDF8; border: 2px solid #8a4b20; border-radius: 10px; padding: 0 8px; margin-bottom: -20px; } .wk-tor.offen small { background: #F2B33D; }
+/* Nebel über dem Osten */
+.wk-nebel { z-index: 6; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 39%, #000 46%); mask-image: linear-gradient(to right, transparent 39%, #000 46%); } .wk-nebel img { transition: transform 2.4s cubic-bezier(.5, 0, .33, 1), opacity 2s ease-in; }
+.insel:not(.neblig) .bank1 { transform: translate(24%, -35%); opacity: 0; } .insel:not(.neblig) .bank2 { transform: translateX(58%); opacity: 0; transition-delay: .18s; } .insel:not(.neblig) .bank3 { transform: translate(28%, 38%); opacity: 0; transition-delay: .36s; }
+.neblig .osten { visibility: hidden; }
+.wk-ziel { z-index: 7; width: 180px; height: 180px; transition: opacity 1.2s ease; } .wk-ziel::before { content: ''; position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(circle at 50% 46%, #ffe27ae6 0, #ffcf4a99 26%, #ffdf8a40 50%, transparent 68%); animation: wk-pokal 3.4s ease-in-out infinite; } .wk-ziel .wk-bild { left: 8%; right: 0; top: 16%; bottom: auto; height: auto; aspect-ratio: 1; filter: drop-shadow(0 0 8px #fff3b0); } @keyframes wk-pokal { 0%, 100% { opacity: .7; scale: .94; } 50% { opacity: 1; scale: 1.06; } }
+.insel:not(.neblig) .wk-ziel { opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s 1.2s; }
+.wk-leiste { display: flex; justify-content: center; gap: 10px; padding: 10px; background: #0f5f6c; } .wk-leiste .btn { font-size: 16px; padding: 8px 16px; min-height: 44px; }
+.ueberblick .wk-hinweis { top: auto; bottom: 8px; }
+.wk-wahl { position: absolute; inset: 0; z-index: 8; background: rgba(7, 34, 43, .55); display: flex; align-items: center; justify-content: center; padding: 12px; } .wk-wahl-karte { background: #FFF1D2; color: #4A2A14; border: 3px solid #4A2A14; border-radius: 22px; padding: 16px; width: min(400px, 100%); display: flex; flex-direction: column; gap: 10px; text-align: center; } .wk-wahl h2 { margin: 0; font-size: 24px; } .wk-wahl .btn { display: block; width: 100%; padding: 10px 14px; } .wk-wahl .btn b, .wk-wahl .btn small { display: block; } .wk-wahl .btn b { font-size: 19px; } .wk-wahl .btn small { font-size: 14px; font-weight: 700; opacity: .85; }
+/* Was auf der Insel lebt */
+.wk-schein { animation: wk-schein 3.2s ease-in-out infinite alternate; } @keyframes wk-schein { from { opacity: .52; } }
+.wk-rauch { animation: wk-rauch 6.75s linear infinite; transform-origin: 0 0; } @keyframes wk-rauch { 0% { opacity: 0; transform: scale(.22); } 12% { opacity: .93; transform: translate(2px, -10px) scale(.52); } 50% { opacity: .66; transform: translate(17px, -45px) scale(1.05); } 100% { opacity: 0; transform: translate(44px, -87px) scale(1.5); } }
+.wk-strahl { transform-origin: 0 0; animation: wk-strahl 7s ease-in-out infinite alternate; } @keyframes wk-strahl { from { transform: rotate(-9deg); } to { transform: rotate(31deg); } }
+.wk-flamme { animation: wk-flamme 1.3s ease-in-out infinite alternate; } @keyframes wk-flamme { from { transform: scale(.91, .82); } to { transform: scale(1, 1.08); } }
+.wk-gluehwurm { animation: wk-gluehwurm 6.8s ease-in-out infinite alternate; } @keyframes wk-gluehwurm { from { opacity: .46; transform: translateY(3px); } to { transform: translateY(-19px); } }
+.wk-segelt { transform: translate(492px, 64px); animation: wk-segelt 48s linear infinite alternate; } .wk-segelt.boot1 { animation-duration: 63s; animation-delay: -19s; } @keyframes wk-segelt { 0% { transform: translate(492px, 63px); } 47% { transform: translate(830px, 58px); } 100% { transform: translate(1210px, 66px); } }
+.wk-meer.heim .wk-segelt { animation: none; transform: translate(70px, 275px) scale(.85); } .wk-meer.heim .boot1 { transform: translate(26px, 300px) scale(.79); } .wk-meer.da .boot0 { transform: translate(72px, 491px); } .wk-meer.da .boot1 { transform: translate(28px, 537px); }
+.wk-wiegt { animation: wk-wiegt 3s ease-in-out infinite alternate; } @keyframes wk-wiegt { from { transform: translateY(-1px) rotate(-2deg); } to { transform: translateY(2px) rotate(3deg); } }
+@media (max-width: 700px) { .insel .wk-hinweis { font-size: 15px; padding: 8px 12px; } }
+@media (prefers-reduced-motion: reduce) { .insel * { animation: none !important; } .wk-nebel img { transition: none; } .wk-rauch { opacity: .65; transform: translate(9px, -32px) scale(.8); } .wk-rauch:nth-child(n + 3) { display: none; } }
