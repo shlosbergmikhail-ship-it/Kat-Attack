@@ -75,10 +75,12 @@
   const licht = (x, y, r) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="url(#wk-sonne)" class="wk-schein"/><circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r * .135)}" fill="#FFFADA"/>`;
   const funkel = (x, y, r, t) => `<g transform="translate(${x} ${y}) scale(${r / 10})"><path class="wk-schein" style="animation-delay:-${t}s" d="M0 -13L2 -3L10 0L2 3L0 13L-2 3L-10 0L-2 -3Z" fill="#FFFFDA" stroke="#FDAD19" stroke-width="1.5"/></g>`;
   const rauch = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${reihe(5).map(i => `<g class="wk-rauch" style="animation-delay:-${i * 1.35}s"><path d="M-12 0Q-16 -9 -6 -10Q-3 -18 6 -12Q17 -13 14 -4Q20 5 9 6Q-4 12 -12 0" fill="#FFF5DF" stroke="#D7C6BB" stroke-width="1.4"/></g>`).join('')}</g>`;
+  // Zuschauer auf den Rängen: dieselben gemalten Katzen wie auf der Tribüne im Kapitel (Lage in Bildpunkten der Arena, Pfoten)
+  const TRIBUENE = [['creme', 250, 196], ['weiss', 322, 186], ['sw', 440, 186], ['rot', 512, 196], ['plauder', 140, 268], ['grau', 628, 268], ['rot', 292, 262], ['creme', 474, 262], ['sw', 180, 340], ['weiss', 588, 340]];
   const SPUR = {
     k1: () => rauch(-43, -91, .91), k5c: () => rauch(20, -100, .57),
-    k3: () => reihe(5).map(j => `<g transform="translate(${(j - 2) * 18} ${r1(-33 - 6 * Math.cos((j - 2) * .75))})"><path d="M-8 1L-9 -10L-3 -6Q0 -8 3 -6L9 -10L8 2Q0 9 -8 1" stroke="#743A1E" stroke-width="1.5" fill="${['#FFA746', '#FFF2C6', '#C09786', '#F59E5F', '#FFF8EE'][j]}"/><path d="M-4 -3v2M4 -3v2" stroke="#422516" stroke-width="2"/></g>`).join(''),
-    k4: () => [-1, 1].map(k => `<g transform="translate(${k * 58} -45)"><path d="M0 31V-35" stroke="#844C1D" stroke-width="3"/><path d="M0 -34Q18 -42 32 -30L25 -23L32 -13Q15 -23 0 -14Z" fill="#933E99" stroke="#FFCF54" stroke-width="2"/><circle r="4" cy="-36" fill="#FFE071"/></g>`).join(''),
+    k3: () => TRIBUENE.map(([wer, x, y], i) => { const g = KASTEN.k3[2], h = g * .165, b = h * .6; return `<image class="wk-fan" style="animation-delay:-${r1(i * 1.7 % 5)}s" href="bilder/rang-${wer}.webp?v=2" x="${r1((x / 768 - .5) * g - b / 2)}" y="${r1((y / 768 - .5) * g - 20 - h)}" width="${r1(b)}" height="${r1(h)}"/>`; }).join(''),
+    k4: () => licht(-51, -14, 13) + licht(51, -14, 13) + licht(-22, -42, 11) + licht(22, -42, 11) + funkel(2, -84, 12, 1), // Licht in den Fenstern, Glanz auf dem goldenen König
     k5: () => `<g transform="translate(-27 -136)"><path class="wk-strahl" d="M0 -6L-218 -55V24L0 6Z" fill="url(#wk-strahl)"/>${licht(0, 0, 46)}</g>`,
     k6: () => funkel(48, -45, 10, 1) + funkel(-44, -36, 8, 2),
     k5t: () => reihe(10).map(j => `<circle cx="${(j % 2 ? 1 : -1) * (33 + j % 4 * 6)}" cy="${22 - j * 4}" r="5" stroke="#FFD04C" stroke-width="3" fill="#FFF9DE"/>`).join(''),
@@ -100,7 +102,7 @@
     let s = '<title>Stern der fünf Orden</title>' + Object.keys(WEGE).map(id => weg(id === 'k5c' ? KUESTENWEG : WEGE[id], da(id) || id === jetzt)).join('') + (da('k5c') ? weg(strecke('k5c', 'k1'), true) : '');
     // Wegweiser aus Holz auf den Klippen neben der Brücke: hinunter zum Café, danach zurück zum Turm
     if (jetzt === 'k5c' || jetzt === 'k5b') s += `<g transform="translate(143 388) scale(.8)"><path d="M0 -6V30" stroke="#4A2A14" stroke-width="10" stroke-linecap="round"/><path d="M0 -6V29" stroke="#9A6330" stroke-width="6" stroke-linecap="round"/><g transform="${jetzt === 'k5b' ? 'scale(1 -1) translate(0 20)' : 'translate(0 -20)'}"><path d="M-10 -21H10V-1H20L0 21L-20 -1H-10Z" fill="#E2A65A" stroke="#4A2A14" stroke-width="3.500" stroke-linejoin="round"/><path d="M-6 -17H6V2H11L0 14L-11 2H-6Z" fill="#FFE3A6"/></g></g>`;
-    if (da('k5b')) s += `<path d="M275 461H355" stroke="#764416" stroke-width="23"/><path d="M275 461H355" stroke="#E9B56C" stroke-width="18" stroke-dasharray="9 3"/><path d="M275 448H355M275 474H355" stroke="#7F491D" stroke-width="4"/>` + weg(MARKTWEG, true);
+    if (da('k5b')) s += weg(MARKTWEG, true);
     if (torOffen()) s += weg(ZIELWEG, da('kl'));
     const spitze = STERN.map(id => ORTE[id]), innen = spitze.map((p, i) => p.map((v, j) => r1([cx, cy][j] + .29 * (v + spitze[(i + 1) % 5][j] - 2 * [cx, cy][j]))));
     s += STERN.map((id, i) => `<polygon points="${[innen[(i + 4) % 5], spitze[i], innen[i], [cx, cy]].join(' ')}" fill="${da(id) ? '#F2B33D' : '#FFF2C1'}" fill-opacity="${da(id) ? .97 : .72}" stroke="#AE742E" stroke-width="3"/>`).join('');
@@ -116,12 +118,11 @@
     const bau = bauten.map(({ id, ci }) => {
       const [x, y, g] = KASTEN[id], [px, py] = ORTE[id], O = ci === undefined ? { offen: true } : ortStand(ci), lage = `left:${r1(x - g / 2)}px;top:${r1(y - g / 2)}px;width:${r1(g)}px;height:${r1(g)}px`;
       const cls = ['wk-bau', id === 'heim' ? 'wk-heim-bau' : id === 'tor' ? 'tor' + (offen ? ' offen' : '') : '', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.fertig ? 'fertig' : '', OSTEN.includes(id) ? 'osten' : ''].join(' ').replace(/ +/g, ' ').trim();
-      const inhalt = id === 'tor' ? torBild(offen) : `<i class="wk-bild" style="${bild(BILD[id === 'k6' && markt ? 'k6voll' : id])}"></i>`;
-      // Bootstor unten im Turm: geht nach dem zweiten Besuch auf
-      const luke = id === 'k5' || id === 'k5b' ? `<i class="wk-luke${markt ? ' auf' + (zuNoch.includes('k6') ? ' eben' : '') : ''}"></i>` : '';
+      // Der Mattturm hat zwei Bilder: Das Bootstor unten ist zu, nach dem zweiten Besuch steht es offen
+      const turmBild = id === 'k5' || id === 'k5b', auf = `<i class="wk-turm auf"></i>`, inhalt = id === 'tor' ? torBild(offen) : turmBild ? (markt ? auf + (zuNoch.includes('k6') ? '<i class="wk-turm geht-auf"></i>' : '') : '<i class="wk-turm"></i>') : `<i class="wk-bild" style="${bild(BILD[id === 'k6' && markt ? 'k6voll' : id])}"></i>`;
       const da = [id, ...(id === 'k5b' ? ['k5'] : [])].filter(i => SPUR[i] && geschafft(i));
       const spur = da.length ? `<svg class="wk-spur" viewBox="-300 -300 600 600" style="left:${r1(px - 300 - x + g / 2)}px;top:${r1(py - 300 - y + g / 2)}px">${da.map(i => SPUR[i]()).join('')}</svg>` : '';
-      return `<div class="${cls}" data-bau="${id}" style="${lage}">${O.jetzt && !zuNoch.length ? '<i class="wk-glanz"></i>' : ''}${inhalt}${luke}${spur}</div>`;
+      return `<div class="${cls}" data-bau="${id}" style="${lage}">${O.jetzt && !zuNoch.length ? '<i class="wk-glanz"></i>' : ''}${inhalt}${spur}</div>`;
     }).join('');
     let s = `<div class="wk-land"><img src="bilder/insel.webp?v=1" alt="" draggable="false"></div>
       <svg class="wk-boden" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">${bodenSvg(zuNoch.length ? '' : jetzt)}</svg>

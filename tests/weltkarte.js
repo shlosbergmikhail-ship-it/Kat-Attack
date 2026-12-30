@@ -97,10 +97,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 30.12.: Insel als Schachbrett, Nebel, ein Mattturm für zwei Besuche
   const F = () => doc.querySelector('#weltkarte'), leer = () => { for (const k of Object.keys(P.stars)) delete P.stars[k]; }, bis = n => { leer(); CA.KAPITEL.slice(0, n).forEach(ch => ch.stationen.forEach(s => { P.stars[s.id] = 2; })); CA.showHome(); }, nr = id => CA.KAPITEL.findIndex(c => c.id === id);
-  t(['insel', 'insel-orte', 'insel-nebel1', 'insel-nebel2', 'insel-nebel3'].every(b => require('fs').existsSync(path.join(root, 'bilder', b + '.webp'))), 'Alle Bilder der Insel sind da');
+  t(['insel', 'insel-orte', 'insel-turm', 'insel-bruecke', 'rang-creme', 'insel-nebel1', 'insel-nebel2', 'insel-nebel3'].every(b => require('fs').existsSync(path.join(root, 'bilder', b + '.webp'))), 'Alle Bilder der Insel sind da');
   bis(0); t(F().classList.contains('neblig') && ort(nr('k7')).classList.contains('osten') && !ort(nr('k6')).classList.contains('osten'), 'Am Anfang liegt der Osten im Nebel');
   doc.querySelector('.wk-ziel').click(); t(/glänzt etwas Goldenes/.test(doc.querySelector('#wk-hinweis').textContent) && !CA.kapitelOffen(nr('k10')), 'Pokal im Nebel: nur ein Hinweis, nichts geht auf');
-  bis(7); t(F().classList.contains('neblig') && !!doc.querySelector('.wk-luke.auf'), 'Nach dem zweiten Turmbesuch ist das Bootstor offen, der Nebel noch da');
+  bis(7); t(F().classList.contains('neblig') && !!doc.querySelector('.wk-turm.auf'), 'Nach dem zweiten Turmbesuch ist das Bootstor offen, der Nebel noch da');
   bis(8); t(!F().classList.contains('neblig'), 'Nach dem Fischmarkt ist der Nebel weg');
   leer(); P.stars['k8-spiessfeld'] = 2; CA.showHome(); t(!F().classList.contains('neblig'), 'Alter Spielstand mit Sternen im Osten: kein Nebel'); 
   bis(4); t(ort(nr('k5b')).classList.contains('zweit') && !ort(nr('k5')).classList.contains('zweit') && doc.querySelectorAll('[data-bau="k5"], [data-bau="k5b"]').length === 1, 'Nur ein Mattturm auf der Insel, zuerst Kapitel 5');
