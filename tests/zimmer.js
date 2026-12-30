@@ -109,12 +109,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   k2(/^Weiter$/).click(); await sleep(100);
   t(/Ein Geschenk von Bäckerin Brezel/.test(d2.querySelector('.overlay').textContent), 'Nach dem Orden: Bäckerin Brezel schenkt die Glücksbrezel (21.12.)');
   k2(/^In den Schrank$/).click(); await sleep(100);
-  { // 26.12.: dazwischen kommen einmal der Hafenfilm und seine Titel
-    for (let k = 0; k < 40 && !d2.querySelector('.vorspann-titel'); k++) { const s = d2.querySelector('.vs-skip'); if (s) s.click(); await sleep(50); }
-    const b = d2.querySelector('.vorspann-titel button'); t(!!b, 'Nach dem Geschenk: Hafenfilm und Titel'); if (b) b.click(); await sleep(100); }
   t(!!d2.querySelector('.zimmer'), 'Nach der Ordensvergabe und dem Geschenk: zurück ins Zimmer');
   t(/1 von 11 Orden/.test(d2.querySelector('#z-regal').textContent) && d2.querySelector('#z-regal').classList.contains('neu'), 'Zimmer: Regal „1 von 11 Orden“, einmal hervorgehoben');
-  t(/Nächster Ort: (Der )?Mäusehafen/.test(d2.querySelector('#z-karte').textContent) && d2.querySelector('#z-karte').classList.contains('neu'), 'Zimmer: Landkarte „Nächster Ort: Mäusehafen“, einmal hervorgehoben');
+  t(/Neue Welt: (Der )?Mäusehafen/.test(d2.querySelector('#z-karte').textContent) && d2.querySelector('#z-karte').classList.contains('neu'), 'Zimmer: Fenster „Neue Welt: Mäusehafen“, einmal hervorgehoben');
   t(d2.querySelector('.namensschild').textContent === 'Kralle · Figurenkenner', 'Namensschild: Spitzname und Ehrentitel');
   // Regal
   d2.querySelector('#z-regal').click(); await sleep(50);
@@ -126,6 +123,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!d2.querySelector('#z-regal').classList.contains('neu'), 'Nach dem Besuch ist das Regal nicht mehr hervorgehoben');
   // Landkarte
   d2.querySelector('#z-karte').click(); await sleep(50);
+  { // seit 30.12. kommt der Hafenfilm nach dem Sprung aus dem Fenster
+    for (let k = 0; k < 40 && !d2.querySelector('.vorspann-titel'); k++) { const s = d2.querySelector('.vs-skip'); if (s) s.click(); await sleep(50); }
+    const b = d2.querySelector('.vorspann-titel button'); t(!!b, 'Nach dem Sprung aus dem Fenster: Hafenfilm und Titel'); if (b) b.click(); await sleep(150); }
   const kap = d2.querySelectorAll('section.chapter');
   t(/✓ geschafft · ♞ Orden/.test(kap[0].textContent) && /Hier geht’s weiter/.test(kap[1].textContent) && kap[1].classList.contains('aktuell'), 'Landkarte: Katzendorf geschafft (mit Orden), am Mäusehafen „Hier geht’s weiter“');
   d2.querySelector('#z-zimmer').click(); await sleep(50);

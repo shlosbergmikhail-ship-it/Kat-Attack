@@ -5,6 +5,7 @@
   'use strict';
   // Stellung: Bauern als [Spalte 0–7, Reihe 1–8], geschlagene haben Reihe 0; Torwart p an Stelle q = Spalte + 8 * (Reihe - 1)
   const GERADE = [[1, 0], [-1, 0], [0, 1], [0, -1]], SCHRAEG = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const RAUM = 6; // Der Torwart bleibt im Strafraum, Reihe 6 bis 8, wie in „Tatze im Tor“ (Johannes 30.12.)
   function rechner(spalten, art) {
     const n = spalten.length, W = art === 'q' ? [...GERADE, ...SCHRAEG] : GERADE, M = new Map(), Z = new Map();
     const key = (R, q) => { let k = q; for (let i = 0; i < n; i++) k = k * 9 + R[i]; return k; };
@@ -20,7 +21,7 @@
       return L;
     }
     function schwarz(R, q) { // Ziele des Torwarts: { q, i } (i = geschlagener Bauer oder -1)
-      const L = []; for (const [dc, dr] of W) for (let c = (q & 7) + dc, r = (q >> 3) + 1 + dr; c >= 0 && c < 8 && r > 0 && r < 9; c += dc, r += dr) { const i = steht(R, c, r); L.push({ q: c + 8 * (r - 1), i }); if (i >= 0) break; }
+      const L = []; for (const [dc, dr] of W) for (let c = (q & 7) + dc, r = (q >> 3) + 1 + dr; c >= 0 && c < 8 && r >= RAUM && r < 9; c += dc, r += dr) { const i = steht(R, c, r); L.push({ q: c + 8 * (r - 1), i }); if (i >= 0) break; }
       return L;
     }
     const nach = (R, i, r) => { const N = R.slice(); N[i] = r; return N; };
@@ -61,14 +62,15 @@
   const RAETSEL = [
     { art: 'r', sp: [0, 1, 2], R: [2, 5, 5], q: 63, patzer: 0.3 }, { art: 'r', sp: [2, 3, 4, 6], R: [5, 5, 2, 2], q: 55, patzer: 0.3 },
     { art: 'r', sp: [1, 6, 7], R: [2, 5, 5], q: 53, patzer: 0.2 }, { art: 'r', sp: [4, 5], R: [4, 5], q: 52, patzer: 0.2 },
-    { art: 'r', sp: [0, 2, 4, 5], R: [2, 2, 5, 5], q: 59, patzer: 0.15 }, { art: 'r', sp: [0, 2, 3, 5], R: [5, 4, 2, 4], q: 49, patzer: 0.12 },
-    { art: 'r', sp: [0, 1, 4], R: [5, 4, 2], q: 59, patzer: 0.1 }, { art: 'r', sp: [2, 3, 4], R: [2, 4, 2], q: 56, patzer: 0.1 }
+    // Johannes 30.12.: Der Strafraum macht es leichter, darum sind 5 bis 8 und die Profi-Runde neu ausgesucht und Tatze passt dort immer auf
+    { art: 'r', sp: [2, 3, 6], R: [2, 3, 3], q: 57 }, { art: 'r', sp: [0, 1, 3, 6], R: [5, 2, 3, 4], q: 49 },
+    { art: 'r', sp: [2, 3, 6], R: [5, 2, 2], q: 52 }, { art: 'r', sp: [4, 5, 7], R: [2, 5, 3], q: 52 }
   ];
-  const PROFI = [{ art: 'q', sp: [1, 2, 4, 6], R: [4, 5, 2, 5], q: 52 }, { art: 'q', sp: [2, 3, 4, 7], R: [3, 5, 5, 3], q: 51 }, { art: 'q', sp: [0, 3, 5, 6], R: [5, 5, 4, 3], q: 63 }];
+  const PROFI = [{ art: 'q', sp: [1, 2, 3, 6], R: [4, 3, 5, 5], q: 56 }, { art: 'q', sp: [2, 4, 5], R: [4, 4, 2], q: 51 }, { art: 'q', sp: [3, 6, 7], R: [5, 2, 3], q: 56 }];
   const WARNEN = 4; // so viele Tore lang sind Felder rot, auf denen Tatze den Bauern umsonst schlagen kann
   const spiegeln = P => ({ ...P, sp: P.sp.map(c => 7 - c), q: 7 - (P.q & 7) + 8 * (P.q >> 3) });
   const sterne = f => (f <= 3 ? 3 : f <= 8 ? 2 : 1); // f = gehaltene Schüsse und Tipps zusammen
-  const API = { rechner, RAETSEL, PROFI, spiegeln, sterne };
+  const API = { RAUM, rechner, RAETSEL, PROFI, spiegeln, sterne };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Sturm = API;
   const CA = root.CatAttack; if (!CA) return;

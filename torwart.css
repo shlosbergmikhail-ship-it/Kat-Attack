@@ -11,7 +11,9 @@
 .ti-platz .piece[data-p="p"]::after, .ti-platz.sturm .piece[data-p="P"]::after { content: ''; position: absolute; right: 2%; bottom: 0; width: 38%; height: 38%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' stroke='%2326323b' stroke-width='3' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23fffdf6'/%3E%3Cpath d='M32 20 44 29 39 42H25L20 29Z M5 23 14 23 16 12 11 13Z M26 4 32 10 39 4Z M50 12 50 23 59 24Z M9 49 20 49 22 59Z M43 59 44 49 55 49Z' fill='%2326323b'/%3E%3C/svg%3E") center / contain no-repeat; }
 .ti-platz .sq.m-rot.m-dot::after { background: #E0563F; } .ti-platz .sq.m-rot.m-cap::after { border-color: #D8452E; }
 .ti-raum { position: absolute; left: 0; right: 0; bottom: 0; height: 37.5%; border: .8cqw solid #FFFDF6; border-bottom: 0; pointer-events: none; z-index: 2; }
-.ti-raum::before { content: ''; position: absolute; left: 35%; bottom: 100%; width: 30%; height: 25%; border: .8cqw solid #FFFDF6; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; } .ti-platz.sturm .ti-raum { display: none; }
+.ti-raum::before { content: ''; position: absolute; left: 35%; bottom: 100%; width: 30%; height: 25%; border: .8cqw solid #FFFDF6; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.ti-platz.sturm .ti-raum { top: 0; bottom: auto; border: .8cqw solid #FFFDF6; border-top: 0; } .ti-platz.sturm .ti-raum::before { bottom: auto; top: 100%; border: .8cqw solid #FFFDF6; border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; } /* Johannes 30.12.: Tatze bleibt auch hier im Strafraum */
+.ti-platz.sturm .sq:nth-child(n+25).light { background: #93C48B; } .ti-platz.sturm .sq:nth-child(n+25).dark { background: #63A277; }
 .ti-tor { position: relative; box-sizing: border-box; width: 100%; height: var(--tor); border: 5px solid #FFFDF6; border-top: 0; border-radius: 0 0 14px 14px; outline: 3px solid #4A2A14; outline-offset: -1px; background: #2F5B50; }
 .ti-platz.sturm .ti-tor { border-top: 5px solid #FFFDF6; border-bottom: 0; border-radius: 14px 14px 0 0; }
 .ti-netz-box { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }

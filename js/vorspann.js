@@ -15,6 +15,8 @@
   }
   // Nur auf der Seite „Wähle dein Kätzchen“ beim ersten Start: schon laden, während das Kind aussucht
   function vorladen(was = 'vorspann') { if ((!vorrat || vorrat.was !== was) && kann()) { if (vorrat) weg(vorrat.v); const v = bauen(FILME[was]); vorrat = { was, v }; v.load(); } }
+  // Im Antippen kurz anfassen: Danach darf der Film auch ein paar Sekunden später mit Ton starten (iPhone und iPad)
+  function wecken(was) { vorladen(was); const v = vorrat && vorrat.was === was && vorrat.v; if (v) try { const p = v.play(); if (p && p.catch) p.catch(() => {}); v.pause(); } catch (e) { /* dann zeigt der Film seinen Startknopf */ } }
   function weg(v) { try { v.pause(); v.innerHTML = ''; v.removeAttribute('src'); v.load(); } catch (e) { /* schon weg */ } }
 
   function spiele(was = 'vorspann') {
@@ -80,5 +82,5 @@
       document.body.appendChild(o); setTimeout(() => { try { if (o.isConnected) b.focus({ preventScroll: true }); } catch (e) { /* alt */ } }, 900 * zeilen.length + 700);
     });
   }
-  window.Vorspann = { spiele, vorladen, abspann, FILME, FILM: FILME.vorspann.film, SPUR: FILME.vorspann.spur };
+  window.Vorspann = { spiele, vorladen, wecken, abspann, FILME, FILM: FILME.vorspann.film, SPUR: FILME.vorspann.spur };
 })();

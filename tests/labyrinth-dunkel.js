@@ -14,8 +14,8 @@ let ok = 0, fehl = 0; const t = (b, x) => { b ? ok++ : fehl++; console.log((b ? 
   const R = { r: [[1, 0], [-1, 0], [0, 1], [0, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]] }; R.q = R.k = [...R.r, ...R.b];
   const strahl = (sq, [df, dr], kurz) => { const o = []; let f = (sq & 7) + df, r = (sq >> 3) + dr; while (f >= 0 && f < 8 && r >= 0 && r < 8) { o.push(r * 8 + f); if (kurz) break; f += df; r += dr; } return o; };
   const loese = (fig, start, ziel, K) => { const vor = { [start]: null }, q = [start]; while (q.length) { const s = q.shift(); if (s === ziel) { const p = []; for (let x = s; x !== start; x = vor[x]) p.unshift(x); return p; } for (const d of R[fig]) for (const x of strahl(s, d, fig === 'k')) { if (K.has(x)) break; if (!(x in vor)) { vor[x] = s; q.push(x); } } } };
-  for (const id of ['k1-dame2d']) {
-    const o = CA.findStation(id); errors.length = 0; CA.openStation(o.ci, o.i); await sleep(300); weg(); let gestossen = false;
+  for (const id of ['k1-dame2']) {
+    const o = CA.findStation(id); o.st = { ...o.st, hell: 0, dunkelPflicht: false }; /* alle drei im Dunkeln */ errors.length = 0; CA.openStation(o.ci, o.i, { st: o.st }); await sleep(300); weg(); let gestossen = false;
     for (let runde = 0; runde < o.st.anzahl; runde++) {
       const b = await warte(() => doc.querySelector('[data-a="bereit"]')); if (!b) { t(false, `${id}: Runde ${runde + 1} beginnt`); break; }
       const K = new Set([...doc.querySelectorAll('.item[data-kind="wall"]')].map(e => feld(e.dataset.sq))), ziel = feld(doc.querySelector('.item[data-kind="target"]').dataset.sq); let pos = feld(doc.querySelector('#board .piece').dataset.sq);

@@ -39,7 +39,6 @@ window.KOMPETENZ = {
   'k1-laeufer-disco': { f: 'Katzen-Disco', kann: 'Du weißt: Jeder Läufer bleibt immer auf seiner Feldfarbe.' },
   'k1-dame1b': { f: 'Dame', kann: 'Du findest mit der Dame einen Weg um Kisten herum.' },
   'k1-dame2': { f: 'Wege planen', kann: 'Du findest mit der Dame einen Weg durchs Labyrinth.' },
-  'k1-dame2d': { f: 'Im Kopf planen', kann: 'Du merkst dir einen Weg und ziehst die Dame im Dunkeln richtig.' },
   'k1-koenig1b': { f: 'König', kann: 'Du findest mit dem König einen Weg um Kisten herum.' },
   'k1-koenig3': { f: 'Wege planen', kann: 'Du findest mit dem König einen Weg durchs Labyrinth.' },
   'k1-turm2': { f: 'Schnell ziehen', kann: 'Du ziehst den Turm schnell und sicher.' },

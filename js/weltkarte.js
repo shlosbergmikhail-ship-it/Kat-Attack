@@ -51,9 +51,11 @@
     }
     return d;
   }
+  // Übergang (Johannes 30.12.): zuNoch = Welten, die gleich vor den Augen des Kindes aufgehen, katzeBei = wo das Kätzchen so lange steht
+  let zuNoch = [], katzeBei = '';
   function ortStand(ci) {
     const ch = CA.KAPITEL[ci], n = CA.naechsteStation();
-    const fertig = CA.kapitelGeschafft(ch), offen = CA.kapitelOffen(ci), jetzt = !!n && n.ci === ci;
+    const fertig = CA.kapitelGeschafft(ch), offen = CA.kapitelOffen(ci) && !zuNoch.includes(ch.id), jetzt = offen && (katzeBei ? katzeBei === ch.id : !!n && n.ci === ci);
     const orden = (window.ORDEN || []).some(o => o.kap === ch.id), pokal = ch.id === 'k10';
     return { fertig, offen, jetzt, gold: I.kapitelGold(ch), zeile: fertig ? (pokal ? '🏆 Pokal' : orden ? '✓ Orden' : '✓ geschafft') : jetzt ? 'Hier geht’s weiter' : offen ? 'offen' : '🔒' };
   }
@@ -216,6 +218,8 @@
     const [bw, bh, x0, y0, x1, y1] = LAND[L.bild], fx = L.w / (x1 - x0), fy = L.h / (y1 - y0);
     return [-1, 0, 1].map(k => `<div class="wk-land" style="left:${k * L.w}px;width:${L.w}px;height:${L.h}px${k ? ';transform:scaleX(-1)' : ''}"><img src="bilder/karte-${L.bild}.webp?v=1" alt="" draggable="false" style="left:${r1(-x0 * fx)}px;top:${r1(-y0 * fy)}px;width:${r1(bw * fx)}px;height:${r1(bh * fy)}px"></div>`).join('');
   }
+  // Gemaltes Vorhängeschloss statt 🔒: Beim Aufschließen klappt der Bügel hoch
+  const SCHLOSS = '<svg viewBox="0 0 60 70"><g class="buegel"><path d="M17 36V21a13 13 0 0 1 26 0v15" fill="none" stroke="#4A2A14" stroke-width="13" stroke-linecap="round"/><path d="M17 36V21a13 13 0 0 1 26 0v15" fill="none" stroke="#D9DEE6" stroke-width="6.5" stroke-linecap="round"/></g><rect x="7" y="31" width="46" height="35" rx="9" fill="#F2B33D" stroke="#4A2A14" stroke-width="4"/><path d="M12 41q0-6 6-6h24" fill="none" stroke="#FFE7A3" stroke-width="3.500" stroke-linecap="round"/><g fill="#4A2A14"><ellipse cx="30" cy="53" rx="6" ry="5"/><circle cx="21.500" cy="48" r="2.600"/><circle cx="27" cy="44" r="2.800"/><circle cx="33" cy="44" r="2.800"/><circle cx="38.500" cy="48" r="2.600"/></g></svg>';
   function karteHtml(L) {
     const K = CA.KAPITEL, P = id => L.orte[id];
     const pflichtIds = K.filter(c => !c.stern && !['kl', 'k10'].includes(c.id)).map(c => c.id).filter(P);
@@ -248,9 +252,9 @@
     K.forEach((ch, ci) => {
       const p = P(ch.id); if (!p) return;
       const [x, y] = p, O = ortStand(ci);
-      if (n && n.ci === ci) katze = [x, y];
+      if (katzeBei ? katzeBei === ch.id : n && n.ci === ci) katze = [x, y];
       const cls = ['wk-ort', ch.stern ? 'stern' : '', O.fertig ? 'fertig' : '', O.offen ? '' : 'zu', O.jetzt ? 'jetzt' : '', O.gold ? 'gold' : ''].join(' ');
-      s += `<button type="button" class="${cls}" data-ort="${ci}" aria-label="${esc(ch.titel + ': ' + ch.name + ', ' + O.zeile.replace(/^[^A-Za-zÄÖÜäöüß]+/, ''))}" style="left:${x - 70}px;top:${y - 48}px">${O.offen ? '' : '<span class="wk-wappen" aria-hidden="true">🔒</span>'}</button>
+      s += `<button type="button" class="${cls}" data-ort="${ci}" aria-label="${esc(ch.titel + ': ' + ch.name + ', ' + O.zeile.replace(/^[^A-Za-zÄÖÜäöüß]+/, ''))}" style="left:${x - 70}px;top:${y - 48}px">${O.offen ? '' : `<span class="wk-wappen schloss" aria-hidden="true">${SCHLOSS}</span>`}</button>
         <span class="wk-schild${O.offen ? '' : ' zu'}${O.gold ? ' gold' : ''}" style="left:${x - 90}px;top:${y + 90}px"><b>${esc(kurzName(ch.name))}</b><small class="${O.fertig ? 'ok' : O.jetzt ? 'weiter' : ''}">${O.zeile}</small></span>`;
     });
     if (L.heim) { const [x, y] = L.heim, n1 = heimName(); s += `<button type="button" class="wk-heim" aria-label="${esc(n1)}: zurück ins Zimmer" style="left:${x - 62}px;top:${y - 50}px"></button><span class="wk-heim-schild" style="left:${x - 90}px;top:${y + 90}px"><b>${esc(n1)}</b></span>`; }
@@ -263,6 +267,7 @@
   // in den Platzhalter #weltkarte der Landkarte zeichnen (von showHome aufgerufen)
   function zeichne(opts = {}) {
     const el = $('#weltkarte'); if (!el) return;
+    if (opts.welt) { zuNoch = opts.welt.nach.slice(); katzeBei = opts.welt.von; } else if (!opts.bleib) { zuNoch = []; katzeBei = ''; }
     const B = el.clientWidth || 1180, H = Math.max(420, (window.innerHeight || 820) - (el.getBoundingClientRect ? Math.max(0, el.getBoundingClientRect().top) : 64) - 8);
     // Quer passt die ganze Karte auf den Bildschirm; hochkant (Handy) füllt sie die Breite und scrollt senkrecht (Lehrkraft 19.12.)
     const L = B / H < 0.85 ? HOCH : QUER, rx = 0, ry = 0, LW = L.w + 2 * rx, LH = L.h + 2 * ry, s = L === HOCH ? Math.min(B / LW, 1.25) : Math.min(B / LW, H / LH, 1.25);
@@ -274,10 +279,59 @@
     const heim = el.querySelector('.wk-heim'); if (heim) heim.addEventListener('click', heimgehen);
     const tor = el.querySelector('#wk-tor'); if (tor) tor.addEventListener('click', () => torTippen(tor));
   }
+  // Übergang: Schloss springt auf, die Welt wird farbig, das Kätzchen läuft hin. Ein Tipp überspringt alles.
+  let lauf = 0;
+  function aufschliessen() {
+    const w = CA.weltNeu && CA.weltNeu(), el = $('#weltkarte'); if (!w || !el || !zuNoch.length) return Promise.resolve();
+    const nr = ++lauf, ids = zuNoch.slice(), ziel = ids[0], K = CA.KAPITEL, ci = id => K.findIndex(c => c.id === id), F = el.firstElementChild, q = s => el.querySelector(s);
+    const ruhig = !Element.prototype.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const kurz = id => K[ci(id)].name;
+    let zu = false, uhren = []; const warte = ms => new Promise(r => uhren.push(setTimeout(r, ms))), da = () => !zu && nr === lauf && F.isConnected;
+    const fertig = () => {
+      if (zu) return; zu = true; uhren.forEach(clearTimeout); document.removeEventListener('click', tipp, true); if (!F.isConnected || nr !== lauf) return;
+      CA.weltGezeigt(); zuNoch = []; katzeBei = ziel; zeichne({ bleib: true }); $('#weltkarte').classList.add('wk-ruhig');
+      const s = $(`#weltkarte .wk-ort[data-ort="${ci(ziel)}"]`); if (s) { s.classList.add('eben-auf'); mitte(s, false); }
+      hinweis(ids.length > 1 ? 'Neue Welten sind offen! Such dir eine aus.' : `${kurz(ziel)} ist jetzt offen! Tippe darauf.`, 5200);
+    };
+    const tipp = e => { if (e.target.closest && e.target.closest('.overlay, #z-zimmer')) return; e.preventDefault(); e.stopPropagation(); fertig(); };
+    const mitte = (e, sanft = true) => { const r = e.getBoundingClientRect(), y = window.scrollY + r.top + r.height / 2 - window.innerHeight / 2; if (document.documentElement.scrollHeight > window.innerHeight + 8) window.scrollTo({ top: Math.max(0, y), behavior: sanft ? 'smooth' : 'auto' }); };
+    if (ruhig) { fertig(); return Promise.resolve(); }
+    setTimeout(() => { if (!zu) document.addEventListener('click', tipp, true); }, 0);
+    return (async () => {
+      await warte(650); if (!da()) return;
+      const knopf = ids.map(id => q(`.wk-ort[data-ort="${ci(id)}"]`)); mitte(knopf[0]); await warte(650); if (!da()) return;
+      for (const b of knopf) b.querySelector('.schloss').classList.add('ruettelt'); klang('ruetteln'); await warte(700); if (!da()) return;
+      for (const b of knopf) b.querySelector('.schloss').classList.add('auf'); klang('auf'); await warte(620); if (!da()) return;
+      ids.forEach((id, i) => { const g = q(`[data-bau="${id}"]`); g.classList.add('erwacht'); g.classList.remove('zu'); knopf[i].classList.remove('zu'); const sch = knopf[i].nextElementSibling; sch.querySelector('small').textContent = ''; sch.classList.remove('zu'); funken(L0(), id, F); });
+      klang('farbe'); await warte(1050); if (!da()) return;
+      const k = q('.wk-katze'), a = L0().orte[katzeBei], b = L0().orte[ziel]; if (k && a && b) {
+        const x = b[0] - a[0], y = b[1] - a[1], n = Math.max(3, Math.round(Math.hypot(x, y) / 62)), B = [], D = 230 * n + 150, links = x < 0 ? -1 : 1; k.style.zIndex = 5;
+        for (let i = 0; i <= n; i++) { const p = i / n; B.push({ transform: `translate(${x * p}px, ${y * p}px) scale(${1.06 * links}, .94)`, offset: p }); if (i < n) { const h = (i + .5) / n; B.push({ transform: `translate(${x * h}px, ${y * h - 26}px) scale(${.97 * links}, 1.05) rotate(${(i % 2 ? 3 : -3) * links}deg)`, offset: h }); } }
+        const A = k.animate(B, { duration: D, easing: 'linear', fill: 'forwards' });
+        for (let i = 0; i < n * 2; i++) uhren.push(setTimeout(() => { if (!da()) return; const p = (i + .5) / (n * 2), t = document.createElement('i'), s = i % 2 ? 7 : -7, d = Math.hypot(x, y) || 1; t.className = 'wk-tapse'; t.style.cssText = `left:${a[0] + 62 + x * p - y / d * s}px;top:${a[1] + 84 + y * p + x / d * s}px;rotate:${Math.atan2(y, x) * 180 / Math.PI + 90}deg`; t.innerHTML = TAPSE; F.appendChild(t); if (i % 2 === 0) klang('tapp'); }, D * (i + .5) / (n * 2)));
+        mitte(knopf[0]); await warte(D + 250); if (!da()) return; A.cancel();
+      }
+      fertig();
+    })();
+  }
+  const TAPSE = '<svg viewBox="0 0 24 24"><g fill="#8A4A14"><ellipse cx="12" cy="16" rx="5.500" ry="4.500"/><circle cx="4.500" cy="10.500" r="2.200"/><circle cx="9.200" cy="6.500" r="2.400"/><circle cx="14.800" cy="6.500" r="2.400"/><circle cx="19.500" cy="10.500" r="2.200"/></g></svg>';
+  const L0 = () => ($('#weltkarte').dataset.lage === 'hoch' ? HOCH : QUER);
+  function funken(L, id, F) { const [x, y] = L.orte[id]; for (let i = 0; i < 14; i++) { const f = document.createElement('i'), w = i * 25.7 * Math.PI / 180; f.className = 'wk-funke'; f.style.cssText = `left:${x}px;top:${y + 24}px`; F.appendChild(f); f.animate([{ transform: 'translate(-50%, -50%) scale(.2)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(w) * 92}px), calc(-50% + ${Math.sin(w) * 72}px)) scale(1.1) rotate(120deg)`, opacity: 1, offset: .6 }, { transform: `translate(calc(-50% + ${Math.cos(w) * 118}px), calc(-50% + ${Math.sin(w) * 92}px)) scale(0) rotate(220deg)`, opacity: 0 }], { duration: 850 + i % 4 * 110, easing: 'ease-out', fill: 'forwards' }).onfinish = () => f.remove(); } }
+  // Leise Klänge ohne Dateien, über die gemeinsame Tonquelle (js/ton.js)
+  function klang(was) {
+    if (window.K1Klang && !window.K1Klang.an()) return;
+    try {
+      const ac = window.TON.kontext(), t0 = ac.currentTime + .02, ton = (f, w, d, laut, art = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(), t = t0 + w; o.type = art; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(laut, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .03); };
+      if (was === 'ruetteln') [0, .14, .28, .42].forEach((w, i) => { ton(i % 2 ? 1150 : 980, w, .06, .05, 'square'); ton(210, w, .05, .08); });
+      else if (was === 'auf') { ton(170, 0, .12, .2); ton(1400, 0, .09, .07, 'square'); ton(2100, .06, .25, .05, 'sine'); }
+      else if (was === 'farbe') [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, i * .09, .5, .075, 'sine'));
+      else ton(300, 0, .05, .045);
+    } catch (e) { /* geht auch ohne Ton */ }
+  }
   let hinweisUhr = null;
-  function hinweis(text) {
+  function hinweis(text, ms = 2800) {
     const h = $('#wk-hinweis'); if (!h) return;
-    h.textContent = text; h.hidden = false; clearTimeout(hinweisUhr); hinweisUhr = setTimeout(() => { h.hidden = true; }, 2800);
+    h.textContent = text; h.hidden = false; clearTimeout(hinweisUhr); hinweisUhr = setTimeout(() => { h.hidden = true; }, ms);
   }
   function ortTippen(ci, b) {
     if (!CA.kapitelOffen(ci)) {
@@ -345,7 +399,7 @@
     }));
   }
   let uhr = null;
-  window.addEventListener('resize', () => { clearTimeout(uhr); uhr = setTimeout(() => { if ($('#weltkarte')) zeichne(); }, 150); });
+  window.addEventListener('resize', () => { clearTimeout(uhr); uhr = setTimeout(() => { if (!$('#weltkarte')) return; if (zuNoch.length && CA.weltNeu && CA.weltNeu()) { zeichne({ bleib: true }); if (!document.querySelector('.vorspann, .vorspann-titel')) aufschliessen(); } else zeichne({ bleib: true }); }, 150); });
 
   // Kleine Ausgabe derselben Karte für die Wand im Zimmer: geschaffte Orte farbig, der nächste mit roter Nadel
   function miniatur() {
@@ -359,6 +413,6 @@
   }
   function wandkarte() { const el = $('#z-karte-bild'); if (el) el.innerHTML = miniatur(); }
 
-  CA.weltkarte = { wandkarte, zeichne, kapitel, ortTippen, torTippen, SYMBOL, QUER, HOCH };
+  CA.weltkarte = { aufschliessen, wandkarte, zeichne, kapitel, ortTippen, torTippen, SYMBOL, QUER, HOCH };
   wandkarte(); // das Zimmer kann schon stehen, bevor diese Datei geladen ist
 })();

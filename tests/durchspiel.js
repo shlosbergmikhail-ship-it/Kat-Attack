@@ -417,10 +417,10 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
   { await oeffne('k1-aufstellung'); await sleep(400);
     t(doc.querySelectorAll('#board [data-p]').length === 32 && /Grundstellung/.test(doc.querySelector('.say').textContent), 'Grundstellung: erst alle 32 Figuren zu sehen');
     doc.querySelector('.tray [data-gemerkt]').click(); await sleep(1800); t(doc.querySelectorAll('#board [data-p]').length === 0 && doc.querySelectorAll('.tray [data-t]').length === 6, 'Grundstellung: dann alles weggefegt, auch die Bauern (Lehrkraft 6.12.), Auswahl mit sechs Figurenarten erscheint');
-    // Lehrkraft 21.12.: Stein 3 = drei Labyrinthe im Hellen (Sterne nach Stößen), Stein 4 = drei Labyrinthe im Dunkeln
+    // Johannes 30.12.: ein Stein für die Dame: zwei Labyrinthe im Hellen, das dritte im Dunkeln
     await oeffne('k1-dame2'); await sleep(400);
     t(!doc.querySelector('.tray [data-a=bereit]') && /Zieh die Dame zum Ziel/.test(doc.querySelector('.say').textContent) && doc.querySelectorAll('#board .it-wall').length > 0, 'Damen-Labyrinth (Stein 3): im Hellen, die Kisten sind zu sehen');
-    for (let r = 0; r < 3; r++) {
+    for (let r = 0; r < 2; r++) {
       const walls = [...doc.querySelectorAll('#board .it-wall')].map(e => idx(e.dataset.sq)), ziel = sqOf('#board .it-target');
       let von = sqOf('#board [data-p]'); const prev = new Map([[von, -1]]), Q = [von];
       while (Q.length) { const q = Q.shift(); if (q === ziel) break; for (const z of w.soloMoves('q', q, new Set(walls), new Set())) if (!prev.has(z) && !walls.includes(z)) { prev.set(z, q); Q.push(z); } }
@@ -429,9 +429,9 @@ let ok = 0, fehl = 0; const t = (c, s) => { if (c) { ok++; console.log('OK   ', 
       for (const z of weg) { move(von, z); await sleep(120); von = z; }
       await sleep(1300);
     }
-    t(/Kein einziges Mal gegen eine Kiste/.test(doc.querySelector('.overlay') ? doc.querySelector('.overlay').textContent : '') && CA.starsOf('k1-dame2') === 3, 'Drei Wege im Hellen ohne Stoß: 3 Sterne');
-    await oeffne('k1-dame2d'); await sleep(400);
-    t(!!doc.querySelector('.tray [data-a=bereit]'), 'Dunkles Labyrinth (Stein 4): Knopf „Bereit“ statt Zeitdruck');
+    t(/Jetzt wird es dunkel/.test(doc.querySelector('.overlay') ? doc.querySelector('.overlay').textContent : '') && !CA.starsOf('k1-dame2'), 'Nach zwei hellen Wegen wird es dunkel');
+    doc.querySelector('.overlay button').click(); await sleep(300);
+    t(!!doc.querySelector('.tray [data-a=bereit]'), 'Dunkles Labyrinth: Knopf „Bereit“ statt Zeitdruck');
     doc.querySelector('.tray [data-a=bereit]').click(); await sleep(200); t(/im Dunkeln/.test(doc.querySelector('.say').textContent), 'Dunkles Labyrinth: nach „Bereit“ wird es dunkel');
     await oeffne('k2-aepfel'); await sleep(300); for (let i = 0; i < 2; i++) { const b = doc.querySelector('.overlay button'); if (b) b.click(); await sleep(200); } // 25.12.: Krümel und Flosse, dann die Regeln
     t(doc.querySelectorAll('#board [data-p="N"]').length === 2 && doc.querySelectorAll('#board [data-p="n"]').length === 2, 'Seepferdchen-Duell: zwei Springer je Seite'); }

@@ -19,7 +19,7 @@
       // Bilder von Johannes: 12 % kleiner als bisher (1,5 -> 1,32; Labyrinthe und Thron 1,62 -> 1,426)
       'k1-turm-farbroller': alt('karte-putz', 300, 226), 'k1-laeufer-disco': alt('karte-disco', 300, 226), 'k1-springer2': alt('karte-ziel', 300, 226), 'k1-pferderennen': alt('karte-renn', 300, 226),
       'k1-turm-lab': alt('karte-hecke', 320, 237, 1.426), 'k1-laeufer-lab': alt('karte-hecke', 320, 237, 1.426), 'k1-dame2': alt('karte-hecke', 320, 237, 1.426), 'k1-koenig3': alt('karte-hecke', 320, 237, 1.426),
-      'k1-dame2d': alt('karte-hecke-nacht', 320, 226, 1.426), 'k1-koenig-thron': alt('karte-thron', 305, 247, 1.426)
+      'k1-koenig-thron': alt('karte-thron', 305, 247, 1.426)
     }
   };
 })();

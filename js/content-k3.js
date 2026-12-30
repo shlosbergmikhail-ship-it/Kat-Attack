@@ -51,7 +51,7 @@ window.KAPITEL3 = {
       intro: 'Du bist im Tor! Schlag die Bauern, wenn sie in deinen Strafraum kommen. Nach jedem Zug laufen alle ein Feld weiter.' },
     // Johannes 26.12.: Rollentausch (js/sturm.js). Am Tor wählt das Kind aus, dazu fragt Tatze nach dem ersten Spiel im Tor
     { id: 'k3-sturm', bonus: true, ohneGold: true, titel: 'Du stürmst', gruppe: 'Freies Spiel', typ: 'sturm', sprecher: 'tatze',
-      intro: 'Jetzt stürmst du, und ich halte! Bring einen Bauern ins Tor. Auf roten Feldern kann ich dich schlagen.' },
+      intro: 'Jetzt stürmst du, und ich halte! Bring einen Bauern ins Tor. Ich bleibe im Strafraum. Auf roten Feldern kann ich dich schlagen.' },
 
     // Alte Stationen (Kleine Bauernschlacht, Schnelle Dame, Bauernjagd, Kleine Armee, Mini-Schach, fünf Bonus-Partien) am 8.12.
     // ersetzt (Entscheidung der Lehrkraft). Prüfung seit 8.12. (Lehrkraft, Vorschlag 1): Könige und alle Bauern gegen den

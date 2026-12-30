@@ -29,8 +29,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Steine = Runden der Figuren-Station (mit Vorführung ein Stein mehr)
   // Lehrkraft 21.12.: Turm, Läufer, Dame, König je Steine 0–4 (0+1 eine Station), Rennen als Extra-Station daneben
   { const ohne = L => L.teile.filter(x => !x.demo), T0 = ohne(KD.LAENDER[0]);
-    t(KD.LAENDER.slice(0, 4).every(L => ohne(L).length === 4 && L.teile[0].demo && L.teile.map(x => x.nr.join('')).join(',') === '▶,1,2,3,4' && L.abs.length === 1 && CA.findStation(L.abs[0].id).st.bonus && /^(race|rutsche)$/.test(CA.findStation(L.abs[0].id).st.typ))
-      && T0.map(x => x.id).join() === 'k1-turm1,k1-turm1b,k1-turm-farbroller,k1-turm-lab', 'Turm, Läufer, Dame, König: Steine ▶1, 2, 3, 4 und die Rennbahn als Extra-Station');
+    t(KD.LAENDER.slice(0, 4).every((L, i) => ohne(L).length === (i === 2 ? 3 : 4) && L.teile[0].demo && L.teile.map(x => x.nr.join('')).join(',') === (i === 2 ? '▶,1,2,3' : '▶,1,2,3,4') && L.abs.length === 1 && CA.findStation(L.abs[0].id).st.bonus && /^(race|rutsche)$/.test(CA.findStation(L.abs[0].id).st.typ))
+      && T0.map(x => x.id).join() === 'k1-turm1,k1-turm1b,k1-turm-farbroller,k1-turm-lab', 'Turm, Läufer, König: Steine ▶, 1 bis 4, Dame bis 3 (Johannes 30.12.: ein Labyrinth statt zwei), und die Rennbahn als Extra-Station');
     const st = id => CA.findStation(id).st;
     t(st('k1-turm1').runden.length === 3 && st('k1-turm1').runden[2].fish.length === 4 && !st('k1-turm1').runden[2].walls && st('k1-turm1b').runden.length === 3 && st('k1-turm1b').runden.every(r => r.walls || (r.gen && r.gen.walls))
       && st('k1-turm-farbroller').typ === 'wischmopp' && st('k1-turm-lab').hell === 2 && st('k1-turm-lab').anzahl === 3 && st('k1-turm-lab').dunkelPflicht && st('k1-turm-lab').bereit && st('k1-turm-lab').stufen.every(x => x[1] >= 3) && !CA.KAPITEL[0].ueberspringen,
@@ -103,7 +103,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   t(!!doc.querySelector('.landkarte') && !doc.querySelector('#app').classList.contains('kd-view'), 'Brücke zum Mäusehafen: zurück auf die Landkarte');
   // Lehrkraft 24.12.: Rekordschild erst nach dem Rennen, Hecken auf den Labyrinth-Steinen, Brücken ohne Schrift
   { KD.land(0); const vor = !doc.querySelector('.kd-rekord'); P.rekorde = { 'k1-turm2-fische': 7 }; KD.land(0); await sleep(20);
-    t(vor && /Rekord\s*7/.test(abs('k1-turm2').textContent) && /karte-hecke\.webp/.test(stein('k1-turm-lab').innerHTML) && /karte-hecke-nacht/.test(stein('k1-dame2d').innerHTML) && !/Brücke/.test(doc.querySelector('[data-kdb="0"]').textContent), 'Rekordschild am Rennen, Heckenlabyrinthe, Brücke ohne Textfeld'); }
+    t(vor && /Rekord\s*7/.test(abs('k1-turm2').textContent) && /karte-hecke\.webp/.test(stein('k1-turm-lab').innerHTML) && /karte-hecke\.webp/.test(stein('k1-dame2').innerHTML) && !/Brücke/.test(doc.querySelector('[data-kdb="0"]').textContent), 'Rekordschild am Rennen, Heckenlabyrinthe, Brücke ohne Textfeld'); }
   // Katzenfarbe wie gewählt
   KD.land(0); await sleep(20);
   t(/kaetzchen-grau\.png/.test(doc.querySelector('.kd-katze img').getAttribute('src')), 'Auf der Karte steht das gewählte Kätzchen');
