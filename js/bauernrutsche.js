@@ -48,11 +48,12 @@
   // Das Heubett: acht Plätze unter dem Brett (Feldbreiten von links), Höhe des Heus
   const NEST = [0.75, 1.35, 1.95, 2.55, 3.15, 3.75, 4.35, 4.95], HEU = 4.5, SCHWERE = 13;
   const HOCH = [0.54, 0.43, 0.43], REIN = 0.08; // so viel höher und weiter innen sitzen die Rutschen (wie in spiele.css)
-  // Lehrkraft 30.12.: oben hebt der König den Korb hoch, in der Mitte hält er ihn vor den Bauch, unten senkt er ihn (Oberkante in Anteilen des Feldes; mittlere Spalte etwas tiefer, damit die Krone frei bleibt)
-  const KORB_Y = [0.18, 0.36, 0.6], KORB_Y_MITTE = [0.3, 0.44, 0.6], KORB_X = [-0.04, 0.22, 0.48], korbY = q => (q % 3 === 1 ? KORB_Y_MITTE : KORB_Y)[q / 3 | 0];
-  function arme(q) { // von der Schulter zum Korbrand, im Hunderter-Raster des Feldes
-    const s = q % 3, y = Math.round(korbY(q) * 100) + 27, bogen = (x0, x1) => `M${x0} 62 Q${(x0 + x1) / 2 + (x1 > x0 ? 4 : -4)} ${(62 + y) / 2 + 9} ${x1} ${y}`;
-    return s === 1 ? bogen(27, 25) + bogen(73, 75) : s === 0 ? bogen(56, 47) : bogen(44, 53);
+  // Lehrkraft 30.12.: oben hebt der König den Korb hoch, in der Mitte hält er ihn auf Bauchhöhe, unten senkt er ihn (Oberkante in Anteilen des Feldes).
+  // Der Korb ist immer neben ihm, nie davor, damit man den König ganz sieht; in der mittleren Spalte auf der Seite, in die er zuletzt gegangen ist.
+  const KORB_Y = [0.2, 0.41, 0.65], korbY = q => KORB_Y[q / 3 | 0];
+  function arm(q, links) { // von der Schulter zum Korbrand, im Hunderter-Raster des Feldes
+    const y = Math.round(korbY(q) * 100) + 17, x = v => (links ? v : 100 - v);
+    return `M${x(53)} 63 Q${x(45)} ${(63 + y) / 2 + 8} ${x(37)} ${y}`;
   }
   // Der Korb: hinten der Rand, dann die Bauern, davor das Geflecht
   const KORB_HINTEN = '<svg viewBox="0 0 100 74" aria-hidden="true"><ellipse cx="50" cy="17" rx="45" ry="13" fill="#7A4A1E" stroke="#4A2A14" stroke-width="5"/></svg>';
@@ -63,18 +64,19 @@
     const fig = p => `background-image:url('${root.PIECE_IMG[p]}')`, e = document.createElement('div'); e.className = 'br-buehne';
     e.innerHTML = `<img class="br-baron" src="bilder/baron-lugt.webp?v=1" alt="" draggable="false">`
       + [0, 1, 2, 3, 4, 5].map(r => `<img class="br-rutsche ${r < 3 ? 'links' : 'rechts'}" data-r="${r}" style="--r:${r % 3}" src="bilder/rutsche.webp?v=1" alt="" draggable="false">`).join('')
-      + `<div class="br-brett" aria-label="Brett mit dem König">${Array.from({ length: 9 }, (_, q) => `<button type="button" class="br-f ${q % 2 ? 'dunkel' : 'hell'}" data-q="${q}" aria-label="Feld ${q + 1}"></button>`).join('')}<span class="br-koenig mitte" aria-hidden="true"><i class="br-kfig" style="${fig('K')}"></i><svg class="br-arme" viewBox="0 0 100 100"><path/><path/></svg><span class="br-korb">${KORB_HINTEN}<span class="br-drin">${[0, 1, 2].map(() => `<b style="${fig('P')}"></b>`).join('')}</span>${KORB_VORN}</span></span></div>`
+      + `<div class="br-brett" aria-label="Brett mit dem König">${Array.from({ length: 9 }, (_, q) => `<button type="button" class="br-f ${q % 2 ? 'dunkel' : 'hell'}" data-q="${q}" aria-label="Feld ${q + 1}"></button>`).join('')}<span class="br-koenig links" aria-hidden="true"><i class="br-kfig" style="${fig('K')}"></i><svg class="br-arme" viewBox="0 0 100 100"><path/><path/></svg><span class="br-korb">${KORB_HINTEN}<span class="br-drin">${[0, 1, 2].map(() => `<b style="${fig('P')}"></b>`).join('')}</span>${KORB_VORN}</span></span></div>`
       + '<div class="br-heu" aria-hidden="true"><img src="bilder/rutsche-heu.webp?v=2" alt=""><img src="bilder/rutsche-heu.webp?v=2" alt=""><img src="bilder/rutsche-heu.webp?v=2" alt=""></div>'
       + NEST.map(x => `<span class="br-nest" style="--x:${x}" aria-hidden="true"></span>`).join('') + '<div class="br-bauern" aria-hidden="true"></div>';
     wrap.appendChild(e);
     const koenigEl = e.querySelector('.br-koenig'), drin = [...koenigEl.querySelectorAll('.br-drin b')], felder = [...e.querySelectorAll('.br-f')], ebene = e.querySelector('.br-bauern'), baron = e.querySelector('.br-baron'), ruhig = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return true; } };
-    let koenig = MITTE, welle = 0, stufe = 0, gefangen = 0, verfehlt = 0, L = [], uhr = 0, laeuft = false, nr = 0, letzte = 0, hinweisAb = 0;
+    let koenig = MITTE, welle = 0, stufe = 0, gefangen = 0, verfehlt = 0, L = [], uhr = 0, laeuft = false, nr = 0, letzte = 0, hinweisAb = 0, korbLinks = true;
     const zaehle = () => { ctx.counter(`${gefangen} gerettet`); };
     let sitzt = []; // welcher Bauer sitzt auf welchem Platz
     function zeichne() {
       koenigEl.style.setProperty('--x', koenig % 3); koenigEl.style.setProperty('--y', koenig / 3 | 0);
-      ['links', 'mitte', 'rechts'].forEach((k, i) => koenigEl.classList.toggle(k, koenig % 3 === i)); // der Korb zeigt immer zur Rutsche
-      koenigEl.style.setProperty('--k', korbY(koenig)); koenigEl.dataset.hoehe = koenig / 3 | 0; koenigEl.querySelectorAll('.br-arme path').forEach(a => { const d = arme(koenig); if (a.getAttribute('d') !== d) a.setAttribute('d', d); });
+      if (koenig % 3 !== 1) korbLinks = koenig % 3 === 0; // am Rand zeigt der Korb immer zur Rutsche
+      koenigEl.classList.toggle('links', korbLinks); koenigEl.classList.toggle('rechts', !korbLinks); koenigEl.dataset.hoehe = koenig / 3 | 0; koenigEl.style.setProperty('--k', korbY(koenig));
+      koenigEl.querySelectorAll('.br-arme path').forEach(a => { const d = arm(koenig, korbLinks); if (a.getAttribute('d') !== d) a.setAttribute('d', d); });
       const hilfe = zeiten(welle).zeigen && laeuft ? L.find(b => !b.weg && uhr >= b.ab) : null;
       felder.forEach((f, q) => { f.classList.toggle('geht', schritte(koenig, q) === 1); f.classList.toggle('ziel', !!hilfe && feld(hilfe.r) === q && q !== koenig); });
     }
@@ -86,7 +88,7 @@
         koenigEl.classList.remove('nein'); void koenigEl.offsetWidth; koenigEl.classList.add('nein'); e.classList.add('zeigt'); clearTimeout(gehe.t); gehe.t = setTimeout(() => e.classList.remove('zeigt'), 900);
         if (performance.now() > hinweisAb) { hinweisAb = performance.now() + 5000; ctx.say('Der König geht immer nur einen Schritt.', 'bad'); } return;
       }
-      koenig = q; ton(340, 0.05, 0.05); zeichne(); nochmal(koenigEl, 'laeuft');
+      if (q % 3 !== koenig % 3) korbLinks = q % 3 < koenig % 3; koenig = q; ton(340, 0.05, 0.05); zeichne(); nochmal(koenigEl, 'laeuft');
       if (laeuft) L.forEach(b => { if (b.wartet && !b.weg && feld(b.r) === koenig) fange(b); });
     }
     e.addEventListener('pointerdown', x => {
@@ -108,7 +110,7 @@
       b.weg = true; gefangen++; plopp(); zaehle(); if (gefangen === 1) ctx.say('Gefangen!', 'good');
       nochmal(koenigEl, 'freut'); const n = imKorb + 1, el = b.el; ctx.later(() => korb(n), ruhig() ? 0 : 220); imKorb = n; if (!el) return;
       const q = feld(b.r), links = b.r < 3; el.style.transition = ruhig() ? 'none' : 'transform .24s ease-in, opacity .1s linear .2s'; // in den Korb hinein
-      setz(b, R() + q % 3 + (links ? 0.24 : 0.76), 0.72 + (q / 3 | 0) + korbY(q) + 0.25, 0, 0.5); el.style.opacity = 0; setTimeout(() => el.remove(), 380);
+      setz(b, R() + q % 3 + (links ? 0.16 : 0.84), 0.72 + (q / 3 | 0) + korbY(q) + 0.2, 0, 0.42); el.style.opacity = 0; setTimeout(() => el.remove(), 380);
     }
     // Nicht gefangen: Der Bauer kippt über die Kante, fällt mit echter Schwerkraft, federt im Heu und rappelt sich auf einen freien Platz.
     function faellt(b) {
