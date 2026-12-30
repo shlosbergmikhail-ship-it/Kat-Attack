@@ -1,5 +1,12 @@
 # Merkliste (Stand 24.12.2026)
 
+
+## Weltkarte als Insel Katzmandu (Mikes Paket „Inselwiesen v2“, 30.12., Einbau Johannes)
+- [x] Insel als Schachbrett, Nebel im Osten bis nach dem Fischmarkt, Pokal schimmert durch, ein Mattturm (a6) für zwei Besuche, Spuren nach jedem Kapitel
+- [ ] Bootshaus unter dem Mattturm: Szene vor Kapitel 7 und Winde, die sich mit jedem Matt bewegt (Text: Mike). Die Karte sagt nach dem Café schon „Das Bootstor klemmt!“
+- [ ] Feldsuche auf der Insel als Extra
+- [ ] Fensterblick im Zimmer zeigt noch die alte Landschaft
+
 ## Hafenfilm „Eine kleine Stärkung“ V6 (Auftrag `claude/maeusehafen-cliffhanger.md`, 26.12., in `main`)
 - [x] Film und Untertitel V6 (`?v=6` an beiden Pfaden in `js/vorspann.js`), nach dem ersten Orden, danach die Titel, Wiederholung im Zimmer
 - [x] Kindertest: `window.KAT_FORTSETZUNG = true` in `index.html` hält Kapitel 2 und alles danach zu (Hinweis „Fortsetzung folgt!“); gespeicherte Sterne bleiben, im Testmodus ist alles offen. Seit 26.12. auch auf der öffentlichen Seite (Mike: „merge hafen zu“). Wieder öffnen: die Zeile mit `KAT_FORTSETZUNG` in `index.html` löschen
