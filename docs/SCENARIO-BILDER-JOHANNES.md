@@ -748,3 +748,20 @@ Modell `bfl-flux-2-klein-9b`, 30.12.2026, 4 Läufe mit je 2 Bildern (8 Credits),
 | 250 | lila Abwehrkatze | `asset_HUxXKqndbPK9z9wTQUD76am2` | 9952 |
 | 251 | Hütchen | `asset_cJEohtdpzw5aSHXzZebVg7s7` | 9953 |
 | 252 | Tor | `asset_joFd6uRXF5zPrbe1h4itqzF8` | 9954 |
+
+**253 bis 263. Matrosenmäuse und Flosses Schiff im gefalteten Stil, Baron am gedeckten Tisch** (`matrose-*`, `matrose-*-arbeit`, `schiff-*`, `k1-thron-2`, `baron-schubst`)  
+Modell `bfl-flux-2-klein-9b`, 30.12.2026, 42 Credits (mit allen Entwürfen). Quellen `docs/bilder/figuren/schiff-neu/`, zusammengesetzt mit `tools/schiff-neu/schiff.py`; Mast und Taue sind gezeichnet. Ersetzt die Matrosen, das Schiff und Bild 189 in Szene 2.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 253 | Fünf Mäuse stehend, Stilvorlage: Bild 133 | `asset_TmNHf4FNPJNBMGWs5FahMk3Z` | 10101 |
+| 254 | Schiff mit Segel (Entwurf 3, Segel berichtigt), Stilvorlage: Bild 133 | `asset_4qKMs2MpacfbN6pjbKyCCYxZ` | 10151 |
+| 255 | Leerer Rumpf, Vorlage: Bild 254 | `asset_hP7Zq7V2R4QvcWYPzABeCr8E` | 10201 |
+| 256 | Steuerrad, Kiste, Fass, Fischkiste, Vorlage: Bild 254 | `asset_ouoBufp1qNtXGXXSCuMRPCMf` | 10211 |
+| 257 | Turm-Maus hämmert, Vorlage: Bild 253 | `asset_Md54rgaEroo1uCwQY4mYwaqB` | 10221 |
+| 258 | Läufer-Maus zieht am Tau, Vorlage: Bild 253 | `asset_aumx6tRHNUTtBbGkpb7J66Vt` | 10231 |
+| 259 | Damen-Maus schiebt, Vorlage: Bild 253 | `asset_ZgnmXXq3J3iBrVykeE8qiVLb` | 10241 |
+| 260 | Springer-Maus trägt eine Kiste, Vorlage: Bild 253 | `asset_TAPZjcEyJTdNEQ377G7ZdTbL` | 10251 |
+| 261 | Bauern-Maus schrubbt, Vorlage: Bild 253 | `asset_FTbtq3qVxHMp5cTvkuwjU9st` | 10261 |
+| 262 | Baron hat einen Teller vom Tisch geschubst, Vorlage: Bild 189 | `asset_YPpdNdTESgcPoPz72XJK6KJg` | 10161 |
+| 263 | Baron liegend, freigestellt, Vorlage: Bild 262 | `asset_KKLtNNu6e5hNPTnVyvM7ovyv` | 10271 |

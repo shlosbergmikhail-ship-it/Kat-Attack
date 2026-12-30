@@ -34,7 +34,7 @@ window.SPRECHBUCH = {
   "k1-thron-1-grau": ["katze", "Ich setz mich so lange hin."],
   "k1-thron-1-sw": ["katze", "Dann holen wir ihn her!"],
   "k1-thron-1-creme": ["katze", "Was ist unter der Haube?"],
-  "k1-thron-2": ["baron", "Was für hübsche Teller hier oben. Ob die wohl runterfallen, wenn ich … Hoppla."],
+  "k1-thron-2": ["baron", "Was für ein hübsch gedeckter Tisch. Ob die Teller wohl runterfallen, wenn ich … Hoppla."],
   "k1-thron-2-rot": ["katze", "Pfoten weg!"],
   "k1-thron-2-grau": ["katze", "Nicht den Kuchenteller!"],
   "k1-thron-2-sw": ["katze", "Das war kein Versehen."],

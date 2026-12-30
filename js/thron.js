@@ -1,9 +1,9 @@
 // ===== Zum Thron! (Lehrkraft 22.12.2026, Idee aus einem Teller-Spiel, umgedreht) =====
 // Das eigene Spiel des Königs im Katzendorf (Stein 2 im Königs-Land, statt „Das knackt!“).
-// Der König will vom unteren Rand zu seinem Thron am oberen Rand. Oben auf dem Schrank läuft der Baron und schubst Teller herunter.
+// Der König will vom unteren Rand zu seinem Thron am oberen Rand. Oben auf der gedeckten Tafel liegt der Baron und schubst mit der Pfote Teller herunter (bis 30.12. ein Schrank).
 // Lehrkraft 24.12.: Der Baron schubst zufällige Teller, er verfolgt den König nicht. Aber alles ist einen Zug vorher zu sehen:
 // Die nächsten Teller kippeln schon über der Kante (s.wurf). Nach jedem Königsschritt rutscht jeder Teller eine Reihe nach unten,
-// der Baron rennt über den Schrank und stößt genau die kippelnden Teller herunter, und die nächsten fangen an zu kippeln.
+// der Baron rutscht über den Tisch und schubst genau die kippelnden Teller herunter, und die nächsten fangen an zu kippeln.
 // Ein Schatten zeigt, wo jeder Teller gleich landet. Der König geht immer nur einen Schritt, in jede Richtung.
 // Trifft ihn ein Teller (er landet auf dem König), klirrt es und der König
 // geht einen Schritt zurück. Keine Uhr, keine weitere Strafe; Treffer zählen nur für die Sterne.
@@ -126,13 +126,13 @@
   CA.TYPES.thron = (ctx, st) => {
     const b = ctx.board;
     let s, gang = 0, treffer = 0, busy = true, tippGenutzt = false;
-    // 24.12.: Auf dem Schrank kippeln die nächsten Teller. Beim nächsten Schritt rennt der Baron daran entlang und stößt sie herunter.
+    // 24.12.: Oben auf dem Tisch kippeln die nächsten Teller. Beim nächsten Schritt rennt der Baron daran entlang und stößt sie herunter.
     // Die drei Gänge sind ein Menü (data-menue: Teller je Gang, style.css).
     const MENUE = ['Vorspeise', 'Hauptgang', 'Nachtisch'];
     const AUSREDEN = ['Das war ich nicht. Das war die Schwerkraft.', 'Ich habe ihn nur begutachtet. Mit der Pfote.', 'Der Teller wollte sowieso gehen.'];
     const wrap = document.querySelector('.board-wrap'), baron = document.createElement('div');
     baron.className = 'thron-baron'; baron.setAttribute('aria-hidden', 'true');
-    baron.innerHTML = '<span class="tb-blase" hidden></span><span class="tb-lauf"><img alt="" src="bilder/baron-lugt.webp?v=1" draggable="false"><i></i><i></i></span>' + '<b hidden></b>'.repeat(8);
+    baron.innerHTML = '<span class="tb-blase" hidden></span><span class="tb-lauf"><img alt="" src="bilder/baron-schubst.webp?v=1" draggable="false"></span>' + '<b hidden></b>'.repeat(8);
     if (wrap) wrap.appendChild(baron);
     // über den acht Spalten des Bretts, auch nach dem Drehen des Geräts
     function anlegen() {

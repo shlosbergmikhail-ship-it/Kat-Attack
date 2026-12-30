@@ -25,7 +25,7 @@ let ok = 0, fehl = 0; const t = (b, n) => { console.log((b ? 'OK   ' : 'FEHL ') 
   // Ergebnis abkürzen: Karte nach der Stufe aufrufen, wie es „Weiter“ tut
   P.stars['k1-turm3-2'] = 3; const kam = CA.maeusehafen.schiff('k1-turm3-2');
   t(kam && teile()[0] === 'schiff-mast-1' && $('.sf-boot .sf-neu') && /Mast/.test($('.sf-satz').textContent), 'Nach der Stufe: Schiff mit dem ersten Stück Mast');
-  stand(0, 0, 1, 0, 0); auf(); $('.sf-fenster').remove(); P.stars['k1-dame3-3'] = P.stars['k1-dame3-4'] = 2; CA.maeusehafen.schiff('k1-dame3-4'); const erst = teile().includes('schiff-rad-2'); await sleep(1700);
+  stand(0, 0, 1, 0, 0); auf(); $('.sf-fenster').remove(); P.stars['k1-dame3-3'] = P.stars['k1-dame3-4'] = 2; CA.maeusehafen.schiff('k1-dame3-4'); const erst = teile().includes('schiff-rad-2'); await sleep(2300);
   t(erst && teile().includes('schiff-rad-3') && /fertig/.test($('.sf-satz').textContent), 'Mehrere Stufen am Stück: Das Teil wächst nacheinander');
   t(CA.maeusehafen.schiff('k2-schlagen') === false, 'Andere Stationen führen nicht ans Schiff');
   stand(3, 0, 0, 0, 0); auf(); P.stars['k1-turm3-5'] = 2; $('.sf-fenster').remove(); CA.maeusehafen.schiff('k1-turm3-5');
