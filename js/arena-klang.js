@@ -10,7 +10,7 @@
   function start() {
     if (!an()) return;
     try {
-      ac ||= new (window.AudioContext || window.webkitAudioContext)();
+      ac = window.TON.kontext();
       if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {});
       if (geladen) return;
       geladen = true;
@@ -49,7 +49,7 @@
   window.ArenaKlang = WELT('arena', { glocke: .5, setzen: .75, schlagen: .8, jubel: .65, sieg: .6, niederlage: .55 }, ['sieg', 'niederlage'], 'jubel');
 
   // Mäusehafen: Wellen und Möwen laufen leise und nur auf der Hafenkarte, nie beim Spielen, Vorlesen oder unter einem Film
-  const H = window.HafenKlang = WELT('hafen', { ziehen: .75, platsch: 1.1, falsch: .5, pfeife: .4, akkordeon: .6, boot: .7, wellen: .22 });
+  const H = window.HafenKlang = WELT('hafen', { ziehen: .45, platsch: .7, falsch: .36, akkordeon: .5, boot: .5, wellen: .13 });
   const SCHLEIFE = 18.5; let wache = 0;
   H.karte = kd => {
     H.bereit(kd); // schwebt oben rechts über der Karte (style.css)

@@ -549,6 +549,14 @@ function mazeGenerate(type, walls = 10, minMoves = 3, maxMoves = 5, rnd = Math.r
 }
 function mazeMoveOk(type, from, to, walls) { return soloMoves(type, from, new Set(walls), new Set()).includes(to); }
 
+// Damen-Labyrinth: nur gerade oder nur schräg dauert länger als beides zusammen (Johannes 30.12.: Die Dame soll sich nicht wie ein zweiter Turm spielen)
+function mazeBeides(walls, minMoves, maxMoves, rnd = Math.random) {
+  for (let i = 0; i < 300; i++) {
+    const M = mazeGenerate('q', walls, minMoves, maxMoves, rnd); if (!M) return null;
+    if (['r', 'b'].every(t => { const p = shortestPath(t, M.start, M.goal, new Set(M.walls)); return !p || p.length > M.path.length; })) return M;
+  }
+  return null;
+}
 // ===== Ziel angreifen (Vorstufe zu "Schach geben") =====
 // Die Figur soll NICHT auf das Ziel ziehen, sondern auf ein Feld, von dem aus sie das Ziel angreift.
 function attackSquares(type, target, dogs = new Set()) {
@@ -737,4 +745,4 @@ function plausibel(b) {
   return true;
 }
 
-if (typeof module !== 'undefined') module.exports = { plausibel, parseFEN, pseudoMoves, attacked, positionProblems, repetitions, insufficientMaterial, checkers, toFEN, legalMoves, makeMove, inCheck, gameStatus, bestMove, soloMoves, soloOptimal, sqIdx, sqName, pawnWinner, armyWinner, applesStart, applesMoves, applesMove, applesStatus, applesBestMove, mowerMoves, mowerSolve, mowerGenerate, shortestPath, nextTarget, mazeGenerate, mazeMoveOk, attackSquares, attackTargetGenerate, checkPuzzleGenerate, matePuzzleGenerate, escapePuzzleGenerate };
+if (typeof module !== 'undefined') module.exports = { plausibel, parseFEN, pseudoMoves, attacked, positionProblems, repetitions, insufficientMaterial, checkers, toFEN, legalMoves, makeMove, inCheck, gameStatus, bestMove, soloMoves, soloOptimal, sqIdx, sqName, pawnWinner, armyWinner, applesStart, applesMoves, applesMove, applesStatus, applesBestMove, mowerMoves, mowerSolve, mowerGenerate, shortestPath, nextTarget, mazeGenerate, mazeBeides, mazeMoveOk, attackSquares, attackTargetGenerate, checkPuzzleGenerate, matePuzzleGenerate, escapePuzzleGenerate };

@@ -35,6 +35,11 @@
 }
 .kk-platz .kk-feld.gespielt { background: #dbf6db; border-color: #27604d; }
 .kk-platz .kk-feld.gespielt img { width: 85%; }
+/* Johannes 30.12.: Zahlen schienen übersprungen. Die Zahl bleibt klein an der gespielten Figur, spätere Zahlen sind blass */
+.kk-nr { position: absolute; right: -14%; top: -14%; min-width: 1.35em; padding: .12em 0; border-radius: 1em; background: #174c45; color: #fff; font-size: 2.9cqw; font-weight: 850; line-height: 1.1; text-align: center; box-shadow: 0 0 0 .3cqw #fffcef; }
+.kk-nr.links { right: auto; left: -14%; }
+.kk-platz .kk-feld.spaeter { color: #52605c; background: #e3e8d8; border-color: #6f7f77; box-shadow: none; }
+.kk-platz .kk-feld.verpasst { opacity: .35; box-shadow: none; }
 .kk-gemalt { display: block; width: 100%; -webkit-user-drag: none; }
 .kk-platz .kk-feld.katze { overflow: hidden; }
 .kk-platz .kk-feld.katze.ziel { background: #f09a2a; }

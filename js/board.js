@@ -116,9 +116,8 @@
       return { r: !dx || !dy, b: dx === dy, q: !dx || !dy || dx === dy, n: dx * dy === 2, k: Math.max(dx, dy) < 2 || (!dy && dx === 2), p: (!dx && dy < 3) || (dx === 1 && dy === 1) }[p.toLowerCase()];
     };
     // Zugtempo (Lehrkraft 25.12.: „Zieht der Turm nicht zu schnell?“): je weiter, desto länger, damit das Kind mit den Augen mitkommt.
-    // Hat das Kind die Figur selbst hingezogen, liegt sie sofort da und läuft nicht noch einmal los.
     const zugdauer = (a, z) => Math.min(680, 260 + 60 * Math.max(Math.abs(a.charCodeAt(0) - z.charCodeAt(0)), Math.abs(a[1] - z[1])));
-    let gezogen = false, unterwegs = 0;
+    let unterwegs = 0;
     function geh(d) {
       if (!bewegt(d)) return d.remove();
       delete d.dataset.p; d.dataset.id = 'weg' + Math.random(); d.classList.add('geht');
@@ -148,10 +147,10 @@
         }
         d.className = 'piece ' + (white ? 'pw' : 'pb') + (pc.sq === selected ? ' sel' : '');
         // eigener Zug (nicht der Aufbau einer neuen Aufgabe): die Welt darf eine Spur zeigen (js/buehne.js)
-        const vonFeld = d.dataset.sq; let dauer = gezogen ? 0 : 250;
+        const vonFeld = d.dataset.sq; let dauer = 250;
         if (vonFeld && vonFeld !== ziel) zuege++;
         if (opts.zug && !auftritt && vonFeld && vonFeld !== name(pc.sq)) {
-          const ms = !bewegt(d) || gezogen ? 0 : zugdauer(vonFeld, name(pc.sq)); unterwegs = Math.max(unterwegs, ms);
+          const ms = !bewegt(d) ? 0 : zugdauer(vonFeld, name(pc.sq)); unterwegs = Math.max(unterwegs, ms);
           dauer = ms;
           opts.zug(el, cell((vonFeld.charCodeAt(0) - 97) + 8 * (vonFeld[1] - 1)), cell(pc.sq), white, [...pieceLayer.children].some(x => x !== d && x.dataset.sq === name(pc.sq)), ms);
         }
@@ -176,7 +175,7 @@
         if (auftritt) geh(d); else d.remove();
       }
       geholt.forEach(e => { const kind = e.dataset.kind; setTimeout(() => { if (!e.isConnected) return; opts.geholt(kind, e.getBoundingClientRect(), e.innerHTML); e.remove(); }, unterwegs * 0.8); }); geholt = [];
-      auftritt = null; frei = false; gezogen = false;
+      auftritt = null; frei = false;
       if (zuege === 1 && opts.gezogen) opts.gezogen(); // genau eine Figur steht woanders: ein Zug, keine neue Aufgabe
       if (opts.gezeichnet) opts.gezeichnet(state.pieces);
     }
@@ -208,13 +207,18 @@
       return col < 0 || col > 7 || row < 0 || row > 7 ? -1 : sqAt(col, row);
     };
     const pieceAt = sq => state.pieces.find(p => p.sq === sq);
+    // Johannes 30.12.: Beim Ziehen bleibt die Figur stehen. Am Finger hängt eine durchsichtige, leicht schiefe Kopie;
+    // beim Loslassen läuft die Figur mit ihren Pfoten hin wie beim Antippen.
+    let geist = null;
+    function geistHolen(von) { const p = pieceLayer.querySelector(`[data-id="${pieceAt(von)?.id}"]`); if (!p) return; geistWeg(); geist = p.cloneNode(true); geist.removeAttribute('data-id'); geist.classList.add('geist'); geist.setAttribute('aria-hidden', 'true'); el.appendChild(geist); }
+    function geistWeg() { if (geist) geist.remove(); geist = null; }
     el.addEventListener('pointerdown', e => {
       if (active !== null && active !== e.pointerId && drag) return; // ohne laufendes Ziehen übernimmt ein neuer Finger (Fable S11)
       active = e.pointerId;
       const sq = sqFromEvent(e); if (sq < 0) return;
       const pc = pieceAt(sq);
       if (pc && (opts.canSelect ? opts.canSelect(sq, pc) : true)) {
-        drag = { from: sq, x: e.clientX, y: e.clientY, moved: false, el: pieceLayer.querySelector(`[data-id="${pc.id}"]`) };
+        drag = { from: sq, x: e.clientX, y: e.clientY, moved: false };
         try { el.setPointerCapture(e.pointerId); } catch (err) { /* manche Geräte erlauben das nicht */ }
       }
     });
@@ -222,10 +226,11 @@
       if (!drag || e.pointerId !== active) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved && Math.hypot(dx, dy) > 8) {
-        drag.moved = true; drag.el.classList.add('dragging');
-        if (selected !== drag.from) { selected = drag.from; emit('select', selected); render(); drag.el = pieceLayer.querySelector(`[data-id="${pieceAt(drag.from).id}"]`); drag.el.classList.add('dragging'); }
+        drag.moved = true;
+        if (selected !== drag.from) { selected = drag.from; emit('select', selected); render(); }
+        geistHolen(drag.from);
       }
-      if (drag.moved) { drag.el.style.transform = `translate(${dx}px,${dy}px)`; zeigeZiel(e); }
+      if (drag.moved) { if (geist) geist.style.transform = `translate(${dx}px,${dy}px) rotate(-9deg)`; zeigeZiel(e); }
     });
     // Johannes 9.12. (iPad): beim Ziehen leuchtet das Feld, auf dem die Figur beim Loslassen landet
     function zeigeZiel(e) {
@@ -241,9 +246,9 @@
       active = null; zielAus();
       const sq = sqFromEvent(e);
       if (drag && drag.moved) {
-        drag.el.classList.remove('dragging'); drag.el.style.transform = '';
+        geistWeg();
         const from = drag.from; drag = null;
-        if (sq >= 0 && sq !== from) { selected = -1; gezogen = true; emit('move', from, sq); gezogen = false; } else render();
+        if (sq >= 0 && sq !== from) { selected = -1; emit('move', from, sq); } else render();
         return;
       }
       const wasDrag = drag; drag = null;
@@ -266,7 +271,7 @@
       emit('tap', sq);
     };
     el.addEventListener('pointerup', endDrag);
-    const cancel = e => { if (e.pointerId !== active) return; active = null; zielAus(); if (drag) { drag.el.classList.remove('dragging'); drag.el.style.transform = ''; drag = null; render(); } };
+    const cancel = e => { if (e.pointerId !== active) return; active = null; zielAus(); geistWeg(); if (drag) { drag = null; render(); } };
     el.addEventListener('pointercancel', cancel);
     el.addEventListener('lostpointercapture', e => { if (drag && e.pointerId === active) cancel(e); });
 

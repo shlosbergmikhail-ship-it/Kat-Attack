@@ -94,7 +94,7 @@ button { font: inherit; cursor: pointer; }
 .piece { position: absolute; width: 12.5%; height: 12.5%; background: center/88% no-repeat; display: grid; place-items: center; font-size: 9cqw; line-height: 1; } /* Bewegung: js/board.js, gleite */
 .drag-hover { position: absolute; width: 12.5%; height: 12.5%; box-shadow: inset 0 0 0 4px rgba(46, 160, 67, .9); background: rgba(46, 160, 67, .18); border-radius: 4px; pointer-events: none; z-index: 5; }
 .drag-hover[hidden] { display: none; }
-.piece.dragging { z-index: 10; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.piece.geist { z-index: 10; opacity: .62; pointer-events: none; filter: drop-shadow(0 6px 7px rgba(50, 22, 6, .4)); } /* Kopie am Finger, js/board.js */
 .board.dark .sq { filter: brightness(.35); }
 .board.dark .sq.m-goal, .board.dark .sq.m-bad { filter: none; }
 .board.shake { animation: shake .3s; }
@@ -184,6 +184,8 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 420px) { .stamps { grid-template-columns: repeat(5, 1fr); gap: 4px; } .stamp small { font-size: 11px; } }
 /* Königsduell: Zielreihe */
 .sq.m-zone { box-shadow: inset 0 0 0 100px rgba(212, 160, 23, .30); }
+/* vom Kind angetippt (Johannes 30.12.: auf dem Hafenbrett kaum zu sehen): kräftiges Gelb mit dunklem Rand, auf hellen und blauen Feldern gleich gut */
+.sq.m-gewaehlt { box-shadow: inset 0 0 0 .55cqw #6b3410, inset 0 0 0 1.15cqw #fff3c4, inset 0 0 0 100px rgba(255, 184, 0, .86); }
 /* Stempel und Abzeichen sind antippbar */
 button.stamp, button.badge { font: inherit; cursor: pointer; background: none; }
 button.stamp.on, button.badge.on { background: #fff8e6; }
@@ -243,6 +245,12 @@ html:not(.gezoomt):not(.darf-zoomen) { touch-action: pan-x pan-y; }
 .tray button.fm-automat small { grid-column: 1; color: var(--muted); }
 .tray button.fm-automat span { grid-column: 2; grid-row: 1 / 3; align-self: center; font-weight: 700; position: static; }
 .tray button.fm-automat:disabled { opacity: .45; }
+/* „Fertig“ nach dem Antippen (Johannes 30.12.: soll schöner sein): goldener, dicker Knopf mit Pfote */
+.tray button.fertig-knopf { position: relative; width: min(100%, 330px); height: auto; min-height: 62px; margin: 2px auto 6px; padding: 8px 20px 10px 70px; display: grid; align-content: center; text-align: left; font-weight: 800; font-size: 1.25rem; line-height: 1.15; color: #4a2208; background: linear-gradient(#ffe08a, #ffc23d 55%, #f2a51f); border: 2.5px solid #8a4a14; border-radius: 22px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .65), 0 5px 0 #8a4a14, 0 9px 14px rgba(50, 22, 6, .28); transition: transform .08s, box-shadow .08s; }
+.tray button.fertig-knopf small { color: #6d3a12; font-size: .88rem; font-weight: 700; }
+.tray button.fertig-knopf span { position: absolute; left: 12px; right: auto; top: 50%; bottom: auto; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; display: grid; place-items: center; background: #2f8f46; border: 2.5px solid #fff6dc; box-shadow: 0 2px 4px rgba(50, 22, 6, .35); color: #fff; font-size: 1.5rem; line-height: 1; }
+.tray button.fertig-knopf:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 1px 0 #8a4a14, 0 3px 6px rgba(50, 22, 6, .25); }
+.tray button.fertig-knopf:disabled { opacity: 1; filter: grayscale(.75) brightness(1.04); color: #6b6158; }
 
 /* ===== Querformat (iPad quer, Fable W8): Brett links, Sprechblase, Ablage und Knöpfe rechts ===== */
 @media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
@@ -1549,3 +1557,22 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .app.station-view:not([data-welt]) .board { width: min(96vw, calc(100vh - 306px)); }
 }
 .kd { position: relative; } .kd > .btn.k1-ton { position: absolute; top: 72px; right: 10px; z-index: 3; width: 46px; min-width: 46px; height: 46px; min-height: 46px; margin: 0; padding: 0; display: inline-grid; place-items: center; } /* Notenknopf auf der Hafenkarte */
+/* Pfeil zum offenen Tor (Johannes 30.12., js/katzendorf.js) */
+.kd-pfeil { position: absolute; width: 56px; height: 47px; margin: -23px 0 0 -28px; opacity: .82; transform: rotate(var(--dreh, 0deg)); pointer-events: none; z-index: 6; filter: drop-shadow(0 4px 4px rgba(50, 22, 6, .35)); }
+.kd-pfeil svg { display: block; width: 100%; height: 100%; animation: kd-pfeil 1.15s ease-in-out infinite; }
+@keyframes kd-pfeil { 0%, 100% { transform: translateX(-7px) scale(.94); } 50% { transform: translateX(7px) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .kd-pfeil svg { animation: none; } }
+/* Übergang zwischen den Kapiteln (Johannes 30.12.): Fenster lockt, Schloss springt auf, Welt wird farbig (js/weltkarte.js, aufschliessen) */
+.wk-ort .wk-wappen.schloss, .wk-ort.zu .wk-wappen.schloss { width: 48px; height: 56px; left: 46px; top: 30px; background: none; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 4px 3px rgba(50, 22, 6, .4)); }
+.wk-wappen.schloss svg { display: block; width: 100%; height: 100%; overflow: visible; } .schloss .buegel { transform-box: fill-box; transform-origin: 85% 100%; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1); }
+.schloss.ruettelt { animation: wk-ruettelt .35s ease-in-out 2; } .schloss.auf { animation: wk-schloss-ab .62s ease-in forwards; } .schloss.auf .buegel { transform: translateY(-9px) rotate(38deg); }
+@keyframes wk-ruettelt { 0%, 100% { transform: none; } 25% { transform: rotate(-13deg) scale(1.12); } 75% { transform: rotate(13deg) scale(1.12); } }
+@keyframes wk-schloss-ab { 0% { transform: scale(1.15); } 45% { transform: translateY(-14px) scale(1.2); opacity: 1; } 100% { transform: translateY(74px) rotate(50deg) scale(.7); opacity: 0; } }
+.wk-bau { transition: filter 1s ease; } .wk-bau.erwacht { animation: wk-erwacht 1s ease-out; transform-box: fill-box; transform-origin: 50% 85%; } .wk-bau.erwacht .wk-dunst, .wk-bau.erwacht > g:has(.wk-dunst) { opacity: 0; transition: opacity .9s ease; }
+@keyframes wk-erwacht { 0% { transform: scale(1); } 35% { transform: scale(1.12, 1.16); } 62% { transform: scale(1.02, .95); } 100% { transform: none; } }
+.wk-funke { position: absolute; width: 20px; height: 20px; z-index: 4; pointer-events: none; background: #FFD23F; clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%); }
+.wk-tapse { position: absolute; width: 17px; height: 17px; margin: -8px; z-index: 1; pointer-events: none; opacity: .75; } .wk-tapse svg { display: block; }
+.wk-ruhig .wk-katze { animation: none; } .wk-ort.eben-auf::after { content: ''; position: absolute; inset: 0; border-radius: 45%; box-shadow: 0 0 0 5px #FFE082, 0 0 24px 8px rgba(255, 210, 63, .7); animation: wk-lockt 1.4s ease-in-out 4 both; } @keyframes wk-lockt { 0%, 100% { opacity: 0; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.04); } }
+.welt-neu .fe-rahmen::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 3cqw 1.4cqw rgba(255, 214, 92, .95), inset 0 0 9cqw 3cqw rgba(255, 224, 130, .55); animation: fe-lockt 1.8s ease-in-out infinite; } @keyframes fe-lockt { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .wk-bau { transition: none; } .wk-ort.eben-auf::after { animation: none; } .welt-neu .fe-rahmen::after { animation: none; opacity: .7; } }
+.wk-schild small:empty { display: none; }

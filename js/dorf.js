@@ -10,7 +10,8 @@
 
   // ---------- Klänge ----------
   let ac = null; const stumm = () => { try { return localStorage.getItem('kat-stimme') === 'aus'; } catch (e) { return false; } };
-  function klang(fn) { if (stumm() || window.K1Klang?.an() === false) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); fn(ac.currentTime + .01); } catch (e) { /* ohne Ton geht es auch */ } }
+  let belegt = 0; // Immer nur ein Ton auf einmal (Johannes 30.12.: beim Pferdeparken überschnitten sie sich)
+  function klang(fn, dauer) { if (performance.now() < belegt || stumm() || window.K1Klang?.an() === false) return; try { ac = window.TON.kontext(); if (ac.state === 'suspended') ac.resume(); window.K1Klang?.vorrang?.(dauer); belegt = performance.now() + dauer * 1000; fn(ac.currentTime + .03); } catch (e) { /* ohne Ton geht es auch */ } }
   function ton(t, art, hz, dauer, laut, filter, zittern) { // hz: [Zeitanteil, Frequenz] …; filter: Bandpass-Mitten
     const o = ac.createOscillator(), g = ac.createGain(); o.type = art; hz.forEach(([a, f], i) => i ? o.frequency.exponentialRampToValueAtTime(f, t + a * dauer) : o.frequency.setValueAtTime(f, t));
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + Math.min(.05, dauer * .2)); g.gain.setValueAtTime(laut, t + dauer * .6); g.gain.exponentialRampToValueAtTime(.0001, t + dauer);
@@ -65,7 +66,8 @@
     const an = e.animate([{ transform: 'none' }, { transform: `translateY(-14%) scale(.62)`, offset: .14, easing: 'cubic-bezier(.3,.2,.6,.7)' }, { transform: `translate(${x * .72}px, ${y * .5 + hoch}px) scale(${g}) rotate(160deg)`, offset: .6, easing: 'ease-in' }, { transform: `translate(${x}px, ${y}px) scale(${g}) rotate(330deg)`, opacity: 1, offset: .97 }, { transform: `translate(${x}px, ${y + 6}px) scale(${g * .8}) rotate(340deg)`, opacity: 0 }], { duration: 620, fill: 'forwards' });
     an.oncancel = () => e.remove();
     an.onfinish = () => { if (!e.isConnected) return; e.remove(); if (!document.querySelector('#app[data-kulisse="hafen"]')) return; if (!letzter) window.K1Klang?.spiel(8); const v = vorne(k), hin = k.z.o.korb.feld[2] * k.z.s;
-      v.animate([{ transform: 'none' }, { transform: 'scale(1.045, .955)', offset: .3 }, { transform: 'scale(.99, 1.035)', offset: .6 }, { transform: 'none' }], { duration: 300 }).onfinish = () => v.remove();
+      // wird nur größer, nie kleiner: Sonst schaut dahinter der gemalte Korb aus dem Hintergrundbild hervor (Johannes 30.12.)
+      v.animate([{ transform: 'none' }, { transform: 'scale(1.07, 1.012)', offset: .3 }, { transform: 'scale(1.012, 1.06)', offset: .62 }, { transform: 'none' }], { duration: 320 }).onfinish = () => v.remove();
       for (let i = 0; i < 7; i++) { const t = NS(), w = -Math.PI * (.14 + .12 * i); t.className = 'do-tropfen'; t.style.left = k.p[0] + 'px'; t.style.top = k.p[1] + 'px'; document.querySelector('#app').appendChild(t); const a = hin * (.2 + .06 * (i % 3)); t.animate([{ transform: 'scale(.4)', opacity: 1 }, { transform: `translate(${Math.cos(w) * a}px, ${Math.sin(w) * a * 1.2}px)`, opacity: 1, offset: .5 }, { transform: `translate(${Math.cos(w) * a * 1.5}px, ${8}px) scale(.6)`, opacity: 0 }], { duration: 460, easing: 'ease-out' }).onfinish = () => t.remove(); }
       if (letzter) setTimeout(() => { if (v.isConnected) klau(); }, 160); };
     return true;
@@ -116,7 +118,7 @@
     }
     function wolke(f, alt, ms) { // P -> Dame (oder was das Kind gewählt hat)
       const W = wandel = { id: f.id, alt }; wandelt = true; setTimeout(() => { wandelt = false; }, ms + 950); el(f.id).style.backgroundImage = `url("${window.PIECE_IMG[alt]}")`;
-      setTimeout(() => { const p = el(f.id); if (wandel !== W || !p) return; klang(KLANG.zauber);
+      setTimeout(() => { const p = el(f.id); if (wandel !== W || !p) return; klang(KLANG.zauber, .65);
         const r = p.getBoundingClientRect(), d = NS('span'), g = r.width; d.className = 'do-wolke'; d.style.cssText = `left:${r.left + g / 2}px;top:${r.top + g / 2}px`; document.body.appendChild(d); // liegt über allem, sonst schneidet der Brettrand sie ab
         const z = (a, b) => a + Math.random() * (b - a), teil = (tag, b, x, y, bilder, o) => { const e = NS(tag); e.style.cssText = `width:${b}px;height:${b}px;margin:${-b / 2}px`; d.appendChild(e); e.animate(bilder(x, y), Object.assign({ fill: 'both', easing: 'ease-out' }, o)); };
         for (let i = 0; i < 16; i++) { const w = i * 2.4, a = g * (i < 6 ? z(.02, .22) : z(.3, .56)); teil('i', g * (i < 6 ? z(.6, .8) : z(.3, .56)), Math.cos(w) * a, Math.sin(w) * a * .85, (x, y) => [{ transform: 'scale(.1)', opacity: 0 }, { transform: `translate(${x * .8}px, ${y * .8}px) scale(1)`, opacity: 1, offset: .26 }, { transform: `translate(${x}px, ${y - 3}px) scale(1.04)`, opacity: 1, offset: .55 }, { transform: `translate(${x * 1.7}px, ${y * 1.5 - g * .35}px) scale(.35)`, opacity: 0 }], { duration: z(950, 1200), delay: z(0, 70) }); }
@@ -128,12 +130,12 @@
     }
     function apfel(f, ms) {
       pferde++; const n = pferde;
-      setTimeout(() => { const p = el(f.id), z = ort('stall'); if (!p) return; const r = p.getBoundingClientRect(), von = z && z.auf(z.o.fass); if (n % 4 === 1 || n === 8) klang(KLANG.wiehern);
+      setTimeout(() => { const p = el(f.id), z = ort('stall'); if (!p) return; const r = p.getBoundingClientRect(), von = z && z.auf(z.o.fass); if (n % 4 === 1 || n === 8) klang(KLANG.wiehern, .9);
         p.animate([{ transform: 'none' }, { transform: 'translateY(-16%) rotate(-7deg)', offset: .25 }, { transform: 'none', offset: .5 }, { transform: 'translateY(-10%) rotate(5deg)', offset: .75 }, { transform: 'none' }], { duration: 520 });
         if (!von || !imBild(von) || amBrett(von)) return; const g = r.width * .5, e = NS(); e.className = 'do-apfel'; e.style.cssText = `left:${von[0] - g / 2}px;top:${von[1] - g / 2}px;width:${g}px;height:${g}px`; document.body.appendChild(e);
         const x = r.left + r.width * .3 - von[0], y = r.top + r.height * .62 - von[1];
         const a = e.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'translateY(-30px) scale(1.1)', opacity: 1, offset: .16 }, { transform: `translate(${x * .6}px, ${y * .8 - 40}px) rotate(200deg)`, offset: .6, easing: 'ease-in' }, { transform: `translate(${x}px, ${y}px) rotate(380deg)`, opacity: 1, offset: .86 }, { transform: `translate(${x}px, ${y}px) rotate(380deg) scale(.2)`, opacity: 0 }], { duration: 900 });
-        a.onfinish = a.oncancel = () => { e.remove(); }; setTimeout(() => { if (e.isConnected) klang(KLANG.knusper); }, 780);
+        a.onfinish = a.oncancel = () => { e.remove(); }; setTimeout(() => { if (e.isConnected) klang(KLANG.knusper, .35); }, 780);
       }, ms);
     }
     return {

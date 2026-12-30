@@ -277,7 +277,7 @@
     }
     if (!(window.UEBERGANG || {}).ton) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      ac = window.TON.kontext(); if (ac.state === 'suspended') ac.resume();
       const t = (f, d, art, laut, w = 0, f2) => { const o = ac.createOscillator(), g = ac.createGain(), z = ac.currentTime + w; o.type = art; o.frequency.setValueAtTime(f, z); if (f2) o.frequency.linearRampToValueAtTime(f2, z + d); g.gain.setValueAtTime(laut, z); g.gain.exponentialRampToValueAtTime(0.0001, z + d); o.connect(g); g.connect(ac.destination); o.start(z); o.stop(z + d + 0.02); };
       if (was === 'klack') { t(210, 0.07, 'triangle', 0.12); t(130, 0.1, 'sine', 0.12, 0.02); } else { t(62, 0.75, 'triangle', 0.09, 0, 48); t(523, 0.22, 'sine', 0.04, 0.7); t(784, 0.4, 'sine', 0.04, 0.84); }
     } catch (e) { /* dann ohne Ton */ }
@@ -478,9 +478,11 @@
     const b = n => `<img class="${n}" src="bilder/bruecke-${n}.webp?v=1" alt="" draggable="false">`;
     return [auf ? ' senkt' : ' hoch', `<i class="kd-zug" aria-hidden="true">${hoch() ? b('hoch') : b('links') + b('rechts')}</i>`];
   }
+  // Johannes 30.12.: Ein Pfeil zeigt auf das offene Tor, sobald das Kind hier fertig ist. Er schwebt klein im Torbogen und wippt in die Richtung, in die es weitergeht.
+  const pfeil = (x, y, dreh) => `<i class="kd-pfeil" aria-hidden="true" style="left:${x}px;top:${y}px;--dreh:${dreh}deg"><svg viewBox="0 0 84 70"><path d="M7 25h36V8l34 27-34 27V45H7q-4 0-4-4V29q0-4 4-4Z" fill="#8A4A14" transform="translate(0 5)"/><path d="M7 25h36V8l34 27-34 27V45H7q-4 0-4-4V29q0-4 4-4Z" fill="#FFC83D" stroke="#4A2A14" stroke-width="5" stroke-linejoin="round"/><path d="M10 31h38V19l18 14" fill="none" stroke="#FFF3C4" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
   function torKnopf(i) {
     const [mx, my] = torMitte(i), [ex0, ey0] = torEcke(i), G = hoch() ? TOR : TORS, auf = torOffen(i), zur = land === i + 1, [n, von] = torStand(i), text = zur ? 'zurück' : auf ? 'offen: weiter' : 'noch zu';
-    return `<button type="button" class="kd-bruecke ohne-text kd-tor${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Tor ${zur ? 'zurück zum ' + LAENDER[i].name : 'zum ' + LAENDER[i + 1].name + (auf ? ', offen' : `, noch zu: ${n} von ${von} geschafft`)}" style="left:${ex0}px;top:${ey0}px;width:${G.b}px;height:${G.h}px">${torBild(i)}</button>
+    return `<button type="button" class="kd-bruecke ohne-text kd-tor${auf ? ' auf' : ''}${auf && land === i && !ziel(i) ? ' jetzt' : ''}${wackel === 'b' + i ? ' wackeln' : ''}" data-kdb="${i}" aria-label="Tor ${zur ? 'zurück zum ' + LAENDER[i].name : 'zum ' + LAENDER[i + 1].name + (auf ? ', offen' : `, noch zu: ${n} von ${von} geschafft`)}" style="left:${ex0}px;top:${ey0}px;width:${G.b}px;height:${G.h}px">${torBild(i)}</button>${auf && land === i && !ziel(i) ? (hoch() ? pfeil(ex0 + 101, ey0 + 136, 90) : pfeil(ex0 + 110, ey0 + 160, 19)) : ''}
         <span class="kd-bruecke-zeile" style="${hoch() ? (zur ? `left:${mx - 60}px;width:120px;text-align:center;top:${my + 40}px` : mx > LW * .6 ? `right:auto;left:${mx - 262}px;width:160px;text-align:right;top:${my - 66}px` : `left:${mx + 98}px;top:${my - 66}px`) : `left:${zur ? (i + 1) * LW - 82 : mx - 62}px;top:${my + 48}px`}">${text}</span>`;
   }
   function bruecken() {

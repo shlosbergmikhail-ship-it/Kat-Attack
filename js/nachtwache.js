@@ -80,7 +80,7 @@
   let ac = null;
   function ton(freq, dauer, art = 'sine', laut = 0.05, wann = 0) {
     try {
-      ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      ac = root.TON.kontext(); if (ac.state === 'suspended') ac.resume();
       const t = ac.currentTime + wann, o = ac.createOscillator(), g = ac.createGain();
       o.type = art; o.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dauer + 0.02);
     } catch (e) { }

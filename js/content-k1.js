@@ -77,9 +77,10 @@ window.KAPITEL1 = {
         { help: 2, gen: { fish: 4, walls: 5, min: 4, max: 6 } },
         { help: 2, gen: { fish: 4, walls: 7, min: 5, max: 7 } } // ohne Wachen (Lehrkraft 11.12.)
       ] },
-    { id: 'k1-dame2', titel: 'Damen-Labyrinth', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 3, hell: 3, stufen: [[12, 3, 3], [14, 3, 4], [16, 3, 4]],
+    // beides (Johannes 30.12.): Nur wer gerade und schräg zieht, kommt schnell ans Ziel; so spielt sich die Dame nicht wie ein zweiter Turm
+    { id: 'k1-dame2', titel: 'Damen-Labyrinth', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 3, hell: 3, beides: true, stufen: [[12, 3, 3], [14, 3, 4], [16, 3, 4]],
       intro: 'Such den Weg durchs Labyrinth!' },
-    { id: 'k1-dame2d', titel: 'Damen-Labyrinth im Dunkeln', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 3, bereit: true, stufen: [[8, 2, 2], [11, 2, 3], [14, 3, 3]],
+    { id: 'k1-dame2d', titel: 'Damen-Labyrinth im Dunkeln', gruppe: 'Dame', typ: 'maze', figur: 'q', anzahl: 3, bereit: true, beides: true, stufen: [[8, 2, 2], [11, 2, 3], [14, 3, 3]],
       intro: 'Merk dir die Kisten! Gleich wird es dunkel.' },
     { id: 'k1-dame-rennen', bonus: true, titel: 'Karussellrennen', gruppe: 'Dame', typ: 'race', figur: 'q', zeit: 45, sterne: [1, 2, 3],
       intro: 'Wie viele Fische fängst du in 45 Sekunden?',

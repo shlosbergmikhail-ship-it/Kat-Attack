@@ -39,7 +39,7 @@
   let ac = null; const stumm = () => { try { return localStorage.getItem('kat-stimme') === 'aus'; } catch (e) { return false; } };
   function ding(wann) {
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      ac = window.TON.kontext(); if (ac.state === 'suspended') ac.resume();
       [[1, .09, 1.5], [1.504, .05, 1.1], [2.01, .045, .8], [2.74, .03, .5], [4.1, .02, .18]].forEach(([m, laut, dauer]) => {
         const t = ac.currentTime + wann, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 1046 * m;
         g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dauer); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dauer + .05);

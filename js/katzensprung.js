@@ -100,7 +100,7 @@
 
   // Leiser Pfotenklang ohne Datei: erst die Vorderpfoten, kurz danach die hinteren
   let ton = null;
-  function tonAn() { if (api.ton === false) return; try { const A = root.AudioContext || root.webkitAudioContext; if (A && !ton) ton = new A(); if (ton && ton.state === 'suspended') ton.resume().catch(() => {}); } catch (e) { /* auch ohne Ton spielbar */ } }
+  function tonAn() { if (api.ton === false) return; try { ton = root.TON.kontext(); if (ton && ton.state === 'suspended') ton.resume().catch(() => {}); } catch (e) { /* auch ohne Ton spielbar */ } }
   function tapp(hart) {
     if (!ton || ton.state !== 'running' || api.ton === false) return;
     try { const r = ton.sampleRate, b = ton.createBuffer(1, Math.floor(r * .18), r), d = b.getChannelData(0); let n = 0;

@@ -13,6 +13,7 @@ const root = path.join(__dirname, '..'), sleep = ms => new Promise(r => setTimeo
     t(v.slice(0, 4).every(x => x >= 0.8) && v[7] < v[0], 'Leichter Einstieg: Wer nur rote Felder meidet, schafft die ersten vier Tore fast immer: ' + v.map(x => x.toFixed(1)).join(' ')); }
   { const v = quote((K, R, q, L) => direkt(L) || L.slice().sort((a, b) => b.r - a.r)[0], 12); t(v.every(x => x <= 0.2), 'Nur den vordersten Bauern rennen lassen reicht ohne Patzer nicht: ' + v.map(x => x.toFixed(1)).join(' ')); }
   { const K = S.rechner([3], 'r'); t(K.weiss([2], 63).length === 2 && !K.weiss([2], 3 + 8 * 2).length && K.weiss([4], 4 + 8 * 4).some(z => z.schlag), 'Bauern: Doppelschritt, blockiert, schlagen schräg'); }
+  { const K = S.rechner([0], 'r'), Q = S.rechner([0], 'q'); t([K, Q].every(X => [40, 45, 52, 63].every(q => X.schwarz([5], q).length && X.schwarz([5], q).every(a => a.q >= 40))) && [...S.RAETSEL, ...S.PROFI].every(A => A.q >= 40), 'Der Torwart bleibt im Strafraum (Reihe 6 bis 8) und schlägt draußen niemanden'); }
   t(S.sterne(0) === 3 && S.sterne(3) === 3 && S.sterne(4) === 2 && S.sterne(9) === 1, 'Sterne nach gehaltenen Schüssen und Tipps');
 
   const errors = [], dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + path.join(root, 'index.html') + '?test=turnier2027',

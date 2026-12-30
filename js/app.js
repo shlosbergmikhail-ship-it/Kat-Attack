@@ -157,6 +157,16 @@
     const id = KAPITEL[ci].id, nach = KAPITEL.map((c, j) => j).filter(j => (KAPITEL[j].voraus || []).includes(id) && vorausKapitel(j).every(kapitelGeschafft));
     return nach.length === 1 ? nach[0] : -1;
   }
+  // Johannes 30.12.: Übergang zwischen den Kapiteln. Prüfung → Orden und Geschenk → Zimmer → Sprung aus dem Fenster (nach Kapitel 1 mit Hafenfilm) →
+  // Landkarte: Das Schloss springt auf, die Welt wird farbig, das Kätzchen läuft hin. progress.weltNeu = { von, nach } merkt sich, was noch aufgeht.
+  const IMMER_AUF = KEY === 'catattack-pruefseite'; // Prüfseite: bei jeder bestandenen Prüfung wieder zeigen, auch wenn dort schon alles gespielt ist
+  const unbespielt = c => IMMER_AUF || !c.stationen.some(x => starsOf(x.id) > 0), filmDran = () => (IMMER_AUF || !seen('hafenfilm')) && !!window.Vorspann;
+  const neueWelten = ci => KAPITEL.filter((c, j) => (c.voraus || []).includes(KAPITEL[ci].id) && vorausKapitel(j).every(kapitelGeschafft) && unbespielt(c)).map(c => c.id);
+  function weltNeu() { // noch nicht aufgeschlossen; hat das Kind dort schon gespielt, ist nichts mehr zu zeigen
+    const w = progress.weltNeu, nach = w && !NUR_K1 ? (w.nach || []).filter(id => kapIdx(id) >= 0 && unbespielt(KAPITEL[kapIdx(id)])) : [];
+    return nach.length && kapIdx(w.von) >= 0 ? { von: w.von, nach } : null;
+  }
+  function weltGezeigt() { delete progress.weltNeu; store.save(progress); }
   // Freischaltung: Die letzte Pflichtstation davor muss geschafft sein. Bonus-Stationen (Zeitrennen, Blitz, Labyrinth) sperren nichts.
   // Überspringen für Starke (Lehrkraft 11.12.): In Kapiteln mit `ueberspringen` gilt: Wer in der ersten Station einer Figur
   // (erste Station der Gruppe) 3 Sterne holt, für den werden die Übungen dieser Figur freiwillig (Labyrinth, Rennen,
@@ -494,9 +504,9 @@
   }
   // Hafenfilm nach dem ersten Orden (Mike 26.12., claude/maeusehafen-cliffhanger.md). Einmal von selbst; gemerkt wird vor dem Abspielen.
   // Solange Kapitel 2 zu ist (Testversion) oder auf der Prüfseite, steht am Ende „Fortsetzung folgt …“
-  async function hafenfilm() {
+  async function hafenfilm(knopf = 'Zurück ins Katzenzimmer') {
     stopSpeak(); const film = Vorspann.spiele('hafen'); markSeen('hafenfilm'); await film;
-    await Vorspann.abspann(['Kapitel 2', 'Mäusehafen', ...(!kapitelOffen(1) || window.KAT_FORTSETZUNG ? ['Fortsetzung folgt …'] : [])], 'Zurück ins Katzenzimmer');
+    await Vorspann.abspann(['Kapitel 2', 'Mäusehafen', ...(knopf === 'Zurück ins Katzenzimmer' && (!kapitelOffen(1) || window.KAT_FORTSETZUNG) ? ['Fortsetzung folgt …'] : [])], knopf);
   }
   // Startseite mit Logo (js/startseite.js); danach die Kätzchenwahl, mit vorhandenem Kätzchen gleich das Zimmer
   function showStart() {
@@ -606,11 +616,12 @@
     const n = naechsteStation(), hat = ORDEN.filter(ordenHat);
     const neuOrden = hat.some(o => !(progress.ordenGesehen || []).includes(o.kap));
     const frisch = hat.filter(o => !(progress.ordenGesehen || []).includes(o.kap)).pop(); // nur der neueste Orden blinkt
-    const neuOrt = !!n && n.ci > (progress.karteGesehen || 0);
+    const welt = weltNeu(), neuOrt = !!welt || !!n && n.ci > (progress.karteGesehen || 0);
+    if (welt && welt.von === KAPITEL[0].id && filmDran()) Vorspann.vorladen('hafen');
     const schild = namensschild(), hallo = gruss(), ankunft = !!(opts && opts.ankunft);
     // Nur eine Sache leuchtet: erst der neue Orden, dann der neue Ort, dann der Schrank (beim Gruß immer das Fenster)
     const [zi, ziNeu] = zimmerDinge(); stehtDa = zi; const kartonZu = zi.has('karton') && !progress.kartonOffen;
-    const blickfang = hallo ? 'karte' : ziNeu || kartonZu ? 'ding' : neuOrden ? 'regal' : neuOrt ? 'karte' : schrankNeu() ? 'schrank' : '';
+    const blickfang = hallo || welt ? 'karte' : ziNeu || kartonZu ? 'ding' : neuOrden ? 'regal' : neuOrt ? 'karte' : schrankNeu() ? 'schrank' : '';
     // Der Schachtisch (Lehrkraft 28.12.): Es steht immer eine Partie darauf. Beim Antippen setzt sich das Kätzchen ans Brett. Ist das Schachcafé
     // erreicht, kommt eine Tasse dazu und der Tisch führt dorthin (im Testmodus zählt der Weg, nicht „alles offen“).
     const cafe = kapIndex('k5c'), cafeDa = cafe >= 0 && kapitelOffen(cafe) && (!ALLE_FREI || starsOf('kc-partie') > 0 || kapitelGeschafft(KAPITEL[kapIndex('k5')]));
@@ -619,9 +630,9 @@
     const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : NUR_K1 ? 'Kapitel 1 geschafft! Auf der Landkarte kannst du alles wiederholen.' : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer${hallo ? ' mit-gruss' : ''}">
       <div class="zimmer-kopf${kapitelGeschafft(KAPITEL[0]) ? ' filme' : ''}"><h1>Mein Zimmer</h1>${schild ? `<div class="namensschild${ehrentitel() ? '' : ' nur-name'}">${ehrentitel() && katze().name ? `<span class="nur-vorlesen">${escHtml(katze().name)} · </span>${escHtml(ehrentitel())}` : escHtml(schild)}</div>` : ''}<button class="linkbtn" id="z-vorspann">▶ Vorspann${kapitelGeschafft(KAPITEL[0]) ? '' : ' ansehen'}</button>${window.Vorspann && kapitelGeschafft(KAPITEL[0]) ? '<button class="linkbtn" id="z-hafenfilm">▶ Hafenfilm</button>' : ''}<button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
-      <div class="raum${kartonZu ? ' karton-zu' : ''}" data-neu="${blickfang}"${CatAttack.fenster ? ` data-zeit="${CatAttack.fenster.zeit()}"` : ''}>
+      <div class="raum${welt ? ' welt-neu' : ''}${kartonZu ? ' karton-zu' : ''}" data-neu="${blickfang}"${CatAttack.fenster ? ` data-zeit="${CatAttack.fenster.zeit()}"` : ''}>
         ${CatAttack.fenster ? CatAttack.fenster.html() : ''}<picture class="zi-bild"><source media="(min-aspect-ratio: 1/1)" srcset="${raumBild('zimmer-breit')}"><img src="${raumBild('zimmer-hoch')}" alt="" draggable="false"></picture>
-        <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="schildchen"><b>Fenster</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : NUR_K1 ? 'Katzendorf geschafft' : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
+        <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="schildchen"><b>Fenster</b><small>${welt ? welt.nach.length > 1 ? 'Neue Welten!' : '<span class="ort-vor">Neue Welt: </span>' + KAPITEL[kapIdx(welt.nach[0])].name.replace(/^(Das|Der|Die) /, '') : n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : NUR_K1 ? 'Katzendorf geschafft' : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
         ${window.ZIMMERDINGE ? ZIMMERDINGE.bilder(variante(), katze().name) : ''}
         ${zi.has('baum') ? `<img class="zi-baum${ziNeu === 'baum' ? ' frisch' : ''}" src="${raumBild('zimmer-baum')}" alt="" draggable="false">` : ''}
         <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><i class="zi-moebel" style="background-image:url(${raumBild('zimmer-schrank')})"></i><i class="zi-spalt"></i><i class="zi-tuer" style="background-image:url(${raumBild('zimmer-schrank')})"></i><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
@@ -770,9 +781,11 @@
       huepfe('sessel', () => { kz.classList.add('springt', 'tatzt'); kz.querySelector('.kz-figur > img').src = haschen.src; landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt'); katzeLegen(kz, 'sitzt'); } }, 1500); });
     });
     $('#z-lampe').addEventListener('click', () => { const r = $('.raum'); r.dataset.lampe = r.dataset.lampe === 'aus' ? '' : 'aus'; });
-    $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
+    $('#z-weiter').addEventListener('click', () => { if (welt) return $('#z-karte').click(); if (n) openStation(n.ci, n.i); else showHome(); });
     $('#z-karte').addEventListener('click', () => {
-      const hin = () => showHome({ zoom: true }); if (!CatAttack.fenster) return hin();
+      // Der Hafenfilm startet erst nach dem Sprung. Handys erlauben den Ton nur, wenn der Film schon im Antippen angefasst wurde (Vorspann.wecken)
+      const mitFilm = welt && welt.von === KAPITEL[0].id && filmDran(); if (mitFilm) Vorspann.wecken('hafen');
+      const hin = () => { const film = mitFilm ? hafenfilm('Zur Landkarte') : null; showHome({ zoom: true, film }); }; if (!CatAttack.fenster) return hin();
       clearTimeout(landung); if (imSprung) imSprung.ab(); if (wende) { wende.ab(); wende = null; } kz.classList.remove('ohren', 'schreck', 'tatzt', 'links'); stillsitzen(kz); stopSpeak(); if (window.STIMME) STIMME.still();
       const b = kz.querySelector('.kz-figur > img'); if (kz.animate) { kz.dataset.haltung = 'sitzt'; b.src = sprungbild.src; }
       CatAttack.fenster.sprung(hin);
@@ -926,7 +939,7 @@
       <div class="tools"><button class="btn" id="t-alles">Alles geschafft (3 Sterne)</button><button class="btn" id="t-halb">Kapitel 1–2 geschafft</button><button class="btn" id="t-faellig">Wiederholungen fällig</button><button class="btn" id="t-szenen">Alle Szenen ansehen</button></div></section>`;
     html += `<div class="tools"><button class="linkbtn" id="reset">Fortschritt löschen</button>${ALLE_FREI ? '<span>Testversion: alle Stationen offen</span>' : ''}</div></div>`;
     app.innerHTML = html;
-    if (WK) WK.zeichne({ zoom });
+    if (WK) { WK.zeichne({ zoom, welt: weltNeu() }); if (weltNeu()) Promise.resolve(opts && opts.film).then(() => WK.aufschliessen()); }
     app.querySelectorAll('.st-btn').forEach(b => b.addEventListener('click', () => {
       if (b.classList.contains('locked')) return;
       openStation(+b.dataset.ch, +b.dataset.i);
@@ -1037,7 +1050,7 @@
     if (ci === 0) window.K1Klang?.bereit(app.querySelector('.actions'));
     if (ch.id === 'k3' && !nurDemo) window.ArenaKlang?.bereit(app.querySelector('.actions'));
     if (ch.id === 'k2' && !nurDemo) window.HafenKlang?.bereit(app.querySelector('.actions'));
-    let gezaehlt = 0, beispiel = false, zuletztFalsch = false; // für die Klänge im Mäusehafen
+    let beispiel = false; // für die Klänge im Mäusehafen
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
       klang(n) { if (ci === 0 && !nurDemo && !ctx._demo && alive()) window.K1Klang?.spiel(n); },
@@ -1062,7 +1075,7 @@
       // wartet, bis in der Welt des Kapitels die letzte geschlagene Figur versorgt ist; false, wenn die Station inzwischen weg ist
       async ausklang() { for (let n = 0; n < 60 && welt.nochUnterwegs && welt.nochUnterwegs(); n++) if (!await ctx.wait(60)) return false; return alive(); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
-      say(t, kind = '', eigen = '') { if (kind === 'bad') ctx.hafen('falsch'); if (kind) zuletztFalsch = kind === 'bad'; const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); mitZeichen(e); if (kind === 'good' && welt.gut) welt.gut(); },
+      say(t, kind = '', eigen = '') { if (kind === 'bad') ctx.hafen('falsch'); const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); mitZeichen(e); if (kind === 'good' && welt.gut) welt.gut(); },
       // Prüfung: ✓ / ✗ je Aufgabe statt Herzen
       score(results, n) {
         const e = app.querySelector('.hearts'); e.hidden = false;
@@ -1074,8 +1087,7 @@
       // Blitz-Runden: 9 Leben wie eine Katze
       leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.innerHTML = `<img class="zaehler-katze" src="bilder/rang-rot.webp?v=2" alt="">${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
       counter(t) {
-        // Hafen: Bootsmannspfeife, wenn eine Runde geschafft ist (nicht nach einer falschen Antwort und nicht nach dem Beispiel)
-        beispiel = t === 'Beispiel'; const nr = +(/^(?:Runde )?(\d+)\/\d+$/.exec(t || '') || [])[1] || 0; if (gezaehlt && nr > gezaehlt && !zuletztFalsch) ctx.hafen('pfeife'); gezaehlt = nr; zuletztFalsch = false;
+        beispiel = t === 'Beispiel'; // im Hafen bleibt die Vorführung still
         const e = app.querySelector('.counter'), r = buehne && buehne.alle.length < 2 && /^(?:Runde )?(\d+)\/([2-5])$/.exec(t || ''), pf = !!buehne && (!!r || (buehne.alle.length > 1 && t != null && t !== 'Beispiel')); e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
         if (r) { if (buehne.runde(+r[1], +r[2], e)) board.neueAufgabe(); } // neue Runde auf demselben Brett: Pfote für die alte, die nächste baut sich auf
         else if (pf) { e.innerHTML = buehne.zaehler(); e.setAttribute('aria-label', buehne.zaehlerText); } else if (t != null) {
@@ -1123,6 +1135,7 @@
         if (ctx.mitHilfe && stars > 2) stars = 2;
         if (ctx.mitHilfe && stars > 0) text = (text || '') + ' Mit Hilfe geschafft! Ohne Hilfe kannst du den Orden später noch vergolden.';
         if (st.boss) { progress.fehlversuche = progress.fehlversuche || {}; if (stars === 0) progress.fehlversuche[st.id] = (progress.fehlversuche[st.id] || 0) + 1; store.save(progress); }
+        const bossNeu = st.boss && stars > 0 && (IMMER_AUF || !starsOf(st.id));
         const ordenNeu = st.boss && stars > 0 && !starsOf(st.id) && ordenVon(ch); // erste bestandene Prüfung eines Ortes mit Orden
         if (stars > 0) setStars(st.id, stars);
         logResult(st.id, stars, false);
@@ -1130,18 +1143,19 @@
         // Optionale Trainingsspiele bleiben für die Revanche in derselben Station.
         if (st.ohneGold && extra.spiel) {
           const spiel = extra.spiel;
-          const k = await ctx.overlay(`<h3>${spiel.titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text}</p>`, [spiel.label, 'Revanche', spiel.zurueck]);
+          const k = await ctx.overlay(`<h3>${spiel.titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text}</p>`, spiel.ende ? [spiel.zurueck, 'Noch mal'] : [spiel.label, 'Revanche', spiel.zurueck]);
           if (!alive() || k < 0) return;
-          if (k === 2) zurKarte(ci, i, opts);
+          if (k === (spiel.ende ? 0 : 2)) zurKarte(ci, i, opts);
           else spiel.start(k === 1);
           return;
         }
         // nie in den Parkplatz weiter; nur dann ins nächste Kapitel, wenn genau eines folgt (nach dem Fischmarkt ist die Wahl frei)
         const nextCh = st.boss && ci < KAPITEL.length ? folgeKapitel(ci) : -1;
+        if (bossNeu && !NUR_K1) { const nach = neueWelten(ci); if (nach.length) { progress.weltNeu = { von: ch.id, nach }; store.save(progress); } } // die Landkarte schließt sie auf, wenn das Kätzchen aus dem Fenster springt
         const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
         const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
-        const naechsteStufe = () => (st.basis && imDorf(ci, opts) ? ch.stationen.findIndex((x, k) => k > i && STEIN_VON(x) === STEIN_VON(st) && !!x.bonus === !!st.bonus && !starsOf(x.id)) : -1);
+        const naechsteStufe = () => ((st.basis || st.stein) && imDorf(ci, opts) ? ch.stationen.findIndex((x, k) => k > i && STEIN_VON(x) === STEIN_VON(st) && !!x.bonus === !!st.bonus && !starsOf(x.id)) : -1);
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
         const i0 = buehne ? ch.stationen.findIndex(x => x.id === buehne.alle[0]) : i; // mit Übergängen kommt der Hinweis gesammelt am Ende des Steins
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
@@ -1162,14 +1176,14 @@
           if (j >= 0 && !goldHtml && !extra.html) {
             // Nach mehreren Fehlern (ein Stern) eine kurze Pause: ein Merksatz, dann tippt das Kind selbst weiter
             if (stars === 1 && window.STIMME && window.STIMME.text('k2-pause-' + (st.figur || 'k'))) { ctx.sprich('k2-pause-' + (st.figur || 'k')); if (!await ctx.pfeil()) return; }
-            ctx.klang(4); ctx.hafen('pfeife'); openStation(ci, j, { bleib: halt }); return;
+            ctx.klang(4); openStation(ci, j, { bleib: halt }); return;
           }
           fest = ctx.overlay(buehne.festHtml(stars, text, kannHtml(ch.stationen.find(x => x.id === st.basis) || st, stars), (extra.html || '') + sprung + goldHtml), btns, 'bn-fest');
           buehne.fest([...document.querySelectorAll('.bn-fest')].pop());
           if (welt.fertig && !buehne.vorherWert) welt.fertig(buehne.wert());
         }
         if (stars > 0 && !st.boss) ctx.klang(5);
-        if (stars > 0) ctx.hafen(st.boss ? 'akkordeon' : 'pfeife');
+        if (stars > 0 && st.boss) ctx.hafen('akkordeon');
         const k = fest ? await fest : await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
         const choice = btns[k];
         if (fest && !alive()) return;
@@ -1202,12 +1216,13 @@
         // Lehrkraft 19.12.: Der Baron kommentiert nach dem ersten und dritten Sternorden (wachsender Respekt)
         if (ordenNeu && ch.stern) { const n = sternGeschafft(); if (STORY.stern && STORY.stern['orden' + n] && !seen('stern-orden' + n)) { await showScene('stern', 'orden' + n, alive); markSeen('stern-orden' + n); if (!alive()) return; } }
         // Der letzte Tipp der Feier startet den Hafenfilm (ohne Pause dazwischen, sonst sperren Handys den Ton)
-        if (ordenNeu && ch === KAPITEL[0] && !seen('hafenfilm') && window.Vorspann) { await hafenfilm(); if (!alive()) return; showZimmer(); return; }
+        // Seit 30.12. kommt der Film erst nach dem Sprung aus dem Fenster (showZimmer); nur wo das Spiel nach Kapitel 1 endet, läuft er gleich hier
+        if (NUR_K1 && ordenNeu && ch === KAPITEL[0] && !seen('hafenfilm') && window.Vorspann) { await hafenfilm(); if (!alive()) return; showZimmer(); return; }
         // Nach einem geschafften Kapitel geht es zurück ins Zimmer (UX-Konzept 1)
-        if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk)) { showZimmer(); return; }
+        if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk || (bossNeu && weltNeu()))) { showZimmer(weltNeu() ? { ankunft: true } : undefined); return; }
         // Lehrkraft 23.12.: Mehrere Stufen auf einem Stein (Hafenkarte): „Weiter“ führt gleich zur nächsten offenen Stufe, erst danach auf die Karte
         if (choice === 'Weiter' && st.basis && st.bonus && imDorf(ci, opts) && karteVon(ci).schiff) { current = null; if (karteVon(ci).schiff(st.id)) return; } // Johannes 25.12.: Flosses Schiff hat ein neues Teil
-        if (choice === 'Weiter' && st.basis && imDorf(ci, opts)) { // 24.12.: Pflichtstufen führen nicht in die freiwilligen Stufen und umgekehrt
+        if (choice === 'Weiter' && (st.basis || st.stein) && imDorf(ci, opts)) { // 24.12.: Pflichtstufen führen nicht in die freiwilligen Stufen und umgekehrt
           const j = naechsteStufe();
           if (j >= 0) { openStation(ci, j); return; }
         }
@@ -2160,7 +2175,7 @@
     function load() {
       hearts = VERSUCHE; ctx.hearts(hearts);
       const [wl, mn, mx] = st.stufen ? st.stufen[Math.min(k, st.stufen.length - 1)] : [st.walls, st.min, st.max]; // leicht beginnen
-      M = mazeGenerate(type, wl, mn, mx, rnd) || mazeGenerate(type, Math.max(4, wl - 4), 2, mx + 2, rnd) || mazeGenerate(type, 6, 1, 8, rnd);
+      M = (st.beides && mazeBeides(wl, mn, mx, rnd)) || mazeGenerate(type, wl, mn, mx, rnd) || mazeGenerate(type, Math.max(4, wl - 4), 2, mx + 2, rnd) || mazeGenerate(type, 6, 1, 8, rnd);
       pos = M.start; ctx.counter(`${k + 1}/${st.anzahl} · ${M.moves} ${M.moves === 1 ? 'Zug' : 'Züge'}`);
       if (hellPhase()) { dark = false; busy = false; ctx.hearts(null); draw(); ctx.say(`Zieh ${({ k: 'den König', q: 'die Dame', r: 'den Turm', b: 'den Läufer', n: 'den Springer' })[type]} zum Ziel!`); return; }
       show(st.zeigen || 5000, st.bereit ? 'Merk dir die Kisten! Dann tippe auf „Bereit“.' : 'Merk dir die Kisten!');
@@ -2432,7 +2447,7 @@
     const alleDa = () => TYPEN.every(t => !left(t));
     function tray() {
       const fig = runde === 1 ? reihe.map(t => `<button data-t="${t}" class="${chosen === t ? 'on' : ''} ${left(t) ? '' : 'used'}" style="background-image:url('${PIECE_IMG[t]}')" aria-label="${NAME[t.toLowerCase()]}">${left(t) > 1 ? '<b>×' + left(t) + '</b>' : ''}</button>`).join('') : '';
-      const e = ctx.tray(fig + `<button class="fm-automat" data-pruefen ${alleDa() ? '' : 'disabled'}>Fertig – prüfen<small>${alleDa() ? 'Alle Figuren stehen' : 'Erst alle 16 Figuren aufstellen'}</small><span>✓</span></button>`);
+      const e = ctx.tray(fig + `<button class="fertig-knopf" data-pruefen ${alleDa() ? '' : 'disabled'}>Fertig – prüfen<small>${alleDa() ? 'Alle Figuren stehen' : 'Erst alle 16 Figuren aufstellen'}</small><span>✓</span></button>`);
       e.querySelectorAll('[data-t]').forEach(x => x.addEventListener('click', () => { if (busy || !left(x.dataset.t)) return; chosen = x.dataset.t; sel = -1; tray(); draw(); ctx.say(`Wohin gehört ${x.dataset.t === 'P' ? 'ein Bauer' : DER[x.dataset.t.toLowerCase()]}?`); }));
       e.querySelector('[data-pruefen]').addEventListener('click', pruefen);
     }
@@ -2626,10 +2641,11 @@
       if (busy || from !== T.start) return;
       const legal = soloMoves(T.type, T.start, new Set(T.walls), new Set(T.mice));
       if (!legal.includes(to)) { b.arrow(from, to, 'bad', 1500); miss(`So zieht ${DER[T.type]} nicht.`); return; }
-      b.set({ pieces: [{ id: k + 1, p: T.type.toUpperCase(), sq: to }] });
+      const items = { ...b.state?.items }; if (to === T.goal) delete items[to]; // der gefangene Fisch verschwindet
+      b.set({ pieces: [{ id: k + 1, p: T.type.toUpperCase(), sq: to }], items });
       if (to !== T.goal) { miss(T.goalKind === 'fish' ? 'Der Zug geht, aber da ist kein Fisch.' : 'Das ist keine Maus.'); return; }
       busy = true; ctx.say('Richtig!', 'good');
-      ctx.klang?.(2); results.push({ ok: true }); ctx.score(results, order.length);
+      ctx.klang?.(8); results.push({ ok: true }); ctx.score(results, order.length);
       ctx.later(next, 800);
     });
     ctx.buttons({});
@@ -2641,7 +2657,7 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { kulisse: (ci, st) => (ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] || '' : ''), rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showStart, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { weltNeu, weltGezeigt, kulisse: (ci, st) => (ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] || '' : ''), rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showStart, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   // Kein versehentliches Zoomen beim Spielen (Lehrkraft 28.12.), siehe touch-action in style.css. Safari meldet zwei Finger zusätzlich als „gesture“.
   {
     const H = document.documentElement, V = window.visualViewport, erlaubt = () => (V && V.scale > 1.02) || !!document.querySelector('#lehrkraft-bereich');
