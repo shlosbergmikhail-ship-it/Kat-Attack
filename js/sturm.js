@@ -75,6 +75,7 @@
 
   let ac = null;
   function ton(freq, dauer, laut = 0.06, wann = 0, bis = freq) {
+    if (root.K1Klang?.an() === false) return;
     try {
       ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime + wann, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle';
       o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(bis, t + dauer); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dauer + 0.02);
@@ -103,19 +104,19 @@
     async function ziehe(i, sq) { // i = Bauer (-1: der einzige, der dorthin kann)
       if (sperre) return; const z = K.weiss(R, q).find(z => (i < 0 || z.i === i) && ziel(z) === sq);
       if (!z) { wahl = i; zeichne(); ctx.shake(); ctx.say(sq === q ? 'Bauern schlagen nur schräg nach vorn.' : 'Bauern ziehen geradeaus nach vorn.', 'bad'); return; }
-      const ms = ruhig() ? 0 : 1, c = sq & 7; sperre = gezogen = true; wahl = -1; ton(340, 0.05, 0.05); ctx.pulse('tip', false);
+      const ms = ruhig() ? 0 : 1, c = sq & 7; sperre = gezogen = true; wahl = -1; if (!ctx.arena?.(z.schlag ? 'schlagen' : 'setzen')) ton(340, 0.05, 0.05); ctx.pulse('tip', false);
       if (z.schlag) { weg = true; const r = (q >> 3) + 1; sp = sp.map((s, j) => (j === z.i ? c : s)); R = K.nach(R, z.i, r); zeichne(); if (!await ctx.wait(300 * ms)) return; await tor(z.i, c, 'Du hast den Torwart geschlagen! Das ist ein Tor!'); return; }
       R = K.nach(R, z.i, z.r); zeichne(); if (!await ctx.wait(300 * ms)) return;
       if (z.tor) { await tor(z.i, c, ['Tooor! Genau ins Netz!', 'Tooor! Den habe ich nicht mehr erwischt.', 'Tooor! Stark gespielt!'][nr % 3]); return; }
       if (!await ctx.wait(220 * ms)) return;
       const a = K.halte(R, q, Math.random, liste[nr].patzer); if (a.i >= 0) R = K.nach(R, a.i, 0); q = a.q; zeichne(); if (!await ctx.wait(270 * ms)) return;
-      if (a.i >= 0) { F.gehalten(q & 7, (q >> 3) + 1); ton(260, 0.16, 0.07, 0, 150); }
+      if (a.i >= 0) { F.gehalten(q & 7, (q >> 3) + 1); if (!ctx.arena?.('schlagen')) ton(260, 0.16, 0.07, 0, 150); }
       if (!R.some(Boolean) || !K.weiss(R, q).length) { fehler++; versuch++; merke(); ctx.say(GEHALTEN[(versuch - 1) % GEHALTEN.length], 'bad'); if (!await ctx.wait(2600 * ms + 200)) return; aufbau(versuch > 1 ? 'Neuer Versuch! Schau, wo mein Torwart hinziehen kann.' : 'Noch einmal! Du bist am Zug.'); return; }
       sperre = false; zeichne();
     }
     async function tor(i, c, text) { // der Ball rollt ins Netz, der Bauer bleibt ohne Ball stehen
       const ms = ruhig() ? 0 : 1; e.classList.add('jubel'); F.insNetz(c);
-      [523, 659, 784, 1047].forEach((h, j) => ton(h, 0.18, 0.08, j * 0.09)); ctx.say(text, 'good'); R = R.map((r, j) => (j === i ? 0 : r)); zeichne(); if (!await ctx.wait(1700 * ms + 200)) return; e.classList.remove('jubel');
+      if (!ctx.arena?.('jubel')) [523, 659, 784, 1047].forEach((h, j) => ton(h, 0.18, 0.08, j * 0.09)); ctx.say(text, 'good'); R = R.map((r, j) => (j === i ? 0 : r)); zeichne(); if (!await ctx.wait(1700 * ms + 200)) return; e.classList.remove('jubel');
       nr++; versuch = 0;
       if (nr >= liste.length) {
         const f = fehler, n = sterne(f), war = profi; if (!war) { delete P.sturm; CA.store.save(P); } nr = liste.length - 1; fehler = 0;

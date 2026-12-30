@@ -1032,11 +1032,13 @@
     // Maßgeblich ist das Kapitel, in dem die Station steht (auch im Training); st.coords erzwingt sie.
     board.set({ coords: st.coords !== false }); // Lehrkraft 12.12.: Koordinaten von Anfang an sichtbar (Reihen 1/2 Weiß, 7/8 Schwarz, Buchstaben) // Parkplatz: ohne Randbeschriftung wie in K1–K5
     const alive = () => current === token;
-    if (!bleib) window.K1Klang?.stop();
+    if (!bleib) { window.K1Klang?.stop(); window.ArenaKlang?.stop(); }
     if (ci === 0) window.K1Klang?.bereit(app.querySelector('.actions'));
+    if (ch.id === 'k3' && !nurDemo) window.ArenaKlang?.bereit(app.querySelector('.actions'));
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
       klang(n) { if (ci === 0 && !nurDemo && !ctx._demo && alive()) window.K1Klang?.spiel(n); },
+      arena(n) { return ch.id === 'k3' && !nurDemo && !ctx._demo && alive() && !!window.ArenaKlang?.spiel(n); }, // Klänge der Katzenarena; false: Ersatzton erlaubt
       st, board, alive, nurDemo, buehne, restartStation: () => openStation(ci, i),
       bump() { epoch++; board.clearArrows(); if (window.STIMME) window.STIMME.still(); },
       vorHeim(f) { halt.frage = f; }, // darf vor dem Zurück-Pfeil nachfragen; f() liefert true, wenn es losgehen soll

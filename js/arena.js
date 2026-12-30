@@ -48,7 +48,8 @@
   }
   function laeuten(rand, mal) {
     const g = rand.querySelector('.ar-glocke'); if (!g) return;
-    if (!stumm()) for (let i = 0; i < mal; i++) ding(i * .24);
+    const K = window.ArenaKlang;
+    if (!stumm() && K?.an() !== false && !K?.spiel('glocke')) for (let i = 0; i < mal; i++) ding(i * .24); // Ersatz, solange der Klang noch lädt
     g.classList.remove('laeutet'); void g.offsetWidth; g.classList.add('laeutet');
   }
   function glocke() {
@@ -56,11 +57,14 @@
     g.addEventListener('click', () => laeuten(g.parentNode, 1)); return g;
   }
 
+  // Partie ohne Rundenzähler und jede Wiederholung: js/k3.js läutet selbst
+  const anpfiff = () => { const r = document.querySelector('#app .ar-rand'); if (r) laeuten(r, 2); };
   window.ARENA = (app, st = {}) => {
     app.dataset.kulisse = 'arena'; app.dataset.welt = 'arena';
     const vorher = besucher();
-    const fertig = sterne => {
+    const fertig = (sterne, warten = 0) => {
       if (!sterne) return;
+      window.ArenaKlang?.nachher('sieg', warten);
       setTimeout(() => {
         const o = [...document.querySelectorAll('.overlay')].pop(), karte = o && o.querySelector('.card'); if (!karte) return;
         const n = besucher(), neu = n > vorher, zeile = document.createElement('div'); zeile.className = 'ar-stand';
@@ -79,11 +83,12 @@
     if (zahl && window.MutationObserver) { new MutationObserver(neueRunde).observe(zahl, { childList: true, characterData: true, subtree: true }); neueRunde(); }
     let uhr = 0;
     return {
-      fertig(sterne) { if (sterne) laeuten(rand, 3); fertig(sterne); },
+      fertig(sterne) { if (sterne) laeuten(rand, 3); fertig(sterne, 550); }, // erst ein Glockenschlag, dann das Glockenspiel
       geschlagen(p) {
         if (p !== p.toLowerCase()) return; // nur wenn das Kind schlägt
         rang.classList.remove('jubel'); void rang.offsetWidth; rang.classList.add('jubel'); clearTimeout(uhr); uhr = setTimeout(() => rang.classList.remove('jubel'), 1300);
       }
     };
   };
+  window.ARENA.anpfiff = anpfiff;
 })();

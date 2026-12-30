@@ -738,3 +738,13 @@ Modell `bfl-flux-2-klein-9b`, 29.12.2026, 16 Bilder (16 Credits). Quellen `docs/
 | 246 | ratlos, Vorlage: Bild 243 | `asset_7WpnUtWjj9sDqvcqyrsU5S39` | 9933 |
 | 247 | mit schwarzem König, Vorlagen: Bild 244 und `asset_CwMzewv296FYTyChCuN2Svk6` (aus 243 und 169) | `asset_LY6uAtJK2rwgo7E5ffCKYYBw` | 9941 |
 | 248 | springt mit Orden, Vorlage: Bild 244 | `asset_5cH2chNG8Zn5e1nHc5qQLYyF` | 9942 |
+
+**249 bis 252. Katzenkick: gemalte Mitspieler, Abwehrkatze, Hütchen und Tor** (`kick-katze`, `kick-lila`, `kick-huetchen`, `kick-tor`)  
+Modell `bfl-flux-2-klein-9b`, 30.12.2026, 4 Läufe mit je 2 Bildern (8 Credits), Stilvorlage: Bild 244. Freigestellt, beim Tor nur der Rahmen mit Netz.
+
+| Nr. | Was | Kennung | Seed |
+|---|---|---|---|
+| 249 | Kätzchen im türkisen Trikot | `asset_PkS1NdpEVxTaBGdWFBi6hiPZ` | 9951 |
+| 250 | lila Abwehrkatze | `asset_HUxXKqndbPK9z9wTQUD76am2` | 9952 |
+| 251 | Hütchen | `asset_cJEohtdpzw5aSHXzZebVg7s7` | 9953 |
+| 252 | Tor | `asset_joFd6uRXF5zPrbe1h4itqzF8` | 9954 |
