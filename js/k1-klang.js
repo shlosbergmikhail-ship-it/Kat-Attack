@@ -8,7 +8,7 @@
   function start() {
     if (!an()) return;
     try {
-      ac ||= new (window.AudioContext || window.webkitAudioContext)();
+      ac = window.TON.kontext();
       if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {});
       if (geladen) return;
       geladen = true;
@@ -48,6 +48,8 @@
       return true;
     } catch { return false; }
   }
+  // Wiehern, Zauber und Knuspern (js/dorf.js) sollen allein klingen: Der laufende Klang hört auf, Zug und Treffer warten so lange
+  function vorrang(dauer) { if (!ac) return; stop(); zeit = ac.currentTime + dauer; rang = 2; }
   function dieb(d) {
     if (spiel(9)) folge = setTimeout(() => { if (d.isConnected) spiel(10); }, 1033);
   }
@@ -73,5 +75,5 @@
     if (document.querySelector('[data-k1ton=""]')) start();
   },true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-  window.K1Klang = { an, bereit, spiel, dieb, stop };
+  window.K1Klang = { an, bereit, spiel, dieb, stop, vorrang };
 })();

@@ -74,7 +74,7 @@
 
   // ---------- Klänge (WebAudio, ohne Dateien) ----------
   let ac = null;
-  const audio = () => { if (root.K1Klang?.an() === false) return null; try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+  const audio = () => { if (root.K1Klang?.an() === false) return null; try { ac = root.TON.kontext(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
   function ton(freq, dauer, art = 'sine', laut = 0.06, wann = 0) {
     const a = audio(); if (!a) return;
     const t = a.currentTime + wann, o = a.createOscillator(), g = a.createGain();

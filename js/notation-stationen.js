@@ -196,12 +196,12 @@
     function antippen(t, q, ziele, pieces) {
       const soll = new Set(ziele), gewaehlt = new Set(); let fertig = false, nurRot = new Set();
       let offen = []; // Nachbessern: vergessene Felder bleiben markiert, bis das Kind sie antippt
-      const zeichne = (m = null) => { const marks = m || {}; if (!m) { offen.forEach(z => marks[z] = 'fehlt'); gewaehlt.forEach(z => marks[z] = 'zone'); } b.set({ pieces, items: {}, marks }); };
-      const knopfZeile = () => ctx.tray(`<button class="fm-automat" data-a="fertig">Fertig<small>${gewaehlt.size} ${gewaehlt.size === 1 ? 'Feld' : 'Felder'} angetippt</small><span>✓</span></button>`).querySelector('[data-a]').addEventListener('click', pruefe);
+      const zeichne = (m = null) => { const marks = m || {}; if (!m) { offen.forEach(z => marks[z] = 'fehlt'); gewaehlt.forEach(z => marks[z] = 'gewaehlt'); } b.set({ pieces, items: {}, marks }); };
+      const knopfZeile = () => ctx.tray(`<button class="fertig-knopf" data-a="fertig">Fertig<small>${gewaehlt.size} ${gewaehlt.size === 1 ? 'Feld' : 'Felder'} angetippt</small><span>✓</span></button>`).querySelector('[data-a]').addEventListener('click', pruefe);
       b.on('tap', z => {
         if (fertig || pieces.some(p => p.sq === z && p.p === p.p.toUpperCase())) return;
         if (gewaehlt.has(z)) gewaehlt.delete(z); else gewaehlt.add(z);
-        nurRot.delete(z); offen = offen.filter(x => x !== z); zeichne(); if (nurRot.size) { const mm = {}; offen.forEach(x => mm[x] = 'fehlt'); gewaehlt.forEach(x => mm[x] = nurRot.has(x) ? 'zuviel' : 'zone'); zeichne(mm); } knopfZeile();
+        nurRot.delete(z); offen = offen.filter(x => x !== z); zeichne(); if (nurRot.size) { const mm = {}; offen.forEach(x => mm[x] = 'fehlt'); gewaehlt.forEach(x => mm[x] = nurRot.has(x) ? 'zuviel' : 'gewaehlt'); zeichne(mm); } knopfZeile();
       });
       function pruefe() {
         fertig = true; ctx.tray(null);

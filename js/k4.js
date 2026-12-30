@@ -414,12 +414,12 @@
       pieces.push({ id: 1, p: 'K', sq: pos });
       const marks = {};
       if (showDanger) for (let q = 0; q < 64; q++) if (!T.bd[q] && q !== pos && danger(T.bd, q)) marks[q] = gefahrMark(angreifer(T.bd, q));
-      b.set({ pieces, items: { [T.fish]: 'fish' }, marks }); b.select(pos); legende();
+      b.set({ pieces, items: { [T.fish]: 'thron' }, marks }); b.select(pos); legende(); // Thron statt Fisch (Johannes 30.12.): Er bleibt stehen, und der König nimmt Platz
     }
     function load() {
       T = gen() || gen(); if (!T) { ctx.finish(3, 'Geschafft!'); return; } pos = T.start; moves = 0; busy = false; showDanger = k === 0; T.bd[pos] = 'K';
       ctx.counter(`${k + 1}/${st.runden}`); draw();
-      ctx.say(k === 0 ? st.intro : 'Bring den König zum Fisch, ohne in Gefahr zu laufen.');
+      ctx.say(k === 0 ? st.intro : 'Bring den König auf seinen Thron, ohne in Gefahr zu laufen.');
     }
     ctx.select(q => q === pos && !busy, null, () => (busy ? -1 : pos));
     b.on('move', (from, to) => {

@@ -37,7 +37,7 @@
     const f = rand.querySelector('.ho-fanfare'); if (!f) return;
     f.classList.remove('spielt'); void f.offsetWidth; f.classList.add('spielt'); if (stumm()) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      ac = window.TON.kontext(); if (ac.state === 'suspended') ac.resume();
       noten.forEach(([hz, wann, dauer]) => [[1, .035], [1.004, .025], [.5, .018]].forEach(([m, laut]) => { // drei Stimmen, der Filter öffnet sich beim Anblasen wie bei einer Trompete
         const t = ac.currentTime + .02 + wann, o = ac.createOscillator(), l = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = hz * m;
         l.type = 'lowpass'; l.frequency.setValueAtTime(500, t); l.frequency.linearRampToValueAtTime(3200, t + .05); l.frequency.linearRampToValueAtTime(1900, t + dauer);

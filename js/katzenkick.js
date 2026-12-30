@@ -116,7 +116,7 @@
       if (weg.length === p.anzahl) return 'Tor frei! Welche Figur schafft den Schuss?';
       if (p.frei) return 'Finde den Weg über vier Katzen. Jede darf nur einmal an den Ball.';
       if (p.stufe === 0 && weg.length === 1) return ctx.st.intro;
-      if (ziele(p, weg).length > 1) return 'Zweimal die ' + (weg.length + 1) + '! Welcher Pass kommt durch?';
+      if (ziele(p, weg).length > 1) return 'Zweimal die ' + (weg.length + 1) + '! Nur ein Pass kommt durch. Welcher?';
       return 'Wähle eine Figur für den Pass von ' + weg.length + ' zu ' + (weg.length + 1) + '.';
     };
     function start(stufe, wechsel = false) {
@@ -139,10 +139,12 @@
           const index = weg.indexOf(s), vorbei = index >= 0 && s !== q;
           const tor = s === p.tor;
           const nummer = p.frei ? index + 1 : i + 1;
+          const doppelt = gruppe.length > 1, verpasst = doppelt && index < 0 && gruppe.some(g => weg.includes(g));
           const label = tor ? 'Tor' : p.frei ? 'Katze' : 'Nummer ' + nummer;
-          const inhalt = tor ? gemalt('tor') : vorbei ? bild(linie(p, s, weg[index + 1]).figur) : p.frei && index < 0 ? gemalt('katze') : nummer;
-          const cls = [tor && 'tor', z.includes(s) && 'ziel', vorbei && 'gespielt', !tor && !vorbei && p.frei && index < 0 && 'katze', s === q && 'aktiv', s === hinweis && 'tipp'].filter(Boolean).join(' ');
-          brett.insertAdjacentHTML('beforeend', `<button class="kk-feld ${cls}" data-feld="${s}" style="${pos(s)}" aria-label="${label} auf ${s}${s === q ? ', am Ball' : z.includes(s) ? ', Ziel' : ''}" ${vorbei || fertig ? 'disabled' : ''}>${inhalt}</button>`);
+          const inhalt = tor ? gemalt('tor') : vorbei ? bild(linie(p, s, weg[index + 1]).figur) : p.frei && index < 0 ? gemalt('katze') : s === q ? '' : nummer + (doppelt && z.includes(s) ? '?' : '');
+          const nr = index >= 0 && !tor ? `<small class="kk-nr${x(s) === 7 ? ' links' : ''}">${nummer}</small>` : ''; // die Zahl bleibt stehen, auch wenn dort schon gespielt wurde oder der Ball davor liegt
+          const cls = [tor && 'tor', z.includes(s) && 'ziel', vorbei && 'gespielt', !tor && !p.frei && index < 0 && !z.includes(s) && (verpasst ? 'verpasst' : 'spaeter'), !tor && !vorbei && p.frei && index < 0 && 'katze', s === q && 'aktiv', s === hinweis && 'tipp'].filter(Boolean).join(' ');
+          brett.insertAdjacentHTML('beforeend', `<button class="kk-feld ${cls}" data-feld="${s}" style="${pos(s)}" aria-label="${label} auf ${s}${s === q ? ', am Ball' : z.includes(s) ? ', Ziel' : ''}" ${vorbei || fertig ? 'disabled' : ''}>${inhalt}${nr}</button>`);
         }
       }
       brett.insertAdjacentHTML('beforeend', `<span aria-hidden="true" class="kk-ball" style="${pos(q)}">${ball}</span>`);
@@ -200,9 +202,9 @@
         if (!await ctx.wait(reduziert() ? 0 : 810) || !aktiv()) return;
         brett.classList.remove('kk-jubel');
         const sterne = tipps ? (tipps === 1 ? 2 : 1) : fehler ? 2 : 3;
-        const weiter = (p.stufe + 1) % STUFEN.length;
+        const weiter = p.stufe + 1, ende = weiter >= STUFEN.length; // nach „Weltmeister“ geht es zurück in die Arena, nicht wieder bei „Leicht“ los
         ctx.finish(sterne, `${STUFEN[p.stufe]} · ${p.anzahl} Pässe ins Tor! ${sterne === 3 ? 'Alles auf Anhieb.' : 'Drei Sterne gibt es ohne Fehlpass und ohne Tipp.'}`, {
-          spiel: { titel: 'Tor!', zurueck: 'Zur Arena', label: 'Weiter · ' + STUFEN[weiter], start: nochmal => start(nochmal ? p.stufe : weiter) }
+          spiel: { titel: ende ? 'Weltmeister!' : 'Tor!', zurueck: 'Zur Arena', ende, label: 'Weiter · ' + STUFEN[weiter], start: nochmal => start(nochmal ? p.stufe : weiter, nochmal && ende) }
         });
         return;
       }

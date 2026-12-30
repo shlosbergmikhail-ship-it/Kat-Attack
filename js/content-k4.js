@@ -9,8 +9,8 @@ window.KAPITEL4 = {
     { id: 'k4-ziel', titel: 'Ziel angreifen', demoTitel: 'Angreifen', demo: 'angreifen', gruppe: 'Angreifen', typ: 'attack', figuren: ['r', 'b', 'q', 'n', 'r', 'q'], help: 2,
       intro: 'Zieh nicht auf die Zielscheibe! Nimm sie aus der Ferne ins Visier: Stell deine Figur so hin, dass sie die Zielscheibe treffen könnte.' },
     { id: 'k4-koenig', titel: 'Der König in Sicherheit', gruppe: 'Der König', typ: 'kingwalk', runden: 5,
-      kurz: 'Bring deinen König zum Fisch! Meide die bunten Punkte, dort greift jemand an.',
-      intro: 'Der König darf nie auf ein Feld, das angegriffen wird. Bring ihn zum Fisch. Bunte Punkte zeigen die gefährlichen Felder, und die Farbe verrät, wer dort angreift: lila die Dame, blau der Turm, orange der Läufer, grün der Springer. Zwei Farben in einem Punkt heißt: Zwei Figuren greifen dieses Feld an.' },
+      kurz: 'Bring deinen König auf seinen Thron! Meide die bunten Punkte, dort greift jemand an.',
+      intro: 'Der König darf nie auf ein Feld, das angegriffen wird. Bring ihn auf seinen Thron. Bunte Punkte zeigen die gefährlichen Felder, und die Farbe verrät, wer dort angreift: lila die Dame, blau der Turm, orange der Läufer, grün der Springer. Zwei Farben in einem Punkt heißt: Zwei Figuren greifen dieses Feld an.' },
     // Lehrkraft 12.12.: statt „Könige auf Abstand“ ein Duell. Beide Könige sammeln, wer mehr Fische hat, gewinnt.
     { id: 'k4-fischduell', titel: 'Fischduell der Könige', gruppe: 'Der König', typ: 'fischduell', runden: 3,
       kurz: 'Sammle mehr Fische als der schwarze König! Auf die roten Punkte darfst du nicht.',

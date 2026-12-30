@@ -27,7 +27,7 @@
   const CA = root.CatAttack; if (!CA) return;
 
   let ac = null;
-  const audio = () => { if (root.K1Klang?.an() === false) return null; try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+  const audio = () => { if (root.K1Klang?.an() === false) return null; try { ac = root.TON.kontext(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
   function ton(freq, dauer, laut = 0.06, wann = 0, bis = freq) {
     const a = audio(); if (!a) return; const t = a.currentTime + wann, o = a.createOscillator(), g = a.createGain();
     o.type = 'triangle'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(bis, t + dauer); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);

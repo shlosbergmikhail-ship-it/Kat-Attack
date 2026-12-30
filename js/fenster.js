@@ -102,7 +102,7 @@
   // Beim ersten Mal nach dem Start und immer, wenn ein neuer Ort dran ist, macht das Kätzchen selbst auf sich aufmerksam (kratze() in js/app.js), sonst öffnet gleich der Wind
   let gekratzt = '';
   // Kratzen und Miauen: leise, ohne Datei. Der Ton wird beim ersten Tippen wach, vorher bleibt es still (Vorgabe der Browser).
-  let ac = null; const wecken = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume().catch(() => {}); } catch (e) { /* geht auch ohne Ton */ } };
+  let ac = null; const wecken = () => { try { ac = window.TON.kontext(); if (ac.state === 'suspended') ac.resume().catch(() => {}); } catch (e) { /* geht auch ohne Ton */ } };
   if (window.AudioContext || window.webkitAudioContext) document.addEventListener('click', wecken, true);
   function klang(n) {
     try { if (!ac || ac.state !== 'running' || localStorage.getItem('kat-stimme') === 'aus') return; const t = ac.currentTime + .02;

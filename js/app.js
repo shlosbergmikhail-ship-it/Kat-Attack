@@ -1037,7 +1037,7 @@
     if (ci === 0) window.K1Klang?.bereit(app.querySelector('.actions'));
     if (ch.id === 'k3' && !nurDemo) window.ArenaKlang?.bereit(app.querySelector('.actions'));
     if (ch.id === 'k2' && !nurDemo) window.HafenKlang?.bereit(app.querySelector('.actions'));
-    let gezaehlt = 0, beispiel = false, zuletztFalsch = false; // für die Klänge im Mäusehafen
+    let beispiel = false; // für die Klänge im Mäusehafen
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
       klang(n) { if (ci === 0 && !nurDemo && !ctx._demo && alive()) window.K1Klang?.spiel(n); },
@@ -1062,7 +1062,7 @@
       // wartet, bis in der Welt des Kapitels die letzte geschlagene Figur versorgt ist; false, wenn die Station inzwischen weg ist
       async ausklang() { for (let n = 0; n < 60 && welt.nochUnterwegs && welt.nochUnterwegs(); n++) if (!await ctx.wait(60)) return false; return alive(); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
-      say(t, kind = '', eigen = '') { if (kind === 'bad') ctx.hafen('falsch'); if (kind) zuletztFalsch = kind === 'bad'; const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); mitZeichen(e); if (kind === 'good' && welt.gut) welt.gut(); },
+      say(t, kind = '', eigen = '') { if (kind === 'bad') ctx.hafen('falsch'); const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); mitZeichen(e); if (kind === 'good' && welt.gut) welt.gut(); },
       // Prüfung: ✓ / ✗ je Aufgabe statt Herzen
       score(results, n) {
         const e = app.querySelector('.hearts'); e.hidden = false;
@@ -1074,8 +1074,7 @@
       // Blitz-Runden: 9 Leben wie eine Katze
       leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.innerHTML = `<img class="zaehler-katze" src="bilder/rang-rot.webp?v=2" alt="">${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
       counter(t) {
-        // Hafen: Bootsmannspfeife, wenn eine Runde geschafft ist (nicht nach einer falschen Antwort und nicht nach dem Beispiel)
-        beispiel = t === 'Beispiel'; const nr = +(/^(?:Runde )?(\d+)\/\d+$/.exec(t || '') || [])[1] || 0; if (gezaehlt && nr > gezaehlt && !zuletztFalsch) ctx.hafen('pfeife'); gezaehlt = nr; zuletztFalsch = false;
+        beispiel = t === 'Beispiel'; // im Hafen bleibt die Vorführung still
         const e = app.querySelector('.counter'), r = buehne && buehne.alle.length < 2 && /^(?:Runde )?(\d+)\/([2-5])$/.exec(t || ''), pf = !!buehne && (!!r || (buehne.alle.length > 1 && t != null && t !== 'Beispiel')); e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
         if (r) { if (buehne.runde(+r[1], +r[2], e)) board.neueAufgabe(); } // neue Runde auf demselben Brett: Pfote für die alte, die nächste baut sich auf
         else if (pf) { e.innerHTML = buehne.zaehler(); e.setAttribute('aria-label', buehne.zaehlerText); } else if (t != null) {
@@ -1130,9 +1129,9 @@
         // Optionale Trainingsspiele bleiben für die Revanche in derselben Station.
         if (st.ohneGold && extra.spiel) {
           const spiel = extra.spiel;
-          const k = await ctx.overlay(`<h3>${spiel.titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text}</p>`, [spiel.label, 'Revanche', spiel.zurueck]);
+          const k = await ctx.overlay(`<h3>${spiel.titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text}</p>`, spiel.ende ? [spiel.zurueck, 'Noch mal'] : [spiel.label, 'Revanche', spiel.zurueck]);
           if (!alive() || k < 0) return;
-          if (k === 2) zurKarte(ci, i, opts);
+          if (k === (spiel.ende ? 0 : 2)) zurKarte(ci, i, opts);
           else spiel.start(k === 1);
           return;
         }
@@ -1141,7 +1140,7 @@
         const hasNext = i + 1 < ch.stationen.length || (stars > 0 && nextCh >= 0);
         const titel = stars > 0 ? (stars === 3 ? 'Super!' : stars === 2 ? 'Gut gemacht!' : 'Geschafft!') : 'Fast!';
         const nach = stars === 0 && extra.nachtraining && extra.nachtraining.length ? extra.nachtraining : null;
-        const naechsteStufe = () => (st.basis && imDorf(ci, opts) ? ch.stationen.findIndex((x, k) => k > i && STEIN_VON(x) === STEIN_VON(st) && !!x.bonus === !!st.bonus && !starsOf(x.id)) : -1);
+        const naechsteStufe = () => ((st.basis || st.stein) && imDorf(ci, opts) ? ch.stationen.findIndex((x, k) => k > i && STEIN_VON(x) === STEIN_VON(st) && !!x.bonus === !!st.bonus && !starsOf(x.id)) : -1);
         const btns = nach ? ['Mit Mira üben', 'Nochmal', 'Übersicht'] : stars > 0 && hasNext ? ['Weiter', 'Nochmal', 'Übersicht'] : ['Nochmal', 'Übersicht'];
         const i0 = buehne ? ch.stationen.findIndex(x => x.id === buehne.alle[0]) : i; // mit Übergängen kommt der Hinweis gesammelt am Ende des Steins
         // Überspringen: freie Übungen dieser Figur nennen; „Weiter“ geht zur nächsten Pflichtstation
@@ -1162,14 +1161,14 @@
           if (j >= 0 && !goldHtml && !extra.html) {
             // Nach mehreren Fehlern (ein Stern) eine kurze Pause: ein Merksatz, dann tippt das Kind selbst weiter
             if (stars === 1 && window.STIMME && window.STIMME.text('k2-pause-' + (st.figur || 'k'))) { ctx.sprich('k2-pause-' + (st.figur || 'k')); if (!await ctx.pfeil()) return; }
-            ctx.klang(4); ctx.hafen('pfeife'); openStation(ci, j, { bleib: halt }); return;
+            ctx.klang(4); openStation(ci, j, { bleib: halt }); return;
           }
           fest = ctx.overlay(buehne.festHtml(stars, text, kannHtml(ch.stationen.find(x => x.id === st.basis) || st, stars), (extra.html || '') + sprung + goldHtml), btns, 'bn-fest');
           buehne.fest([...document.querySelectorAll('.bn-fest')].pop());
           if (welt.fertig && !buehne.vorherWert) welt.fertig(buehne.wert());
         }
         if (stars > 0 && !st.boss) ctx.klang(5);
-        if (stars > 0) ctx.hafen(st.boss ? 'akkordeon' : 'pfeife');
+        if (stars > 0 && st.boss) ctx.hafen('akkordeon');
         const k = fest ? await fest : await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
         const choice = btns[k];
         if (fest && !alive()) return;
@@ -1207,7 +1206,7 @@
         if (choice === 'Weiter' && (endeSzene || ordenNeu || geschenk)) { showZimmer(); return; }
         // Lehrkraft 23.12.: Mehrere Stufen auf einem Stein (Hafenkarte): „Weiter“ führt gleich zur nächsten offenen Stufe, erst danach auf die Karte
         if (choice === 'Weiter' && st.basis && st.bonus && imDorf(ci, opts) && karteVon(ci).schiff) { current = null; if (karteVon(ci).schiff(st.id)) return; } // Johannes 25.12.: Flosses Schiff hat ein neues Teil
-        if (choice === 'Weiter' && st.basis && imDorf(ci, opts)) { // 24.12.: Pflichtstufen führen nicht in die freiwilligen Stufen und umgekehrt
+        if (choice === 'Weiter' && (st.basis || st.stein) && imDorf(ci, opts)) { // 24.12.: Pflichtstufen führen nicht in die freiwilligen Stufen und umgekehrt
           const j = naechsteStufe();
           if (j >= 0) { openStation(ci, j); return; }
         }
@@ -2432,7 +2431,7 @@
     const alleDa = () => TYPEN.every(t => !left(t));
     function tray() {
       const fig = runde === 1 ? reihe.map(t => `<button data-t="${t}" class="${chosen === t ? 'on' : ''} ${left(t) ? '' : 'used'}" style="background-image:url('${PIECE_IMG[t]}')" aria-label="${NAME[t.toLowerCase()]}">${left(t) > 1 ? '<b>×' + left(t) + '</b>' : ''}</button>`).join('') : '';
-      const e = ctx.tray(fig + `<button class="fm-automat" data-pruefen ${alleDa() ? '' : 'disabled'}>Fertig – prüfen<small>${alleDa() ? 'Alle Figuren stehen' : 'Erst alle 16 Figuren aufstellen'}</small><span>✓</span></button>`);
+      const e = ctx.tray(fig + `<button class="fertig-knopf" data-pruefen ${alleDa() ? '' : 'disabled'}>Fertig – prüfen<small>${alleDa() ? 'Alle Figuren stehen' : 'Erst alle 16 Figuren aufstellen'}</small><span>✓</span></button>`);
       e.querySelectorAll('[data-t]').forEach(x => x.addEventListener('click', () => { if (busy || !left(x.dataset.t)) return; chosen = x.dataset.t; sel = -1; tray(); draw(); ctx.say(`Wohin gehört ${x.dataset.t === 'P' ? 'ein Bauer' : DER[x.dataset.t.toLowerCase()]}?`); }));
       e.querySelector('[data-pruefen]').addEventListener('click', pruefen);
     }
@@ -2626,10 +2625,11 @@
       if (busy || from !== T.start) return;
       const legal = soloMoves(T.type, T.start, new Set(T.walls), new Set(T.mice));
       if (!legal.includes(to)) { b.arrow(from, to, 'bad', 1500); miss(`So zieht ${DER[T.type]} nicht.`); return; }
-      b.set({ pieces: [{ id: k + 1, p: T.type.toUpperCase(), sq: to }] });
+      const items = { ...b.state?.items }; if (to === T.goal) delete items[to]; // der gefangene Fisch verschwindet
+      b.set({ pieces: [{ id: k + 1, p: T.type.toUpperCase(), sq: to }], items });
       if (to !== T.goal) { miss(T.goalKind === 'fish' ? 'Der Zug geht, aber da ist kein Fisch.' : 'Das ist keine Maus.'); return; }
       busy = true; ctx.say('Richtig!', 'good');
-      ctx.klang?.(2); results.push({ ok: true }); ctx.score(results, order.length);
+      ctx.klang?.(8); results.push({ ok: true }); ctx.score(results, order.length);
       ctx.later(next, 800);
     });
     ctx.buttons({});

@@ -191,7 +191,7 @@
   function klang(tocks, ende) { // Zeiten in Sekunden ab jetzt
     if (stumm()) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      ac = window.TON.kontext(); if (ac.state === 'suspended') ac.resume();
       const ton = (art, hz, bis, t, laut, dauer) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = art; o.frequency.setValueAtTime(hz, t); o.frequency.exponentialRampToValueAtTime(bis, t + dauer); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.0001, t + dauer); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dauer + .02); }, j = ac.currentTime + .01;
       tocks.forEach((t, i) => { const f = 1 - .35 * i / tocks.length; ton('triangle', (i % 2 ? 330 : 390) * f, 130 * f, j + t, .11, .07); });
       [[2093, 0], [2637, .09], [2093, .2], [2637, .28]].forEach(([hz, w], i) => ton('sine', hz, hz * .98, j + ende + w, .035 - i * .006, .22));

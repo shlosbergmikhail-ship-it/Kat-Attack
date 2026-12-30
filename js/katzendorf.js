@@ -277,7 +277,7 @@
     }
     if (!(window.UEBERGANG || {}).ton) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      ac = window.TON.kontext(); if (ac.state === 'suspended') ac.resume();
       const t = (f, d, art, laut, w = 0, f2) => { const o = ac.createOscillator(), g = ac.createGain(), z = ac.currentTime + w; o.type = art; o.frequency.setValueAtTime(f, z); if (f2) o.frequency.linearRampToValueAtTime(f2, z + d); g.gain.setValueAtTime(laut, z); g.gain.exponentialRampToValueAtTime(0.0001, z + d); o.connect(g); g.connect(ac.destination); o.start(z); o.stop(z + d + 0.02); };
       if (was === 'klack') { t(210, 0.07, 'triangle', 0.12); t(130, 0.1, 'sine', 0.12, 0.02); } else { t(62, 0.75, 'triangle', 0.09, 0, 48); t(523, 0.22, 'sine', 0.04, 0.7); t(784, 0.4, 'sine', 0.04, 0.84); }
     } catch (e) { /* dann ohne Ton */ }

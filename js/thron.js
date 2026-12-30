@@ -21,7 +21,9 @@
   const schatten = s => s.teller.map(q => q - 8).filter(q => q >= 0).concat(kippelt(s)); // wo nach dem nächsten Schritt Teller landen
   // sicher: dort landet kein Teller. Wo jetzt gerade einer ist, darf der König hin: Der Teller rutscht mit seinem Schritt eins tiefer (Durchspiel 28.12.)
   const sicher = (s, q) => !schatten(s).includes(q);
-  const sichereSchritte = s => schritte(s.koenig).filter(q => sicher(s, q));
+  // Kommt direkt über dem König ein Teller herunter, geht es nicht gerade nach oben: Die beiden würden zusammenstoßen. Schräg geht (Johannes 30.12.)
+  const imWeg = (s, q) => q === s.koenig + 8 && s.teller.includes(q);
+  const sichereSchritte = s => schritte(s.koenig).filter(q => !imWeg(s, q) && sicher(s, q));
   // die nächsten kippelnden Teller: zufällig, nie zweimal nacheinander dieselbe Spalte (sonst entstünde eine Wand),
   // und es bleibt immer ein sicherer Weg bis zum Thron offen, höchstens drei Schritte länger als der direkte
   function kippeln(s, rnd = Math.random) {
@@ -48,7 +50,7 @@
   const abstand = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 3) - (b >> 3)));
   function auffangen(s) {
     if (sichereSchritte(s).length) return { s, gefangen: false };
-    const unter = kippelt(s), ziel = schritte(s.koenig).filter(q => !unter.includes(q)).sort((a, b) => abstand(a, s.thron) - abstand(b, s.thron))[0];
+    const unter = kippelt(s), ziel = schritte(s.koenig).filter(q => !unter.includes(q) && !imWeg(s, q)).sort((a, b) => abstand(a, s.thron) - abstand(b, s.thron))[0];
     return { s: { ...s, teller: s.teller.filter(q => q !== ziel + 8) }, gefangen: true };
   }
   // ein Königsschritt: erst geht der König, dann fallen die Teller (auch die kippelnden), dann kippeln die nächsten
@@ -80,13 +82,13 @@
   }
   const tipp = s => { const w = weg(s); return w ? w.erst : sichereSchritte(s)[0] ?? null; };
   const sterne = (treffer, tipp) => Math.min(tipp ? 2 : 3, treffer === 0 ? 3 : treffer <= 2 ? 2 : 1);
-  const API = { GAENGE, auffangen, schritte, kippelt, schatten, sicher, sichereSchritte, start, fallen, kippeln, gehe, tipp, sterne };
+  const API = { GAENGE, auffangen, schritte, imWeg, kippelt, schatten, sicher, sichereSchritte, start, fallen, kippeln, gehe, tipp, sterne };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
   root.Thron = API;
 
   // ---------- Klänge (WebAudio, ohne Dateien) ----------
   let ac = null;
-  const audio = () => { if (root.K1Klang?.an() === false) return null; try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+  const audio = () => { if (root.K1Klang?.an() === false) return null; try { ac = root.TON.kontext(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
   function ton(freq, dauer, art = 'sine', laut = 0.06, wann = 0) {
     const a = audio(); if (!a) return;
     const t = a.currentTime + wann, o = a.createOscillator(), g = a.createGain();
@@ -164,7 +166,7 @@
       const items = { [s.thron]: 'thron' }, marks = {};
       s.teller.forEach(q => { items[q] = 'teller'; });
       schatten(s).forEach(q => { if (q !== s.koenig) marks[q] = 'schatten'; });
-      if (!busy) schritte(s.koenig).forEach(q => { if (!marks[q]) marks[q] = s.teller.includes(q) ? 'dot ring' : 'dot'; /* Ring, weil der Teller den Punkt verdeckt */ });
+      if (!busy) schritte(s.koenig).forEach(q => { if (!marks[q] && !imWeg(s, q)) marks[q] = s.teller.includes(q) ? 'dot ring' : 'dot'; /* Ring, weil der Teller den Punkt verdeckt */ });
       if (klirrFeld >= 0) marks[klirrFeld] = ((marks[klirrFeld] || '') + ' klirr').trim();
       b.set({ pieces: [{ id: 1, p: 'K', sq: s.koenig }], items, marks });
       b.select(-1);
@@ -186,6 +188,7 @@
     b.on('move', (von, nach) => {
       if (busy) return;
       if (!schritte(von).includes(nach)) { ctx.shake(); ctx.say('Der König geht immer nur einen Schritt.', 'bad'); draw(); return; }
+      if (imWeg(s, nach)) { ctx.say('Von oben kommt ein Teller! Geh schräg an ihm vorbei.'); draw(); return; } // kein Fehler, nur ein Hinweis
       const wurf = s.wurf, r = gehe(s, nach); s = r.s;
       if (r.amThron) {
         busy = true; draw(); if (gang + 1 < GAENGE.length) ctx.klang?.(4);
