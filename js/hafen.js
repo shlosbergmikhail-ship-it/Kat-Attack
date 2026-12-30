@@ -26,14 +26,15 @@
     app.dataset.welt = 'hafen';
     // Drei Sterne (Lehrkraft 23.12.): Kapitän Flosse schaut hinter der Ergebniskarte hervor und pustet Seifenblasen
     const fertig = sterne => { if (sterne === 3) setTimeout(() => { const o = [...document.querySelectorAll('.overlay')].pop(); if (o) flosse(o); }, 0); };
-    if (st.typ === 'zaehlen' || st.typ === 'nachtwache') return { fertig }; // Felder zählen: Hier wird nichts geschlagen, also kein Becken
+    let W; const klang = (n, ms = 0) => setTimeout(() => W.klang?.(n), ms), gezogen = () => klang('ziehen'); // Klänge: js/arena-klang.js, W.klang setzt js/app.js
+    if (st.typ === 'zaehlen' || st.typ === 'nachtwache') return W = { fertig, gezogen }; // Felder zählen: Hier wird nichts geschlagen, also kein Becken
     const wrap = app.querySelector('.board-wrap');
     const becken = document.createElement('div'); becken.className = 'hafenbecken'; becken.setAttribute('aria-hidden', 'true');
     becken.innerHTML = '<div class="hb-figuren"></div><i class="hb-welle"></i>';
     wrap.appendChild(becken);
     const reihe = becken.firstChild; let vorher = -1, bis = 0;
-    return {
-      fertig,
+    return W = {
+      fertig, gezogen,
       // Mike 27.12.: Auch die letzte Figur zieht, fliegt, platscht und bekommt ihren Ring. Erst dann geht es weiter (ctx.ausklang in js/app.js)
       nochUnterwegs: () => performance.now() < bis || !!app.querySelector('#board .piece.geht'),
       gezeichnet(figuren) { // neue Aufgabe: Es stehen wieder mehr schwarze Figuren da, das Becken wird leer
@@ -49,7 +50,8 @@
         f.innerHTML = (taucht ? '' : '<i class="hb-ring hinten"></i>') + '<i class="hb-koerper"></i>' + (taucht ? '' : '<i class="hb-ring vorn"></i>'); const koerper = f.querySelector('.hb-koerper'); koerper.style.backgroundImage = bild;
         reihe.appendChild(f);
         const z = f.getBoundingClientRect();
-        if (!f.animate || ruhig() || !z.width) return;
+        if (!f.animate || ruhig() || !z.width) return void klang('platsch');
+        klang('platsch', 550); // erst das Wusch im Flug, der Platsch kommt mit dem Eintauchen nach 780 ms
         const g = document.createElement('span'); g.className = 'hb-flug'; g.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background-image:${bild}`;
         bis = performance.now() + (taucht ? 1200 : 1850); document.body.appendChild(g); f.style.visibility = 'hidden'; const ringe = [...f.querySelectorAll('.hb-ring')]; ringe.forEach(e => { e.style.visibility = 'hidden'; });
         const x = z.left + z.width / 2 - r.left - r.width / 2, y = z.top + z.height / 2 - r.top - r.height / 2, hoch = Math.min(-r.height * 1.1, y / 2 - r.height * 2);

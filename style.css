@@ -1548,3 +1548,4 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .app.station-view > .actions { padding: 8px 8px 8px; }
   .app.station-view:not([data-welt]) .board { width: min(96vw, calc(100vh - 306px)); }
 }
+.kd { position: relative; } .kd > .btn.k1-ton { position: absolute; top: 72px; right: 10px; z-index: 3; width: 46px; min-width: 46px; height: 46px; min-height: 46px; margin: 0; padding: 0; display: inline-grid; place-items: center; } /* Notenknopf auf der Hafenkarte */

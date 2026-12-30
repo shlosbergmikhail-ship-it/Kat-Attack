@@ -33,7 +33,7 @@ const root = path.join(__dirname, '..'), sleep = ms => new Promise(r => setTimeo
 
   const k = doc.querySelector('[data-k1ton="arena"]'); k.click(); opts.onMove(s, 1, { to: 20, cap: '' }); t(hol() === '' && /aus/.test(k.getAttribute('aria-label')), 'Ausgeschaltet: alles still'); doc.querySelector('[data-k1ton="arena"]').click();
   opts.onMove(s, 1, { to: 20, cap: '' }); t(hol() === 'setzen', 'Wieder eingeschaltet');
-  doc.querySelectorAll('.overlay').forEach(o => o.remove()); CA.openStation(1, 0); await sleep(200); t(!doc.querySelector('[data-k1ton]'), 'Im Mäusehafen gibt es keinen Notenknopf');
+  doc.querySelectorAll('.overlay').forEach(o => o.remove()); CA.openStation(1, 0); await sleep(200); t(!doc.querySelector('[data-k1ton="arena"]'), 'Im Mäusehafen gibt es keine Arena-Klänge');
   CA.openStation(0, 0); await sleep(200); t(doc.querySelectorAll('[data-k1ton=""]').length === 1 && !doc.querySelector('[data-k1ton="arena"]'), 'Kapitel 1 behält seinen eigenen Notenknopf');
   const eigene = errors.filter(e => !/Not implemented/.test(e)); t(!eigene.length, 'Keine Fehler im Browser' + (eigene[0] ? ': ' + eigene[0].slice(0, 200) : ''));
   console.log(`\n${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);

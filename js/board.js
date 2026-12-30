@@ -136,7 +136,7 @@
       if (bewegt(d)) d.animate([{ transform: 'translateY(-26%) scale(.2)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 320, delay: ab, easing: 'ease-out', fill: 'backwards' });
     }
     function drawPieces() {
-      unterwegs = 0;
+      unterwegs = 0; let zuege = 0;
       const keep = new Set();
       for (const pc of state.pieces) {
         keep.add(String(pc.id));
@@ -149,6 +149,7 @@
         d.className = 'piece ' + (white ? 'pw' : 'pb') + (pc.sq === selected ? ' sel' : '');
         // eigener Zug (nicht der Aufbau einer neuen Aufgabe): die Welt darf eine Spur zeigen (js/buehne.js)
         const vonFeld = d.dataset.sq; let dauer = gezogen ? 0 : 250;
+        if (vonFeld && vonFeld !== ziel) zuege++;
         if (opts.zug && !auftritt && vonFeld && vonFeld !== name(pc.sq)) {
           const ms = !bewegt(d) || gezogen ? 0 : zugdauer(vonFeld, name(pc.sq)); unterwegs = Math.max(unterwegs, ms);
           dauer = ms;
@@ -176,6 +177,7 @@
       }
       geholt.forEach(e => { const kind = e.dataset.kind; setTimeout(() => { if (!e.isConnected) return; opts.geholt(kind, e.getBoundingClientRect(), e.innerHTML); e.remove(); }, unterwegs * 0.8); }); geholt = [];
       auftritt = null; frei = false; gezogen = false;
+      if (zuege === 1 && opts.gezogen) opts.gezogen(); // genau eine Figur steht woanders: ein Zug, keine neue Aufgabe
       if (opts.gezeichnet) opts.gezeichnet(state.pieces);
     }
     function render() { el.classList.toggle('dark', !!state.dark); drawSquares(); drawItems(); drawPieces(); }

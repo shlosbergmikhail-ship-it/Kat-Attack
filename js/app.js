@@ -1026,19 +1026,23 @@
     Object.assign(regel, { canSelect: () => false, isTarget: () => false, autoFrom: () => -1 });
     const welt = bleib ? bleib.welt : ch.id === 'k1' && window.DORF ? window.DORF(app, st) : ch.id === 'k2' && window.HAFEN ? window.HAFEN(app, st) : ch.id === 'k3' && window.ARENA ? window.ARENA(app, st) : ch.id === 'k4' && window.HOF ? window.HOF(app, st) : ch.id === 'k5' && window.TURM ? window.TURM(app, st) : ch.id === 'k5c' && window.CAFE ? window.CAFE(app, st) : {}; // eigene Welt je Kapitel: Brett, Kulisse, kleine Bewegungen
     const board = bleib ? bleib.board : Board($('#board'), { ...welt, zug: buehne && !st.zeit ? window.BUEHNE.spur : null, geholt: buehne ? window.BUEHNE.geholt : null, canSelect: (sq, pc) => regel.canSelect(sq, pc), isTarget: (a, b) => regel.isTarget(a, b), autoFrom: () => regel.autoFrom() });
+    welt.klang = n => ctx.hafen(n);
     Object.assign(halt, { welt, board });
     if (buehne) board.neueAufgabe();
     // Lehrkraft 8.12.: Feldnamen erst ab „Brett und Notation“ (Anfang Kapitel 6). Davor keine Randbeschriftung a–h, 1–8.
     // Maßgeblich ist das Kapitel, in dem die Station steht (auch im Training); st.coords erzwingt sie.
     board.set({ coords: st.coords !== false }); // Lehrkraft 12.12.: Koordinaten von Anfang an sichtbar (Reihen 1/2 Weiß, 7/8 Schwarz, Buchstaben) // Parkplatz: ohne Randbeschriftung wie in K1–K5
     const alive = () => current === token;
-    if (!bleib) { window.K1Klang?.stop(); window.ArenaKlang?.stop(); }
+    if (!bleib) { window.K1Klang?.stop(); window.ArenaKlang?.stop(); window.HafenKlang?.stop('boot'); }
     if (ci === 0) window.K1Klang?.bereit(app.querySelector('.actions'));
     if (ch.id === 'k3' && !nurDemo) window.ArenaKlang?.bereit(app.querySelector('.actions'));
+    if (ch.id === 'k2' && !nurDemo) window.HafenKlang?.bereit(app.querySelector('.actions'));
+    let gezaehlt = 0, beispiel = false, zuletztFalsch = false; // für die Klänge im Mäusehafen
     let epoch = 0; // wird bei jedem Neustart innerhalb der Station erhöht: alte verzögerte Aktionen verfallen dann
     const ctx = {
       klang(n) { if (ci === 0 && !nurDemo && !ctx._demo && alive()) window.K1Klang?.spiel(n); },
       arena(n) { return ch.id === 'k3' && !nurDemo && !ctx._demo && alive() && !!window.ArenaKlang?.spiel(n); }, // Klänge der Katzenarena; false: Ersatzton erlaubt
+      hafen(n) { return ch.id === 'k2' && !nurDemo && !ctx._demo && !beispiel && alive() && !!window.HafenKlang?.spiel(n); }, // Klänge im Mäusehafen
       st, board, alive, nurDemo, buehne, restartStation: () => openStation(ci, i),
       bump() { epoch++; board.clearArrows(); if (window.STIMME) window.STIMME.still(); },
       vorHeim(f) { halt.frage = f; }, // darf vor dem Zurück-Pfeil nachfragen; f() liefert true, wenn es losgehen soll
@@ -1058,7 +1062,7 @@
       // wartet, bis in der Welt des Kapitels die letzte geschlagene Figur versorgt ist; false, wenn die Station inzwischen weg ist
       async ausklang() { for (let n = 0; n < 60 && welt.nochUnterwegs && welt.nochUnterwegs(); n++) if (!await ctx.wait(60)) return false; return alive(); },
       wait(ms) { const e = epoch; return new Promise(res => setTimeout(() => res(alive() && e === epoch), ms)); },
-      say(t, kind = '', eigen = '') { const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); mitZeichen(e); if (kind === 'good' && welt.gut) welt.gut(); },
+      say(t, kind = '', eigen = '') { if (kind === 'bad') ctx.hafen('falsch'); if (kind) zuletztFalsch = kind === 'bad'; const e = app.querySelector('.say'); const S = window.STIMME, id = eigen || (S && S.zu(t, st.sprecher || 'mira')); if (id) e.dataset.spruch = id; else delete e.dataset.spruch; if (S && !eigen) S.spiele(id); e.textContent = t === st.intro && st.kurz && !kind ? st.kurz : t; /* 24.12.: langer Text steht auf der Einführungskarte, über dem Brett genügt ein Satz */ e.className = 'say' + (kind ? ' ' + kind : ''); mitZeichen(e); if (kind === 'good' && welt.gut) welt.gut(); },
       // Prüfung: ✓ / ✗ je Aufgabe statt Herzen
       score(results, n) {
         const e = app.querySelector('.hearts'); e.hidden = false;
@@ -1070,6 +1074,8 @@
       // Blitz-Runden: 9 Leben wie eine Katze
       leben(n) { const e = app.querySelector('.hearts'); e.hidden = n == null; if (n != null) { e.innerHTML = `<img class="zaehler-katze" src="bilder/rang-rot.webp?v=2" alt="">${n}`; e.setAttribute('aria-label', n + ' Leben'); e.title = 'Leben'; } },
       counter(t) {
+        // Hafen: Bootsmannspfeife, wenn eine Runde geschafft ist (nicht nach einer falschen Antwort und nicht nach dem Beispiel)
+        beispiel = t === 'Beispiel'; const nr = +(/^(?:Runde )?(\d+)\/\d+$/.exec(t || '') || [])[1] || 0; if (gezaehlt && nr > gezaehlt && !zuletztFalsch) ctx.hafen('pfeife'); gezaehlt = nr; zuletztFalsch = false;
         const e = app.querySelector('.counter'), r = buehne && buehne.alle.length < 2 && /^(?:Runde )?(\d+)\/([2-5])$/.exec(t || ''), pf = !!buehne && (!!r || (buehne.alle.length > 1 && t != null && t !== 'Beispiel')); e.hidden = t == null; e.classList.toggle('bn-zaehler', pf);
         if (r) { if (buehne.runde(+r[1], +r[2], e)) board.neueAufgabe(); } // neue Runde auf demselben Brett: Pfote für die alte, die nächste baut sich auf
         else if (pf) { e.innerHTML = buehne.zaehler(); e.setAttribute('aria-label', buehne.zaehlerText); } else if (t != null) {
@@ -1098,6 +1104,7 @@
       },
       async finish(stars, text, extra = {}) {
         if (!alive()) return;
+        beispiel = false;
         if (st.automat) {
           // Spielautomat: nur zum Spaß, keine Sterne, kein Lernprotokoll
           const k = await ctx.overlay(`<h3>${stars ? 'Gewonnen!' : 'Vorbei!'}</h3><p>${text || ''}</p><p class="ch-sub">🐟 Auf deinem Fischkonto: ${fischKonto()}</p>`, ['Zurück zu den Automaten', 'Übersicht']);
@@ -1155,13 +1162,14 @@
           if (j >= 0 && !goldHtml && !extra.html) {
             // Nach mehreren Fehlern (ein Stern) eine kurze Pause: ein Merksatz, dann tippt das Kind selbst weiter
             if (stars === 1 && window.STIMME && window.STIMME.text('k2-pause-' + (st.figur || 'k'))) { ctx.sprich('k2-pause-' + (st.figur || 'k')); if (!await ctx.pfeil()) return; }
-            ctx.klang(4); openStation(ci, j, { bleib: halt }); return;
+            ctx.klang(4); ctx.hafen('pfeife'); openStation(ci, j, { bleib: halt }); return;
           }
           fest = ctx.overlay(buehne.festHtml(stars, text, kannHtml(ch.stationen.find(x => x.id === st.basis) || st, stars), (extra.html || '') + sprung + goldHtml), btns, 'bn-fest');
           buehne.fest([...document.querySelectorAll('.bn-fest')].pop());
           if (welt.fertig && !buehne.vorherWert) welt.fertig(buehne.wert());
         }
         if (stars > 0 && !st.boss) ctx.klang(5);
+        if (stars > 0) ctx.hafen(st.boss ? 'akkordeon' : 'pfeife');
         const k = fest ? await fest : await ctx.overlay(`<h3>${titel}</h3><div class="big-stars">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div><p>${text || ''}</p>${extra.html || ''}${kannHtml(st, stars)}${sprung}${goldHtml}`, btns);
         const choice = btns[k];
         if (fest && !alive()) return;
