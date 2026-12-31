@@ -3,14 +3,14 @@
 
 ## Weltkarte als Insel Katzmandu (Mikes Paket „Inselwiesen v2“, 30.12., Einbau Johannes)
 - [x] Insel als Schachbrett, Nebel im Osten bis nach dem Fischmarkt, Pokal schimmert durch, ein Mattturm (a6) für zwei Besuche, Spuren nach jedem Kapitel
-- [x] Bildkritik, kleine Punkte (Mike 31.12., Zweig `bildkritik-klein`, nur CSS): Zugpunkte mit festem Rand, Hafenbrett und Wellenleiste in Blaugrün, Kopfzeile je Kapitel in eigener Farbe, Dielen im Mattturm schwächer, Tanzleiste der Disco ruhiger
-- [ ] Bildkritik, neue Bilder nötig: zweites Schachbrett in der Arena, doppelter Wassergraben im Königshof
 - [ ] Bootshaus unter dem Mattturm: Szene vor Kapitel 7 und Winde, die sich mit jedem Matt bewegt (Text: Mike). Die Karte sagt nach dem Café schon „Das Bootstor klemmt!“
 - [ ] Feldsuche auf der Insel als Extra
 - [ ] Fensterblick im Zimmer zeigt noch die alte Landschaft
 
 ## Hafenfilm „Eine kleine Stärkung“ V6 (Auftrag `claude/maeusehafen-cliffhanger.md`, 26.12., in `main`)
 - [x] Film und Untertitel V6 (`?v=6` an beiden Pfaden in `js/vorspann.js`), nach dem ersten Orden, danach die Titel, Wiederholung im Zimmer
+- [x] Bildkritik, kleine Punkte (Mike 31.12., Zweig `bildkritik-klein`, nur CSS): Zugpunkte mit festem Rand, Hafenbrett und Wellenleiste in Blaugrün, Kopfzeile je Kapitel in eigener Farbe, Dielen im Mattturm schwächer, Tanzleiste der Disco ruhiger
+- [ ] Bildkritik, neue Bilder nötig: zweites Schachbrett in der Arena, doppelter Wassergraben im Königshof
 - [x] Kindertest: `window.KAT_FORTSETZUNG = true` in `index.html` hält Kapitel 2 und alles danach zu (Hinweis „Fortsetzung folgt!“); gespeicherte Sterne bleiben, im Testmodus ist alles offen. Seit 26.12. auch auf der öffentlichen Seite (Mike: „merge hafen zu“). Wieder öffnen: die Zeile mit `KAT_FORTSETZUNG` in `index.html` löschen
 - [x] Vollversion: alte Spielstände ohne den Film sehen ihn einmal beim ersten Betreten des Mäusehafens
 - [ ] Ansehen und anhören auf echtem iPhone, iPad und Android
