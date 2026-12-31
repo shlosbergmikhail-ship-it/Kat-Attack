@@ -48,6 +48,9 @@
 - [x] Neun Boote statt vierzehn (Mike 27.12.): „Der fleißige …“ und Flosses Matrosen waren dieselbe Übung. Stufe 1 ist jetzt die letzte Runde im Boot der Figur (`stein` in `js/content-k2.js`), Stufe 2 bis 5 sind freiwillig auf dem Schiff und gleich nach dem Boot offen. Alle IDs, Aufgaben und Sterne sind geblieben (147). Mit der vierten Stufe geht der Matrose an Bord
 - [x] Freigabe von Mike (27.12.)
 - [x] Ruhigere Boote (Mike 27.12.: „wirkt überladen“, Zweig `boote-ruhig`): eine Figur je Boot, nur das erste zeigt den geschlagenen Bauern im Rettungsring (`tools/hafen-neu/boote-ruhig.py`, keine Credits)
+- [x] Blaue Lernboote (Mike 31.12., Zweig `boote-blau`): dunkelblauer Rumpf mit cremefarbenem Streifen, damit sich die Boote von den braunen Stegen abheben. Das Prüfungsboot bleibt holzfarben mit Rot, die Strahlen an Boot 8 sind blasser, das Kätzchen verdeckt hochkant keine Pfote mehr (`tools/hafen-neu/boote-ruhig.py`, keine Credits)
+- [x] Seepferdchen-Insel (Mike 31.12., gleicher Zweig): Sandbank in Uferfarben statt Teller, Seepferdchen etwas größer, das Schild verdeckt nichts mehr (`tools/seepferdchen-insel/insel-ruhig.py`, keine Credits). Die Figuren selbst gefallen Mike noch nicht, später neu
+- [ ] Freigabe von Johannes
 - [x] Katzenarena und Königshof mit derselben Technik (Mike 27.12., Zweig `arena-hof-breit`): `ARENA_BREIT`, `HOF_BREIT`, Bilder `tools/arena-neu/breit.py` und `tools/hof-steine/breit.py`, keine Credits. Bande und Mauer passen sich der Fensterhöhe an (`scheiben()` in `js/katzendorf.js`)
 - [x] Freigabe von Mike für Arena und Hof (27.12.)
 - [x] Handy hochkant (Mike 27.12. abends, Zweig `handy-karten`): alle drei Karten möglichst ohne Scrollen. Hafen mit Hängebrücken (`tools/hafen-neu/hoch.py`), Arena und Hof kürzer (`tools/arena-neu/hoch.py`, `tools/hof-steine/hoch.py 1080 690`), im Hof drei Steine je Reihe und das Tor links. `mindest`: so weit darf die Karte kleiner werden, damit alles aufs Bild passt. Keine Credits
