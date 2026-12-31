@@ -1243,14 +1243,13 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .mit-gruss .objekt.karte.neu .wandkarte { animation: gruss-karte 1.8s ease-in-out 5; } @keyframes gruss-karte { 50% { transform: scale(1.035); } }
 @media (max-width: 520px) { .zimmer-kopf h1 { white-space: nowrap; font-size: 25px; } .zimmer-kopf .linkbtn { font-size: 14px; } }
 @media (orientation: landscape) and (max-height: 500px) { .home.zimmer.mit-gruss { grid-template-columns: minmax(0, 1fr) minmax(280px, 48%); } .home.zimmer.mit-gruss .raum { grid-column: 1; grid-row: 2 / 4; width: min(100%, calc(100vh - 100px)); align-self: start; } .home.zimmer .zimmer-gruss { grid-column: 2; grid-row: 2; margin: 0; } .zimmer-gruss .avatar { display: none; } .home.zimmer.mit-gruss .weiterlernen { grid-column: 2; grid-row: 3; } .home.zimmer .zimmer-gruss p { font-size: 15px; } .home.zimmer.mit-gruss .weiterlernen { align-self: start; } }
-.zimmer-kopf h1 { flex: 1; } #z-vorspann, #z-hafenfilm { color: inherit; font-weight: 700; }
+.zimmer-kopf h1 { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .mit-gruss .objekt.karte.neu .wandkarte { animation: none; } }
 /* ----- Hafenfilm nach dem ersten Orden (26.12.): kurze Schwarzblende, danach ruhige Titel ----- */
 .overlay.vorspann.blende { background: #000; animation: vs-dunkel .3s ease-out; } .vorspann.blende .vs-bild video { background: #000; animation: vs-hell .5s ease-in .3s backwards; } @keyframes vs-dunkel { from { opacity: 0; } } @keyframes vs-hell { from { opacity: 0; } }
 .overlay.vorspann-titel { position: fixed; inset: 0; z-index: 1001; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; color: #FFF6E2; user-select: none; -webkit-user-select: none; }
 .vorspann-titel > * { animation: vs-hell .9s ease-in calc(var(--n) * .9s + .3s) backwards; } .vorspann-titel p { margin: 0; } .vorspann-titel .vt-0 { font-size: clamp(20px, 4vw, 30px); font-weight: 700; color: #FFD155; } .vorspann-titel .vt-1 { font-size: clamp(38px, 9vw, 72px); font-weight: 800; line-height: 1.1; } .vorspann-titel .vt-2 { font-size: clamp(20px, 4vw, 30px); }
 .vorspann-titel .btn { width: auto; margin-top: 34px; white-space: nowrap; font-size: clamp(17px, 4.6vw, 22px); }
-@media (max-width: 520px) { .zimmer-kopf.filme { flex-wrap: wrap; row-gap: 2px; } .zimmer-kopf.filme h1 { flex: 1 0 100%; } .zimmer-kopf.filme #z-lehrkraft { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { .overlay.vorspann.blende, .vorspann.blende .vs-bild video, .vorspann-titel > * { animation: none; } }
 
 /* ----- Das Fenster im Zimmer (Idee der Lehrkraft 27.12.) ----- js/fenster.js */
@@ -1389,7 +1388,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .fe-blick { z-index: 0; } .zi-bild { z-index: 0; }
 .raum[data-zeit=abend] .fe-blick, .raum[data-zeit=nacht] .fe-blick { filter: brightness(1.35); }
 .fe-flug .fe-pfote { opacity: 0; transition: opacity .2s; }
-.fe-flug .zi-bild, .fe-flug .fe-rahmen, .fe-flug .fe-wind, .fe-flug .objekt, .fe-flug .karton, .fe-flug .zi-blatt, .fe-flug .zi-tisch, .fe-flug .zi-sessel, .fe-flug .zi-wolle, .fe-flug .zi-baum, .fe-flug .zi-maus, .fe-flug .zi-licht, .fe-flug .zi-sonne { opacity: 0 !important; transition: opacity .28s .82s; }
+.fe-flug .zi-bild, .fe-flug .fe-rahmen, .fe-flug .fe-wind, .fe-flug .objekt, .fe-flug .karton, .fe-flug .zi-blatt, .fe-flug .zi-tisch, .fe-flug .zi-sessel, .fe-flug .zi-wolle, .fe-flug .zi-baum, .fe-flug .zi-maus, .fe-flug .zi-fernseher, .fe-flug .zi-licht, .fe-flug .zi-sonne { opacity: 0 !important; transition: opacity .28s .82s; }
 @media (min-aspect-ratio: 1/1) {
   .app:has(> .home.zimmer) { max-width: 1040px; }
   .home.zimmer .raum { width: min(100%, calc((var(--vh) - 190px) * 1.428)); aspect-ratio: 1094 / 766; --bx: 33.1%; --by: 12.4%; --bw: 33%; --bh: 40.6%; --lx: 78.7%; --ly: 15.4%; --med: 4.4cqw; }
@@ -1435,7 +1434,6 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 /* Name und Ehrentitel stehen oben neben „Mein Zimmer“; ohne Titel genügt der Name auf der Kiste */
 .home.zimmer .namensschild { position: static; transform: none; background: none; border: 0; padding: 0; margin: 0 auto 0 12px; font-size: 17px; font-weight: 700; color: #8a4d22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .home.zimmer .namensschild.nur-name, .home.zimmer .nur-vorlesen { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
 .home.zimmer .zimmer-kopf h1 { flex: 0 1 auto; } .home.zimmer .zimmer-kopf h1 + .linkbtn, .home.zimmer .zimmer-kopf .nur-name + .linkbtn { margin-left: auto; }
-@media (max-width: 520px) { .home.zimmer .zimmer-kopf.filme h1 { flex: 0 0 auto; } .home.zimmer .zimmer-kopf.filme .namensschild { flex: 1 1 calc(100% - 205px); min-width: 0; margin: 0 0 0 10px; font-size: 16px; } }
 @media (min-width: 521px) { .home.zimmer .zimmer-kopf h1, .home.zimmer .zimmer-kopf .linkbtn { white-space: nowrap; flex-shrink: 0; } }
 @media (min-width: 521px) and (max-width: 900px) { .home.zimmer .zimmer-kopf h1 { font-size: 29px; } .home.zimmer .zimmer-kopf .linkbtn { font-size: 15px; } }
 /* ----- Startseite mit Logo (28.12.) ----- js/startseite.js */
@@ -1581,3 +1579,29 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .wk-kutter { transform: translate(-60px, 540px); animation: wk-kutter 44s linear infinite; } @keyframes wk-kutter { 0% { transform: translate(166px, 474px) scale(-.6, .6); } 42% { transform: translate(-60px, 562px) scale(-.72, .72); } 50% { transform: translate(-60px, 562px) scale(.72, .72); } 92% { transform: translate(166px, 474px) scale(.6, .6); } 100% { transform: translate(166px, 474px) scale(-.6, .6); } }
 @media (max-width: 700px) { .insel .wk-hinweis { font-size: 15px; padding: 8px 12px; } }
 @media (prefers-reduced-motion: reduce) { .insel * { animation: none !important; } .wk-nebel img { transition: none; } .wk-rauch { opacity: .65; transform: translate(9px, -32px) scale(.8); } .wk-rauch:nth-child(n + 3) { display: none; } }
+
+/* Fernseher mit Katzenohren im Zimmer (Johannes 30.12.2026): spielt die Filme noch einmal */
+.zi-fernseher { position: absolute; left: 79%; bottom: .6%; width: 19.5%; margin: 0; padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; cursor: pointer; z-index: 3; transform-origin: 50% 100%; transition: transform .16s ease-out; filter: drop-shadow(0 .8cqw .6cqw rgba(50, 22, 4, .38)); } .zi-fernseher:active { transform: scale(.95, .93); } @media (hover: hover) { .zi-fernseher:hover { transform: scale(1.045); } }
+.tv-geraet { position: relative; display: block; aspect-ratio: 539 / 828; } .tv-kasten { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+.tv-schirm { isolation: isolate; position: absolute; left: 9%; top: 26.800%; width: 61%; height: 40.200%; overflow: hidden; border-radius: 26% / 24%; background: #20242f; } .tv-band { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--szenen) * 100%); animation: tv-szenen calc(var(--szenen) * 2.400s) steps(var(--szenen)) infinite; } .tv-band img { display: block; width: 100%; height: calc(600% / var(--szenen)); user-select: none; }
+.tv-schirm::before { content: ''; position: absolute; inset: -40%; z-index: 1; background: url(bilder/tv-schnee.webp) 0 0 / 72px; opacity: .13; animation: tv-schnee .5s steps(1) infinite, tv-wechsel 2.400s linear infinite; }
+.tv-schirm::after { content: ''; position: absolute; inset: -30% 0; z-index: 2; background: linear-gradient(transparent 40%, rgba(255, 255, 255, .2) 50%, transparent 60%), repeating-linear-gradient(rgba(20, 16, 30, .2) 0 1px, transparent 1px 3px); background-size: 100% 200%, auto; animation: tv-streifen 3.700s linear infinite; }
+@keyframes tv-szenen { to { transform: translateY(-100%); } } @keyframes tv-streifen { from { background-position: 0 100%, 0 0; } to { background-position: 0 -100%, 0 0; } }
+@keyframes tv-schnee { 0% { transform: none; } 20% { transform: translate(9%, -13%); } 40% { transform: translate(-14%, 7%); } 60% { transform: translate(6%, 15%); } 80% { transform: translate(-8%, -9%); } }
+@keyframes tv-wechsel { 0% { opacity: .8; } 9%, 91% { opacity: .13; } 100% { opacity: .8; } }
+.tv-los { position: absolute; left: 39.500%; top: 47%; width: 26%; translate: -50% -50%; overflow: visible; } .tv-los path { fill: #FFF6DF; stroke: #4A2A14; stroke-width: 2.200; stroke-linejoin: round; }
+.fernsehwahl > .card { width: min(560px, 100%); text-align: center; padding: 18px; } .fernsehwahl h2 { margin: 0 0 10px; } .tv-filme { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; margin-bottom: 14px; }
+.tv-film { background: none; border: 0; box-shadow: none; padding: 8px; margin: 0; width: min(210px, 43%); cursor: pointer; border-radius: 18px; color: #4A2A14; transition: transform .16s ease-out; } .tv-film:active { transform: scale(.96); } .tv-film b { display: block; margin-top: 8px; font-size: 18px; line-height: 1.2; } .tv-film:focus-visible { outline: 4px solid #e8791f; } @media (hover: hover) { .tv-film:hover { background: #ffe9ba; } }
+@media (min-aspect-ratio: 1/1) { .zi-fernseher { left: 83%; bottom: 1.800%; width: 15%; } }
+@media (max-height: 520px) { .tv-film { width: 120px; } .fernsehwahl > .card { padding: 10px; } .fernsehwahl h2 { font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) { .tv-band, .tv-schirm::before, .tv-schirm::after { animation: none; } .zi-fernseher, .tv-film { transition: none; } }
+@media (max-width: 520px) { .home.zimmer .zimmer-kopf h1 { font-size: 22px; } .home.zimmer .namensschild { font-size: 14px; margin-left: 8px; } }
+/* Das Kätzchen sitzt davor und schaut zu */
+.home.zimmer .mein-kaetzchen[data-platz=fernseher] { left: 79%; bottom: 2.4%; width: 11.5%; z-index: 5; } .mein-kaetzchen[data-platz=fernseher].schaut .kz-figur { transform-origin: 50% 100%; animation: tv-guckt 4.800s ease-in-out infinite; } @keyframes tv-guckt { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: rotate(3deg); } }
+@media (min-aspect-ratio: 1/1) { .home.zimmer .mein-kaetzchen[data-platz=fernseher] { left: 83%; bottom: 3.4%; width: 8.2%; } }
+/* An- und Ausschalten: Rauschen am Anfang, am Ende Strich und heller Punkt */
+.tv-voll { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; } .tv-voll i { position: absolute; inset: 0; background: url(bilder/tv-schnee.webp) 0 0 / 220px; }
+.tv-voll.an { background: #14121c; animation: tv-weg .62s ease-in both; } .tv-voll.an i { opacity: .55; animation: tv-koernt .3s steps(1) infinite; } @keyframes tv-weg { 0%, 45% { opacity: 1; } 100% { opacity: 0; } } @keyframes tv-koernt { 33% { background-position: 70px 40px; } 66% { background-position: 25px 130px; } }
+.tv-voll.aus { background: #0b0a10; pointer-events: auto; animation: tv-weg2 .76s linear both; } .tv-voll.aus i { background-color: #cfd8e6; background-blend-mode: soft-light; animation: tv-punkt .56s both; } @keyframes tv-weg2 { 0%, 74% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tv-punkt { 0% { transform: none; filter: brightness(.4); border-radius: 0; animation-timing-function: ease-in; } 42% { transform: scale(1, .008); filter: brightness(1); border-radius: 0; animation-timing-function: ease-in-out; } 76% { transform: scale(.012, .008); filter: brightness(1.7); border-radius: 50%; } 100% { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .mein-kaetzchen[data-platz=fernseher].schaut .kz-figur { animation: none; } }
