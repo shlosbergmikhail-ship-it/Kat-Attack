@@ -508,6 +508,27 @@
     stopSpeak(); const film = Vorspann.spiele('hafen'); markSeen('hafenfilm'); await film;
     await Vorspann.abspann(['Kapitel 2', 'Mäusehafen', ...(knopf === 'Zurück ins Katzenzimmer' && (!kapitelOffen(1) || window.KAT_FORTSETZUNG) ? ['Fortsetzung folgt …'] : [])], knopf);
   }
+  // Der Fernseher im Zimmer (Johannes 30.12.): Hier schaut man die Filme noch einmal an. Ein Film startet gleich, bei mehreren sucht das Kind aus.
+  // Filme, die es noch nicht gab, stehen nicht dabei. Neue Übergangsfilme hier anhängen, dazu ein Standbild bilder/film-<id>.webp.
+  const FERNSEHFILME = [
+    { id: 'vorspann', titel: 'Wie alles begann', da: () => true, los: vorspann },
+    { id: 'hafen', titel: 'Eine kleine Stärkung', da: () => !!window.Vorspann && kapitelGeschafft(KAPITEL[0]), los: () => { stopSpeak(); return Vorspann.spiele('hafen'); } }
+  ];
+  const fernsehGeraet = f => `<span class="tv-geraet"><span class="tv-schirm"><img src="bilder/film-${f.id}.webp?v=1" alt="" draggable="false"></span><img class="tv-kasten" src="bilder/fernseher.webp?v=1" alt="" draggable="false"><svg class="tv-los" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L19 12z"/></svg></span>`;
+  function fernseher() {
+    const da = FERNSEHFILME.filter(f => f.da());
+    return `<button type="button" class="zi-fernseher" id="z-fernseher" aria-label="Fernseher: ${da.length > 1 ? 'Such dir einen Film aus' : 'Film noch einmal ansehen'}">${fernsehGeraet(da[da.length - 1])}</button>`;
+  }
+  function fernsehen() {
+    const da = FERNSEHFILME.filter(f => f.da()); if (da.length === 1) return da[0].los();
+    if ($('.fernsehwahl')) return; stopSpeak();
+    const o = document.createElement('div'), zu = () => { o.remove(); const b = $('#z-fernseher'); if (b) b.focus({ preventScroll: true }); };
+    o.className = 'overlay fernsehwahl'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'tv-frage');
+    o.innerHTML = `<div class="card"><h2 id="tv-frage">Was möchtest du sehen?</h2><div class="tv-filme">${da.map((f, i) => `<button type="button" class="tv-film" data-film="${i}">${fernsehGeraet(f)}<b>${f.titel}</b></button>`).join('')}</div><button type="button" class="btn" data-zu>Zurück ins Zimmer</button></div>`;
+    o.addEventListener('click', e => { const b = e.target.closest('[data-film]'); if (b) { const f = da[+b.dataset.film]; f.los(); zu(); } else if (e.target === o || e.target.closest('[data-zu]')) zu(); }); // los() direkt im Antippen, sonst sperrt das Handy den Ton
+    o.addEventListener('keydown', e => { const L = [...o.querySelectorAll('button')], i = L.indexOf(document.activeElement); if (e.key === 'Escape') zu(); else if (e.key === 'Tab') { e.preventDefault(); L[(i + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus(); } });
+    document.body.appendChild(o); o.querySelector('.tv-film').focus({ preventScroll: true });
+  }
   // Startseite mit Logo (js/startseite.js); danach die Kätzchenwahl, mit vorhandenem Kätzchen gleich das Zimmer
   function showStart() {
     const da = !!katze();
@@ -629,7 +650,7 @@
     const raumBild = b => (window.PRUEF_BILD || {})[b] || `bilder/${b}.webp?v=10`;
     const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : NUR_K1 ? 'Kapitel 1 geschafft! Auf der Landkarte kannst du alles wiederholen.' : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer${hallo ? ' mit-gruss' : ''}">
-      <div class="zimmer-kopf${kapitelGeschafft(KAPITEL[0]) ? ' filme' : ''}"><h1>Mein Zimmer</h1>${schild ? `<div class="namensschild${ehrentitel() ? '' : ' nur-name'}">${ehrentitel() && katze().name ? `<span class="nur-vorlesen">${escHtml(katze().name)} · </span>${escHtml(ehrentitel())}` : escHtml(schild)}</div>` : ''}<button class="linkbtn" id="z-vorspann">▶ Vorspann${kapitelGeschafft(KAPITEL[0]) ? '' : ' ansehen'}</button>${window.Vorspann && kapitelGeschafft(KAPITEL[0]) ? '<button class="linkbtn" id="z-hafenfilm">▶ Hafenfilm</button>' : ''}<button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
+      <div class="zimmer-kopf"><h1>Mein Zimmer</h1>${schild ? `<div class="namensschild${ehrentitel() ? '' : ' nur-name'}">${ehrentitel() && katze().name ? `<span class="nur-vorlesen">${escHtml(katze().name)} · </span>${escHtml(ehrentitel())}` : escHtml(schild)}</div>` : ''}<button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
       <div class="raum${welt ? ' welt-neu' : ''}${kartonZu ? ' karton-zu' : ''}" data-neu="${blickfang}"${CatAttack.fenster ? ` data-zeit="${CatAttack.fenster.zeit()}"` : ''}>
         ${CatAttack.fenster ? CatAttack.fenster.html() : ''}<picture class="zi-bild"><source media="(min-aspect-ratio: 1/1)" srcset="${raumBild('zimmer-breit')}"><img src="${raumBild('zimmer-hoch')}" alt="" draggable="false"></picture>
         <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="schildchen"><b>Fenster</b><small>${welt ? welt.nach.length > 1 ? 'Neue Welten!' : '<span class="ort-vor">Neue Welt: </span>' + KAPITEL[kapIdx(welt.nach[0])].name.replace(/^(Das|Der|Die) /, '') : n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : NUR_K1 ? 'Katzendorf geschafft' : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
@@ -640,6 +661,7 @@
         ${zi.has('karton') ? `<img class="karton hinten" src="bilder/karton-hinten.webp?v=3" alt="" draggable="false">` : ''}<button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${ankunft ? (platz = 'bank') : katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button>${zi.has('karton') ? `<img class="karton vorn" src="bilder/karton-vorn.webp?v=3" alt="" draggable="false">` : ''}${kartonZu ? `<button type="button" class="karton zu${ziNeu === 'karton' ? ' frisch' : ''}" id="z-karton" aria-label="Karton: aufmachen"><img src="bilder/karton-zu.webp?v=2" alt="" draggable="false"></button>` : ''}
         ${zi.has('tisch') ? `<img class="zi-sessel${ziNeu === 'tisch' ? ' frisch' : ''}" src="${raumBild('zimmer-sessel')}" alt="" draggable="false"><button type="button" class="zi-tisch${cafeDa ? ' cafe' : ''}${ziNeu === 'tisch' ? ' frisch' : ''}" id="z-tisch" aria-label="${cafeDa ? 'Schachtisch: ins Schachcafé' : 'Schachtisch: Dein Kätzchen setzt sich ans Brett'}"><img src="${raumBild('zimmer-tisch')}" alt="" draggable="false">${cafeDa && window.ZIMMERDINGE ? ZIMMERDINGE.tasse() : ''}</button>` : ''}
         ${window.ZIMMERDINGE && zi.has('wolle') ? ZIMMERDINGE.wolle(ziNeu === 'wolle') : ''}${zi.has('baum') ? `<button type="button" class="zi-maus${ziNeu === 'baum' ? ' frisch' : ''}" id="z-maus" aria-label="Spielmaus am Katzenbaum"><svg viewBox="0 0 60 120" aria-hidden="true"><path d="M30 0V72" stroke="#4a2208" stroke-width="5"/><path d="M30 0V72" stroke="#f3dfb4" stroke-width="2.4"/><path d="M44 106q12 8 12-6" fill="none" stroke="#4a2208" stroke-width="3" stroke-linecap="round"/><g stroke="#4a2208" stroke-width="3"><circle cx="15" cy="76" r="10" fill="#f2a3a0"/><circle cx="45" cy="76" r="10" fill="#f2a3a0"/><path d="M30 68c14 0 20 12 18 24-2 11-9 18-18 18s-16-7-18-18c-2-12 4-24 18-24Z" fill="#b9b4b0"/></g><circle cx="23" cy="88" r="3" fill="#2b1608"/><circle cx="37" cy="88" r="3" fill="#2b1608"/><ellipse cx="30" cy="98" rx="4" ry="3" fill="#e06b6b"/></svg></button>` : ''}<button type="button" class="zi-lampe" id="z-lampe" aria-label="Laterne an- und ausmachen"></button>
+        ${fernseher()}
         <span class="zi-sonne" aria-hidden="true"></span><span class="zi-licht" aria-hidden="true"></span>      </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;
@@ -791,8 +813,7 @@
       CatAttack.fenster.sprung(hin);
     });
     $('#z-schrank').addEventListener('click', () => showWahl(false));
-    $('#z-vorspann').addEventListener('click', vorspann); // Wiederholung: danach ist das Zimmer unverändert da
-    const hf = $('#z-hafenfilm'); if (hf) hf.addEventListener('click', () => { stopSpeak(); Vorspann.spiele('hafen'); });
+    $('#z-fernseher').addEventListener('click', fernsehen); // Wiederholung: danach ist das Zimmer unverändert da
     const g = $('.zimmer-gruss'); if (g) { const id = g.dataset.spruch, sag = () => { if (!window.STIMME || !STIMME.spiele(id)) speak(g.querySelector('p').textContent); }; if (window.STIMME) STIMME.spiele(id); const b = g.querySelector('.speak'); if (b) b.addEventListener('click', sag); }
     $('#z-regal').addEventListener('click', showRegal);
     $('#z-lehrkraft').addEventListener('click', () => { showHome(); const a = $('#lehrkraft-bereich'); if (a && a.scrollIntoView) a.scrollIntoView(); });

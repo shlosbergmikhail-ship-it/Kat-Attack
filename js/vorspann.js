@@ -1,4 +1,4 @@
-// Der Vorspann (claude/vorspann.md, 26.12.): eigener Zeichentrickfilm beim allerersten Start, später über „Vorspann ansehen“ im Zimmer.
+// Der Vorspann (claude/vorspann.md, 26.12.): eigener Zeichentrickfilm beim allerersten Start, später über den Fernseher im Zimmer.
 // Seit 26.12. spielt derselbe Player auch den Hafenfilm (claude/maeusehafen-cliffhanger.md): spiele('hafen') nach dem ersten Orden, danach abspann() mit den Titeln.
 // Vorspann.spiele() muss direkt im Antippen aufgerufen werden (sonst sperrt der Browser den Ton). Es meldet genau einmal 'fertig' (zu Ende oder
 // übersprungen) oder 'ersatz' (Film fehlt, ist defekt oder lädt dauerhaft nicht): Dann zeigt app.js die Bildergeschichte aus js/story.js.
