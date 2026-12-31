@@ -7,6 +7,12 @@
 - [ ] Feldsuche auf der Insel als Extra
 - [ ] Fensterblick im Zimmer zeigt noch die alte Landschaft
 
+### Seit 31.12. heißt die Karte Katzmattdu (Aufbau Mike, Bilder Johannes, Zweig `katzmattdu`)
+- [x] Zwei Szenen statt einer Insel: Hafenstadt (Kapitel 1 bis Fischmarkt) und Sterninsel mit Turnierinsel. Regeln unverändert: Reihenfolge, Sterne, Turmwahl, freie Wahl der Sternorte, Turnier
+- [x] Pfotenspur, Laterne im Turm, Bootstor, Fischkisten, Katzen in Arena und Café, Lichter und der Stern im Schachbrett zeigen, was geschafft ist
+- [x] Quellen: `docs/bilder/figuren/katzmattdu-*.jpg`, Bau: `tools/weltkarte/katzmattdu.py`, Aussehen: `katzmattdu.css`
+- [ ] Auf echten Handys ansehen; Feldsuche könnte auf dem Schachbrett der Sterninsel liegen
+
 ## Hafenfilm „Eine kleine Stärkung“ V6 (Auftrag `claude/maeusehafen-cliffhanger.md`, 26.12., in `main`)
 - [x] Film und Untertitel V6 (`?v=6` an beiden Pfaden in `js/vorspann.js`), nach dem ersten Orden, danach die Titel, Wiederholung im Zimmer
 - [x] Kindertest: `window.KAT_FORTSETZUNG = true` in `index.html` hält Kapitel 2 und alles danach zu (Hinweis „Fortsetzung folgt!“); gespeicherte Sterne bleiben, im Testmodus ist alles offen. Seit 26.12. auch auf der öffentlichen Seite (Mike: „merge hafen zu“). Wieder öffnen: die Zeile mit `KAT_FORTSETZUNG` in `index.html` löschen

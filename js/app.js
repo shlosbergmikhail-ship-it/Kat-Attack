@@ -918,7 +918,7 @@
     const jetzt = naechsteStation();
     if (jetzt || !NUR_K1) progress.karteGesehen = Math.max(progress.karteGesehen || 0, jetzt ? jetzt.ci : KAPITEL.length); store.save(progress);
     const WK = window.CatAttack && window.CatAttack.weltkarte;
-    let html = WK ? `<div class="home landkarte mit-weltkarte"><div class="kd-kopf wk-kopf"><button class="btn kd-zurueck" id="z-zimmer">‹ Zimmer</button><div class="kd-titel">Landkarte</div><div class="wk-unter">Dein Weg zum Großen Katzenturnier</div></div><div class="weltkarte" id="weltkarte"></div>`
+    let html = WK ? `<div class="home landkarte mit-weltkarte"><div class="kd-kopf wk-kopf"><button class="btn kd-zurueck" id="z-zimmer">‹ Zimmer</button><div class="kd-titel">Katzmattdu</div><div class="wk-unter">Dein Weg zum Großen Katzenturnier</div><div class="wk-orden" aria-label="${ORDEN.filter(ordenHat).length} von ${ORDEN.length} Orden"><img src="bilder/orden-pokal.webp" alt=""><span>${ORDEN.filter(ordenHat).length} / ${ORDEN.length}</span></div></div><div class="weltkarte" id="weltkarte"></div>`
       : '<div class="home landkarte"><button class="btn zurueck" id="z-zimmer">‹ Zurück ins Zimmer</button><div class="reise-kopf"><span class="reise-symbol" aria-hidden="true">🗺️</span><h1>Landkarte</h1><p class="sub">Dein Weg zum Großen Katzenturnier</p></div>';
     // Lehrkraft 12.12.: Nach der ersten Partie im Schachcafé ist das freie Spiel gegen Krümel freigeschaltet
     if (starsOf('kc-partie') > 0) html += `<section class="frei"><button class="btn primary" id="freispiel">♟️ Freie Partie gegen Krümel</button>${kapitelGeschafft(KAPITEL[kapIdx('k6')]) ? ' <button class="btn primary" id="freispiel-mira">♟️ Training mit Mira</button>' : ''}</section>`;

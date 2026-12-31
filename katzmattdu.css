@@ -1,0 +1,32 @@
+/* Weltkarte Katzmattdu (31.12.2026, Aufbau Mike, Bilder Johannes): Hafenstadt und Sterninsel als zwei Szenen auf derselben Fläche, js/weltkarte.js */
+.weltkarte.insel { background: #4aa08f; } .weltkarte.insel[data-szene=stern] { background: #529991; }
+.weltkarte[data-szene=stadt] .osten, .weltkarte[data-szene=stern] .stadt, .neblig .osten { visibility: hidden; opacity: 0; }
+.wk-land img { -webkit-mask-image: linear-gradient(to right, transparent, #000 1.6%, #000 98.4%, transparent); mask-image: linear-gradient(to right, transparent, #000 1.6%, #000 98.4%, transparent); }
+.wk-ankunft { animation: wk-ankunft .7s ease-out both; } @keyframes wk-ankunft { from { opacity: 0; } }
+.wk-bau { position: absolute; } .wk-spur { position: absolute; width: 1672px; height: 941px; overflow: visible; } .weltkarte[data-zeit=nacht] .wk-spur { filter: brightness(.86); }
+.wk-bootstor.geht-auf { animation: wk-tor-auf 1.4s .5s ease both; transform-box: fill-box; transform-origin: 50% 0; } @keyframes wk-tor-auf { to { transform: scaleY(.08); opacity: 0; } }
+.wk-glanz { position: absolute; inset: -8%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 224, 105, .5), rgba(255, 206, 70, .22) 60%, transparent); animation: wk-glanz 1.6s ease-in-out infinite; } @keyframes wk-glanz { 50% { opacity: .4; } }
+.wk-strahl { transform-origin: 0 0; animation: wk-strahl 7s ease-in-out infinite alternate; } @keyframes wk-strahl { from { transform: rotate(-82deg); } to { transform: rotate(-32deg); } }
+.wk-auge { transform-box: fill-box; transform-origin: center; animation: wk-blinzeln 5s infinite; } @keyframes wk-blinzeln { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.wk-spurpfote use { animation: wk-tapsen 1.6s ease-in-out infinite; animation-delay: inherit; } @keyframes wk-tapsen { 50% { opacity: .5; } }
+.wk-schatten { fill: #1d5a5c; opacity: .5; filter: blur(16px); }
+/* Schilder, Marken, Schlösser */
+.wk-schild b, .wk-heim-schild b { border-radius: 14px; padding: 2px 10px; } .wk-schild.fertig b { background: #ddf0cb; color: #174e3e; border-color: #35614d; } .wk-schild.fertig.gold b { background: #ffdf80; color: #4A2A14; border-color: #8E6212; } .wk-schild.zu b { background: rgba(21, 58, 70, .87); color: #fff; border-color: rgba(255, 255, 255, .6); } .wk-schild.jetzt b { background: #ffcf4f; border-color: #fff8bc; outline: 0; box-shadow: 0 3px 0 #87380c, 0 0 16px #ffbf08; }
+.wk-ort[data-id=k5] .wk-marke { right: -6%; top: 26%; } .wk-ort[data-id=k5b] .wk-marke { right: -8%; top: 4%; }
+.wk-tor { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #133c43; border: 5px solid #ffe18b; } .wk-tor small { font-size: 27px; font-weight: 800; color: #ffebae; } .wk-tor.offen { background: #f0a21c; border-color: #fff6d0; } .wk-tor.offen small { color: #4A2A14; }
+/* Boote und Fähre */
+.wk-boot { position: absolute; background: url(bilder/turm-boote.webp) 0 0 / 300% 100% no-repeat; pointer-events: none; } .wk-boot.wiegt { animation: wk-wiegt 3s ease-in-out infinite alternate; } @keyframes wk-wiegt { from { transform: translateY(-1px) rotate(-2deg); } to { transform: translateY(3px) rotate(2deg); } }
+.wk-boot.segelt { animation: wk-segeln 34s ease-in-out infinite alternate; } @keyframes wk-segeln { to { transform: translate(-6px, 190px) rotate(2deg); } } .weltkarte[data-zeit=nacht] .wk-boot { filter: brightness(.8); }
+.wk-faehre { position: absolute; z-index: 5; translate: -50% -50%; border: 0; background: none; padding: 14px; cursor: pointer; } .wk-faehre b { display: block; white-space: nowrap; font-size: calc(15px * var(--k)); color: #54290f; background: linear-gradient(#ffe49b, #ffb738); border: 2px solid #fff2a3; border-radius: 30px; padding: 6px 16px; box-shadow: 0 4px 0 #ab531e; } .wk-faehre:active b { translate: 0 3px; box-shadow: 0 1px 0 #ab531e; } .wk-faehre:focus-visible { outline: 5px solid #fff; border-radius: 30px; }
+/* Draußen im Nebel schimmert der Pokal */
+.wk-nebel { z-index: 6; left: 1380px; top: -96px; width: 420px; height: 250px; } .wk-nebel img { opacity: .8; -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent); mask-image: radial-gradient(closest-side, #000 25%, transparent); }
+.insel:not(.neblig) .bank1 { transform: translate(40%, -45%); opacity: 0; } .insel:not(.neblig) .bank2 { transform: translateX(70%); opacity: 0; transition-delay: .18s; } .insel:not(.neblig) .bank3 { transform: translate(40%, 38%); opacity: 0; transition-delay: .36s; }
+.wk-ziel { z-index: 7; width: 110px; height: 110px; transition: opacity 1.2s ease; } .wk-ziel::before { content: ''; position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(circle, #ffe27ae6 0, #ffcf4a99 26%, #ffdf8a40 50%, transparent 68%); animation: wk-pokal 3.4s ease-in-out infinite; } .wk-ziel img { position: absolute; inset: 14%; width: 72%; height: 72%; object-fit: contain; opacity: .92; } @keyframes wk-pokal { 0%, 100% { opacity: .7; scale: .94; } 50% { opacity: 1; scale: 1.06; } }
+.insel:not(.neblig) .wk-ziel { opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s 1.2s; }
+/* Orden im Kopf */
+.wk-orden { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; margin-left: auto; white-space: nowrap; } .wk-orden img { height: 34px; }
+/* Hochkant auf der Sterninsel: Die Fähre steht unten in der Leiste, die Karte bleibt ruhig */
+.weltkarte[data-lage=hoch] .wk-faehre { display: none; } .ueberblick .wk-ziel { scale: 1.5; }
+@media (prefers-reduced-motion: reduce) { .insel .wk-strahl { transform: rotate(-60deg); } }
+/* Handy quer: Neben den Orden ist Platz für den Namen */
+@media (orientation: landscape) and (max-height: 500px) { .wk-kopf .kd-titel { visibility: visible; } }
