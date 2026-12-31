@@ -934,7 +934,7 @@
       gruppen: ['Schlagen', 'Turm', 'Läufer', 'Dame', 'König', 'Springer', 'Bauer', 'Felder zählen', 'Extra: Seepferdchen', 'Prüfung'], weg: WEG,
       teile: STEINE.map((t, i) => ({ id: t.stufen[0], stufen: t.stufen, steine: [[ORT[i][0] - 20, ORT[i][1] + (t.s.boss ? 16 : 28)]], pfosten: [ORT[i][0] + 46, ORT[i][1]], nr: t.s.boss ? undefined : [String(i + 1)],
         symbol: t.s.boss ? 'pruef' : undefined, nb: 150, ortBild: { bild: 'hafen-boote', breite: t.s.boss ? 2.11 : 1.58, seite: BOOT_H[i], y: BOOT_Y[i], stand: 5 } })),
-      abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', v: 3, name: 'Seepferdchen-Duell', box: [496, 620, 230, 200], wege: [], pfad: ['hafen-trittsteine', 407, 696, 106] },
+      abs: [{ id: 'k2-aepfel', form: 'aepfel', bild: 'karte-seepferdchen', v: 4, name: 'Seepferdchen-Duell', box: [496, 620, 230, 200], wege: [], pfad: ['hafen-trittsteine', 407, 696, 106] },
         ...(FLEISS.length ? [{ id: FLEISS[0].ids[0], form: 'fleiss', name: 'Flosses fleißige Matrosen', schiff: true, kai: true, box: [38, 592, 310, 216], anleger: [[34, R3], [34, 742], [180, 742]], wege: [], wahl: FLEISS }] : [])] };
     // Hochkant (Johannes 27.12., seit neun Booten kürzer): drei Reihen zu drei Booten, unten Flosses Schiff und die Seepferdchen-Insel. Wer hier etwas verschiebt, muss bilder/hafen-hoch.webp neu bauen (tools/hafen-neu/hoch.py)
     const Q = [90, 260, 438], XL = [146, 312, 478], OL = [...XL.map(x => [x, Q[0]]), ...XL.slice().reverse().map(x => [x, Q[1]]), [132, Q[2]], [264, Q[2]], [406, Q[2]]];

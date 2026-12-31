@@ -1160,6 +1160,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .kd-stein.ort.bn-noch-zu::after { display: none; }
 .kd-welt[class*=f-] .kd-sterne.ort { font-size: 23.5px; }
 .kd-haus.ort img { transform: scale(.9); transform-origin: 50% 100%; }
+.kd-haus img[src*="karte-seepferdchen"] { transform: translateY(-19px); } /* die Sandbank bleibt über dem Schild zu sehen (31.12.) */
 
 /* Mäusehafen, Umbau 25.12. (Johannes und Mike) */
 .sq.m-fehlt { box-shadow: inset 0 0 0 5px #4A2A14, inset 0 0 0 100px #FFD42E; } /* vergessenes Feld: klar gelb, auch auf Blau */
@@ -1543,7 +1544,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 .wk-bau.zu .wk-bild { filter: saturate(.5) brightness(.96); } .weltkarte[data-zeit=nacht] .wk-bau.zu .wk-bild { filter: saturate(.45) brightness(.7); }
 .wk-bau.tor > svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 3px rgba(97, 64, 18, .5)); }
 .wk-glanz { position: absolute; left: -6%; right: -6%; top: 56%; bottom: -4%; border-radius: 50%; background: rgba(255, 224, 105, .55); box-shadow: 0 0 0 4px #fffbd4, 0 0 14px 7px #ffa91c, 0 0 32px 12px #fff47a; animation: wk-glanz 1.6s ease-in-out infinite; } @keyframes wk-glanz { 50% { opacity: .45; } }
-.wk-pin { position: absolute; z-index: 5; pointer-events: none; width: calc(34px * min(var(--k), 1.7)); translate: -50% -50%; animation: wk-pin 2s ease-in-out infinite; filter: drop-shadow(0 3px 2px #74300b); } .wk-pin svg { display: block; } @keyframes wk-pin { 50% { transform: translateY(-9px); } }
+.wk-pin { position: absolute; z-index: 5; pointer-events: none; width: calc(34px * min(var(--k), 1.7)); translate: -50% -50%; animation: wk-pin 2s ease-in-out infinite; filter: drop-shadow(0 3px 2px #74300b); } .wk-pin svg { display: block; } @keyframes wk-pin { 50% { transform: translateY(-32px); } }
 .wk-spur { position: absolute; width: 600px; height: 600px; overflow: visible; }
 .wk-turm { position: absolute; left: -13.74%; top: -11.32%; width: 127.36%; height: 127.36%; background: url(bilder/insel-turm.webp?v=1) 0 0 / 200% 100% no-repeat; transition: filter 1s ease; } .wk-turm.auf { background-position: 100% 0; } .wk-turm.geht-auf { animation: wk-tor-auf 1.2s .5s ease both; } @keyframes wk-tor-auf { to { opacity: 0; } }
 .wk-bau.zu .wk-turm { filter: saturate(.5) brightness(.96); } .weltkarte[data-zeit=nacht] .wk-turm { filter: brightness(.8) saturate(.92); } .weltkarte[data-zeit=nacht] .wk-bau.zu .wk-turm { filter: saturate(.45) brightness(.7); }
