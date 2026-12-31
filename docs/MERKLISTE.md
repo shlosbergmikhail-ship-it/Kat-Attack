@@ -49,6 +49,7 @@
 - [x] Freigabe von Mike (27.12.)
 - [x] Ruhigere Boote (Mike 27.12.: „wirkt überladen“, Zweig `boote-ruhig`): eine Figur je Boot, nur das erste zeigt den geschlagenen Bauern im Rettungsring (`tools/hafen-neu/boote-ruhig.py`, keine Credits)
 - [x] Blaue Lernboote (Mike 31.12., Zweig `boote-blau`): dunkelblauer Rumpf mit cremefarbenem Streifen, damit sich die Boote von den braunen Stegen abheben. Das Prüfungsboot bleibt holzfarben mit Rot, die Strahlen an Boot 8 sind blasser, das Kätzchen verdeckt hochkant keine Pfote mehr (`tools/hafen-neu/boote-ruhig.py`, keine Credits)
+- [x] Seepferdchen-Insel (Mike 31.12., gleicher Zweig): Sandbank in Uferfarben statt Teller, Seepferdchen etwas größer, das Schild verdeckt nichts mehr (`tools/seepferdchen-insel/insel-ruhig.py`, keine Credits). Die Figuren selbst gefallen Mike noch nicht, später neu
 - [ ] Freigabe von Johannes
 - [x] Katzenarena und Königshof mit derselben Technik (Mike 27.12., Zweig `arena-hof-breit`): `ARENA_BREIT`, `HOF_BREIT`, Bilder `tools/arena-neu/breit.py` und `tools/hof-steine/breit.py`, keine Credits. Bande und Mauer passen sich der Fensterhöhe an (`scheiben()` in `js/katzendorf.js`)
 - [x] Freigabe von Mike für Arena und Hof (27.12.)
