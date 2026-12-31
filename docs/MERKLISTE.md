@@ -3,7 +3,8 @@
 
 ## Weltkarte als Insel Katzmandu (Mikes Paket „Inselwiesen v2“, 30.12., Einbau Johannes)
 - [x] Insel als Schachbrett, Nebel im Osten bis nach dem Fischmarkt, Pokal schimmert durch, ein Mattturm (a6) für zwei Besuche, Spuren nach jedem Kapitel
-- [ ] Bootshaus unter dem Mattturm: Szene vor Kapitel 7 und Winde, die sich mit jedem Matt bewegt (Text: Mike). Die Karte sagt nach dem Café schon „Das Bootstor klemmt!“
+- [x] Bootshaus unter dem Mattturm: Szene vor Kapitel 7 (`k5b-start-1` bis `-4`, Text und Bootshaus-Bild: Mike, 31.12., Zweig `bootshaus-szene`, `tools/bootshaus/szenen.py`, keine Credits). Noch ohne Sprachaufnahme
+- [ ] Winde, die sich mit jedem Matt bewegt; danach darf Flosse sie im dritten Bild erwähnen („Die Winde bewegt sich nur bei Matt. Hilfst du mir?“). Die Karte sagt nach dem Café schon „Das Bootstor klemmt!“
 - [ ] Feldsuche auf der Insel als Extra
 - [ ] Fensterblick im Zimmer zeigt noch die alte Landschaft
 
