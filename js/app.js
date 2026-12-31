@@ -515,7 +515,7 @@
     { id: 'hafen', titel: 'Eine kleine Stärkung', da: () => !!window.Vorspann && kapitelGeschafft(KAPITEL[0]), los: () => { stopSpeak(); return Vorspann.spiele('hafen'); } }
   ];
   // Auf dem Schirm laufen die Szenen der Filme reihum, bei jedem Wechsel rauscht es kurz (style.css, .tv-schirm)
-  const fernsehGeraet = L => `<span class="tv-geraet"><span class="tv-schirm" style="--szenen:${L.length * 6}"><span class="tv-band">${L.map(f => `<img src="bilder/film-${f.id}.webp?v=2" alt="" draggable="false">`).join('')}</span></span><img class="tv-kasten" src="bilder/fernseher.webp?v=2" alt="" draggable="false"><svg class="tv-los" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L19 12z"/></svg></span>`;
+  const fernsehGeraet = L => `<span class="tv-geraet"><span class="tv-schirm" style="--szenen:${L.length * 6}"><span class="tv-band">${L.map(f => `<img src="bilder/film-${f.id}.webp?v=2" alt="" draggable="false">`).join('')}</span></span><img class="tv-kasten" src="bilder/fernseher.webp?v=3" alt="" draggable="false"><svg class="tv-los" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L19 12z"/></svg></span>`;
   function fernseher() {
     const da = FERNSEHFILME.filter(f => f.da());
     return `<button type="button" class="zi-fernseher" id="z-fernseher" aria-label="Fernseher: ${da.length > 1 ? 'Such dir einen Film aus' : 'Film noch einmal ansehen'}">${fernsehGeraet(da)}</button>`;
