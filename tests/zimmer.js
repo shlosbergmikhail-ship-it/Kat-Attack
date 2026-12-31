@@ -51,7 +51,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (let k = 0; k < 40; k++) { const vor = wo(); if (k % 2) CA.showZimmer(); else doc.querySelector('#z-katze').click(); if (wo() === vor) immerAnders = false; orte.add(wo()); }
     const hal = {}; for (let k = 0; k < 60; k++) { CA.showZimmer(); (hal[wo()] = hal[wo()] || new Set()).add(doc.querySelector('#z-katze').dataset.haltung); }
     t([...hal.karton].join() === 'sitzt' && [...hal.schrank].join() === 'lang' && hal.bank.has('rolle'), 'Kätzchen: sitzt im Karton, liegt auf dem Schrank, schläft auf der Fensterbank');
-    t(immerAnders && [...orte].sort().join() === 'bank,baum,karton,schrank,sessel', 'Kätzchen: Karton, Schrank, Fensterbank, Katzenbaum und Sessel, jedes Mal ein anderer Platz');
+    t(immerAnders && [...orte].sort().join() === 'bank,baum,fernseher,karton,schrank,sessel', 'Kätzchen: Karton, Schrank, Fensterbank, Katzenbaum, Sessel und Fernseher, jedes Mal ein anderer Platz');
   }
   { // Lehrkraft 28.12.: Wollknäuel antippen, das Kätzchen springt hin und stupst es weg, beim zweiten Mal zurück
     CA.showZimmer(); const w = () => doc.querySelector('#z-wolle'), k = () => doc.querySelector('#z-katze').dataset.platz; w().click(); const eins = k() === 'wolle' && w().classList.contains('gerollt');
@@ -61,7 +61,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const vorher = { ...CA.progress().kaetzchen }, bild = () => doc.querySelector('#z-katze .kz-figur > img').getAttribute('src'); let gut = true;
     for (const v of ['creme', 'sw', 'grau', 'rot']) {
       CA.showZimmer(); doc.querySelector('#z-schrank').click(); doc.querySelector(`.kz-btn[data-v="${v}"]`).click(); doc.querySelector('#z-zimmer').click();
-      for (let k = 0; k < 8; k++) { if (!bild().includes('kaetzchen-' + v)) gut = false; CA.showZimmer(); }
+      for (let k = 0; k < 8; k++) { if (!bild().includes('kaetzchen-' + v) && !bild().includes('kz-' + v + '-hinten')) gut = false; CA.showZimmer(); }
     }
     t(gut, 'Schrank: gewähltes Kätzchen sitzt nach „Zurück“ im Zimmer, an jedem Platz');
     CA.progress().kaetzchen = vorher; CA.store.save(CA.progress()); CA.showZimmer();

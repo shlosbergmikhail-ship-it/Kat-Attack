@@ -1596,3 +1596,12 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
 @media (max-height: 520px) { .tv-film { width: 120px; } .fernsehwahl > .card { padding: 10px; } .fernsehwahl h2 { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { .tv-band, .tv-schirm::before, .tv-schirm::after { animation: none; } .zi-fernseher, .tv-film { transition: none; } }
 @media (max-width: 520px) { .home.zimmer .zimmer-kopf h1 { font-size: 22px; } .home.zimmer .namensschild { font-size: 14px; margin-left: 8px; } }
+/* Das Kätzchen sitzt davor und schaut zu */
+.home.zimmer .mein-kaetzchen[data-platz=fernseher] { left: 79%; bottom: 2.4%; width: 11.5%; z-index: 5; } .mein-kaetzchen[data-platz=fernseher].schaut .kz-figur { transform-origin: 50% 100%; animation: tv-guckt 4.800s ease-in-out infinite; } @keyframes tv-guckt { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: rotate(3deg); } }
+@media (min-aspect-ratio: 1/1) { .home.zimmer .mein-kaetzchen[data-platz=fernseher] { left: 83%; bottom: 3.4%; width: 8.2%; } }
+/* An- und Ausschalten: Rauschen am Anfang, am Ende Strich und heller Punkt */
+.tv-voll { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; } .tv-voll i { position: absolute; inset: 0; background: url(bilder/tv-schnee.webp) 0 0 / 220px; }
+.tv-voll.an { background: #14121c; animation: tv-weg .62s ease-in both; } .tv-voll.an i { opacity: .55; animation: tv-koernt .3s steps(1) infinite; } @keyframes tv-weg { 0%, 45% { opacity: 1; } 100% { opacity: 0; } } @keyframes tv-koernt { 33% { background-position: 70px 40px; } 66% { background-position: 25px 130px; } }
+.tv-voll.aus { background: #0b0a10; pointer-events: auto; animation: tv-weg2 .76s linear both; } .tv-voll.aus i { background-color: #cfd8e6; background-blend-mode: soft-light; animation: tv-punkt .56s both; } @keyframes tv-weg2 { 0%, 74% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tv-punkt { 0% { transform: none; filter: brightness(.4); border-radius: 0; animation-timing-function: ease-in; } 42% { transform: scale(1, .008); filter: brightness(1); border-radius: 0; animation-timing-function: ease-in-out; } 76% { transform: scale(.012, .008); filter: brightness(1.7); border-radius: 50%; } 100% { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .mein-kaetzchen[data-platz=fernseher].schaut .kz-figur { animation: none; } }

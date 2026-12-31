@@ -520,13 +520,33 @@
     const da = FERNSEHFILME.filter(f => f.da());
     return `<button type="button" class="zi-fernseher" id="z-fernseher" aria-label="Fernseher: ${da.length > 1 ? 'Such dir einen Film aus' : 'Film noch einmal ansehen'}">${fernsehGeraet(da)}</button>`;
   }
+  // Klänge des alten Fernsehers (WebAudio, ohne Dateien): 'knopf' beim Antippen, 'an' mit kurzem Rauschen, 'aus' mit fallendem Pfeifen
+  function fernsehKlang(was) {
+    if (window.STIMME && !STIMME.an() || window.K1Klang && K1Klang.an() === false) return;
+    try {
+      const ac = window.TON.kontext(), t = ac.currentTime + .01, zu = (q, g, laut, ab, dauer) => { g.gain.setValueAtTime(laut, t + ab); g.gain.exponentialRampToValueAtTime(.0001, t + ab + dauer); q.connect(g); g.connect(ac.destination); };
+      const pfiff = (art, von, bis, laut, ab, dauer) => { const o = ac.createOscillator(); o.type = art; o.frequency.setValueAtTime(von, t + ab); o.frequency.exponentialRampToValueAtTime(bis, t + ab + dauer); zu(o, ac.createGain(), laut, ab, dauer); o.start(t + ab); o.stop(t + ab + dauer + .02); };
+      const rausch = (laut, ab, dauer) => { const n = Math.ceil(ac.sampleRate * dauer), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const q = ac.createBufferSource(), f = ac.createBiquadFilter(); q.buffer = b; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .5; q.connect(f); zu(f, ac.createGain(), laut, ab, dauer); q.start(t + ab); };
+      pfiff('square', 190, 70, .06, 0, .05); rausch(.09, 0, .03);
+      if (was === 'an') rausch(.07, .06, .55); if (was === 'aus') pfiff('sine', 1500, 90, .05, .03, .34);
+    } catch (e) { /* dann eben still */ }
+  }
+  // Alter Röhrenfernseher: beim Start rauscht das Bild kurz, am Ende schrumpft es zu einem Strich und einem hellen Punkt. Der Film startet sofort (im Antippen, wegen des Tons).
+  function fernsehBild(was) {
+    if (!document.body.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const o = document.createElement('div'); o.className = 'tv-voll ' + was; o.setAttribute('aria-hidden', 'true'); o.innerHTML = '<i></i>'; document.body.appendChild(o); setTimeout(() => o.remove(), was === 'an' ? 650 : 800);
+  }
+  function filmAb(f) {
+    const film = f.los(); fernsehKlang('an'); fernsehBild('an'); const raum = $('.raum'); if (raum && raum.fernguck) raum.fernguck(); // nach dem Film sitzt das Kätzchen davor
+    return film.then(wie => { if (wie === 'fertig') { fernsehKlang('aus'); fernsehBild('aus'); } return wie; });
+  }
   function fernsehen() {
-    const da = FERNSEHFILME.filter(f => f.da()); if (da.length === 1) return da[0].los();
-    if ($('.fernsehwahl')) return; stopSpeak();
+    const da = FERNSEHFILME.filter(f => f.da()); if (da.length === 1) return filmAb(da[0]);
+    if ($('.fernsehwahl')) return; stopSpeak(); fernsehKlang('knopf');
     const o = document.createElement('div'), zu = () => { o.remove(); const b = $('#z-fernseher'); if (b) b.focus({ preventScroll: true }); };
     o.className = 'overlay fernsehwahl'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'tv-frage');
     o.innerHTML = `<div class="card"><h2 id="tv-frage">Was möchtest du sehen?</h2><div class="tv-filme">${da.map((f, i) => `<button type="button" class="tv-film" data-film="${i}">${fernsehGeraet([f])}<b>${f.titel}</b></button>`).join('')}</div><button type="button" class="btn" data-zu>Zurück ins Zimmer</button></div>`;
-    o.addEventListener('click', e => { const b = e.target.closest('[data-film]'); if (b) { const f = da[+b.dataset.film]; f.los(); zu(); } else if (e.target === o || e.target.closest('[data-zu]')) zu(); }); // los() direkt im Antippen, sonst sperrt das Handy den Ton
+    o.addEventListener('click', e => { const b = e.target.closest('[data-film]'); if (b) { const f = da[+b.dataset.film]; filmAb(f); zu(); } else if (e.target === o || e.target.closest('[data-zu]')) zu(); }); // filmAb() direkt im Antippen, sonst sperrt das Handy den Ton
     o.addEventListener('keydown', e => { const L = [...o.querySelectorAll('button')], i = L.indexOf(document.activeElement); if (e.key === 'Escape') zu(); else if (e.key === 'Tab') { e.preventDefault(); L[(i + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus(); } });
     document.body.appendChild(o); o.querySelector('.tv-film').focus({ preventScroll: true });
   }
@@ -615,7 +635,7 @@
     if (neu) { progress.zimmerDa = [...da, neu]; store.save(progress); da.add(neu); } return [da, neu];
   }
   let stehtDa = new Set();
-  const PLAETZE = ['karton', 'schrank', 'bank', 'bank', 'baum', 'sessel'], platzDa = p => p === 'karton' ? stehtDa.has('karton') && !!progress.kartonOffen : p === 'baum' ? stehtDa.has('baum') : p === 'sessel' ? stehtDa.has('tisch') : true;
+  const PLAETZE = ['karton', 'schrank', 'bank', 'bank', 'baum', 'sessel', 'fernseher', 'fernseher'], platzDa = p => p === 'karton' ? stehtDa.has('karton') && !!progress.kartonOffen : p === 'baum' ? stehtDa.has('baum') : p === 'sessel' ? stehtDa.has('tisch') : true;
   let platz = null;
   function katzenPlatz() { const frei = PLAETZE.filter(p => p !== platz && platzDa(p)); return (platz = frei[Math.floor(Math.random() * frei.length)]); }
   // Haltung je Platz: im Karton sitzt es, auf dem Schrank liegt es ausgestreckt, auf der Fensterbank schläft es eingerollt (oder sitzt)
@@ -729,7 +749,7 @@
     kz.addEventListener('click', () => { // aufwachen, hüpfen, am neuen Platz wieder hinlegen
       if (kz.classList.contains('schreck') || erschrecken()) return;
       if (imSprung) return; clearTimeout(landung);
-      const nach = katzenPlatz(); huepfe(nach, () => { const h = katzenHaltung(nach); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); if (nach === 'karton' && Math.random() < .7) landung = setTimeout(ducken, 5200); }, 650); });
+      const nach = katzenPlatz(); huepfe(nach, () => { const h = katzenHaltung(nach); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); if (nach === 'karton' && Math.random() < .7) landung = setTimeout(ducken, 5200); if (nach === 'fernseher' && kz.isConnected) drehen(false); }, 650); });
     });
     // Zum Spielen: Die Maus am Katzenbaum schaukelt, das Kätzchen springt hin und hascht danach. Die Laterne lässt sich ausknipsen.
     // Geht das Fenster auf, dreht sich das Kätzchen um und schaut hinaus, danach wieder zum Kind (siehe js/fenster.js, auf())
@@ -744,8 +764,11 @@
       wende = { ab() { aus = true; kz.classList.remove('dreht'); } }; folge.forEach((b, k) => setTimeout(() => { if (!aus) bild.src = b; }, k * 110));
       setTimeout(() => { if (aus) return; wende.ab(); wende = null; if (!kz.isConnected || imSprung) return; katzeLegen(kz, 'sitzt', true); if (!zurueck) hin(); danach && danach(); }, 220);
     };
+    // Fernsehen (Johannes 31.12.): Ab und zu sitzt es vor dem Fernseher und schaut zu, nach einem Film immer
+    if (platz === 'fernseher' && !ankunft) hin();
+    $('.raum').fernguck = () => { if (kartonZu && $('#z-karton')) return; clearTimeout(landung); if (imSprung) imSprung.ab(); if (wende) { wende.ab(); wende = null; } kz.classList.remove('ohren', 'schreck', 'tatzt', 'springt', 'links'); kz.dataset.platz = platz = 'fernseher'; katzeLegen(kz, 'sitzt'); hin(); };
     const schaue = $('.raum').schaue = ms => {
-      if (imSprung || !kz.isConnected || !kz.animate || /schrank|maus|wolle|schnupper/.test(kz.dataset.platz) || ['schreck', 'tatzt', 'springt', 'schaut', 'miaut'].some(c => kz.classList.contains(c)) || !pose.hinten.naturalWidth) return;
+      if (imSprung || !kz.isConnected || !kz.animate || /schrank|maus|wolle|schnupper|fernseher/.test(kz.dataset.platz) || ['schreck', 'tatzt', 'springt', 'schaut', 'miaut'].some(c => kz.classList.contains(c)) || !pose.hinten.naturalWidth) return;
       const h = kz.dataset.haltung, ohren = kz.classList.contains('ohren'), ort = kz.dataset.platz;
       const bleibt = () => !imSprung && kz.dataset.platz === ort && !['schreck', 'tatzt', 'springt'].some(c => kz.classList.contains(c));
       kz.classList.remove('ohren'); setTimeout(() => { if (bleibt()) drehen(false); }, ohren ? 400 : 0); // erst aus der Kiste hochkommen
