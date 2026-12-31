@@ -696,7 +696,7 @@
     $('#kd-zurueck').addEventListener('click', () => CA.showHome());
     if (ch().id === 'k2') window.HafenKlang?.karte(app.querySelector('.kd'));
     app.querySelector('.kd-welt').addEventListener('click', klick);
-    if (!sparsam()) app.querySelector('.kd-welt').innerHTML = welt(); // sonst zeichnet passe() gleich im richtigen Format
+    if (!sparsam() && !(cfg.lang && app.querySelector('.kd-fenster').clientWidth)) app.querySelector('.kd-welt').innerHTML = welt(); // sonst zeichnet passe() gleich im richtigen Format
     passe(vorher);
     const von = opts.von && landVon(opts.von) === land ? stelle(opts.von, true) : null; // erst nach passe(): dann steht das Format fest
     // Lehrkraft 21.12.: Nach einem Stein läuft das Kätzchen sichtbar zum nächsten Stein (oder zur Brücke)
@@ -731,7 +731,7 @@
       const MI = app.querySelector('.kd-mira'), platz = Math.max(220, MI && MI.getBoundingClientRect().top < kopfH - 4 ? window.innerHeight - kopfH : frei); // Handy quer: die Sprechblase sitzt in der Kopfzeile
       const C = !steht && cfg.breit, sb = C ? Math.min(1.7, B / C.LW, platz / C.HH) : 0, weit = !!C && sb * C.gr * (1 + Math.min(C.wachs || 0, Math.max(0, platz / sb / C.HH - 1) / 2)) >= Math.min(sq, 1.15) * 68, bw = weit ? B / sb : 0, bh = weit ? platz / sb : 0;
       const neu = an ? 'lang' + Math.round(B / sl) + (A.randY ? ',' + Math.round(frei / sl) : '') : weit ? 'breit' + [bw, bh].map(Math.round) : 'quer';
-      if ((w.dataset.format || (lang() ? '' : 'quer')) !== neu) { if (weit) setzeLang(C, bw, bh); else setzeLang(an && A, B / sl, frei / sl); neuZeichnen(); w.dataset.format = neu; }
+      if ((w.dataset.format || (lang() || !w.firstChild ? '' : 'quer')) !== neu) { if (weit) setzeLang(C, bw, bh); else setzeLang(an && A, B / sl, frei / sl); neuZeichnen(); w.dataset.format = neu; }
       w.classList.toggle('lang', an || weit); w.classList.toggle('breit', weit); w.classList.toggle('eng', an && !!A.eng); app.querySelector('.kd').classList.toggle('kd-lang', an);
       if (weit) { groesse = sb; rahmen.style.width = Math.min(B, LW * sb) + 'px'; rahmen.style.height = HH * sb + 'px'; w.style.transform = `scale(${sb})`; return; }
       if (an) {
@@ -797,11 +797,11 @@
     return b < von ? (von - b) / mass + .01 : a > bis ? (a - bis) / mass + .01 : 0;
   }
   const kulissen = () => { const S = ids(land).map(stat).filter(Boolean).sort((x, y) => !!sterne(x.id) - !!sterne(y.id)); return [...new Set(S.map(s => CA.kulisse(ci, s)))].flatMap(BILDER.kulisse); };
-  // Schon im Zimmer vorausladen: Startgeschichte, das Land, in dem es weitergeht, und seine Kulissen
+  // Vorausladen (js/vorladen.js): Startgeschichte, das Land, in dem es weitergeht, und seine Kulissen; Kapitel 2 bis 4 in der Anordnung für diesen Bildschirm
   function vorab() {
-    if (!sparsam() || document.querySelector('.kd-welt')) return; const alt = land; land = aktuellesLand(); setzeFormat(window.innerHeight > window.innerWidth ? 'hoch' : 'flach', 0, 0);
-    const k = ch().id, T = I.seen(k + '-start') ? [] : ((window.STORY || {})[k] || {}).start || [];
-    BILDER.vorrat([...T.map(p => `bilder/${p.bild}.webp?v=1`), ...BILDER.adressen(welt(), nah), ...kulissen()]); land = alt;
+    if (!window.BILDER || !(cfg.geo || cfg.lang) || !document.documentElement.clientWidth || document.querySelector('.kd-welt')) return; const alt = land, steht = window.innerHeight > window.innerWidth; land = aktuellesLand();
+    if (cfg.geo) setzeFormat(steht ? 'hoch' : 'flach', 0, 0); else setzeLang(steht ? cfg.lang : cfg.breit, 0, 0);
+    const h = welt(); BILDER.vorrat([...I.startBilder(ch().id), ...BILDER.adressen(h, cfg.geo ? nah : () => 0), ...(h.includes('sf-schiff') ? BILDER.stil(/^\.sf-schiff$/) : []), ...kulissen()]); land = alt;
   }
   function klick(e) {
     const b = e.target.closest('[data-kd],[data-kdb]'); if (!b) return;
@@ -1008,11 +1008,6 @@
       pruefText: 'Jetzt prüfe ich dich persönlich: Gib dreimal Schach und rette dreimal deinen König.',
       fertigText: 'Meine Wachen wissen Bescheid, dank dir! Durch das Tor geht es weiter zum Mattturm.' });
   }
-  // Vorausladen, sobald das Zimmer da ist oder der Vorspann fertig geladen hat (vorher gehört die Leitung dem Film)
-  if (window.BILDER && !CA.kapitelGeschafft(CA.KAPITEL[0])) { const uhr = setInterval(() => {
-    const v = document.querySelector('.vorspann video'), film = !!v && v.duration > 0 && v.buffered.length > 0 && v.buffered.end(v.buffered.length - 1) > v.duration - .5;
-    if (document.querySelector('.kd-welt')) return clearInterval(uhr); if (film || (!v && document.querySelector('#app .zimmer'))) { clearInterval(uhr); CA.katzendorf.vorab(); }
-  }, 500); }
   CA.karten = { 0: CA.katzendorf };
   if (CA.schlosskarte) CA.karten[CA.schlosskarte.ci] = CA.schlosskarte;
   if (CA.arenakarte) CA.karten[CA.arenakarte.ci] = CA.arenakarte;

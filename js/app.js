@@ -410,6 +410,9 @@
   }
   function markSeen(key) { progress.seen = progress.seen || {}; if (!progress.seen[key]) { progress.seen[key] = 1; store.save(progress); } }
   let hafenEinstieg = null;
+  const bildVon = p => `bilder/${p.bild}.webp?v=${/^k3-(start-[34]|baron-2|dank)$|^k1-thron/.test(p.bild) ? 4 : /^k[23]-(start-[34]|baron-2|dank)$|^k1-thron/.test(p.bild) ? 3 : /^(k5-(start-3|baron-2|dank)|k5t-dank|k5b-ende-1)$/.test(p.bild) ? 5 : /^(k1-(thron|(start-3|baron-2|dank|kekse-[13])$)|k4-(start-([134]|kruemel)|baron|dank|ende-(kruemel|versprechen)))/.test(p.bild) ? 2 : 1}`;
+  // Bilder der Startgeschichte eines Kapitels zum Vorausladen (js/vorladen.js); leer, wenn das Kind sie schon kennt
+  const startBilder = chId => (seen(chId + '-start') ? [] : ((window.STORY || {})[chId] || {}).start || []).filter(p => p.bild).map(bildVon);
   function showScene(chId, part, alive = () => true) {
     // Hafenfilm als Einführung in Kapitel 2: nur für Spielstände, die ihn nach dem ersten Orden weder gesehen noch übersprungen haben
     if (chId === 'k2' && part === 'start' && hafenEinstieg) return hafenEinstieg; // Karte wird während des Films neu gezeichnet (Handy gedreht): nichts doppelt
@@ -422,7 +425,6 @@
     // aus anderen Orten hat. So passt sein Wandel zu jeder Reihenfolge der Sternorte.
     const spaet = STERN.filter(c => c.id !== chId && kapitelGeschafft(c)).length >= 3;
     // Lehrkraft 23.12.: Bilder ruckelten beim Laden. Jetzt WebP, und alle Bilder einer Szene werden sofort im Voraus geholt.
-    const bildVon = p => `bilder/${p.bild}.webp?v=${/^k3-(start-[34]|baron-2|dank)$|^k1-thron/.test(p.bild) ? 4 : /^k[23]-(start-[34]|baron-2|dank)$|^k1-thron/.test(p.bild) ? 3 : /^(k5-(start-3|baron-2|dank)|k5t-dank|k5b-ende-1)$/.test(p.bild) ? 5 : /^(k1-(thron|(start-3|baron-2|dank|kekse-[13])$)|k4-(start-([134]|kruemel)|baron|dank|ende-(kruemel|versprechen)))/.test(p.bild) ? 2 : 1}`;
     // Lehrkraft 24.12.: Das gewählte Kätzchen reagiert auf die Szene, jedes nach seinem Wesen (kz in js/story.js)
     // Seit 28.12.: Drückt der Ausruf eines Kätzchens ein anderes Gefühl aus als bei den übrigen, hat es dort seine eigene Haltung (kz.eigen)
     const kzId = variante().id || 'rot', mitHaltung = z => ({ ...z, pose: (z.eigen && z.eigen[kzId]) || z.pose }), kzBild = z => z.pose === 'sitzt' ? `bilder/kaetzchen-${kzId}.png?v=2` : `bilder/kz-${kzId}-${z.pose}.webp?v=2`;
@@ -2702,7 +2704,7 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { weltNeu, weltGezeigt, kulisse: (ci, st) => (ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] || '' : ''), rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showStart, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { weltNeu, weltGezeigt, kulisse: (ci, st) => (ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] || '' : ''), rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { startBilder, demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showStart, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   // Kein versehentliches Zoomen beim Spielen (Lehrkraft 28.12.), siehe touch-action in style.css. Safari meldet zwei Finger zusätzlich als „gesture“.
   {
     const H = document.documentElement, V = window.visualViewport, erlaubt = () => (V && V.scale > 1.02) || !!document.querySelector('#lehrkraft-bereich');

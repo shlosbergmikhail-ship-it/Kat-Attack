@@ -347,5 +347,6 @@
   let uhr = null, breite = window.innerWidth;
   window.addEventListener('resize', () => { clearTimeout(uhr); uhr = setTimeout(() => { if (!$('#weltkarte')) return; if (zuNoch.length && CA.weltNeu && CA.weltNeu()) { zeichne({ bleib: true }); if (!document.querySelector('.vorspann, .vorspann-titel')) aufschliessen(); } else if (window.innerWidth !== breite || window.innerWidth > 700) zeichne({ bleib: true }); breite = window.innerWidth; }, 150); });
 
-  CA.weltkarte = { aufschliessen, zeichne, kapitel, ortTippen, torTippen, SYMBOL };
+  const vorab = () => BILDER.vorrat([...BILDER.adressen(karteHtml(), () => 0), ...BILDER.stil(/\.wk-(bild|turm)/)]); // js/vorladen.js
+  CA.weltkarte = { vorab, aufschliessen, zeichne, kapitel, ortTippen, torTippen, SYMBOL };
 })();

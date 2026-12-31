@@ -70,6 +70,6 @@
     const t = $(`#app .ck-tisch[data-kd="${id}"]`); if (t) { t.classList.remove('wackeln'); void t.offsetWidth; t.classList.add('wackeln'); }
   }
   let zeit = null; window.addEventListener('resize', () => { clearTimeout(zeit); zeit = setTimeout(() => { if ($('#app .ck-welt')) male(); }, 120); });
-  const api = { ci, dorf: () => zeige(null), start: () => zeige(null), zeige, landVon: () => 0, anderesLand: () => false, vorab() { }, zielStein: ziel, steinEl: id => $(`#app .ck-tisch[data-kd="${id}"]`), steinNr: () => '', wegZwischen: () => null, laufe: () => 0, ziel };
+  const api = { ci, dorf: () => zeige(null), start: () => zeige(null), zeige, landVon: () => 0, anderesLand: () => false, vorab() { if (window.BILDER) BILDER.vorrat([...I.startBilder('k5c'), ...BILDER.stil(/\.ck-/), ...BILDER.adressen(welt(), () => 0)]); }, zielStein: ziel, steinEl: id => $(`#app .ck-tisch[data-kd="${id}"]`), steinNr: () => '', wegZwischen: () => null, laufe: () => 0, ziel };
   CA.cafekarte = api; CA.karten = CA.karten || {}; CA.karten[ci] = api;
 })();

@@ -30,11 +30,19 @@
     const rest = [...(danach ? danach() : []), ...fern.sort((a, b) => a[0] - b[0]).map(x => x[1])];
     Promise.race([Promise.all(jetzt.map(u => hole(u))), new Promise(r => setTimeout(r, 4000))]).then(() => vorrat(rest));
   }
-  const adressen = (html, nah) => { const t = document.createElement('template'); t.innerHTML = html; return [...t.content.querySelectorAll('img[src], image[href]')].filter(e => !nah(e)).map(e => e.getAttribute(attr(e))); };
+  const adressen = (html, nah) => { const t = document.createElement('template'); t.innerHTML = html; return [...t.content.querySelectorAll('img[src], image[href]')].filter(e => !nah(e)).map(e => e.getAttribute(attr(e))).concat([...t.content.querySelectorAll('[style]')].flatMap(e => /url\(["']?((?!data:)[^"')]+)/.exec(e.getAttribute('style'))?.[1] || [])); }; // dazu Bildbögen aus style="background-image:url(…)"
   // Kulisse einer Station: die Adresse steht in spiele.css (hoch und quer verschieden)
   function kulisse(name) {
     if (!name) return []; const d = document.createElement('i'); d.dataset.kulisse = name; d.hidden = true; document.body.appendChild(d);
     const m = /url\(["']?([^"')]+)/.exec(getComputedStyle(d).getPropertyValue('--kulisse') || ''); d.remove(); return m ? [m[1]] : [];
   }
-  window.BILDER = { setze, vorrat, adressen, kulisse, stand: () => ({ da: [...fest.values()].filter(x => x.da).length, wartet: schlange.length, laufend }) };
+  // Hintergrundbilder aus den Stilregeln, deren Auswahl auf das Muster passt (z. B. /\.tk-/ für den Mattturm), nur was auf diesem Bildschirm gilt
+  function stil(muster) {
+    const aus = new Set(), geh = R => { for (const r of R) {
+      if (r.selectorText) { if (muster.test(r.selectorText)) for (const m of r.cssText.matchAll(/url\(["']?((?!data:)[^"')]+)/g)) aus.add(m[1]); }
+      else if (r.cssRules && (!r.media || !window.matchMedia || matchMedia(r.media.mediaText).matches)) geh(r.cssRules); } };
+    for (const s of document.styleSheets) try { geh(s.cssRules); } catch (e) { /* noch nicht geladen */ }
+    return [...aus];
+  }
+  window.BILDER = { setze, vorrat, adressen, kulisse, stil, stand: () => ({ da: [...fest.values()].filter(x => x.da).length, wartet: schlange.length, laufend }) };
 })();

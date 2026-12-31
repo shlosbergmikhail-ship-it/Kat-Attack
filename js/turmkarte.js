@@ -170,7 +170,7 @@
   }
   let zeit = null; window.addEventListener('resize', () => { clearTimeout(zeit); zeit = setTimeout(() => { if ($('#app .tk-welt')) kamera(false); }, 120); });
 
-  const api = { ci, dorf: () => zeige(null), start: () => zeige(null), zeige, finale, landVon: () => 0, anderesLand: () => false, vorab() { }, zielStein: ziel, steinEl: id => $(`#app .tk-stein[data-kd="${id}"]`), steinNr: () => '', wegZwischen: () => null, laufe: () => 0, STUFE, TEILE, stand, ziel, ebene: () => ebene };
+  const api = { ci, dorf: () => zeige(null), start: () => zeige(null), zeige, finale, landVon: () => 0, anderesLand: () => false, vorab() { if (window.BILDER) BILDER.vorrat([...I.startBilder('k5'), ...BILDER.stil(/\.tk-/), `bilder/kaetzchen-${kz()}.png?v=2`]); }, zielStein: ziel, steinEl: id => $(`#app .tk-stein[data-kd="${id}"]`), steinNr: () => '', wegZwischen: () => null, laufe: () => 0, STUFE, TEILE, stand, ziel, ebene: () => ebene };
   CA.turmkarte = api; CA.karten = CA.karten || {}; CA.karten[ci] = api;
 
   // ---------- Beim Spielen: Turmwand hinter dem Brett, nach geschaffter Station die Fackel auf der Karte ----------

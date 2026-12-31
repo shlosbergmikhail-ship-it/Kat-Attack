@@ -11,6 +11,9 @@ const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom'), 
   await sleep(300); t(geholt.join() === 'nah.webp,kulisse.webp,mittel.webp,fehlt.webp,weit.webp', 'Reihenfolge: sichtbar, Kulissen, dann nach Entfernung: ' + geholt.join());
   t(!k.querySelector('[data-spaeter]') && k.querySelector('image').getAttribute('href') === 'mittel.webp' && k.querySelector('[src="fehlt.webp"]'), 'Am Ende hat jedes Bild seine Adresse, auch wenn eines fehlt');
   geholt.length = 0; w.BILDER.setze(k, html, () => 5); t(k.querySelectorAll('[data-spaeter]').length === 1, 'Neuzeichnen: schon geladene Bilder sind sofort da');
+  t(w.BILDER.adressen('<img src="a.webp"><i style="background-image:url(b.webp)"></i><i style="background:url(data:x)"></i>', () => 0).join() === 'a.webp,b.webp', 'Vorausladen: Bilder und Bildbögen aus dem HTML, keine eingebetteten');
+  { const js = f => fs.readFileSync(path.join(root, 'js', f), 'utf8'), ix = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); // Johannes 31.12.: im Zimmer lädt schon die Weltkarte, dann das nächste Kapitel
+    t(['katzendorf.js', 'turmkarte.js', 'cafekarte.js', 'weltkarte.js'].every(f => /vorab(\(\) \{(?! \})| = \(\) =>)/.test(js(f))) && ix.indexOf('js/vorladen.js') > ix.indexOf('js/weltkarte.js'), 'Jede Karte kann sich vorausladen'); }
   const css = fs.readFileSync(path.join(root, 'spiele.css'), 'utf8'); t(/--z: min\(calc\(\(100vw - 14px\) \/ 5\.7\), calc\(\(100vh - 330px\) \/ 4\.85\), 109px\)/.test(css), 'Bauernrutsche: hochkant nie breiter als die Spalte (640px)');
   console.log(`\n${ok} OK, ${fail} FEHL`); process.exit(fail ? 1 : 0);
 })();
