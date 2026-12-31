@@ -193,6 +193,13 @@ window.STORY = {
     ]
   },
   k5b: {
+    // Mike 31.12.: Szene unter dem Mattturm (Text und Bild aus der Kartenprobe). Die Karte sagt vorher „Das Bootstor klemmt!“. Die Winde bewegt sich noch nicht, deshalb erwähnt sie hier niemand
+    start: [
+      { bild: 'k5b-start-1', kz: { pose: 'staunt', eigen: { rot: 'mutig', sw: 'denkt' }, x: -5, h: 48, oben: 1, sagt: { rot: 'Ich klopf auch mal!', grau: 'Wohnt da ein Bäcker?', sw: 'Wie geheimnisvoll!', creme: 'Wer ist denn da?', weiss: 'Ein Echo mit Pfoten!', plauder: 'Klopf, klopf! Wer da?' } }, sprecher: 'kruemel', motiv: 'Krümel winkt vor der Wendeltreppe im Mattturm, eine Stufe klingt hohl', text: 'Hör mal, die Stufe klingt ganz hohl! Und von unten klopft jemand zurück.' },
+      { bild: 'k5b-start-2', kz: { pose: 'staunt', eigen: { grau: 'troestet', creme: 'troestet' }, x: -5, h: 44, oben: 1, sagt: { rot: 'Dann drück ich!', grau: 'Oh nein, der Fisch!', sw: 'Guten Tag, Kapitän!', creme: 'Armer Flosse!', weiss: 'Ein Tor am Meer!', plauder: 'Ahoi, ahoi, ahoi!' } }, sprecher: 'flosse', motiv: 'Kapitän Flosse steht aufgeregt im Bootshaus unter dem Mattturm, hinter ihm klemmt das halb offene Bootstor, draußen wartet sein Boot mit Fischkisten', text: 'Ahoi! Das Bootstor klemmt, und meine Fische müssen zum Markt!' },
+      { bild: 'k5b-start-3', kz: { pose: 'mutig', eigen: { grau: 'winkt', plauder: 'lacht' }, x: -5, h: 44, oben: 1, sagt: { rot: 'Matt? Kann ich!', grau: 'Für Fisch? Immer!', sw: 'Mit Vergnügen!', creme: 'Klar helfen wir!', weiss: 'Matt wie im Traum!', plauder: 'Matt macht munter!' } }, sprecher: 'flosse', motiv: 'Kapitän Flosse zeigt ins Bootshaus', text: 'Hier warten Mattaufgaben. Hilfst du mir?' },
+      { bild: 'k5b-start-4', kz: { pose: 'rennt', x: -6, h: 42, oben: 1, sagt: { rot: 'Wer ist schneller?', grau: 'Ich riech ihn auch!', sw: 'Erst matt, dann Markt.', creme: 'Warte auf mich!', weiss: 'Ich träum den Weg!', plauder: 'Augen auf, Krümel!' } }, sprecher: 'kruemel', motiv: 'Krümel läuft im Bootshaus auf die Tür zum Fischmarkt zu', text: 'Klar! Den Weg zum Fischmarkt find ich mit geschlossenen Augen.' }
+    ],
     // Fable 20.12. (K1): Abschluss nach der Prüfung des Mattturms II, ohne Orden
     ende: [
       { bild: 'k5b-ende-1', kz: { pose: 'jubelt', x: -4, h: 54, oben: 1, sagt: { rot: 'Alles leuchtet!', grau: 'Gelb wie Pudding!', sw: 'Ein Meisterwerk!', creme: 'Oh, wie schön!', weiss: 'Wie tausend Sterne!', plauder: 'Sogar der Mond staunt!' } }, sprecher: 'wolke', motiv: 'Turmwächterin Wolke oben im Mattturm, aus jedem Fenster jeder Etage leuchtet Licht', text: 'Jetzt leuchtet der ganze Mattturm. Bis ins letzte Fenster!' },
