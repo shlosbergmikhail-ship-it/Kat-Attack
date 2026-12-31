@@ -11,6 +11,7 @@
 - [x] Zwei Szenen statt einer Insel: Hafenstadt (Kapitel 1 bis Fischmarkt) und Sterninsel mit Turnierinsel. Regeln unverändert: Reihenfolge, Sterne, Turmwahl, freie Wahl der Sternorte, Turnier
 - [x] Pfotenspur, Laterne im Turm, Bootstor, Fischkisten, Katzen in Arena und Café, Lichter und der Stern im Schachbrett zeigen, was geschafft ist
 - [x] Quellen: `docs/bilder/figuren/katzmattdu-*.jpg`, Bau: `tools/weltkarte/katzmattdu.py`, Aussehen: `katzmattdu.css`
+- [x] Mikes Kritik vom 31.12. (Zweig `katzmattdu-leben`): Handy quer zeigt die ganze Karte, Sterninsel hochkant größer und verschiebbar, türkises Meer mit Tiefe, hellere Nacht mit Fensterlichtern und Laternen, Hafen mit Netz, Tau und Kisten, drei Dächer umgefärbt, Kopfzeile Petrol; Möwe, Fensterkatzen, Brunnen, Brezel mit Korb, Baron beim Üben
 - [ ] Auf echten Handys ansehen; Feldsuche könnte auf dem Schachbrett der Sterninsel liegen
 
 ## Hafenfilm „Eine kleine Stärkung“ V6 (Auftrag `claude/maeusehafen-cliffhanger.md`, 26.12., in `main`)
