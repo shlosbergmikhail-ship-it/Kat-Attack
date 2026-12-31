@@ -782,4 +782,4 @@ Meer an den Seiten der Insel: 1 Lauf mit 4 Bildern (4 Credits, Seed 10601) nicht
 
 **268. Fernseher im Zimmer** (`bilder/fernseher.webp`, 31.12.2026)
 
-Modell `bfl-flux-2-klein-9b`, 1 Lauf mit 3 Bildern (3 Credits), Seed 10701, ohne Vorlage. Verwendet: `asset_uiLxuFEtvvpPh21WmxKE73Cr`. Quelle `docs/bilder/figuren/fernseher.jpg`, freigestellt mit `tools/fernseher/fernseher.py`. Die Standbilder `bilder/film-*.webp` stammen aus den Filmen selbst.
+Modell `bfl-flux-2-klein-9b`, 1 Lauf mit 3 Bildern (3 Credits), Seed 10701, ohne Vorlage. Verwendet: `asset_uiLxuFEtvvpPh21WmxKE73Cr`. Quelle `docs/bilder/figuren/fernseher.jpg`, freigestellt mit `tools/fernseher/fernseher.py`. Danach mit `tools/fernseher/farbe.py` violett gefärbt (ohne Credits). Die Szenen `bilder/film-*.webp` stammen aus den Filmen selbst (`tools/fernseher/szenen.sh`).

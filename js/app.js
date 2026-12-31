@@ -509,22 +509,23 @@
     await Vorspann.abspann(['Kapitel 2', 'Mäusehafen', ...(knopf === 'Zurück ins Katzenzimmer' && (!kapitelOffen(1) || window.KAT_FORTSETZUNG) ? ['Fortsetzung folgt …'] : [])], knopf);
   }
   // Der Fernseher im Zimmer (Johannes 30.12.): Hier schaut man die Filme noch einmal an. Ein Film startet gleich, bei mehreren sucht das Kind aus.
-  // Filme, die es noch nicht gab, stehen nicht dabei. Neue Übergangsfilme hier anhängen, dazu ein Standbild bilder/film-<id>.webp.
+  // Filme, die es noch nicht gab, stehen nicht dabei. Neue Übergangsfilme hier anhängen, dazu sechs Szenen untereinander als bilder/film-<id>.webp (tools/fernseher/szenen.sh).
   const FERNSEHFILME = [
     { id: 'vorspann', titel: 'Wie alles begann', da: () => true, los: vorspann },
     { id: 'hafen', titel: 'Eine kleine Stärkung', da: () => !!window.Vorspann && kapitelGeschafft(KAPITEL[0]), los: () => { stopSpeak(); return Vorspann.spiele('hafen'); } }
   ];
-  const fernsehGeraet = f => `<span class="tv-geraet"><span class="tv-schirm"><img src="bilder/film-${f.id}.webp?v=1" alt="" draggable="false"></span><img class="tv-kasten" src="bilder/fernseher.webp?v=1" alt="" draggable="false"><svg class="tv-los" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L19 12z"/></svg></span>`;
+  // Auf dem Schirm laufen die Szenen der Filme reihum, bei jedem Wechsel rauscht es kurz (style.css, .tv-schirm)
+  const fernsehGeraet = L => `<span class="tv-geraet"><span class="tv-schirm" style="--szenen:${L.length * 6}"><span class="tv-band">${L.map(f => `<img src="bilder/film-${f.id}.webp?v=2" alt="" draggable="false">`).join('')}</span></span><img class="tv-kasten" src="bilder/fernseher.webp?v=2" alt="" draggable="false"><svg class="tv-los" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L19 12z"/></svg></span>`;
   function fernseher() {
     const da = FERNSEHFILME.filter(f => f.da());
-    return `<button type="button" class="zi-fernseher" id="z-fernseher" aria-label="Fernseher: ${da.length > 1 ? 'Such dir einen Film aus' : 'Film noch einmal ansehen'}">${fernsehGeraet(da[da.length - 1])}</button>`;
+    return `<button type="button" class="zi-fernseher" id="z-fernseher" aria-label="Fernseher: ${da.length > 1 ? 'Such dir einen Film aus' : 'Film noch einmal ansehen'}">${fernsehGeraet(da)}</button>`;
   }
   function fernsehen() {
     const da = FERNSEHFILME.filter(f => f.da()); if (da.length === 1) return da[0].los();
     if ($('.fernsehwahl')) return; stopSpeak();
     const o = document.createElement('div'), zu = () => { o.remove(); const b = $('#z-fernseher'); if (b) b.focus({ preventScroll: true }); };
     o.className = 'overlay fernsehwahl'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'tv-frage');
-    o.innerHTML = `<div class="card"><h2 id="tv-frage">Was möchtest du sehen?</h2><div class="tv-filme">${da.map((f, i) => `<button type="button" class="tv-film" data-film="${i}">${fernsehGeraet(f)}<b>${f.titel}</b></button>`).join('')}</div><button type="button" class="btn" data-zu>Zurück ins Zimmer</button></div>`;
+    o.innerHTML = `<div class="card"><h2 id="tv-frage">Was möchtest du sehen?</h2><div class="tv-filme">${da.map((f, i) => `<button type="button" class="tv-film" data-film="${i}">${fernsehGeraet([f])}<b>${f.titel}</b></button>`).join('')}</div><button type="button" class="btn" data-zu>Zurück ins Zimmer</button></div>`;
     o.addEventListener('click', e => { const b = e.target.closest('[data-film]'); if (b) { const f = da[+b.dataset.film]; f.los(); zu(); } else if (e.target === o || e.target.closest('[data-zu]')) zu(); }); // los() direkt im Antippen, sonst sperrt das Handy den Ton
     o.addEventListener('keydown', e => { const L = [...o.querySelectorAll('button')], i = L.indexOf(document.activeElement); if (e.key === 'Escape') zu(); else if (e.key === 'Tab') { e.preventDefault(); L[(i + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus(); } });
     document.body.appendChild(o); o.querySelector('.tv-film').focus({ preventScroll: true });
