@@ -63,7 +63,7 @@
 .disco-pult { background: rgba(30, 18, 51, .82); border: 3px solid #1E1233; border-radius: 18px; padding: 5px 14px 5px 6px; flex-basis: auto; }
 .disco-dj { width: 84px; height: 81px; margin: 0; background-image: url(bilder/tanz-dj.webp?v=1); background-size: 400% 100%; background-position: calc(var(--b, 0) * 100% / 3) 0; animation: none; transform-origin: 50% 100%; }
 .disco-song { background: none; font-size: 17px; padding: 0; }
-.disco-tanz { flex-wrap: nowrap; gap: 0; min-height: 96px; align-items: flex-end; padding: 8px 12px 4px; border: 3px solid #1E1233; border-radius: 16px; background: linear-gradient(90deg, #ff3fa499, #3fc4ff99, #ffd64099, #ff3fa499), #2A1746; background-size: 300% 100%, 100% 100%; }
+.disco-tanz { flex-wrap: nowrap; gap: 0; min-height: 96px; align-items: flex-end; padding: 8px 12px 4px; border: 3px solid #1E1233; border-radius: 16px; background: linear-gradient(90deg, #ff3fa433, #3fc4ff33, #ffd64033, #ff3fa433), #2E1B47; background-size: 300% 100%, 100% 100%; }
 .disco-tanz .disco-katze { flex: 0 1 74px; min-width: 0; height: 80px; animation: none; }
 .disco-tanz .dk { width: 76px; height: 80px; margin-left: 50%; --steht: translateX(-50%); transform: var(--steht); transform-origin: 50% 100%; filter: drop-shadow(0 2px 2px rgba(30, 18, 51, .6)); }
 .disco-tanz .disco-katze:nth-child(even) { translate: 0 -5px; } .disco-tanz .disco-katze:nth-child(odd) { z-index: 1; }
@@ -93,15 +93,15 @@
 /* ===== Welt des Mäusehafens (Kapitel 2, 23.12.): Brett, Rahmen und Kapitän Flosse von Johannes; Hafenbecken für geschlagene Figuren =====
    Der Rahmen liegt außerhalb von .board. --hb: Breite samt Rahmen, --hr: Rahmenbreite (auf dem Handy schmaler, damit die Felder groß bleiben). */
 [data-kulisse="mole"] { --kulisse: url(bilder/spiel-mole.webp); }
-[data-welt="hafen"] { --hb: min(98vw, 58vh, 600px); --hr: 17px; --sq-light: #F7ECD3; --sq-dark: #56A3DC; }
+[data-welt="hafen"] { --hb: min(98vw, 58vh, 600px); --hr: 17px; --sq-light: #FBEBCF; --sq-dark: #4E8996; }
 @media (min-width: 700px) { [data-welt="hafen"] { --hr: calc(var(--hb) * .06); } }
 [data-welt="hafen"] .board-wrap { flex-direction: column; align-items: center; padding-left: 0; padding-right: 0; }
 .app.station-view[data-welt="hafen"] .board { flex: none; width: calc(var(--hb) - 2 * var(--hr)); margin: var(--hr) var(--hr) calc(var(--hr) + 8px); border: 0; border-radius: 2px; outline: 0; background: none; box-shadow: none; overflow: visible; }
 .app[data-welt="hafen"] .board::before { content: ''; position: absolute; left: calc(var(--hr) * -1); top: calc(var(--hr) * -1); right: calc(var(--hr) * -1); bottom: calc(var(--hr) * -1); border: var(--hr) solid transparent; border-image: url(bilder/brett-hafen.webp?v=2) 74 / var(--hr) stretch; border-radius: 10px; box-shadow: 0 0 0 3px #4A2A14, 0 6px 0 3px #4A2A14, 0 14px 20px rgba(20, 40, 60, .4); pointer-events: none; }
 .app[data-welt="hafen"] .sq.light { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23D9BE8C' stroke-width='1.6' opacity='.55'%3E%3Cpath d='M0 14Q50 6 100 15T160 12M0 38Q40 46 90 36T160 42M0 66Q60 58 110 68T160 64M0 92Q50 100 100 90T160 95M0 120Q40 112 95 122T160 117M0 146Q60 152 110 143T160 148'/%3E%3C/g%3E%3C/svg%3E"); }
-.app[data-welt="hafen"] .sq.dark { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%233783BD' stroke-width='1.6' opacity='.55'%3E%3Cpath d='M12 0Q20 50 11 100T15 160M40 0Q32 40 42 90T37 160M68 0Q76 60 66 110T70 160M96 0Q88 50 98 100T93 160M122 0Q130 40 120 95T125 160M148 0Q141 60 150 110T145 160'/%3E%3C/g%3E%3C/svg%3E"); }
-.app[data-welt="hafen"] .co { color: #123A5C !important; }
-.hafenbecken { position: relative; flex: none; box-sizing: border-box; margin: 6px auto 0; height: 50px; width: var(--hb); border: 3px solid #4A2A14; border-radius: 16px; overflow: hidden; background: linear-gradient(#D5EEF8 0 22%, #7CC0E6 22%, #4590C6); box-shadow: 0 4px 0 #4A2A14; }
+.app[data-welt="hafen"] .sq.dark { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%233A7280' stroke-width='1.6' opacity='.55'%3E%3Cpath d='M12 0Q20 50 11 100T15 160M40 0Q32 40 42 90T37 160M68 0Q76 60 66 110T70 160M96 0Q88 50 98 100T93 160M122 0Q130 40 120 95T125 160M148 0Q141 60 150 110T145 160'/%3E%3C/g%3E%3C/svg%3E"); }
+.app[data-welt="hafen"] .co { color: #12343D !important; }
+.hafenbecken { position: relative; flex: none; box-sizing: border-box; margin: 6px auto 0; height: 50px; width: var(--hb); border: 3px solid #4A2A14; border-radius: 16px; overflow: hidden; background: linear-gradient(#DCEFEC 0 22%, #86BDC4 22%, #4E8996); box-shadow: 0 4px 0 #4A2A14; }
 .hb-figuren { position: absolute; left: 10px; right: 10px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-start; gap: 2px; }
 .hb-figur { position: relative; flex: 0 1 40px; height: 40px; animation: hb-schwimmt 3s ease-in-out infinite; } .hb-koerper { position: absolute; inset: 0; background: center / contain no-repeat; }
 /* Rettungsring: hintere Hälfte hinter der Figur, vordere davor (bilder/ring-*.webp) */
@@ -110,7 +110,7 @@
 @keyframes hb-ring-schwimmt { 0%, 100% { transform: translateY(1px) rotate(-5deg); } 50% { transform: translateY(-2px) rotate(5deg); } }
 .hafenbecken:has(.mit-ring) .hb-welle { height: 9px; background-size: 60px 21px; background-position: 0 0; }
 @keyframes hb-schwimmt { 0%, 100% { transform: translateY(2px) rotate(-9deg); } 50% { transform: translateY(-3px) rotate(9deg); } }
-.hb-welle { position: absolute; left: -60px; right: 0; bottom: 0; will-change: transform; /* 25.12.: bewegt sich über transform; mit background-position malte das iPad ständig alles neu, und Figuren blieben sichtbar stehen */ height: 21px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='21'%3E%3Cpath d='M0 7q15-9 30 0t30 0v14H0z' fill='%234590C6' opacity='.88'/%3E%3Cpath d='M0 7q15-9 30 0t30 0' fill='none' stroke='%23E8F8FF' stroke-width='2'/%3E%3C/svg%3E") repeat-x; animation: hb-welle 4s linear infinite; }
+.hb-welle { position: absolute; left: -60px; right: 0; bottom: 0; will-change: transform; /* 25.12.: bewegt sich über transform; mit background-position malte das iPad ständig alles neu, und Figuren blieben sichtbar stehen */ height: 21px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='21'%3E%3Cpath d='M0 7q15-9 30 0t30 0v14H0z' fill='%234E8996' opacity='.88'/%3E%3Cpath d='M0 7q15-9 30 0t30 0' fill='none' stroke='%23E8F8FF' stroke-width='2'/%3E%3C/svg%3E") repeat-x; animation: hb-welle 4s linear infinite; }
 @keyframes hb-welle { to { transform: translateX(60px); } }
 .hb-flug { position: fixed; z-index: 60; pointer-events: none; background: center / 92% no-repeat; }
 .hb-platsch { position: absolute; left: 50%; top: 45%; } .hb-platsch b { position: absolute; width: 8px; height: 11px; margin: -5px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: #EAF9FF; border: 1.5px solid #2F86B8; animation: hb-tropfen .65s ease-out forwards; }
@@ -344,3 +344,13 @@
   .app.station-view[data-kulisse="disco"] .board { width: min(96vw, calc(100vh - 372px)); }
 }
 @media (max-width: 600px) and (max-height: 720px) and (orientation: portrait) { .app.station-view[data-kulisse="putz"] .board { width: min(96vw, calc(100vh - 326px)); } [data-welt="arena"] { --ab: min(94vw, calc(100vh - 322px)); } }
+
+/* ===== Bildkritik 31.12. (Mike) ===== */
+/* Zugpunkte: heller Kern, fester dunkler Rand, auf hellen und dunklen Feldern gleich gut zu sehen. Weiter Elfenbein, nicht Gold (siehe style.css) */
+.sq.m-dot::after { background: rgba(255, 246, 226, .96); box-shadow: 0 0 0 2px rgba(74, 42, 20, .8); }
+/* Kopfzeile in der Farbe des Kapitels; Katzendorf und Schachcafé behalten das Rotbraun */
+.app[data-welt="hafen"] > .topbar { background: linear-gradient(#256575, #1B4E5C); border-bottom-color: #12343D; }
+.app[data-welt="arena"] > .topbar { background: linear-gradient(#74452D, #56301F); border-bottom-color: #351C10; }
+.app[data-welt="hof"] > .topbar { background: linear-gradient(#5F4687, #48336C); border-bottom-color: #2B1D45; }
+.app[data-welt="turm"] > .topbar { background: linear-gradient(#2E3F6B, #202E52); border-bottom-color: #121B34; }
+.app[data-kulisse="disco"] > .topbar { background: linear-gradient(#59377E, #432661); border-bottom-color: #1E1233; }
