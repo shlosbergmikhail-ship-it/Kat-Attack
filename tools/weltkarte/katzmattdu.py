@@ -2,6 +2,7 @@
 # -> bilder/katzmattdu-stadt.webp, katzmattdu-stern.webp (beide Szenen) und katzmattdu-lampe.webp (der Leuchtturm ohne Licht, liegt bis Kapitel 5 darüber)
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFilter
+import sys, os; sys.path.insert(0,os.path.dirname(__file__)); from sterninsel import sterninsel
 Q='docs/bilder/figuren/katzmattdu-'; B='bilder/katzmattdu-'
 def webp(im,n,q=88): im.save(B+n+'.webp',quality=q,method=6)
 # Mikes Kritik 31.12.: mehr Türkis, flaches Wasser an der Küste heller, draußen tiefer. MEER = Farbe am Bildrand, steht auch in katzmattdu.css
@@ -30,7 +31,7 @@ a=meer(Image.open(Q+'stadt.jpg').convert('RGB'),schein=TURM)
 a=dach(a,[(355,248),(390,198),(456,226),(480,262),(462,268),(450,240),(430,282)],(98,128,124))   # Haus am Turmweg: Petrol wie im Dorf
 a=dach(a,[(502,406),(540,348),(608,366),(636,418),(618,420),(602,388),(572,442)],(206,152,62))   # Haus darunter: Stroh und Ocker
 a=dach(a,[(1010,238),(1040,206),(1100,190),(1118,232),(1060,256),(1040,216),(1016,242)],(124,130,138))  # Häuschen an der Arena: Schiefer
-S=bild(a); webp(S,'stadt'); webp(bild(meer(Image.open(Q+'stern.jpg').convert('RGB'),[[(733,228),(800,250),(884,226),(916,212),(974,193),(976,240),(1000,218),(1040,250),(960,340),(940,370),(770,370)]])),'stern')
+S=bild(a); webp(S,'stadt'); webp(bild(sterninsel(meer(Image.open(Q+'stern.jpg').convert('RGB'),[[(733,228),(800,250),(884,226),(916,212),(974,193),(976,240),(1000,218),(1040,250),(960,340),(940,370),(770,370)]]))),'stern')
 # Brezel mit Korb vom grünen Grund lösen, klein
 k=cv2.imread('docs/bilder/figuren/brezel-neu-korb.jpg').astype(np.float32); b_,g_,r_=k[...,0],k[...,1],k[...,2]; al=1-np.clip((g_-np.maximum(r_,b_)-8)/34,0,1); k[...,1]=np.minimum(g_,np.maximum(r_,b_)+6)
 F=Image.fromarray(np.dstack([k[...,::-1],al*255]).clip(0,255).astype(np.uint8),'RGBA'); F=F.crop(F.getchannel('A').point(lambda v:255*(v>60)).getbbox()); F.thumbnail((200,200),Image.LANCZOS); webp(F,'brezel')
