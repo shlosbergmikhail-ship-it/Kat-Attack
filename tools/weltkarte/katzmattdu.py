@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter
 Q='docs/bilder/figuren/katzmattdu-'; B='bilder/katzmattdu-'
 def webp(im,n,q=88): im.save(B+n+'.webp',quality=q,method=6)
 # Mikes Kritik 31.12.: mehr Türkis, flaches Wasser an der Küste heller, draußen tiefer. MEER = Farbe am Bildrand, steht auch in katzmattdu.css
-MEER=np.array((38,146,165),np.float32); MITTE=np.array((50,162,177),np.float32); FLACH=np.array((92,194,194),np.float32)
+MEER=np.array((38,146,165),np.float32); MITTE=np.array((47,158,174),np.float32); FLACH=np.array((92,194,194),np.float32)
 TURM=[(92,10),(112,30),(125,28),(140,30),(160,10),(158,55),(160,68),(154,72),(154,90),(154,104),(148,113),(148,130),(98,130),(98,113),(90,104),(90,86),(96,72),(90,64),(93,50)]
 def meer(im,frei=(),schein=None):  # frei = blaue Bauwerke, die kein Wasser sind
     a=np.array(im).astype(np.float32); H,W=a.shape[:2]; ton=np.median(np.concatenate([a[:6].reshape(-1,3),a[-6:].reshape(-1,3)]),0); R,G,B_=a[...,0],a[...,1],a[...,2]
@@ -16,8 +16,9 @@ def meer(im,frei=(),schein=None):  # frei = blaue Bauwerke, die kein Wasser sind
     n,l,st,_=cv2.connectedComponentsWithStats(w,connectivity=4)
     rand=set(np.unique(np.concatenate([l[0],l[-1],l[:,0],l[:,-1]])))-{0}; w=np.isin(l,[i for i in rand if st[i,4]>400]).astype(np.uint8)
     n,l,st,_=cv2.connectedComponentsWithStats(1-w,connectivity=8); land=np.isin(l,[i for i in range(1,n) if st[i,4]>700]).astype(np.uint8)
-    d=cv2.distanceTransform(1-land,cv2.DIST_L2,5); y,x=np.mgrid[0:H,0:W]; welle=5*np.sin(x/37+y/61)+4*np.sin(y/29-x/83)
-    stufe=lambda g:1/(1+np.exp(-(d+welle*min(1,g/30)-g)/1.6)); f=FLACH+(MITTE-FLACH)*stufe(17)[...,None]; f=f+(MEER-f)*stufe(58)[...,None]*.95
+    d=cv2.distanceTransform(1-land,cv2.DIST_L2,5); y,x=np.mgrid[0:H,0:W]; n1=.5*np.sin(x/37+y/61)+.3*np.sin(y/19-x/53)+.2*np.sin(x/11+y/13)  # Küstensaum: schmal, mal breiter, mal fast weg (Mike 1.1.)
+    n2=.6*np.sin(x/91-y/67)+.4*np.sin(x/43+y/57); da=(.35+.65/(1+np.exp(-5*(n2+.15))))[...,None]
+    stufe=lambda g,n,u,z:1/(1+np.exp(-(d+n*u-g)/z)); f=MITTE+(FLACH-MITTE)*da*(1-stufe(9,n1,8,1.3)[...,None]); f=f+(MEER-f)*stufe(44,n2+.4*n1,24,5)[...,None]
     aussen=np.clip(np.minimum.reduce([x,y,W-1-x,H-1-y])/46,0,1)[...,None]; f=MEER+(f-MEER)*aussen
     neu=f*np.where(s_[...,None]>0,1,np.clip(a/ton,.45,1.7))**np.array((.8,.9,.9),np.float32); m=cv2.GaussianBlur(w.astype(np.float32),(0,0),.8)[...,None]; m=np.where(w[...,None]>0,np.maximum(m,.75),m*.6)
     return a*(1-m)+neu*m
