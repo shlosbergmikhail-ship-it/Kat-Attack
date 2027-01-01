@@ -830,7 +830,15 @@
     });
     $('#z-lampe').addEventListener('click', () => { const r = $('.raum'); r.dataset.lampe = r.dataset.lampe === 'aus' ? '' : 'aus'; });
     $('#z-weiter').addEventListener('click', () => { if (welt) return $('#z-karte').click(); if (n) openStation(n.ci, n.i); else showHome(); });
-    $('#z-karte').addEventListener('click', () => {
+    // Kinderfinger (Mike 1.1.): Der Fensterknopf reicht bis über die Bank. Knapp neben das Kätzchen getippt meint das Kätzchen, sonst springt es gleich hinaus.
+    // Kurz nach einem Tipp aufs Kätzchen zählt dieselbe Stelle noch nicht als Fenster. Tastatur und Vorlesehilfe (detail 0) öffnen das Fenster immer.
+    let katzTipp = { t: 0, x: 0, y: 0 }; kz.addEventListener('click', e => { if (e.detail) katzTipp = { t: Date.now(), x: e.clientX, y: e.clientY }; });
+    const meintKatze = e => {
+      if (!e || !e.detail) return false; if (Date.now() - katzTipp.t < 1600 && Math.hypot(e.clientX - katzTipp.x, e.clientY - katzTipp.y) < 50) return true;
+      const q = kz.querySelector('.kz-figur').getBoundingClientRect(); return e.clientX > q.left - 30 && e.clientX < q.right + 30 && e.clientY > q.top - 26 && e.clientY < q.bottom + 40;
+    };
+    $('#z-karte').addEventListener('click', e => {
+      if (meintKatze(e)) { if (Date.now() - katzTipp.t >= 1600) { katzTipp = { t: Date.now(), x: e.clientX, y: e.clientY }; kz.click(); } return; }
       // Der Hafenfilm startet erst nach dem Sprung. Handys erlauben den Ton nur, wenn der Film schon im Antippen angefasst wurde (Vorspann.wecken)
       const mitFilm = welt && welt.von === KAPITEL[0].id && filmDran(); if (mitFilm) Vorspann.wecken('hafen');
       const hin = () => { const film = mitFilm ? hafenfilm('Zur Landkarte') : null; showHome({ zoom: true, film }); }; if (!CatAttack.fenster) return hin();
