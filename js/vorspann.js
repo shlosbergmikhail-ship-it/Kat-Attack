@@ -32,24 +32,63 @@
     o.querySelector('.vs-bild').prepend(v); document.body.appendChild(o);
     const q = s => o.querySelector(s), text = q('.vs-text'), startKnopf = q('.vs-start'), K = k => q(`[data-k="${k}"]`), hoerer = [];
     const an = (el, ev, fn) => { el.addEventListener(ev, fn); hoerer.push(() => el.removeEventListener(ev, fn)); };
+    // Wolfis Filmspur folgt der Videozeit. Bei gesperrtem Web Audio bleibt der Originalton erhalten.
+    const intro = was === 'vorspann', ab = intro ? 11.08 : 12.16, bis = intro ? 21.57 : 17.30;
+    let stumm = leise, ac, clip, quelle, aktiv = false, wartet = true, entschieden = false, ersetzen = false;
+    function weckeTon() {
+      try {
+        if (!ac) {
+          ac = new (window.AudioContext || window.webkitAudioContext)();
+          fetch('stimmen/' + (intro ? 'pro-film' : 'hafen-g51') + '.mp3')
+            .then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { clip = b; }).catch(() => {});
+        }
+        if (ac.state === 'suspended') ac.resume().catch(() => {});
+      } catch (_) {}
+    }
+    function stopp() {
+      if (quelle) { quelle.stop(); quelle.disconnect(); quelle = null; }
+    }
+    function sync() {
+      const t = v.currentTime;
+      if (!entschieden && t >= ab) {
+        entschieden = true;
+        ersetzen = !!clip && ac.state === 'running';
+      }
+      aktiv = ersetzen && t >= ab && t < bis;
+      if (v.muted !== (stumm || aktiv)) v.muted = stumm || aktiv;
+      if (!aktiv || stumm || wartet || v.paused || v.seeking) stopp();
+      else if (!quelle && t - ab < clip.duration) {
+        quelle = ac.createBufferSource(); quelle.buffer = clip;
+        quelle.connect(ac.destination); quelle.start(0, t - ab);
+      }
+    }
+    an(v, 'playing', () => { wartet = false; sync(); });
+    for (const ev of ['waiting', 'pause', 'seeking']) an(v, ev, () => { wartet = true; stopp(); });
+    const takt = setInterval(sync, 25);
     const spur = () => v.textTracks && v.textTracks[0];
     function untertitel() {
       const t = spur(), c = t && t.activeCues && t.activeCues.length ? [...t.activeCues].map(x => x.text).join('\n') : '';
-      text.textContent = c; text.hidden = !(ut && c);
+      const zeit = v.currentTime;
+      let zeile = c;
+      if (ersetzen && intro && zeit >= ab && zeit < bis) {
+        zeile = zeit < 13.35 ? 'Jemand Neues?' : zeit < 14.33 ? '' : zeit < 16.25 ? 'Hervorragend!' :
+          zeit < 19.42 ? 'Ich brauche noch jemanden für den …' : 'zweiten Platz.';
+      }
+      text.textContent = zeile; text.hidden = !(ut && zeile);
     }
     function zeichne() {
       const p = v.paused; const set = (k, html, name, ein) => { const b = K(k); if (html) b.innerHTML = html; b.setAttribute('aria-label', name); b.title = name; if (ein != null) b.setAttribute('aria-pressed', String(ein)); };
-      set('pause', p ? ZEICHEN.weiter : ZEICHEN.pause, p ? 'Film fortsetzen' : 'Film anhalten'); set('ton', v.muted ? ZEICHEN.stumm : ZEICHEN.ton, v.muted ? 'Ton einschalten' : 'Ton ausschalten'); set('ut', '', ut ? 'Untertitel ausblenden' : 'Untertitel einblenden', ut);
+      set('pause', p ? ZEICHEN.weiter : ZEICHEN.pause, p ? 'Film fortsetzen' : 'Film anhalten'); set('ton', stumm ? ZEICHEN.stumm : ZEICHEN.ton, stumm ? 'Ton einschalten' : 'Ton ausschalten'); set('ut', '', ut ? 'Untertitel ausblenden' : 'Untertitel einblenden', ut);
       K('ut').hidden = !spurDa; untertitel();
     }
     const versprechen = new Promise(res => {
       const ende = wie => { // genau ein Abschluss
-        if (fertig) return; fertig = true; clearInterval(wache); hoerer.forEach(f => f()); weg(v); laeuft = null;
+        if (fertig) return; fertig = true; clearInterval(wache); clearInterval(takt); stopp(); if (ac) ac.close().catch(() => {}); hoerer.forEach(f => f()); weg(v); laeuft = null;
         o.addEventListener('pointerdown', e => e.preventDefault()); res(wie); // das Zimmer wird gezeichnet, erst danach verschwindet die Filmfläche: kein Aufblitzen
         setTimeout(() => o.remove(), 0);
       };
       const los = () => { // im selben Antippen, bevor auf irgendetwas gewartet wird
-        startKnopf.hidden = true; seit = performance.now(); let p; try { p = v.play(); } catch (e) { p = Promise.reject(e); }
+        weckeTon(); startKnopf.hidden = true; seit = performance.now(); let p; try { p = v.play(); } catch (e) { p = Promise.reject(e); }
         if (p && p.catch) p.catch(e => { if (fertig) return; if (e && e.name === 'NotAllowedError') { o.classList.remove('laedt'); startKnopf.hidden = false; zeichne(); } else if (e && e.name === 'NotSupportedError') ende('ersatz'); }); // AbortError: Pause während des Ladens, kein Fehler
       };
       an(v, 'ended', () => ende('fertig')); an(v, 'error', () => ende('ersatz'));
@@ -59,7 +98,7 @@
       an(q('.vs-skip'), 'click', () => ende('fertig')); an(startKnopf, 'click', los);
       an(q('.vs-leiste'), 'click', e => {
         const b = e.target.closest('.vs-k'); if (!b || performance.now() - start < 350) return; // der zweite Tipp eines Doppeltippens zählt nicht
-        if (b.dataset.k === 'pause') { if (v.paused) los(); else v.pause(); } else if (b.dataset.k === 'ton') v.muted = !v.muted; else { ut = !ut; }
+        if (b.dataset.k === 'pause') { if (v.paused) los(); else v.pause(); } else if (b.dataset.k === 'ton') { stumm = !stumm; weckeTon(); sync(); } else { ut = !ut; }
         zeichne();
       });
       an(document, 'visibilitychange', () => { if (document.hidden) v.pause(); }); an(window, 'pagehide', () => v.pause());

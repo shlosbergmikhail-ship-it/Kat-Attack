@@ -144,7 +144,8 @@
     let blaseBis = 0;
     function baronSagt(text) {
       const e = baron.firstChild, bis = ++blaseBis; e.textContent = text; e.hidden = false;
-      ctx.later(() => { if (bis === blaseBis) e.hidden = true; }, 2600);
+      ctx.later(() => { if (bis === blaseBis) e.hidden = true; }, Math.max(2600, window.STIMME ? STIMME.dauer(text) : 0));
+      if (window.STIMME) STIMME.spiele(STIMME.zu(text, 'baron'));
     }
     // rennt an den Tellern entlang, die er gerade umstößt (spalten), und bleibt am Ende stehen; danach kippeln die nächsten
     let platz = 3;
@@ -200,7 +201,7 @@
           : `Dreimal zum Thron, ${treffer === 1 ? 'ein Teller hat' : treffer + ' Teller haben'} den König erwischt. Schau beim nächsten Mal auf die Schatten!`), 1700);
         return;
       }
-      if (r.getroffen) { treffer++; klirr(); ctx.shake(); draw(s.koenig); rutschen(); baronZeigen(wurf); baronSagt(AUSREDEN[(treffer - 1) % AUSREDEN.length]); ctx.say('Klirr! Ein Schritt zurück. Achte auf die Schatten!', 'bad'); return; }
+      if (r.getroffen) { treffer++; klirr(); ctx.shake(); draw(s.koenig); rutschen(); baronZeigen(wurf);  ctx.say('Klirr! Ein Schritt zurück. Achte auf die Schatten!', 'bad'); baronSagt(AUSREDEN[(treffer - 1) % AUSREDEN.length]); return; }
       tapp(); draw(); rutschen(); baronZeigen(wurf); klirren(wurf.length);
       if (r.gefangen) { ctx.say('Hoppla! Ich fange einen Teller auf, damit der König weiterkommt.'); return; }
       ctx.say(Math.max(Math.abs((s.koenig & 7) - (s.thron & 7)), Math.abs((s.koenig >> 3) - (s.thron >> 3))) === 1 ? 'Nur noch ein Schritt bis zum Thron!' : '');

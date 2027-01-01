@@ -9,7 +9,80 @@
 (function () {
   'use strict';
   const BUCH = window.SPRECHBUCH || {}, VERWEIS = window.SPRECHVERWEISE || {};
-  const AUFNAHME = {}; // noch keine
+  const AUFNAHME = {
+  "start-baron-1": {
+    "datei": "stimmen/start-baron-1.mp3",
+    "ms": 2080
+  },
+  "start-baron-2": {
+    "datei": "stimmen/start-baron-2.mp3",
+    "ms": 4200
+  },
+  "start-baron-3": {
+    "datei": "stimmen/start-baron-3.mp3",
+    "ms": 2880
+  },
+  "pro-2": {
+    "datei": "stimmen/pro-2.mp3",
+    "ms": 9350
+  },
+  "k1-kekse-2": {
+    "datei": "stimmen/k1-kekse-2.mp3",
+    "ms": 5610
+  },
+  "k1-thron-2": {
+    "datei": "stimmen/k1-thron-2.mp3",
+    "ms": 9540
+  },
+  "thron-129-1": {
+    "datei": "stimmen/thron-129-1.mp3",
+    "ms": 4540
+  },
+  "thron-129-2": {
+    "datei": "stimmen/thron-129-2.mp3",
+    "ms": 5070
+  },
+  "thron-129-3": {
+    "datei": "stimmen/thron-129-3.mp3",
+    "ms": 3140
+  },
+  "k1-baron-1": {
+    "datei": "stimmen/k1-baron-1.mp3",
+    "ms": 10570
+  },
+  "k1-ende-1": {
+    "datei": "stimmen/k1-ende-1.mp3",
+    "ms": 6450
+  },
+  "k2-baron-1": {
+    "datei": "stimmen/k2-baron-1.mp3",
+    "ms": 5910
+  },
+  "k2-ende-1": {
+    "datei": "stimmen/k2-ende-1.mp3",
+    "ms": 7200
+  },
+  "k3-baron-1": {
+    "datei": "stimmen/k3-baron-1.mp3",
+    "ms": 7720
+  },
+  "k3-ende-1": {
+    "datei": "stimmen/k3-ende-1.mp3",
+    "ms": 5710
+  },
+  "k4-baron-1": {
+    "datei": "stimmen/k4-baron-1.mp3",
+    "ms": 6740
+  },
+  "k5-baron-1": {
+    "datei": "stimmen/k5-baron-1.mp3",
+    "ms": 8840
+  },
+  "k5-ende-1": {
+    "datei": "stimmen/k5-ende-1.mp3",
+    "ms": 9440
+  }
+};
   // Farbe der Sprechblase und Wörter, bei denen auf dem Brett etwas geschieht
   const ART = { 'k2-schlagen-demo-4': 'good', 'k2-schlagen-demo-7': 'good', 'k2-bauer-demo-4': 'good' };
   const MARKEN = { 'k2-schlagen-demo-2': { turm: 'meinen' }, 'k2-schlagen-demo-3': { los: 'auf' }, 'k2-bauer-demo-2': { los: 'Figur' }, 'k2-bauer-demo-3': { los: 'schräg' } };
