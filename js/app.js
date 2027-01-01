@@ -167,6 +167,8 @@
     return nach.length && kapIdx(w.von) >= 0 ? { von: w.von, nach } : null;
   }
   function weltGezeigt() { delete progress.weltNeu; store.save(progress); }
+  // Johannes 1.1.: Das Kätzchen bleibt auf der Landkarte vor der Welt stehen, in der das Kind zuletzt war (progress.katzeAn = Kapitel-Kennung)
+  function amOrt(ci) { const id = KAPITEL[ci] && KAPITEL[ci].id; if (id && progress.katzeAn !== id) { progress.katzeAn = id; store.save(progress); } }
   // Freischaltung: Die letzte Pflichtstation davor muss geschafft sein. Bonus-Stationen (Zeitrennen, Blitz, Labyrinth) sperren nichts.
   // Überspringen für Starke (Lehrkraft 11.12.): In Kapiteln mit `ueberspringen` gilt: Wer in der ersten Station einer Figur
   // (erste Station der Gruppe) 3 Sterne holt, für den werden die Übungen dieser Figur freiwillig (Labyrinth, Rennen,
@@ -824,7 +826,7 @@
           landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt', 'links'); katzeLegen(kz, 'sitzt'); } }, 1500); });
       }); }
     if ($('#z-tisch')) $('#z-tisch').addEventListener('click', () => {
-      if (cafeDa) { stopSpeak(); const W = CatAttack.weltkarte; if (karteVon(cafe)) karteVon(cafe).dorf(); else if (W) W.kapitel(cafe); else showHome(); return; }
+      if (cafeDa) { stopSpeak(); amOrt(cafe); const W = CatAttack.weltkarte; if (karteVon(cafe)) karteVon(cafe).dorf(); else if (W) W.kapitel(cafe); else showHome(); return; }
       if (imSprung || kz.classList.contains('schreck')) return; clearTimeout(landung); // Das Kätzchen setzt sich in den Sessel und greift nach den Figuren
       huepfe('sessel', () => { kz.classList.add('springt', 'tatzt'); kz.querySelector('.kz-figur > img').src = haschen.src; landung = setTimeout(() => { if (kz.isConnected) { kz.classList.remove('springt', 'tatzt'); katzeLegen(kz, 'sitzt'); } }, 1500); });
     });
@@ -1005,7 +1007,7 @@
       if (kapitelGeschafft(ch)) { await showScene(ch.id, 'vorPruefung'); await showScene(ch.id, 'ende'); }
     }));
     $('#z-zimmer').addEventListener('click', showZimmer);
-    app.querySelectorAll('.kd-rein[data-karte]').forEach(b => b.addEventListener('click', () => karteVon(+b.dataset.karte).dorf()));
+    app.querySelectorAll('.kd-rein[data-karte]').forEach(b => b.addEventListener('click', () => { amOrt(+b.dataset.karte); karteVon(+b.dataset.karte).dorf(); }));
     // Abzeichen: Wie bekomme ich es?
     app.querySelectorAll('[data-badge]').forEach(x => x.addEventListener('click', () => {
       const a = ABZ[+x.dataset.badge];
@@ -1022,7 +1024,7 @@
       $('#lehrer-code').addEventListener('keydown', e => { if (e.key === 'Enter') pruefen(); });
     }
     if (TEST) {
-      const alle = bis => { KAPITEL.slice(0, bis).forEach(ch => ch.stationen.forEach(x => { progress.stars[x.id] = 3; logResult(x.id, 3, false); })); progress.seen = progress.seen || {}; KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(t => progress.seen[ch.id + '-' + t] = 1)); store.save(progress); begruesst = true; showHome(); };
+      const alle = bis => { delete progress.katzeAn; KAPITEL.slice(0, bis).forEach(ch => ch.stationen.forEach(x => { progress.stars[x.id] = 3; logResult(x.id, 3, false); })); progress.seen = progress.seen || {}; KAPITEL.forEach(ch => ['start', 'vorPruefung', 'ende'].forEach(t => progress.seen[ch.id + '-' + t] = 1)); store.save(progress); begruesst = true; showHome(); };
       $('#t-alles').addEventListener('click', () => alle(KAPITEL.length));
       $('#t-halb').addEventListener('click', () => alle(2));
       $('#t-faellig').addEventListener('click', () => {
@@ -1082,6 +1084,7 @@
     // Lehrkraft 12.12.: Werte-Tafel neben dem Brett (z. B. „Lohnt sich der Tausch?“)
     if (st.wertetafel) app.querySelector('.actions').insertAdjacentHTML('beforeend', `<div class="wertetafel"><b>Was ist wie viel wert?</b><span>${[['P', 1], ['N', 3], ['B', 3], ['R', 5], ['Q', 9]].map(([p, v]) => `<span class="wert"><img src="${window.PIECE_IMG[p]}" alt="">${v}</span>`).join('')}</span></div>`);
     }
+    if (!training && !buehne && !opts.st && !bleib) amOrt(ci);
     const halt = bleib || { regel: {}, handlers: {} }; // was beim Brett bleibt, wenn die nächste Stufe darauf aufbaut
     halt.zurueck = training ? showHome : buehne ? () => { current = null; if (window.STIMME) window.STIMME.still(); buehne.heim('abbruch'); } : () => zurKarte(ci, i, opts);
     if (!bleib) app.querySelector('.back').addEventListener('click', async () => { if (!halt.frage || await halt.frage()) halt.zurueck(); }); halt.frage = null;
@@ -2712,7 +2715,7 @@
   // Für Tests und spätere Kapitel
   // Lehrkraft 12.12.: kurze Ausrufe hörbar machen („Angriff!“, „Schach!“), vorerst mit der Gerätestimme, später echte Aufnahmen
   function ruf(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.05; u.pitch = 1.2; const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
-  window.CatAttack = { weltNeu, weltGezeigt, kulisse: (ci, st) => (ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] || '' : ''), rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { startBilder, demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showStart, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
+  window.CatAttack = { weltNeu, weltGezeigt, amOrt, kulisse: (ci, st) => (ci === 0 ? KULISSE_K1[st.id] || KULISSE[st.typ] || '' : ''), rekord, fischRekord, kapitelDavor: ci => kapitelDavor(ci), sperrText, turniertorOffen, sternGeschafft, STERN_IDS: STERN.map(c => c.id), ORT_SYMBOL, intern: { startBilder, demoOffen, demoGesehen: st => !!seen(demoKey(st)) || starsOf(st.id) > 0, stationsNummer, unlocked, uebersprungen, freiwillig, showScene, seen, markSeen, kapitelGold, goldFehlt, goldText, sterneKapitel, ALLE_FREI, TEST }, showZimmer, showStart, showScene, showWahl, showRegal, naechsteStation, namensschild, ORDEN, pruefeStand, ruf, kapitelGeschafft, kapitelOffen, bossAufgabe, pfeilDeckel, fischKonto, fischAusgeben, VERSUCHE, showDruck, kannListe, examEnd, startTraining, findStation, kurz, trainingsplan, logResult, progress: () => progress, quizResult, NAME, DER, pick, shuffle, S, TYPES, playBoard, plan, genCollect, fixedRound, targets, playGame, demoPiece, openStation, showHome, store, starsOf, KAPITEL, PARKPLATZ: PARK };
   // Kein versehentliches Zoomen beim Spielen (Lehrkraft 28.12.), siehe touch-action in style.css. Safari meldet zwei Finger zusätzlich als „gesture“.
   {
     const H = document.documentElement, V = window.visualViewport, erlaubt = () => (V && V.scale > 1.02) || !!document.querySelector('#lehrkraft-bereich');

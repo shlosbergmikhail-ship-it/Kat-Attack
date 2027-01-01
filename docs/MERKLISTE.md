@@ -14,7 +14,8 @@
 - [x] Mikes Kritik vom 31.12. (Zweig `katzmattdu-leben`): Handy quer zeigt die ganze Karte, Sterninsel hochkant größer und verschiebbar, türkises Meer mit Tiefe, hellere Nacht mit Fensterlichtern und Laternen, Hafen mit Netz, Tau und Kisten, drei Dächer umgefärbt, Kopfzeile Petrol; Möwe, Fensterkatzen, Brunnen, Brezel mit Korb, Baron beim Üben
 - [x] 1.1.: Nachts wird die Kopfzeile zum Sternenhimmel mit Mond (Dunkel heißt Nacht, nicht gesperrt), Küstensaum schmaler und unregelmäßig
 - [x] 1.1. (Zweig `sterninsel-liebe`): Sterninsel mit Wegen, Blumen, Strand und neuem Nebelwald (`tools/weltkarte/sterninsel.py`), alle fünf Lernorte hochkant im Bild, Nacht heller, Pfotenspur kräftiger, Medaille statt Pokal in der Kopfzeile
-- [ ] Brezel, Baron und Laternen einmal im Kartenstil malen (Johannes)
+- [x] 1.1. (Johannes, Zweig `karten-figuren`): Das Kätzchen läuft zur angetippten Welt und bleibt dort stehen (`progress.katzeAn`); gemalte Katzenlaternen
+- [ ] Brezel und Baron im Kartenstil einbauen (gemalt, siehe Bilderliste nach Nr. 271)
 - [ ] Auf echten Handys ansehen; Feldsuche könnte auf dem Schachbrett der Sterninsel liegen
 
 ## Hafenfilm „Eine kleine Stärkung“ V6 (Auftrag `claude/maeusehafen-cliffhanger.md`, 26.12., in `main`)
