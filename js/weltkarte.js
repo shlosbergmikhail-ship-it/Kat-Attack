@@ -28,7 +28,9 @@
   const ORTE = Object.fromEntries(Object.entries(PLATZ).map(([id, p]) => [id, px(p[0], p[1])]));
   const KASTEN = Object.fromEntries(Object.entries(PLATZ).map(([id, p]) => [id, [...px(p[0], p[1]), r1(p[2] * L.w / 1600)]]));
   const schildOrt = id => px(PLATZ[id][3], PLATZ[id][4]), pfoten = id => px(PLATZ[id][5], PLATZ[id][6]);
-  const LANDUNG = px(575, 790), POKAL = px(1548, 50), seite = id => (OSTEN.includes(id) ? 'osten' : 'stadt');
+  const POKAL = px(1548, 50), TURNIER = ['kl', 'k10', 'ufer'], seite = id => (OSTEN.includes(id) || id === 'landung' || id === 'ufer' ? 'osten' : 'stadt');
+  // Flosses Boot (Johannes 1.1.) bringt das Kätzchen von Insel zu Insel. Je Insel: Anleger (Knoten im Straßennetz) und Platz des Bootes (Mitte, Wasserlinie, Breite)
+  const inselVon = id => (TURNIER.includes(id) ? 'turnier' : seite(id) === 'osten' ? 'stern' : 'stadt'), ANLEGER = { stadt: 'steg', stern: 'landung', turnier: 'ufer' }, BOOT = { stadt: [58, 500, 92], stern: [655, 838, 104], turnier: [1268, 532, 104] };
   // Übergang (Johannes 30.12.): zuNoch = Welten, die gleich vor den Augen des Kindes aufgehen, katzeBei = wo das Kätzchen so lange steht
   let zuNoch = [], katzeBei = '';
   let szene = null, gelichtet = false; // szene = vom Kind gewählt, sonst dort, wo es weitergeht; gelichtet = der Nebel ist im Übergang schon abgezogen
@@ -45,11 +47,13 @@
   const kapNr = id => CA.KAPITEL.findIndex(c => c.id === id);
   // Die Sterninsel bleibt im Nebel, bis der Fischmarkt geschafft ist. Alte Spielstände mit Sternen dort sehen sie gleich.
   let nebelProbe = false; // nur wenn im Testmodus alles offen ist: Nebel von Hand lichten
-  const nebel = () => !nebelProbe && !gelichtet && (zuNoch.some(id => OSTEN.includes(id)) || (!geschafft('k6') && !CA.KAPITEL.some(c => OSTEN.includes(c.id) && c.stationen.some(s => CA.starsOf(s.id) > 0))));
+  const nebel = () => !nebelProbe && !gelichtet && (zuNoch.some(id => STERN.includes(id)) || (!geschafft('k6') && !CA.KAPITEL.some(c => OSTEN.includes(c.id) && c.stationen.some(s => CA.starsOf(s.id) > 0))));
   // Ein Turm, zwei Besuche: ab dem Schachcafé geht es unten weiter
   const turmId = () => (geschafft('k5c') || geschafft('k5b') || katzeBei === 'k5b' ? 'k5b' : 'k5');
-  // Wo das Kätzchen steht: beim nächsten Ort. Geht es nicht weiter (alles geschafft oder „Fortsetzung folgt“), beim letzten geschafften
+  // Wo es weitergeht: beim nächsten Ort. Geht es nicht weiter (alles geschafft oder „Fortsetzung folgt“), beim letzten geschafften
   const hier = () => { const n = CA.naechsteStation(), fertig = CA.KAPITEL.filter(c => ORTE[c.id] && CA.kapitelGeschafft(c)); return katzeBei || (n ? CA.KAPITEL[n.ci].id : fertig.length ? fertig[fertig.length - 1].id : 'k1'); };
+  // Wo das Kätzchen steht (Johannes 1.1.): vor der Welt, in der das Kind zuletzt war, sonst dort, wo es weitergeht. Leuchten, Pfotenspur und Pfote zeigen immer auf hier().
+  const standort = () => { const id = CA.progress().katzeAn, ci = kapNr(id); return (id === 'steg' || id === 'landung' || (ORTE[id] && ci >= 0 && CA.kapitelOffen(ci))) && !(seite(id) === 'osten' && nebel()) && !(katzeBei && seite(id) !== seite(katzeBei)) ? id : hier(); };
   const heimName = () => { const k = CA.progress().kaetzchen, n = (k && k.name || '').trim(); return n ? (/[sßxz]$/i.test(n) ? n + '’' : n + 's') + ' Zuhause' : 'Mein Zimmer'; };
   const ordenZahl = () => { const O = window.ORDEN || []; return [O.filter(o => geschafft(o.kap)).length, O.length]; };
   const torOffen = () => (CA.turniertorOffen ? CA.turniertorOffen() : false);
@@ -70,10 +74,27 @@
     for (let i = 1; i < F.length; i++) { rest += Math.hypot(F[i][0] - F[i - 1][0], F[i][1] - F[i - 1][1]); if (rest >= schritt) { aus.push(F[i]); rest = 0; } }
     if (rest > 0) aus.push(F[F.length - 1]); return aus;
   }
-  // Weg des Kätzchens von einem Ort zum nächsten als Punktfolge. Auf der Sterninsel kommt es mit dem Boot am Strand an.
+  // Straßennetz (Johannes 1.1.): Von jedem Ort findet das Kätzchen den kürzesten Weg zu jedem anderen. Knoten in Bildpunkten der Vorlage, Orte = ihre Pfoten.
+  const KNOTEN = {
+    a1: [430, 752], a2: [560, 728], p1: [620, 712], p2: [480, 610], p3: [345, 540], p4: [285, 508], t1: [262, 455], t2: [262, 395], t3: [290, 335], t4: [235, 285], steg: [165, 468],
+    b1: [780, 752], b2: [900, 735], b3: [940, 625], b4: [985, 555], h2: [1060, 481], h3: [1180, 432], h4: [1262, 396], s1: [950, 443], s2: [862, 392], c1: [930, 758],
+    landung: [575, 790], ufer: [1300, 462], o4: [1210, 432], o5: [1400, 452]
+  };
+  const NETZWEGE = ['heim a1 a2 k1 p1 p2 p3 p4 k2', 'a2 p1', 'k2 steg', 'p4 t1 t2 t3 t4 k5', 't1 k5b t2', 'k6 p4', 'k6 p3', 'p1 b1 c1 k5c', 'k1 b1 b2 b3 b4 h2 h3 h4 k3', 'b2 c1', 'h2 s1 s2 k4', 'kl o4 o5 k10', 'kl ufer o5', ...STERN.map(id => 'landung ' + id), ...STERN.flatMap((id, i) => STERN.slice(i + 1).map(z => id + ' ' + z))];
+  const KANTEN = {}, punkt = id => (KNOTEN[id] ? px(...KNOTEN[id]) : pfoten(id));
+  NETZWEGE.forEach(z => z.split(' ').forEach((b, i, A) => { if (!i) return; const a = A[i - 1]; (KANTEN[a] = KANTEN[a] || new Set()).add(b); (KANTEN[b] = KANTEN[b] || new Set()).add(a); }));
+  function route(von, nach) { // kürzester Weg (Dijkstra) als Liste von Knoten
+    const weit = { [von]: 0 }, davor = {}, offen = new Set([von]), L2 = (a, b) => { const [p, q] = [punkt(a), punkt(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1]); };
+    while (offen.size) {
+      const k = [...offen].reduce((a, b) => (weit[b] < weit[a] ? b : a)); offen.delete(k); if (k === nach) break;
+      (KANTEN[k] || []).forEach(b => { const w = weit[k] + L2(k, b); if (!(b in weit) || w < weit[b]) { weit[b] = w; davor[b] = k; offen.add(b); } });
+    }
+    const W = [nach]; while (davor[W[0]]) W.unshift(davor[W[0]]); return W[0] === von ? W : [von, nach];
+  }
+  // Weg des Kätzchens als Punktfolge. Von einer anderen Insel kommt es mit Flosses Boot und läuft ab dem Anleger.
   function lauflinie(von, nach) {
-    const A = STERN.includes(nach) && !OSTEN.includes(von) ? LANDUNG : pfoten(von), M = DAVOR[nach] === von || nach === 'kl' ? (STRASSE[nach] || []).map(p => px(...p)) : [];
-    return kurve([A, ...M, pfoten(nach)]);
+    const P = route(inselVon(von) === inselVon(nach) ? von : ANLEGER[inselVon(nach)], nach).map(punkt), lang = P.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
+    return kurve(P, Math.max(46, lang / 16)); // weite Wege mit größeren Sprüngen
   }
 
   // ---------- Was nach einem Kapitel auf der Insel bleibt (Zeichnungen aus der Kartenprobe von Mike) ----------
@@ -105,7 +126,8 @@
     k10: () => licht(1378, 232, 46) + funkel(1340, 214, 15, 0) + funkel(1420, 200, 11, 1)
   };
   // ---------- Leben auf der Karte (Mikes Kritik 31.12.): Kleinigkeiten am Hafen, Laternen, Fensterlichter, seltene Besuche ----------
-  const lat = (x, y, i) => { const [a, b] = px(x, y); return `<g transform="translate(${a} ${b})"><path d="M0 0V-40M-5 0H5" stroke="#3A2110" stroke-width="4" stroke-linecap="round"/><path d="M-7 -42L-5 -57H5L7 -42Z" fill="#DCEBD8" stroke="#3A2110" stroke-width="2.500" stroke-linejoin="round"/><path d="M-9 -57L-6 -66L-2 -61H2L6 -66L9 -57Z" fill="#4E7C86" stroke="#3A2110" stroke-width="2.200" stroke-linejoin="round"/></g>`; };
+  const lat = (x, y) => { const [a, b] = px(x, y); return `<image href="bilder/katzmattdu-laterne.webp?v=1" x="${r1(a - LAT[0] / 2)}" y="${r1(b - LAT[1] + 3)}" width="${LAT[0]}" height="${LAT[1]}"/>`; };
+  const LAT = [25.5, 78]; // gemalte Katzenlaterne (Johannes 1.1.): Breite und Höhe auf der Karte
   const LATERNEN = [[462, 560], [905, 716], [905, 462], [1300, 424], [890, 806], [214, 262]];
   const blumen = (x, y, w, dy = 0) => { const [a, b] = px(x, y); return `<g transform="translate(${a} ${b}) skewY(${dy})"><rect x="${-w / 2}" width="${w}" height="7" rx="2" fill="#8A4F22" stroke="#4A2A14" stroke-width="1.500"/>${reihe(Math.round(w / 6)).map(i => `<circle cx="${r1(-w / 2 + 4 + i * 6)}" cy="${i % 2 ? -2 : -4}" r="3.400" fill="${['#E8503A', '#FFD25A', '#F4F0E0', '#C95BA0'][i % 4]}" stroke="#4F6B22" stroke-width="1"/>`).join('')}</g>`; };
   const kiste = (x, y, g) => { const [a, b] = px(x, y); return `<g transform="translate(${a} ${b}) scale(${g})" stroke="#3A2110" stroke-width="2" stroke-linejoin="round"><path d="M0 0L-16 -8V-24L0 -16Z" fill="#B87333"/><path d="M0 0L16 -8V-24L0 -16Z" fill="#8F5424"/><path d="M0 -16L-16 -24L0 -32L16 -24Z" fill="#D49A55"/><path d="M-16 -16L0 -8L16 -16" fill="none" stroke-width="1.500"/></g>`; };
@@ -118,7 +140,7 @@
   // Fenster (Mitte, Breite, Höhe, Neigung in Grad): abends gehen sie nach und nach an, nachts leuchten sie
   const FENSTER = [[396, 137, 20, 26, -12], [472, 378, 15, 26, 22], [600, 420, 12, 16, -8], [313, 149, 7, 13, 18], [631, 626, 22, 30, 20], [897, 621, 28, 34, -14], [895, 559, 14, 20, -14], [818, 525, 26, 15, -14], [732, 562, 7, 18, -14], [779, 670, 10, 10, -8], [1039, 261, 11, 18, 14], [1090, 435, 10, 18, -14], [1127, 424, 15, 17, -14], [1127, 392, 10, 20, -14], [1039, 391, 8, 14, 14], [220, 727, 17, 32, 20], [369, 734, 22, 28, -12], [1187, 168, 9, 12, -12], [1118, 640, 30, 34, 10], [1206, 655, 28, 30, 4], [1275, 648, 24, 34, -12]];
   const LICHTER = () => FENSTER.map(([x, y, w, h, g], i) => { const [a, b] = px(x, y); return `<g class="wk-licht-an" style="--i:${i * 7 % FENSTER.length}"><circle cx="${a}" cy="${b}" r="${r1(w + 14)}" fill="url(#wk-sonne)" opacity=".5"/><rect x="${r1(-w / 2)}" y="${r1(-h / 2)}" width="${w}" height="${h}" rx="2" transform="translate(${a} ${b}) skewY(${g})" fill="#FFCB52" fill-opacity=".72"/></g>`; }).join('')
-    + LATERNEN.map(([x, y], i) => { const [a, b] = px(x, y); return `<g class="wk-licht-an" style="--i:${i * 3}"><ellipse cx="${a}" cy="${b}" rx="74" ry="34" fill="url(#wk-sonne)" opacity=".42"/><circle cx="${a}" cy="${b - 50}" r="34" fill="url(#wk-sonne)"/><circle cx="${a}" cy="${b - 50}" r="5" fill="#FFFADA"/></g>`; }).join('');
+    + LATERNEN.map(([x, y], i) => { const [a, b] = px(x, y); return `<g class="wk-licht-an" style="--i:${i * 3}"><ellipse cx="${a}" cy="${b}" rx="74" ry="34" fill="url(#wk-sonne)" opacity=".42"/><circle cx="${a}" cy="${b - 52}" r="34" fill="url(#wk-sonne)" opacity=".6"/><circle cx="${a}" cy="${b - 52}" r="5" fill="#FFFADA"/></g>`; }).join('');
   const LICHTER_STERN = () => [[1206, 382, 34], [1378, 312, 40], [565, 268, 34], [853, 420, 30], [283, 700, 40], [290, 330, 30]].map(([x, y, r], i) => { const [a, b] = px(x, y); return `<circle class="wk-licht-an" style="--i:${i * 3}" cx="${a}" cy="${b}" r="${r}" fill="url(#wk-sonne)" opacity=".8"/>`; }).join('');
   const welle = (x, y, w, i) => { const [a, b] = px(x, y); return `<path class="wk-welle" style="animation-delay:-${r1(i * 1.9 % 9)}s" d="M${r1(a - w)} ${b}q${w / 2} -8 ${w} 0t${w} 0" fill="none" stroke="#C9F2EA" stroke-width="3" stroke-linecap="round"/>`; };
   // Wer selten vorbeischaut: Katze am Fenster (schaut hinter dem Rahmen hervor)
@@ -154,6 +176,8 @@
     if (torOffen()) s += tapsen(kurve([C, ...STRASSE.kl.map(p => px(...p)), pfoten('kl')]), 'osten') + (da('kl') ? tapsen(kurve([pfoten('kl'), ...STRASSE.k10.map(p => px(...p)), pfoten('k10')]), 'osten') : '');
     return s;
   }
+  // Der Knopf zur anderen Insel leuchtet, wenn es dort weitergeht
+  const weiterDrueben = ziel => !zuNoch.length && !!CA.naechsteStation() && seite(hier()) === (ziel === 'stern' ? 'osten' : 'stadt');
   const boot = (n, x, y, b, art) => { const [a, c] = px(x, y); return `<i class="wk-boot ${art}" style="left:${r1(a - b / 2)}px;top:${r1(c - b * .858)}px;width:${b}px;height:${r1(b * .858)}px;background-position:${n * 50}% 0"></i>`; };
   function karteHtml() {
     const K = CA.KAPITEL, n = CA.naechsteStation(), [hat, alle] = ordenZahl(), offen = torOffen(), dunst = nebel(), turm = turmId(), markt = geschafft('k5b');
@@ -170,7 +194,7 @@
     let s = `<div class="wk-land"><img class="stadt" src="bilder/katzmattdu-stadt.webp?v=3" alt="" draggable="false"><img class="osten" src="bilder/katzmattdu-stern.webp?v=4" alt="" draggable="false"></div>
       <svg width="0" height="0" class="wk-farben" aria-hidden="true"><defs><radialGradient id="wk-sonne"><stop stop-color="#FFFDD5"/><stop offset=".23" stop-color="#FFEB72" stop-opacity=".96"/><stop offset=".63" stop-color="#FFC018" stop-opacity=".58"/><stop offset="1" stop-color="#FFB309" stop-opacity="0"/></radialGradient><linearGradient id="wk-strahl"><stop stop-color="#FFF5A8" stop-opacity="0"/><stop offset="1" stop-color="#FFF8B4" stop-opacity=".85"/></linearGradient><linearGradient id="wk-saal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7A3D1C"/><stop offset=".55" stop-color="#F3A93F"/><stop offset="1" stop-color="#FFDF8E"/></linearGradient></defs></svg>
       <svg class="wk-boden" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">${bodenSvg(zuNoch.length ? '' : jetzt)}</svg>
-      <div class="wk-meer" aria-hidden="true">${geschafft('k2') ? boot(0, 58, 500, 92, 'stadt wiegt') + boot(1, 1540, 640, 66, 'stadt segelt') : ''}${boot(0, 655, 838, 104, 'osten wiegt')}</div>
+      <div class="wk-meer" aria-hidden="true">${geschafft('k2') ? boot(0, ...BOOT.stadt, 'stadt wiegt faehrt') + boot(1, 1540, 640, 66, 'stadt segelt') : ''}${boot(0, ...BOOT[inselVon(standort()) === 'turnier' ? 'turnier' : 'stern'], 'osten wiegt faehrt')}</div>
       <div class="wk-bauten" aria-hidden="true"><svg class="wk-spur stadt" viewBox="0 0 ${L.w} ${L.h}">${DEKO()}</svg><svg class="wk-spur wk-lichter stadt" viewBox="0 0 ${L.w} ${L.h}">${LICHTER()}</svg><svg class="wk-spur wk-lichter osten" viewBox="0 0 ${L.w} ${L.h}">${LICHTER_STERN()}</svg>${bau}</div>${leben()}`;
     K.forEach((ch, ci) => {
       if (!ORTE[ch.id]) return;
@@ -182,11 +206,11 @@
     });
     { const [x, y, g] = KASTEN.heim, [sx, sy] = schildOrt('heim'), n1 = heimName(); s += `<button type="button" class="wk-heim stadt" aria-label="${esc(n1)}: zurück ins Zimmer" style="left:${r1(x - g / 2)}px;top:${r1(y - g / 2)}px;width:${r1(g)}px;height:${r1(g)}px"></button><span class="wk-heim-schild stadt" style="left:${sx}px;top:${sy}px"><b>${esc(n1)}</b></span>`; }
     { const [x, y, g] = KASTEN.tor; s += `<button type="button" class="wk-tor osten${offen ? ' offen' : ''}" id="wk-tor" aria-label="Turniertor: ${offen ? 'offen' : 'zu'}, ${hat} von ${alle} Orden" style="left:${r1(x - g / 2)}px;top:${r1(y - g / 2)}px;width:${r1(g)}px;height:${r1(g)}px"${dunst ? ' tabindex="-1"' : ''}><small>${hat}/${alle}</small></button>`; }
-    if (jetzt && ORTE[jetzt] && !(dunst && OSTEN.includes(jetzt))) { const [x, y] = pfoten(jetzt); s += `<span class="wk-katze ${seite(jetzt)}" aria-hidden="true" style="left:${r1(x - 34)}px;top:${r1(y - 96)}px">${KATZE()}</span>`; }
+    { const da = standort(); if (!(dunst && seite(da) === 'osten')) { const [x, y] = punkt(da); s += `<span class="wk-katze ${seite(da)}" data-an="${da}" aria-hidden="true" style="left:${r1(x - 34)}px;top:${r1(y - 96)}px">${KATZE()}</span>`; } }
     if (jetzt && KASTEN[jetzt] && n && !zuNoch.length) { const [x, y] = { k1: px(800, 556), k5: px(196, 96), k5b: px(214, 318), k4: px(824, 196), k10: px(1378, 176), kl: px(1222, 296) }[jetzt] || [KASTEN[jetzt][0], KASTEN[jetzt][1] - KASTEN[jetzt][2] * .3];
       s += `<span class="wk-pin ${seite(jetzt)}" aria-hidden="true" style="left:${x}px;top:${y}px">${PFOTE}</span>`; }
     // Fähre zwischen den Szenen; davor schimmert draußen im Nebel der Pokal
-    const faehre = (art, ziel, name, x, y) => { const [a, b] = px(x, y); return `<button type="button" class="wk-faehre ${art}" data-szene="${ziel}" style="left:${a}px;top:${b}px"><b>${name}</b></button>`; };
+    const faehre = (art, ziel, name, x, y) => { const [a, b] = px(x, y); return `<button type="button" class="wk-faehre ${art}${weiterDrueben(ziel) ? ' weiter' : ''}" data-szene="${ziel}" style="left:${a}px;top:${b}px"><b>${name}</b></button>`; };
     s += (dunst ? '' : faehre('stadt', 'stern', 'Zur Sterninsel ›', 1476, 846)) + faehre('osten', 'stadt', '‹ Zur Hafenstadt', 1330, 650);
     { const [x, y] = POKAL; s += `<div class="wk-nebel stadt" aria-hidden="true">${[1, 2, 3].map(i => `<img class="bank${i}" src="bilder/insel-nebel${i}.webp?v=2" alt="" draggable="false">`).join('')}</div><button type="button" class="wk-ziel stadt" aria-label="Etwas Goldenes im Nebel" style="left:${r1(x - 55)}px;top:${r1(y - 55)}px"${dunst ? '' : ' tabindex="-1"'}><img src="bilder/orden-pokal.webp" alt="" draggable="false"></button>`; }
     return s;
@@ -199,16 +223,18 @@
   const rolle = () => $('#weltkarte .wk-rolle');
   function hinrollen(id, sanft) {
     const R = rolle(); if (!R || !masse.nah) return;
-    const insel = $('#weltkarte').dataset.szene === 'stern' && !['kl', 'k10'].includes(id), o = (insel ? px(590, 0) : ORTE[id] || ORTE.k1)[0] * masse.s, x = !insel && o + 60 < R.clientWidth ? 0 : Math.max(0, o - R.clientWidth / 2); // Westen und Sterninsel passen ganz aufs Handy
+    const insel = $('#weltkarte').dataset.szene === 'stern' && !['kl', 'k10'].includes(id), o = (insel ? px(590, 0) : ORTE[id] || (KNOTEN[id] ? punkt(id) : ORTE.k1))[0] * masse.s, x = !insel && o + 60 < R.clientWidth ? 0 : Math.max(0, o - R.clientWidth / 2); // Westen und Sterninsel passen ganz aufs Handy
     if (sanft && R.scrollTo) R.scrollTo({ left: x, behavior: 'smooth' }); else R.scrollLeft = x;
   }
+  // Handy nah dran: beim Kätzchen; ist es gerade auf der anderen Insel, dort, wo es weitergeht
+  const mitte = () => { const O = $('#weltkarte').dataset.szene === 'stern' ? 'osten' : 'stadt'; return [standort(), hier()].find(id => seite(id) === O) || (O === 'osten' ? 'k7' : 'k1'); };
   // in den Platzhalter #weltkarte der Landkarte zeichnen (von showHome aufgerufen)
   function zeichne(opts = {}) {
     const el = $('#weltkarte'); if (!el) return;
     if (opts.welt) { zuNoch = opts.welt.nach.slice(); katzeBei = opts.welt.von; } else if (!opts.bleib) { zuNoch = []; katzeBei = ''; }
     if (!opts.bleib) { ganz = null; nebelProbe = false; szene = null; gelichtet = false; }
     if (zuNoch.some(id => STERN.includes(id)) && !gelichtet) ganz = true;
-    const dunst = nebel(), wo = dunst ? 'stadt' : szene || (OSTEN.includes(hier()) ? 'stern' : 'stadt'), stern = wo === 'stern';
+    const dunst = nebel(), wo = dunst ? 'stadt' : szene || (seite(standort()) === 'osten' ? 'stern' : 'stadt'), stern = wo === 'stern';
     const alt = opts.bleib && !opts.neu && rolle() ? rolle().scrollLeft / masse.s : null;
     const probe = !geschafft('k6') && (nebel() || nebelProbe) && CA.kapitelOffen(kapNr('k7')); // nur im Testmodus
     const B = el.clientWidth || 1180, quer = (window.innerWidth || 1180) > (window.innerHeight || 820), H = Math.max(quer ? 230 : 420, (probe ? -66 : 0) + (window.innerHeight || 820) - (el.getBoundingClientRect ? Math.max(0, el.getBoundingClientRect().top + (window.scrollY || 0)) : 64) - 8);
@@ -220,13 +246,13 @@
     el.dataset.szene = wo;
     el.style.height = ''; el.style.setProperty('--k', r1(Math.min(s < .5 && !hoch ? 2.4 : 1.9, Math.max(1, 1 / s)) * 100) / 100);
     el.innerHTML = `<div class="wk-rolle"><div class="wk-weite" style="width:${Math.round(L.w * s)}px;height:${Math.round(hoehe)}px"><div class="wk-flaeche${opts.zoom ? ' wk-zoom' : ''}" style="width:${L.w}px;height:${L.h}px;top:${r1(oben)}px;transform:scale(${s})">${karteHtml()}</div></div></div>`
-      + (wahl || probe ? `<div class="wk-leiste">${wahl ? `<button type="button" class="btn" id="wk-ganz">${zeigGanz ? 'Näher heran' : 'Übersicht'}</button>${dunst ? '' : `<button type="button" class="btn" data-szene="${stern ? 'stadt' : 'stern'}">${stern ? 'Hafenstadt' : 'Sterninsel'}</button>`}` : ''}${probe ? `<button type="button" class="btn" id="wk-lichten">${nebelProbe ? 'Test: Nebel zurück' : 'Test: Zur Sterninsel'}</button>` : ''}</div>` : '')
+      + (wahl || probe ? `<div class="wk-leiste">${wahl ? `<button type="button" class="btn" id="wk-ganz">${zeigGanz ? 'Näher heran' : 'Übersicht'}</button>${dunst ? '' : `<button type="button" class="btn${weiterDrueben(stern ? 'stadt' : 'stern') ? ' weiter' : ''}" data-szene="${stern ? 'stadt' : 'stern'}">${stern ? 'Hafenstadt' : 'Sterninsel'}</button>`}` : ''}${probe ? `<button type="button" class="btn" id="wk-lichten">${nebelProbe ? 'Test: Nebel zurück' : 'Test: Zur Sterninsel'}</button>` : ''}</div>` : '')
       + '<div class="wk-hinweis" id="wk-hinweis" aria-live="polite" hidden></div>';
     if (CA.fenster) el.dataset.zeit = CA.fenster.zeit(); // draußen ist dieselbe Tageszeit wie im Fenster
     el.dataset.lage = hoch ? 'hoch' : 'quer';
     el.querySelectorAll('.wk-ort').forEach(b => b.addEventListener('click', () => tippen(b.dataset.id, b)));
     el.querySelector('.wk-heim').addEventListener('click', heimgehen);
-    el.querySelectorAll('[data-szene]').forEach(b => b.addEventListener('click', () => { szene = b.dataset.szene; ganz = null; zeichne({ bleib: true, neu: true }); }));
+    el.querySelectorAll('[data-szene]').forEach(b => b.addEventListener('click', () => uebersetzen(b.dataset.szene)));
     const tor = el.querySelector('#wk-tor'); tor.addEventListener('click', () => torTippen(tor));
     const ziel = el.querySelector('.wk-ziel'); ziel.addEventListener('click', () => hinweis('Draußen auf dem Meer glänzt etwas Goldenes. Hol dir die Orden, dann lichtet sich der Nebel!', 4200));
     // Kinderfinger: Ein Tipp daneben wählt den nächstgelegenen Ort (Mike 30.12.). Tastatur und Vorlesehilfe treffen die Knöpfe selbst (detail 0).
@@ -243,9 +269,9 @@
       });
       e.stopPropagation(); e.preventDefault(); if (best) best.click();
     }, true);
-    const knopf = el.querySelector('#wk-ganz'); if (knopf) knopf.addEventListener('click', () => { ganz = !zeigGanz; zeichne({ bleib: true }); if (!ganz) hinrollen(hier()); });
+    const knopf = el.querySelector('#wk-ganz'); if (knopf) knopf.addEventListener('click', () => { ganz = !zeigGanz; zeichne({ bleib: true }); if (!ganz) hinrollen(mitte()); });
     const test = el.querySelector('#wk-lichten'); if (test) test.addEventListener('click', () => { nebelProbe = !nebelProbe; szene = nebelProbe ? 'stern' : null; zeichne({ bleib: true, neu: true }); });
-    if (alt !== null && masse.nah) rolle().scrollLeft = alt * masse.s; else hinrollen(hier());
+    if (alt !== null && masse.nah) rolle().scrollLeft = alt * masse.s; else hinrollen(mitte());
   }
   // Das Kätzchen hüpft eine Punktfolge entlang
   function huepfen(k, P, dauer) {
@@ -255,21 +281,88 @@
   }
   function heimgehen() {
     const weiter = () => CA.showZimmer(), k = $('#weltkarte .wk-katze'), h = $('#weltkarte .wk-heim'), ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!k || !h || !k.animate || ruhig || h.dataset.los || k.classList.contains('osten')) { if (!h || !h.dataset.los) weiter(); return; }
-    h.dataset.los = 1; const a = pfoten(hier()), b = ORTE.heim, n = Math.min(6, Math.max(2, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 130))), D = 170 * n + 260;
+    if (!k || !h || !k.animate || ruhig || h.dataset.los || k.classList.contains('osten') || h.closest('.weltkarte').dataset.szene === 'stern') { if (!h || !h.dataset.los) weiter(); return; }
+    h.dataset.los = 1; const a = punkt(standort()), b = ORTE.heim, n = Math.min(6, Math.max(2, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 130))), D = 170 * n + 260;
     huepfen(k, Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] + 20 - a[1]) * i / n]), D); hinrollen('heim', true); setTimeout(() => { if (h.isConnected) weiter(); }, D + 60);
+  }
+  // Pfotenabdrücke und leises Tappen hinter dem Kätzchen
+  function tapsen(P, D, F, da, uhren) {
+    for (let i = 0; i < P.length - 1; i++) uhren.push(setTimeout(() => { if (!da()) return; const [a, b] = [P[i], P[i + 1]], t = document.createElement('i'); t.className = 'wk-tapse'; t.style.cssText = `left:${a[0]}px;top:${a[1]}px;rotate:${Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90)}deg`; t.innerHTML = TAPSE; F.appendChild(t); if (i % 2 === 0) klang('tapp'); }, D * (i + .5) / P.length));
+  }
+  // ---------- Unterwegs (Johannes 1.1.) ----------
+  const ruhe = () => !Element.prototype.animate || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const steht = (k, [x, y], klein) => { k.getAnimations().forEach(a => a.cancel()); k.style.left = r1(x - 34) + 'px'; k.style.top = r1(y - 96) + 'px'; k.style.transformOrigin = '50% 88%'; k.style.transform = klein ? 'scale(.52)' : ''; };
+  const anBord = B => { const [x, y] = px(B[0], B[1]); return [x + B[2] * .1, y - B[2] * .2]; }; // Pfoten im Boot
+  // Eine Reise in Etappen: laufen, einsteigen, fahren, aussteigen. R = { k, F, da, uhren }; nach jeder Etappe prüft da(), ob noch jemand zuschaut
+  const pause = (R, ms) => new Promise(r => R.uhren.push(setTimeout(r, ms)));
+  async function laufen(R, P, max) { if (P.length < 2 || Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 4) return; const D = Math.min(max, 300 + 105 * P.length); steht(R.k, P[0]); huepfen(R.k, P, D); tapsen(P, D, R.F, R.da, R.uhren); await pause(R, D + 30); if (R.da()) steht(R.k, P[P.length - 1]); }
+  async function steigen(R, a, b, hinein) {
+    steht(R.k, a, !hinein); R.k.style.zIndex = 9; klang('tapp');
+    const dx = r1(b[0] - a[0]), dy = r1(b[1] - a[1]); R.k.animate([{ transform: `scale(${hinein ? 1 : .52})` }, { transform: `translate(${dx / 2}px, ${dy / 2 - 46}px) scale(.8)` }, { transform: `translate(${dx}px, ${dy}px) scale(${hinein ? .52 : 1})` }], { duration: 420, easing: 'ease-in-out', fill: 'forwards' });
+    await pause(R, 440); if (R.da()) steht(R.k, b, hinein);
+  }
+  async function fahren(R, P, D) { // P = Bootsplätze in Bildpunkten der Vorlage; Boot und Kätzchen fahren zusammen
+    const b = R.F.querySelector(`.wk-boot.faehrt.${R.seite}`), K = P.map(p => px(...p)), F = f => K.map(p => ({ transform: `translate(${r1(p[0] - K[0][0])}px, ${r1(p[1] - K[0][1])}px)${f}` })), wie = { duration: D, easing: 'ease-in-out', fill: 'forwards' };
+    R.k.style.transform = ''; if (b) b.animate(F(''), wie); R.k.animate(F(' scale(.52)'), wie); klang('wasser'); await pause(R, D + 20);
+  }
+  const FAHRT = [[655, 838], [800, 884], [1060, 850], [1190, 690], [1268, 532]], HINAUS = { stadt: [[58, 500], [0, 520], [-130, 530]], stern: [[655, 838], [740, 880], [900, 1040]] };
+  async function reisen(R, von, nach, max) {
+    const A = inselVon(von), B = inselVon(nach);
+    if (A === B || seite(von) !== seite(nach)) return laufen(R, lauflinie(von, nach), max);
+    await laufen(R, lauflinie(von, ANLEGER[A]), max * .55); if (!R.da()) return;
+    await steigen(R, punkt(ANLEGER[A]), anBord(BOOT[A]), true); if (!R.da()) return;
+    await fahren(R, A === 'stern' ? FAHRT : FAHRT.slice().reverse(), 1150); if (!R.da()) return;
+    await steigen(R, anBord(BOOT[B]), punkt(ANLEGER[B]), false); if (!R.da()) return;
+    await laufen(R, lauflinie(ANLEGER[B], nach), max * .55);
+  }
+  async function ablegen(R, von) { // zum Boot laufen, einsteigen und aus dem Bild fahren
+    const A = inselVon(von); if (A === 'turnier') { await reisen(R, von, 'landung', 1500); if (!R.da()) return; } else { await laufen(R, lauflinie(von, ANLEGER[A]), 1700); if (!R.da()) return; }
+    const H = A === 'stadt' ? 'stadt' : 'stern'; await steigen(R, punkt(ANLEGER[H]), anBord(BOOT[H]), true); if (!R.da()) return; await fahren(R, HINAUS[H], 750);
+  }
+  async function anlegen(R, O) { // ins Bild fahren und an Land springen; O = stadt oder stern
+    const H = HINAUS[O].slice().reverse(), b = R.F.querySelector(`.wk-boot.faehrt.${R.seite}`), [vx, vy] = [px(...H[0]), px(...H[2])].reduce((p, q) => [p[0] - q[0], p[1] - q[1]]), E = anBord(BOOT[O]), wie = { duration: 800, easing: 'ease-out', fill: 'forwards' };
+    steht(R.k, E, true); R.k.style.transform = ''; if (b) b.animate([{ transform: `translate(${vx}px, ${vy}px)` }, { transform: 'none' }], { ...wie, fill: 'none' }); R.k.animate([{ transform: `translate(${vx}px, ${vy}px) scale(.52)` }, { transform: 'scale(.52)' }], wie); klang('wasser');
+    await pause(R, 820); if (!R.da()) return; await steigen(R, E, punkt(ANLEGER[O]), false);
+  }
+  // Startet eine Reise, bei der die Karte mitwandert (Handy nah dran). Ein Tipp auf die Karte überspringt sie, ein Knopf außerhalb bricht sie ab.
+  let unterwegs = null;
+  function aufbruch(schluss) {
+    const el = $('#weltkarte'), R = { uhren: [], zu: false };
+    R.neu = () => { R.F = el.querySelector('.wk-flaeche'); R.k = el.querySelector('.wk-katze'); R.seite = el.dataset.szene === 'stern' ? 'osten' : 'stadt'; const k = R.k, W = rolle(), folgen = () => { if (R.zu || !k.isConnected) return; const a = k.getBoundingClientRect(), b = W.getBoundingClientRect(); W.scrollLeft += (a.left + a.width / 2 - b.left - b.width / 2) * .14; requestAnimationFrame(folgen); }; if (masse.nah) folgen(); };
+    R.da = () => !R.zu && R.F.isConnected; R.neu();
+    R.ende = weiter => { if (R.zu) return; R.zu = true; unterwegs = null; R.uhren.forEach(clearTimeout); document.removeEventListener('click', tipp, true); if (weiter && el.isConnected) schluss(); };
+    const tipp = e => { const T = e.target; if (T.closest && (T.closest('#weltkarte') || !T.closest('button, a, summary'))) { e.preventDefault(); e.stopPropagation(); R.ende(true); } else R.ende(false); };
+    R.uhren.push(setTimeout(() => document.addEventListener('click', tipp, true), 0)); return (unterwegs = R);
+  }
+  // Erst läuft das Kätzchen zur angetippten Welt, dann geht sie auf
+  function hingehen(id, dann) {
+    if (unterwegs) return;
+    const el = $('#weltkarte'), von = standort(), los = () => { CA.amOrt(kapNr(id)); dann(); };
+    if (!el || !el.querySelector('.wk-katze') || von === id || ruhe() || el.dataset.szene !== (OSTEN.includes(id) ? 'stern' : 'stadt') || seite(von) !== seite(id)) return los();
+    const R = aufbruch(los); reisen(R, von, id, 1900).then(() => { if (R.da()) R.uhren.push(setTimeout(() => R.ende(true), 90)); });
+  }
+  // Inselwechsel: Das Kätzchen geht zu Flosses Boot, fährt los, dann wechselt das Bild und es springt drüben an Land
+  function uebersetzen(ziel) {
+    if (unterwegs) return;
+    const el = $('#weltkarte'), von = standort(), mit = seite(von) === (el.dataset.szene === 'stern' ? 'osten' : 'stadt') && !!el.querySelector('.wk-katze');
+    const drueben = () => { if (mit) CA.amOrt(ANLEGER[ziel]); szene = ziel; ganz = null; zeichne({ bleib: true, neu: true }); };
+    if (!mit || ruhe()) return drueben();
+    const R = aufbruch(() => { if ($('#weltkarte').dataset.szene !== ziel) drueben(); else { zeichne({ bleib: true }); hinrollen(mitte(), true); } });
+    ablegen(R, von).then(async () => {
+      if (!R.da()) return; drueben(); R.neu(); R.F.classList.add('wk-ankunft'); await anlegen(R, ziel); if (R.da()) R.ende(true);
+    });
   }
   // Übergang: Schloss springt auf, der Ort wird farbig, das Kätzchen läuft hin. Nach dem Fischmarkt zieht stattdessen der Nebel ab. Ein Tipp überspringt alles.
   let lauf = 0;
   function aufschliessen() {
     const w = CA.weltNeu && CA.weltNeu(), el = $('#weltkarte'); if (!w || !el || !zuNoch.length) return Promise.resolve();
     if (gelichtet) { gelichtet = false; szene = null; zeichne({ bleib: true }); }
-    let F = el.querySelector('.wk-flaeche'); const nr = ++lauf, ids = zuNoch.slice(), ziel = ids[0], K = CA.KAPITEL, q = s => el.querySelector(s), osten = ids.some(id => STERN.includes(id));
+    let F = el.querySelector('.wk-flaeche'); const nr = ++lauf, start = standort(), ids = zuNoch.slice(), ziel = ids[0], K = CA.KAPITEL, q = s => el.querySelector(s), osten = ids.some(id => STERN.includes(id));
     const ruhig = !Element.prototype.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     let zu = false, uhren = []; const warte = ms => new Promise(r => uhren.push(setTimeout(r, ms))), da = () => !zu && nr === lauf && F.isConnected;
     const fertig = () => {
       if (zu) return; zu = true; uhren.forEach(clearTimeout); document.removeEventListener('click', tipp, true); if (!F.isConnected || nr !== lauf) return;
-      CA.weltGezeigt(); zuNoch = []; katzeBei = ziel; szene = null; if (osten) ganz = null; zeichne({ bleib: true, neu: osten }); $('#weltkarte').classList.add('wk-ruhig');
+      CA.weltGezeigt(); CA.amOrt(kapNr(ziel)); zuNoch = []; katzeBei = ziel; szene = null; if (osten) ganz = null; zeichne({ bleib: true, neu: osten }); $('#weltkarte').classList.add('wk-ruhig');
       if (!osten) hinrollen(ziel);
       const s = $(`#weltkarte .wk-ort[data-ort="${kapNr(ziel)}"]`); if (s) s.classList.add('eben-auf');
       hinweis(ids.length > 1 ? 'Neue Welten sind offen! Such dir eine aus.' : ziel === 'k5b' ? 'Das Bootstor klemmt! Tippe auf das Bootshaus.' : `${K[kapNr(ziel)].name} ist jetzt offen! Tippe darauf.`, 5200);
@@ -280,7 +373,7 @@
     return (async () => {
       await warte(650); if (!da()) return;
       // Nach dem Fischmarkt zieht draußen der Nebel ab, dann geht es hinüber zur Sterninsel
-      if (osten) { el.classList.remove('neblig'); klang('farbe'); await warte(2300); if (!da()) return; gelichtet = true; szene = 'stern'; ganz = null; zeichne({ bleib: true, neu: true }); F = el.querySelector('.wk-flaeche'); F.classList.add('wk-ankunft'); await warte(700); if (!da()) return; }
+      if (osten) { el.classList.remove('neblig'); klang('farbe'); await warte(2300); if (!da()) return; if (q('.wk-katze') && seite(start) === 'stadt') { await ablegen({ k: q('.wk-katze'), F, da, uhren, seite: 'stadt' }, start); if (!da()) return; } gelichtet = true; szene = 'stern'; ganz = null; zeichne({ bleib: true, neu: true }); F = el.querySelector('.wk-flaeche'); F.classList.add('wk-ankunft'); { const k = q('.wk-katze'); if (k && seite(start) === 'stadt') { k.classList.remove('stadt'); k.classList.add('osten'); await anlegen({ k, F, da, uhren, seite: 'osten' }, 'stern'); } else await warte(700); } if (!da()) return; }
       else hinrollen(ziel, true);
       const knopf = ids.map(id => q(`.wk-ort[data-id="${id}"]`)), schloss = knopf.map(b => b.querySelector('.schloss')).filter(Boolean);
       await warte(osten ? 100 : 650); if (!da()) return;
@@ -289,10 +382,7 @@
       ids.forEach((id, i) => { const g = q(`[data-bau="${id}"]`); if (g) { g.classList.add('erwacht'); g.classList.remove('zu'); } knopf[i].classList.remove('zu'); const sch = knopf[i].nextElementSibling; sch.querySelector('small').textContent = ''; sch.classList.remove('zu'); funken(id, F); });
       klang('farbe'); await warte(1050); if (!da()) return;
       const k = q('.wk-katze'); if (k && ORTE[katzeBei]) {
-        if (osten) { k.classList.replace('stadt', 'osten'); k.style.left = LANDUNG[0] - 34 + 'px'; k.style.top = LANDUNG[1] - 96 + 'px'; }
-        const P = lauflinie(katzeBei, ziel), D = Math.min(3400, 130 * P.length + 500), A = huepfen(k, P, D);
-        for (let i = 0; i < P.length - 1; i++) uhren.push(setTimeout(() => { if (!da()) return; const [a, b] = [P[i], P[i + 1]], t = document.createElement('i'); t.className = 'wk-tapse'; t.style.cssText = `left:${a[0]}px;top:${a[1]}px;rotate:${Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90)}deg`; t.innerHTML = TAPSE; F.appendChild(t); if (i % 2 === 0) klang('tapp'); }, D * (i + .5) / P.length));
-        await warte(D + 250); if (!da()) return; A.cancel();
+        await reisen({ k, F, da, uhren, seite: osten || seite(start) === 'osten' ? 'osten' : 'stadt' }, osten && seite(start) === 'stadt' ? 'landung' : start, ziel, 2600); if (!da()) return; await warte(250); if (!da()) return;
       }
       fertig();
     })();
@@ -307,6 +397,7 @@
       if (was === 'ruetteln') [0, .14, .28, .42].forEach((w, i) => { ton(i % 2 ? 1150 : 980, w, .06, .05, 'square'); ton(210, w, .05, .08); });
       else if (was === 'auf') { ton(170, 0, .12, .2); ton(1400, 0, .09, .07, 'square'); ton(2100, .06, .25, .05, 'sine'); }
       else if (was === 'farbe') [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, i * .09, .5, .075, 'sine'));
+      else if (was === 'wasser') [0, .3, .62].forEach((w, i) => { ton(392 + i * 70, w, .3, .03, 'sine'); ton(196, w + .1, .25, .035, 'sine'); });
       else ton(300, 0, .05, .045);
     } catch (e) { /* geht auch ohne Ton */ }
   }
@@ -334,20 +425,20 @@
       if (b) { b.classList.remove('wackeln'); void b.offsetWidth; b.classList.add('wackeln'); }
       return hinweis(`${CA.KAPITEL[ci].name} ist noch zu. ${CA.sperrText ? CA.sperrText(ci) + '!' : ''}`);
     }
-    if (CA.karten && CA.karten[ci]) return CA.karten[ci].dorf(); // Lehrkraft 22.12.: Katzendorf und Mäusehafen haben eigene Karten
-    kapitel(ci);
+    const W = $('#weltkarte .wk-wahl'); if (W) W.remove();
+    hingehen(CA.KAPITEL[ci].id, () => (CA.karten && CA.karten[ci] ? CA.karten[ci].dorf() : kapitel(ci))); // Lehrkraft 22.12.: Katzendorf und Mäusehafen haben eigene Karten
   }
   // Das Turniertor: zu → Hinweis mit der Zahl der Orden, offen → ins Turnierlager
   function torTippen(b) {
     const [hat, alle] = ordenZahl(), kl = CA.KAPITEL.findIndex(c => c.id === 'kl');
-    if (torOffen() && kl >= 0) return kapitel(kl);
+    if (torOffen() && kl >= 0) return hingehen('kl', () => kapitel(kl));
     if (b) { b.classList.remove('wackeln'); void b.offsetWidth; b.classList.add('wackeln'); }
     hinweis(`Das Turniertor öffnet sich mit allen ${alle} Orden. Du hast ${hat}. Hol dir die Orden in den fünf Sternorten!`);
   }
 
   // ---------- Kapitelseite: der Lernpfad eines Kapitels ----------
   function kapitel(ci) {
-    const ch = CA.KAPITEL[ci], app = $('#app');
+    const ch = CA.KAPITEL[ci], app = $('#app'); CA.amOrt(ci);
     app.classList.remove('station-view', 'kd-view'); app.classList.add('wk-view');
     const O = ortStand(ci), K = ch.stationen;
     const fertig = K.filter(st => CA.starsOf(st.id) > 0).length, summe = I.sterneKapitel(ch);
@@ -398,5 +489,5 @@
   window.addEventListener('resize', () => { clearTimeout(uhr); uhr = setTimeout(() => { if (!$('#weltkarte')) return; if (zuNoch.length && CA.weltNeu && CA.weltNeu()) { zeichne({ bleib: true }); if (!document.querySelector('.vorspann, .vorspann-titel')) aufschliessen(); } else if (window.innerWidth !== breite || window.innerWidth > 700) zeichne({ bleib: true }); breite = window.innerWidth; }, 150); });
 
   const vorab = () => BILDER.vorrat([...BILDER.adressen(karteHtml(), () => 0), ...BILDER.stil(/\.wk-boot/)]); // js/vorladen.js
-  CA.weltkarte = { vorab, aufschliessen, zeichne, kapitel, ortTippen, torTippen, SYMBOL };
+  CA.weltkarte = { lauflinie, vorab, aufschliessen, zeichne, kapitel, ortTippen, torTippen, SYMBOL };
 })();

@@ -783,3 +783,17 @@ Meer an den Seiten der Insel: 1 Lauf mit 4 Bildern (4 Credits, Seed 10601) nicht
 **268. Fernseher im Zimmer** (`bilder/fernseher.webp`, 31.12.2026)
 
 Modell `bfl-flux-2-klein-9b`, 1 Lauf mit 3 Bildern (3 Credits), Seed 10701, ohne Vorlage. Verwendet: `asset_uiLxuFEtvvpPh21WmxKE73Cr`. Quelle `docs/bilder/figuren/fernseher.jpg`, freigestellt mit `tools/fernseher/fernseher.py`. Danach mit `tools/fernseher/farbe.py` violett gefärbt (ohne Credits). Die Szenen `bilder/film-*.webp` stammen aus den Filmen selbst (`tools/fernseher/szenen.sh`).
+
+**269. Karte Katzmattdu: Hafenstadt** (`bilder/katzmattdu-stadt.webp`, 31.12.2026)
+
+Modell `bfl-flux-2-klein-9b`, Aufbau nach Mikes Datei „Katzmattdu-3“, Stilvorlagen Häuser `asset_37xrqmWyEpTvQgjq8aTs4xhk` und Tatze `asset_sm9sCTWRZow8KENCQfutcVX7`. Grundbild `asset_CZSpCJ81yocRSwkhFSBcqiia` (Seed 15101), Arena und Steg aus `asset_V9ksctMBLj5eMukdFS4fP69Z` (Seed 14001), Ohren aus Seeds 15001 und 15201 bis 15205, Bootstor zu `asset_8mYXK4CuQ8ic4VK3bBrqnvme` und offen `asset_hxuahnYULWrNcu48xsgGL2an` (Seed 15301), Fische `asset_85qebiXykaSnSwLovqkRHH5q` (Seed 15302). Zusammengesetzt und von Hand ergänzt (Ohren an Bäckerei, Café, Marktstand und Arena, Dampf). Danach von Mike bearbeitet, siehe `tools/weltkarte/katzmattdu.py`.
+
+**270. Karte Katzmattdu: Sterninsel und Turnierinsel** (`bilder/katzmattdu-stern.webp`, 31.12.2026)
+
+Modell `bfl-flux-2-klein-9b`, 6 Credits, Aufbau nach Mikes Inselbild, Stilvorlage Bild 269. Grundbild `asset_XeqCTWRFhBvrrZJ3b88bxkp5` (Seed 16001), Zelt `asset_it4YWTApr6knfoRBBsgWdW54` (16102), Sternwarte `asset_TUCt71EZpP3u3MusZNPDmeqi` (16103), Torbogen `asset_xqmivNu5y23CJyDJhZiYfuhG` (16104). Ohren an Schloss und Arena von Hand. Danach von Mike bearbeitet, siehe `tools/weltkarte/sterninsel.py`.
+
+**271. Katzenlaterne auf der Karte** (`bilder/katzmattdu-laterne.webp`, 1.1.2027)
+
+Modell `bfl-flux-2-klein-9b`, 1 Lauf mit 2 Bildern (2 Credits), Seed 17201, Stilvorlage Bild 269. Verwendet: `asset_83UJ42MEXmnFE9KeiXc8sLfu`. Quelle `docs/bilder/figuren/katzmattdu-laterne.jpg`, freigestellt mit `tools/weltkarte/laterne.py`. Ersetzt die gezeichneten Laternen.
+
+Im selben Stil gemalt, aber noch nicht eingebaut: Brezel mit Brezelkorb `asset_21AG4ybUK4MyZGmcjpRRA1MD` (Seed 17001) und der Baron am Schachtisch `asset_83DKQCSUkC1UCsdLj8BQxwfR` (Seed 17101), 4 Credits.
