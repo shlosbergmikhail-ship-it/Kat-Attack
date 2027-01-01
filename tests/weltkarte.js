@@ -104,8 +104,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   bis(7); t(F().classList.contains('neblig') && !doc.querySelector('.wk-bootstor'), 'Nach dem zweiten Turmbesuch ist das Bootstor offen, der Nebel noch da');
   bis(8); t(!F().classList.contains('neblig') && F().dataset.szene === 'stern', 'Nach dem Fischmarkt ist der Nebel weg, die Karte zeigt die Sterninsel');
   // 31.12.: Katzmattdu in zwei Szenen, die Fähre wechselt; was fehlt oder dazukommt, hängt nur am Spielstand
-  doc.querySelector('.wk-faehre.osten').click(); t(F().dataset.szene === 'stadt' && doc.querySelector('.wk-katze').classList.contains('osten'), 'Fähre: zurück zur Hafenstadt, das Kätzchen bleibt auf der Sterninsel');
-  doc.querySelector('.wk-faehre.stadt').click(); t(F().dataset.szene === 'stern', 'Fähre: wieder zur Sterninsel'); doc.querySelector('.wk-faehre.osten').click(); CA.showHome(); t(F().dataset.szene === 'stern', 'Neu geöffnet zeigt die Karte wieder den Ort, wo es weitergeht');
+  doc.querySelector('.wk-faehre.osten').click(); t(F().dataset.szene === 'stadt' && doc.querySelector('.wk-katze.stadt').dataset.an === 'steg', 'Fähre: zurück zur Hafenstadt, das Kätzchen fährt mit und steht am Steg');
+  doc.querySelector('.wk-faehre.stadt').click(); t(F().dataset.szene === 'stern', 'Fähre: wieder zur Sterninsel'); doc.querySelector('.wk-faehre.osten').click(); CA.showHome(); t(F().dataset.szene === 'stadt' && ort(nr('k7')).classList.contains('jetzt'), 'Neu geöffnet zeigt die Karte die Insel, auf der das Kätzchen ist');
   bis(0); t(F().dataset.szene === 'stadt' && !doc.querySelector('.wk-faehre.stadt') && !!doc.querySelector('.wk-bootstor') && !!doc.querySelector('[href*="katzmattdu-lampe"]') && !doc.querySelector('.wk-auge') && /0 \/ 11/.test(doc.querySelector('.wk-orden').textContent), 'Am Anfang: Hafenstadt, keine Fähre, Leuchtturm dunkel, Bootstor zu, 0 von 11 Orden im Kopf');
   // 1.1. (Johannes): Das Kätzchen bleibt vor der Welt stehen, in der das Kind zuletzt war; Leuchten und Pfotenspur bleiben beim nächsten Ziel
   { const an = () => doc.querySelector('.wk-katze').dataset.an, zurueck = () => doc.querySelector('#kd-zurueck, #wk-zurueck').click();
@@ -117,6 +117,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     CA.openStation(nr('k3'), 0); await sleep(60); weg(); CA.showHome(); await sleep(30); t(an() === 'k3', 'Station direkt geöffnet: Das Kätzchen steht danach bei dieser Welt');
     bis(1); P.katzeAn = 'k1'; ort(nr('k4')).click(); await sleep(20); t(P.katzeAn === 'k1' && !!F(), 'Gesperrte Welt: Das Kätzchen bleibt stehen');
     P.katzeAn = 'k9'; CA.showHome(); t(an() === 'k2', 'Gemerkter Ort ist zu: Das Kätzchen steht dort, wo es weitergeht');
+    bis(14); P.katzeAn = 'kl'; CA.showHome(); const b1 = doc.querySelector('.wk-boot.osten.faehrt').style.left; P.katzeAn = 'k7'; CA.showHome(); t(parseFloat(b1) > parseFloat(doc.querySelector('.wk-boot.osten.faehrt').style.left) + 400, 'Flosses Boot wartet auf der Insel, auf der das Kätzchen ist');
     const ids = CA.KAPITEL.map(c => c.id), lang = ids.flatMap(a => ids.filter(b => b !== a).map(b => CA.weltkarte.lauflinie(a, b))); t(lang.length === 210 && lang.every(L => L.length > 1 && L.length < 30 && L.every(p => p.every(Number.isFinite))), 'Von jeder Welt führt ein Weg zu jeder anderen'); bis(0); }
   // 31.12. Leben auf der Karte: nur Zierde, nie im Weg
   t(!doc.querySelector('.wk-brezel') && !!doc.querySelector('.wk-moewe') && !doc.querySelector('.wk-leben button') && doc.querySelector('.wk-leben').getAttribute('aria-hidden') === 'true', 'Leben: Möwe da, Brezel noch nicht, nichts davon ist ein Knopf');

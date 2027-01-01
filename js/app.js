@@ -168,7 +168,8 @@
   }
   function weltGezeigt() { delete progress.weltNeu; store.save(progress); }
   // Johannes 1.1.: Das Kätzchen bleibt auf der Landkarte vor der Welt stehen, in der das Kind zuletzt war (progress.katzeAn = Kapitel-Kennung)
-  function amOrt(ci) { const id = KAPITEL[ci] && KAPITEL[ci].id; if (id && progress.katzeAn !== id) { progress.katzeAn = id; store.save(progress); } }
+  function amOrt(ci) { const id = typeof ci === 'string' ? ci : KAPITEL[ci] && KAPITEL[ci].id; // oder ein Anleger von Flosses Boot
+    if (id && progress.katzeAn !== id) { progress.katzeAn = id; store.save(progress); } }
   // Freischaltung: Die letzte Pflichtstation davor muss geschafft sein. Bonus-Stationen (Zeitrennen, Blitz, Labyrinth) sperren nichts.
   // Überspringen für Starke (Lehrkraft 11.12.): In Kapiteln mit `ueberspringen` gilt: Wer in der ersten Station einer Figur
   // (erste Station der Gruppe) 3 Sterne holt, für den werden die Übungen dieser Figur freiwillig (Labyrinth, Rennen,
