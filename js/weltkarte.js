@@ -22,7 +22,7 @@
   const PLATZ = {
     heim: [290, 690, 200, 300, 806, 395, 778], k1: [760, 610, 230, 775, 726, 672, 744], k2: [195, 482, 150, 140, 574, 226, 480], k3: [1370, 235, 250, 1372, 364, 1284, 374], k4: [800, 180, 230, 826, 328, 748, 340],
     k5: [125, 140, 160, 128, 244, 226, 270], k5b: [150, 335, 130, 150, 376, 240, 392], k5c: [1200, 600, 230, 1196, 742, 1048, 742], k6: [335, 440, 140, 352, 508, 262, 516], tor: [580, 528, 84],
-    k7: [282, 650, 200, 282, 762, 430, 748], k5t: [285, 370, 190, 285, 480, 404, 508], k5d: [565, 190, 220, 565, 298, 462, 330], k8: [853, 350, 190, 853, 462, 752, 484], k9: [832, 640, 190, 832, 740, 690, 716], kl: [1218, 365, 145, 1178, 400, 1142, 408], k10: [1375, 300, 190, 1396, 458, 1522, 398]
+    k7: [282, 650, 200, 282, 762, 430, 748], k5t: [285, 370, 190, 285, 480, 404, 508], k5d: [565, 190, 220, 565, 298, 462, 330], k8: [853, 350, 190, 853, 462, 752, 484], k9: [832, 640, 190, 832, 740, 690, 716], kl: [1218, 365, 145, 1178, 400, 1126, 396], k10: [1375, 300, 190, 1396, 458, 1522, 398]
   };
   const STERN = ['k5d', 'k8', 'k9', 'k7', 'k5t'], OSTEN = [...STERN, 'kl', 'k10', 'tor']; // Stern im Uhrzeigersinn, oben beginnend; OSTEN = alles auf der Sterninsel
   const ORTE = Object.fromEntries(Object.entries(PLATZ).map(([id, p]) => [id, px(p[0], p[1])]));
@@ -124,10 +124,13 @@
   // Wer selten vorbeischaut: Katze am Fenster (schaut hinter dem Rahmen hervor)
   const guckt = (n, wer, x, y, w, h, warte) => { const [a, b] = px(x, y); return `<clipPath id="wk-f${n}"><rect x="${r1(a - w / 2)}" y="${r1(b - h / 2)}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#wk-f${n})"><image class="wk-guckt" style="animation-delay:${warte}s" href="bilder/rang-${wer}.webp?v=2" x="${r1(a - 14)}" y="${r1(b - h / 2 + 3)}" width="28" height="46"/></g>`; };
   const moewe = '<svg class="wk-moewe" viewBox="-40 -24 80 48" aria-hidden="true"><g stroke="#3A2110" stroke-width="2" stroke-linejoin="round"><path class="wk-fluegel" d="M-2 0Q-14 -18 -36 -10Q-18 -8 -6 5Z" fill="#fff"/><path class="wk-fluegel" d="M2 0Q14 -18 36 -10Q18 -8 6 5Z" fill="#E4EDF0"/><path d="M-9 3Q0 -7 12 0L17 2L11 5Q2 11 -14 7Z" fill="#fff"/><path d="M16 1L23 3L16 5Z" fill="#F2A02C" stroke-width="1.400"/></g><circle cx="12" cy="1" r="1.300" fill="#3A2110"/></svg>';
+  // Nebelwald: Aus dem Versteck schauen zwei Augen, davor zieht der Nebel
+  const WALD = (() => { const [x, y] = px(836, 662), schwade = (a, b, w, i) => { const [u, v] = px(a, b); return `<path class="wk-schwade" style="animation-delay:-${i * 4}s" d="M${r1(u - w)} ${v}q6 -12 ${r1(w * .4)} -11q${r1(w * .3)} -14 ${r1(w * .7)} -3q${r1(w * .5)} -7 ${r1(w * .9)} 14q-6 8 ${r1(-w * .8)} 7h${r1(-w * .8)}q${r1(-w * .4)} 1 ${r1(-w * .4)} -7Z" fill="#F4F5EA" fill-opacity=".62"/>`; };
+    return `<g class="wk-waldauge">${[-14, 14].map(d => `<ellipse cx="${x + d}" cy="${y}" rx="9" ry="10.500" fill="#FFD94A"/><ellipse cx="${x + d}" cy="${y}" rx="2.600" ry="8.500" fill="#13222E"/>`).join('')}</g>${schwade(770, 716, 62, 0)}${schwade(900, 734, 74, 1)}${schwade(836, 700, 44, 2)}`; })();
   function leben() {
     const bild = (cls, src, x, y, b) => { const [a, c] = px(x, y); return `<img class="${cls}" src="bilder/${src}" alt="" draggable="false" style="left:${r1(a - b / 2)}px;top:${c}px;width:${b}px">`; }, [bx, by] = px(983, 676);
     return `<div class="wk-leben" aria-hidden="true"><svg class="wk-spur stadt" viewBox="0 0 ${L.w} ${L.h}">${guckt(1, 'creme', 472, 378, 17, 28, 9)}${guckt(2, 'sw', 369, 733, 25, 31, 24)}<g fill="none" stroke="#E9FFFB" stroke-linecap="round">${[[964, 652], [969, 654], [1001, 653], [1005, 655]].map(([x, y], i) => `<path class="wk-strahlt" style="animation-delay:-${i * .3}s" d="M${P2(x, y)}V${r1(px(0, y)[1] + 22)}" stroke-width="2.400" stroke-dasharray="5 6"/>`).join('')}${[[-22, 0], [22, 2]].map(([d, t]) => `<ellipse class="wk-ring" style="animation-delay:-${t * .8}s" cx="${bx + d}" cy="${by + 6}" rx="15" ry="5" stroke-width="2"/>`).join('')}</g>${[[60, 250], [40, 600], [700, 880], [1120, 872], [1560, 470], [1500, 60], [360, 878]].map(([x, y], i) => welle(x, y, 17, i)).join('')}</svg>
-      <svg class="wk-spur osten" viewBox="0 0 ${L.w} ${L.h}">${[[1010, 80], [1180, 620], [1440, 560], [1530, 720], [1250, 800], [60, 60], [1080, 420], [1500, 130]].map(([x, y], i) => welle(x, y, 19, i)).join('')}</svg>
+      <svg class="wk-spur osten" viewBox="0 0 ${L.w} ${L.h}">${[[1010, 80], [1180, 620], [1440, 560], [1530, 720], [1250, 800], [60, 60], [1080, 420], [1500, 130]].map(([x, y], i) => welle(x, y, 19, i)).join('')}${WALD}</svg>
       ${geschafft('k1') ? bild('wk-brezel stadt', 'katzmattdu-brezel.webp?v=1', 842, 664, 40) : ''}${bild('wk-baron osten', 'ort-baron.webp?v=1', 1184, 262, 72)}${moewe}</div>`;
   }
   // Was vor einem Kapitel noch fehlt: der Turm ist dunkel, das Bootstor zu, die Kiste auf dem Fischmarkt leer
@@ -143,7 +146,7 @@
   function bodenSvg(jetzt) {
     const da = geschafft, C = ORTE.tor;
     const tapsen = (P, art) => P.slice(1, -1).map((p, i) => { const q = P[i + 2], w = Math.round(Math.atan2(q[1] - P[i][1], q[0] - P[i][0]) * 180 / Math.PI + 90); return `<g class="wk-spurpfote" style="animation-delay:-${r1(1.6 - i % 8 * .2)}s" transform="translate(${r1(p[0])} ${r1(p[1])}) rotate(${w})"><use href="#wk-pfote"/></g>`; }).join('').replace(/^/, `<g class="${art}">`) + '</g>';
-    let s = '<title>Stern der fünf Orden</title><defs><g id="wk-pfote" stroke="#82470F" stroke-width="1.5" fill="#FFDC58"><ellipse rx="9" ry="7" cy="4"/><circle r="3.700" cx="-10" cy="-4"/><circle r="3.700" cx="-4" cy="-10"/><circle r="3.700" cx="4" cy="-10"/><circle r="3.700" cx="10" cy="-4"/></g></defs>';
+    let s = '<title>Stern der fünf Orden</title><defs><g id="wk-pfote" stroke="#5A2A06" stroke-width="2.600" paint-order="stroke" fill="#FFC21F"><ellipse rx="9" ry="7" cy="4"/><circle r="3.700" cx="-10" cy="-4"/><circle r="3.700" cx="-4" cy="-10"/><circle r="3.700" cx="4" cy="-10"/><circle r="3.700" cx="10" cy="-4"/></g></defs>';
     if (DAVOR[jetzt] && !OSTEN.includes(jetzt)) s += tapsen(kurve([pfoten(DAVOR[jetzt]), ...STRASSE[jetzt].map(p => px(...p)), pfoten(jetzt)]), 'stadt');
     const spitze = { k5d: [578, 338], k8: [757, 452], k9: [712, 628], k7: [405, 640], k5t: [402, 462] }, S = STERN.map(id => px(...spitze[id])), innen = S.map((p, i) => p.map((v, j) => r1(C[j] + .3 * (v + S[(i + 1) % 5][j] - 2 * C[j]))));
     s += '<g class="osten">' + STERN.map((id, i) => `<polygon points="${[innen[(i + 4) % 5], S[i], innen[i], C].join(' ')}" fill="${da(id) ? '#F2B33D' : '#FFF2C1'}" fill-opacity="${da(id) ? .97 : .42}" stroke="${da(id) ? '#AE742E' : '#FFF9CD'}" stroke-width="3" stroke-linejoin="round"/>`).join('')
@@ -164,7 +167,7 @@
       const da = [id, ...(id === 'k5b' ? ['k5'] : [])].filter(i => SPUR[i] && geschafft(i)), innen = noch + da.map(i => SPUR[i]()).join('');
       return `<div class="${cls}" data-bau="${id}" style="${lage}">${O.jetzt && !zuNoch.length ? '<i class="wk-glanz"></i>' : ''}${innen ? `<svg class="wk-spur" viewBox="0 0 ${L.w} ${L.h}" style="left:${-lx}px;top:${-ly}px">${innen}</svg>` : ''}</div>`;
     }).join('');
-    let s = `<div class="wk-land"><img class="stadt" src="bilder/katzmattdu-stadt.webp?v=3" alt="" draggable="false"><img class="osten" src="bilder/katzmattdu-stern.webp?v=3" alt="" draggable="false"></div>
+    let s = `<div class="wk-land"><img class="stadt" src="bilder/katzmattdu-stadt.webp?v=3" alt="" draggable="false"><img class="osten" src="bilder/katzmattdu-stern.webp?v=4" alt="" draggable="false"></div>
       <svg width="0" height="0" class="wk-farben" aria-hidden="true"><defs><radialGradient id="wk-sonne"><stop stop-color="#FFFDD5"/><stop offset=".23" stop-color="#FFEB72" stop-opacity=".96"/><stop offset=".63" stop-color="#FFC018" stop-opacity=".58"/><stop offset="1" stop-color="#FFB309" stop-opacity="0"/></radialGradient><linearGradient id="wk-strahl"><stop stop-color="#FFF5A8" stop-opacity="0"/><stop offset="1" stop-color="#FFF8B4" stop-opacity=".85"/></linearGradient><linearGradient id="wk-saal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7A3D1C"/><stop offset=".55" stop-color="#F3A93F"/><stop offset="1" stop-color="#FFDF8E"/></linearGradient></defs></svg>
       <svg class="wk-boden" viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true">${bodenSvg(zuNoch.length ? '' : jetzt)}</svg>
       <div class="wk-meer" aria-hidden="true">${geschafft('k2') ? boot(0, 58, 500, 92, 'stadt wiegt') + boot(1, 1540, 640, 66, 'stadt segelt') : ''}${boot(0, 655, 838, 104, 'osten wiegt')}</div>
@@ -190,13 +193,13 @@
   }
 
   // ---------- Ausschnitt ----------
-  // Tablet quer und Computer: die ganze Szene. Hochkant (Handy): in der Stadt nah dran, man wischt zur Seite; auf der Sterninsel ebenso, dort wischt man zu den anderen Orten.
+  // Tablet quer und Computer: die ganze Szene. Hochkant (Handy): in der Stadt nah dran, man wischt zur Seite; auf der Sterninsel passen alle fünf Lernorte ins Bild, zur Turnierinsel wischt man.
   // Wenn sich der Nebel lichtet, zeigt auch das Handy die ganze Stadt. Der Pokal steht hochkant immer oben im Kopf (Mike 31.12.).
   let ganz = null, masse = { s: 1, nah: false };
   const rolle = () => $('#weltkarte .wk-rolle');
   function hinrollen(id, sanft) {
     const R = rolle(); if (!R || !masse.nah) return;
-    const o = (ORTE[id] || ORTE.k1)[0] * masse.s, x = o + 60 < R.clientWidth ? 0 : o - R.clientWidth / 2; // der Westen passt ganz aufs Handy
+    const insel = $('#weltkarte').dataset.szene === 'stern' && !['kl', 'k10'].includes(id), o = (insel ? px(590, 0) : ORTE[id] || ORTE.k1)[0] * masse.s, x = !insel && o + 60 < R.clientWidth ? 0 : Math.max(0, o - R.clientWidth / 2); // Westen und Sterninsel passen ganz aufs Handy
     if (sanft && R.scrollTo) R.scrollTo({ left: x, behavior: 'smooth' }); else R.scrollLeft = x;
   }
   // in den Platzhalter #weltkarte der Landkarte zeichnen (von showHome aufgerufen)
@@ -210,7 +213,7 @@
     const probe = !geschafft('k6') && (nebel() || nebelProbe) && CA.kapitelOffen(kapNr('k7')); // nur im Testmodus
     const B = el.clientWidth || 1180, quer = (window.innerWidth || 1180) > (window.innerHeight || 820), H = Math.max(quer ? 230 : 420, (probe ? -66 : 0) + (window.innerHeight || 820) - (el.getBoundingClientRect ? Math.max(0, el.getBoundingClientRect().top + (window.scrollY || 0)) : 64) - 8);
     // Quer darf oben und unten etwas Meer wegfallen, dafür wird die Insel größer; links und rechts geht das Meer weiter (Johannes 30.12.)
-    const klein = Math.min(B / L.w, H / (H < 460 ? 905 : 872)), hoch = B / H < 0.85, nah = hoch ? Math.min(B / (stern ? 720 : 600), H * .94 / L.h) : klein;
+    const klein = Math.min(B / L.w, H / (H < 460 ? 905 : 872)), hoch = B / H < 0.85, nah = hoch ? Math.min(B / (stern ? 930 : 600), H * .94 / L.h) : klein;
     const wahl = hoch && nah > klein * 1.25, zeigGanz = !wahl || !!ganz, s = zeigGanz ? klein : nah, hoehe = Math.min(L.h * s, wahl ? L.h * s : H), oben = -Math.min(8 * s, (L.h * s - hoehe) / 2);
     masse = { s, nah: !zeigGanz };
     el.className = 'weltkarte insel' + (dunst ? ' neblig' : '') + (wahl && zeigGanz ? ' ueberblick' : '') + (masse.nah ? ' nah' : '') + (!stern && !zeigGanz && s < .52 ? ' eng' : '');
